@@ -1,0 +1,42 @@
+{
+ "/obj/item/analyzer": {
+  "vars": {
+   "desc": "A hand-held environmental scanner which reports current gas levels. Alt-Click to use the built in barometer function.",
+   "name": "analyzer",
+   "customPrice": 10,
+   "icon": "icons/obj/device.dmi",
+   "iconState": "analyzer",
+   "itemState": "analyzer",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "wClass": 2,
+   "flags1": 32,
+   "itemFlags": 128,
+   "slotFlags": 512,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "toolBehaviour": "analyzer",
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 20
+   },
+   "grindResults": {
+    "/datum/reagent/mercury": 5,
+    "/datum/reagent/iron": 5,
+    "/datum/reagent/silicon": 5
+   },
+   "cooldown": false,
+   "cooldownTime": 250
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/analyzer/hilbertsanalyzer": {
+  "vars": {
+   "name": "custom rigged analyzer",
+   "desc": "A hand-held environmental scanner which reports current gas levels. This one seems custom rigged to additionally be able to analyze some sort of bluespace device.",
+   "iconState": "hilbertsanalyzer"
+  },
+  "parent": "/obj/item/analyzer"
+ }
+}

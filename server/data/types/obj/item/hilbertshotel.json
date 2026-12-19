@@ -1,0 +1,15 @@
+{
+ "/obj/item/hilbertshotel": {
+  "vars": {
+   "name": "Hilbert's Hotel",
+   "desc": "A sphere of what appears to be an intricate network of bluespace. Observing it in detail seems to give you a headache as you try to comprehend the infinite amount of infinitesimally distinct points on its surface.",
+   "iconState": "hilbertshotel",
+   "wClass": 2,
+   "resistanceFlags": 115,
+   "activeRooms": [],
+   "storedRooms": [],
+   "ruinSpawned": false
+  },
+  "parent": "/obj/item"
+ }
+}

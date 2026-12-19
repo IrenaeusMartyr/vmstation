@@ -1,0 +1,28 @@
+/* The sign in page: the title screen, and a window like the original's browser popups (ui-themes.css) over it */
+.signin-page { display: flow-root; height: auto; min-height: 100%; background: #000; }
+/* The title is in the middle of the art. It goes a third down the page, and the art covers what's left and right of it */
+.title-screen { --size: max(100vw, 144vh); position: fixed; width: var(--size); height: var(--size); left: calc(50% - var(--size) / 2); top: calc(32vh - var(--size) / 2); image-rendering: pixelated; }
+.signin-window { position: relative; width: min(420px, calc(100vw - 24px)); margin: max(39vh, 150px) auto 24px; text-align: center; box-shadow: 0 0 40px #000; }
+.win.theme-browser.signin-window .win-title { margin: 0; color: #98b0c3; font-size: 16px; padding: 6px 8px; }
+.signin-window p { margin: 12px 0; }
+.win.theme-browser.signin-window a.link { display: inline-block; cursor: pointer; }
+.win.theme-browser.signin-window button { cursor: pointer; }
+.win.theme-browser.signin-window a.linkOn { background: #2f943c; border-color: #24722e; padding: 4px 28px; font-size: 14px; }
+.win.theme-browser.signin-window a.linkOn:hover { color: #2f943c; background: #fff; }
+.signin-window .linkOff { padding: 4px 28px; border: 1px solid #666; }
+.subtitle { color: #98b0c3; }
+.players { color: #0f0; margin-bottom: 12px; }
+.who { margin: 10px 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.avatar { width: 32px; height: 32px; }
+.error { background: #4a1515; color: #ffb3b3; border: 1px solid #a22; padding: 8px; margin: 10px 0; }
+.ban { background: #000; border: 1px solid #a22; padding: 8px 12px; text-align: left; }
+.win.theme-browser .ban h2 { color: #f00; padding: 0 0 8px; text-align: center; font-size: 14px; }
+.ban .honk { color: #ff9be0; font-weight: bold; text-align: center; margin-top: 6px; }
+.devlogin { margin-top: 12px; }
+.devlogin .label { color: #d09000; }
+.links { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.donations { margin-top: 12px; }
+.donations code { display: block; margin-top: 6px; padding: 4px; background: #000; border: 1px solid #40628a; font-size: 10px; line-height: 150%; word-break: break-all; user-select: all; }
+.license { margin-top: 12px; font-size: 10px; color: #999; }
+.guild { margin: 10px 0; }
+.signin-schedule { background: #000; border: 1px solid #40628a; padding: 4px 8px; margin: 10px 0; }

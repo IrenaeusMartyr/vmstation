@@ -1,0 +1,13 @@
+{
+ "/obj/effect/spresent": {
+  "vars": {
+   "name": "strange present",
+   "desc": "It's a ... present?",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "strangepresent",
+   "density": true,
+   "anchored": false
+  },
+  "parent": "/obj/effect"
+ }
+}

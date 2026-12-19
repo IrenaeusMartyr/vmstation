@@ -1,0 +1,67 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "mouse_brown_le": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_brown_re": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_gray_le": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_gray_re": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_white_le": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_white_re": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_brown_rh": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_gray_rh": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_white_rh": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_brown_lh": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_gray_lh": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_white_lh": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

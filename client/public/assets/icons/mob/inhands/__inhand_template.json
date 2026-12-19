@@ -1,0 +1,47 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "south_parts": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "north_parts": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "east_parts": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "west_parts": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "south_solids": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "north_solids": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "east_solids": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "west_solids": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

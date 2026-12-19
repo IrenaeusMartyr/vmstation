@@ -1,0 +1,15 @@
+{
+ "/obj/item/surgical_drapes": {
+  "vars": {
+   "name": "surgical drapes",
+   "desc": "Nanotrasen brand surgical drapes provide optimal safety and infection control.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "surgical_drapes",
+   "wClass": 1,
+   "attackVerb": [
+    "slapped"
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

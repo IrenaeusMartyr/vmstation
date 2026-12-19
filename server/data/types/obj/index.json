@@ -1,0 +1,20 @@
+{
+ "/obj": {
+  "vars": {
+   "layer": 3,
+   "animateMovement": 2,
+   "speechSpan": "robot",
+   "objFlags": 4,
+   "damtype": "brute",
+   "force": 0,
+   "maxIntegrity": 500,
+   "integrityFailure": 0,
+   "resistanceFlags": 0,
+   "acidLevel": 0,
+   "reqAccessTxt": "0",
+   "reqOneAccessTxt": "0",
+   "renamedByPlayer": false
+  },
+  "parent": "/atom/movable"
+ }
+}

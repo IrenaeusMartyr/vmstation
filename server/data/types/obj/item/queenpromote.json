@@ -1,0 +1,12 @@
+{
+ "/obj/item/queenpromote": {
+  "vars": {
+   "name": " royal parasite",
+   "desc": "Inject this into one of your grown children to promote her to a Praetorian!",
+   "iconState": "alien_medal",
+   "itemFlags": 576,
+   "icon": "icons/mob/alien.dmi"
+  },
+  "parent": "/obj/item"
+ }
+}

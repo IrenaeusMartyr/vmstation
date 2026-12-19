@@ -1,0 +1,102 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "cutout_basic": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_pushed_over": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_greytide": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_clown": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_mime": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_traitor": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_fluke": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_cultist": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_servant": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_viva": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_wizard": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_shadowling": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_fukken_xeno": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_swarmer": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_free_antag": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_deathsquad": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_ian": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutout_ntsec": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cutout_lusty": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

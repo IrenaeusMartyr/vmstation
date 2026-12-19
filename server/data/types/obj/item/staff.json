@@ -1,0 +1,71 @@
+{
+ "/obj/item/staff": {
+  "vars": {
+   "name": "wizard staff",
+   "desc": "Apparently a staff used by the wizard.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "staff",
+   "lefthandFile": "icons/mob/inhands/weapons/staves_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi",
+   "force": 3,
+   "throwforce": 5,
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "wClass": 2,
+   "armourPenetration": 100,
+   "attackVerb": [
+    "bludgeoned",
+    "whacked",
+    "disciplined"
+   ],
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/staff/broom": {
+  "vars": {
+   "name": "broom",
+   "desc": "Used for sweeping, and flying into the night while cackling. Black cat not included.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "broom",
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/staff"
+ },
+ "/obj/item/staff/stick": {
+  "vars": {
+   "name": "stick",
+   "desc": "A great tool to drag someone else's drinks across the bar.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "cane",
+   "itemState": "stick",
+   "lefthandFile": "icons/mob/inhands/weapons/melee_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/melee_righthand.dmi",
+   "force": 3,
+   "throwforce": 5,
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "wClass": 2
+  },
+  "parent": "/obj/item/staff"
+ },
+ "/obj/item/staff/storm": {
+  "vars": {
+   "name": "staff of storms",
+   "desc": "An ancient staff retrieved from the remains of Legion. The wind stirs as you move it.",
+   "iconState": "staffofstorms",
+   "itemState": "staffofstorms",
+   "icon": "icons/obj/guns/magic.dmi",
+   "slotFlags": 1024,
+   "wClass": 4,
+   "force": 25,
+   "damtype": "fire",
+   "hitsound": "sound/weapons/sear.ogg",
+   "stormType": {
+    "$type": "/datum/weather/ash_storm"
+   },
+   "stormCooldown": 0
+  },
+  "parent": "/obj/item/staff"
+ }
+}

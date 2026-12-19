@@ -1,0 +1,18 @@
+{
+ "/obj/item/immortality_talisman": {
+  "vars": {
+   "name": " Immortality Talisman",
+   "desc": "A dread talisman that can render you completely invulnerable.",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "iconState": "talisman",
+   "resistanceFlags": 115,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/immortality"
+    }
+   ],
+   "cooldown": 0
+  },
+  "parent": "/obj/item"
+ }
+}

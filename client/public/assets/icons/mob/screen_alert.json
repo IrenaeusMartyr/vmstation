@@ -1,0 +1,650 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "alien_fire": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_noqueen": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_oxy": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_template": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_tox": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow0": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow1": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow2": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow3": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow4": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow5": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow6": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrow7": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    7.0,
+    7.0
+   ]
+  },
+  "arrow8": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "asleep": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "belligerent": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "blind": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blobbernaut_nofactory": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blood": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blooddrunk": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "buckled": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockinfo": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "cold": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "cold1": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cold2": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cold3": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "cult_sense": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "default": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drugged": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drunk": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drunk2": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "embeddedobject": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emptycell": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fat": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fire": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frozen": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gross": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gross2": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gross3": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guardian_canstealth": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guardian_charge": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guardian_instealth": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hacked": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hackingapc": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "high": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "highpressure1": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "highpressure2": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "his_grace": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hot1": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hot2": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hot3": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "hungry": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inathneqs_endowment": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locked": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lowcell1": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lowcell2": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lowcell3": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "low_mech_integrity1": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "low_mech_integrity2": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "low_mech_integrity3": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lowpressure1": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lowpressure2": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "mini_nar": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nocell": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "not_enough_co2": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "not_enough_nitro": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "not_enough_oxy": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "not_enough_tox": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "paralysis": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "power_regen": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "runed_sense0": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runed_sense1": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runed_sense2": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    7.0,
+    7.0
+   ]
+  },
+  "shadow_mend": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silicon_template": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "starving": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stun": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "regenerative_core": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "too_much_co2": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "too_much_nitro": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "too_much_oxy": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "too_much_tox": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "vanguard": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "weaken": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "weightless": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wish_granter": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wraithspecs": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ichoral_stain": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fleshmend": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fleshmend_fire": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "slime_rainbowshield": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_stoneskin": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_bluespace_on": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_bluespace_off": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "in_love": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodchill": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_clone": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "etherealcharge1": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "etherealcharge2": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "etherealcharge3": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dna_melt": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stasis": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hypnosis": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mind_control": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

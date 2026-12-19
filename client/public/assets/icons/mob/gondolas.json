@@ -1,0 +1,57 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "gondola": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gondola_2_dead": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gondola_body_long": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gondola_body_medium": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gondola_body_short": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gondola_eyes_far": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gondola_eyes_dead": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gondola_eyes_close": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gondola_moustache_large": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gondola_moustache_small": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

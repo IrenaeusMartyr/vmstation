@@ -1,0 +1,108 @@
+{
+ "/datum/gas_reaction": {
+  "vars": {
+   "exclude": false,
+   "priority": 100,
+   "name": "reaction",
+   "id": "r"
+  },
+  "parent": "/datum"
+ },
+ "/datum/gas_reaction/bzformation": {
+  "vars": {
+   "priority": 4,
+   "name": "BZ Gas formation",
+   "id": "bzformation"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/fusion": {
+  "vars": {
+   "exclude": false,
+   "priority": 2,
+   "name": "Plasmic Fusion",
+   "id": "fusion"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/miaster": {
+  "vars": {
+   "priority": -10,
+   "name": "Dry Heat Sterilization",
+   "id": "sterilization"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/nitrous_decomp": {
+  "vars": {
+   "priority": 0,
+   "name": "Nitrous Oxide Decomposition",
+   "id": "nitrous_decomp"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/nitrylformation": {
+  "vars": {
+   "priority": 3,
+   "name": "Nitryl formation",
+   "id": "nitrylformation"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/nobliumformation": {
+  "vars": {
+   "priority": 6,
+   "name": "Hyper-Noblium condensation",
+   "id": "nobformation"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/nobliumsupression": {
+  "vars": {
+   "priority": 1e+31,
+   "name": "Hyper-Noblium Reaction Suppression",
+   "id": "nobstop"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/plasmafire": {
+  "vars": {
+   "priority": -2,
+   "name": "Plasma Combustion",
+   "id": "plasmafire"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/stim_ball": {
+  "vars": {
+   "priority": 7,
+   "name": "Stimulum Energy Ball",
+   "id": "stimball"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/stimformation": {
+  "vars": {
+   "priority": 5,
+   "name": "Stimulum formation",
+   "id": "stimformation"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/tritfire": {
+  "vars": {
+   "priority": -1,
+   "name": "Tritium Combustion",
+   "id": "tritfire"
+  },
+  "parent": "/datum/gas_reaction"
+ },
+ "/datum/gas_reaction/water_vapor": {
+  "vars": {
+   "priority": 1,
+   "name": "Water Vapor",
+   "id": "vapor"
+  },
+  "parent": "/datum/gas_reaction"
+ }
+}

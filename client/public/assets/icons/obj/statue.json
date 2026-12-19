@@ -1,0 +1,153 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "human_male": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "human_female": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkey": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corgi": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai1": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eng": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai2": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "assist": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cap": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ce": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clown": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cmo": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sci": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hop": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hos": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jani": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "md": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medborg": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuke": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rd": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xeno": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secborg": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sec": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowman": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowlegion": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowlegion_alive": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    1.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "bust": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hippocratic": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

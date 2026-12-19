@@ -1,0 +1,13 @@
+{
+ "/obj/item/paperslip": {
+  "vars": {
+   "name": "paper slip",
+   "desc": "A little slip of paper left over after a larger piece was cut. Whoa.",
+   "iconState": "paperslip",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "resistanceFlags": 4,
+   "maxIntegrity": 50
+  },
+  "parent": "/obj/item"
+ }
+}

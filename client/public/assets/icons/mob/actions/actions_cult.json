@@ -1,0 +1,172 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "artificer": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "summonsoulstone": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult_comms": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultforcewall": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "telerune": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phaseshift": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "lesserconstruct": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floorconstruct": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "areaconvert": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultvote": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abyssal_gaze": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dominate": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult_mark": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sintouch": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carve": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emp": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "cuff": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "transmute": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dagger": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armor": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hand": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tele": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "horror": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gone": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "back": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "draw": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "revive": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barrier": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultfist": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "manip": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodspear": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "equip": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

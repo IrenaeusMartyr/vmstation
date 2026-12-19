@@ -1,0 +1,22 @@
+{
+ "/datum/mind": {
+  "vars": {
+   "active": 0,
+   "restrictedRoles": [],
+   "spellList": [],
+   "miming": 0,
+   "antagHudIconState": null,
+   "teamAntagHudIconState": null,
+   "antagHud": null,
+   "teamAntagHud": null,
+   "damnationType": 0,
+   "hasSoul": true,
+   "isholy": false,
+   "unconvertable": false,
+   "lateJoiner": false,
+   "lastDeath": 0,
+   "forceEscaped": false
+  },
+  "parent": "/datum"
+ }
+}

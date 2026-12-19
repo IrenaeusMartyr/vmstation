@@ -1,0 +1,340 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "prog_bar_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_5": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_5_fail": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_10": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_10_fail": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_15": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_15_fail": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_20": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_20_fail": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_25": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_25_fail": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_30": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_30_fail": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_35": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_35_fail": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_40": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_40_fail": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_45": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_45_fail": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_50": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_50_fail": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_55": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_55_fail": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_60": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_60_fail": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_65": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_65_fail": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_70": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_70_fail": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_75": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_75_fail": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_80": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_80_fail": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_85": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_85_fail": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_90": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_90_fail": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_95": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prog_bar_95_fail": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "prog_bar_100": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

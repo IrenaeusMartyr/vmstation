@@ -1,0 +1,17 @@
+{
+ "/obj/item/clipboard": {
+  "vars": {
+   "name": "clipboard",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "clipboard",
+   "itemState": "clipboard",
+   "throwforce": 0,
+   "wClass": 2,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "slotFlags": 512,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ }
+}

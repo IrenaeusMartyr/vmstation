@@ -1,0 +1,219 @@
+{
+ "/datum/material": {
+  "vars": {
+   "name": "material",
+   "desc": "its..stuff.",
+   "id": "mat",
+   "categories": [],
+   "strengthModifier": 1,
+   "integrityModifier": 1
+  },
+  "parent": "/datum"
+ },
+ "/datum/material/bananium": {
+  "vars": {
+   "name": "bananium",
+   "id": "bananium",
+   "desc": "Material with hilarious properties",
+   "color": "#fff263",
+   "categories": {
+    "ore capable": true,
+    "rigid material": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/bananium"
+   },
+   "coinType": {
+    "$type": "/obj/item/coin/bananium"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/biomass": {
+  "vars": {
+   "name": "biomass",
+   "id": "biomass",
+   "desc": "Organic matter",
+   "color": "#735b4d",
+   "strengthModifier": 0.8
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/bluespace": {
+  "vars": {
+   "name": "bluespace crystal",
+   "id": "bluespace_crystal",
+   "desc": "Crystals with bluespace properties",
+   "color": "#506bc7",
+   "categories": {
+    "ore capable": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/bluespace_crystal"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/diamond": {
+  "vars": {
+   "name": "diamond",
+   "id": "diamond",
+   "desc": "Highly pressurized carbon",
+   "color": "#22c2d4",
+   "categories": {
+    "ore capable": true,
+    "rigid material": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   },
+   "coinType": {
+    "$type": "/obj/item/coin/diamond"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/glass": {
+  "vars": {
+   "name": "glass",
+   "id": "glass",
+   "desc": "Glass forged by melting sand.",
+   "color": "#dae6f0",
+   "alpha": 210,
+   "categories": {
+    "rigid material": true
+   },
+   "integrityModifier": 0.1,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/glass"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/gold": {
+  "vars": {
+   "name": "gold",
+   "id": "gold",
+   "desc": "Gold",
+   "color": "#f0972b",
+   "strengthModifier": 1.2,
+   "categories": {
+    "ore capable": true,
+    "rigid material": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/gold"
+   },
+   "coinType": {
+    "$type": "/obj/item/coin/gold"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/iron": {
+  "vars": {
+   "name": "iron",
+   "id": "iron",
+   "desc": "Common iron ore often found in sedimentary and igneous layers of the crust.",
+   "color": "#878687",
+   "categories": {
+    "ore capable": true,
+    "rigid material": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "coinType": {
+    "$type": "/obj/item/coin/iron"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/plasma": {
+  "vars": {
+   "name": "plasma",
+   "id": "plasma",
+   "desc": "Isn't plasma a state of matter? Oh whatever.",
+   "color": "#c716b8",
+   "categories": {
+    "ore capable": true,
+    "rigid material": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   },
+   "coinType": {
+    "$type": "/obj/item/coin/plasma"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/plastic": {
+  "vars": {
+   "name": "plastic",
+   "id": "plastic",
+   "desc": "plastic",
+   "color": "#caccd9",
+   "strengthModifier": 0.85,
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/plastic"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/silver": {
+  "vars": {
+   "name": "silver",
+   "id": "silver",
+   "desc": "Silver",
+   "color": "#bdbebf",
+   "categories": {
+    "ore capable": true,
+    "rigid material": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   },
+   "coinType": {
+    "$type": "/obj/item/coin/silver"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/titanium": {
+  "vars": {
+   "name": "titanium",
+   "id": "titanium",
+   "desc": "Titanium",
+   "color": "#b3c0c7",
+   "strengthModifier": 1.3,
+   "categories": {
+    "ore capable": true,
+    "rigid material": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/titanium"
+   }
+  },
+  "parent": "/datum/material"
+ },
+ "/datum/material/uranium": {
+  "vars": {
+   "name": "uranium",
+   "id": "uranium",
+   "desc": "Uranium",
+   "color": "#1fb83b",
+   "categories": {
+    "ore capable": true,
+    "rigid material": true
+   },
+   "sheetType": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   },
+   "coinType": {
+    "$type": "/obj/item/coin/uranium"
+   }
+  },
+  "parent": "/datum/material"
+ }
+}

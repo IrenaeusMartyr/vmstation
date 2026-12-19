@@ -1,0 +1,64 @@
+{
+ "/obj/effect/anomaly": {
+  "vars": {
+   "name": "anomaly",
+   "desc": "A mysterious anomaly, seen commonly only in the region of space that the station orbits...",
+   "iconState": "bhole3",
+   "density": false,
+   "anchored": true,
+   "lightRange": 3,
+   "movechance": 70,
+   "lifespan": 990
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/anomaly/bhole": {
+  "vars": {
+   "name": "vortex anomaly",
+   "iconState": "bhole3",
+   "desc": "That's a nice station you have there. It'd be a shame if something happened to it."
+  },
+  "parent": "/obj/effect/anomaly"
+ },
+ "/obj/effect/anomaly/bluespace": {
+  "vars": {
+   "name": "bluespace anomaly",
+   "icon": "icons/obj/projectiles.dmi",
+   "iconState": "bluespace",
+   "density": true
+  },
+  "parent": "/obj/effect/anomaly"
+ },
+ "/obj/effect/anomaly/flux": {
+  "vars": {
+   "name": "flux wave anomaly",
+   "iconState": "electricity2",
+   "density": true,
+   "canshock": 0,
+   "shockdamage": 20,
+   "explosive": true
+  },
+  "parent": "/obj/effect/anomaly"
+ },
+ "/obj/effect/anomaly/grav": {
+  "vars": {
+   "name": "gravitational anomaly",
+   "iconState": "shield2",
+   "density": false,
+   "boing": 0
+  },
+  "parent": "/obj/effect/anomaly"
+ },
+ "/obj/effect/anomaly/grav/high": {
+  "vars": {},
+  "parent": "/obj/effect/anomaly/grav"
+ },
+ "/obj/effect/anomaly/pyro": {
+  "vars": {
+   "name": "pyroclastic anomaly",
+   "iconState": "mustard",
+   "ticks": 0
+  },
+  "parent": "/obj/effect/anomaly"
+ }
+}

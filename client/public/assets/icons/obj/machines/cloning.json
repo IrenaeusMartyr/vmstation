@@ -1,0 +1,90 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "pod_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "pod_1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "pod_g": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "pod_0_maintenance": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "scanner": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "scanner_occupied": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "scanner_open": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "scanner_maintenance": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scanner_open_maintenance": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scanner_unpowered": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scanner_open_unpowered": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

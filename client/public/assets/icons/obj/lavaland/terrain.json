@@ -1,0 +1,40 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 4,
+ "states": {
+  "geyser": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geyser_acid": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    80.0
+   ],
+   "loop": 1,
+   "rewind": 1
+  },
+  "geyser_soup": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    25.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ],
+   "loop": 1
+  }
+ }
+}

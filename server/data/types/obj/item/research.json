@@ -1,0 +1,11 @@
+{
+ "/obj/item/research": {
+  "vars": {
+   "name": "research",
+   "icon": "icons/obj/stock_parts.dmi",
+   "iconState": "capacitor",
+   "desc": "A debug item for research."
+  },
+  "parent": "/obj/item"
+ }
+}

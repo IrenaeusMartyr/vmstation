@@ -1,0 +1,47 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "closing": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    4.0
+   ]
+  },
+  "opening": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    4.0
+   ]
+  },
+  "open": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "closed": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

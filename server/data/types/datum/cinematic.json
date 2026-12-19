@@ -1,0 +1,89 @@
+{
+ "/datum/cinematic": {
+  "vars": {
+   "id": 1,
+   "watching": [],
+   "locked": [],
+   "isGlobal": false,
+   "cleanupTime": 300,
+   "stopOoc": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/cinematic/clownop": {
+  "vars": {
+   "id": 12,
+   "cleanupTime": 100
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/cult": {
+  "vars": {
+   "id": 8
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/cult_nuke": {
+  "vars": {
+   "id": 13
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/fake": {
+  "vars": {
+   "id": 9,
+   "cleanupTime": 100
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/malf": {
+  "vars": {
+   "id": 7
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/no_core": {
+  "vars": {
+   "id": 10,
+   "cleanupTime": 100
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/nuke_annihilation": {
+  "vars": {
+   "id": 6
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/nuke_far": {
+  "vars": {
+   "id": 11,
+   "cleanupTime": 0
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/nuke_miss": {
+  "vars": {
+   "id": 5
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/nuke_selfdestruct": {
+  "vars": {
+   "id": 2
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/nuke_selfdestruct_miss": {
+  "vars": {
+   "id": 3
+  },
+  "parent": "/datum/cinematic"
+ },
+ "/datum/cinematic/nuke_win": {
+  "vars": {
+   "id": 4
+  },
+  "parent": "/datum/cinematic"
+ }
+}

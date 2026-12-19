@@ -1,0 +1,25 @@
+{
+ "/obj/item/golem_shell": {
+  "vars": {
+   "name": "incomplete free golem shell",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "construct",
+   "desc": "The incomplete body of a golem. Add ten sheets of any mineral to finish.",
+   "shellType": {
+    "$type": "/obj/effect/mob_spawn/human/golem"
+   },
+   "hasOwner": false,
+   "wClass": 4
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/golem_shell/servant": {
+  "vars": {
+   "name": "incomplete servant golem shell",
+   "shellType": {
+    "$type": "/obj/effect/mob_spawn/human/golem/servant"
+   }
+  },
+  "parent": "/obj/item/golem_shell"
+ }
+}

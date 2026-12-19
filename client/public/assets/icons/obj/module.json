@@ -1,0 +1,462 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "std_mod": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blank_mod": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "card_mod": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "power_mod": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "id_mod": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abductor_mod": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clock_mod": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    6.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "mainboard": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mcontroller": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cyborg_upgrade": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cyborg_upgrade1": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cyborg_upgrade2": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cyborg_upgrade3": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cyborg_upgrade4": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secmodschematic": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airalarm_electronics": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_electronics": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cyborg_upgrade5": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "selfrepair_off": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "selfrepair_on": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "card_mini": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cpu": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cpu_adv": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cpu_super": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "cpuboard": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cpuboard_adv": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cpuboard_super": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "ram": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "net_wired": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radio": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radio_mini": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radio_micro": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harddisk": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harddisk_mini": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harddisk_micro": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cell_con": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cell_con_micro": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cell": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cell_mini": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cell_micro": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charger_pda": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charger_lambda": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charger_APC": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charger_wire": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ssd_large": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ssd": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ssd_mini": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ssd_micro": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cddrive": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flopdrive": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "printer": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "printer_mini": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart_connector": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespacearray": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prizevendor": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "depositbox": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beaker_holder": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "servo": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nucleardisk": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "datadisk0": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk1": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk2": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk3": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk4": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk5": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk6": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk_gene": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ash_plating": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk_hydro": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "boris": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "boris_recharging": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "holodisk": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "cargodisk": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "command": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "generic": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "security": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "science": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "service": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medical": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engineering": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supply": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

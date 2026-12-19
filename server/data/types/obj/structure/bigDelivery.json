@@ -1,0 +1,15 @@
+{
+ "/obj/structure/bigDelivery": {
+  "vars": {
+   "name": "large parcel",
+   "desc": "A large delivery parcel.",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "deliverycloset",
+   "density": true,
+   "mouseDragPointer": 1,
+   "giftwrapped": false,
+   "sortTag": 0
+  },
+  "parent": "/obj/structure"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "silencer": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gizmo": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wonderprod": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wonderprodStun": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wonderprodSleep": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wonderprodCuff": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wonderprodProbe": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

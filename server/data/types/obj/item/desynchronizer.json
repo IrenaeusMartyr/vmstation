@@ -1,0 +1,24 @@
+{
+ "/obj/item/desynchronizer": {
+  "vars": {
+   "name": "desynchronizer",
+   "desc": "An experimental device that can temporarily desynchronize the user from spacetime, effectively making them disappear while it's active.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "desynchronizer",
+   "itemState": "electronic",
+   "wClass": 2,
+   "itemFlags": 128,
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "materials": {
+    "/datum/material/iron": 250,
+    "/datum/material/glass": 500
+   },
+   "maxDuration": 3000,
+   "duration": 300,
+   "lastUse": 0,
+   "nextUse": 0
+  },
+  "parent": "/obj/item"
+ }
+}

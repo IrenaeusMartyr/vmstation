@@ -1,0 +1,881 @@
+<!-- imported from https://tgstation13.org/wiki/Understanding_SS13_code (revision 17881 of 2017-01-19, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>Other related guides: <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a> and <a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>
+</p><p><b>NOTE!!</b> This guide uses terms very loosely. Experienced coders, please don't get at me over what an object is and what a method and so forth. This guide is intended <b>solely for the new coder.</b> The rest of you... don't read it as you'll only get mad at me.
+</p><p><b>NOTE 2!!</b> /tg/station was written in DM, BYOND's own language. /vm/station is the same game, object for object and proc for proc, written again in <b>TypeScript</b>, and it runs in a web browser with no BYOND anywhere. This guide follows the old one section by section, so if you learned from that one you'll know where you are. If you already know DM and just want to know what everything is called now, skip to <a href="#From_DM_to_TypeScript">the table at the bottom</a>.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#The_tools"><span class="tocnumber">1</span> <span class="toctext">The tools</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#File_tree"><span class="tocnumber">1.1</span> <span class="toctext">File tree</span></a>
+</li>
+<li class="toclevel-2 tocsection-3"><a href="#Objects_tree"><span class="tocnumber">1.2</span> <span class="toctext">Objects tree</span></a>
+</li>
+<li class="toclevel-2 tocsection-4"><a href="#Text_editor"><span class="tocnumber">1.3</span> <span class="toctext">Text editor</span></a>
+</li>
+<li class="toclevel-2 tocsection-5"><a href="#Icons_editor"><span class="tocnumber">1.4</span> <span class="toctext">Icons editor</span></a>
+</li>
+<li class="toclevel-2 tocsection-6"><a href="#Map_editor"><span class="tocnumber">1.5</span> <span class="toctext">Map editor</span></a>
+</li>
+<li class="toclevel-2 tocsection-7"><a href="#Error_report_panel"><span class="tocnumber">1.6</span> <span class="toctext">Error report panel</span></a>
+</li>
+<li class="toclevel-2 tocsection-8"><a href="#Compile_and_run"><span class="tocnumber">1.7</span> <span class="toctext">Compile and run</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-9"><a href="#Code_components"><span class="tocnumber">2</span> <span class="toctext">Code components</span></a>
+<ul>
+<li class="toclevel-2 tocsection-10"><a href="#Variables"><span class="tocnumber">2.1</span> <span class="toctext">Variables</span></a>
+<ul>
+<li class="toclevel-3 tocsection-11"><a href="#List"><span class="tocnumber">2.1.1</span> <span class="toctext">List</span></a>
+</li>
+<li class="toclevel-3 tocsection-12"><a href="#Other_Types"><span class="tocnumber">2.1.2</span> <span class="toctext">Other Types</span></a>
+</li>
+<li class="toclevel-3 tocsection-13"><a href="#Included_variables"><span class="tocnumber">2.1.3</span> <span class="toctext">Included variables</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-14"><a href="#Included_instructions"><span class="tocnumber">2.2</span> <span class="toctext">Included instructions</span></a>
+</li>
+<li class="toclevel-2 tocsection-15"><a href="#Conditionals"><span class="tocnumber">2.3</span> <span class="toctext">Conditionals</span></a>
+<ul>
+<li class="toclevel-3 tocsection-16"><a href="#=_vs._==="><span class="tocnumber">2.3.1</span> <span class="toctext">= vs. ===</span></a>
+</li>
+<li class="toclevel-3 tocsection-17"><a href="#Switch-case_statement"><span class="tocnumber">2.3.2</span> <span class="toctext">Switch-case statement</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-18"><a href="#Loops"><span class="tocnumber">2.4</span> <span class="toctext">Loops</span></a>
+<ul>
+<li class="toclevel-3 tocsection-19"><a href="#While"><span class="tocnumber">2.4.1</span> <span class="toctext">While</span></a>
+</li>
+<li class="toclevel-3 tocsection-20"><a href="#For"><span class="tocnumber">2.4.2</span> <span class="toctext">For</span></a>
+</li>
+<li class="toclevel-3 tocsection-21"><a href="#For_(foreach)"><span class="tocnumber">2.4.3</span> <span class="toctext">For (foreach)</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-22"><a href="#Procs"><span class="tocnumber">2.5</span> <span class="toctext">Procs</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-23"><a href="#What_is_an_object?"><span class="tocnumber">3</span> <span class="toctext">What is an object?</span></a>
+<ul>
+<li class="toclevel-2 tocsection-24"><a href="#Hierarchy_and_Inheritance"><span class="tocnumber">3.1</span> <span class="toctext">Hierarchy and Inheritance</span></a>
+</li>
+<li class="toclevel-2 tocsection-25"><a href="#super"><span class="tocnumber">3.2</span> <span class="toctext">super</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-26"><a href="#Area,_Mob,_Obj_and_Turf_organization"><span class="tocnumber">4</span> <span class="toctext">Area, Mob, Obj and Turf organization</span></a>
+</li>
+<li class="toclevel-1 tocsection-27"><a href="#Hooks"><span class="tocnumber">5</span> <span class="toctext">Hooks</span></a>
+</li>
+<li class="toclevel-1 tocsection-28"><a href="#Subsystems"><span class="tocnumber">6</span> <span class="toctext">Subsystems</span></a>
+</li>
+<li class="toclevel-1 tocsection-29"><a href="#Tests"><span class="tocnumber">7</span> <span class="toctext">Tests</span></a>
+</li>
+<li class="toclevel-1 tocsection-30"><a href="#From_DM_to_TypeScript"><span class="tocnumber">8</span> <span class="toctext">From DM to TypeScript</span></a>
+</li>
+</ul>
+</div>
+<h2><span class="mw-headline" id="The_tools">The tools</span></h2>
+<p>DreamMaker was one program that did six jobs: the file tree, the object tree, the text editor, the icons editor, the map editor and the error report panel. There is no DreamMaker here, so each of those jobs is now done by something else. You will need <b>Node.js</b> (20 or newer) to run the game, a text editor, and Python 3 if you want the map editor. All of it is free.
+</p>
+<h3><span class="mw-headline" id="File_tree">File tree</span></h3>
+<p>The code is sorted into folders. Your text editor will show them down its left side, exactly like DreamMaker's 'File' tab did. The ones that matter:
+</p>
+<table class="wikitable" style="background-color:#FFFFDD;" width="90%">
+<tr>
+<th style="background-color:orange;">Folder
+</th>
+<th style="background-color:orange;">What is in it
+</th></tr>
+<tr>
+<th><tt>server/src/engine</tt>
+</th>
+<td>The things DM had built in, written out: datums, atoms, movables, objs, items, mobs, turfs and areas, the world, and the type registry.
+</td></tr>
+<tr>
+<th><tt>server/src/game</tt>
+</th>
+<td>Everything gameplay. Mobs, machines, items, antagonists, atmospherics, chemistry... If it was in the old <tt>code/game</tt> or <tt>code/modules</tt>, it is here.
+</td></tr>
+<tr>
+<th><tt>server/src/controllers</tt>
+</th>
+<td>The master controller and its subsystems.
+</td></tr>
+<tr>
+<th><tt>server/src/admin</tt>
+</th>
+<td>Admin verbs, the admin panels and bans.
+</td></tr>
+<tr>
+<th><tt>server/src/net</tt>
+</th>
+<td>Players (what DM called clients) and the connection to their browsers.
+</td></tr>
+<tr>
+<th><tt>server/data/types</tt>
+</th>
+<td>Every object's path and its variables. See below.
+</td></tr>
+<tr>
+<th><tt>server/data/maps</tt>
+</th>
+<td>The maps.
+</td></tr>
+<tr>
+<th><tt>server/test</tt>
+</th>
+<td>The tests, one file for each system.
+</td></tr>
+<tr>
+<th><tt>client/src</tt>
+</th>
+<td>The half of the game that runs in the player's browser: drawing the map, the HUD, chat and windows.
+</td></tr>
+<tr>
+<th><tt>client/public/assets</tt>
+</th>
+<td>Sprites and sounds.
+</td></tr>
+<tr>
+<th><tt>shared/src</tt>
+</th>
+<td>The few things both halves need, like the directions.
+</td></tr>
+</table>
+<p>DreamMaker had ticks next to the files that were compiled in, and a common mistake was to forget to tick a new file. The same mistake exists here. A file is only run if another file <i>imports</i> it, and the list of imports is at the top of <tt>server/src/game/index.ts</tt>. If you write a new file and your object does nothing, you have most likely forgotten to add a line like this one to that list:
+</p>
+<pre>
+import "./items/hot_potato";
+</pre>
+<h3><span class="mw-headline" id="Objects_tree">Objects tree</span></h3>
+<p>What an object is is explained <a href="#What_is_an_object?">further down</a> in this guide, but for now we can say it is a list of things which you can place on the map, arranged in a hierarchy.
+</p><p>The tree is kept in <tt>server/data/types</tt>, in folders named after the paths. It holds every one of the old game's objects (more than 18,000 of them), each with its parent and the variables it sets. The coin, for example, is in <tt>server/data/types/obj/item/coin.json</tt>. To browse it as a tree with the sprites next to the names, open the map editor: its side panel is the old object tree.
+</p>
+<h3><span class="mw-headline" id="Text_editor">Text editor</span></h3>
+<p>Any text editor will do, as the code is plain text in files with the extension ".ts". Most people use <b>Visual Studio Code</b>, which is free and understands TypeScript without being told to: it underlines mistakes as you type, shows you what a variable is when you hover over it, and takes you to where something is defined when you hold Ctrl and click on its name. That last one is the single most useful thing in this guide. When you wonder what a proc does, go and read it.
+</p>
+<h3><span class="mw-headline" id="Icons_editor">Icons editor</span></h3>
+<p>There are no ".dmi" files. Each of them became a <i>sheet</i>: a ".png" picture holding all the sprites in a grid, and a ".json" text file next to it listing the icon states (their names, how many directions they have and how they are animated). A static state has one frame, a state can face 1 (south), 4 (NSEW) or 8 directions (full compass), and one sheet may only have icons of a certain size, just as before. You edit the picture in any graphics program. The <a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a> explains the format.
+</p>
+<h3><span class="mw-headline" id="Map_editor">Map editor</span></h3>
+<p>The maps are ".json" files in <tt>server/data/maps</tt>, and they have their own editor, opened with <tt>build/mapedit.sh</tt>. It displays the map with the game's sprites and has the same four groups: area, mob, object and turf. The Layers boxes choose which of them are shown (most commonly used to hide the areas overlay). Unlike DreamMaker's, it will open a map whether or not the code has errors in it. See the <a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>.
+</p>
+<h3><span class="mw-headline" id="Error_report_panel">Error report panel</span></h3>
+<p>The compiling errors now come from the TypeScript checker. It reads all of the code without running any of it and reports everything that cannot be right: a misspelled variable, text put where a number belongs, a proc called on something that might not exist. To run it:
+</p>
+<pre>
+cd server
+npm run typecheck
+</pre>
+<p>No output means no errors. Visual Studio Code runs the same checker by itself and lists what it finds in its 'Problems' panel at the bottom, which is the old error report panel in all but name.
+</p><p>Errors that only happen while the game runs (runtimes) are printed in the window the server is running in. Admins with debug rights can also read them in the game with the <b>View Runtimes</b> verb.
+</p>
+<h3><span class="mw-headline" id="Compile_and_run">Compile and run</span></h3>
+<p>The first time, install what the game needs:
+</p>
+<pre>
+build/install/install.sh
+</pre>
+<p>After that, to run the game while you work on it:
+</p>
+<pre>
+build/dev.sh
+</pre>
+<p>It prints an address (http://localhost:13131) to open in your browser, lets you in without an account, and starts a round after a 60 second lobby. There is no compile button, because the server restarts by itself every time you save a file. To check everything without running it (the client's build and the server's typecheck), use <tt>build/build.sh</tt>, and to run it the way a real server does, <tt>build/run.sh</tt>.
+</p>
+<h2><span class="mw-headline" id="Code_components">Code components</span></h2>
+<h3><span class="mw-headline" id="Variables">Variables</span></h3>
+<p>Variables are intended to store data. Variables are created like this: (creates variable with no defined value)
+</p>
+<pre>
+ let i;
+</pre>
+<p>To define a value in declaration do this:
+</p>
+<pre>
+ let i = 5;
+</pre>
+<p>or
+</p>
+<pre>
+ let i = "Hello World";
+</pre>
+<p>Once a variable has been defined, you cannot define another one with the same name, but you can go on changing its value:
+</p>
+<pre>
+ let i;
+ i = 2;
+ i = 6;
+ i = 12;
+</pre>
+<p>If the value is never going to change, write <tt>const</tt> instead of <tt>let</tt>. Most of the code does, and the checker will stop you if you try to change one by accident.
+</p><p>The big difference from DM is that a variable remembers <b>what kind</b> of thing it holds. A variable that started with 5 in it is a number for good, and putting "Hello World" in it afterwards is an error. You can say the kind yourself after a colon, and have to when you don't give a value to guess it from:
+</p>
+<pre>
+ let i: number;
+ let name: string = "Urist";
+ let dead: boolean = false;
+</pre>
+<p>Every line ends in a semicolon, and blocks of code go between curly brackets { }. The indentation DM cared so much about is only there to make it readable.
+</p>
+<h4><span class="mw-headline" id="List">List</span></h4>
+<p>A list is called an array. It is written with square brackets, and it must be told what it is a list of:
+</p>
+<pre>
+ const a: number[] = [];
+ const b = [1, 2, 3];
+ const names: string[] = ["heads", "tails"];
+</pre>
+<p>What DM called len is <tt>length</tt>. You add to a list with <tt>push</tt> and ask whether something is in it with <tt>includes</tt>:
+</p>
+<pre>
+ names.push("edge");
+ names.length          // 3
+ names.includes("heads") // true
+ names[0]              // "heads"
+</pre>
+<p><b>Lists are counted from 0.</b> In DM the first thing in a list was number 1. Here it is number 0, and the last one is number length - 1. This will bite you at least once.
+</p><p>DM's associative lists (a list where each thing has a value attached to it) are a separate thing here, called a Record or a Map:
+</p>
+<pre>
+ const price: Record&lt;string, number&gt; = { gold: 50, silver: 20 };
+ price["gold"]  // 50
+</pre>
+<h4><span class="mw-headline" id="Other_Types">Other Types</span></h4>
+<p>If you wish to store a coin somewhere in the variables of an object and use the coin's defined procs or variables, you'll have to define the variable in which you store the coin as a coin. The first example is a variable which holds either a coin or nothing. The second also creates a variable called D and sets it to a new coin, made at the place where the code is running.
+</p>
+<pre>
+ let C: Coin | null = null;
+ const D = world.spawn&lt;Coin&gt;("/obj/item/coin", this.loc);
+</pre>
+<p>That <tt>| null</tt> matters. If a variable might be empty, the checker makes you look before you use it. You will see a lot of question marks in the code for this: <tt>C?.value</tt> means "the coin's value, if there is a coin".
+</p><p>To use the name Coin in your file you have to import it from the file it is defined in. Your editor will offer to write that line for you.
+</p>
+<pre>
+ import { Coin } from "./office";
+</pre>
+<h4><span class="mw-headline" id="Included_variables">Included variables</span></h4>
+<p>In DM these were built into BYOND itself and not defined anywhere in the code. Here nothing is built in. They are ordinary variables, defined in the files of <tt>server/src/engine</tt>, where you can read them and the comments on them:
+</p>
+<p><tt>datum.ts</tt> - Datum vars
+<br /><tt>atom.ts</tt> - Atom vars
+<br /><tt>movable.ts</tt> - the vars of things that can move (objs and mobs)
+<br /><tt>mob.ts</tt> - Mob vars
+<br /><tt>server/src/net/player.ts</tt> - Client vars. A client is called a Player here.
+</p>
+<p>Their names are the old names with the underscores taken out and the next letter made a capital: icon_state is <tt>iconState</tt>, pixel_x is <tt>pixelX</tt>, w_class is <tt>wClass</tt>. This goes for every variable and proc in the game.
+</p>
+<h5><span class="mw-headline" id="Direction_(dir)_var">Direction (dir) var</span></h5>
+<p><b>North:</b> 1
+<br /><b>South:</b> 2
+<br /><b>East:</b> 4
+<br /><b>West:</b> 8
+<br /><b>Northeast:</b> 5 (1 + 4)
+<br /><b>Southeast:</b> 6 (2 + 4)
+<br /><b>Northwest:</b> 9 (1 + 8)
+<br /><b>Southwest:</b> 10 (2 + 8)
+</p>
+<p>They are numbered like this because dir uses the 'bitflag' methodology. You can read more about bitflags <a href="/wiki/Binary_flags" title="Binary flags">here.</a>  It is defined in binary, so...
+</p>
+<p><b>0001</b> is north
+<br /><b>0010</b> is south
+<br /><b>0100</b> is east
+<br /><b>1000</b> is west
+</p>
+<p>Combining these numbers yields north-east (0101), north-west (1001), south-east (0110) and south-west (1010). Tho other combinations (east-west(1100), north-south (0011), north-east-west (1101) and such) are possible for special uses. Smoothwall code is an example.
+</p><p>The numbers have names, so you never need to write them: NORTH, SOUTH, EAST, WEST, NORTHEAST and so on. They are in <tt>shared/src/dirs.ts</tt> along with the helpers for them, like <tt>turnAround(dir)</tt> (the opposite direction), <tt>turnDir(dir, degrees)</tt> and <tt>dirName(dir)</tt>.
+</p>
+<h5><span class="mw-headline" id="Atom_vars">Atom vars</span></h5>
+<p>These apply to all /obj, /turf, /area, /mob -type objects.
+</p>
+<p><b>contents: </b>List of objects which are inserted into another object. (plasma tanks in radiation arrays, ore in the smelter, etc.)
+<br /><b>density: </b>true/false - false means your mob can pass through (or over), true means you cannot
+<br /><b>desc: </b>string - Description, displayed upon examine
+<br /><b>dir: </b>1-10 - the direction the object is facing
+<br /><b>icon: </b>The sheet which contains the sprite for the icon
+<br /><b>iconState: </b>The name of the sprite in the sheet from icon
+<br /><b>overlays: </b>The images which are overlayed on the item. An object says what its overlays are in its <tt>buildOverlays()</tt> proc.
+<br /><b>layer: </b>If two objects are on the same tile and one has a higher layer number than the other, the one with the higher will be shown as above the one with the lower
+<br /><b>loc: </b>What the item is in: the floor it is lying on, the backpack it was put in or the mob holding it. Its X,Y,Z position is in <b>x</b>, <b>y</b> and <b>z</b>, and <tt>getTurf()</tt> gives the tile it is on, however many things it is inside.
+<br /><b>lightRange: </b>How much does it glow? (DM's luminosity. <b>lightPower</b> and <b>lightColor</b> go with it.)
+<br /><b>name: </b>The name, displayed when you hover your mouse over the item
+<br /><b>opacity: </b>Can you see through it?
+<br /><b>pixelX, pixelY: </b>Set if the item on the map is nudged a few pixels to either side. Used with APC's, Request Consoles, Fire alarms, etc.
+<br /><b>type: </b>Type is the path of the object. A coin would have it's type variable set to: /obj/item/coin
+</p>
+<p>Changing the ones that decide how a thing looks (icon, iconState, dir, layer, name, the pixel offsets) tells every player who can see it to redraw it. You don't have to do anything for that to happen.
+</p>
+<h3><span class="mw-headline" id="Included_instructions">Included instructions</span></h3>
+<p>The built in procs went the same way as the built in variables: they are written out in <tt>server/src/engine</tt>, and you can read any of them. The ones you'll meet in nearly every file:
+</p>
+<p><tt>prob(50)</tt> - true that many times out of 100
+<br /><tt>pick(list)</tt> - a random thing from a list
+<br /><tt>rand(1, 6)</tt> - a random whole number from the first to the second
+<br /><tt>world.spawn(path, loc)</tt> - makes a new object of that path in that place
+<br /><tt>thing.qdel()</tt> - deletes it
+<br /><tt>thing.isType(path)</tt> - is it that path, or a child of it?
+<br /><tt>user.toChat(text)</tt> - writes text in one player's chat
+<br /><tt>thing.visibleMessage(text)</tt> - writes text in the chat of everyone who can see the thing
+<br /><tt>thing.playSound(file, volume)</tt> - plays a sound from where the thing is
+<br /><tt>thing.addTimer(what, time)</tt> - does something later. Time is in 1/10 of a second, as it always was.
+<br /><tt>user.doAfter(time, target)</tt> - the progress bar. True if the user stood still to the end of it.
+</p>
+<p>prob, pick and rand live in <tt>server/src/game/util.ts</tt> with a hundred other small helpers. Have a look through it before you write one of your own.
+</p>
+<h3><span class="mw-headline" id="Conditionals">Conditionals</span></h3>
+<p>Conditionals are statements which determine how the code will be executed, depending on a condition. The most common conditional is the IF statement
+</p>
+<h4><span class="mw-headline" id="=_vs._===">= vs. ===</span></h4>
+<pre>
+ let a;
+ a = 14;
+ if (a === 14) {
+   world.broadcast(`A has the value ${a}`);
+ } else {
+   world.broadcast("A is not 14");
+ }
+</pre>
+<p>As in the example above, the single = means you assign the value on the right to the variable on the left. In the example above, the variable a was assigned the value 14 (a = 14)
+</p><p>The triple === is used to compare two values. It's most commonly used in the if statement. In the example above you can see we compared the variable a to 14 (a === 14). This determines how the if will react. (DM's double == exists too, but it thinks 14 and "14" are equal, and so nobody uses it.)
+</p><p>The example shows a simple if statement. If statements work by first checking if the statement in the brackets, in the case above a === 14, is true or not. If it's true, it will proceed to execute the code in the curly brackets after it. In the other case, if the statement is not true, it will jump to the else statement and execute the code in the brackets after that. It will only jump to the else statement if one is present. In the example, if a was not 14, it would execute world.broadcast("A is not 14")
+</p><p>world.broadcast is what <tt>world &lt;&lt;</tt> was: it writes to everyone. And the text in `backticks` is how you put a variable into text. Where DM had "[a]", here it's `${a}`.
+</p>
+<p>Comparison operators include:
+<br /><b>===</b> Is Equal To
+<br /><b>!==</b> Is Not Equal To
+<br /><b>&lt;</b> Less than
+<br /><b>&gt;</b> More than
+<br /><b>&lt;=</b> Less or equal
+<br /><b>&gt;=</b> More or equal
+</p>
+<p>And to make one condition out of several:
+<br /><b>&amp;&amp;</b> And - both must be true
+<br /><b>||</b> Or - either will do
+<br /><b>!</b> Not - true if what follows is false
+</p>
+<pre>
+ if (!user.isType("/mob/living") || this.broken) {
+   return;
+ }
+</pre>
+<p>That one reads: if the user is not a living mob, or this thing is broken, stop here.
+</p>
+<h4><span class="mw-headline" id="Switch-case_statement">Switch-case statement</span></h4>
+<p>When one variable decides between many things, a switch is tidier than a pile of ifs. Each case ends with <tt>break</tt> (or a return). If you leave it out, the code carries on into the next case, which DM never did.
+</p>
+<pre>
+ switch (this.state) {
+   case 0:
+     desc = "It's just a frame.";
+     break;
+   case 1:
+     desc = "It has no shelves.";
+     break;
+   default:
+     desc = "It's a bookcase.";
+ }
+</pre>
+<h3><span class="mw-headline" id="Loops">Loops</span></h3>
+<h4><span class="mw-headline" id="While">While</span></h4>
+<p>Repeats the code in its brackets for as long as the condition is true. Make sure something inside it will one day make the condition false, or the whole server stops and waits for a loop that never ends.
+</p>
+<pre>
+ let amount = 5;
+ while (amount &gt; 0) {
+   world.spawn("/obj/item/coin", this.loc);
+   amount--;
+ }
+</pre>
+<h4><span class="mw-headline" id="For">For</span></h4>
+<p>The counting loop. In its brackets go where to start, when to carry on and what to do after each turn. <tt>i++</tt> means "add 1 to i".
+</p>
+<pre>
+ for (let i = 0; i &lt; 5; i++) {
+   world.spawn("/obj/item/coin", this.loc);
+ }
+</pre>
+<h4><span class="mw-headline" id="For_(foreach)">For (foreach)</span></h4>
+<p>Goes through a list and runs the code once for each thing in it. This is the one you'll use most.
+</p>
+<pre>
+ for (const A of this.contents) {
+   A.forceMove(this.loc);
+ }
+</pre>
+<p>DM's version could pick out only the things of one type as it went (for(var/obj/item/I in contents)). Here you ask about each one yourself and <tt>continue</tt> (skip to the next) if it's not what you wanted:
+</p>
+<pre>
+ for (const I of this.contents) {
+   if (!(I instanceof Item)) continue;
+   user.toChat(`There is ${I.aName()} inside.`);
+ }
+</pre>
+<h3><span class="mw-headline" id="Procs">Procs</span></h3>
+<p>A proc is a named piece of code that you can run (call) from elsewhere. Other languages call them functions, or methods when they belong to an object, and those are the words your editor will use. It can be given values to work on in its brackets, and it can give one back with <tt>return</tt>.
+</p>
+<pre>
+ flip(user: Mob): string {
+   const side = pick(this.sideslist);
+   user.toChat(`You flip the coin. It lands on ${side}.`);
+   return side;
+ }
+</pre>
+<p>This one takes the mob who is flipping and gives back text. Like variables, what goes in and what comes out have their kinds written after colons. It is called like this:
+</p>
+<pre>
+ const result = coin.flip(user);
+</pre>
+<p>Notice there's no <tt>src</tt> and no <tt>usr</tt>. The object the proc belongs to is <tt>this</tt>, and it must be written every time: <tt>this.sideslist</tt>, never just sideslist. And usr is gone altogether. A proc that needs to know who did something is told who, the way flip is told above.
+</p><p>Some things take time: a progress bar, a question put to a player. DM would simply stop in the middle of the proc and sleep. Here a proc that waits has <tt>async</tt> before its name and <tt>await</tt> before the thing it waits for. The rest of the game carries on meanwhile, so after an await always check that the world is still how you left it.
+</p>
+<pre>
+ async carve(user: Mob) {
+   user.toChat("You begin to carve out the book...");
+   if (!(await user.doAfter(30, this))) return;
+   user.toChat("You carve out the pages.");
+ }
+</pre>
+<h2><span class="mw-headline" id="What_is_an_object?">What is an object?</span></h2>
+<p>SS13 was coded in Byond, which is an object oriented programming language, and so is TypeScript. Please note that by object here i do not mean an item or machine in-game. For this intro alone i will speak of objects as I'll define them here.
+</p><p>An object can be any defined path in the game. Examples include:
+</p>
+<pre>
+ /obj/item/melee/transforming/energy/sword
+ /turf/open/floor
+ /area
+ /atom
+</pre>
+<p>An object is made out of both <a href="#Variables">variables</a> and <a href="#Procs">procs</a>
+</p><p>In DM both were written in one place. Here they are kept apart. The <b>variables</b> of every path are in the type tree (<tt>server/data/types</tt>), and the <b>procs</b> are in a <i>class</i> in the code. Here's an example of an object:
+</p>
+<pre>
+import { registerType } from "../../engine/registry";
+import { defineType } from "../../engine/typetree";
+import { world } from "../../engine/world";
+import { prob } from "../util";
+import { Floor } from "./turfs";
+
+defineType("/turf/open/floor/gold_spot", "/turf/open/floor", {
+  name: "Gold Area",
+  desc: "This plot may have spawned gold!",
+});
+
+export class GoldSpot extends Floor {
+  override type = "/turf/open/floor/gold_spot";
+  spawnedGold = false;
+
+  override initialize() {
+    super.initialize();
+    this.spawnGold();
+  }
+
+  spawnGold() {
+    if (prob(50)) {
+      world.spawn("/obj/item/stack/sheet/mineral/gold", this);
+      this.spawnedGold = true;
+    }
+  }
+}
+registerType("/turf/open/floor/gold_spot", GoldSpot);
+</pre>
+<p>From the top:
+</p>
+<ul><li> The <b>import</b> lines fetch the things this file uses from the files they are defined in.
+</li>
+<li> <b>defineType</b> adds a new path to the type tree: its path, its parent, and the variables it sets. You only need it for objects that are new. The 18,000 that came from the old game are already in the tree.
+</li>
+<li> <b>class GoldSpot extends Floor</b> starts the code for our object and says its parent is the floor's code.
+</li>
+<li> <b>spawnedGold</b> is a new variable, and <b>spawnGold()</b> a new proc.
+</li>
+<li> <b>initialize()</b> is run when one of these is made. It is what New() and Initialize() were.
+</li>
+<li> <b>registerType</b> ties the class to the path. Without it the game does not know the class is there.
+</li></ul>
+<p>Most objects never get a class. When the game makes a /obj/item/storage/toolbox/mechanical, it walks up the path (mechanical, toolbox, storage, item...) until it finds one that somebody registered a class for, makes one of those, and then sets the variables the type tree lists for the exact path. So a blue toolbox with different tools in it is only a few lines in the tree. <b>You only write a class when the thing actually does something different.</b>
+</p><p>One catch: a variable from the tree is only set if the class has a variable of that name. If you give your new path a variable the code has never heard of, nothing happens until you add it to the class too, as spawnedGold was above.
+</p>
+<h3><span class="mw-headline" id="Hierarchy_and_Inheritance">Hierarchy and Inheritance</span></h3>
+<p>Objects inherit all it's parent's variables and procs. This means that an object defined as /obj/item/storage/box has all the variables of /obj/item/storage, /obj/item, /obj and also /atom, but we'll get to that one later. In the above example, initialize() was an instance of a proc which was inherited from the parent object. This is why it has the word <tt>override</tt> in front of it: it is already defined in the parent object, and we are replacing it. You should however know that initialize() was redefined here, so it no longer acts the same way as in the parent objects. The checker insists on that word, and will also tell you if you write override on something the parents don't have (usually a spelling mistake).
+</p><p>An example of an inherited variable are the name and desc (description) variables. Both were redefined tho. spawnedGold, however, is a new variable. One which the parent object does not have.
+</p><p>If we define the following two objects...
+</p>
+<pre>
+defineType("/turf/open/floor/gold_spot/plot1", "/turf/open/floor/gold_spot", {});
+defineType("/turf/open/floor/gold_spot/plot2", "/turf/open/floor/gold_spot", { name: "Second Gold Area" });
+</pre>
+<p>...we just defined two child objects of /turf/open/floor/gold_spot and they inherited all the procs and vars that /turf/open/floor/gold_spot has including all those which /turf/open/floor/gold_spot inherited from their parent (/turf/open/floor). Neither needed a class. They use GoldSpot's, because it is the nearest one up the path.
+</p>
+<h3><span class="mw-headline" id="super">super</span></h3>
+<pre>
+ super.initialize();
+</pre>
+<p>is something you will often see in the code. In DM this was written ..() and it calls the parent object's proc with the same name. It is not automatically executed even if not added, nor is it required to be at the proc's start. These are usually added in initialize(), destroy() and attackBy() procs to get to the original definition in the common parent. These common definitions usually ensure things are properly handled.
+</p><p>Unlike ..(), super has to be told which proc, and has to be handed the arguments again: <tt>super.attackBy(W, user, params)</tt>.
+</p>
+<h2><span class="mw-headline" id="Area,_Mob,_Obj_and_Turf_organization">Area, Mob, Obj and Turf organization</span></h2>
+<pre>
+ /datum
+   /atom
+     /area --All objects in here are areas, which are used in mapping to define the extent of an APC's power coverage, lighting, atmos, etc.
+     /mob
+       /dead --ghosts, and players in the lobby
+       /living
+         /carbon --humans, monkeys and aliens
+         /silicon --AI and cyborgs
+         /simple_animal --pets, monsters, bots and most other creatures
+     /obj
+       /effect --Landmarks, trigger objects, effects and decals
+       /item --everything which you can pick up
+         /clothing --most of the clothing you can wear
+         /storage --belts, backpacks, boxes and toolboxes
+         /stack --the things which you can stack, such as rods, floor tiles and materials
+         /reagent_containers --beakers, bottles, pills, food and drink
+         /gun --guns
+       /machinery --machines which use power, process every tick and are generally unmovable
+       /structure --objects which don't require processing every tick or power, examples include windows, grilles, bookcases etc.
+     /turf
+       /open --turfs you can walk on
+         /floor --floors with air
+           /plasteel --the common station floor tile
+             /airless --floors without air (ALWAYS use these for areas exposed to space)
+           /plating --plating
+             /airless --airless plating
+         /space --it's space
+       /closed --turfs you can't
+         /wall --walls
+           /r_wall --reinforced walls
+         /mineral --asteroid rock
+         /indestructible --everything used on centcom and places which must never be broken into.
+</pre>
+<p>The first few steps of that tree are the classes in <tt>server/src/engine</tt>: Datum, Atom, Movable (the parent of everything that can move), Obj, Item, Mob, Turf and Area. Everything below them is in <tt>server/src/game</tt>. A great many paths that are not atoms hang straight off /datum as well: reagents, species, jobs, antagonists, events, research designs, cargo packs.
+</p>
+<h2><span class="mw-headline" id="Hooks">Hooks</span></h2>
+<p>One thing that has no section in the old guide. When something happens that many parts of the game care about, the code announces it on <tt>world.events</tt>, and whoever is interested listens. It does the job of DM's signals, and of a lot of procs which existed only to be overridden.
+</p>
+<pre>
+world.events.on("mobDeath", (victim: Mob) =&gt; {
+  world.broadcast(`${victim.name} has died!`);
+});
+</pre>
+<p>That is a whole feature in three lines, and it didn't touch the mob's code. The game announces the round starting and ending (roundStart, roundEnd), players joining, mobs dying, things being clicked, said and heard, and a great deal more. Search the code for <tt>world.events.emit(</tt> to see everything that is announced, and for <tt>world.events.on(</tt> to see who is listening.
+</p>
+<h2><span class="mw-headline" id="Subsystems">Subsystems</span></h2>
+<p>The master controller is here too, and works as it did. A subsystem is an object with a <b>wait</b> (how often it runs, in 1/10 of a second) and a <b>fire()</b> proc (what it does each time), handed to the master controller with <tt>Master.add()</tt>. They are in <tt>server/src/controllers/subsystems.ts</tt>, under their old names: SSmachines, SSmobs, SSobj and the rest.
+</p><p>You will rarely write one. What you will do is ask one to run your object's <b>process()</b> proc, as machines and anything with a timer in it do:
+</p>
+<pre>
+  activate() {
+    SSobj.processing.add(this);
+  }
+
+  process(seconds: number) {
+    if (!this.active) return PROCESS_KILL;
+    this.charge -= 1;
+  }
+</pre>
+<p>SSobj calls process() every two seconds for as long as the object is on its list. Returning PROCESS_KILL takes it off again.
+</p>
+<h2><span class="mw-headline" id="Tests">Tests</span></h2>
+<p>DM coders tested a change by compiling, joining and trying it. Do that. But there is a second way here, and changes are expected to come with it: a <i>test</i> is a small file which starts the real game on a small map, does something, and checks what happened. They are in <tt>server/test</tt>, one for each system.
+</p>
+<pre>
+test("a coin is worth a credit", async () =&gt; {
+  const { bootGame } = await import("../src/game/index");
+  const { world } = await import("../src/engine/world");
+  await bootGame();
+  const coin = world.spawn&lt;any&gt;("/obj/item/coin", null);
+  assert.equal(coin.value, 1);
+});
+</pre>
+<p>To run one of them:
+</p>
+<pre>
+cd server
+VMSTATION_ENV=testing npx tsx --test --test-force-exit test/featurefix.test.ts
+</pre>
+<p>A test that passes today will still be there in a year to complain when somebody breaks your feature. <tt>build/test.sh</tt> runs all of them, which takes a very long time. Run the ones for what you changed.
+</p>
+<h2><span class="mw-headline" id="From_DM_to_TypeScript">From DM to TypeScript</span></h2>
+<p>For those who knew the old code. Every file that was ported says in its comments which .dm file and which procs it came from, so searching the code for the old name of a proc will usually find the new one.
+</p>
+<table class="wikitable" style="background-color:#FFFFDD;" width="90%">
+<tr>
+<th style="background-color:orange;">In DM
+</th>
+<th style="background-color:orange;">Here
+</th>
+<th style="background-color:orange;">Notes
+</th></tr>
+<tr>
+<td><tt>src</tt>
+</td>
+<td><tt>this</tt>
+</td>
+<td>Always written out: this.name, this.loc.
+</td></tr>
+<tr>
+<td><tt>usr</tt>
+</td>
+<td><tt>(nothing)</tt>
+</td>
+<td>Procs are handed the user as an argument.
+</td></tr>
+<tr>
+<td><tt>var/x = 5</tt>
+</td>
+<td><tt>let x = 5; or const x = 5;</tt>
+</td>
+<td>In a class, just x = 5;
+</td></tr>
+<tr>
+<td><tt>icon_state, attack_hand()</tt>
+</td>
+<td><tt>iconState, attackHand()</tt>
+</td>
+<td>Every name loses its underscores.
+</td></tr>
+<tr>
+<td><tt>TRUE, FALSE, null</tt>
+</td>
+<td><tt>true, false, null</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>"You have [n] coins"</tt>
+</td>
+<td><tt>`You have ${n} coins`</tt>
+</td>
+<td>Backticks, not quotes.
+</td></tr>
+<tr>
+<td><tt>..()</tt>
+</td>
+<td><tt>super.attackBy(W, user, params)</tt>
+</td>
+<td>Name the proc and pass the arguments.
+</td></tr>
+<tr>
+<td><tt>New(), Initialize(mapload)</tt>
+</td>
+<td><tt>initialize()</tt>
+</td>
+<td>world.mapload says whether a map is being loaded.
+</td></tr>
+<tr>
+<td><tt>Destroy()</tt>
+</td>
+<td><tt>destroy()</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>qdel(src)</tt>
+</td>
+<td><tt>this.qdel()</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>new /obj/item/coin(loc)</tt>
+</td>
+<td><tt>world.spawn("/obj/item/coin", loc)</tt>
+</td>
+<td>A third argument sets variables on it.
+</td></tr>
+<tr>
+<td><tt>istype(A, /obj/item)</tt>
+</td>
+<td><tt>A.isType("/obj/item") or A instanceof Item</tt>
+</td>
+<td>instanceof also tells the checker what A is.
+</td></tr>
+<tr>
+<td><tt>to_chat(user, "text")</tt>
+</td>
+<td><tt>user.toChat("text")</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>world &lt;&lt; "text"</tt>
+</td>
+<td><tt>world.broadcast("text")</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>visible_message()</tt>
+</td>
+<td><tt>this.visibleMessage()</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>playsound(src, 'sound/x.ogg', 50, 1)</tt>
+</td>
+<td><tt>this.playSound("sound/x.ogg", 50, true)</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>get_turf(A)</tt>
+</td>
+<td><tt>A.getTurf()</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>prob(), pick(), rand()</tt>
+</td>
+<td><tt>prob(), pick(), rand()</tt>
+</td>
+<td>pick takes one list, not loose arguments.
+</td></tr>
+<tr>
+<td><tt>list(), L.len, L += x, x in L</tt>
+</td>
+<td><tt>[], L.length, L.push(x), L.includes(x)</tt>
+</td>
+<td>Counted from 0.
+</td></tr>
+<tr>
+<td><tt>list("a" = 1)</tt>
+</td>
+<td><tt>{ a: 1 } or a Map</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>for(var/obj/item/I in contents)</tt>
+</td>
+<td><tt>for (const I of this.contents)</tt>
+</td>
+<td>Check the type yourself.
+</td></tr>
+<tr>
+<td><tt>addtimer(CALLBACK(src, .proc/x), 50)</tt>
+</td>
+<td><tt>this.addTimer(() =&gt; this.x(), 50)</tt>
+</td>
+<td>Still in 1/10 of a second.
+</td></tr>
+<tr>
+<td><tt>spawn(50) and sleep(50)</tt>
+</td>
+<td><tt>this.addTimer(), or async and await</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>do_after(user, 30, target = src)</tt>
+</td>
+<td><tt>await user.doAfter(30, this)</tt>
+</td>
+<td>The proc must be async.
+</td></tr>
+<tr>
+<td><tt>input() and alert()</tt>
+</td>
+<td><tt>await prompts.text(), prompts.choose(), prompts.alert()</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>START_PROCESSING(SSobj, src)</tt>
+</td>
+<td><tt>SSobj.processing.add(this)</tt>
+</td>
+<td>Return PROCESS_KILL from process() to stop.
+</td></tr>
+<tr>
+<td><tt>SEND_SIGNAL, RegisterSignal</tt>
+</td>
+<td><tt>world.events.emit(), world.events.on()</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>update_icon(), add_overlay()</tt>
+</td>
+<td><tt>updateIcon(), and buildOverlays() returns the overlays</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>world.time</tt>
+</td>
+<td><tt>world.time</tt>
+</td>
+<td>1/10 of a second since the server started.
+</td></tr>
+<tr>
+<td><tt>client, ckey</tt>
+</td>
+<td><tt>Player (mob.client)</tt>
+</td>
+<td>server/src/net/player.ts
+</td></tr>
+<tr>
+<td><tt>#define</tt>
+</td>
+<td><tt>export const</tt>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><tt>a .dmi and its icon states</tt>
+</td>
+<td><tt>a .png sheet and its .json</tt>
+</td>
+<td><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td><tt>a .dmm</tt>
+</td>
+<td><tt>a .json map</tt>
+</td>
+<td><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>
+</td></tr>
+</table>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b><a href="/wiki/Category:Contribution_guides" title="Category:Contribution guides">Contribution guides</a></b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Hosting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a> • <a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a> • <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Working with /tg/station as an upstream repository</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Contributing</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a> • <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a> • <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a> • <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a> • <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Changelogs</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a class="mw-selflink selflink">Understanding SS13 code</a> • <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a> • <a rel="nofollow" class="external text" href="https://codedocs.tgstation13.org/">Code docs</a> • <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/blob/master/.github/CONTRIBUTING.md">Coding standards</a> • <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a> • <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a> • <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a> • <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a> • <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a> • <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+<!-- categories: Game Resources|Guides|Contribution guides -->

@@ -1,0 +1,12 @@
+{
+ "/obj/machinery/libraryscanner": {
+  "vars": {
+   "name": "scanner control interface",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "bigscanner",
+   "desc": "It servers the purpose of scanning stuff.",
+   "density": true
+  },
+  "parent": "/obj/machinery"
+ }
+}

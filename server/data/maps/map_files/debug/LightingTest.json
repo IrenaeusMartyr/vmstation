@@ -1,0 +1,445 @@
+{
+ "name": "LightingTest",
+ "size": [
+  44,
+  30,
+  1
+ ],
+ "keys": {
+  "aa": [
+   {
+    "type": "/turf/open/space"
+   },
+   {
+    "type": "/area/space"
+   }
+  ],
+  "ab": [
+   {
+    "type": "/turf/closed/wall/r_wall"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Hallway"
+    }
+   }
+  ],
+  "ac": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Lit Room"
+    }
+   }
+  ],
+  "ad": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Lit Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 1
+    }
+   }
+  ],
+  "ae": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Dark Room"
+    }
+   }
+  ],
+  "af": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Colour Room"
+    }
+   }
+  ],
+  "ag": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Colour Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 1,
+     "bulbColour": "#FF0000",
+     "brightness": 6
+    }
+   }
+  ],
+  "ah": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Colour Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 1,
+     "bulbColour": "#00FF00",
+     "brightness": 6
+    }
+   }
+  ],
+  "ai": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Colour Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 1,
+     "bulbColour": "#0000FF",
+     "brightness": 6
+    }
+   }
+  ],
+  "aj": [
+   {
+    "type": "/turf/open/floor/plating"
+   },
+   {
+    "type": "/obj/structure/grille"
+   },
+   {
+    "type": "/obj/structure/window/reinforced/fulltile"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Colour Room"
+    }
+   }
+  ],
+  "ak": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Dark Room"
+    }
+   },
+   {
+    "type": "/obj/item/flashlight"
+   }
+  ],
+  "al": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Dark Room"
+    }
+   },
+   {
+    "type": "/obj/item/flashlight/glowstick"
+   }
+  ],
+  "am": [
+   {
+    "type": "/turf/open/lava/smooth"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Colour Room"
+    }
+   }
+  ],
+  "an": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Lit Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 2
+    }
+   }
+  ],
+  "ao": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/obj/machinery/door/airlock"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Hallway"
+    }
+   }
+  ],
+  "ap": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Hallway"
+    }
+   }
+  ],
+  "aq": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Hallway"
+    }
+   },
+   {
+    "type": "/obj/machinery/light/small",
+    "vars": {
+     "dir": 1
+    }
+   }
+  ],
+  "ar": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Hallway"
+    }
+   },
+   {
+    "type": "/obj/effect/landmark/start/assistant"
+   }
+  ],
+  "as": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Hallway"
+    }
+   },
+   {
+    "type": "/obj/effect/landmark/latejoin"
+   }
+  ],
+  "at": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Hallway"
+    }
+   },
+   {
+    "type": "/obj/effect/landmark/observer_start"
+   }
+  ],
+  "au": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Lamp Room"
+    }
+   }
+  ],
+  "av": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Door Room"
+    }
+   }
+  ],
+  "aw": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Switch Room"
+    }
+   }
+  ],
+  "ax": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Switch Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light_switch",
+    "vars": {
+     "pixelY": 24
+    }
+   }
+  ],
+  "ay": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Lamp Room"
+    }
+   },
+   {
+    "type": "/obj/structure/table"
+   },
+   {
+    "type": "/obj/item/flashlight/lamp"
+   }
+  ],
+  "az": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Lamp Room"
+    }
+   },
+   {
+    "type": "/obj/structure/table"
+   },
+   {
+    "type": "/obj/item/flashlight/lamp/green"
+   }
+  ],
+  "ba": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Door Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 2
+    }
+   }
+  ],
+  "bb": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Switch Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 2
+    }
+   }
+  ]
+ },
+ "levels": [
+  [
+   "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+   "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+   "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+   "aa aa ab ac ac ad ac ac ac ad ac ac ac ad ab ae ae ae ae ae ae ae ae ae ae ae ab af af ag af af af ah af af af ai af af af ab aa aa",
+   "aa aa ab ac ac ac ac ac ac ac ac ac ac ac ab ae ae ae ae ae ae ae ae ae ae ae ab af af af af af af af af af af af af af af ab aa aa",
+   "aa aa ab ac ac ac ac ac ac ac ac ac ac ac ab ae ae ae ae ae ae ae ae ae ae ae ab af af af af af af af af af af af af af af ab aa aa",
+   "aa aa ab ac ac ac ac ac ac ac ac ac ac ac ab ae ae ae ae ae ae ae ae ae ae ae ab af af af af af af af af af af af af af af aj aa aa",
+   "aa aa ab ac ac ac ac ac ac ac ac ac ac ac ab ae ae ae ae ae ae ae ae ae ae ae ab af af af af af af af af af af af af af af aj aa aa",
+   "aa aa ab ac ac ac ac ac ac ac ac ac ac ac ab ae ae ae ae ae ak ae al ae ae ae ab af af af af af af af af af af af af af af aj aa aa",
+   "aa aa ab ac ac ac ac ac ac ac ac ac ac ac ab ae ae ae ae ae ae ae ae ae ae ae ab af af af af af af af af af af af af af af ab aa aa",
+   "aa aa ab ac ac ac ac ac ac ac ac ac ac ac ab ae ae ae ae ae ae ae ae ae ae ae ab af af af af af af af af af af am am af af ab aa aa",
+   "aa aa ab ac ac ac ac ac ac ac ac ac ac ac ab ae ae ae ae ae ae ae ae ae ae ae ab af af af af af af af af af af am am af af ab aa aa",
+   "aa aa ab ac ac an ac ac ac an ac ac ac an ab ae ae ae ae ae ae ae ae ae ae ae ab af af af af af af af af af af af af af af ab aa aa",
+   "aa aa ab ab ab ab ab ab ao ab ab ab ab ab ab ab ab ab ab ab ao ab ab ab ab ab ab ab ab ab ab ab ab ao ab ab ab ab ab ab ab ab aa aa",
+   "aa aa ab ap ap aq ap ap ap ap ap aq ap ap ap ap ap aq ap ap ap ap ap aq ap ap ap ap ap aq ap ap ap ap ap aq ap ap ap ap ap ab aa aa",
+   "aa aa ab ap ap ap ar ar ar ar ar ap ap ap ap ap ap ap ap ap as as at ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ab aa aa",
+   "aa aa ab ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ap ab aa aa",
+   "aa aa ab ab ab ab ab ab ao ab ab ab ab ab ab ab ab ab ab ab ao ab ab ab ab ab ab ab ab ab ab ab ab ao ab ab ab ab ab ab ab ab aa aa",
+   "aa aa ab au au au au au au au au au au au ab av av av av av av av av av av av ab aw ax aw aw aw aw aw aw aw aw aw aw aw aw ab aa aa",
+   "aa aa ab au au au au au au au au au au au ab av av av av av av av av av av av ab aw aw aw aw aw aw aw aw aw aw aw aw aw aw ab aa aa",
+   "aa aa ab au au ay au au au au au az au au ab av av av av av av av av av av av ab aw aw aw aw aw aw aw aw aw aw aw aw aw aw ab aa aa",
+   "aa aa ab au au au au au au au au au au au ab av av av av av av av av av av av ab aw aw aw aw aw aw aw aw aw aw aw aw aw aw ab aa aa",
+   "aa aa ab au au au au au au au au au au au ab av av av av av av av av av av av ab aw aw aw aw aw aw aw aw aw aw aw aw aw aw ab aa aa",
+   "aa aa ab au au au au au au au au au au au ab av av av av av av av av av av av ab aw aw aw aw aw aw aw aw aw aw aw aw aw aw ab aa aa",
+   "aa aa ab au au au au au ay au au au au au ab av av av av av av av av av av av ab aw aw aw aw aw aw aw aw aw aw aw aw aw aw ab aa aa",
+   "aa aa ab au au au au au au au au au au au ab av av av av av av av av av av av ab aw aw aw aw aw aw aw aw aw aw aw aw aw aw ab aa aa",
+   "aa aa ab au au au au au au au au au au au ab av av av av av ba av av av av av ab aw aw aw bb aw aw aw aw bb aw aw aw aw aw ab aa aa",
+   "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+   "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+   "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+  ]
+ ]
+}

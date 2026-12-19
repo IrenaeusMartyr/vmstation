@@ -1,0 +1,638 @@
+{
+ "/obj/item/disk": {
+  "vars": {
+   "icon": "icons/obj/module.dmi",
+   "wClass": 1,
+   "itemState": "card-id",
+   "lefthandFile": "icons/mob/inhands/equipment/idcards_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/idcards_righthand.dmi",
+   "iconState": "datadisk0"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/disk/cargo": {
+  "vars": {},
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/cargo/bluespace_pod": {
+  "vars": {
+   "name": "Bluespace Drop Pod Upgrade",
+   "desc": "This disk provides a firmware update to the Express Supply Console, granting the use of Nanotrasen's Bluespace Drop Pods to the supply department.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "cargodisk",
+   "itemState": "card-id",
+   "wClass": 2
+  },
+  "parent": "/obj/item/disk/cargo"
+ },
+ "/obj/item/disk/data": {
+  "vars": {
+   "name": "cloning data disk",
+   "iconState": "datadisk0",
+   "fields": [],
+   "mutations": [],
+   "maxMutations": 6,
+   "readOnly": false
+  },
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/design_disk": {
+  "vars": {
+   "name": "Component Design Disk",
+   "desc": "A disk for storing device design data for construction in lathes.",
+   "iconState": "datadisk1",
+   "materials": {
+    "/datum/material/iron": 300,
+    "/datum/material/glass": 100
+   },
+   "blueprints": [],
+   "maxBlueprints": 1
+  },
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/design_disk/adv": {
+  "vars": {
+   "name": "Advanced Component Design Disk",
+   "desc": "A disk for storing device design data for construction in lathes. This one has extra storage space.",
+   "materials": {
+    "/datum/material/iron": 300,
+    "/datum/material/glass": 100,
+    "/datum/material/silver": 50
+   },
+   "maxBlueprints": 5
+  },
+  "parent": "/obj/item/disk/design_disk"
+ },
+ "/obj/item/disk/design_disk/golem_shell": {
+  "vars": {
+   "name": "Golem Creation Disk",
+   "desc": "A gift from the Liberator.",
+   "iconState": "datadisk1",
+   "maxBlueprints": 1
+  },
+  "parent": "/obj/item/disk/design_disk"
+ },
+ "/obj/item/disk/design_disk/modkit_disc": {
+  "vars": {
+   "name": "KA Mod Disk",
+   "desc": "A design disc containing the design for a unique kinetic accelerator modkit. It's compatible with a research console.",
+   "iconState": "datadisk1",
+   "modkitDesign": {
+    "$type": "/datum/design/unique_modkit"
+   }
+  },
+  "parent": "/obj/item/disk/design_disk"
+ },
+ "/obj/item/disk/design_disk/modkit_disc/bounty": {
+  "vars": {
+   "name": "Death Syphon Mod Disk",
+   "modkitDesign": {
+    "$type": "/datum/design/unique_modkit/bounty"
+   }
+  },
+  "parent": "/obj/item/disk/design_disk/modkit_disc"
+ },
+ "/obj/item/disk/design_disk/modkit_disc/mob_and_turf_aoe": {
+  "vars": {
+   "name": "Offensive Mining Explosion Mod Disk",
+   "modkitDesign": {
+    "$type": "/datum/design/unique_modkit/offensive_turf_aoe"
+   }
+  },
+  "parent": "/obj/item/disk/design_disk/modkit_disc"
+ },
+ "/obj/item/disk/design_disk/modkit_disc/rapid_repeater": {
+  "vars": {
+   "name": "Rapid Repeater Mod Disk",
+   "modkitDesign": {
+    "$type": "/datum/design/unique_modkit/rapid_repeater"
+   }
+  },
+  "parent": "/obj/item/disk/design_disk/modkit_disc"
+ },
+ "/obj/item/disk/design_disk/modkit_disc/resonator_blast": {
+  "vars": {
+   "name": "Resonator Blast Mod Disk",
+   "modkitDesign": {
+    "$type": "/datum/design/unique_modkit/resonator_blast"
+   }
+  },
+  "parent": "/obj/item/disk/design_disk/modkit_disc"
+ },
+ "/obj/item/disk/holodisk": {
+  "vars": {
+   "name": "holorecord disk",
+   "desc": "Stores recorder holocalls.",
+   "iconState": "holodisk",
+   "objFlags": 64,
+   "materials": {
+    "/datum/material/iron": 100,
+    "/datum/material/glass": 100
+   }
+  },
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/holodisk/donutstation": {
+  "vars": {},
+  "parent": "/obj/item/disk/holodisk"
+ },
+ "/obj/item/disk/holodisk/donutstation/whiteship": {
+  "vars": {
+   "name": "Blackbox Print-out #DS024",
+   "desc": "A holodisk containing the last viable recording of DS024's blackbox.",
+   "presetImageType": {
+    "$type": "/datum/preset_holoimage/engineer/ce"
+   },
+   "presetRecordText": "\n\tNAME Geysr Shorthalt\n\tSAY Engine renovations complete and the ships been loaded. We all ready?\n\tDELAY 25\n\tPRESET /datum/preset_holoimage/engineer\n\tNAME Jacob Ullman\n\tSAY Lets blow this popsicle stand of a station.\n\tDELAY 20\n\tPRESET /datum/preset_holoimage/engineer/atmos\n\tNAME Lindsey Cuffler\n\tSAY Uh, sir? Shouldn't we call for a secondary shuttle? The bluespace drive on this thing made an awfully weird noise when we jumped here..\n\tDELAY 30\n\tPRESET /datum/preset_holoimage/engineer/ce\n\tNAME Geysr Shorthalt\n\tSAY Pah! Ship techie at the dock said to give it a good few kicks if it started acting up, let me just..\n\tDELAY 25\n\tSOUND punch\n\tSOUND sparks\n\tDELAY 10\n\tSOUND punch\n\tSOUND sparks\n\tDELAY 10\n\tSOUND punch\n\tSOUND sparks\n\tSOUND warpspeed\n\tDELAY 15\n\tPRESET /datum/preset_holoimage/engineer/atmos\n\tNAME Lindsey Cuffler\n\tSAY Uhh.. is it supposed to be doing that??\n\tDELAY 15\n\tPRESET /datum/preset_holoimage/engineer/ce\n\tNAME Geysr Shorthalt\n\tSAY See? Working as intended. Now, are we all ready?\n\tDELAY 10\n\tPRESET /datum/preset_holoimage/engineer\n\tNAME Jacob Ullman\n\tSAY Is it supposed to be glowing like that?\n\tDELAY 20\n\tSOUND explosion\n\n\t"
+  },
+  "parent": "/obj/item/disk/holodisk/donutstation"
+ },
+ "/obj/item/disk/holodisk/example": {
+  "vars": {
+   "presetImageType": {
+    "$type": "/datum/preset_holoimage/clown"
+   },
+   "presetRecordText": "\n\tNAME Clown\n\tDELAY 10\n\tSAY Why did the chaplain cross the maint ?\n\tDELAY 20\n\tSAY He wanted to get to the other side!\n\tSOUND clownstep\n\tDELAY 30\n\tLANGUAGE /datum/language/narsie\n\tSAY Helped him get there!\n\tDELAY 10\n\tSAY ALSO IM SECRETLY A GORILLA\n\tDELAY 10\n\tPRESET /datum/preset_holoimage/gorilla\n\tNAME Gorilla\n\tLANGUAGE /datum/language/common\n\tSAY OOGA\n\tDELAY 20"
+  },
+  "parent": "/obj/item/disk/holodisk"
+ },
+ "/obj/item/disk/holodisk/snowdin": {
+  "vars": {},
+  "parent": "/obj/item/disk/holodisk"
+ },
+ "/obj/item/disk/holodisk/snowdin/overrun": {
+  "vars": {
+   "name": "Conversation #AOP#55",
+   "presetImageType": {
+    "$type": "/datum/preset_holoimage/nanotrasenprivatesecurity"
+   },
+   "presetRecordText": "\n\tNAME James Reed\n\tDELAY 10\n\tSAY Jesus christ, what is that thing??\n\tDELAY 30\n\tPRESET /datum/preset_holoimage/researcher\n\tNAME Elizabeth Queef\n\tDELAY 10\n\tSAY Hell if I know! Just shoot it already!\n\tDELAY 30\n\tPRESET /datum/preset_holoimage/nanotrasenprivatesecurity\n\tNAME James Reed\n\tDELAY 10\n\tSOUND sound/weapons/laser.ogg\n\tDELAY 10\n\tSOUND sound/weapons/laser.ogg\n\tDELAY 10\n\tSOUND sound/weapons/laser.ogg\n\tDELAY 10\n\tSOUND sound/weapons/laser.ogg\n\tDELAY 15\n\tSAY Just go! I'll keep it busy, there's an outpost south of here with an elevator to the surface.\n\tNAME Jacob Ullman\n\tPRESET /datum/preset_holoimage/researcher.\n\tDELAY 15\n\tSay I don't have to be told twice! Let's get the fuck out of here.\n\tDELAY 20;"
+  },
+  "parent": "/obj/item/disk/holodisk/snowdin"
+ },
+ "/obj/item/disk/holodisk/snowdin/ripjacob": {
+  "vars": {
+   "name": "Conversation #AOP#62",
+   "presetImageType": {
+    "$type": "/datum/preset_holoimage/researcher"
+   },
+   "presetRecordText": "\n\tNAME Jacob Ullman\n\tDELAY 10\n\tSAY Get the elevator called. We got no idea how many of those fuckers are down here and I'd rather get off this planet as soon as possible.\n\tDELAY 45\n\tNAME Elizabeth Queef\n\tDELAY 10\n\tSAY You don't need to tell me twice, I just need to swipe access and then..\n\tDELAY 15\n\tSOUND sound/effects/glassbr1.ogg\n\tDELAY 10\n\tSOUND sound/effects/glassbr2.ogg\n\tDELAY 15\n\tNAME Jacob Ullman\n\tDELAY 10\n\tSAY What the FUCK was that?\n\tDELAY 20\n\tSAY OH FUCK THERE'S MORE OF THEM. CALL FASTER JESUS CHRIST.\n\tDELAY 20\n\tNAME Elizabeth Queef\n\tDELAY 10\n\tSAY DON'T FUCKING RUSH ME ALRIGHT IT'S BEING CALLED.\n\tDELAY 15\n\tSOUND sound/effects/huuu.ogg\n\tDELAY 5\n\tSOUND sound/effects/huuu.ogg\n\tDELAY 15\n\tSOUND sound/effects/woodhit.ogg\n\tDELAY 2\n\tSOUND sound/effects/bodyfall3.ogg\n\tDELAY 5\n\tSOUND sound/effects/meow1.ogg\n\tDELAY 15\n\tNAME Jacob Ullman\n\tDELAY 15\n\tSAY OH FUCK IT'S GOT ME JESUS CHRIIIiiii-\n\tNAME Elizabeth Queef\n\tSAY AAAAAAAAAAAAAAAA FUCK THAT\n\tDELAY 15;"
+  },
+  "parent": "/obj/item/disk/holodisk/snowdin"
+ },
+ "/obj/item/disk/holodisk/snowdin/welcometodie": {
+  "vars": {
+   "name": "Conversation #AOP#1",
+   "presetImageType": {
+    "$type": "/datum/preset_holoimage/corgi"
+   },
+   "presetRecordText": "\n\tNAME Friendly AI Unit\n\tDELAY 10\n\tSAY Hello! Welcome to the Arctic Post *338-3**$$!\n\tDELAY 30\n\tSAY You have been selected out of $)@! potential candidates for this post!\n\tDELAY 30\n\tSAY Nanotrasen is pleased to have you working in one of the many top-of-the-line research posts within the $%@!! sector!\n\tDELAY 30\n\tSAY Further job assignment information can be found at your local security post! Have a secure day!\n\tDELAY 20;"
+  },
+  "parent": "/obj/item/disk/holodisk/snowdin"
+ },
+ "/obj/item/disk/holodisk/snowdin/weregettingpaidright": {
+  "vars": {
+   "name": "Conversation #AOP#23",
+   "presetImageType": {
+    "$type": "/datum/preset_holoimage/researcher"
+   },
+   "presetRecordText": "\n\tNAME Jacob Ullman\n\tDELAY 10\n\tSAY Have you gotten anything interesting on the scanners yet? The deep-drilling from the plasma is making it difficult to get anything that isn't useless noise.\n\tDELAY 45\n\tNAME Elizabeth Queef\n\tDELAY 10\n\tSAY Nah. I've been feeding the AI the results for the past 2 weeks to sift through the garbage and haven't seen anything out of the usual, at least whatever Nanotrasen is looking for.\n\tDELAY 45\n\tNAME Jacob Ullman\n\tDELAY 10\n\tSAY Figured as much. Dunno what Nanotrasen expects to find out here past the plasma. At least we're getting paid to fuck around for a couple months while the AI does the hard work.\n\tDELAY 45\n\tNAME Elizabeth Queef\n\tDELAY 10\n\tSAY . . .\n\tDELAY 10\n\tSAY ..We're getting paid?\n\tDELAY 20\n\tNAME Jacob Ullman\n\tDELAY 10\n\tSAY ..We are getting paid, aren't we..?\n\tDELAY 15\n\tPRESET /datum/preset_holoimage/captain\n\tNAME Caleb Reed\n\tDELAY 10\n\tSAY Paid in experience! That's the Nanotrasen Motto!\n\tDELAY 30;"
+  },
+  "parent": "/obj/item/disk/holodisk/snowdin"
+ },
+ "/obj/item/disk/nanite_program": {
+  "vars": {
+   "name": "nanite program disk",
+   "desc": "A disk capable of storing nanite programs. Can be customized using a Nanite Programming Console."
+  },
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/nanite_program/aggressive_replication": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/aggressive_replication"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/blood_restoring": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/blood_restoring"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/brain_decay": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/brain_decay"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/brain_heal": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/brain_heal"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/brain_heal_advanced": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/brain_heal_advanced"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/brain_misfire": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/pacifying"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/coagulating": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/coagulating"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/conductive": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/pacifying"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/cryo": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/cryo"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/emp": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/triggered/emp"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/explosive": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/triggered/explosive"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/fake_death": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/fake_death"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/glitch": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/glitch"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/hardening": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/hardening"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/heart_stop": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/triggered/heart_stop"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/meltdown": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/meltdown"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/metabolic_synthesis": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/metabolic_synthesis"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/monitoring": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/monitoring"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/necrotic": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/necrotic"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/nerve_decay": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/pacifying"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/nervous": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/nervous"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/pacifying": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/pacifying"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/paralyzing": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/paralyzing"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/purging": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/purging"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/purging_advanced": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/purging_advanced"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/pyro": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/pyro"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/refractive": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/refractive"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/regenerative": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/regenerative"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/regenerative_advanced": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/regenerative_advanced"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/relay": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/relay"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/repairing": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/repairing"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/shock": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/triggered/shocking"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/skin_decay": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/pacifying"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/sleepy": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/triggered/sleepy"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/spreading": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/spreading"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/stun": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/triggered/stun"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/suffocating": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/suffocating"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/temperature": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/temperature"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/toxic": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/toxic"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nanite_program/viral": {
+  "vars": {
+   "programType": {
+    "$type": "/datum/nanite_program/viral"
+   }
+  },
+  "parent": "/obj/item/disk/nanite_program"
+ },
+ "/obj/item/disk/nuclear": {
+  "vars": {
+   "name": "nuclear authentication disk",
+   "desc": "Better keep this safe.",
+   "iconState": "nucleardisk",
+   "persistenceReplacement": {
+    "$type": "/obj/item/disk/nuclear/fake"
+   },
+   "maxIntegrity": 250,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 30,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 100
+   },
+   "resistanceFlags": 99,
+   "fake": false
+  },
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/nuclear/fake": {
+  "vars": {
+   "fake": true
+  },
+  "parent": "/obj/item/disk/nuclear"
+ },
+ "/obj/item/disk/nuclear/fake/obvious": {
+  "vars": {
+   "name": "cheap plastic imitation of the nuclear authentication disk",
+   "desc": "How anyone could mistake this for the real thing is beyond you."
+  },
+  "parent": "/obj/item/disk/nuclear/fake"
+ },
+ "/obj/item/disk/plantgene": {
+  "vars": {
+   "name": "plant data disk",
+   "desc": "A disk for storing plant genetic data.",
+   "iconState": "datadisk_hydro",
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 10
+   },
+   "readOnly": 0,
+   "objFlags": 64
+  },
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/surgery": {
+  "vars": {
+   "name": "Surgery Procedure Disk",
+   "desc": "A disk that contains advanced surgery procedures, must be loaded into an Operating Console.",
+   "iconState": "datadisk1",
+   "materials": {
+    "/datum/material/iron": 300,
+    "/datum/material/glass": 100
+   }
+  },
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/surgery/brainwashing": {
+  "vars": {
+   "name": "Brainwashing Surgery Disk",
+   "desc": "The disk provides instructions on how to impress an order on a brain, making it the primary objective of the patient.",
+   "surgeries": [
+    {
+     "$type": "/datum/surgery/advanced/brainwashing"
+    }
+   ]
+  },
+  "parent": "/obj/item/disk/surgery"
+ },
+ "/obj/item/disk/surgery/debug": {
+  "vars": {
+   "name": "Debug Surgery Disk",
+   "desc": "A disk that contains all existing surgery procedures.",
+   "iconState": "datadisk1",
+   "materials": {
+    "/datum/material/iron": 300,
+    "/datum/material/glass": 100
+   }
+  },
+  "parent": "/obj/item/disk/surgery"
+ },
+ "/obj/item/disk/tech_disk": {
+  "vars": {
+   "name": "technology disk",
+   "desc": "A disk for storing technology data for further research.",
+   "iconState": "datadisk0",
+   "materials": {
+    "/datum/material/iron": 300,
+    "/datum/material/glass": 100
+   }
+  },
+  "parent": "/obj/item/disk"
+ },
+ "/obj/item/disk/tech_disk/debug": {
+  "vars": {
+   "name": " CentCom technology disk",
+   "desc": "A debug item for research",
+   "materials": []
+  },
+  "parent": "/obj/item/disk/tech_disk"
+ }
+}

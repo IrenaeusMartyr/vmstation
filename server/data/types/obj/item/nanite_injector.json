@@ -1,0 +1,12 @@
+{
+ "/obj/item/nanite_injector": {
+  "vars": {
+   "name": "nanite injector (FOR TESTING)",
+   "desc": "Injects nanites into the user.",
+   "wClass": 2,
+   "icon": "icons/obj/device.dmi",
+   "iconState": "nanite_remote"
+  },
+  "parent": "/obj/item"
+ }
+}

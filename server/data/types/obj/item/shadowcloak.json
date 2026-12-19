@@ -1,0 +1,28 @@
+{
+ "/obj/item/shadowcloak": {
+  "vars": {
+   "name": "cloaker belt",
+   "desc": "Makes you invisible for short periods of time. Recharges in darkness.",
+   "icon": "icons/obj/clothing/belts.dmi",
+   "iconState": "utilitybelt",
+   "itemState": "utility",
+   "slotFlags": 512,
+   "attackVerb": [
+    "whipped",
+    "lashed",
+    "disciplined"
+   ],
+   "user": null,
+   "charge": 300,
+   "maxCharge": 300,
+   "on": false,
+   "oldAlpha": 0,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle"
+    }
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

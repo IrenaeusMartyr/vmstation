@@ -1,0 +1,343 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "radio": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "store": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fire0": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fire1": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health7": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health6": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "health5": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health4": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health3": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health2": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health1": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health0": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harm": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "help": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inv1": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inv2": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inv3": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medical": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "janitor": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "engineer": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "nomod": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "brobot": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "standard": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "pull": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydroponics": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "security": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "service": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "miner": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "malf": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "inv2 +a": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inv3 +a": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inv1 +a": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "zone_sel": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lamp0": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lamp2": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lamp4": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lamp6": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lamp8": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lamp10": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blank": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ionpulse0": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ionpulse1": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

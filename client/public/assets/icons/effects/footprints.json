@@ -1,0 +1,117 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "blood1": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blood2": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oil1": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oil2": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bloodpaw1": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bloodpaw2": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oilpaw1": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oilpaw2": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bloodclaw1": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bloodclaw2": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oilclaw1": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oilclaw2": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xeno1": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xeno2": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xenopaw1": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xenopaw2": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xenoclaw1": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xenoclaw2": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xltrails_1": {
+   "offset": 72,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xltrails_2": {
+   "offset": 80,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xttrails_1": {
+   "offset": 88,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xttrails_2": {
+   "offset": 96,
+   "dirs": 8,
+   "frames": 1
+  }
+ }
+}

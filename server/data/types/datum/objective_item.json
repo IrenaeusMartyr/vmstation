@@ -1,0 +1,382 @@
+{
+ "/datum/objective_item": {
+  "vars": {
+   "name": "A silly bike horn! Honk!",
+   "targetitem": {
+    "$type": "/obj/item/bikehorn"
+   },
+   "difficulty": 9001,
+   "excludefromjob": [],
+   "altitems": [],
+   "specialEquipment": []
+  },
+  "parent": "/datum"
+ },
+ "/datum/objective_item/special": {
+  "vars": {},
+  "parent": "/datum/objective_item"
+ },
+ "/datum/objective_item/special/aegun": {
+  "vars": {
+   "name": "an advanced energy gun.",
+   "targetitem": {
+    "$type": "/obj/item/gun/energy/e_gun/nuclear"
+   },
+   "difficulty": 10
+  },
+  "parent": "/datum/objective_item/special"
+ },
+ "/datum/objective_item/special/boh": {
+  "vars": {
+   "name": "a bag of holding.",
+   "targetitem": {
+    "$type": "/obj/item/storage/backpack/holding"
+   },
+   "difficulty": 10
+  },
+  "parent": "/datum/objective_item/special"
+ },
+ "/datum/objective_item/special/corgimeat": {
+  "vars": {
+   "name": "a piece of corgi meat.",
+   "targetitem": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"
+   },
+   "difficulty": 5
+  },
+  "parent": "/datum/objective_item/special"
+ },
+ "/datum/objective_item/special/ddrill": {
+  "vars": {
+   "name": "a diamond drill.",
+   "targetitem": {
+    "$type": "/obj/item/pickaxe/drill/diamonddrill"
+   },
+   "difficulty": 10
+  },
+  "parent": "/datum/objective_item/special"
+ },
+ "/datum/objective_item/special/hypercell": {
+  "vars": {
+   "name": "a hyper-capacity power cell.",
+   "targetitem": {
+    "$type": "/obj/item/stock_parts/cell/hyper"
+   },
+   "difficulty": 5
+  },
+  "parent": "/datum/objective_item/special"
+ },
+ "/datum/objective_item/special/laserpointer": {
+  "vars": {
+   "name": "a laser pointer.",
+   "targetitem": {
+    "$type": "/obj/item/laser_pointer"
+   },
+   "difficulty": 5
+  },
+  "parent": "/datum/objective_item/special"
+ },
+ "/datum/objective_item/special/pinpointer": {
+  "vars": {},
+  "parent": "/datum/objective_item/special"
+ },
+ "/datum/objective_item/special/pinpointer/nuke": {
+  "vars": {
+   "name": "the captain's pinpointer.",
+   "targetitem": {
+    "$type": "/obj/item/pinpointer"
+   },
+   "difficulty": 10
+  },
+  "parent": "/datum/objective_item/special/pinpointer"
+ },
+ "/datum/objective_item/stack": {
+  "vars": {
+   "name": "5 cardboard.",
+   "targetitem": {
+    "$type": "/obj/item/stack/sheet/cardboard"
+   },
+   "difficulty": 9001
+  },
+  "parent": "/datum/objective_item"
+ },
+ "/datum/objective_item/stack/diamond": {
+  "vars": {
+   "name": "10 diamonds.",
+   "targetitem": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   },
+   "difficulty": 10
+  },
+  "parent": "/datum/objective_item/stack"
+ },
+ "/datum/objective_item/stack/gold": {
+  "vars": {
+   "name": "50 gold bars.",
+   "targetitem": {
+    "$type": "/obj/item/stack/sheet/mineral/gold"
+   },
+   "difficulty": 15
+  },
+  "parent": "/datum/objective_item/stack"
+ },
+ "/datum/objective_item/stack/uranium": {
+  "vars": {
+   "name": "25 refined uranium bars.",
+   "targetitem": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   },
+   "difficulty": 10
+  },
+  "parent": "/datum/objective_item/stack"
+ },
+ "/datum/objective_item/steal": {
+  "vars": {},
+  "parent": "/datum/objective_item"
+ },
+ "/datum/objective_item/steal/blueprints": {
+  "vars": {
+   "name": "the station blueprints.",
+   "targetitem": {
+    "$type": "/obj/item/areaeditor/blueprints"
+   },
+   "difficulty": 10,
+   "excludefromjob": [
+    "Chief Engineer"
+   ],
+   "altitems": [
+    {
+     "$type": "/obj/item/photo"
+    }
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/caplaser": {
+  "vars": {
+   "name": "the captain's antique laser gun.",
+   "targetitem": {
+    "$type": "/obj/item/gun/energy/laser/captain"
+   },
+   "difficulty": 5,
+   "excludefromjob": [
+    "Captain"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/capmedal": {
+  "vars": {
+   "name": "the medal of captaincy.",
+   "targetitem": {
+    "$type": "/obj/item/clothing/accessory/medal/gold/captain"
+   },
+   "difficulty": 5,
+   "excludefromjob": [
+    "Captain"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/documents": {
+  "vars": {
+   "name": "any set of secret documents of any organization.",
+   "targetitem": {
+    "$type": "/obj/item/documents"
+   },
+   "difficulty": 5
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/functionalai": {
+  "vars": {
+   "name": "a functional AI.",
+   "targetitem": {
+    "$type": "/obj/item/aicard"
+   },
+   "difficulty": 20
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/handtele": {
+  "vars": {
+   "name": "a hand teleporter.",
+   "targetitem": {
+    "$type": "/obj/item/hand_tele"
+   },
+   "difficulty": 5,
+   "excludefromjob": [
+    "Captain",
+    "Research Director"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/hoslaser": {
+  "vars": {
+   "name": "the head of security's personal laser gun.",
+   "targetitem": {
+    "$type": "/obj/item/gun/energy/e_gun/hos"
+   },
+   "difficulty": 10,
+   "excludefromjob": [
+    "Head Of Security"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/hypo": {
+  "vars": {
+   "name": "the hypospray.",
+   "targetitem": {
+    "$type": "/obj/item/reagent_containers/hypospray/CMO"
+   },
+   "difficulty": 5,
+   "excludefromjob": [
+    "Chief Medical Officer"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/jetpack": {
+  "vars": {
+   "name": "the Captain's jetpack.",
+   "targetitem": {
+    "$type": "/obj/item/tank/jetpack/oxygen/captain"
+   },
+   "difficulty": 5,
+   "excludefromjob": [
+    "Captain"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/magboots": {
+  "vars": {
+   "name": "the chief engineer's advanced magnetic boots.",
+   "targetitem": {
+    "$type": "/obj/item/clothing/shoes/magboots/advance"
+   },
+   "difficulty": 5,
+   "excludefromjob": [
+    "Chief Engineer"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/nuke_core": {
+  "vars": {
+   "name": "the heavily radioactive plutonium core from the onboard self-destruct. Take care to wear the proper safety equipment when extracting the core!",
+   "targetitem": {
+    "$type": "/obj/item/nuke_core"
+   },
+   "difficulty": 15
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/nukedisc": {
+  "vars": {
+   "name": "the nuclear authentication disk.",
+   "targetitem": {
+    "$type": "/obj/item/disk/nuclear"
+   },
+   "difficulty": 5,
+   "excludefromjob": [
+    "Captain"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/plasma": {
+  "vars": {
+   "name": "28 moles of plasma (full tank).",
+   "targetitem": {
+    "$type": "/obj/item/tank"
+   },
+   "difficulty": 3,
+   "excludefromjob": [
+    "Chief Engineer",
+    "Research Director",
+    "Station Engineer",
+    "Scientist",
+    "Atmospheric Technician"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/reactive": {
+  "vars": {
+   "name": "the reactive teleport armor.",
+   "targetitem": {
+    "$type": "/obj/item/clothing/suit/armor/reactive/teleport"
+   },
+   "difficulty": 5,
+   "excludefromjob": [
+    "Research Director"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/reflector": {
+  "vars": {
+   "name": "a reflector vest.",
+   "targetitem": {
+    "$type": "/obj/item/clothing/suit/armor/laserproof"
+   },
+   "difficulty": 3,
+   "excludefromjob": [
+    "Head of Security",
+    "Warden"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/slime": {
+  "vars": {
+   "name": "an unused sample of slime extract.",
+   "targetitem": {
+    "$type": "/obj/item/slime_extract"
+   },
+   "difficulty": 3,
+   "excludefromjob": [
+    "Research Director",
+    "Scientist"
+   ]
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/steal/supermatter": {
+  "vars": {
+   "name": "a sliver of a supermatter crystal. Be sure to use the proper safety equipment when extracting the sliver!",
+   "targetitem": {
+    "$type": "/obj/item/nuke_core/supermatter_sliver"
+   },
+   "difficulty": 15
+  },
+  "parent": "/datum/objective_item/steal"
+ },
+ "/datum/objective_item/unique": {
+  "vars": {},
+  "parent": "/datum/objective_item"
+ },
+ "/datum/objective_item/unique/docs_blue": {
+  "vars": {
+   "name": "the \"Blue\" secret documents.",
+   "targetitem": {
+    "$type": "/obj/item/documents/syndicate/blue"
+   },
+   "difficulty": 10
+  },
+  "parent": "/datum/objective_item/unique"
+ },
+ "/datum/objective_item/unique/docs_red": {
+  "vars": {
+   "name": "the \"Red\" secret documents.",
+   "targetitem": {
+    "$type": "/obj/item/documents/syndicate/red"
+   },
+   "difficulty": 10
+  },
+  "parent": "/datum/objective_item/unique"
+ }
+}

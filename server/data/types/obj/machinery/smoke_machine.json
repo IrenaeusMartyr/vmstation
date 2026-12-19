@@ -1,0 +1,22 @@
+{
+ "/obj/machinery/smoke_machine": {
+  "vars": {
+   "name": "smoke machine",
+   "desc": "A machine with a centrifuge installed into it. It produces smoke with any reagents you put into the machine.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "smoke0",
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/smoke_machine"
+   },
+   "efficiency": 10,
+   "on": false,
+   "cooldown": 0,
+   "screen": "home",
+   "useramount": 30,
+   "setting": 1,
+   "maxRange": 3
+  },
+  "parent": "/obj/machinery"
+ }
+}

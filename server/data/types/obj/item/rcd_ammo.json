@@ -1,0 +1,30 @@
+{
+ "/obj/item/rcd_ammo": {
+  "vars": {
+   "name": "compressed matter cartridge",
+   "desc": "Highly compressed matter for the RCD.",
+   "icon": "icons/obj/ammo.dmi",
+   "iconState": "rcd",
+   "itemState": "rcdammo",
+   "wClass": 1,
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "materials": {
+    "/datum/material/iron": 12000,
+    "/datum/material/glass": 8000
+   },
+   "ammoamt": 40
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/rcd_ammo/large": {
+  "vars": {
+   "materials": {
+    "/datum/material/iron": 48000,
+    "/datum/material/glass": 32000
+   },
+   "ammoamt": 160
+  },
+  "parent": "/obj/item/rcd_ammo"
+ }
+}

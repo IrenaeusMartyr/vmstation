@@ -1,0 +1,100 @@
+{
+ "/obj/item/wirecutters": {
+  "vars": {
+   "name": "wirecutters",
+   "desc": "This cuts wires.",
+   "icon": "icons/obj/tools.dmi",
+   "iconState": "cutters_map",
+   "itemState": "cutters",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 512,
+   "force": 6,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "wClass": 2,
+   "materials": {
+    "/datum/material/iron": 80
+   },
+   "attackVerb": [
+    "pinched",
+    "nipped"
+   ],
+   "hitsound": "sound/items/wirecutter.ogg",
+   "usesound": "sound/items/wirecutter.ogg",
+   "toolBehaviour": "wirecutter",
+   "toolspeed": 1,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 30
+   },
+   "randomColor": true
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/wirecutters/abductor": {
+  "vars": {
+   "name": "alien wirecutters",
+   "desc": "Extremely sharp wirecutters, made out of a silvery-green metal.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "cutters",
+   "toolspeed": 0.1,
+   "randomColor": false
+  },
+  "parent": "/obj/item/wirecutters"
+ },
+ "/obj/item/wirecutters/brass": {
+  "vars": {
+   "name": "brass wirecutters",
+   "desc": "A pair of wirecutters made of brass. The handle feels freezing cold to the touch.",
+   "resistanceFlags": 34,
+   "iconState": "cutters_brass",
+   "randomColor": false,
+   "toolspeed": 0.5
+  },
+  "parent": "/obj/item/wirecutters"
+ },
+ "/obj/item/wirecutters/caravan": {
+  "vars": {
+   "color": "#ff0000",
+   "desc": "A prototype of a new wirecutter design, allegedly the red color scheme makes it go faster.",
+   "name": "experimental wirecutters",
+   "toolspeed": 0.3,
+   "randomColor": false
+  },
+  "parent": "/obj/item/wirecutters"
+ },
+ "/obj/item/wirecutters/cyborg": {
+  "vars": {
+   "name": "wirecutters",
+   "desc": "This cuts wires.",
+   "toolspeed": 0.5
+  },
+  "parent": "/obj/item/wirecutters"
+ },
+ "/obj/item/wirecutters/power": {
+  "vars": {
+   "name": "jaws of life",
+   "desc": "A set of jaws of life, compressed through the magic of science. It's fitted with a cutting head.",
+   "iconState": "jaws_cutter",
+   "itemState": "jawsoflife",
+   "materials": {
+    "/datum/material/iron": 150,
+    "/datum/material/silver": 50,
+    "/datum/material/titanium": 25
+   },
+   "usesound": "sound/items/jaws_cut.ogg",
+   "toolspeed": 0.7,
+   "randomColor": false
+  },
+  "parent": "/obj/item/wirecutters"
+ }
+}

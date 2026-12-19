@@ -1,0 +1,38 @@
+{
+ "/datum/signal": {
+  "vars": {
+   "frequency": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/signal/subspace": {
+  "vars": {
+   "transmissionMethod": 2,
+   "serverType": {
+    "$type": "/obj/machinery/telecomms/server"
+   }
+  },
+  "parent": "/datum/signal"
+ },
+ "/datum/signal/subspace/messaging": {
+  "vars": {
+   "frequency": 1459,
+   "serverType": {
+    "$type": "/obj/machinery/telecomms/message_server"
+   }
+  },
+  "parent": "/datum/signal/subspace"
+ },
+ "/datum/signal/subspace/messaging/pda": {
+  "vars": {},
+  "parent": "/datum/signal/subspace/messaging"
+ },
+ "/datum/signal/subspace/messaging/rc": {
+  "vars": {},
+  "parent": "/datum/signal/subspace/messaging"
+ },
+ "/datum/signal/subspace/vocal": {
+  "vars": {},
+  "parent": "/datum/signal/subspace"
+ }
+}

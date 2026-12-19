@@ -1,0 +1,42 @@
+{
+ "width": 128,
+ "height": 160,
+ "columns": 3,
+ "states": {
+  "tree1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tree2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tree3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tree4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tree5": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tree6": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tree": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

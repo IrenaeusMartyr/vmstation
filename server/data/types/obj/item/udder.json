@@ -1,0 +1,14 @@
+{
+ "/obj/item/udder": {
+  "vars": {
+   "name": "udder"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/udder/gutlunch": {
+  "vars": {
+   "name": "nutrient sac"
+  },
+  "parent": "/obj/item/udder"
+ }
+}

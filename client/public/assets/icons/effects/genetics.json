@@ -1,0 +1,73 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "fire": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "telekinesishead": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "lasereyes": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1,
+   "rewind": 1
+  },
+  "shadow_portal": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eyelasers": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "servitude": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1
+   ]
+  },
+  "radiation": {
+   "offset": 54,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "antenna": {
+   "offset": 66,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

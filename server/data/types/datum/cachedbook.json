@@ -1,0 +1,6 @@
+{
+ "/datum/cachedbook": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

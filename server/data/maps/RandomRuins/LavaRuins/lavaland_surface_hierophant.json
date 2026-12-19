@@ -1,0 +1,60 @@
+{
+  "name": "lavaland_surface_hierophant",
+  "size": [23, 23, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/indestructible/riveted/hierophant"},
+      {"type": "/area/ruin/unpowered/hierophant"}
+    ],
+    "b": [
+      {"type": "/turf/open/indestructible/hierophant"},
+      {"type": "/area/ruin/unpowered/hierophant"}
+    ],
+    "c": [
+      {"type": "/obj/effect/light_emitter", "vars": {"setCap": 3, "setLuminosity": 5}},
+      {"type": "/turf/open/indestructible/hierophant"},
+      {"type": "/area/ruin/unpowered/hierophant"}
+    ],
+    "d": [
+      {"type": "/mob/living/simple_animal/hostile/megafauna/hierophant"},
+      {"type": "/turf/open/indestructible/hierophant/two"},
+      {"type": "/area/ruin/unpowered/hierophant"}
+    ],
+    "e": [
+      {"type": "/turf/open/indestructible/hierophant/two"},
+      {"type": "/area/ruin/unpowered/hierophant"}
+    ],
+    "f": [
+      {"type": "/obj/effect/light_emitter", "vars": {"setCap": 3, "setLuminosity": 5}},
+      {"type": "/turf/open/indestructible/hierophant/two"},
+      {"type": "/area/ruin/unpowered/hierophant"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a b b b b a a a a a a a a a b b b b a a a",
+      "a b b b b b b b b b b c b b b b b b b b b b a",
+      "a b b b c c b b b a b b b a b b b c c b b b a",
+      "b b b b b b b b b b b b b b b b b b b b b b b",
+      "b b c b a a b c b b b c b b b c b a a b c b b",
+      "b b c b a a b c b b b c b b b c b a a b c b b",
+      "b b b b b b e e e e e e e e e e e b b b b b b",
+      "a b b b c c e e e a e e e a e e e c c b b b a",
+      "a b b b b b e e e e e f e e e e e b b b b b a",
+      "a b a b b b e a e e e e e e e a e b b b a b a",
+      "a b b b b b e e e e e e e e e e e b b b b b a",
+      "a c b b c c e e f e e d e e f e e c c b b c a",
+      "a b b b b b e e e e e e e e e e e b b b b b a",
+      "a b a b b b e a e e e e e e e a e b b b a b a",
+      "a b b b b b e e e e e f e e e e e b b b b b a",
+      "a b b b c c e e e a e e e a e e e c c b b b a",
+      "b b b b b b e e e e e e e e e e e b b b b b b",
+      "b b c b a a b c b b b c b b b c b a a b c b b",
+      "b b c b a a b c b b b c b b b c b a a b c b b",
+      "b b b b b b b b b b b b b b b b b b b b b b b",
+      "a b b b c c b b b a b b b a b b b c c b b b a",
+      "a b b b b b b b b b b c b b b b b b b b b b a",
+      "a a a b b b b a a a a a a a a a b b b b a a a"
+    ]
+  ]
+}

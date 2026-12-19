@@ -1,0 +1,26 @@
+{
+ "/obj/machinery/scanner_gate": {
+  "vars": {
+   "name": "scanner gate",
+   "desc": "A gate able to perform mid-depth scans on any organisms who pass under it.",
+   "icon": "icons/obj/machines/scangate.dmi",
+   "iconState": "scangate",
+   "usePower": 1,
+   "idlePowerUsage": 50,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/scanner_gate"
+   },
+   "nextBeep": 0,
+   "locked": false,
+   "scangateMode": "Off",
+   "diseaseThreshold": "Minor",
+   "naniteCloud": 0,
+   "detectSpecies": {
+    "$type": "/datum/species/human"
+   },
+   "reverse": false,
+   "detectNutrition": 600
+  },
+  "parent": "/obj/machinery"
+ }
+}

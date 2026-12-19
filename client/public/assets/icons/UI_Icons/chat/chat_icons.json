@@ -1,0 +1,12 @@
+{
+ "width": 9,
+ "height": 9,
+ "columns": 1,
+ "states": {
+  "radio": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

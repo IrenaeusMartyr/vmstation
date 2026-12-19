@@ -1,0 +1,273 @@
+{
+ "/obj/item/kitchen": {
+  "vars": {
+   "icon": "icons/obj/kitchen.dmi",
+   "lefthandFile": "icons/mob/inhands/equipment/kitchen_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/kitchen_righthand.dmi"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/kitchen/fork": {
+  "vars": {
+   "name": "fork",
+   "desc": "Pointy.",
+   "iconState": "fork",
+   "force": 5,
+   "wClass": 1,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "materials": {
+    "/datum/material/iron": 80
+   },
+   "flags1": 32,
+   "attackVerb": [
+    "attacked",
+    "stabbed",
+    "poked"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 30
+   }
+  },
+  "parent": "/obj/item/kitchen"
+ },
+ "/obj/item/kitchen/knife": {
+  "vars": {
+   "name": "kitchen knife",
+   "iconState": "knife",
+   "itemState": "knife",
+   "desc": "A general purpose Chef's Knife made by SpaceCook Incorporated. Guaranteed to stay sharp for years to come.",
+   "flags1": 32,
+   "force": 10,
+   "wClass": 2,
+   "throwforce": 10,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "throwSpeed": 3,
+   "throwRange": 6,
+   "materials": {
+    "/datum/material/iron": 12000
+   },
+   "attackVerb": [
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "sharpness": 2,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 50
+   },
+   "bayonet": false,
+   "customPrice": 30
+  },
+  "parent": "/obj/item/kitchen"
+ },
+ "/obj/item/kitchen/knife/butcher": {
+  "vars": {
+   "name": "butcher's cleaver",
+   "iconState": "butch",
+   "itemState": "butch",
+   "desc": "A huge thing used for chopping and chopping up meat. This includes clowns and clown by-products.",
+   "flags1": 32,
+   "force": 15,
+   "throwforce": 10,
+   "materials": {
+    "/datum/material/iron": 18000
+   },
+   "attackVerb": [
+    "cleaved",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "wClass": 3,
+   "customPrice": 60
+  },
+  "parent": "/obj/item/kitchen/knife"
+ },
+ "/obj/item/kitchen/knife/carrotshiv": {
+  "vars": {
+   "name": "carrot shiv",
+   "iconState": "carrotshiv",
+   "itemState": "carrotshiv",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "desc": "Unlike other carrots, you should probably keep this far away from your eyes.",
+   "force": 8,
+   "throwforce": 12,
+   "materials": [],
+   "attackVerb": [
+    "shanked",
+    "shivved"
+   ],
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 0,
+    "acid": 0
+   }
+  },
+  "parent": "/obj/item/kitchen/knife"
+ },
+ "/obj/item/kitchen/knife/combat": {
+  "vars": {
+   "name": "combat knife",
+   "iconState": "buckknife",
+   "desc": "A military combat utility survival knife.",
+   "embedding": {
+    "embedded_pain_multiplier": 4,
+    "embed_chance": 65,
+    "embedded_fall_chance": 10,
+    "embedded_ignore_throwspeed_threshold": true
+   },
+   "force": 20,
+   "throwforce": 20,
+   "attackVerb": [
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "cut"
+   ],
+   "bayonet": true
+  },
+  "parent": "/obj/item/kitchen/knife"
+ },
+ "/obj/item/kitchen/knife/combat/bone": {
+  "vars": {
+   "name": "bone dagger",
+   "itemState": "bone_dagger",
+   "iconState": "bone_dagger",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "desc": "A sharpened bone. The bare minimum in survival.",
+   "embedding": {
+    "embedded_pain_multiplier": 4,
+    "embed_chance": 35,
+    "embedded_fall_chance": 10
+   },
+   "force": 15,
+   "throwforce": 15,
+   "materials": []
+  },
+  "parent": "/obj/item/kitchen/knife/combat"
+ },
+ "/obj/item/kitchen/knife/combat/cyborg": {
+  "vars": {
+   "name": "cyborg knife",
+   "icon": "icons/obj/items_cyborg.dmi",
+   "iconState": "knife",
+   "desc": "A cyborg-mounted plasteel knife. Extremely sharp and durable."
+  },
+  "parent": "/obj/item/kitchen/knife/combat"
+ },
+ "/obj/item/kitchen/knife/combat/survival": {
+  "vars": {
+   "name": "survival knife",
+   "iconState": "survivalknife",
+   "embedding": {
+    "embedded_pain_multiplier": 4,
+    "embed_chance": 35,
+    "embedded_fall_chance": 10
+   },
+   "desc": "A hunting grade survival knife.",
+   "force": 15,
+   "throwforce": 15,
+   "bayonet": true
+  },
+  "parent": "/obj/item/kitchen/knife/combat"
+ },
+ "/obj/item/kitchen/knife/envy": {
+  "vars": {
+   "name": "envy's knife",
+   "desc": "Their success will be yours.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "render",
+   "itemState": "knife",
+   "lefthandFile": "icons/mob/inhands/equipment/kitchen_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/kitchen_righthand.dmi",
+   "force": 18,
+   "throwforce": 10,
+   "wClass": 3,
+   "hitsound": "sound/weapons/bladeslice.ogg"
+  },
+  "parent": "/obj/item/kitchen/knife"
+ },
+ "/obj/item/kitchen/knife/rainbowknife": {
+  "vars": {
+   "name": "rainbow knife",
+   "desc": "A strange, transparent knife which constantly shifts color. It hums slightly when moved.",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "rainbowknife",
+   "itemState": "rainbowknife",
+   "force": 15,
+   "throwforce": 15,
+   "damtype": "brute"
+  },
+  "parent": "/obj/item/kitchen/knife"
+ },
+ "/obj/item/kitchen/knife/ritual": {
+  "vars": {
+   "name": "ritual knife",
+   "desc": "The unearthly energies that once powered this blade are now dormant.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "render",
+   "lefthandFile": "icons/mob/inhands/equipment/kitchen_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/kitchen_righthand.dmi",
+   "wClass": 3
+  },
+  "parent": "/obj/item/kitchen/knife"
+ },
+ "/obj/item/kitchen/rollingpin": {
+  "vars": {
+   "name": "rolling pin",
+   "desc": "Used to knock out the Bartender.",
+   "iconState": "rolling_pin",
+   "force": 8,
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "wClass": 3,
+   "attackVerb": [
+    "bashed",
+    "battered",
+    "bludgeoned",
+    "thrashed",
+    "whacked"
+   ],
+   "customPrice": 20
+  },
+  "parent": "/obj/item/kitchen"
+ }
+}

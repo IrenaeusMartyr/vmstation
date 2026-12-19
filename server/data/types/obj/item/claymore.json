@@ -1,0 +1,81 @@
+{
+ "/obj/item/claymore": {
+  "vars": {
+   "name": "claymore",
+   "desc": "What are you standing around staring at this for? Get to killing!",
+   "iconState": "claymore",
+   "itemState": "claymore",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "flags1": 32,
+   "slotFlags": 1536,
+   "force": 40,
+   "throwforce": 10,
+   "wClass": 3,
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "blockChance": 50,
+   "sharpness": 1,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 50
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/claymore/highlander": {
+  "vars": {
+   "desc": "<b><i>THERE CAN BE ONLY ONE, AND IT WILL BE YOU!!!</i></b>\nActivate it in your hand to point to the nearest victim.",
+   "flags1": 32,
+   "itemFlags": 64,
+   "slotFlags": null,
+   "blockChance": 0,
+   "lightRange": 3,
+   "attackVerb": [
+    "brutalized",
+    "eviscerated",
+    "disemboweled",
+    "hacked",
+    "carved",
+    "cleaved"
+   ],
+   "notches": 0
+  },
+  "parent": "/obj/item/claymore"
+ },
+ "/obj/item/claymore/weak": {
+  "vars": {
+   "desc": "This one is rusted.",
+   "force": 30,
+   "armourPenetration": 15
+  },
+  "parent": "/obj/item/claymore"
+ },
+ "/obj/item/claymore/weak/ceremonial": {
+  "vars": {
+   "desc": "A rusted claymore, once at the heart of a powerful scottish clan struck down and oppressed by tyrants, it has been passed down the ages as a symbol of defiance.",
+   "force": 15,
+   "blockChance": 30,
+   "armourPenetration": 5
+  },
+  "parent": "/obj/item/claymore/weak"
+ }
+}

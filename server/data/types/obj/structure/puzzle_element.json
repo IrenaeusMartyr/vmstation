@@ -1,0 +1,30 @@
+{
+ "/obj/structure/puzzle_element": {
+  "vars": {
+   "name": "mysterious pillar",
+   "desc": "puzzling...",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "iconState": "puzzle_pillar",
+   "anchored": false,
+   "density": true,
+   "id": 0
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/puzzle_element/prison": {
+  "vars": {
+   "armor": {
+    "melee": 50,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 50,
+    "bomb": 50,
+    "bio": 50,
+    "rad": 50,
+    "fire": 50,
+    "acid": 50
+   }
+  },
+  "parent": "/obj/structure/puzzle_element"
+ }
+}

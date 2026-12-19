@@ -1,0 +1,110 @@
+<!-- imported from https://tgstation13.org/wiki/Starter_guide_to_admin_tools (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>This is a quick guide intended for new administrators. It does not cover everything you need to know but just the basics. Also note that the specific verbs and options from this guide will change over time as tools change, but overall this is what the main tools look like:
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Secrets_panel"><span class="tocnumber">1</span> <span class="toctext">Secrets panel</span></a></li>
+<li class="toclevel-1 tocsection-2"><a href="#Player_panel"><span class="tocnumber">2</span> <span class="toctext">Player panel</span></a></li>
+<li class="toclevel-1 tocsection-3"><a href="#View_variables"><span class="tocnumber">3</span> <span class="toctext">View variables</span></a></li>
+<li class="toclevel-1 tocsection-4"><a href="#Adminhelps_and_prayers"><span class="tocnumber">4</span> <span class="toctext">Adminhelps and prayers</span></a></li>
+<li class="toclevel-1 tocsection-5"><a href="#Player_panel_2"><span class="tocnumber">5</span> <span class="toctext">Player panel</span></a></li>
+<li class="toclevel-1 tocsection-6"><a href="#Traitor_panel"><span class="tocnumber">6</span> <span class="toctext">Traitor panel</span></a></li>
+<li class="toclevel-1 tocsection-7"><a href="#Game_panel"><span class="tocnumber">7</span> <span class="toctext">Game panel</span></a></li>
+<li class="toclevel-1 tocsection-8"><a href="#Important_verbs"><span class="tocnumber">8</span> <span class="toctext">Important verbs</span></a></li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="Secrets_panel">Secrets panel</span></h2>
+<p>Accessed by typing the verb 'secrets'
+</p><p>This panel is used to check the specifics of the current round. The first section is the most important one as it has links to panels which show who antagonists are, AI laws + law changes, the manifest, game mode, etc. The rest of the list are events which you can trigger. At the end of the secrets panel there is a link to the admin log, available to full <a href="/wiki/Administrators" title="Administrators">game admins</a>. This shows a log of what buttons were pressed and who pressed them so don't muck around with these buttons - It's all logged.
+</p><p><a href="/wiki/images/Secrets.PNG" class="image"><img alt="Secrets.PNG" src="/wiki/images/Secrets.PNG" width="440" height="461" /></a>
+</p>
+<h2><span class="mw-headline" id="Player_panel">Player panel</span></h2>
+<p>Accessed by typing the verb 'player panel' or 'player panel new'
+</p><p>Contains a list of players with information about them. Most useful for finding players. There are two player panels available, each with their own good and bad traits.
+</p><p><a href="/wiki/images/Player_panel.PNG" class="image"><img alt="Player panel.PNG" src="/wiki/images/Player_panel.PNG" width="683" height="266" /></a>
+</p><p><a href="/wiki/images/Player_panel_new.PNG" class="image"><img alt="Player panel new.PNG" src="/wiki/images/Player_panel_new.PNG" width="643" height="140" /></a>
+</p>
+<h2><span class="mw-headline" id="View_variables">View variables</span></h2>
+<p>Accessed by right clicking an item and selecting 'view variables'
+</p><p>Contains the interface for viewing and editing variables of objects and mobs and such. You can break the game entirely with this panel so take your time and learn what you can and what you mustn't edit! Use the search function to quickly access variables - it searches by both variable name and value.
+</p><p><a href="/wiki/images/View_variables_1.PNG" class="image"><img alt="View variables 1.PNG" src="/wiki/images/View_variables_1.PNG" width="515" height="394" /></a>
+</p><p>The panel also includes an 'extended options' drop down for the object you have selected. These are things that just don't fit in the right click menu due to it becoming cluttered.
+</p><p><a href="/wiki/images/View_variables_2.PNG" class="image"><img alt="View variables 2.PNG" src="/wiki/images/View_variables_2.PNG" width="173" height="358" /></a>
+</p><p>One interesting variable is called "ckey," short for "client key." It typically only shows up in mobs that a player can control, but isn't necessarily limited to such things. Altering this variable isn't recommended, but if you choose to do so, be aware that it has a number of functions. 
+</p><p>Deleting the variable can serve to kick the player out of the game, at which point they can re-enter without fuss or muss. Changing the variable to someone else's BYOND key will put that BYOND user in control of the mob. In that way, one can assign a player to be a monkey for a while, or create a body-switching scenario by abusing the "lastkey" variable.
+</p>
+<h2><span class="mw-headline" id="Adminhelps_and_prayers">Adminhelps and prayers</span></h2>
+<p>Adminhelps arrive when players need help (they are <a href="/wiki/OOC" title="OOC">OOC</a>). Prayers when they pray (they are <a href="/wiki/IC" title="IC" class="mw-redirect">IC</a>). The format is:
+</p><p><a href="/wiki/images/Adminhelp.PNG" class="image"><img alt="Adminhelp.PNG" src="/wiki/images/Adminhelp.PNG" width="690" height="17" /></a>
+</p><p><a href="/wiki/images/Pray.PNG" class="image"><img alt="Pray.PNG" src="/wiki/images/Pray.PNG" width="723" height="21" /></a>
+</p>
+<ul>
+<li>Click on the username to send them a <b>PM</b>
+</li>
+<li>Click on the <b>?</b> to see a short summary about the player
+</li>
+<li><b>PP</b> = Player panel
+</li>
+<li><b>VV</b> = View variables
+</li>
+<li><b>SM</b> = Subtle message
+</li>
+<li><b>JMP</b> = Jump to (makes you a ghost before jumping)
+</li>
+<li><b>CA</b> = Check antagonist (shortcut to the secret panel 'check antagonist' link)
+</li>
+<li><b>SC</b> = Spawn cookie (Nom)
+</li>
+</ul>
+<h2><span class="mw-headline" id="Player_panel_2">Player panel</span></h2>
+<p>Confusingly enough there is another panel called the player panel. This one is accessed by right clicking a mob and selecting 'show player panel'.
+</p><p>It is a terribly made panel with just links. This is where the banning usually happens.
+</p><p><a href="/wiki/images/Options_panel.PNG" class="image"><img alt="Options panel.PNG" src="/wiki/images/Options_panel.PNG" width="571" height="580" /></a>
+</p>
+<h2><span class="mw-headline" id="Traitor_panel">Traitor panel</span></h2>
+<p>Accessed by right clicking a mob and selecting 'show traitor panel'.
+</p><p>Contains the options to make someone an antagonist and specialize their role (objectives, equipment, memory, etc.).
+</p><p><a href="/wiki/images/Traitor_panel.PNG" class="image"><img alt="Traitor panel.PNG" src="/wiki/images/Traitor_panel.PNG" width="453" height="516" /></a>
+</p>
+<h2><span class="mw-headline" id="Game_panel">Game panel</span></h2>
+<p>This is a simple panel used to set the game mode before the round starts and to spawn objects/turfs/mobs. It's simple enough to use.
+</p>
+<h2><span class="mw-headline" id="Important_verbs">Important verbs</span></h2>
+<p>These are the first verbs you should get to know. There are many more but these will always be important.
+</p>
+<ul>
+<li><b>asay</b> - admin channel talk (OOC)
+</li>
+<li><b>dsay</b> - dead channel talk (OOC)
+</li>
+<li><b>Aghost</b> - makes you a ghost.
+</li>
+<li><b>Aghost</b> - returns you into your character.
+</li>
+<li><b>adminwho</b> - check which admins are connected.
+</li>
+<li><b>de-admin self</b> - if you wish to play a round as a non-admin, use this. If needed, you can regain your powers with the re-admin verb.
+</li>
+<li><b>jump-to-mob/key/area/coordinate</b> - makes you jump to the location. Does not make you a ghost before jumping!
+</li>
+<li><b>jump-to-turf</b> - best used if you right click a turf to jump to it.
+</li>
+<li><b>player-panel</b> / player-panel-new - shows the player panel as explained above.
+</li>
+<li><b>secrets</b> - shows the secrets panel as explained above.
+</li>
+<li><b>toggle-adminhelp-sound</b> - plays a sound when an adminhelp arrives so you can tab out of the game.
+</li>
+<li><b>toggle-hear-deatchat</b> - toggles whether you hear deadchat.
+</li>
+<li><b>toggle-hear-radio</b> - toggles whether you hear the radio (useful when dealing with many adminhelps at once with a chatty radio - in other words often).
+</li>
+<li><b>ghost-ears</b> - toggles whether you hear all mobs as a ghost or just the ones in range.
+</li>
+</ul>
+
+
+
+
+</div>								

@@ -1,0 +1,20 @@
+{
+ "/obj/structure/festivus": {
+  "vars": {
+   "name": "festivus pole",
+   "icon": "icons/obj/flora/pinetrees.dmi",
+   "iconState": "festivus_pole",
+   "desc": "During last year's Feats of Strength the Research Director was able to suplex this passing immobile rod into a planter."
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/festivus/anchored": {
+  "vars": {
+   "name": "suplexed rod",
+   "desc": "A true feat of strength, almost as good as last year.",
+   "iconState": "anchored_rod",
+   "anchored": true
+  },
+  "parent": "/obj/structure/festivus"
+ }
+}

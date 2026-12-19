@@ -1,0 +1,49 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "control_off": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "control_standby": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "control_stun": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "control_kill": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  }
+ }
+}

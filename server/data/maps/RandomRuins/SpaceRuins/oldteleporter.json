@@ -1,0 +1,87 @@
+{
+  "name": "oldteleporter",
+  "size": [21, 12, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "e": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "g": [
+      {"type": "/obj/structure/light_construct/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/computer/teleporter", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/teleport/station"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/teleport/hub"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "k": [
+      {"type": "/obj/structure/light_construct/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "l": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stock_parts/cell", "vars": {"charge": 100, "maxcharge": 15000}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "m": [
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ],
+    "n": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/oldteleporter"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a b a b b b b b a a b a",
+      "a a a a a a a a a a b b b b b b b b b b b",
+      "a a a a a a a a a a b a b b b b b b b b a",
+      "a a b b b b b b b b b b b b b b b b b a a",
+      "b b b b b b b c c c c b b b b b b a b b b",
+      "a b b b b d d d c d d d c c c b a a b b b",
+      "a a a a d d c c e f e c c b b a a a b a a",
+      "a a a a d g e e e e e e d b a a a a a a a",
+      "a a a a d e e h i j e k d b a a a a a a a",
+      "a a a a d l m c e e e f d a a a a a a a a",
+      "a a a a d d e n e e c d d a a a a a a a a",
+      "a a a a a d d d d d c c a a a a a a a a a"
+    ]
+  ]
+}

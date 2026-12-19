@@ -1,0 +1,156 @@
+{
+ "/obj/item/guardiancreator": {
+  "vars": {
+   "name": "deck of tarot cards",
+   "desc": "An enchanted deck of tarot cards, rumored to be a source of unimaginable power.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "deck_syndicate_full",
+   "used": false,
+   "theme": "magic",
+   "mobName": "Guardian Spirit",
+   "useMessage": "<span class='holoparasite'>You shuffle the deck...</span>",
+   "usedMessage": "<span class='holoparasite'>All the cards seem to be blank now.</span>",
+   "failureMessage": "<span class='holoparasite bold'>..And draw a card! It's...blank? Maybe you should try again later.</span>",
+   "lingFailure": "<span class='holoparasite bold'>The deck refuses to respond to a souless creature such as you.</span>",
+   "possibleGuardians": [
+    "Assassin",
+    "Chaos",
+    "Charger",
+    "Explosive",
+    "Lightning",
+    "Protector",
+    "Ranged",
+    "Standard",
+    "Support",
+    "Gravitokinetic"
+   ],
+   "random": true,
+   "allowmultiple": false,
+   "allowling": true,
+   "allowguardian": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/guardiancreator/carp": {
+  "vars": {
+   "name": "holocarp fishsticks",
+   "desc": "Using the power of Carp'sie, you can catch a carp from byond the veil of Carpthulu, and bind it to your fleshy flesh form.",
+   "icon": "icons/obj/food/food.dmi",
+   "iconState": "fishfingers",
+   "theme": "carp",
+   "mobName": "Holocarp",
+   "useMessage": "<span class='holoparasite'>You put the fishsticks in your mouth...</span>",
+   "usedMessage": "<span class='holoparasite'>Someone's already taken a bite out of these fishsticks! Ew.</span>",
+   "failureMessage": "<span class='holoparasite bold'>You couldn't catch any carp spirits from the seas of Lake Carp. Maybe there are none, maybe you fucked up.</span>",
+   "lingFailure": "<span class='holoparasite bold'>Carp'sie is fine with changelings, so you shouldn't be seeing this message.</span>",
+   "allowmultiple": true,
+   "allowling": true,
+   "random": true
+  },
+  "parent": "/obj/item/guardiancreator"
+ },
+ "/obj/item/guardiancreator/carp/choose": {
+  "vars": {
+   "random": false
+  },
+  "parent": "/obj/item/guardiancreator/carp"
+ },
+ "/obj/item/guardiancreator/choose": {
+  "vars": {
+   "random": false
+  },
+  "parent": "/obj/item/guardiancreator"
+ },
+ "/obj/item/guardiancreator/choose/dextrous": {
+  "vars": {
+   "possibleGuardians": [
+    "Assassin",
+    "Chaos",
+    "Charger",
+    "Dextrous",
+    "Explosive",
+    "Lightning",
+    "Protector",
+    "Ranged",
+    "Standard",
+    "Support",
+    "Gravitokinetic"
+   ]
+  },
+  "parent": "/obj/item/guardiancreator/choose"
+ },
+ "/obj/item/guardiancreator/choose/wizard": {
+  "vars": {
+   "possibleGuardians": [
+    "Assassin",
+    "Chaos",
+    "Charger",
+    "Dextrous",
+    "Explosive",
+    "Lightning",
+    "Protector",
+    "Ranged",
+    "Standard",
+    "Gravitokinetic"
+   ],
+   "allowmultiple": true
+  },
+  "parent": "/obj/item/guardiancreator/choose"
+ },
+ "/obj/item/guardiancreator/tech": {
+  "vars": {
+   "name": "holoparasite injector",
+   "desc": "It contains an alien nanoswarm of unknown origin. Though capable of near sorcerous feats via use of hardlight holograms and nanomachines, it requires an organic host as a home base and source of fuel.",
+   "icon": "icons/obj/syringe.dmi",
+   "iconState": "combat_hypo",
+   "theme": "tech",
+   "mobName": "Holoparasite",
+   "useMessage": "<span class='holoparasite'>You start to power on the injector...</span>",
+   "usedMessage": "<span class='holoparasite'>The injector has already been used.</span>",
+   "failureMessage": "<span class='holoparasite bold'>...ERROR. BOOT SEQUENCE ABORTED. AI FAILED TO INTIALIZE. PLEASE CONTACT SUPPORT OR TRY AGAIN LATER.</span>",
+   "lingFailure": "<span class='holoparasite bold'>The holoparasites recoil in horror. They want nothing to do with a creature like you.</span>"
+  },
+  "parent": "/obj/item/guardiancreator"
+ },
+ "/obj/item/guardiancreator/tech/choose": {
+  "vars": {
+   "random": false
+  },
+  "parent": "/obj/item/guardiancreator/tech"
+ },
+ "/obj/item/guardiancreator/tech/choose/dextrous": {
+  "vars": {
+   "possibleGuardians": [
+    "Assassin",
+    "Chaos",
+    "Charger",
+    "Dextrous",
+    "Explosive",
+    "Lightning",
+    "Protector",
+    "Ranged",
+    "Standard",
+    "Support",
+    "Gravitokinetic"
+   ]
+  },
+  "parent": "/obj/item/guardiancreator/tech/choose"
+ },
+ "/obj/item/guardiancreator/tech/choose/traitor": {
+  "vars": {
+   "possibleGuardians": [
+    "Assassin",
+    "Chaos",
+    "Charger",
+    "Explosive",
+    "Lightning",
+    "Protector",
+    "Ranged",
+    "Standard",
+    "Support",
+    "Gravitokinetic"
+   ]
+  },
+  "parent": "/obj/item/guardiancreator/tech/choose"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "/obj/effect": {
+  "vars": {
+   "icon": "icons/effects/effects.dmi",
+   "resistanceFlags": 243,
+   "moveResist": 1e+31,
+   "objFlags": 0
+  },
+  "parent": "/obj"
+ }
+}

@@ -1,0 +1,269 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "standard_off": {
+   "offset": 0,
+   "dirs": 8,
+   "frames": 1
+  },
+  "popup": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "loop": 1
+  },
+  "turretCover": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "openTurretCover": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "popdown": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "loop": 1
+  },
+  "standard_broken": {
+   "offset": 32,
+   "dirs": 8,
+   "frames": 1
+  },
+  "standard_stun": {
+   "offset": 40,
+   "dirs": 8,
+   "frames": 1
+  },
+  "standard_lethal": {
+   "offset": 48,
+   "dirs": 8,
+   "frames": 1
+  },
+  "tesla2": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla1": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla3": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    15.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tesla3_2": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla5": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla5_2": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla4": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    15.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tesla6_0": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla6_nomove": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla6_1": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tesla6_2": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gun_turret": {
+   "offset": 79,
+   "dirs": 4,
+   "frames": 1
+  },
+  "turret_frame": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "turret_frame2": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red_off": {
+   "offset": 85,
+   "dirs": 8,
+   "frames": 1
+  },
+  "red_broken": {
+   "offset": 93,
+   "dirs": 8,
+   "frames": 1
+  },
+  "red_stun": {
+   "offset": 101,
+   "dirs": 8,
+   "frames": 1
+  },
+  "red_lethal": {
+   "offset": 109,
+   "dirs": 8,
+   "frames": 1
+  },
+  "blue_off": {
+   "offset": 117,
+   "dirs": 8,
+   "frames": 1
+  },
+  "blue_broken": {
+   "offset": 125,
+   "dirs": 8,
+   "frames": 1
+  },
+  "blue_stun": {
+   "offset": 133,
+   "dirs": 8,
+   "frames": 1
+  },
+  "blue_lethal": {
+   "offset": 141,
+   "dirs": 8,
+   "frames": 1
+  },
+  "syndie_off": {
+   "offset": 149,
+   "dirs": 8,
+   "frames": 1
+  },
+  "syndie_lethal": {
+   "offset": 157,
+   "dirs": 8,
+   "frames": 1
+  },
+  "syndie_broken": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie_stun": {
+   "offset": 166,
+   "dirs": 8,
+   "frames": 1
+  },
+  "mini_on": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "mini_off": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "protoemitter_+a": {
+   "offset": 180,
+   "dirs": 8,
+   "frames": 1
+  },
+  "protoemitter_+u": {
+   "offset": 188,
+   "dirs": 8,
+   "frames": 1
+  },
+  "protoemitter": {
+   "offset": 196,
+   "dirs": 8,
+   "frames": 1
+  },
+  "machinegun": {
+   "offset": 204,
+   "dirs": 8,
+   "frames": 1
+  },
+  "basedark": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

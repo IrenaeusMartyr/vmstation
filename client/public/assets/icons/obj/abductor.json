@@ -1,0 +1,446 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "implant": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vest_stealth": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vest_combat": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silencer": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gizmo_mark": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gizmo_scan": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spider": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emp": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "species": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vent": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mindshock": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "viral": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gland": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wonderprod": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wonderprodStun": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wonderprodCuff": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wonderprodSleep": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wonderprodProbe": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "teleport": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "console": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "console-c": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "alienpaper": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienpaper_words": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "camera": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 24,
+   "delay": [
+    2.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    2.0,
+    2.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    2.0,
+    2.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    2.0,
+    2.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    2.0
+   ]
+  },
+  "experiment-open": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "experiment": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saw": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drill": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cautery": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scalpel": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hemostat": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "retractor": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien-pad-idle": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien-pad-c": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien-pad": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    3.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "dispenser": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bed": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheet-abductor": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheet-abductor_2": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheet-abductor_3": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_abductor": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile-abductor_2": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "core": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "core-open": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cell": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "welder": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welder-on": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "screwdriver_a": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    10.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "wrench": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    8.0
+   ]
+  },
+  "crowbar": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    15.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cutters": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multitool": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "belt": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abductor_headset": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multitool_red": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mind_device_control": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "mind_device_message": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "chem_dispenser": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "beacon": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  }
+ }
+}

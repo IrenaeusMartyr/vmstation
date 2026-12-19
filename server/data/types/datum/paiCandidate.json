@@ -1,0 +1,8 @@
+{
+ "/datum/paiCandidate": {
+  "vars": {
+   "ready": 0
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 4,
+ "states": {
+  "prophet-red": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "prophet-blue": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cage": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

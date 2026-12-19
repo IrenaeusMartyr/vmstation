@@ -1,0 +1,6 @@
+{
+ "/obj/effect/buildmode_line": {
+  "vars": {},
+  "parent": "/obj/effect"
+ }
+}

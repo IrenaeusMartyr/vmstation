@@ -1,0 +1,16 @@
+{
+ "/area/ai_multicam_room": {
+  "vars": {
+   "name": "ai_multicam_room",
+   "iconState": "ai_camera_room",
+   "dynamicLighting": 0,
+   "validTerritory": false,
+   "ambientsounds": [],
+   "blobAllowed": false,
+   "noteleport": true,
+   "hidden": true,
+   "safe": true
+  },
+  "parent": "/area"
+ }
+}

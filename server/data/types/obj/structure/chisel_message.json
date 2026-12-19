@@ -1,0 +1,18 @@
+{
+ "/obj/structure/chisel_message": {
+  "vars": {
+   "name": "engraved message",
+   "desc": "A message from a past traveler.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "soapstone_message",
+   "layer": 2.2,
+   "density": false,
+   "anchored": true,
+   "maxIntegrity": 30,
+   "persists": true,
+   "likeKeys": [],
+   "dislikeKeys": []
+  },
+  "parent": "/obj/structure"
+ }
+}

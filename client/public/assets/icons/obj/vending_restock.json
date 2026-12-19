@@ -1,0 +1,72 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "refill_snack": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_engi": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_plant": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_smoke": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_booze": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_cola": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_joe": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_costume": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_clothes": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_games": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_medical": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_donksoft": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "refill_sec": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

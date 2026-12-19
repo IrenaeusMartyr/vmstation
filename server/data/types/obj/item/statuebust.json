@@ -1,0 +1,28 @@
+{
+ "/obj/item/statuebust": {
+  "vars": {
+   "name": "bust",
+   "desc": "A priceless ancient marble bust, the kind that belongs in a museum.",
+   "icon": "icons/obj/statue.dmi",
+   "iconState": "bust",
+   "force": 15,
+   "throwforce": 10,
+   "throwSpeed": 5,
+   "throwRange": 2,
+   "attackVerb": [
+    "busted"
+   ],
+   "impressiveness": 45
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/statuebust/hippocratic": {
+  "vars": {
+   "name": "hippocrates bust",
+   "desc": "A bust of the famous Greek physician Hippocrates of Kos, often referred to as the father of western medicine.",
+   "iconState": "hippocratic",
+   "impressiveness": 50
+  },
+  "parent": "/obj/item/statuebust"
+ }
+}

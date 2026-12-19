@@ -1,0 +1,668 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "spark": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "bullet": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "cbbolt": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "scatterlaser": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ibeam": {
+   "offset": 11,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ibeam_l": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ibeam_r": {
+   "offset": 19,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ibeam_ttv": {
+   "offset": 23,
+   "dirs": 4,
+   "frames": 1
+  },
+  "u_laser": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "bee": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toxin": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "energy": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "magicm": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "spell": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "pulse0": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pulse1": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pulse1_bl": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pulse0_bl": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ice_1": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ice_2": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "declone": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bolter": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ion": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "magspear": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emitter": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespace": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "energy2": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "xray": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gauss_silenced": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gaussweak": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gauss": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gaussstrong": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluelaser": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red_1": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red_laser": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "green_laser": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "blue_laser": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "purple_laser": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "kinetic_blast": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "chronobolt": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmacutter": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "e_snare": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "e_netting": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guardian": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "neurotoxin": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "greyscale_bolt": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lavastaff": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "arrow": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ka_tracer": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla_projectile": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    0.5,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "syringeproj": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arcane_barrage": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gumball": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lollipop_1": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lollipop_2": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tentacle_end": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "missile": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "atrocket": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "84mm-hedp": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "laser": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heavylaser": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "omnilaser": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fireball": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    0.95,
+    0.95,
+    0.95,
+    0.95,
+    0.95
+   ]
+  },
+  "blastwave": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leaper": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "leaper_bubble_pop": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "cursehand0": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "cursehand1": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "seedling": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "lava": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultfist": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    5.0,
+    0.5,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "mini_leaper": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "blood_beam": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "spellcard": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclear_particle": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locker": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flight": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "bounty": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "antimagic": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fetch": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "sapping": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "necropotence": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "wipe": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "missile_broken": {
+   "offset": 211,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

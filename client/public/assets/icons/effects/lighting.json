@@ -1,0 +1,22 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "dither50": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "off": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

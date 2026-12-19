@@ -1,0 +1,14 @@
+{
+ "/datum/station_state": {
+  "vars": {
+   "floor": 0,
+   "wall": 0,
+   "rWall": 0,
+   "window": 0,
+   "door": 0,
+   "grille": 0,
+   "mach": 0
+  },
+  "parent": "/datum"
+ }
+}

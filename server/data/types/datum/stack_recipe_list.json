@@ -1,0 +1,8 @@
+{
+ "/datum/stack_recipe_list": {
+  "vars": {
+   "title": "ERROR"
+  },
+  "parent": "/datum"
+ }
+}

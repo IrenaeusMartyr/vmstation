@@ -1,0 +1,1118 @@
+{
+ "/obj/item/mecha_parts": {
+  "vars": {
+   "name": "mecha part",
+   "icon": "icons/mecha/mech_construct.dmi",
+   "iconState": "blank",
+   "wClass": 6,
+   "flags1": 32
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/mecha_parts/chassis": {
+  "vars": {
+   "name": "Mecha Chassis",
+   "iconState": "backbone",
+   "interactionFlagsItem": 0
+  },
+  "parent": "/obj/item/mecha_parts"
+ },
+ "/obj/item/mecha_parts/chassis/durand": {
+  "vars": {
+   "name": " Durand chassis",
+   "constructType": {
+    "$type": "/datum/component/construction/unordered/mecha_chassis/durand"
+   }
+  },
+  "parent": "/obj/item/mecha_parts/chassis"
+ },
+ "/obj/item/mecha_parts/chassis/firefighter": {
+  "vars": {
+   "name": " Firefighter chassis",
+   "constructType": {
+    "$type": "/datum/component/construction/unordered/mecha_chassis/firefighter"
+   }
+  },
+  "parent": "/obj/item/mecha_parts/chassis"
+ },
+ "/obj/item/mecha_parts/chassis/gygax": {
+  "vars": {
+   "name": " Gygax chassis",
+   "constructType": {
+    "$type": "/datum/component/construction/unordered/mecha_chassis/gygax"
+   }
+  },
+  "parent": "/obj/item/mecha_parts/chassis"
+ },
+ "/obj/item/mecha_parts/chassis/honker": {
+  "vars": {
+   "name": " H.O.N.K chassis",
+   "constructType": {
+    "$type": "/datum/component/construction/unordered/mecha_chassis/honker"
+   }
+  },
+  "parent": "/obj/item/mecha_parts/chassis"
+ },
+ "/obj/item/mecha_parts/chassis/odysseus": {
+  "vars": {
+   "name": " Odysseus chassis",
+   "constructType": {
+    "$type": "/datum/component/construction/unordered/mecha_chassis/odysseus"
+   }
+  },
+  "parent": "/obj/item/mecha_parts/chassis"
+ },
+ "/obj/item/mecha_parts/chassis/phazon": {
+  "vars": {
+   "name": " Phazon chassis",
+   "constructType": {
+    "$type": "/datum/component/construction/unordered/mecha_chassis/phazon"
+   }
+  },
+  "parent": "/obj/item/mecha_parts/chassis"
+ },
+ "/obj/item/mecha_parts/chassis/ripley": {
+  "vars": {
+   "name": " Ripley chassis",
+   "constructType": {
+    "$type": "/datum/component/construction/unordered/mecha_chassis/ripley"
+   }
+  },
+  "parent": "/obj/item/mecha_parts/chassis"
+ },
+ "/obj/item/mecha_parts/concealed_weapon_bay": {
+  "vars": {
+   "name": "concealed weapon bay",
+   "desc": "A compartment that allows a non-combat mecha to equip one weapon while hiding the weapon from plain sight.",
+   "icon": "icons/mecha/mecha_equipment.dmi",
+   "iconState": "mecha_weapon_bay"
+  },
+  "parent": "/obj/item/mecha_parts"
+ },
+ "/obj/item/mecha_parts/mecha_equipment": {
+  "vars": {
+   "name": "mecha equipment",
+   "icon": "icons/mecha/mecha_equipment.dmi",
+   "iconState": "mecha_equip",
+   "force": 5,
+   "maxIntegrity": 300,
+   "equipCooldown": 0,
+   "equipReady": 1,
+   "energyDrain": 0,
+   "chassis": null,
+   "range": 1,
+   "salvageable": 1,
+   "selectable": 1,
+   "harmful": false,
+   "destroySound": "sound/mecha/critdestr.ogg"
+  },
+  "parent": "/obj/item/mecha_parts"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster": {
+  "vars": {
+   "name": "armor booster module (Close Combat Weaponry)",
+   "desc": "Boosts exosuit armor against armed melee attacks. Requires energy to operate.",
+   "iconState": "mecha_abooster_ccw",
+   "equipCooldown": 10,
+   "energyDrain": 50,
+   "range": 0,
+   "deflectCoeff": 1.15,
+   "damageCoeff": 0.8,
+   "selectable": 0
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster": {
+  "vars": {
+   "name": "armor booster module (Ranged Weaponry)",
+   "desc": "Boosts exosuit armor against ranged attacks. Completely blocks taser shots. Requires energy to operate.",
+   "iconState": "mecha_abooster_proj",
+   "equipCooldown": 10,
+   "energyDrain": 50,
+   "range": 0,
+   "deflectCoeff": 1.15,
+   "damageCoeff": 0.8,
+   "selectable": 0
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/drill": {
+  "vars": {
+   "name": "exosuit drill",
+   "desc": "Equipment for engineering and combat exosuits. This is the drill that'll pierce the heavens!",
+   "iconState": "mecha_drill",
+   "equipCooldown": 15,
+   "energyDrain": 10,
+   "force": 15,
+   "harmful": true,
+   "drillDelay": 7,
+   "drillLevel": 1
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/drill/diamonddrill": {
+  "vars": {
+   "name": "diamond-tipped exosuit drill",
+   "desc": "Equipment for engineering and combat exosuits. This is an upgraded version of the drill that'll pierce the heavens!",
+   "iconState": "mecha_diamond_drill",
+   "equipCooldown": 10,
+   "drillDelay": 4,
+   "drillLevel": 2,
+   "force": 15
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/drill"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/extinguisher": {
+  "vars": {
+   "name": "exosuit extinguisher",
+   "desc": "Equipment for engineering exosuits. A rapid-firing high capacity fire extinguisher.",
+   "iconState": "mecha_exting",
+   "equipCooldown": 5,
+   "energyDrain": 0,
+   "range": 3
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/generator": {
+  "vars": {
+   "name": "exosuit plasma converter",
+   "desc": "An exosuit module that generates power using solid plasma as fuel. Pollutes the environment.",
+   "iconState": "tesla",
+   "range": 1,
+   "coeff": 100,
+   "maxFuel": 150000,
+   "fuelPerCycleIdle": 25,
+   "fuelPerCycleActive": 200,
+   "powerPerCycle": 20
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/generator/nuclear": {
+  "vars": {
+   "name": "exonuclear reactor",
+   "desc": "An exosuit module that generates power using uranium as fuel. Pollutes the environment.",
+   "iconState": "tesla",
+   "maxFuel": 50000,
+   "fuelPerCycleIdle": 10,
+   "fuelPerCycleActive": 30,
+   "powerPerCycle": 50,
+   "radPerCycle": 30
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/generator"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/gravcatapult": {
+  "vars": {
+   "name": "mounted gravitational catapult",
+   "desc": "An exosuit mounted Gravitational Catapult.",
+   "iconState": "mecha_teleport",
+   "equipCooldown": 10,
+   "energyDrain": 100,
+   "range": 3,
+   "mode": 1
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp": {
+  "vars": {
+   "name": "hydraulic clamp",
+   "desc": "Equipment for engineering exosuits. Lifts objects and loads them into cargo.",
+   "iconState": "mecha_clamp",
+   "equipCooldown": 15,
+   "energyDrain": 10,
+   "damForce": 20,
+   "harmful": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/kill": {
+  "vars": {
+   "name": " KILL CLAMP",
+   "desc": "They won't know what clamped them!",
+   "energyDrain": 0,
+   "damForce": 0,
+   "realClamp": false
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/kill/real": {
+  "vars": {
+   "desc": "They won't know what clamped them! This time for real!",
+   "energyDrain": 10,
+   "damForce": 20,
+   "realClamp": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp/kill"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/medical": {
+  "vars": {},
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/medical/mechmedbeam": {
+  "vars": {
+   "name": "exosuit medical beamgun",
+   "desc": "Equipment for medical exosuits. Generates a focused beam of medical nanites.",
+   "iconState": "mecha_medigun",
+   "energyDrain": 10,
+   "range": 3,
+   "equipCooldown": 0,
+   "materials": {
+    "/datum/material/iron": 15000,
+    "/datum/material/glass": 8000,
+    "/datum/material/plasma": 3000,
+    "/datum/material/gold": 8000,
+    "/datum/material/diamond": 2000
+   }
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/medical"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/medical/sleeper": {
+  "vars": {
+   "name": "mounted sleeper",
+   "desc": "Equipment for medical exosuits. A mounted sleeper that stabilizes patients and can inject reagents in the exosuit's reserves.",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "sleeper",
+   "energyDrain": 20,
+   "range": 1,
+   "equipCooldown": 20,
+   "patient": null,
+   "injectAmount": 10,
+   "salvageable": 0
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/medical"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun": {
+  "vars": {
+   "name": "exosuit syringe gun",
+   "desc": "Equipment for medical exosuits. A chem synthesizer with syringe gun. Reagents inside are held in stasis, so no reactions will occur.",
+   "icon": "icons/obj/guns/projectile.dmi",
+   "iconState": "syringegun",
+   "maxSyringes": 10,
+   "maxVolume": 75,
+   "synthSpeed": 5,
+   "energyDrain": 10,
+   "mode": 0,
+   "range": 3,
+   "equipCooldown": 10
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/medical"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/mining_scanner": {
+  "vars": {
+   "name": "exosuit mining scanner",
+   "desc": "Equipment for engineering and combat exosuits. It will automatically check surrounding rock for useful minerals.",
+   "iconState": "mecha_analyzer",
+   "selectable": 0,
+   "equipCooldown": 15,
+   "scanningTime": 0
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/rcd": {
+  "vars": {
+   "name": "mounted RCD",
+   "desc": "An exosuit-mounted Rapid Construction Device.",
+   "iconState": "mecha_rcd",
+   "equipCooldown": 10,
+   "energyDrain": 250,
+   "range": 3,
+   "itemFlags": 32,
+   "mode": 0
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/repair_droid": {
+  "vars": {
+   "name": "exosuit repair droid",
+   "desc": "An automated repair droid for exosuits. Scans for damage and repairs it. Can fix almost all types of external or internal damage.",
+   "iconState": "repair_droid",
+   "energyDrain": 50,
+   "range": 0,
+   "healthBoost": 1,
+   "repairableDamage": [
+    2,
+    8
+   ],
+   "selectable": 0
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/ripleyupgrade": {
+  "vars": {
+   "name": "Ripley MK-II Conversion Kit",
+   "desc": "A pressurized canopy attachment kit for an Autonomous Power Loader Unit \"Ripley\" MK-I mecha, to convert it to the slower, but space-worthy MK-II design. This kit cannot be removed, once applied.",
+   "iconState": "ripleyupgrade"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/teleporter": {
+  "vars": {
+   "name": "mounted teleporter",
+   "desc": "An exosuit module that allows exosuits to teleport to any position in view.",
+   "iconState": "mecha_teleport",
+   "equipCooldown": 150,
+   "energyDrain": 1000,
+   "range": 2
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay": {
+  "vars": {
+   "name": "exosuit energy relay",
+   "desc": "An exosuit module that wirelessly drains energy from any available power channel in area. The performance index is quite low.",
+   "iconState": "tesla",
+   "energyDrain": 0,
+   "range": 0,
+   "coeff": 100,
+   "useChannels": [
+    1,
+    3,
+    2
+   ],
+   "selectable": 0
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon": {
+  "vars": {
+   "name": "mecha weapon",
+   "range": 2,
+   "destroySound": "sound/mecha/weapdestr.ogg",
+   "projectilesPerShot": 1,
+   "variance": 0,
+   "randomspread": 0,
+   "projectileDelay": 0,
+   "firingEffectType": {
+    "$type": "/obj/effect/temp_visual/dir_setting/firing_effect"
+   },
+   "kickback": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic": {
+  "vars": {
+   "name": "general ballistic weapon",
+   "fireSound": "sound/weapons/gunshot.ogg"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/carbine": {
+  "vars": {
+   "name": " FNX-99 \"Hades\" Carbine",
+   "desc": "A weapon for combat exosuits. Shoots incendiary bullets.",
+   "iconState": "mecha_carbine",
+   "equipCooldown": 10,
+   "projectile": {
+    "$type": "/obj/item/projectile/bullet/incendiary/fnx99"
+   },
+   "projectiles": 24,
+   "projectilesCache": 24,
+   "projectilesCacheMax": 96,
+   "harmful": true,
+   "ammoType": "incendiary"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher": {
+  "vars": {
+   "missileSpeed": 2,
+   "missileRange": 30,
+   "diagsFirst": false
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar": {
+  "vars": {
+   "name": "banana mortar",
+   "desc": "Equipment for clown exosuits. Launches banana peels.",
+   "iconState": "mecha_bananamrtr",
+   "projectile": {
+    "$type": "/obj/item/grown/bananapeel"
+   },
+   "fireSound": "sound/items/bikehorn.ogg",
+   "projectiles": 15,
+   "missileSpeed": 1.5,
+   "projectileEnergyCost": 100,
+   "equipCooldown": 20
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar/bombanana": {
+  "vars": {
+   "name": "bombanana mortar",
+   "desc": "Equipment for clown exosuits. Launches exploding banana peels.",
+   "iconState": "mecha_bananamrtr",
+   "projectile": {
+    "$type": "/obj/item/grown/bananapeel/bombanana"
+   },
+   "projectiles": 8,
+   "projectileEnergyCost": 1000
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang": {
+  "vars": {
+   "name": " SGL-6 grenade launcher",
+   "desc": "A weapon for combat exosuits. Launches primed flashbangs.",
+   "iconState": "mecha_grenadelnchr",
+   "projectile": {
+    "$type": "/obj/item/grenade/flashbang"
+   },
+   "fireSound": "sound/weapons/grenadelaunch.ogg",
+   "projectiles": 6,
+   "projectilesCache": 6,
+   "projectilesCacheMax": 24,
+   "missileSpeed": 1.5,
+   "equipCooldown": 60,
+   "detTime": 20,
+   "ammoType": "flashbang"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang/clusterbang": {
+  "vars": {
+   "name": " SOB-3 grenade launcher",
+   "desc": "A weapon for combat exosuits. Launches primed clusterbangs. You monster.",
+   "projectiles": 3,
+   "projectilesCache": 0,
+   "projectilesCacheMax": 0,
+   "disabledreload": true,
+   "projectile": {
+    "$type": "/obj/item/grenade/clusterbuster"
+   },
+   "equipCooldown": 90,
+   "ammoType": "clusterbang"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang/tearstache": {
+  "vars": {
+   "name": " HONKeR-6 grenade launcher",
+   "desc": "A weapon for combat exosuits. Launches primed tear-stache grenades.",
+   "iconState": "mecha_grenadelnchr",
+   "projectile": {
+    "$type": "/obj/item/grenade/chem_grenade/teargas/moustache"
+   },
+   "fireSound": "sound/weapons/grenadelaunch.ogg",
+   "projectiles": 6,
+   "missileSpeed": 1.5,
+   "projectileEnergyCost": 800,
+   "equipCooldown": 60,
+   "detTime": 20
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/mousetrap_mortar": {
+  "vars": {
+   "name": "mousetrap mortar",
+   "desc": "Equipment for clown exosuits. Launches armed mousetraps.",
+   "iconState": "mecha_mousetrapmrtr",
+   "projectile": {
+    "$type": "/obj/item/assembly/mousetrap/armed"
+   },
+   "fireSound": "sound/items/bikehorn.ogg",
+   "projectiles": 15,
+   "missileSpeed": 1.5,
+   "projectileEnergyCost": 100,
+   "equipCooldown": 10
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/punching_glove": {
+  "vars": {
+   "name": " Oingo Boingo Punch-face",
+   "desc": "Equipment for clown exosuits. Delivers fun right to your face!",
+   "iconState": "mecha_punching_glove",
+   "energyDrain": 250,
+   "equipCooldown": 20,
+   "range": 3,
+   "missileRange": 5,
+   "projectile": {
+    "$type": "/obj/item/punching_glove"
+   },
+   "fireSound": "sound/items/bikehorn.ogg",
+   "projectiles": 10,
+   "projectileEnergyCost": 500,
+   "diagsFirst": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/lmg": {
+  "vars": {
+   "name": " Ultra AC 2",
+   "desc": "A weapon for combat exosuits. Shoots a rapid, three shot burst.",
+   "iconState": "mecha_uac2",
+   "equipCooldown": 10,
+   "projectile": {
+    "$type": "/obj/item/projectile/bullet/lmg"
+   },
+   "projectiles": 300,
+   "projectilesCache": 300,
+   "projectilesCacheMax": 1200,
+   "projectilesPerShot": 3,
+   "variance": 6,
+   "randomspread": 1,
+   "projectileDelay": 2,
+   "harmful": true,
+   "ammoType": "lmg"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack": {
+  "vars": {
+   "name": " SRM-8 missile rack",
+   "desc": "A weapon for combat exosuits. Launches light explosive missiles.",
+   "iconState": "mecha_missilerack",
+   "projectile": {
+    "$type": "/obj/item/projectile/bullet/a84mm_he"
+   },
+   "fireSound": "sound/weapons/grenadelaunch.ogg",
+   "projectiles": 8,
+   "projectilesCache": 0,
+   "projectilesCacheMax": 0,
+   "disabledreload": true,
+   "equipCooldown": 60,
+   "harmful": true,
+   "ammoType": "missiles_he"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack/breaching": {
+  "vars": {
+   "name": " BRM-6 missile rack",
+   "desc": "A weapon for combat exosuits. Launches low-explosive breaching missiles designed to explode only when striking a sturdy target.",
+   "iconState": "mecha_missilerack_six",
+   "projectile": {
+    "$type": "/obj/item/projectile/bullet/a84mm_br"
+   },
+   "fireSound": "sound/weapons/grenadelaunch.ogg",
+   "projectiles": 6,
+   "projectilesCache": 0,
+   "projectilesCacheMax": 0,
+   "disabledreload": true,
+   "equipCooldown": 60,
+   "harmful": true,
+   "ammoType": "missiles_br"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/missile_rack"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/scattershot": {
+  "vars": {
+   "name": " LBX AC 10 \"Scattershot\"",
+   "desc": "A weapon for combat exosuits. Shoots a spread of pellets.",
+   "iconState": "mecha_scatter",
+   "equipCooldown": 20,
+   "projectile": {
+    "$type": "/obj/item/projectile/bullet/scattershot"
+   },
+   "projectiles": 40,
+   "projectilesCache": 40,
+   "projectilesCacheMax": 160,
+   "projectilesPerShot": 4,
+   "variance": 25,
+   "harmful": true,
+   "ammoType": "scattershot"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/silenced": {
+  "vars": {
+   "name": " S.H.H. \"Quietus\" Carbine",
+   "desc": "A weapon for combat exosuits. A mime invention, field tests have shown that targets cannot even scream before going down.",
+   "fireSound": "sound/weapons/gunshot_silenced.ogg",
+   "iconState": "mecha_mime",
+   "equipCooldown": 30,
+   "projectile": {
+    "$type": "/obj/item/projectile/bullet/mime"
+   },
+   "projectiles": 6,
+   "projectileEnergyCost": 50,
+   "harmful": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy": {
+  "vars": {
+   "name": "general energy weapon",
+   "firingEffectType": {
+    "$type": "/obj/effect/temp_visual/dir_setting/firing_effect/energy"
+   }
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy/disabler": {
+  "vars": {
+   "equipCooldown": 8,
+   "name": " CH-DS \"Peacemaker\" disabler",
+   "desc": "A weapon for combat exosuits. Shoots basic disablers.",
+   "iconState": "mecha_disabler",
+   "energyDrain": 30,
+   "projectile": {
+    "$type": "/obj/item/projectile/beam/disabler"
+   },
+   "fireSound": "sound/weapons/taser2.ogg"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/energy"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy/ion": {
+  "vars": {
+   "equipCooldown": 20,
+   "name": " MKIV ion heavy cannon",
+   "desc": "A weapon for combat exosuits. Shoots technology-disabling ion beams. Don't catch yourself in the blast!",
+   "iconState": "mecha_ion",
+   "energyDrain": 120,
+   "projectile": {
+    "$type": "/obj/item/projectile/ion"
+   },
+   "fireSound": "sound/weapons/laser.ogg"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/energy"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser": {
+  "vars": {
+   "equipCooldown": 8,
+   "name": " CH-PS \"Immolator\" laser",
+   "desc": "A weapon for combat exosuits. Shoots basic lasers.",
+   "iconState": "mecha_laser",
+   "energyDrain": 30,
+   "projectile": {
+    "$type": "/obj/item/projectile/beam/laser"
+   },
+   "fireSound": "sound/weapons/laser.ogg",
+   "harmful": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/energy"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy": {
+  "vars": {
+   "equipCooldown": 15,
+   "name": " CH-LC \"Solaris\" laser cannon",
+   "desc": "A weapon for combat exosuits. Shoots heavy lasers.",
+   "iconState": "mecha_laser",
+   "energyDrain": 60,
+   "projectile": {
+    "$type": "/obj/item/projectile/beam/laser/heavylaser"
+   },
+   "fireSound": "sound/weapons/lasercannonfire.ogg"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma": {
+  "vars": {
+   "equipCooldown": 10,
+   "name": "217-D Heavy Plasma Cutter",
+   "desc": "A device that shoots resonant plasma bursts at extreme velocity. The blasts are capable of crushing rock and demolishing solid obstacles.",
+   "iconState": "mecha_plasmacutter",
+   "itemState": "plasmacutter",
+   "lefthandFile": "icons/mob/inhands/weapons/guns_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/guns_righthand.dmi",
+   "energyDrain": 30,
+   "projectile": {
+    "$type": "/obj/item/projectile/plasma/adv/mech"
+   },
+   "fireSound": "sound/weapons/plasma_cutter.ogg",
+   "harmful": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/energy"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy/pulse": {
+  "vars": {
+   "equipCooldown": 30,
+   "name": "eZ-13 MK2 heavy pulse rifle",
+   "desc": "A weapon for combat exosuits. Shoots powerful destructive blasts capable of demolishing obstacles.",
+   "iconState": "mecha_pulse",
+   "energyDrain": 120,
+   "projectile": {
+    "$type": "/obj/item/projectile/beam/pulse/heavy"
+   },
+   "fireSound": "sound/weapons/marauder.ogg",
+   "harmful": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/energy"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy/taser": {
+  "vars": {
+   "name": " PBT \"Pacifier\" mounted taser",
+   "desc": "A weapon for combat exosuits. Shoots non-lethal stunning electrodes.",
+   "iconState": "mecha_taser",
+   "energyDrain": 20,
+   "equipCooldown": 8,
+   "projectile": {
+    "$type": "/obj/item/projectile/energy/electrode"
+   },
+   "fireSound": "sound/weapons/taser.ogg"
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/energy"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla": {
+  "vars": {
+   "equipCooldown": 35,
+   "name": " MKI Tesla Cannon",
+   "desc": "A weapon for combat exosuits. Fires bolts of electricity similar to the experimental tesla engine.",
+   "iconState": "mecha_ion",
+   "energyDrain": 500,
+   "projectile": {
+    "$type": "/obj/item/projectile/energy/tesla/cannon"
+   },
+   "fireSound": "sound/magic/lightningbolt.ogg",
+   "harmful": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/energy"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/weapon/honker": {
+  "vars": {
+   "name": " HoNkER BlAsT 5000",
+   "desc": "Equipment for clown exosuits. Spreads fun and joy to everyone around. Honk!",
+   "iconState": "mecha_honker",
+   "energyDrain": 200,
+   "equipCooldown": 150,
+   "range": 3,
+   "kickback": false
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment/weapon"
+ },
+ "/obj/item/mecha_parts/mecha_equipment/wormhole_generator": {
+  "vars": {
+   "name": "mounted wormhole generator",
+   "desc": "An exosuit module that allows generating of small quasi-stable wormholes.",
+   "iconState": "mecha_wholegen",
+   "equipCooldown": 50,
+   "energyDrain": 300,
+   "range": 2
+  },
+  "parent": "/obj/item/mecha_parts/mecha_equipment"
+ },
+ "/obj/item/mecha_parts/mecha_tracking": {
+  "vars": {
+   "name": "exosuit tracking beacon",
+   "desc": "Device used to transmit exosuit data.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "motion2",
+   "wClass": 2,
+   "aiBeacon": false,
+   "recharging": 0
+  },
+  "parent": "/obj/item/mecha_parts"
+ },
+ "/obj/item/mecha_parts/mecha_tracking/ai_control": {
+  "vars": {
+   "name": "exosuit AI control beacon",
+   "desc": "A device used to transmit exosuit data. Also allows active AI units to take control of said exosuit.",
+   "aiBeacon": true
+  },
+  "parent": "/obj/item/mecha_parts/mecha_tracking"
+ },
+ "/obj/item/mecha_parts/part": {
+  "vars": {},
+  "parent": "/obj/item/mecha_parts"
+ },
+ "/obj/item/mecha_parts/part/durand_armor": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": " Durand armor plates",
+   "desc": "A set of armor plates for the Durand. Built heavy to resist an incredible amount of brute force.",
+   "iconState": "durand_armor"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/durand_head": {
+  "vars": {
+   "name": " Durand head",
+   "desc": "A Durand head. Houses advanced surveillance and targeting sensors.",
+   "iconState": "durand_head"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/durand_left_arm": {
+  "vars": {
+   "name": " Durand left arm",
+   "desc": "A Durand left arm. Data and power sockets are compatible with most exosuit tools and weapons. Packs a really mean punch as well.",
+   "iconState": "durand_l_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/durand_left_leg": {
+  "vars": {
+   "name": " Durand left leg",
+   "desc": "A Durand left leg. Built particularly sturdy to support the Durand's heavy weight and defensive needs.",
+   "iconState": "durand_l_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/durand_right_arm": {
+  "vars": {
+   "name": " Durand right arm",
+   "desc": "A Durand right arm. Data and power sockets are compatible with most exosuit tools and weapons. Packs a really mean punch as well.",
+   "iconState": "durand_r_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/durand_right_leg": {
+  "vars": {
+   "name": " Durand right leg",
+   "desc": "A Durand right leg. Built particularly sturdy to support the Durand's heavy weight and defensive needs.",
+   "iconState": "durand_r_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/durand_torso": {
+  "vars": {
+   "name": " Durand torso",
+   "desc": "A torso part of Durand. Contains power unit, processing core and life support systems within a robust protective frame.",
+   "iconState": "durand_harness"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/gygax_armor": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": " Gygax armor plates",
+   "desc": "A set of armor plates designed for the Gygax. Designed to effectively deflect damage with a lightweight construction.",
+   "iconState": "gygax_armor"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/gygax_head": {
+  "vars": {
+   "name": " Gygax head",
+   "desc": "A Gygax head. Houses advanced surveillance and targeting sensors.",
+   "iconState": "gygax_head"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/gygax_left_arm": {
+  "vars": {
+   "name": " Gygax left arm",
+   "desc": "A Gygax left arm. Data and power sockets are compatible with most exosuit tools and weapons.",
+   "iconState": "gygax_l_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/gygax_left_leg": {
+  "vars": {
+   "name": " Gygax left leg",
+   "desc": "A Gygax left leg. Constructed with advanced servomechanisms and actuators to enable faster speed.",
+   "iconState": "gygax_l_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/gygax_right_arm": {
+  "vars": {
+   "name": " Gygax right arm",
+   "desc": "A Gygax right arm. Data and power sockets are compatible with most exosuit tools and weapons.",
+   "iconState": "gygax_r_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/gygax_right_leg": {
+  "vars": {
+   "name": " Gygax right leg",
+   "desc": "A Gygax right leg. Constructed with advanced servomechanisms and actuators to enable faster speed.",
+   "iconState": "gygax_r_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/gygax_torso": {
+  "vars": {
+   "name": " Gygax torso",
+   "desc": "A torso part of Gygax. Contains power unit, processing core and life support systems.",
+   "iconState": "gygax_harness"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/honker_head": {
+  "vars": {
+   "name": " H.O.N.K head",
+   "desc": "A H.O.N.K head. Appears to lack a face plate.",
+   "iconState": "honker_head"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/honker_left_arm": {
+  "vars": {
+   "name": " H.O.N.K left arm",
+   "desc": "A H.O.N.K left arm. With unique sockets that accept odd weaponry designed by clown scientists.",
+   "iconState": "honker_l_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/honker_left_leg": {
+  "vars": {
+   "name": " H.O.N.K left leg",
+   "desc": "A H.O.N.K left leg. The foot appears just large enough to fully accommodate a clown shoe.",
+   "iconState": "honker_l_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/honker_right_arm": {
+  "vars": {
+   "name": " H.O.N.K right arm",
+   "desc": "A H.O.N.K right arm. With unique sockets that accept odd weaponry designed by clown scientists.",
+   "iconState": "honker_r_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/honker_right_leg": {
+  "vars": {
+   "name": " H.O.N.K right leg",
+   "desc": "A H.O.N.K right leg. The foot appears just large enough to fully accommodate a clown shoe.",
+   "iconState": "honker_r_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/honker_torso": {
+  "vars": {
+   "name": " H.O.N.K torso",
+   "desc": "A torso part of H.O.N.K. Contains chuckle unit, bananium core and honk support systems.",
+   "iconState": "honker_harness"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/odysseus_head": {
+  "vars": {
+   "name": " Odysseus head",
+   "desc": "An Odysseus head. Contains an integrated medical HUD scanner.",
+   "iconState": "odysseus_head"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/odysseus_left_arm": {
+  "vars": {
+   "name": " Odysseus left arm",
+   "desc": "An Odysseus left arm. Data and power sockets are compatible with specialized medical equipment.",
+   "iconState": "odysseus_l_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/odysseus_left_leg": {
+  "vars": {
+   "name": " Odysseus left leg",
+   "desc": "An Odysseus left leg. Contains complex servodrives and balance maintaining systems to maintain stability for critical patients.",
+   "iconState": "odysseus_l_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/odysseus_right_arm": {
+  "vars": {
+   "name": " Odysseus right arm",
+   "desc": "An Odysseus right arm. Data and power sockets are compatible with specialized medical equipment.",
+   "iconState": "odysseus_r_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/odysseus_right_leg": {
+  "vars": {
+   "name": " Odysseus right leg",
+   "desc": "An odysseus right leg. Contains complex servodrives and balance maintaining systems to maintain stability for critical patients.",
+   "iconState": "odysseus_r_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/odysseus_torso": {
+  "vars": {
+   "name": " Odysseus torso",
+   "desc": "A torso part of Odysseus. Contains power unit, processing core and life support systems along with an attachment port for a mounted sleeper.",
+   "iconState": "odysseus_torso"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/phazon_armor": {
+  "vars": {
+   "name": "Phazon armor",
+   "desc": "Phazon armor plates. They are layered with plasma to protect the pilot from the stress of phasing and have unusual properties.",
+   "iconState": "phazon_armor"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/phazon_head": {
+  "vars": {
+   "name": " Phazon head",
+   "desc": "A Phazon head. Its sensors are carefully calibrated to provide vision and data even when the exosuit is phasing.",
+   "iconState": "phazon_head"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/phazon_left_arm": {
+  "vars": {
+   "name": " Phazon left arm",
+   "desc": "A Phazon left arm. Several microtool arrays are located under the armor plating, which can be adjusted to the situation at hand.",
+   "iconState": "phazon_l_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/phazon_left_leg": {
+  "vars": {
+   "name": " Phazon left leg",
+   "desc": "A Phazon left leg. It contains the unique phase drives that allow the exosuit to phase through solid matter when engaged.",
+   "iconState": "phazon_l_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/phazon_right_arm": {
+  "vars": {
+   "name": " Phazon right arm",
+   "desc": "A Phazon right arm. Several microtool arrays are located under the armor plating, which can be adjusted to the situation at hand.",
+   "iconState": "phazon_r_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/phazon_right_leg": {
+  "vars": {
+   "name": " Phazon right leg",
+   "desc": "A Phazon right leg. It contains the unique phase drives that allow the exosuit to phase through solid matter when engaged.",
+   "iconState": "phazon_r_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/phazon_torso": {
+  "vars": {
+   "name": " Phazon torso",
+   "desc": "A Phazon torso part. The socket for the bluespace core that powers the exosuit's unique phase drives is located in the middle.",
+   "iconState": "phazon_harness"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/ripley_left_arm": {
+  "vars": {
+   "name": " Ripley left arm",
+   "desc": "A Ripley APLU left arm. Data and power sockets are compatible with most exosuit tools.",
+   "iconState": "ripley_l_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/ripley_left_leg": {
+  "vars": {
+   "name": " Ripley left leg",
+   "desc": "A Ripley APLU left leg. Contains somewhat complex servodrives and balance maintaining systems.",
+   "iconState": "ripley_l_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/ripley_right_arm": {
+  "vars": {
+   "name": " Ripley right arm",
+   "desc": "A Ripley APLU right arm. Data and power sockets are compatible with most exosuit tools.",
+   "iconState": "ripley_r_arm"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/ripley_right_leg": {
+  "vars": {
+   "name": " Ripley right leg",
+   "desc": "A Ripley APLU right leg. Contains somewhat complex servodrives and balance maintaining systems.",
+   "iconState": "ripley_r_leg"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ },
+ "/obj/item/mecha_parts/part/ripley_torso": {
+  "vars": {
+   "name": " Ripley torso",
+   "desc": "A torso part of Ripley APLU. Contains power unit, processing core and life support systems.",
+   "iconState": "ripley_harness"
+  },
+  "parent": "/obj/item/mecha_parts/part"
+ }
+}

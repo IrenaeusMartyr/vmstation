@@ -1,0 +1,69 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "x": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "room_background": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0
+   ]
+  },
+  "expand": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shrink": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blank": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "move": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "background": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "background_highlight": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

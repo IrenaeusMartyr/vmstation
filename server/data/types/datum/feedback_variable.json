@@ -1,0 +1,8 @@
+{
+ "/datum/feedback_variable": {
+  "vars": {
+   "json": []
+  },
+  "parent": "/datum"
+ }
+}

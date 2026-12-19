@@ -1,0 +1,24 @@
+{
+ "/obj/machinery/magnetic_controller": {
+  "vars": {
+   "name": "magnetic control console",
+   "icon": "icons/obj/airlock_machines.dmi",
+   "iconState": "airlock_control_standby",
+   "density": false,
+   "usePower": 1,
+   "idlePowerUsage": 45,
+   "frequency": 1449,
+   "code": 0,
+   "magnets": [],
+   "title": "Magnetic Control Console",
+   "autolink": 0,
+   "pathpos": 1,
+   "path": "w;e;e;w;s;n;n;s",
+   "speed": 1,
+   "rpath": [],
+   "moving": 0,
+   "looping": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

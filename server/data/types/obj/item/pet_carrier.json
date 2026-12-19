@@ -1,0 +1,32 @@
+{
+ "/obj/item/pet_carrier": {
+  "vars": {
+   "name": "pet carrier",
+   "desc": "A big white-and-blue pet carrier. Good for carrying <s>meat to the chef</s> cute animals around.",
+   "icon": "icons/obj/pet_carrier.dmi",
+   "iconState": "pet_carrier_open",
+   "itemState": "pet_carrier",
+   "lefthandFile": "icons/mob/inhands/items_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/items_righthand.dmi",
+   "force": 5,
+   "attackVerb": [
+    "bashed",
+    "carried"
+   ],
+   "wClass": 4,
+   "throwSpeed": 2,
+   "throwRange": 3,
+   "materials": {
+    "/datum/material/iron": 7500,
+    "/datum/material/glass": 100
+   },
+   "open": true,
+   "locked": false,
+   "occupants": [],
+   "occupantWeight": 0,
+   "maxOccupants": 3,
+   "maxOccupantWeight": 1
+  },
+  "parent": "/obj/item"
+ }
+}

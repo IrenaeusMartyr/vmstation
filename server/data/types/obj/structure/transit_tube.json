@@ -1,0 +1,159 @@
+{
+ "/obj/structure/transit_tube": {
+  "vars": {
+   "name": "transit tube",
+   "icon": "icons/obj/atmospherics/pipes/transit_tube.dmi",
+   "iconState": "straight",
+   "desc": "A transit tube for moving things around.",
+   "density": true,
+   "layer": 2.95,
+   "anchored": true,
+   "climbable": 1,
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube"
+   },
+   "exitDelay": 1,
+   "enterDelay": 0
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/transit_tube/crossing": {
+  "vars": {
+   "iconState": "crossing",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/crossing"
+   },
+   "density": false
+  },
+  "parent": "/obj/structure/transit_tube"
+ },
+ "/obj/structure/transit_tube/crossing/horizontal": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/transit_tube/crossing"
+ },
+ "/obj/structure/transit_tube/curved": {
+  "vars": {
+   "iconState": "curved0",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/curved"
+   }
+  },
+  "parent": "/obj/structure/transit_tube"
+ },
+ "/obj/structure/transit_tube/curved/flipped": {
+  "vars": {
+   "iconState": "curved1",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/curved/flipped"
+   }
+  },
+  "parent": "/obj/structure/transit_tube/curved"
+ },
+ "/obj/structure/transit_tube/diagonal": {
+  "vars": {
+   "iconState": "diagonal",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/diagonal"
+   }
+  },
+  "parent": "/obj/structure/transit_tube"
+ },
+ "/obj/structure/transit_tube/diagonal/crossing": {
+  "vars": {
+   "density": false,
+   "iconState": "diagonal_crossing",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/diagonal/crossing"
+   }
+  },
+  "parent": "/obj/structure/transit_tube/diagonal"
+ },
+ "/obj/structure/transit_tube/diagonal/crossing/topleft": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/transit_tube/diagonal/crossing"
+ },
+ "/obj/structure/transit_tube/diagonal/topleft": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/transit_tube/diagonal"
+ },
+ "/obj/structure/transit_tube/horizontal": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/transit_tube"
+ },
+ "/obj/structure/transit_tube/junction": {
+  "vars": {
+   "iconState": "junction0",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/junction"
+   }
+  },
+  "parent": "/obj/structure/transit_tube"
+ },
+ "/obj/structure/transit_tube/junction/flipped": {
+  "vars": {
+   "iconState": "junction1",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/junction/flipped"
+   }
+  },
+  "parent": "/obj/structure/transit_tube/junction"
+ },
+ "/obj/structure/transit_tube/station": {
+  "vars": {
+   "name": "station tube station",
+   "iconState": "closed_station0",
+   "desc": "The lynchpin of the transit system.",
+   "exitDelay": 1,
+   "enterDelay": 2,
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/station"
+   },
+   "openStatus": 2,
+   "podMoving": 0,
+   "cooldownDelay": 50,
+   "launchCooldown": 0,
+   "reverseLaunch": 0,
+   "baseIcon": "station0"
+  },
+  "parent": "/obj/structure/transit_tube"
+ },
+ "/obj/structure/transit_tube/station/flipped": {
+  "vars": {
+   "iconState": "closed_station1",
+   "baseIcon": "station1",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/station/flipped"
+   }
+  },
+  "parent": "/obj/structure/transit_tube/station"
+ },
+ "/obj/structure/transit_tube/station/reverse": {
+  "vars": {
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/station/reverse"
+   },
+   "reverseLaunch": 1,
+   "iconState": "closed_terminus0",
+   "baseIcon": "terminus0"
+  },
+  "parent": "/obj/structure/transit_tube/station"
+ },
+ "/obj/structure/transit_tube/station/reverse/flipped": {
+  "vars": {
+   "iconState": "closed_terminus1",
+   "baseIcon": "terminus1",
+   "tubeConstruction": {
+    "$type": "/obj/structure/c_transit_tube/station/reverse/flipped"
+   }
+  },
+  "parent": "/obj/structure/transit_tube/station/reverse"
+ }
+}

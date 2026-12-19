@@ -1,0 +1,14 @@
+{
+ "/obj/effect/resin_container": {
+  "vars": {
+   "name": "resin container",
+   "desc": "A compacted ball of expansive resin, used to repair the atmosphere in a room, or seal off breaches.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "frozen_smoke_capsule",
+   "mouseOpacity": 0,
+   "passFlags": 1,
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ }
+}

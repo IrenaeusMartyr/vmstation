@@ -1,0 +1,105 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 8,
+ "states": {
+  "tombstone": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hole": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tendril": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    5.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "ash_walker_nest": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nether": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bubblegum": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "dragon": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "blood_drunk": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "colossus": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "hierophant": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "legion": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

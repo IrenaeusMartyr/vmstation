@@ -1,0 +1,22 @@
+{
+ "width": 288,
+ "height": 288,
+ "columns": 3,
+ "states": {
+  "singularity_s9": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

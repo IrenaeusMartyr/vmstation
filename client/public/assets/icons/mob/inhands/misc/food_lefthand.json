@@ -1,0 +1,197 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "egg": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "egg-blue": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "egg-purple": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "egg-green": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "egg-orange": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "egg-yellow": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "candy": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chips": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "coffee": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pie": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "burger": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cola": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "donut1": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "donut2": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "faggot": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sodawater": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tonic": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "purple_can": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "thirteen_loko": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "space_mountain_wind": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dr_gibb": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "starkist": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "space-up": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lemon-lime": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "egg-red": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "egg-rainbow": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "egg-mime": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "powercrepe": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "beer": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "broken_beer": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pizzabox": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "golden_cup": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "banana_peel": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bluespace_peel": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mimana_peel": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "moonflower": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chocolatebox": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "eggbox": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

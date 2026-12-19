@@ -1,0 +1,27 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "solar_panel-b": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "solar_panel": {
+   "offset": 1,
+   "dirs": 8,
+   "frames": 1
+  },
+  "sp_base": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tracker": {
+   "offset": 10,
+   "dirs": 8,
+   "frames": 1
+  }
+ }
+}

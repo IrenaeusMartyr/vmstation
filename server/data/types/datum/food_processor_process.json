@@ -1,0 +1,137 @@
+{
+ "/datum/food_processor_process": {
+  "vars": {
+   "time": 40,
+   "requiredMachine": {
+    "$type": "/obj/machinery/processor"
+   }
+  },
+  "parent": "/datum"
+ },
+ "/datum/food_processor_process/bacon": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/rawbacon"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/carrot": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/carrot"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/carrotfries"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/corn": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/corn"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/tortilla"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/meat": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/faggot"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/mob": {
+  "vars": {},
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/mob/slime": {
+  "vars": {
+   "input": {
+    "$type": "/mob/living/simple_animal/slime"
+   },
+   "output": null,
+   "requiredMachine": {
+    "$type": "/obj/machinery/processor/slime"
+   }
+  },
+  "parent": "/datum/food_processor_process/mob"
+ },
+ "/datum/food_processor_process/parsnip": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/parsnip"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/roastparsnip"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/potato": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/potato"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/tatortot"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/potatowedges": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/potato/wedges"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/fries"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/soybeans": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/soybeans"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/soydope"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/spaghetti": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/doughslice"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/spaghetti"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ },
+ "/datum/food_processor_process/sweetpotato": {
+  "vars": {
+   "input": {
+    "$type": "/obj/item/reagent_containers/food/snacks/grown/potato/sweet"
+   },
+   "output": {
+    "$type": "/obj/item/reagent_containers/food/snacks/yakiimo"
+   }
+  },
+  "parent": "/datum/food_processor_process"
+ }
+}

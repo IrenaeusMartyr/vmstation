@@ -1,0 +1,106 @@
+{
+ "/datum/preset_holoimage": {
+  "vars": {
+   "speciesType": {
+    "$type": "/datum/species/human"
+   }
+  },
+  "parent": "/datum"
+ },
+ "/datum/preset_holoimage/captain": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/captain"
+   }
+  },
+  "parent": "/datum/preset_holoimage"
+ },
+ "/datum/preset_holoimage/clown": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/clown"
+   }
+  },
+  "parent": "/datum/preset_holoimage"
+ },
+ "/datum/preset_holoimage/corgi": {
+  "vars": {
+   "nonhumanMobtype": {
+    "$type": "/mob/living/simple_animal/pet/dog/corgi"
+   }
+  },
+  "parent": "/datum/preset_holoimage"
+ },
+ "/datum/preset_holoimage/engineer": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/engineer"
+   }
+  },
+  "parent": "/datum/preset_holoimage"
+ },
+ "/datum/preset_holoimage/engineer/atmos": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/atmos"
+   }
+  },
+  "parent": "/datum/preset_holoimage/engineer"
+ },
+ "/datum/preset_holoimage/engineer/atmos/rig": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/engineer/gloved/rig"
+   }
+  },
+  "parent": "/datum/preset_holoimage/engineer/atmos"
+ },
+ "/datum/preset_holoimage/engineer/ce": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/ce"
+   }
+  },
+  "parent": "/datum/preset_holoimage/engineer"
+ },
+ "/datum/preset_holoimage/engineer/ce/rig": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/engineer/gloved/rig"
+   }
+  },
+  "parent": "/datum/preset_holoimage/engineer/ce"
+ },
+ "/datum/preset_holoimage/engineer/rig": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/engineer/gloved/rig"
+   }
+  },
+  "parent": "/datum/preset_holoimage/engineer"
+ },
+ "/datum/preset_holoimage/gorilla": {
+  "vars": {
+   "nonhumanMobtype": {
+    "$type": "/mob/living/simple_animal/hostile/gorilla"
+   }
+  },
+  "parent": "/datum/preset_holoimage"
+ },
+ "/datum/preset_holoimage/nanotrasenprivatesecurity": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/nanotrasensoldiercorpse2"
+   }
+  },
+  "parent": "/datum/preset_holoimage"
+ },
+ "/datum/preset_holoimage/researcher": {
+  "vars": {
+   "outfitType": {
+    "$type": "/datum/outfit/job/scientist"
+   }
+  },
+  "parent": "/datum/preset_holoimage"
+ }
+}

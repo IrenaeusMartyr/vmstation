@@ -1,0 +1,152 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "window_spawner": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hwindow_spawner_full": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hwindow_spawner_end": {
+   "offset": 2,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hwindow_spawner_middle": {
+   "offset": 6,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hwindow_spawner_directional": {
+   "offset": 10,
+   "dirs": 8,
+   "frames": 1
+  },
+  "rwindow_spawner": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hrwindow_spawner_full": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hrwindow_spawner_end": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hrwindow_spawner_middle": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hrwindow_spawner_directional": {
+   "offset": 28,
+   "dirs": 8,
+   "frames": 1
+  },
+  "swindow_spawner": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow_spawner": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pwindow_spawner": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phwindow_spawner_full": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phwindow_spawner_end": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "phwindow_spawner_middle": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "phwindow_spawner_directional": {
+   "offset": 48,
+   "dirs": 8,
+   "frames": 1
+  },
+  "prwindow_spawner": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phrwindow_spawner_full": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phrwindow_spawner_end": {
+   "offset": 58,
+   "dirs": 4,
+   "frames": 1
+  },
+  "phrwindow_spawner_middle": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 1
+  },
+  "phrwindow_spawner_directional": {
+   "offset": 66,
+   "dirs": 8,
+   "frames": 1
+  },
+  "podwindow_spawner": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "podwindow_spawner_full": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "podwindow_spawner_end": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "podwindow_spawner_middle": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "podwindow_spawner_directional": {
+   "offset": 84,
+   "dirs": 8,
+   "frames": 1
+  },
+  "plastitaniumwindow_spawner": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icewindow_spawner": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

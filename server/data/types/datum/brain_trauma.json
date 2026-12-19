@@ -1,0 +1,583 @@
+{
+ "/datum/brain_trauma": {
+  "vars": {
+   "name": "Brain Trauma",
+   "desc": "A trauma caused by brain damage, which causes issues to the patient.",
+   "scanDesc": "generic brain trauma",
+   "gainText": "<span class='notice'>You feel traumatized.</span>",
+   "loseText": "<span class='notice'>You no longer feel traumatized.</span>",
+   "canGain": true,
+   "randomGain": true,
+   "resilience": 1,
+   "clonable": true
+  },
+  "parent": "/datum"
+ },
+ "/datum/brain_trauma/hypnosis": {
+  "vars": {
+   "name": "Hypnosis",
+   "desc": "Patient's unconscious is completely enthralled by a word or sentence, focusing their thoughts and actions on it.",
+   "scanDesc": "looping thought pattern",
+   "gainText": "",
+   "loseText": "",
+   "resilience": 2,
+   "hypnoticPhrase": ""
+  },
+  "parent": "/datum/brain_trauma"
+ },
+ "/datum/brain_trauma/magic": {
+  "vars": {
+   "resilience": 3
+  },
+  "parent": "/datum/brain_trauma"
+ },
+ "/datum/brain_trauma/magic/antimagic": {
+  "vars": {
+   "name": "Athaumasia",
+   "desc": "Patient is completely inert to magical forces.",
+   "scanDesc": "thaumic blank",
+   "gainText": "<span class='notice'>You realize that magic cannot be real.</span>",
+   "loseText": "<span class='notice'>You realize that magic might be real.</span>"
+  },
+  "parent": "/datum/brain_trauma/magic"
+ },
+ "/datum/brain_trauma/magic/lumiphobia": {
+  "vars": {
+   "name": "Lumiphobia",
+   "desc": "Patient has an inexplicable adverse reaction to light.",
+   "scanDesc": "light hypersensitivity",
+   "gainText": "<span class='warning'>You feel a craving for darkness.</span>",
+   "loseText": "<span class='notice'>Light no longer bothers you.</span>",
+   "nextDamageWarning": 0
+  },
+  "parent": "/datum/brain_trauma/magic"
+ },
+ "/datum/brain_trauma/magic/poltergeist": {
+  "vars": {
+   "name": "Poltergeist",
+   "desc": "Patient appears to be targeted by a violent invisible entity.",
+   "scanDesc": "paranormal activity",
+   "gainText": "<span class='warning'>You feel a hateful presence close to you.</span>",
+   "loseText": "<span class='notice'>You feel the hateful presence fade away.</span>"
+  },
+  "parent": "/datum/brain_trauma/magic"
+ },
+ "/datum/brain_trauma/magic/stalker": {
+  "vars": {
+   "name": "Stalking Phantom",
+   "desc": "Patient is stalked by a phantom only they can see.",
+   "scanDesc": "extra-sensory paranoia",
+   "gainText": "<span class='warning'>You feel like something wants to kill you...</span>",
+   "loseText": "<span class='notice'>You no longer feel eyes on your back.</span>",
+   "closeStalker": false
+  },
+  "parent": "/datum/brain_trauma/magic"
+ },
+ "/datum/brain_trauma/mild": {
+  "vars": {},
+  "parent": "/datum/brain_trauma"
+ },
+ "/datum/brain_trauma/mild/concussion": {
+  "vars": {
+   "name": "Concussion",
+   "desc": "Patient's brain is concussed.",
+   "scanDesc": "concussion",
+   "gainText": "<span class='warning'>Your head hurts!</span>",
+   "loseText": "<span class='notice'>The pressure inside your head starts fading.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/dumbness": {
+  "vars": {
+   "name": "Dumbness",
+   "desc": "Patient has reduced brain activity, making them less intelligent.",
+   "scanDesc": "reduced brain activity",
+   "gainText": "<span class='warning'>You feel dumber.</span>",
+   "loseText": "<span class='notice'>You feel smart again.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/expressive_aphasia": {
+  "vars": {
+   "name": "Expressive Aphasia",
+   "desc": "Patient is affected by partial loss of speech leading to a reduced vocabulary.",
+   "scanDesc": "inability to form complex sentences",
+   "gainText": "<span class='warning'>You lose your grasp on complex words.</span>",
+   "loseText": "<span class='notice'>You feel your vocabulary returning to normal again.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/hallucinations": {
+  "vars": {
+   "name": "Hallucinations",
+   "desc": "Patient suffers constant hallucinations.",
+   "scanDesc": "schizophrenia",
+   "gainText": "<span class='warning'>You feel your grip on reality slipping...</span>",
+   "loseText": "<span class='notice'>You feel more grounded.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/healthy": {
+  "vars": {
+   "name": "Anosognosia",
+   "desc": "Patient always feels healthy, regardless of their condition.",
+   "scanDesc": "self-awareness deficit",
+   "gainText": "<span class='notice'>You feel great!</span>",
+   "loseText": "<span class='warning'>You no longer feel perfectly healthy.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/mind_echo": {
+  "vars": {
+   "name": "Mind Echo",
+   "desc": "Patient's language neurons do not terminate properly, causing previous speech patterns to occasionally resurface spontaneously.",
+   "scanDesc": "looping neural pattern",
+   "gainText": "<span class='warning'>You feel a faint echo of your thoughts...</span>",
+   "loseText": "<span class='notice'>The faint echo fades away.</span>",
+   "hearDejavu": [],
+   "speakDejavu": []
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/muscle_spasms": {
+  "vars": {
+   "name": "Muscle Spasms",
+   "desc": "Patient has occasional muscle spasms, causing them to move unintentionally.",
+   "scanDesc": "nervous fits",
+   "gainText": "<span class='warning'>Your muscles feel oddly faint.</span>",
+   "loseText": "<span class='notice'>You feel in control of your muscles again.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/muscle_weakness": {
+  "vars": {
+   "name": "Muscle Weakness",
+   "desc": "Patient experiences occasional bouts of muscle weakness.",
+   "scanDesc": "weak motor nerve signal",
+   "gainText": "<span class='warning'>Your muscles feel oddly faint.</span>",
+   "loseText": "<span class='notice'>You feel in control of your muscles again.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/nervous_cough": {
+  "vars": {
+   "name": "Nervous Cough",
+   "desc": "Patient feels a constant need to cough.",
+   "scanDesc": "nervous cough",
+   "gainText": "<span class='warning'>Your throat itches incessantly...</span>",
+   "loseText": "<span class='notice'>Your throat stops itching.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/phobia": {
+  "vars": {
+   "name": "Phobia",
+   "desc": "Patient is unreasonably afraid of something.",
+   "scanDesc": "phobia",
+   "gainText": "<span class='warning'>You start finding default values very unnerving...</span>",
+   "loseText": "<span class='notice'>You no longer feel afraid of default values.</span>",
+   "nextCheck": 0,
+   "nextScare": 0
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/phobia/aliens": {
+  "vars": {
+   "phobiaType": "aliens",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/anime": {
+  "vars": {
+   "phobiaType": "anime",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/authority": {
+  "vars": {
+   "phobiaType": "authority",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/birds": {
+  "vars": {
+   "phobiaType": "birds",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/clowns": {
+  "vars": {
+   "phobiaType": "clowns",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/conspiracies": {
+  "vars": {
+   "phobiaType": "conspiracies",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/doctors": {
+  "vars": {
+   "phobiaType": "doctors",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/falling": {
+  "vars": {
+   "phobiaType": "falling",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/greytide": {
+  "vars": {
+   "phobiaType": "greytide",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/lizards": {
+  "vars": {
+   "phobiaType": "lizards",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/robots": {
+  "vars": {
+   "phobiaType": "robots",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/security": {
+  "vars": {
+   "phobiaType": "security",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/skeletons": {
+  "vars": {
+   "phobiaType": "skeletons",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/snakes": {
+  "vars": {
+   "phobiaType": "snakes",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/space": {
+  "vars": {
+   "phobiaType": "space",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/spiders": {
+  "vars": {
+   "phobiaType": "spiders",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/strangers": {
+  "vars": {
+   "phobiaType": "strangers",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/phobia/supernatural": {
+  "vars": {
+   "phobiaType": "the supernatural",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/mild/phobia"
+ },
+ "/datum/brain_trauma/mild/speech_impediment": {
+  "vars": {
+   "name": "Speech Impediment",
+   "desc": "Patient is unable to form coherent sentences.",
+   "scanDesc": "communication disorder",
+   "gainText": "<span class='danger'>You can't seem to form any coherent thoughts!</span>",
+   "loseText": "<span class='danger'>Your mind feels more clear.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/mild/stuttering": {
+  "vars": {
+   "name": "Stuttering",
+   "desc": "Patient can't speak properly.",
+   "scanDesc": "reduced mouth coordination",
+   "gainText": "<span class='warning'>Speaking clearly is getting harder.</span>",
+   "loseText": "<span class='notice'>You feel in control of your speech.</span>"
+  },
+  "parent": "/datum/brain_trauma/mild"
+ },
+ "/datum/brain_trauma/severe": {
+  "vars": {
+   "resilience": 2
+  },
+  "parent": "/datum/brain_trauma"
+ },
+ "/datum/brain_trauma/severe/aphasia": {
+  "vars": {
+   "name": "Aphasia",
+   "desc": "Patient is unable to speak or understand any language.",
+   "scanDesc": "extensive damage to the brain's language center",
+   "gainText": "<span class='warning'>You have trouble forming words in your head...</span>",
+   "loseText": "<span class='notice'>You suddenly remember how languages work.</span>"
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/blindness": {
+  "vars": {
+   "name": "Cerebral Blindness",
+   "desc": "Patient's brain is no longer connected to its eyes.",
+   "scanDesc": "extensive damage to the brain's occipital lobe",
+   "gainText": "<span class='warning'>You can't see!</span>",
+   "loseText": "<span class='notice'>Your vision returns.</span>"
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/discoordination": {
+  "vars": {
+   "name": "Discoordination",
+   "desc": "Patient is unable to use complex tools or machinery.",
+   "scanDesc": "extreme discoordination",
+   "gainText": "<span class='warning'>You can barely control your hands!</span>",
+   "loseText": "<span class='notice'>You feel in control of your hands again.</span>"
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/hypnotic_stupor": {
+  "vars": {
+   "name": "Hypnotic Stupor",
+   "desc": "Patient is prone to episodes of extreme stupor that leaves them extremely suggestible.",
+   "scanDesc": "oneiric feedback loop",
+   "gainText": "<span class='warning'>You feel somewhat dazed.</span>",
+   "loseText": "<span class='notice'>You feel like a fog was lifted from your mind.</span>"
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/monophobia": {
+  "vars": {
+   "name": "Monophobia",
+   "desc": "Patient feels sick and distressed when not around other people, leading to potentially lethal levels of stress.",
+   "scanDesc": "monophobia",
+   "gainText": "",
+   "loseText": "<span class='notice'>You feel like you could be safe on your own.</span>",
+   "stress": 0
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/mute": {
+  "vars": {
+   "name": "Mutism",
+   "desc": "Patient is completely unable to speak.",
+   "scanDesc": "extensive damage to the brain's speech center",
+   "gainText": "<span class='warning'>You forget how to speak!</span>",
+   "loseText": "<span class='notice'>You suddenly remember how to speak.</span>"
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/narcolepsy": {
+  "vars": {
+   "name": "Narcolepsy",
+   "desc": "Patient may involuntarily fall asleep during normal activities.",
+   "scanDesc": "traumatic narcolepsy",
+   "gainText": "<span class='warning'>You have a constant feeling of drowsiness...</span>",
+   "loseText": "<span class='notice'>You feel awake and aware again.</span>"
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/pacifism": {
+  "vars": {
+   "name": "Traumatic Non-Violence",
+   "desc": "Patient is extremely unwilling to harm others in violent ways.",
+   "scanDesc": "pacific syndrome",
+   "gainText": "<span class='notice'>You feel oddly peaceful.</span>",
+   "loseText": "<span class='notice'>You no longer feel compelled to not harm.</span>"
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/paralysis": {
+  "vars": {
+   "name": "Paralysis",
+   "desc": "Patient's brain can no longer control part of its motor functions.",
+   "scanDesc": "cerebral paralysis",
+   "gainText": "",
+   "loseText": "",
+   "paralysisTraits": []
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/paralysis/paraplegic": {
+  "vars": {
+   "randomGain": false,
+   "paralysisType": "legs",
+   "resilience": 5
+  },
+  "parent": "/datum/brain_trauma/severe/paralysis"
+ },
+ "/datum/brain_trauma/severe/split_personality": {
+  "vars": {
+   "name": "Split Personality",
+   "desc": "Patient's brain is split into two personalities, which randomly switch control of the body.",
+   "scanDesc": "complete lobe separation",
+   "gainText": "<span class='warning'>You feel like your mind was split in two.</span>",
+   "loseText": "<span class='notice'>You feel alone again.</span>",
+   "currentController": 0,
+   "initialized": false
+  },
+  "parent": "/datum/brain_trauma/severe"
+ },
+ "/datum/brain_trauma/severe/split_personality/brainwashing": {
+  "vars": {
+   "name": "Split Personality",
+   "desc": "Patient's brain is split into two personalities, which randomly switch control of the body.",
+   "scanDesc": "complete lobe separation",
+   "gainText": "",
+   "loseText": "<span class='notice'>You are free of your brainwashing.</span>",
+   "canGain": false
+  },
+  "parent": "/datum/brain_trauma/severe/split_personality"
+ },
+ "/datum/brain_trauma/special": {
+  "vars": {},
+  "parent": "/datum/brain_trauma"
+ },
+ "/datum/brain_trauma/special/beepsky": {
+  "vars": {
+   "name": "Criminal",
+   "desc": "Patient seems to be a criminal.",
+   "scanDesc": "criminal mind",
+   "gainText": "<span class='warning'>Justice is coming for you.</span>",
+   "loseText": "<span class='notice'>You were absolved for your crimes.</span>",
+   "clonable": false,
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/special"
+ },
+ "/datum/brain_trauma/special/bluespace_prophet": {
+  "vars": {
+   "name": "Bluespace Prophecy",
+   "desc": "Patient can sense the bob and weave of bluespace around them, showing them passageways no one else can see.",
+   "scanDesc": "bluespace attunement",
+   "gainText": "<span class='notice'>You feel the bluespace pulsing around you...</span>",
+   "loseText": "<span class='warning'>The faint pulsing of bluespace fades into silence.</span>",
+   "nextPortal": 0
+  },
+  "parent": "/datum/brain_trauma/special"
+ },
+ "/datum/brain_trauma/special/death_whispers": {
+  "vars": {
+   "name": "Functional Cerebral Necrosis",
+   "desc": "Patient's brain is stuck in a functional near-death state, causing occasional moments of lucid hallucinations, which are often interpreted as the voices of the dead.",
+   "scanDesc": "chronic functional necrosis",
+   "gainText": "<span class='warning'>You feel dead inside.</span>",
+   "loseText": "<span class='notice'>You feel alive again.</span>",
+   "active": false
+  },
+  "parent": "/datum/brain_trauma/special"
+ },
+ "/datum/brain_trauma/special/existential_crisis": {
+  "vars": {
+   "name": "Existential Crisis",
+   "desc": "Patient's hold on reality becomes faint, causing occasional bouts of non-existence.",
+   "scanDesc": "existential crisis",
+   "gainText": "<span class='notice'>You feel less real.</span>",
+   "loseText": "<span class='warning'>You feel more substantial again.</span>",
+   "nextCrisis": 0
+  },
+  "parent": "/datum/brain_trauma/special"
+ },
+ "/datum/brain_trauma/special/godwoken": {
+  "vars": {
+   "name": "Godwoken Syndrome",
+   "desc": "Patient occasionally and uncontrollably channels an eldritch god when speaking.",
+   "scanDesc": "god delusion",
+   "gainText": "<span class='notice'>You feel a higher power inside your mind...</span>",
+   "loseText": "<span class='warning'>The divine presence leaves your head, no longer interested.</span>"
+  },
+  "parent": "/datum/brain_trauma/special"
+ },
+ "/datum/brain_trauma/special/imaginary_friend": {
+  "vars": {
+   "name": "Imaginary Friend",
+   "desc": "Patient can see and hear an imaginary person.",
+   "scanDesc": "partial schizophrenia",
+   "gainText": "<span class='notice'>You feel in good company, for some reason.</span>",
+   "loseText": "<span class='warning'>You feel lonely again.</span>",
+   "friendInitialized": false
+  },
+  "parent": "/datum/brain_trauma/special"
+ },
+ "/datum/brain_trauma/special/imaginary_friend/trapped_owner": {
+  "vars": {
+   "name": "Trapped Victim",
+   "desc": "Patient appears to be targeted by an invisible entity.",
+   "gainText": "",
+   "loseText": "",
+   "randomGain": false
+  },
+  "parent": "/datum/brain_trauma/special/imaginary_friend"
+ },
+ "/datum/brain_trauma/special/obsessed": {
+  "vars": {
+   "name": "Psychotic Schizophrenia",
+   "desc": "Patient has a subtype of delusional disorder, becoming irrationally attached to someone.",
+   "scanDesc": "psychotic schizophrenic delusions",
+   "gainText": "If you see this message, make a github issue report. The trauma initialized wrong.",
+   "loseText": "<span class='warning'>The voices in your head fall silent.</span>",
+   "canGain": true,
+   "randomGain": false,
+   "resilience": 2,
+   "viewing": false,
+   "totalTimeCreeping": 0,
+   "timeSpentAway": 0,
+   "obsessionHugCount": 0
+  },
+  "parent": "/datum/brain_trauma/special"
+ },
+ "/datum/brain_trauma/special/psychotic_brawling": {
+  "vars": {
+   "name": "Violent Psychosis",
+   "desc": "Patient fights in unpredictable ways, ranging from helping his target to hitting them with brutal strength.",
+   "scanDesc": "violent psychosis",
+   "gainText": "<span class='warning'>You feel unhinged...</span>",
+   "loseText": "<span class='notice'>You feel more balanced.</span>"
+  },
+  "parent": "/datum/brain_trauma/special"
+ },
+ "/datum/brain_trauma/special/psychotic_brawling/bath_salts": {
+  "vars": {
+   "name": "Chemical Violent Psychosis",
+   "clonable": false
+  },
+  "parent": "/datum/brain_trauma/special/psychotic_brawling"
+ },
+ "/datum/brain_trauma/special/tenacity": {
+  "vars": {
+   "name": "Tenacity",
+   "desc": "Patient is psychologically unaffected by pain and injuries, and can remain standing far longer than a normal person.",
+   "scanDesc": "traumatic neuropathy",
+   "gainText": "<span class='warning'>You suddenly stop feeling pain.</span>",
+   "loseText": "<span class='warning'>You realize you can feel pain again.</span>"
+  },
+  "parent": "/datum/brain_trauma/special"
+ }
+}

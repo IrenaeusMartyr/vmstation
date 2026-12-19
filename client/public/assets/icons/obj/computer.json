@@ -1,0 +1,990 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 34,
+ "states": {
+  "computer_broken": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "generic": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "ai-fixer": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ai-fixer-empty": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    7.0,
+    7.0
+   ]
+  },
+  "ai-fixer-404": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ai-fixer-full": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ai-fixer-on": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "turbinecomp": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tank": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "area_atmos": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "alert:0": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alert:1": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alert:2": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "comm": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "crew": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 20,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "dna": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 22,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    8.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "id": {
+   "offset": 260,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "idminor": {
+   "offset": 268,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "medcomp": {
+   "offset": 276,
+   "dirs": 4,
+   "frames": 15,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mining": {
+   "offset": 336,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    10.0,
+    1.0,
+    10.0,
+    1.0,
+    10.0,
+    1.0,
+    10.0,
+    1.0
+   ]
+  },
+  "power": {
+   "offset": 368,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "shuttle": {
+   "offset": 384,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "solar": {
+   "offset": 396,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "teleport": {
+   "offset": 412,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "security": {
+   "offset": 428,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cameras": {
+   "offset": 432,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    18.0,
+    1.0,
+    18.0,
+    1.0,
+    18.0,
+    1.0,
+    18.0,
+    1.0
+   ]
+  },
+  "explosive": {
+   "offset": 464,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    10.0,
+    1.0,
+    1.0,
+    10.0,
+    1.0,
+    1.0,
+    10.0,
+    1.0,
+    1.0
+   ]
+  },
+  "supply": {
+   "offset": 500,
+   "dirs": 4,
+   "frames": 1
+  },
+  "request": {
+   "offset": 504,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "rdcomp": {
+   "offset": 528,
+   "dirs": 4,
+   "frames": 1
+  },
+  "scannercomp": {
+   "offset": 532,
+   "dirs": 4,
+   "frames": 1
+  },
+  "recharge_comp": {
+   "offset": 536,
+   "dirs": 4,
+   "frames": 1
+  },
+  "recharge_comp_on": {
+   "offset": 540,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0
+   ]
+  },
+  "robot": {
+   "offset": 568,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mecha": {
+   "offset": 572,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "command": {
+   "offset": 596,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "comm_monitor": {
+   "offset": 604,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    4.0,
+    4.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "comm_logs": {
+   "offset": 616,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    2.0,
+    1.0,
+    2.0,
+    1.0,
+    2.0,
+    1.0,
+    2.0
+   ]
+  },
+  "forensic": {
+   "offset": 648,
+   "dirs": 4,
+   "frames": 15,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "holocontrol": {
+   "offset": 708,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    10.0,
+    1.0,
+    10.0,
+    1.0,
+    10.0,
+    1.0,
+    10.0,
+    1.0
+   ]
+  },
+  "syndishuttle": {
+   "offset": 740,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tcboss": {
+   "offset": 744,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syndie_key": {
+   "offset": 748,
+   "dirs": 4,
+   "frames": 1,
+   "rewind": 1
+  },
+  "syndie_key_off": {
+   "offset": 752,
+   "dirs": 4,
+   "frames": 1,
+   "rewind": 1
+  },
+  "tcstation": {
+   "offset": 756,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcstation_broken": {
+   "offset": 757,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcstation_key": {
+   "offset": 758,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcstation_key_off": {
+   "offset": 759,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcstation-closed": {
+   "offset": 760,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie": {
+   "offset": 761,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laptop": {
+   "offset": 762,
+   "dirs": 4,
+   "frames": 1
+  },
+  "laptop_broken": {
+   "offset": 766,
+   "dirs": 4,
+   "frames": 1
+  },
+  "laptop_key": {
+   "offset": 770,
+   "dirs": 4,
+   "frames": 1
+  },
+  "laptop_key_off": {
+   "offset": 774,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medlaptop": {
+   "offset": 778,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "oldcomp": {
+   "offset": 810,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldcomp_broken": {
+   "offset": 811,
+   "dirs": 1,
+   "frames": 1
+  },
+  "library": {
+   "offset": 812,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    2.0
+   ]
+  },
+  "television": {
+   "offset": 814,
+   "dirs": 1,
+   "frames": 1
+  },
+  "television_broken": {
+   "offset": 815,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "detective_tv": {
+   "offset": 821,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_comp": {
+   "offset": 822,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stock_computer": {
+   "offset": 826,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "no_keyboard": {
+   "offset": 832,
+   "dirs": 1,
+   "frames": 1
+  },
+  "no_keyboard_off": {
+   "offset": 833,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar1": {
+   "offset": 834,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvar2": {
+   "offset": 846,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvar3": {
+   "offset": 858,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvar4": {
+   "offset": 870,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvarcomputer1": {
+   "offset": 882,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvarcomputer2": {
+   "offset": 886,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvarcomputer3": {
+   "offset": 890,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvarcomputer4": {
+   "offset": 894,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvarcomputer1_broken": {
+   "offset": 898,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvarcomputer2_broken": {
+   "offset": 899,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvarcomputer3_broken": {
+   "offset": 900,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvarcomputer4_broken": {
+   "offset": 901,
+   "dirs": 1,
+   "frames": 1
+  },
+  "idcmo": {
+   "offset": 902,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "idhos": {
+   "offset": 910,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "idrd": {
+   "offset": 918,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "idce": {
+   "offset": 926,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "generic_key": {
+   "offset": 934,
+   "dirs": 4,
+   "frames": 1
+  },
+  "generic_key_off": {
+   "offset": 938,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tech_key": {
+   "offset": 942,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tech_key_off": {
+   "offset": 946,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_key": {
+   "offset": 950,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_key_off": {
+   "offset": 954,
+   "dirs": 4,
+   "frames": 1
+  },
+  "atmos_key": {
+   "offset": 958,
+   "dirs": 4,
+   "frames": 1
+  },
+  "atmos_key_off": {
+   "offset": 962,
+   "dirs": 4,
+   "frames": 1
+  },
+  "med_key": {
+   "offset": 966,
+   "dirs": 4,
+   "frames": 1
+  },
+  "med_key_off": {
+   "offset": 970,
+   "dirs": 4,
+   "frames": 1
+  },
+  "id_key": {
+   "offset": 974,
+   "dirs": 4,
+   "frames": 1
+  },
+  "id_key_off": {
+   "offset": 978,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mining_key": {
+   "offset": 982,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mining_key_off": {
+   "offset": 986,
+   "dirs": 4,
+   "frames": 1
+  },
+  "teleport_key": {
+   "offset": 990,
+   "dirs": 4,
+   "frames": 1
+  },
+  "teleport_key_off": {
+   "offset": 994,
+   "dirs": 4,
+   "frames": 1
+  },
+  "security_key": {
+   "offset": 998,
+   "dirs": 4,
+   "frames": 1
+  },
+  "security_key_off": {
+   "offset": 1002,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rd_key": {
+   "offset": 1006,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rd_key_off": {
+   "offset": 1010,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ratvar_key1": {
+   "offset": 1014,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key1_off": {
+   "offset": 1015,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key2": {
+   "offset": 1016,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key2_off": {
+   "offset": 1017,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key3": {
+   "offset": 1018,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key3_off": {
+   "offset": 1019,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key4": {
+   "offset": 1020,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key4_off": {
+   "offset": 1021,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key5": {
+   "offset": 1022,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key5_off": {
+   "offset": 1023,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key6": {
+   "offset": 1024,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvar_key6_off": {
+   "offset": 1025,
+   "dirs": 1,
+   "frames": 1
+  },
+  "computer": {
+   "offset": 1026,
+   "dirs": 4,
+   "frames": 1
+  },
+  "keyboardbase": {
+   "offset": 1030,
+   "dirs": 4,
+   "frames": 1
+  },
+  "arcade": {
+   "offset": 1034,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arcade_broken": {
+   "offset": 1035,
+   "dirs": 1,
+   "frames": 1
+  },
+  "invaders": {
+   "offset": 1036,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "supply_express": {
+   "offset": 1042,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bounty": {
+   "offset": 1046,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "nanite_chamber_control": {
+   "offset": 1070,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

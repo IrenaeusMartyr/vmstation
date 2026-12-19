@@ -1,0 +1,8 @@
+{
+ "/datum/radiation_wave": {
+  "vars": {
+   "steps": 0
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "support_lattice": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "recharge_port": {
+   "offset": 1,
+   "dirs": 4,
+   "frames": 1
+  },
+  "recharge_port-o": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

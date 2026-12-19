@@ -1,0 +1,235 @@
+{
+  "name": "hilbertshoteltestingsite",
+  "size": [27, 26, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/open/space/basic"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/r_wall/rust"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/porta_turret/syndicate", "vars": {"desc": "A ballistic machine gun auto-turret that fires bluespace bullets.", "lethalProjectile": {"$type": "/obj/item/projectile/magic/teleport"}, "name": "displacement turret", "stunProjectile": {"$type": "/obj/item/projectile/magic/teleport"}}},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "h": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/stack/sheet/bluespace_crystal", "vars": {"amount": 37}},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "i": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/bodybag/bluespace"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "j": [
+      {"type": "/turf/open/floor/plasteel/stairs/left"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "k": [
+      {"type": "/turf/open/floor/plasteel/stairs/medium"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/plasteel/stairs/right"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "m": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/reagent_containers/syringe/bluespace"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/stock_parts/matter_bin/bluespace"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "o": [
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "p": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/stack/cable_coil"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "q": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/storage/backpack/holding"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "r": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/reagent_containers/glass/beaker/bluespace"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/stock_parts/subspace/crystal"},
+      {"type": "/obj/item/stock_parts/subspace/transmitter"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "t": [
+      {"type": "/obj/structure/displaycase", "vars": {"startShowpieceType": {"$type": "/obj/item/hilbertshotel"}}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "u": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/analyzer"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "v": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/stock_parts/subspace/amplifier"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "w": [
+      {"type": "/obj/item/paper/crumpled/docslogs"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "x": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/assembly/signaler"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "y": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/slimecross/industrial/bluespace"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/door/airlock/vault", "vars": {"name": "secured door", "reqAccess": 207}},
+      {"type": "/obj/effect/mapping_helpers/airlock/locked"},
+      {"type": "/turf/open/floor/plasteel/grimy", "vars": {"iconState": "engine"}},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "A": [
+      {"type": "/obj/structure/filingcabinet"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "B": [
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "C": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "D": [
+      {"type": "/obj/item/twohanded/required/kirbyplants/random"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "E": [
+      {"type": "/obj/structure/chair/office"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "F": [
+      {"type": "/obj/machinery/door/window/eastleft"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "G": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "H": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/paper/crumpled/robertsworkjournal"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "I": [
+      {"type": "/obj/machinery/door/airlock/highsecurity", "vars": {"reqAccess": 207}},
+      {"type": "/obj/effect/mapping_helpers/airlock/locked"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/hilbertresearchfacility"}
+    ],
+    "J": [
+      {"type": "/turf/closed/mineral/random"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "K": [
+      {"type": "/turf/open/floor/plasteel/stairs/right", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "U": [
+      {"type": "/turf/open/floor/plasteel/stairs/medium", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "X": [
+      {"type": "/turf/open/floor/plasteel/stairs/left", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a b b b b a a a a a a a a",
+      "a a a a b b b b J J J J J J J J J J J b b b a a a a a",
+      "a a a J J c d d d c c c c c c c d d d c c b b a a a a",
+      "a a a b J c e f f f g g h g i f f f f e c J b b a a a",
+      "a a a J J c f f f f f f f f f f f f f f c J J b b a a",
+      "a a a b b c f f f f f j k l f f f f f g c b J J b a a",
+      "a a a b J c m f f f n o o o p f f f f q c b b J b a a",
+      "a a a a b d r f f f s o t o u f f f f g c J b J J b a",
+      "a a a b J d g f f f v o o w x f f f f y d J b b J b a",
+      "a a b J b c g f f f f j k l f f f f f g d J b b J b a",
+      "a b J b b d f f f f f f f f f f f f f f c J J b J a a",
+      "a b J b J d f f f f f f f f f f f f f e c J b b b b a",
+      "a b J b J c f f f f f f f f f f f f f f c J J J b b a",
+      "a a a b J d e f f f f c c d d c c d z c d d c b b b a",
+      "a a a a b d c d c c c d A B B B C B B B B D d b b b a",
+      "a a a a a b b J J J J d B B E B F B B B B B d J b b a",
+      "a a a a a a a b b b J c C G H C C B B B B B c J b a a",
+      "a a a a a a a b b J J c B B B B B B B B B B d J a a a",
+      "a a a a a a a b J b J d D B B B B B B B B B c J J a a",
+      "a a a a a a a b b b J c c c c c c d d d d I d b J J a",
+      "a a a a a a a b b J J J J J J b b b b b X U K b J J a",
+      "a a a a a a a a b b b b J b J J b b b b b b b b b J a",
+      "a a a a a a a a a a a a a b J b b b b b b b b b J J a",
+      "a a a a a a a a a a a a a a a a a b b b b b b b b J a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

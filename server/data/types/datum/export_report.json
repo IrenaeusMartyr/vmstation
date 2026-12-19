@@ -1,0 +1,10 @@
+{
+ "/datum/export_report": {
+  "vars": {
+   "exportedAtoms": [],
+   "totalAmount": [],
+   "totalValue": []
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "/obj/machinery/meter": {
+  "vars": {
+   "name": "gas flow meter",
+   "desc": "It measures something.",
+   "icon": "icons/obj/atmospherics/pipes/meter.dmi",
+   "iconState": "meterX",
+   "layer": 2.49,
+   "powerChannel": 3,
+   "usePower": 1,
+   "idlePowerUsage": 2,
+   "activePowerUsage": 4,
+   "maxIntegrity": 150,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 40,
+    "acid": 0
+   },
+   "frequency": 0,
+   "targetLayer": 2
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/meter/atmos": {
+  "vars": {
+   "frequency": 1441
+  },
+  "parent": "/obj/machinery/meter"
+ },
+ "/obj/machinery/meter/atmos/atmos_waste_loop": {
+  "vars": {
+   "name": "waste loop gas flow meter",
+   "idTag": "atmos-waste_loop_meter"
+  },
+  "parent": "/obj/machinery/meter/atmos"
+ },
+ "/obj/machinery/meter/atmos/distro_loop": {
+  "vars": {
+   "name": "distribution loop gas flow meter",
+   "idTag": "distro-loop_meter"
+  },
+  "parent": "/obj/machinery/meter/atmos"
+ },
+ "/obj/machinery/meter/turf": {
+  "vars": {},
+  "parent": "/obj/machinery/meter"
+ }
+}

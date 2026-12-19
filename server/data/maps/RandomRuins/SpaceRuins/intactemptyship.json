@@ -1,0 +1,166 @@
+{
+  "name": "intactemptyship",
+  "size": [13, 11, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/plastitanium", "vars": {"dir": 8, "iconState": "diagonalWall3"}},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/plastitanium", "vars": {"dir": 1, "iconState": "diagonalWall3"}},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "e": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "f": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/clothing/under/shorts/black"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "i": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/flashlight/lamp"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "j": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/vending/assist"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "l": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "m": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "o": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/machinery/computer/bookmanagement"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "p": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "r": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "s": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "goonwizship1"}},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "goonwizship1", "name": "Strange Ship Door Button", "pixelY": 32}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "u": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "v": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "w": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "x": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "y": [
+      {"type": "/mob/living/simple_animal/bot/medbot"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "z": [
+      {"type": "/turf/closed/wall/mineral/plastitanium", "vars": {"iconState": "diagonalWall3"}},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "A": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "B": [
+      {"type": "/turf/closed/wall/mineral/plastitanium", "vars": {"dir": 4, "iconState": "diagonalWall3"}},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ],
+    "C": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/powered/authorship"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b c c c c c d a a a a",
+      "a e f g h i j k c a a a a",
+      "a e f l h h h h c c c c d",
+      "b c c c c m h h c m h j c",
+      "c n o p h h h h p h h r c",
+      "s h h t h h h h u h v w c",
+      "c h x p y h h h p h h n c",
+      "z c c c c m h h c m h j c",
+      "a e f A h h h h c c c c B",
+      "a e f n n C h j c a a a a",
+      "a a z c c c c c B a a a a"
+    ]
+  ]
+}

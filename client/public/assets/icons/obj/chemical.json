@@ -1,0 +1,762 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "pill": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill3": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill4": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill5": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill6": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill7": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill8": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill9": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill10": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill11": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill12": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill13": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill14": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill15": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill16": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill17": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill18": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill19": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill20": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill21": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill0": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle1": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle2": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle3": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle4": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle5": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle6": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle7": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle8": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle9": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle10": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle11": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle12": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle13": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle14": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle15": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle16": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle17": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle18": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle19": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottle20": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill_canister": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "solid": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "liquid": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vapour": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beaker": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mixer0b": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mixer1b": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vial": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vial0": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vial1": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vial-blue": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vial-green": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dropper0": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beakerlarge": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beakerlarge1": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chempuff": {
+   "offset": 59,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "weedpuff": {
+   "offset": 79,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "chemg": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemg_ass": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemg_locked": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemg_armed": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    2.0
+   ]
+  },
+  "mixer0": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mixer1": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mixer0_nopower": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mixer1_nopower": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mixer1_b": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mixer0_b": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "waitlight": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "genesploicer0": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "genesploicer1": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "large_grenade": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "large_grenade_ass": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "large_grenade_locked": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "large_grenade_armed": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "beakerbluespace": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "beakernoreact": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 18,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "disp_beaker": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bandaid": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bag": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "biobag": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bandaid_brute": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bandaid_burn": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bandaid_both": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potgreen": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potred": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potpink": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potpurple": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potsilver": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potyellow": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potorange": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potblue": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potcyan": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medigel": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potlightpink": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "potgrey": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smoke1": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "smoke0": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smoke0-o": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soda_dispenser": {
+   "offset": 175,
+   "dirs": 4,
+   "frames": 1
+  },
+  "booze_dispenser": {
+   "offset": 179,
+   "dirs": 4,
+   "frames": 1
+  },
+  "minidispenser": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "minidispenser_working": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "minidispenser_nopower": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "minidispenser_panel-o": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dispenser": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dispenser_nopower": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dispenser_working": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    1.0
+   ]
+  },
+  "dispenser_panel-o": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brutegel": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burngel": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "synthgel": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beakerwhite": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beakergold": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill22": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill_happy": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pestle": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mortar": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_sus_1": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_sus_2": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_sus_3": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_sus_4": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_sus_5": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_sus_6": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_sus_7": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_sus_8": {
+   "offset": 211,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_med_red": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_med_yellow": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sprayer_med_blue": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clownflower": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "new state": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

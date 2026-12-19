@@ -1,0 +1,52 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "dough": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flat dough": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doughslice": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pizzabread": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cakebatter": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "piedough": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rawpastrybase": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pastrybase": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tortilla": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

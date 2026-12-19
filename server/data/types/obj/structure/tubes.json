@@ -1,0 +1,13 @@
+{
+ "/obj/structure/tubes": {
+  "vars": {
+   "iconState": "tubes",
+   "icon": "icons/obj/lavaland/survival_pod.dmi",
+   "name": "tubes",
+   "anchored": true,
+   "layer": 3.7,
+   "density": false
+  },
+  "parent": "/obj/structure"
+ }
+}

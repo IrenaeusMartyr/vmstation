@@ -1,0 +1,45 @@
+{
+ "/obj/item/lipstick": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "red lipstick",
+   "desc": "A generic brand of lipstick.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "lipstick",
+   "wClass": 1,
+   "colour": "red",
+   "open": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/lipstick/black": {
+  "vars": {
+   "name": "black lipstick",
+   "colour": "black"
+  },
+  "parent": "/obj/item/lipstick"
+ },
+ "/obj/item/lipstick/jade": {
+  "vars": {
+   "name": "jade lipstick",
+   "colour": "lime"
+  },
+  "parent": "/obj/item/lipstick"
+ },
+ "/obj/item/lipstick/purple": {
+  "vars": {
+   "name": "purple lipstick",
+   "colour": "purple"
+  },
+  "parent": "/obj/item/lipstick"
+ },
+ "/obj/item/lipstick/random": {
+  "vars": {
+   "name": "lipstick",
+   "iconState": "random_lipstick"
+  },
+  "parent": "/obj/item/lipstick"
+ }
+}

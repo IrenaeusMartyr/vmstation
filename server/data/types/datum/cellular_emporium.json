@@ -1,0 +1,8 @@
+{
+ "/datum/cellular_emporium": {
+  "vars": {
+   "name": "cellular emporium"
+  },
+  "parent": "/datum"
+ }
+}

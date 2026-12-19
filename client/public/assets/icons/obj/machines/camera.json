@@ -1,0 +1,114 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 18,
+ "states": {
+  "camera": {
+   "offset": 0,
+   "dirs": 8,
+   "frames": 7,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "camera_emp": {
+   "offset": 56,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    1.0,
+    1.0
+   ]
+  },
+  "camera_off": {
+   "offset": 88,
+   "dirs": 8,
+   "frames": 1
+  },
+  "camera_assembly": {
+   "offset": 96,
+   "dirs": 8,
+   "frames": 1
+  },
+  "camera_in_use": {
+   "offset": 104,
+   "dirs": 8,
+   "frames": 7,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "xraycamera": {
+   "offset": 160,
+   "dirs": 8,
+   "frames": 7,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "xraycamera_emp": {
+   "offset": 216,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    1.0,
+    1.0
+   ]
+  },
+  "xraycamera_off": {
+   "offset": 248,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xraycamera_assembly": {
+   "offset": 256,
+   "dirs": 8,
+   "frames": 1
+  },
+  "xraycamera_in_use": {
+   "offset": 264,
+   "dirs": 8,
+   "frames": 7,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "cameracase": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

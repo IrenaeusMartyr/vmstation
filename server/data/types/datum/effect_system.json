@@ -1,0 +1,217 @@
+{
+ "/datum/effect_system": {
+  "vars": {
+   "number": 3,
+   "cardinals": false,
+   "totalEffects": 0,
+   "autocleanup": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/effect_system/expl_particles": {
+  "vars": {
+   "number": 10
+  },
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/explosion": {
+  "vars": {},
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/explosion/smoke": {
+  "vars": {},
+  "parent": "/datum/effect_system/explosion"
+ },
+ "/datum/effect_system/foam_spread": {
+  "vars": {
+   "amount": 10,
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/foam"
+   },
+   "metal": 0
+  },
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/foam_spread/long": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/foam/long_life"
+   }
+  },
+  "parent": "/datum/effect_system/foam_spread"
+ },
+ "/datum/effect_system/foam_spread/metal": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/foam/metal"
+   }
+  },
+  "parent": "/datum/effect_system/foam_spread"
+ },
+ "/datum/effect_system/foam_spread/metal/smart": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/foam/smart"
+   }
+  },
+  "parent": "/datum/effect_system/foam_spread/metal"
+ },
+ "/datum/effect_system/lightning_spread": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/sparks/electricity"
+   }
+  },
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/reagents_explosion": {
+  "vars": {
+   "flashing": 0,
+   "flashingFactor": 0,
+   "explosionMessage": 1
+  },
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/smoke_spread": {
+  "vars": {
+   "amount": 10,
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/smoke"
+   }
+  },
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/smoke_spread/bad": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/smoke/bad"
+   }
+  },
+  "parent": "/datum/effect_system/smoke_spread"
+ },
+ "/datum/effect_system/smoke_spread/chem": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/smoke/chem"
+   }
+  },
+  "parent": "/datum/effect_system/smoke_spread"
+ },
+ "/datum/effect_system/smoke_spread/chem/smoke_machine": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/smoke/chem/smoke_machine"
+   }
+  },
+  "parent": "/datum/effect_system/smoke_spread/chem"
+ },
+ "/datum/effect_system/smoke_spread/freezing": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/smoke/freezing"
+   },
+   "blast": 0,
+   "temperature": 2,
+   "weldvents": true,
+   "distcheck": true
+  },
+  "parent": "/datum/effect_system/smoke_spread"
+ },
+ "/datum/effect_system/smoke_spread/freezing/decon": {
+  "vars": {
+   "temperature": 293.15,
+   "distcheck": false,
+   "weldvents": false
+  },
+  "parent": "/datum/effect_system/smoke_spread/freezing"
+ },
+ "/datum/effect_system/smoke_spread/sleeping": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/smoke/sleeping"
+   }
+  },
+  "parent": "/datum/effect_system/smoke_spread"
+ },
+ "/datum/effect_system/smoke_spread/transparent": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/smoke/transparent"
+   }
+  },
+  "parent": "/datum/effect_system/smoke_spread"
+ },
+ "/datum/effect_system/smoke_spread/transparent/dancefloor_devil": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/smoke/transparent/dancefloor_devil"
+   }
+  },
+  "parent": "/datum/effect_system/smoke_spread/transparent"
+ },
+ "/datum/effect_system/spark_spread": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/sparks"
+   }
+  },
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/spark_spread/quantum": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/sparks/quantum"
+   }
+  },
+  "parent": "/datum/effect_system/spark_spread"
+ },
+ "/datum/effect_system/steam_spread": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/steam"
+   }
+  },
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/trail_follow": {
+  "vars": {
+   "active": false,
+   "allowOverlap": false,
+   "autoProcess": true,
+   "qdelInTime": 10,
+   "fadetype": "ion_fade",
+   "fade": true,
+   "nogravRequired": false
+  },
+  "parent": "/datum/effect_system"
+ },
+ "/datum/effect_system/trail_follow/ion": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/ion_trails"
+   },
+   "nogravRequired": true,
+   "qdelInTime": 20
+  },
+  "parent": "/datum/effect_system/trail_follow"
+ },
+ "/datum/effect_system/trail_follow/ion/flight": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/ion_trails/flight"
+   },
+   "fadetype": "ion_fade_flight",
+   "nogravRequired": false,
+   "autoProcess": false
+  },
+  "parent": "/datum/effect_system/trail_follow/ion"
+ },
+ "/datum/effect_system/trail_follow/steam": {
+  "vars": {
+   "effectType": {
+    "$type": "/obj/effect/particle_effect/steam"
+   }
+  },
+  "parent": "/datum/effect_system/trail_follow"
+ }
+}

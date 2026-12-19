@@ -1,0 +1,46 @@
+{
+ "/obj/machinery/jukebox": {
+  "vars": {
+   "name": "jukebox",
+   "desc": "A classic music player.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "jukebox",
+   "verbSay": "states",
+   "density": true,
+   "reqAccess": [
+    25
+   ],
+   "active": false,
+   "rangers": [],
+   "stop": 0,
+   "songs": [],
+   "selection": null
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/jukebox/disco": {
+  "vars": {
+   "name": "radiant dance machine mark IV",
+   "desc": "The first three prototypes were discontinued after mass casualty incidents.",
+   "iconState": "disco",
+   "reqAccess": [
+    10
+   ],
+   "anchored": false,
+   "spotlights": [],
+   "sparkles": []
+  },
+  "parent": "/obj/machinery/jukebox"
+ },
+ "/obj/machinery/jukebox/disco/indestructible": {
+  "vars": {
+   "name": "radiant dance machine mark V",
+   "desc": "Now redesigned with data gathered from the extensive disco and plasma research.",
+   "reqAccess": null,
+   "anchored": true,
+   "resistanceFlags": 115,
+   "flags1": 128
+  },
+  "parent": "/obj/machinery/jukebox/disco"
+ }
+}

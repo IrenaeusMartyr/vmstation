@@ -1,0 +1,155 @@
+{
+  "name": "lavaland_surface_blooddrunk1",
+  "size": [13, 14, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "d": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "e": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "f": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "g": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "h": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "i": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "j": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "k": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "l": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "m": [
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "n": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "o": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "p": [
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "q": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "r": [
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "s": [
+      {"type": "/obj/structure/stone_tile/block"},
+      {"type": "/obj/structure/stone_tile/cracked", "vars": {"dir": 4}},
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "t": [
+      {"type": "/obj/structure/stone_tile/surrounding/cracked", "vars": {"dir": 6}},
+      {"type": "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner", "vars": {"dir": 1}},
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "u": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 1}},
+      {"type": "/obj/structure/stone_tile/block/cracked"},
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "v": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 4}},
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "w": [
+      {"type": "/obj/structure/stone_tile"},
+      {"type": "/obj/structure/stone_tile/block/cracked", "vars": {"dir": 8}},
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "x": [
+      {"type": "/obj/structure/stone_tile", "vars": {"dir": 8}},
+      {"type": "/obj/structure/stone_tile/block", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "y": [
+      {"type": "/obj/structure/stone_tile/cracked"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b b b b b b b b b a a",
+      "a a b b c c c c c b b b a",
+      "a b b c d c c e f c b b b",
+      "b b c c g h c i j c c c b",
+      "b c d k c l c m c c n c b",
+      "b c c o p e q j r o c c b",
+      "b b c c c s t u c c c b b",
+      "b b b c v j w e o c b b a",
+      "b b b c c c x c c b b b a",
+      "a b b c c d y f c b b b a",
+      "a b b b c e p d c c b b a",
+      "a b b b c c e y c b b a a",
+      "a a b b b c c c b b b a a",
+      "a a a b b b b b b b a a a"
+    ]
+  ]
+}

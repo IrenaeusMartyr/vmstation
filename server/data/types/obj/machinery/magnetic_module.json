@@ -1,0 +1,24 @@
+{
+ "/obj/machinery/magnetic_module": {
+  "vars": {
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "floor_magnet-f",
+   "name": "electromagnetic generator",
+   "desc": "A device that uses station power to create points of magnetic energy.",
+   "level": 1,
+   "layer": 2.5,
+   "usePower": 1,
+   "idlePowerUsage": 50,
+   "freq": 1449,
+   "electricityLevel": 1,
+   "magneticField": 1,
+   "code": 0,
+   "on": false,
+   "magneting": false,
+   "centerX": 0,
+   "centerY": 0,
+   "maxDist": 20
+  },
+  "parent": "/obj/machinery"
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "/obj/item/hatchet": {
+  "vars": {
+   "name": "hatchet",
+   "desc": "A very sharp axe blade upon a short fibremetal handle. It has a long history of chopping things, but now it is used for chopping wood.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "hatchet",
+   "itemState": "hatchet",
+   "lefthandFile": "icons/mob/inhands/equipment/hydroponics_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/hydroponics_righthand.dmi",
+   "flags1": 32,
+   "force": 12,
+   "wClass": 2,
+   "throwforce": 15,
+   "throwSpeed": 3,
+   "throwRange": 4,
+   "materials": {
+    "/datum/material/iron": 15000
+   },
+   "attackVerb": [
+    "chopped",
+    "torn",
+    "cut"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "sharpness": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/hatchet/cutterblade": {
+  "vars": {
+   "name": "paper cutter",
+   "desc": "The blade of a paper cutter. Most likely removed for polishing or sharpening.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "cutterblade",
+   "itemState": "knife",
+   "lefthandFile": "icons/mob/inhands/equipment/kitchen_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/kitchen_righthand.dmi"
+  },
+  "parent": "/obj/item/hatchet"
+ },
+ "/obj/item/hatchet/wooden": {
+  "vars": {
+   "desc": "A crude axe blade upon a short wooden handle.",
+   "iconState": "woodhatchet",
+   "materials": null,
+   "flags1": 0
+  },
+  "parent": "/obj/item/hatchet"
+ }
+}

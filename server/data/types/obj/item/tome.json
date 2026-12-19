@@ -1,0 +1,13 @@
+{
+ "/obj/item/tome": {
+  "vars": {
+   "name": "arcane tome",
+   "desc": "An old, dusty tome with frayed edges and a sinister-looking cover.",
+   "iconState": "tome",
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "wClass": 2
+  },
+  "parent": "/obj/item"
+ }
+}

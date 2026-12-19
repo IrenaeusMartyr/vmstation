@@ -1,0 +1,14 @@
+{
+ "/obj/item/wisp_lantern": {
+  "vars": {
+   "name": "spooky lantern",
+   "desc": "This lantern gives off no light, but is home to a friendly wisp.",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "lantern-blue",
+   "itemState": "lantern",
+   "lefthandFile": "icons/mob/inhands/equipment/mining_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/mining_righthand.dmi"
+  },
+  "parent": "/obj/item"
+ }
+}

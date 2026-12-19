@@ -1,0 +1,29 @@
+{
+ "/datum/radial_menu": {
+  "vars": {
+   "choices": [],
+   "choicesIcons": [],
+   "choicesValues": [],
+   "pageData": [],
+   "elements": [],
+   "finished": false,
+   "nextCheck": 0,
+   "checkDelay": 20,
+   "radius": 32,
+   "startingAngle": 0,
+   "endingAngle": 360,
+   "zone": 360,
+   "minAngle": 45,
+   "pages": 1,
+   "currentPage": 1,
+   "hudfixMethod": true,
+   "pyShift": 0,
+   "entryAnimation": true
+  },
+  "parent": "/datum"
+ },
+ "/datum/radial_menu/persistent": {
+  "vars": {},
+  "parent": "/datum/radial_menu"
+ }
+}

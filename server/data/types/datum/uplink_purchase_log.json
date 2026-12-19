@@ -1,0 +1,8 @@
+{
+ "/datum/uplink_purchase_log": {
+  "vars": {
+   "totalSpent": 0
+  },
+  "parent": "/datum"
+ }
+}

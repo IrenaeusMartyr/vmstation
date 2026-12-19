@@ -1,0 +1,13 @@
+{
+ "/obj/item/turret_control": {
+  "vars": {
+   "name": "turret controls",
+   "iconState": "offhand",
+   "wClass": 5,
+   "itemFlags": 640,
+   "resistanceFlags": 50,
+   "delay": 0
+  },
+  "parent": "/obj/item"
+ }
+}

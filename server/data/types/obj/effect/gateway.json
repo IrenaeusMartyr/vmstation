@@ -1,0 +1,13 @@
+{
+ "/obj/effect/gateway": {
+  "vars": {
+   "name": "gateway",
+   "desc": "You're pretty sure that abyss is staring back.",
+   "icon": "icons/obj/cult.dmi",
+   "iconState": "hole",
+   "density": true,
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ }
+}

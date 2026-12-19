@@ -1,0 +1,32 @@
+{
+ "/obj/item/inducer": {
+  "vars": {
+   "name": "inducer",
+   "desc": "A tool for inductively charging internal power cells.",
+   "icon": "icons/obj/tools.dmi",
+   "iconState": "inducer-engi",
+   "itemState": "inducer-engi",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "force": 7,
+   "powertransfer": 1000,
+   "opened": false,
+   "cellType": {
+    "$type": "/obj/item/stock_parts/cell/high"
+   },
+   "recharging": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/inducer/sci": {
+  "vars": {
+   "iconState": "inducer-sci",
+   "itemState": "inducer-sci",
+   "desc": "A tool for inductively charging internal power cells. This one has a science color scheme, and is less potent than its engineering counterpart.",
+   "cellType": null,
+   "powertransfer": 500,
+   "opened": true
+  },
+  "parent": "/obj/item/inducer"
+ }
+}

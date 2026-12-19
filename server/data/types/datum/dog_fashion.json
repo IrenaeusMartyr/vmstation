@@ -1,0 +1,290 @@
+{
+ "/datum/dog_fashion": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/dog_fashion/back": {
+  "vars": {
+   "iconFile": "icons/mob/corgi_back.dmi"
+  },
+  "parent": "/datum/dog_fashion"
+ },
+ "/datum/dog_fashion/back/deathsquad": {
+  "vars": {
+   "name": "Trooper REAL_NAME",
+   "desc": "That's not red paint. That's real corgi blood."
+  },
+  "parent": "/datum/dog_fashion/back"
+ },
+ "/datum/dog_fashion/head": {
+  "vars": {
+   "iconFile": "icons/mob/corgi_head.dmi"
+  },
+  "parent": "/datum/dog_fashion"
+ },
+ "/datum/dog_fashion/head/beret": {
+  "vars": {
+   "name": "Yann",
+   "desc": "Mon dieu! C'est un chien!",
+   "speak": [
+    "le woof!",
+    "le bark!",
+    "JAPPE!!"
+   ],
+   "emoteSee": [
+    "cowers in fear.",
+    "surrenders.",
+    "plays dead.",
+    "looks as though there is a wall in front of him."
+   ]
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/blue_wizard": {
+  "vars": {
+   "name": "Grandwizard REAL_NAME",
+   "speak": [
+    "YAP",
+    "Woof!",
+    "Bark!",
+    "AUUUUUU",
+    "EI  NATH!"
+   ]
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/captain": {
+  "vars": {
+   "name": "Captain REAL_NAME",
+   "desc": "Probably better than the last captain."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/cardborg": {
+  "vars": {
+   "name": "Borgi",
+   "speak": [
+    "Ping!",
+    "Beep!",
+    "Woof!"
+   ],
+   "emoteSee": [
+    "goes rogue.",
+    "sniffs out non-humans."
+   ],
+   "desc": "Result of robotics budget cuts."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/cargo_tech": {
+  "vars": {
+   "name": "Corgi Tech REAL_NAME",
+   "desc": "The reason your yellow gloves have chew-marks."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/chef": {
+  "vars": {
+   "name": "Sous chef REAL_NAME",
+   "desc": "Your food will be taste-tested.  All of it."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/clown": {
+  "vars": {
+   "name": "REAL_NAME the Clown",
+   "desc": "Honkman's best friend.",
+   "speak": [
+    "HONK!",
+    "Honk!"
+   ],
+   "emoteSee": [
+    "plays tricks.",
+    "slips."
+   ]
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/deathsquad": {
+  "vars": {
+   "name": "Trooper REAL_NAME",
+   "desc": "That's not red paint. That's real corgi blood."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/detective": {
+  "vars": {
+   "name": "Detective REAL_NAME",
+   "desc": "NAME sees through your lies...",
+   "emoteSee": [
+    "investigates the area.",
+    "sniffs around for clues.",
+    "searches for scooby snacks.",
+    "takes a candycorn from the hat."
+   ]
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/ghost": {
+  "vars": {
+   "name": " Ghost",
+   "speak": [
+    "WoooOOOooo~",
+    "AUUUUUUUUUUUUUUUUUU"
+   ],
+   "emoteSee": [
+    "stumbles around.",
+    "shivers."
+   ],
+   "emoteHear": [
+    "howls!",
+    "groans."
+   ],
+   "desc": "Spooky!",
+   "objIconState": "sheet"
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/helmet": {
+  "vars": {
+   "name": "Sergeant REAL_NAME",
+   "desc": "The ever-loyal, the ever-vigilant."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/hop": {
+  "vars": {
+   "name": "Lieutenant REAL_NAME",
+   "desc": "Can actually be trusted to not run off on his own."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/kitty": {
+  "vars": {
+   "name": "Runtime",
+   "emoteSee": [
+    "coughs up a furball",
+    "stretches"
+   ],
+   "emoteHear": [
+    "purrs"
+   ],
+   "speak": [
+    "Purrr",
+    "Meow!",
+    "MAOOOOOW!",
+    "HISSSSS",
+    "MEEEEEEW"
+   ],
+   "desc": "It's a cute little kitty-cat! ... wait ... what the hell?"
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/nurse": {
+  "vars": {
+   "name": "Nurse REAL_NAME",
+   "desc": "NAME needs 100cc of beef jerky... STAT!"
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/pirate": {
+  "vars": {
+   "name": "Pirate-title Pirate-name",
+   "desc": "Yaarghh!! Thar' be a scurvy dog!",
+   "emoteSee": [
+    "hunts for treasure.",
+    "stares coldly...",
+    "gnashes his tiny corgi teeth!"
+   ],
+   "emoteHear": [
+    "growls ferociously!",
+    "snarls."
+   ],
+   "speak": [
+    "Arrrrgh!!",
+    "Grrrrrr!"
+   ]
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/rabbit": {
+  "vars": {
+   "name": "Hoppy",
+   "emoteSee": [
+    "twitches its nose",
+    "hops around a bit"
+   ],
+   "desc": "This is Hoppy. It's a corgi-...urmm... bunny rabbit."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/red_wizard": {
+  "vars": {
+   "name": "Pyromancer REAL_NAME",
+   "speak": [
+    "YAP",
+    "Woof!",
+    "Bark!",
+    "AUUUUUU",
+    "ONI SOMA!"
+   ]
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/reindeer": {
+  "vars": {
+   "name": "REAL_NAME the red-nosed Corgi",
+   "emoteHear": [
+    "lights the way!",
+    "illuminates.",
+    "yaps!"
+   ],
+   "desc": "He has a very shiny nose."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/santa": {
+  "vars": {
+   "name": "Santa's Corgi Helper",
+   "emoteHear": [
+    "barks Christmas songs.",
+    "yaps merrily!"
+   ],
+   "emoteSee": [
+    "looks for presents.",
+    "checks his list."
+   ],
+   "desc": "He's very fond of milk and cookies."
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/sombrero": {
+  "vars": {
+   "name": "Segnor REAL_NAME",
+   "desc": "You must respect Elder Dogname"
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/ushanka": {
+  "vars": {
+   "name": "Communist-title Realname",
+   "desc": "A follower of Karl Barx.",
+   "emoteSee": [
+    "contemplates the failings of the capitalist economic model.",
+    "ponders the pros and cons of vanguardism."
+   ]
+  },
+  "parent": "/datum/dog_fashion/head"
+ },
+ "/datum/dog_fashion/head/warden": {
+  "vars": {
+   "name": "Officer REAL_NAME",
+   "emoteSee": [
+    "drools.",
+    "looks for donuts."
+   ],
+   "desc": "Stop right there criminal scum!"
+  },
+  "parent": "/datum/dog_fashion/head"
+ }
+}

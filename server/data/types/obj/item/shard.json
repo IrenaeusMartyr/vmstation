@@ -1,0 +1,56 @@
+{
+ "/obj/item/shard": {
+  "vars": {
+   "name": "shard",
+   "desc": "A nasty looking shard of glass.",
+   "icon": "icons/obj/shards.dmi",
+   "iconState": "large",
+   "wClass": 1,
+   "force": 5,
+   "throwforce": 10,
+   "itemState": "shard-glass",
+   "lefthandFile": "icons/mob/inhands/weapons/melee_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/melee_righthand.dmi",
+   "materials": {
+    "/datum/material/glass": 2000
+   },
+   "attackVerb": [
+    "stabbed",
+    "slashed",
+    "sliced",
+    "cut"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "resistanceFlags": 32,
+   "armor": {
+    "melee": 100,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 100
+   },
+   "maxIntegrity": 40,
+   "sharpness": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/shard/plasma": {
+  "vars": {
+   "name": "purple shard",
+   "desc": "A nasty looking shard of plasma glass.",
+   "force": 6,
+   "throwforce": 11,
+   "iconState": "plasmalarge",
+   "materials": {
+    "/datum/material/plasma": 1000,
+    "/datum/material/glass": 2000
+   },
+   "iconPrefix": "plasma"
+  },
+  "parent": "/obj/item/shard"
+ }
+}

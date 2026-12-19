@@ -1,0 +1,14 @@
+{
+ "/obj/item/sensor_device": {
+  "vars": {
+   "name": "handheld crew monitor",
+   "desc": "A miniature machine that tracks suit sensors across the station.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "scanner",
+   "wClass": 2,
+   "slotFlags": 512,
+   "customPrice": 100
+  },
+  "parent": "/obj/item"
+ }
+}

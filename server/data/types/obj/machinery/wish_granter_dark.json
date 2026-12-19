@@ -1,0 +1,15 @@
+{
+ "/obj/machinery/wish_granter_dark": {
+  "vars": {
+   "name": "Wish Granter",
+   "desc": "You're not so sure about this, anymore...",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "syndbeacon",
+   "density": true,
+   "usePower": 0,
+   "chargesa": 1,
+   "insistinga": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

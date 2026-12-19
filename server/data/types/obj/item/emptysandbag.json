@@ -1,0 +1,12 @@
+{
+ "/obj/item/emptysandbag": {
+  "vars": {
+   "name": "empty sandbag",
+   "desc": "A bag to be filled with sand.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "sandbag",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ }
+}

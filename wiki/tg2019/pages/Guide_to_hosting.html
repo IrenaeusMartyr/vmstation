@@ -1,0 +1,562 @@
+<!-- written for /vm/station 13. CC BY-SA 3.0, /vm/station contributors -->
+<p>This page contains the information and steps needed to download the code, run it and host your own /vm/station server.
+</p><p>/vm/station runs like a minecraft server: one Node.js program which serves the website, the game and this wiki, and which you talk to by typing commands at it. Players only need a web browser and the address. There is no BYOND to install, no .dmb to compile and no hub to appear on.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Licensing"><span class="tocnumber">1</span> <span class="toctext">Licensing</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#What_you_need"><span class="tocnumber">2</span> <span class="toctext">What you need</span></a>
+</li>
+<li class="toclevel-1 tocsection-3"><a href="#Hosting_a_server"><span class="tocnumber">3</span> <span class="toctext">Hosting a server</span></a>
+</li>
+<li class="toclevel-1 tocsection-4"><a href="#The_console"><span class="tocnumber">4</span> <span class="toctext">The console</span></a>
+</li>
+<li class="toclevel-1 tocsection-5"><a href="#Settings"><span class="tocnumber">5</span> <span class="toctext">Settings</span></a>
+<ul>
+<li class="toclevel-2 tocsection-6"><a href="#Discord_sign-in"><span class="tocnumber">5.1</span> <span class="toctext">Discord sign-in</span></a>
+</li>
+<li class="toclevel-2 tocsection-7"><a href="#Admins"><span class="tocnumber">5.2</span> <span class="toctext">Admins</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-8"><a href="#Setting_up_the_database"><span class="tocnumber">6</span> <span class="toctext">Setting up the database</span></a>
+</li>
+<li class="toclevel-1 tocsection-9"><a href="#Running_it_as_a_service_Linux"><span class="tocnumber">7</span> <span class="toctext">Running it as a service (Linux)</span></a>
+</li>
+<li class="toclevel-1 tocsection-10"><a href="#Updating"><span class="tocnumber">8</span> <span class="toctext">Updating</span></a>
+</li>
+<li class="toclevel-1 tocsection-11"><a href="#Uninstalling"><span class="tocnumber">9</span> <span class="toctext">Uninstalling</span></a>
+</li>
+<li class="toclevel-1 tocsection-12"><a href="#What_to_back_up"><span class="tocnumber">10</span> <span class="toctext">What to back up</span></a>
+</li>
+<li class="toclevel-1 tocsection-13"><a href="#Logs_and_privacy"><span class="tocnumber">11</span> <span class="toctext">Logs and privacy</span></a>
+</li>
+<li class="toclevel-1 tocsection-14"><a href="#DNS_records"><span class="tocnumber">12</span> <span class="toctext">DNS records</span></a>
+</li>
+<li class="toclevel-1 tocsection-15"><a href="#Opening_hours"><span class="tocnumber">13</span> <span class="toctext">Opening hours</span></a>
+</li>
+<li class="toclevel-1 tocsection-16"><a href="#Players_and_bans"><span class="tocnumber">14</span> <span class="toctext">Players and bans</span></a>
+</li>
+</ul>
+</div>
+<h2><span class="mw-headline" id="Licensing">Licensing</span></h2>
+<p>The /vm/station 13 source code is under the GNU AGPL v3 license, as /tg/station's was, and the assets (icons and sounds) are CC BY-SA 3.0. If you run a server with changes of your own, the AGPL asks you to offer your players the changed code. The full list of licenses and attributions is in <tt>docs/LICENSES.md</tt>.
+</p>
+<h2><span class="mw-headline" id="What_you_need">What you need</span></h2>
+<ul><li> <b>Node.js 26</b> (the current LTS) or newer. This is the only thing you can't do without.
+</li>
+<li> A computer to run it on. Linux is what the scripts are written for; they are ordinary bash scripts, so on Windows run them inside WSL.
+</li>
+<li> <b>MariaDB</b>, if you want a database. Without one the server still works, see <a href="#Setting_up_the_database">below</a>.
+</li>
+<li> <b>Python 3</b>, only for the settings questionnaire, the map editor and the conversion scripts.
+</li>
+<li> A <b>Discord application</b> for players to sign in with, once the server is open to other people. It's free.
+</li></ul>
+<h2><span class="mw-headline" id="Hosting_a_server">Hosting a server</span></h2>
+<p><b>The short way:</b> on a new machine with Debian 13 (a rented one will do), the installation wizard does everything on this page. As root:
+</p>
+<pre>wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/install/installation-wizard.sh
+bash installation-wizard.sh</pre>
+<p>It updates Debian and has it update itself every day, adds swap if there is none, makes you an account (<tt>vmserver</tt>, with sudo), closes the firewall to all but SSH and the website, installs Node.js and the database, downloads the game's newest build, asks for the settings (<a href="#Discord_sign-in">VPN detection</a> among them), shows the <a href="#DNS_records">DNS records</a> to make (or makes them at Cloudflare), gets the certificate from Let's Encrypt and starts the game as a service. Have a domain name and a <a href="#Discord_sign-in">Discord application</a> ready. You choose the steps from a list, so you can leave any of them out or come back for one later. The rest of this page is the same work by hand, and what it all means.
+</p>
+<p>To get a simple server running first
+</p>
+<ol><li> Download the source code (see <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>) and open a terminal in its folder.
+</li>
+<li> Run <tt>build/install/install.sh</tt>. It downloads the libraries the game is built on. This takes a few minutes the first time.
+</li>
+<li> Run <tt>build/build.sh</tt>. It builds the half of the game that players' browsers run and checks the server's code for errors.
+</li>
+<li> Run <tt>build/dev.sh</tt>. This is the test server. It answers on your own computer only, lets you sign in under any name you like without Discord, and makes whoever signs in a gamemaster. Logs scroll by as the map loads. The server is fully started when it prints a line beginning <b>listening on</b>.
+</li>
+<li> Open <b>http://localhost:13131</b> in your browser and sign in with any name.
+</li>
+<li> You are an admin with every right there is. Type <tt>start</tt> in the server's window to start the round now, or wait for the lobby's countdown (a minute). <tt>who</tt> lists who is connected.
+</li></ol>
+<p>That is a working server, for you alone. <b>The test server is not for other people:</b> anyone who could reach it would be a gamemaster too, which is why it does not listen to the network. A server for players is run with <tt>build/run.sh</tt>, which refuses the dev login whatever the settings say. It needs these first, each explained further down:
+</p>
+<ol><li> <b>A session secret.</b> Run <tt>python3 tools/setup_env.py</tt>: it writes your <tt>.env.local</tt> with a random one in it (and asks about the rest of this list as it goes). The server will not start for players without one. See <a href="#Settings">Settings</a>.
+</li>
+<li> <b>Discord sign-in</b>, so players can prove who they are. See <a href="#Discord_sign-in">Discord sign-in</a>.
+</li>
+<li> <b>Yourself in the list of admins</b>, by your Discord user id. See <a href="#Admins">Admins</a>.
+</li>
+<li> <b>An https address</b> players can reach. See <a href="#DNS_records">DNS records</a>. Plain http works on your own machine only: browsers send the sign-in cookie over https and to localhost, and nowhere else.
+</li></ol>
+<p>Then run <tt>build/run.sh</tt> and open the address. On the machine itself that is <b>http://localhost:13130</b>.
+</p><p>When a round ends, the server exits and <tt>run.sh</tt> boots it straight back up for the next round, on the next map if one was voted for. To stop it for good, type <tt>stop</tt>.
+</p>
+<h2><span class="mw-headline" id="The_console">The console</span></h2>
+<p>The window the server runs in is its console. Type a command and press enter. Everything typed here goes to the admin log.
+</p>
+<table class="wikitable" style="background-color:#FFFFDD;" width="90%">
+<tr>
+<th style="background-color:orange;">Command
+</th>
+<th style="background-color:orange;">What it does
+</th></tr>
+<tr>
+<th><tt>help</tt>
+</th>
+<td>Lists the commands.
+</td></tr>
+<tr>
+<th><tt>status</tt>
+</th>
+<td>Players, mobs, atoms and z-levels, how much of each tick is being used, and what each subsystem costs.
+</td></tr>
+<tr>
+<th><tt>who</tt>
+</th>
+<td>Lists the connected players.
+</td></tr>
+<tr>
+<th><tt>say &lt;message&gt;</tt>
+</th>
+<td>Tells everyone something, as the server.
+</td></tr>
+<tr>
+<th><tt>announce &lt;text&gt;</tt>
+</th>
+<td>Makes a priority announcement on the station.
+</td></tr>
+<tr>
+<th><tt>start</tt>
+</th>
+<td>Starts the round now.
+</td></tr>
+<tr>
+<th><tt>delay &lt;seconds&gt;</tt>
+</th>
+<td>Sets the lobby countdown. -1 delays the round indefinitely.
+</td></tr>
+<tr>
+<th><tt>mode &lt;name&gt;</tt>
+</th>
+<td>Sets the next round's game mode (secret, extended, traitor...).
+</td></tr>
+<tr>
+<th><tt>endround</tt>
+</th>
+<td>Ends the round.
+</td></tr>
+<tr>
+<th><tt>reboot</tt>
+</th>
+<td>Reboots the world. Under run.sh it comes straight back up.
+</td></tr>
+<tr>
+<th><tt>stop</tt>
+</th>
+<td>Shuts the server down, with no restart.
+</td></tr>
+<tr>
+<th><tt>kick &lt;userkey&gt; [reason]</tt>
+</th>
+<td>Kicks a player.
+</td></tr>
+<tr>
+<th><tt>ban &lt;userkey&gt; &lt;minutes|0&gt; &lt;reason...&gt;</tt>
+</th>
+<td>Bans a player from the server. 0 minutes is permanent. See <a href="/wiki/Bans" title="Bans">Bans</a>.
+</td></tr>
+<tr>
+<th><tt>bans [userkey]</tt>
+</th>
+<td>Lists the active bans, or one player's.
+</td></tr>
+<tr>
+<th><tt>unban &lt;ban id&gt;</tt>
+</th>
+<td>Lifts a ban, by the number <tt>bans</tt> shows.
+</td></tr>
+<tr>
+<th><tt>op &lt;userkey&gt; &lt;rank&gt;</tt>
+</th>
+<td>Gives someone an admin rank until the next restart: mentor, moderator, admin, developer, superadmin or gamemaster. To keep it, put them in VMSTATION_ADMINS.
+</td></tr>
+<tr>
+<th><tt>deop &lt;userkey&gt;</tt>
+</th>
+<td>Takes it away again.
+</td></tr>
+<tr>
+<th><tt>reload</tt>
+</th>
+<td>Reads the settings files again, without a restart.
+</td></tr>
+</table>
+<h2><span class="mw-headline" id="Settings">Settings</span></h2>
+<p>There is no config folder. The settings are in ".env" files in the top folder, one setting to a line, read in this order with the later ones winning:
+</p>
+<ol><li> <tt>.env</tt> - every setting there is, with a comment saying what it does and the value it has if you leave it alone. Read this file. Don't put secrets in it, as it is part of the code.
+</li>
+<li> <tt>.env.testing</tt> - what the tests and build/dev.sh use.
+</li>
+<li> <tt>.env.local</tt> - <b>yours</b>. Your secrets and whatever you want different from .env go here. Git ignores it, and updates never touch it.
+</li></ol>
+<p><b>The quick way:</b> run <tt>python3 tools/setup_env.py</tt>. It asks you about the server, Discord sign-in, your admins and the database, and writes .env.local for you. Or copy <tt>.env.local.example</tt> to .env.local and fill it in.
+</p><p>Every setting's name begins with VMSTATION_. The ones you are most likely to want:
+</p>
+<table class="wikitable" style="background-color:#FFFFDD;" width="90%">
+<tr>
+<th style="background-color:orange;">Setting
+</th>
+<th style="background-color:orange;">What it is
+</th></tr>
+<tr>
+<th><tt>SERVER_NAME</tt>
+</th>
+<td>The server's name, shown on the sign-in page.
+</td></tr>
+<tr>
+<th><tt>PORT</tt>
+</th>
+<td>The port the game listens on. 13130 if you don't say.
+</td></tr>
+<tr>
+<th><tt>PUBLIC_URL</tt>
+</th>
+<td>The address players open, such as https://ss13.example.org. Sign-in does not work if this is wrong.
+</td></tr>
+<tr>
+<th><tt>TRUST_PROXY</tt>
+</th>
+<td>What is in front of the server: nothing (leave it empty), <tt>cloudflare</tt> or <tt>proxy</tt>. It decides where a player's address is read from, so that bans by address still work. See <a href="#DNS_records">DNS records</a>.
+</td></tr>
+<tr>
+<th><tt>TRUSTED_PROXIES</tt>
+</th>
+<td>With <tt>proxy</tt>, the addresses or networks (<tt>10.0.0.5</tt>, <tt>10.0.0.0/24</tt>) of a proxy on another machine. The proxy's header is believed only from this machine and from these.
+</td></tr>
+<tr>
+<th><tt>PROXY_HEADER</tt>
+</th>
+<td>With <tt>proxy</tt>, the header the address is read from: <tt>x-real-ip</tt>, the default, or <tt>x-forwarded-for</tt> (its last entry) for a proxy that sets only that one.
+</td></tr>
+<tr>
+<th><tt>HOST</tt>
+</th>
+<td>The address the game listens on. Leave it alone: with TRUST_PROXY set it is 127.0.0.1, so that only the tunnel or proxy on the same machine can reach the game, and with nothing in front it is every address the machine has. Set <tt>0.0.0.0</tt> only if your proxy is on another machine, and then firewall the port so that nothing else can reach it.
+</td></tr>
+<tr>
+<th><tt>DB_RETENTION_DAYS, DB_RETENTION_ROUNDS</tt>
+</th>
+<td>For how many days, and for how many of the newest rounds, to keep old rounds' logs and database records. 0, the default, keeps them all. See <a href="#Logs_and_privacy">Logs and privacy</a>.
+</td></tr>
+<tr>
+<th><tt>SESSION_SECRET</tt>
+</th>
+<td>A long random string which signs players' sessions. <b>It has no default.</b> <tt>build/run.sh</tt> refuses to start unless .env.local holds one of 32 characters or more: <tt>tools/setup_env.py</tt> writes one, or make your own with <tt>openssl rand -hex 32</tt>. Whoever knows it can sign in as anybody, admins included, so it never goes in .env, in a screenshot or in a paste. Changing it signs everybody out.
+</td></tr>
+<tr>
+<th><tt>GIT_REPO</tt>
+</th>
+<td>The GitHub repository whose builds the installation wizard and <tt>build/install/update-server.sh</tt> install. The installation wizard asks for it. See <a href="#Updating">Updating</a>.
+</td></tr>
+<tr>
+<th><tt>BUILD_BRANCH</tt>
+</th>
+<td>The branch whose builds they follow, <tt>main</tt> unless you choose another. The installation wizard asks for it.
+</td></tr>
+<tr>
+<th><tt>IPINTEL_EMAIL</tt>
+</th>
+<td>Your email address, which turns on VPN detection. Empty, the default, is off. See <a href="#Discord_sign-in">Discord sign-in</a>.
+</td></tr>
+<tr>
+<th><tt>IPINTEL_RATING_BAD</tt>
+</th>
+<td>How sure VPN detection must be before the admins are told, from 0 to 1. 0.9.
+</td></tr>
+<tr>
+<th><tt>IPINTEL_SAVE_GOOD, IPINTEL_SAVE_BAD</tt>
+</th>
+<td>For how many hours the answer for an ordinary address and for a likely VPN is kept. 12 and 3.
+</td></tr>
+<tr>
+<th><tt>IPINTEL_DOMAIN</tt>
+</th>
+<td>The host that is asked, <tt>check.getipintel.net</tt>. Another one is only for those who pay the service for more answers.
+</td></tr>
+<tr>
+<th><tt>ANNOUNCE_ALTS</tt>
+</th>
+<td>Whether the players hear, without names, that somebody seems to be on a second account. On by default. The admins always hear.
+</td></tr>
+<tr>
+<th><tt>WHITELIST</tt>
+</th>
+<td>Discord user ids or userkeys with commas between them. With anybody on it, only they and the admins can connect.
+</td></tr>
+<tr>
+<th><tt>SECOND_CLICK_LIMIT, MINUTE_CLICK_LIMIT</tt>
+</th>
+<td>How many clicks count in a second and in a minute. 15 and 400; 0 is no limit. The rest are ignored, and the admins hear of whoever reaches the minute's. Admins have no limit.
+</td></tr>
+<tr>
+<th><tt>MAX_PLAYERS</tt>
+</th>
+<td>How many may be connected at once. 60.
+</td></tr>
+<tr>
+<th><tt>LOBBY_SECONDS</tt>
+</th>
+<td>The lobby countdown, in seconds. It only runs while somebody is connected. 180.
+</td></tr>
+<tr>
+<th><tt>ROUND_END_COUNTDOWN</tt>
+</th>
+<td>How many seconds the round end report stays up before the next round. 90.
+</td></tr>
+<tr>
+<th><tt>MAP</tt>
+</th>
+<td>Always load this station. Left out, the map is whatever the players voted for or the rotation picked, and Box Station to begin with.
+</td></tr>
+<tr>
+<th><tt>MOTD</tt>
+</th>
+<td>The message of the day, shown in the lobby.
+</td></tr>
+<tr>
+<th><tt>ROUNDSTART_RACES</tt>
+</th>
+<td>The species players may pick in character setup. See <a href="/wiki/Guide_to_races" title="Guide to races">Guide to races</a>.
+</td></tr>
+<tr>
+<th><tt>USE_EXP_TRACKING</tt>
+</th>
+<td>Playtime tracking, and with the USE_EXP_RESTRICTIONS settings the hours needed before a player may be a head of staff.
+</td></tr>
+<tr>
+<th><tt>USE_AGE_RESTRICTION_FOR_JOBS</tt>
+</th>
+<td>Some jobs and antagonists ask for a number of days since the player first connected. Off by default, and it needs the database. With <tt>USE_ACCOUNT_AGE_FOR_JOBS</tt> it goes by the age of their Discord account instead.
+</td></tr>
+<tr>
+<th><tt>NOTIFY_NEW_PLAYER_AGE</tt>
+</th>
+<td>Admins are told when somebody connects for the first time, and of anyone who first connected fewer than this many days ago. 0 by default; -1 turns both off.
+</td></tr>
+<tr>
+<th><tt>RANDOM_EVENTS</tt>
+</th>
+<td>Random events, on or off.
+</td></tr>
+<tr>
+<th><tt>DEFAULT_LAWS</tt>
+</th>
+<td>The AI's laws at the start of the round.
+</td></tr>
+<tr>
+<th><tt>LAVALAND_BUDGET, SPACE_BUDGET</tt>
+</th>
+<td>How many ruins are placed on lavaland and in space.
+</td></tr>
+<tr>
+<th><tt>AWAY_MISSIONS</tt>
+</th>
+<td>The away missions the gateway may lead to. One is picked each time the server starts.
+</td></tr>
+<tr>
+<th><tt>LINK_WIKI, LINK_RULES, LINK_DISCORD...</tt>
+</th>
+<td>Where the buttons in the game's link bar go.
+</td></tr>
+</table>
+<h3><span class="mw-headline" id="Discord_sign-in">Discord sign-in</span></h3>
+<p>Players prove who they are by signing in with Discord. This takes the place of the BYOND key: the server never sees a password, and a ban follows the Discord account.
+</p>
+<ol><li> Go to Discord's developer site and make a new application. Call it what your server is called, as players will see the name when they sign in.
+</li>
+<li> In its OAuth2 page, add a redirect: your server's address followed by <tt>/auth/discord/callback</tt>. For example https://ss13.example.org/auth/discord/callback. It must match VMSTATION_PUBLIC_URL exactly, http or https and all.
+</li>
+<li> Copy the application's client id and client secret into .env.local as <tt>VMSTATION_DISCORD_CLIENT_ID</tt> and <tt>VMSTATION_DISCORD_CLIENT_SECRET</tt>.
+</li>
+<li> Start the server with <tt>build/run.sh</tt> (or as a service, below). The dev login belongs to build/dev.sh alone.
+</li></ol>
+<p><b>Members only:</b> to let only the members of your own Discord server play, set <tt>VMSTATION_DISCORD_GUILD</tt> to its id (right click the server with Developer Mode on, Copy Server ID). <tt>VMSTATION_DISCORD_GUILD_INVITE</tt> puts its invite link on the sign-in page for those who aren't members yet, and with <tt>VMSTATION_DISCORD_GUILD_ROLE</tt> they must hold a certain role as well. Membership is checked when a player signs in and again every day: somebody still playing when their check runs out is sent back to the sign-in page, which checks it again, so a person removed from your Discord server is off the game within the day.
+</p><p><b>New accounts:</b> a banned player can make a new Discord account in a minute. <tt>VMSTATION_DISCORD_MIN_ACCOUNT_DAYS</tt> turns away accounts younger than the number of days you give it. That, or the members-only gate, is what makes a ban stick.
+</p><p><b>VPNs:</b> put an email address in <tt>VMSTATION_IPINTEL_EMAIL</tt> and the admins are told when somebody connects over what is likely a proxy or a VPN. The answer comes from getipintel.net, which wants an address it can write to and gets the IP address of everyone who connects, so your players should know. It answers 500 times a day for free; <tt>VMSTATION_IPINTEL_RATING_BAD</tt> is how sure it has to be. Nobody is turned away for it. The installation wizard and <tt>tools/setup_env.py</tt> ask whether you want it, and for its settings; on a server that is already running, run the wizard's settings step again and restart the game.
+</p><p><b>Alts:</b> the admins are told when an account shares its browser or its address with another. Everybody else only hears that somebody is suspected to be an alt, without names, and <tt>VMSTATION_ANNOUNCE_ALTS=false</tt> turns that off.
+</p><p><b>Donations:</b> <tt>VMSTATION_XMR_WALLET</tt> puts a link to your Monero address on the sign-in page.
+</p>
+<h3><span class="mw-headline" id="Admins">Admins</span></h3>
+<p><tt>VMSTATION_ADMINS</tt> is the list of admins: id:rank pairs with commas between them, where the id is a <b>Discord user id</b>. To find one, turn on Developer Mode in Discord (Settings, Advanced), right click the person and pick Copy User ID. The list is empty to begin with: until you put yourself in it, nobody is an admin.
+</p>
+<pre>
+VMSTATION_ADMINS="123456789012345678:gamemaster,234567890123456789:admin"
+</pre>
+<p>An exact Discord username works in place of an id, but <b>use the id</b>: a username can be changed, and when its owner lets go of it somebody else can take it, and your admin rank with it. The server warns about every username in the list as it starts. Nobody is ever an admin by their userkey.
+</p><p>At the console, <tt>op &lt;userkey&gt; &lt;rank&gt;</tt> makes somebody who is connected an admin until the server restarts, and <tt>deop &lt;userkey&gt;</tt> undoes it (<tt>who</tt> lists the userkeys).
+</p>
+<p>The ranks are mentor, moderator, admin, developer, superadmin and gamemaster. What each rank can do is set by the <tt>VMSTATION_RANK_</tt> settings, using the same flags the old admin_ranks.txt did (ADMIN BAN FUN SERVER DEBUG and so on). See <a href="/wiki/Administrators" title="Administrators">Administrators</a> for what the flags give.
+</p><p><b>DEBUG is full trust.</b> Its verbs (Advanced ProcCall, SDQL2, View Variables on anything) can run any part of the game's code and read anything the game has in memory. The game keeps its sign-in code and its secrets out of their reach, but somebody with DEBUG can still do anything to the round and to the data. Give it only to people you would hand the machine to. The developer rank has it.
+</p>
+<h2><span class="mw-headline" id="Setting_up_the_database">Setting up the database</span></h2>
+<p>The database is optional. Without one, bans, notes, playtime, polls and the library's books are kept in a file (<tt>server/data/runtime/memory-db.json</tt>) and each player's preferences in a file of their own, and everything still works. A small private server can stay that way. A database is the better choice once you have regulars, because it is what the old game's tools and queries expect, and it is easier to back up.
+</p>
+<ol><li> Download and install MariaDB for your operating system. (Defaults should work.)
+</li>
+<li> Run <tt>build/setup-db.sh</tt>. It asks for your password (it runs MariaDB's own tool as root), then makes a database called vmstation and a user for the game with a random password, and imports the schema from <tt>server/database/schema.sql</tt>. To choose the user's name and password yourself: <tt>build/setup-db.sh &lt;user&gt; &lt;password&gt;</tt>. The game's user may read and write rows and nothing more: it cannot make, change or drop tables, so a game server that has been broken into cannot wreck the schema.
+</li>
+<li> It finishes by printing three lines. Put them in .env.local:<pre>
+VMSTATION_DB_ENABLED=true
+VMSTATION_DB_USER=vmstation
+VMSTATION_DB_PASSWORD=<the password it printed>
+</pre>
+
+</li>
+<li> Restart the server. If the database can't be reached it says so in the log as it starts and tries again for a minute; then it stops, and the service starts it again a few seconds later. It never carries on with the file in its place: the file has none of the database's bans. While the database is on and doesn't answer, nobody can sign in or join, and a player whose saved characters can't be read plays on a random one without it being saved over them.
+</li></ol>
+<p>If the database is on another machine, set VMSTATION_DB_HOST and VMSTATION_DB_PORT too. The tables are the original's, with the original's SS13_ prefix.
+</p><p><b>Updating an older database:</b> run <tt>build/setup-db.sh</tt> again with the same user and password (or import <tt>server/database/schema.sql</tt> yourself as the database's root: the game's own user is not allowed to). It only adds and renames columns, and never deletes what is there.
+</p>
+<h2><span class="mw-headline" id="Running_it_as_a_service_Linux">Running it as a service (Linux)</span></h2>
+<p>A server which is meant to stay up should not live in a terminal window you might close. On a Linux machine with systemd:
+</p>
+<pre>
+sudo build/install/install-service.sh
+</pre>
+<p>The installer copies the folder you ran it from to <tt>/opt/vmstation</tt>, with your .env and .env.local, makes a <tt>vmstation</tt> system user for it to run as, and starts the <tt>vmstation</tt> service, which also starts with the machine from then on.
+</p><p>The installed code belongs to root, and the service can only read it. The game writes to <tt>/opt/vmstation/logs</tt> and <tt>/opt/vmstation/server/data/runtime</tt> and nowhere else on the machine. So if the game server is ever broken into, it cannot change the code, and it cannot change what you run with sudo: the <tt>vmstation</tt> command is root's own copy, kept outside that folder. To change a setting, edit <tt>/opt/vmstation/.env.local</tt> as root and restart the service.
+</p><p>After that the server is run with one command:
+</p>
+<table class="wikitable" style="background-color:#FFFFDD;" width="90%">
+<tr>
+<th style="background-color:orange;">Command
+</th>
+<th style="background-color:orange;">What it does
+</th></tr>
+<tr>
+<th><tt>sudo vmstation</tt>
+</th>
+<td>The server console: the recent logs, then live ones, and you can type any console command.
+</td></tr>
+<tr>
+<th><tt>sudo vmstation who</tt>
+</th>
+<td>Runs one console command and comes back.
+</td></tr>
+<tr>
+<th><tt>sudo vmstation announceupdate</tt>
+</th>
+<td>Tells the players, and whoever joins later, that an update is installed when the round ends. <tt>build/install/update-server.sh</tt> does this by itself. <tt>announceupdate cancel</tt> takes it back.
+</td></tr>
+<tr>
+<th><tt>sudo vmstation logs</tt>
+</th>
+<td>Follows the service's output.
+</td></tr>
+<tr>
+<th><tt>sudo vmstation restart</tt>
+</th>
+<td>Restarts the service. Also <tt>start</tt>, <tt>stop</tt> and <tt>service-status</tt>.
+</td></tr>
+</table>
+<p>Join the <tt>vmstation</tt> group to use the console without sudo.
+</p>
+<h2><span class="mw-headline" id="Updating">Updating</span></h2>
+<p>If the installation wizard set the server up, one command does it, whether people are playing or not:
+</p>
+<pre>sudo ~vmserver/vmstation/build/install/update-server.sh</pre>
+<p>It downloads the newest build of <tt>BUILD_BRANCH</tt> from the repository in <tt>GIT_REPO</tt>, beside the running version. Then it tells the players that an update is coming, and waits. The update is installed when the round ends, in the lobby, or when nobody has been on for five minutes. You can close the window while it waits. If the new version doesn't start, the one before it is put back.
+</p>
+<ul><li> <tt>--now</tt> doesn't wait, which ends the round.
+</li>
+<li> <tt>--cancel</tt> calls off an update that is waiting, and tells the players.
+</li>
+<li> If something the wizard sets up is missing, it says what, and which of the wizard's steps to run again.
+</li></ul>
+<p>The builds are made by the repository's pipeline, <tt>.github/workflows/build.yml</tt>. For every push to <tt>main</tt> and <tt>featurefix</tt> it builds the game (<tt>build/build.sh</tt>), packs it (<tt>build/package.sh</tt>) and publishes it as the release <tt>build-&lt;branch&gt;</tt>, the newest one replacing the one before. The server downloads that, checks it against its checksum and only installs the libraries the game runs with, so nothing is built on it, and a version that doesn't build is never published. The repository has to be public for a server to download from it. A server set up from a git checkout before the builds is moved over by the wizard's <tt>code</tt> step, which keeps the settings and sets the old checkout aside.
+</p>
+<p>Debian, Node.js and the libraries are updated with <tt>sudo ~vmserver/vmstation/build/install/installation-wizard.sh --deps</tt>. Nothing restarts the machine by itself. A new Linux kernel is only used after the machine's next restart, which you can do whenever it suits you.
+</p>
+<p>A copy of the game set up by hand, without the wizard, is updated by hand:
+</p>
+<ol><li> Download the new code (git pull, a fresh ZIP extracted over the old folder, or the newest build from the repository's <tt>build-main</tt> release, whose <tt>BUILD</tt> file says which commit it is).
+</li>
+<li> Run <tt>build/install/install.sh</tt> and <tt>build/build.sh</tt> again.
+</li>
+<li> Restart the server: <tt>reboot</tt> at the console between rounds, or, if it runs as a service, <tt>sudo build/install/install-service.sh</tt> again from the updated folder (it stops the running server, so do it between rounds). The logs and the runtime data are kept.
+</li>
+<li> If the update's notes say the database changed, import the schema again as above.
+</li></ol>
+<p>Your .env.local is never overwritten. Have a look at .env after an update all the same: new settings appear there first, with their explanations.
+</p>
+<h2><span class="mw-headline" id="Uninstalling">Uninstalling</span></h2>
+<p>To take the game off the machine again:
+</p>
+<pre>sudo ~vmserver/vmstation/build/uninstall.sh</pre>
+<p>It lists what it found and asks before it deletes anything. Then it saves the settings, the saved characters, the logs and the database to a file in <tt>/root</tt> (<tt>--no-backup</tt> leaves that out), and deletes the game, its service, the website, the certificate, the database and the checkout.
+</p>
+<ul><li> It asks separately about Node.js, nginx, certbot and MariaDB, the swap space and the <tt>vmserver</tt> account, and keeps them unless you say yes. Programs that another website, certificate or database here needs are always kept, and so is <tt>vmserver</tt> while it is logged in or is the only way into the machine.
+</li>
+<li> The firewall and Debian's daily updates stay on.
+</li>
+<li> The DNS records, the Discord application and a Cloudflare API token are not on your machine: delete them where you made them.
+</li></ul>
+<h2><span class="mw-headline" id="What_to_back_up">What to back up</span></h2>
+<ul><li> <b>.env.local</b> - your secrets and settings.
+</li>
+<li> <b>server/data/runtime</b> - everything the server remembers between rounds: players' preferences and saved characters, the next map, the opening hours, Poly's phrases, engraved messages, photo albums and trophies, and memory-db.json if you have no database.
+</li>
+<li> <b>The database</b>, if you have one.
+</li>
+<li> <b>logs</b> - one folder for each day and each round, if you want to keep them. See below for how long they are kept.
+</li></ul>
+<h2><span class="mw-headline" id="Logs_and_privacy">Logs and privacy</span></h2>
+<p>Each round writes to its own folder, <tt>logs/&lt;day&gt;/round-&lt;number&gt;</tt>. Folders more than two days old are compressed where they lie (the in-game log browser and the admin panel still read them). <tt>VMSTATION_LOG_ROUND_MAX_MB</tt> (512) is the most one round may write, so that nothing a player does can fill the disk.
+</p><p><b>Old rounds</b> are kept for good unless you say otherwise. <tt>VMSTATION_DB_RETENTION_DAYS</tt> is how many days to keep them, and <tt>VMSTATION_DB_RETENTION_ROUNDS</tt> how many of the newest rounds, the one being played among them. Both go for the log folders and for the database's records: the rounds themselves, deaths, statistics, population counts and connections. With both set, whatever is past either goes. The old ones are deleted as a round starts, and only a backup brings them back. Bans, notes, characters, playtime, polls, the library and the admin log are always kept.
+</p><p><b>Players' network addresses</b> are personal data, and the game keeps them away from where they are not needed:
+</p>
+<ul><li> In the logs they are written to <tt>address.log</tt> in the round's folder, apart from <tt>game.log</tt>. Every admin can read the round's logs; only those with BAN rights are shown address.log.
+</li>
+<li> A player's own browser is no longer told its address.
+</li>
+<li> With a database, each connection's address is kept in the connection_log table, for bans by address. The two DB_RETENTION settings clear its old rows along with the old log folders.
+</li></ul>
+<p>With <a href="#Discord_sign-in">VPN detection</a> on, the server sends the address of everybody who connects to getipintel.net, along with your email address, and keeps the answers in the ipintel table. It is off until you turn it on.
+</p><p>Some things are fetched by each player's browser straight from somebody else's server, which then sees that player's address: Discord (their avatar picture), YouTube (the jukebox's embedded player, when one is playing), and whatever host an admin's music comes from. <tt>VMSTATION_MUSIC_HOSTS</tt> keeps admin music to the hosts you list. Say so in your rules or a privacy note, if the law where you live asks for one.
+</p>
+<h2><span class="mw-headline" id="DNS_records">DNS records</span></h2>
+<p>The whole game (the site, the sign-in, the wiki and the game's WebSocket) is one web address on one port, so a domain needs very little. Say your domain is <i>example.org</i> and the game should be at <i>ss13.example.org</i>.</p>
+<p><b>With Cloudflare in front (recommended, it soaks up DDoS attacks):</b></p>
+<table class="wikitable"><tr><th>Type</th><th>Name</th><th>Content</th><th>Proxy</th></tr><tr><td>CNAME</td><td>ss13</td><td>your tunnel's address (<i>your-tunnel-id.cfargotunnel.com</i>), which <code>cloudflared tunnel route dns</code> makes for you</td><td>Proxied (orange cloud)</td></tr><tr><td>A</td><td>ss13</td><td>your server's IPv4 address, if you run nginx or Caddy instead of a tunnel</td><td>Proxied (orange cloud)</td></tr><tr><td>AAAA</td><td>ss13</td><td>your server's IPv6 address, if it has one and you use nginx or Caddy</td><td>Proxied (orange cloud)</td></tr></table>
+<ul><li>Use either the tunnel's CNAME <b>or</b> the A/AAAA records, not both.</li><li>Set SSL/TLS to <b>Full (strict)</b>. Cloudflare proxies WebSockets on port 443 by itself.</li><li><b>Never</b> add an unproxied (grey cloud) record that points at the same server, not even for mail or SSH under another name: anyone can look it up and attack the server around Cloudflare.</li><li>Then set <code>VMSTATION_PUBLIC_URL=https://ss13.example.org</code>, <code>VMSTATION_TRUST_PROXY=cloudflare</code>, and the Discord redirect to <code>https://ss13.example.org/auth/discord/callback</code>.</li><li>With TRUST_PROXY set, the game listens on <b>127.0.0.1 only</b>, which is where a tunnel (or nginx or Caddy on the same machine) connects. Nobody can reach the game's port from outside and pretend to be Cloudflare. If Cloudflare connects straight to the game's port instead, set <code>VMSTATION_HOST=0.0.0.0</code> and <b>firewall the port</b> so that only <a href="https://www.cloudflare.com/ips/">Cloudflare's addresses</a> can reach it; the game also believes Cloudflare's header only from those addresses.</li><li><b>If the server's address was ever public</b> (an A record without the orange cloud, even for a day), ask your host for a new address after turning the proxy on. Old DNS records are kept by history sites for good, and the old address leads around Cloudflare.</li><li><b>Play Internet Sound</b> makes the server itself fetch a page, and that site sees the server's real address. Behind Cloudflare leave <code>VMSTATION_INVOKE_YOUTUBEDL</code> unset, or give <code>VMSTATION_YOUTUBEDL_PROXY</code> a proxy to send it through.</li></ul>
+<p><b>Without Cloudflare:</b></p>
+<table class="wikitable"><tr><th>Type</th><th>Name</th><th>Content</th></tr><tr><td>A</td><td>ss13</td><td>your server's IPv4 address</td></tr><tr><td>AAAA</td><td>ss13</td><td>your server's IPv6 address (optional)</td></tr></table>
+<p>Put a reverse proxy that does HTTPS in front of the game, on the same machine, and set <code>VMSTATION_TRUST_PROXY=proxy</code>. The game then listens on 127.0.0.1 only, and reads each player's address from what the proxy tells it. The proxy must say the address itself and not pass along what the player's browser claims: these lines do.</p>
+<p><b>Caddy</b> (it gets its certificate on its own), in the Caddyfile:</p>
+<pre>
+ss13.example.org {
+    reverse_proxy 127.0.0.1:13130 {
+        header_up X-Real-IP {remote_host}
+    }
+}
+</pre>
+<p><b>nginx</b> (with a certificate from certbot), inside the <code>server</code> block for the site:</p>
+<pre>
+location / {
+    proxy_pass http://127.0.0.1:13130;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 1h;
+}
+</pre>
+<ul><li>The header is believed only from this machine. A proxy on another machine goes in <code>VMSTATION_TRUSTED_PROXIES</code>, and the game's port must then be open to that machine alone. The game's log warns when X-Real-IP and X-Forwarded-For disagree: the proxy is passing on what the browser sent.</li><li>Do not use <code>$proxy_add_x_forwarded_for</code> on its own without the X-Real-IP line: it keeps whatever the browser sent in front of the real address.</li><li>Open ports 80 and 443 in the firewall for the proxy. Leave the game's own port (13130) closed.</li><li>There is no playing over plain http from another machine: browsers send the sign-in cookie over https and to localhost only.</li></ul>
+<p>You don't need SRV, MX or TXT records: browsers connect straight to the address. A Discord server invite, the wiki and the rest are links, not DNS.</p>
+<h2><span class="mw-headline" id="Opening_hours">Opening hours</span></h2>
+<p>The server can keep opening hours. An admin with server rights opens <b>Server Schedule</b> in the Server tab, ticks <i>Use the schedule</i>, and adds the opening times: a day, when it opens and when it closes, in their own time zone (the browser's). A closing time at or before the opening time is the next day, so Friday 22:00 to 02:00 runs past midnight. Untick it and the server is open around the clock again. The schedule is kept in <code>server/data/runtime/ServerSchedule.json</code> and survives restarts.</p>
+<ul><li><b>When closed</b>, only admins can connect, and no round starts. The sign-in page shows the next opening times, in each player's own time zone, with a countdown; the Play button comes back when it opens. Admins can still start a round by hand.</li><li><b>At closing time</b>, a round still going gets the emergency shuttle, and it can't be recalled. If the shuttle can't come, the station's self-destruct is armed for 15 minutes and can't be disarmed. Players already in the round can still reconnect until it ends.</li><li><b>Notices</b>: players are told when the server closes as they join the lobby, that a round is the last when closing is under two hours away, and again 60, 30, 15, 5 and 1 minutes before.</li></ul>
+<h2><span class="mw-headline" id="Players_and_bans">Players and bans</span></h2>
+<p>A player's <b>userkey</b> (what logs, notes and admin tools call them) comes from their Discord username the first time they sign in, and stays with their Discord account. Bans and kicks follow the <b>Discord account</b>: a new username doesn't get around a ban, and a kick drops every window they have open. A banned player who signs in sees the ban's reason, who placed it and the time left, counting down. See <a href="/wiki/Bans">Bans</a>.</p>
+<!-- categories: Guides -->

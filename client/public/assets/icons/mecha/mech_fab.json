@@ -1,0 +1,48 @@
+{
+ "width": 64,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "fabricator_ani": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fabricator": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fabricator_load": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

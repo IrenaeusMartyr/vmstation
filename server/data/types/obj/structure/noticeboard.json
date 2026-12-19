@@ -1,0 +1,95 @@
+{
+ "/obj/structure/noticeboard": {
+  "vars": {
+   "name": "notice board",
+   "desc": "A board for pinning important notices upon.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "nboard00",
+   "density": false,
+   "anchored": true,
+   "maxIntegrity": 150,
+   "notices": 0
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/noticeboard/captain": {
+  "vars": {
+   "name": "Captain's Notice Board",
+   "desc": "Important notices from the Captain.",
+   "reqAccess": [
+    20
+   ]
+  },
+  "parent": "/obj/structure/noticeboard"
+ },
+ "/obj/structure/noticeboard/ce": {
+  "vars": {
+   "name": "Chief Engineer's Notice Board",
+   "desc": "Important notices from the Chief Engineer.",
+   "reqAccess": [
+    56
+   ]
+  },
+  "parent": "/obj/structure/noticeboard"
+ },
+ "/obj/structure/noticeboard/cmo": {
+  "vars": {
+   "name": "Chief Medical Officer's Notice Board",
+   "desc": "Important notices from the Chief Medical Officer.",
+   "reqAccess": [
+    40
+   ]
+  },
+  "parent": "/obj/structure/noticeboard"
+ },
+ "/obj/structure/noticeboard/hop": {
+  "vars": {
+   "name": "Head of Personnel's Notice Board",
+   "desc": "Important notices from the Head of Personnel.",
+   "reqAccess": [
+    57
+   ]
+  },
+  "parent": "/obj/structure/noticeboard"
+ },
+ "/obj/structure/noticeboard/hos": {
+  "vars": {
+   "name": "Head of Security's Notice Board",
+   "desc": "Important notices from the Head of Security.",
+   "reqAccess": [
+    58
+   ]
+  },
+  "parent": "/obj/structure/noticeboard"
+ },
+ "/obj/structure/noticeboard/qm": {
+  "vars": {
+   "name": "Quartermaster's Notice Board",
+   "desc": "Important notices from the Quartermaster.",
+   "reqAccess": [
+    41
+   ]
+  },
+  "parent": "/obj/structure/noticeboard"
+ },
+ "/obj/structure/noticeboard/rd": {
+  "vars": {
+   "name": "Research Director's Notice Board",
+   "desc": "Important notices from the Research Director.",
+   "reqAccess": [
+    30
+   ]
+  },
+  "parent": "/obj/structure/noticeboard"
+ },
+ "/obj/structure/noticeboard/staff": {
+  "vars": {
+   "name": "Staff Notice Board",
+   "desc": "Important notices from the heads of staff.",
+   "reqAccess": [
+    19
+   ]
+  },
+  "parent": "/obj/structure/noticeboard"
+ }
+}

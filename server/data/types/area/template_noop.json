@@ -1,0 +1,8 @@
+{
+ "/area/template_noop": {
+  "vars": {
+   "name": "Area Passthrough"
+  },
+  "parent": "/area"
+ }
+}

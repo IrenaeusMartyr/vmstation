@@ -1,0 +1,287 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "glasses": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meson": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nvgmeson": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thermal": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "material": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blindfold": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blindfoldwhite": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monocle_old": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eyepatch": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thermoncle": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leforge": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "night": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthhud": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securityhud": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monocle": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sunhudsec": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sunhudmed": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purple": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thermalimplants": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bigsunglasses": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jensenshades": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hipster_glasses": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welding-g": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welding-gup": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthhudnight": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securityhudnight": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hudpatch": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cold": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heat": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "garb": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gars": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supergarb": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supergars": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supergar": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gar": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "garm": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trayson-": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trayson-meson": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trayson-t-ray": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trayson-radiation": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trayson-shuttle": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "diagnostichudnight": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "diagnostichud": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doublegodeye": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "godeye": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "orangeglasses": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medsechud": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redglasses": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "jamjar_glasses": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sunhuddiag": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "circle_glasses": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

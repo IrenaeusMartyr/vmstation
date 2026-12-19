@@ -1,0 +1,10 @@
+{
+ "/datum/spacevine_controller": {
+  "vars": {
+   "spreadMultiplier": 5,
+   "spreadCap": 30,
+   "mutativeness": 1
+  },
+  "parent": "/datum"
+ }
+}

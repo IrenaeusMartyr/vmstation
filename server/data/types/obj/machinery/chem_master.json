@@ -1,0 +1,36 @@
+{
+ "/obj/machinery/chem_master": {
+  "vars": {
+   "name": "ChemMaster 3000",
+   "desc": "Used to separate chemicals and distribute them in a variety of forms.",
+   "density": true,
+   "layer": 2.9,
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "mixer0",
+   "nopowerState": "mixer0_nopower",
+   "usePower": 1,
+   "idlePowerUsage": 20,
+   "resistanceFlags": 34,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/chem_master"
+   },
+   "beaker": null,
+   "bottle": null,
+   "mode": 1,
+   "condi": false,
+   "chosenPillStyle": 1,
+   "screen": "home",
+   "useramount": 30,
+   "pillStyles": null
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/chem_master/condimaster": {
+  "vars": {
+   "name": "CondiMaster 3000",
+   "desc": "Used to create condiments and other cooking supplies.",
+   "condi": true
+  },
+  "parent": "/obj/machinery/chem_master"
+ }
+}

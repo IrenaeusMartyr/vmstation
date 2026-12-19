@@ -1,0 +1,22 @@
+{
+ "/obj/machinery/cell_charger": {
+  "vars": {
+   "name": "cell charger",
+   "desc": "It charges power cells.",
+   "icon": "icons/obj/power.dmi",
+   "iconState": "ccharger",
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 60,
+   "powerChannel": 1,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/cell_charger"
+   },
+   "passFlags": 1,
+   "charging": null,
+   "chargelevel": -1,
+   "chargeRate": 500
+  },
+  "parent": "/obj/machinery"
+ }
+}

@@ -1,0 +1,245 @@
+{
+  "name": "mechtransport",
+  "size": [9, 15, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium/overspace"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "c": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "f": [
+      {"type": "/obj/structure/closet/crate/secure/loot"},
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "g": [
+      {"type": "/obj/structure/closet/crate/secure/loot"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "h": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "mechaship1", "name": "Mecha Cargo Ship Doors"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "i": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/computer/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "k": [
+      {"type": "/obj/effect/decal/cleanable/vomit/old"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "l": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "m": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "n": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/door/airlock/hatch", "vars": {"name": "Cockpit", "reqAccessTxt": "101"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "r": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/turf/open/floor/mineral/titanium/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "s": [
+      {"type": "/turf/open/floor/mineral/titanium/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "t": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/mineral/titanium/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "u": [
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/turf/open/floor/mineral/titanium/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "v": [
+      {"type": "/obj/structure/mecha_wreckage/phazon"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "w": [
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "x": [
+      {"type": "/obj/structure/mecha_wreckage/ripley/firefighter"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "y": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "z": [
+      {"type": "/obj/structure/mecha_wreckage/ripley"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "A": [
+      {"type": "/obj/mecha/working/ripley", "vars": {"ruinMecha": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "B": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "C": [
+      {"type": "/obj/effect/decal/cleanable/robot_debris/up"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "D": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "mechaship1", "name": "Cargo Bay Door"}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "E": [
+      {"type": "/obj/effect/decal/cleanable/robot_debris"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "F": [
+      {"type": "/obj/structure/mecha_wreckage/durand"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "G": [
+      {"type": "/obj/item/stack/tile/plasteel"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "H": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "I": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "J": [
+      {"type": "/obj/machinery/computer/mecha", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "K": [
+      {"type": "/obj/effect/decal/cleanable/robot_debris/gib"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "L": [
+      {"type": "/obj/effect/decal/cleanable/robot_debris"},
+      {"type": "/obj/item/stack/tile/plasteel"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "M": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "N": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "O": [
+      {"type": "/obj/structure/mecha_wreckage/odysseus"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "P": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "Q": [
+      {"type": "/obj/structure/mecha_wreckage/gygax"},
+      {"type": "/turf/open/floor/mineral/titanium/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "R": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "S": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "T": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "V": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ],
+    "X": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/space/has_grav/powered/mechtransport"}
+    ]
+  },
+  "levels": [
+    [
+      "a b c c c c c b a",
+      "a d f g h i j d a",
+      "a d k l m n J d a",
+      "b d p d d d d d b",
+      "d r s t s t t u d",
+      "d v w w x y z A d",
+      "d B w C w z w y D",
+      "d E F G w w w w D",
+      "G H w F y H y w D",
+      "I S H w K L w B D",
+      "M H N G O O w y D",
+      "P I I H s H Q s d",
+      "T R I P S H d d b",
+      "T V T T I T b d b",
+      "T T T T T T X X X"
+    ]
+  ]
+}

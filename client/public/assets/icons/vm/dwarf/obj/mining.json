@@ -1,0 +1,27 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "sheet-adamantine": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheet-mythril": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheet-clay": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dorf": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

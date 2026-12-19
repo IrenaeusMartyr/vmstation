@@ -1,0 +1,161 @@
+{
+  "name": "lavaland_surface_greed",
+  "size": [20, 20, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/gun/ballistic/revolver/russian/soul"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet", "vars": {"iconState": "carpetsymbol"}},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "f": [
+      {"type": "/obj/structure/cursed_slot_machine"},
+      {"type": "/turf/open/floor/carpet", "vars": {"iconState": "carpetsymbol"}},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/coin/mythril"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet", "vars": {"iconState": "carpetsymbol"}},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "h": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/coin/diamond"},
+      {"type": "/turf/open/floor/carpet", "vars": {"iconState": "carpetsymbol"}},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "i": [
+      {"type": "/turf/open/floor/carpet", "vars": {"iconState": "carpetsymbol"}},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "j": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/coin/adamantine"},
+      {"type": "/turf/open/floor/carpet", "vars": {"iconState": "carpetsymbol"}},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/computer/arcade/battle", "vars": {"setObjFlags": "EMAGGED"}},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "l": [
+      {"type": "/obj/item/coin/gold"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "m": [
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/stack/spacecash/c1000"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "o": [
+      {"type": "/obj/item/storage/bag/money"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "p": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/stack/ore/gold"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "q": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/stack/spacecash/c20"},
+      {"type": "/obj/item/stack/spacecash/c50"},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "r": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/stack/spacecash/c500"},
+      {"type": "/obj/item/stack/spacecash/c100"},
+      {"type": "/obj/item/stack/spacecash/c1000"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/stack/spacecash/c200"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "u": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/item/stack/spacecash/c500"},
+      {"type": "/obj/item/stack/spacecash/c100"},
+      {"type": "/obj/item/stack/spacecash/c1000"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "v": [
+      {"type": "/obj/item/coin/gold"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "w": [
+      {"type": "/obj/item/storage/bag/money"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "J": [
+      {"type": "/obj/machinery/door/airlock/gold"},
+      {"type": "/obj/structure/fans/tiny/invisible"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ],
+    "W": [
+      {"type": "/turf/closed/wall/mineral/cult"},
+      {"type": "/area/ruin/powered/greed"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a b b a a b a a a b b b a a a a",
+      "a b b a a a a a a b a a a b b b a a a a",
+      "a b b b a a a a b b b a a a a b b a a a",
+      "a a b b b a a a a a a a a a a b b b b a",
+      "a a b b b a c c c c c c c a a a a b b b",
+      "a a b a a a c W W W W W c a a a a b b b",
+      "a a a a a c c W e f g W c c a a a b b a",
+      "a a a a c c W W h i j W W c c a a b a a",
+      "a a a a c W W k l m l k W W c a a b a a",
+      "b b b a c W n o m l m o p W c a a b a a",
+      "b b a a c W q l m m m m u W c a a b b a",
+      "a b a a c W s m m o l l r W c a a b b a",
+      "a a a a c W W W l m m W W W c a a b b b",
+      "a a a a c c c W m m l W c c c a a a b b",
+      "a a a a a a c W v m w W c a a a a a a b",
+      "a a a a a a c W W m W W c a a a a b b b",
+      "a a b b a a c c W J W c c a a a a b b b",
+      "a b b b a a a a a a a a a a a a a b b b",
+      "a b b b b b a a a a a a a a a b b b b b",
+      "b b b b a a a a a a a a a a a b b b b b"
+    ]
+  ]
+}

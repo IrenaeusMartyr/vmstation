@@ -1,0 +1,46 @@
+{
+  "name": "snowdin_excavation",
+  "size": [6, 6, 1],
+  "keys": {
+    "a": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Elevator Access"}},
+      {"type": "/obj/docking_port/mobile/elevator", "vars": {"dir": 4, "height": 6, "id": "snowdin_excavation", "name": "excavation elevator", "width": 6}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/snowdin/elevator1"}
+    ],
+    "b": [
+      {"type": "/obj/structure/window/reinforced/fulltile/ice"},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/snowdin/elevator1"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Elevator Access"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/snowdin/elevator1"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/ice"},
+      {"type": "/area/shuttle/snowdin/elevator1"}
+    ],
+    "e": [
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/shuttle/snowdin/elevator1"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/computer/shuttle/snowdin/mining", "vars": {"name": "Excavation Elevator Console", "possibleDestinations": "snowdin_excavation_top;snowdin_excavation_down", "shuttleId": "snowdin_excavation"}},
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/shuttle/snowdin/elevator1"}
+    ]
+  },
+  "levels": [
+    [
+      "d b c c b d",
+      "b e e e f b",
+      "c e e e e c",
+      "a e e e e c",
+      "b e e e e b",
+      "d b c c b d"
+    ]
+  ]
+}

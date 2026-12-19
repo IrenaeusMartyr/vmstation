@@ -1,0 +1,18 @@
+{
+ "/obj/effect/rend": {
+  "vars": {
+   "name": "tear in the fabric of reality",
+   "desc": "You should run now.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "rift",
+   "density": true,
+   "anchored": true,
+   "spawnPath": {
+    "$type": "/mob/living/simple_animal/cow"
+   },
+   "spawnAmtLeft": 20,
+   "spawnFast": 0
+  },
+  "parent": "/obj/effect"
+ }
+}

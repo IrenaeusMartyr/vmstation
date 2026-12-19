@@ -1,0 +1,52 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "walkietalkie": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oxygen": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_extinguisher0": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_extinguisher1": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cardborg": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "armor": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "deathsquad": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "petcollar": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ian": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

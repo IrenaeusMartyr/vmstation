@@ -1,0 +1,14 @@
+{
+ "/obj/effect/path_blocker": {
+  "vars": {
+   "name": "magic barrier",
+   "desc": "You shall not pass.",
+   "icon": "icons/effects/mapping_helpers.dmi",
+   "iconState": "blocker",
+   "anchored": true,
+   "blockedTypes": [],
+   "reverse": false
+  },
+  "parent": "/obj/effect"
+ }
+}

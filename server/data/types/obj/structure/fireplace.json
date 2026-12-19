@@ -1,0 +1,17 @@
+{
+ "/obj/structure/fireplace": {
+  "vars": {
+   "name": "fireplace",
+   "desc": "A large stone brick fireplace.",
+   "icon": "icons/obj/fireplace.dmi",
+   "iconState": "fireplace",
+   "density": false,
+   "anchored": true,
+   "pixelX": -16,
+   "resistanceFlags": 2,
+   "lit": false,
+   "fuelAdded": 0
+  },
+  "parent": "/obj/structure"
+ }
+}

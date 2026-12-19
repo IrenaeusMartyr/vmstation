@@ -1,0 +1,270 @@
+{
+ "/obj/item/implant": {
+  "vars": {
+   "name": "implant",
+   "icon": "icons/obj/implants.dmi",
+   "iconState": "generic",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/hands_free/activate"
+    }
+   ],
+   "activated": true,
+   "impIn": null,
+   "itemColor": "b",
+   "allowMultiple": false,
+   "uses": -1,
+   "itemFlags": 64
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/implant/abductor": {
+  "vars": {
+   "name": "recall implant",
+   "desc": "Returns you to the mothership.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "implant",
+   "activated": 1,
+   "cooldown": 30
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/adrenalin": {
+  "vars": {
+   "name": "adrenal implant",
+   "desc": "Removes all stuns.",
+   "iconState": "adrenal",
+   "uses": 3
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/chem": {
+  "vars": {
+   "name": "chem implant",
+   "desc": "Injects things.",
+   "iconState": "reagents",
+   "activated": false
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/emp": {
+  "vars": {
+   "name": "emp implant",
+   "desc": "Triggers an EMP.",
+   "iconState": "emp",
+   "uses": 3
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/exile": {
+  "vars": {
+   "name": "exile implant",
+   "desc": "Prevents you from returning from away missions.",
+   "activated": 0
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/explosive": {
+  "vars": {
+   "name": "microbomb implant",
+   "desc": "And boom goes the weasel.",
+   "iconState": "explosive",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/explosive_implant"
+    }
+   ],
+   "weak": 2,
+   "medium": 0.8,
+   "heavy": 0.4,
+   "delay": 7,
+   "popup": false,
+   "active": false
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/explosive/macro": {
+  "vars": {
+   "name": "macrobomb implant",
+   "desc": "And boom goes the weasel. And everything else nearby.",
+   "iconState": "explosive",
+   "weak": 16,
+   "medium": 8,
+   "heavy": 4,
+   "delay": 70
+  },
+  "parent": "/obj/item/implant/explosive"
+ },
+ "/obj/item/implant/freedom": {
+  "vars": {
+   "name": "freedom implant",
+   "desc": "Use this to escape from those evil Red Shirts.",
+   "iconState": "freedom",
+   "itemColor": "r",
+   "uses": 4
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/health": {
+  "vars": {
+   "name": "health implant",
+   "activated": 0,
+   "healthstring": ""
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/krav_maga": {
+  "vars": {
+   "name": "krav maga implant",
+   "desc": "Teaches you the arts of Krav Maga in 5 short instructional videos beamed directly into your eyeballs.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "scroll2",
+   "activated": 1,
+   "style": {
+    "$raw": "new"
+   }
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/mindshield": {
+  "vars": {
+   "name": "mindshield implant",
+   "desc": "Protects against brainwashing.",
+   "activated": 0
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/radio": {
+  "vars": {
+   "name": "internal radio implant",
+   "activated": true,
+   "subspaceTransmission": false,
+   "icon": "icons/obj/radio.dmi",
+   "iconState": "walkietalkie"
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/radio/antenna": {
+  "vars": {
+   "name": "internal antenna organ",
+   "desc": "The internal organ part of the antenna. Science has not yet given it a good name.",
+   "icon": "icons/obj/radio.dmi",
+   "iconState": "walkietalkie"
+  },
+  "parent": "/obj/item/implant/radio"
+ },
+ "/obj/item/implant/radio/mining": {
+  "vars": {
+   "radioKey": {
+    "$type": "/obj/item/encryptionkey/headset_cargo"
+   }
+  },
+  "parent": "/obj/item/implant/radio"
+ },
+ "/obj/item/implant/radio/slime": {
+  "vars": {
+   "name": "slime radio",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "adamantine_resonator",
+   "radioKey": {
+    "$type": "/obj/item/encryptionkey/headset_sci"
+   },
+   "subspaceTransmission": true
+  },
+  "parent": "/obj/item/implant/radio"
+ },
+ "/obj/item/implant/radio/syndicate": {
+  "vars": {
+   "desc": "Are you there God? It's me, Syndicate Comms Agent.",
+   "radioKey": {
+    "$type": "/obj/item/encryptionkey/syndicate"
+   },
+   "subspaceTransmission": true
+  },
+  "parent": "/obj/item/implant/radio"
+ },
+ "/obj/item/implant/sad_trombone": {
+  "vars": {
+   "name": "sad trombone implant",
+   "activated": 0
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/spell": {
+  "vars": {
+   "name": "spell implant",
+   "desc": "Allows you to cast a spell as if you were a wizard.",
+   "activated": false,
+   "autorobeless": true
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/stealth": {
+  "vars": {
+   "name": "S3 implant",
+   "desc": "Allows you to be hidden in plain sight.",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/agent_box"
+    }
+   ]
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/storage": {
+  "vars": {
+   "name": "storage implant",
+   "desc": "Stores up to two big items in a bluespace pocket.",
+   "iconState": "storage",
+   "itemColor": "r",
+   "maxSlotStacking": 4
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/tracking": {
+  "vars": {
+   "name": "tracking implant",
+   "desc": "Track with this.",
+   "activated": false,
+   "lifespanPostmortem": 6000,
+   "allowTeleport": true
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/tracking/c38": {
+  "vars": {
+   "name": "TRAC implant",
+   "desc": "A smaller tracking implant that supplies power for only a few minutes.",
+   "lifespan": 3000,
+   "allowTeleport": false
+  },
+  "parent": "/obj/item/implant/tracking"
+ },
+ "/obj/item/implant/uplink": {
+  "vars": {
+   "name": "uplink implant",
+   "desc": "Sneeki breeki.",
+   "icon": "icons/obj/radio.dmi",
+   "iconState": "radio",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "startingTc": 0
+  },
+  "parent": "/obj/item/implant"
+ },
+ "/obj/item/implant/uplink/precharged": {
+  "vars": {
+   "startingTc": 10
+  },
+  "parent": "/obj/item/implant/uplink"
+ },
+ "/obj/item/implant/weapons_auth": {
+  "vars": {
+   "name": "firearms authentication implant",
+   "desc": "Lets you shoot your guns.",
+   "iconState": "auth",
+   "activated": 0
+  },
+  "parent": "/obj/item/implant"
+ }
+}

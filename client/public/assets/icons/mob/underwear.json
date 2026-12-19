@@ -1,0 +1,622 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 23,
+ "states": {
+  "male_white": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_grey": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_green": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_blue": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_black": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_mankini": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_hearts": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_blackalt": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_greyalt": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_stripe": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_kinky": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_red": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_red": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_white": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_whitealt": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_yellow": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_blue": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_black": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_blackalt": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_thong": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_babydoll": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_babyblue": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_green": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_pink": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_kinky": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tank_midriff": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_neko_white": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_neko_black": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_white": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tank_white": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_black": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tank_black": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_grey": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tank_grey": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lover": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ian": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "uk": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ilovent": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "peace": {
+   "offset": 152,
+   "dirs": 4,
+   "frames": 1
+  },
+  "band": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pogoman": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 1
+  },
+  "matroska": {
+   "offset": 164,
+   "dirs": 4,
+   "frames": 1
+  },
+  "whiteshortsleeve": {
+   "offset": 168,
+   "dirs": 4,
+   "frames": 1
+  },
+  "purpleshortsleeve": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blueshortsleeve": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 1
+  },
+  "greenshortsleeve": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blackshortsleeve": {
+   "offset": 184,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blueshirt": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "redshirt": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 1
+  },
+  "yellowshirt": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "greenshirt": {
+   "offset": 200,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bluepolo": {
+   "offset": 204,
+   "dirs": 4,
+   "frames": 1
+  },
+  "redpolo": {
+   "offset": 208,
+   "dirs": 4,
+   "frames": 1
+  },
+  "whitepolo": {
+   "offset": 212,
+   "dirs": 4,
+   "frames": 1
+  },
+  "grayyellowpolo": {
+   "offset": 216,
+   "dirs": 4,
+   "frames": 1
+  },
+  "redtop": {
+   "offset": 220,
+   "dirs": 4,
+   "frames": 1
+  },
+  "whitetop": {
+   "offset": 224,
+   "dirs": 4,
+   "frames": 1
+  },
+  "greenshirtsport": {
+   "offset": 228,
+   "dirs": 4,
+   "frames": 1
+  },
+  "redshirtsport": {
+   "offset": 232,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blueshirtsport": {
+   "offset": 236,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_ss13": {
+   "offset": 240,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tank_fire": {
+   "offset": 244,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_question": {
+   "offset": 248,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_skull": {
+   "offset": 252,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_commie": {
+   "offset": 256,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_nano": {
+   "offset": 260,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_stripes": {
+   "offset": 264,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_blue": {
+   "offset": 268,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_red": {
+   "offset": 272,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tank_red": {
+   "offset": 276,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_green": {
+   "offset": 280,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_meat": {
+   "offset": 284,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_tiedye": {
+   "offset": 288,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_redjersey": {
+   "offset": 292,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_bluejersey": {
+   "offset": 296,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tank_stripes": {
+   "offset": 300,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_alien": {
+   "offset": 304,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_clown": {
+   "offset": 308,
+   "dirs": 4,
+   "frames": 1
+  },
+  "white_norm": {
+   "offset": 312,
+   "dirs": 4,
+   "frames": 1
+  },
+  "white_short": {
+   "offset": 316,
+   "dirs": 4,
+   "frames": 1
+  },
+  "white_knee": {
+   "offset": 320,
+   "dirs": 4,
+   "frames": 1
+  },
+  "white_thigh": {
+   "offset": 324,
+   "dirs": 4,
+   "frames": 1
+  },
+  "black_norm": {
+   "offset": 328,
+   "dirs": 4,
+   "frames": 1
+  },
+  "black_short": {
+   "offset": 332,
+   "dirs": 4,
+   "frames": 1
+  },
+  "black_knee": {
+   "offset": 336,
+   "dirs": 4,
+   "frames": 1
+  },
+  "black_thigh": {
+   "offset": 340,
+   "dirs": 4,
+   "frames": 1
+  },
+  "thin_knee": {
+   "offset": 344,
+   "dirs": 4,
+   "frames": 1
+  },
+  "thin_thigh": {
+   "offset": 348,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pantyhose": {
+   "offset": 352,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rainbow_knee": {
+   "offset": 356,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rainbow_thigh": {
+   "offset": 360,
+   "dirs": 4,
+   "frames": 1
+  },
+  "striped_knee": {
+   "offset": 364,
+   "dirs": 4,
+   "frames": 1
+  },
+  "striped_thigh": {
+   "offset": 368,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shirt_assblastusa": {
+   "offset": 372,
+   "dirs": 4,
+   "frames": 1
+  },
+  "assblastusa_knee": {
+   "offset": 376,
+   "dirs": 4,
+   "frames": 1
+  },
+  "assblastusa_thigh": {
+   "offset": 380,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_assblastusa": {
+   "offset": 384,
+   "dirs": 4,
+   "frames": 1
+  },
+  "uk_knee": {
+   "offset": 388,
+   "dirs": 4,
+   "frames": 1
+  },
+  "uk_thigh": {
+   "offset": 392,
+   "dirs": 4,
+   "frames": 1
+  },
+  "commie_knee": {
+   "offset": 396,
+   "dirs": 4,
+   "frames": 1
+  },
+  "commie_thigh": {
+   "offset": 400,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_uk": {
+   "offset": 404,
+   "dirs": 4,
+   "frames": 1
+  },
+  "male_commie": {
+   "offset": 408,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_assblastusa": {
+   "offset": 412,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_commie": {
+   "offset": 416,
+   "dirs": 4,
+   "frames": 1
+  },
+  "female_uk": {
+   "offset": 420,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sports_bra": {
+   "offset": 424,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sports_bra_alt": {
+   "offset": 428,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swim_black": {
+   "offset": 432,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swim_blue": {
+   "offset": 436,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swim_green": {
+   "offset": 440,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swim_purple": {
+   "offset": 444,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swim_red": {
+   "offset": 448,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stockings_lpink": {
+   "offset": 452,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stockings_purple": {
+   "offset": 456,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stockings_green": {
+   "offset": 460,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stockings_cyan": {
+   "offset": 464,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stockings_orange": {
+   "offset": 468,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stockings_yellow": {
+   "offset": 472,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stockings_dpink": {
+   "offset": 476,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stockings_blue": {
+   "offset": 480,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bee_thigh": {
+   "offset": 484,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bee_knee": {
+   "offset": 488,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

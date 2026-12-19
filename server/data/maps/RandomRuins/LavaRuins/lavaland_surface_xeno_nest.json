@@ -1,0 +1,233 @@
+{
+  "name": "lavaland_surface_xeno_nest",
+  "size": [43, 30, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/alien/resin/wall"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "d": [
+      {"type": "/obj/structure/alien/resin/wall"},
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "e": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/alien/egg/burst"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "f": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "g": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "i": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/bed/nest"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "j": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/mob/living/simple_animal/hostile/alien"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "l": [
+      {"type": "/obj/structure/alien/weeds/node"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "o": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/bed/nest"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs"},
+      {"type": "/obj/item/gun/ballistic/automatic/pistol"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "r": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/alien/resin/wall"},
+      {"type": "/obj/structure/alien/resin/wall"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "t": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/mob/living/simple_animal/hostile/alien/sentinel"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "u": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "v": [
+      {"type": "/obj/structure/alien/weeds/node"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "w": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/bed/nest"},
+      {"type": "/obj/structure/alien/resin/wall"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "y": [
+      {"type": "/obj/structure/alien/weeds/node"},
+      {"type": "/obj/structure/alien/resin/wall"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "z": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/bed/nest"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs"},
+      {"type": "/obj/item/clothing/under/rank/security/officer"},
+      {"type": "/obj/item/clothing/suit/armor/vest"},
+      {"type": "/obj/item/melee/baton/loaded"},
+      {"type": "/obj/item/clothing/head/helmet"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "B": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/alien/egg/burst"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "C": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/alien/egg/burst"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "E": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/mob/living/simple_animal/hostile/alien/drone", "vars": {"plantsOff": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "F": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/mob/living/simple_animal/hostile/alien/queen/large", "vars": {"desc": "A gigantic alien who is in charge of the hive and all of its loyal servants.", "name": "alien queen", "pixelX": -16, "plantsOff": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "G": [
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "H": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "I": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/bed/nest"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/item/clothing/under/syndicate"},
+      {"type": "/obj/item/clothing/glasses/night"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "K": [
+      {"type": "/obj/structure/alien/weeds/node"},
+      {"type": "/mob/living/simple_animal/hostile/alien"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "L": [
+      {"type": "/obj/structure/alien/weeds/node"},
+      {"type": "/mob/living/simple_animal/hostile/alien/drone", "vars": {"plantsOff": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "M": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/structure/bed/nest"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs"},
+      {"type": "/obj/item/tank/internals/oxygen"},
+      {"type": "/obj/item/clothing/suit/space/syndicate/orange"},
+      {"type": "/obj/item/clothing/mask/gas"},
+      {"type": "/obj/item/clothing/head/helmet/space/syndicate/orange"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "O": [
+      {"type": "/obj/structure/alien/weeds/node"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "Q": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/mob/living/simple_animal/hostile/alien/drone", "vars": {"plantsOff": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ],
+    "R": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/ruin/unpowered/xenonest"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a a a a b b d d b a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a b e f g b b a a a a a a a a a a a a a a a a a a",
+      "a a G G G G G G G G G G a a a a a a a b i j e i b a a a a a a a a a a a a a a a a a a",
+      "G G G b b b b b b b b G G G a a a a a b b g l i b a a a a a a a a a a a a a a a a a a",
+      "G b b b g g e i o g b b b G G a a a a a b b g b b a a a a a a a a a a a a a a a b b r",
+      "G b g g g g t u v u g e b b G G a a a a b b g b a a a b b b b a a a a a a a b b b e b",
+      "G b e g y w g b g b t g g b b b b b b a b g g b a a b b z i b a a a a a a b b i e g b",
+      "G b e g b g g g b g g g g g b l E g b b b g b b a a b B C u b b b b b b b b g E g g b",
+      "G b b g b F g l g g g g l g b l g g g b b g b b b b b g j g g g g l g g g g g g l i b",
+      "G b g E b u H g g g t g g g b b b E g g g g g g E g g g g i b b b b b b b b e g g i b",
+      "G b g g y I u t e y g g g b b G b b g l g g b b b g g l e i b a a a a a a b b g e b b",
+      "G b b e b b g e b e g g b b G G G b b g g g b a b b b e i b b a a a a a a b b g b b a",
+      "G G b b b b b b b b b b b G G a b b g g g b b a a a b b b b a a a a a a a b g g b a a",
+      "a G G G G G G G G G G G G G a a b g g g b b a a a a a a a a a a a a a a a b g b b a a",
+      "a a a a a a a a a a a a a a a a b g g b b a a a a a a a a a a a a a a a a b K b a a a",
+      "a a a a a a a a a a a a a a a a b g g b a a a a a a a a a a a a a a a a b b g b a a a",
+      "a a a a a a a a a a a a a a a a b g g b a a a a a a a b b b b b b a a b b g g b a a a",
+      "a a a a a a a a a a a a a a a a b g g b b b b b b b b b g g g g b b b b g g b b a a a",
+      "a a a a a a a a a a a a a a a a b g l g b g g g g g b g g b b g l g g g g b b a a a a",
+      "a a a a a a a a a a a a a a a a b b g g g g g g L g g g b b b b b b b b b b a a a a a",
+      "a a a a a a a a a a a a a a a b b b g f g g b b b g g b b a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a b b g g g b b b b a b g g b b a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a b g g b b b a a a a b b g g b b a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a b b b j b b a a a a a a a b g g g b a a a a a a a a a a a a a",
+      "a a a a a a a a a a a b b i g g b a a a a a a a a b b g l b a a a a a a a a a a a a a",
+      "a a a a a a a a a a b b e g g e b a a a a a a a a a b b b b a a a a a a a a a a a a a",
+      "a a a a a a a a a a b M u l g b b a a a a a a a a a b O O b a a b b a a a a a a a a a",
+      "a a a a a a a a a a b i Q g i b a a a a a a a a a a b R R y b b b a a a a a a a a a a",
+      "a a a a a a a a a a b b g e b b a a a a a a a a a b y g g g g g g a a a a a a a a a a",
+      "a a a a a a a a a a a b b b b a a a a a a a a a b b g g g g g g a a a a a a a a a a a"
+    ]
+  ]
+}

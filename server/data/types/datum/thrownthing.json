@@ -1,0 +1,12 @@
+{
+ "/datum/thrownthing": {
+  "vars": {
+   "distTravelled": 0,
+   "force": 1000,
+   "paused": false,
+   "delayedTime": 0,
+   "lastMove": 0
+  },
+  "parent": "/datum"
+ }
+}

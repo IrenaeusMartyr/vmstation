@@ -1,0 +1,142 @@
+{
+ "/datum/ert": {
+  "vars": {
+   "mobtype": {
+    "$type": "/mob/living/carbon/human"
+   },
+   "team": {
+    "$type": "/datum/team/ert"
+   },
+   "opendoors": true,
+   "leaderRole": {
+    "$type": "/datum/antagonist/ert/commander"
+   },
+   "enforceHuman": true,
+   "roles": [
+    {
+     "$type": "/datum/antagonist/ert/security"
+    },
+    {
+     "$type": "/datum/antagonist/ert/medic"
+    },
+    {
+     "$type": "/datum/antagonist/ert/engineer"
+    }
+   ],
+   "mission": "Assist the station.",
+   "teamsize": 5
+  },
+  "parent": "/datum"
+ },
+ "/datum/ert/amber": {
+  "vars": {
+   "code": "Amber"
+  },
+  "parent": "/datum/ert"
+ },
+ "/datum/ert/blue": {
+  "vars": {
+   "opendoors": false,
+   "code": "Blue"
+  },
+  "parent": "/datum/ert"
+ },
+ "/datum/ert/centcom_official": {
+  "vars": {
+   "code": "Green",
+   "teamsize": 1,
+   "opendoors": false,
+   "leaderRole": {
+    "$type": "/datum/antagonist/official"
+   },
+   "roles": [
+    {
+     "$type": "/datum/antagonist/official"
+    }
+   ],
+   "renameTeam": "CentCom Officials",
+   "polldesc": "a CentCom Official"
+  },
+  "parent": "/datum/ert"
+ },
+ "/datum/ert/deathsquad": {
+  "vars": {
+   "roles": [
+    {
+     "$type": "/datum/antagonist/ert/deathsquad"
+    }
+   ],
+   "leaderRole": {
+    "$type": "/datum/antagonist/ert/deathsquad/leader"
+   },
+   "renameTeam": "Deathsquad",
+   "code": "Delta",
+   "mission": "Leave no witnesses.",
+   "polldesc": "an elite Nanotrasen Strike Team"
+  },
+  "parent": "/datum/ert"
+ },
+ "/datum/ert/inquisition": {
+  "vars": {
+   "roles": [
+    {
+     "$type": "/datum/antagonist/ert/chaplain/inquisitor"
+    },
+    {
+     "$type": "/datum/antagonist/ert/security/inquisitor"
+    },
+    {
+     "$type": "/datum/antagonist/ert/medic/inquisitor"
+    }
+   ],
+   "leaderRole": {
+    "$type": "/datum/antagonist/ert/commander/inquisitor"
+   },
+   "renameTeam": "Inquisition",
+   "mission": "Destroy any traces of paranormal activity aboard the station.",
+   "polldesc": "a Nanotrasen paranormal response team"
+  },
+  "parent": "/datum/ert"
+ },
+ "/datum/ert/janitor": {
+  "vars": {
+   "roles": [
+    {
+     "$type": "/datum/antagonist/ert/janitor"
+    },
+    {
+     "$type": "/datum/antagonist/ert/janitor/heavy"
+    }
+   ],
+   "leaderRole": {
+    "$type": "/datum/antagonist/ert/janitor/heavy"
+   },
+   "teamsize": 4,
+   "opendoors": false,
+   "renameTeam": "Janitor",
+   "mission": "Clean up EVERYTHING.",
+   "polldesc": "a Nanotrasen Janitorial Response Team"
+  },
+  "parent": "/datum/ert"
+ },
+ "/datum/ert/red": {
+  "vars": {
+   "leaderRole": {
+    "$type": "/datum/antagonist/ert/commander/red"
+   },
+   "roles": [
+    {
+     "$type": "/datum/antagonist/ert/security/red"
+    },
+    {
+     "$type": "/datum/antagonist/ert/medic/red"
+    },
+    {
+     "$type": "/datum/antagonist/ert/engineer/red"
+    }
+   ],
+   "code": "Red"
+  },
+  "parent": "/datum/ert"
+ }
+}

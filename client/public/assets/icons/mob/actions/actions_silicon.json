@@ -1,0 +1,93 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "camera_off": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "camera_jump": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkey_up": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkey_down": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_up": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_down": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_vision": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pai_chassis": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pai_rest": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "pai_holoform": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pai": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_camogear_mask": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone_camogear_helm": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_scan": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime_potion": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hotkey_help": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "/datum/tlv": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/tlv/dangerous": {
+  "vars": {
+   "min2": -1,
+   "min1": -1,
+   "max1": 0.2,
+   "max2": 0.5
+  },
+  "parent": "/datum/tlv"
+ },
+ "/datum/tlv/no_checks": {
+  "vars": {
+   "min2": -1,
+   "min1": -1,
+   "max1": -1,
+   "max2": -1
+  },
+  "parent": "/datum/tlv"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "/obj/item/electropack": {
+  "vars": {
+   "name": "electropack",
+   "desc": "Dance my monkeys! DANCE!!!",
+   "icon": "icons/obj/radio.dmi",
+   "iconState": "electropack0",
+   "itemState": "electropack",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 1024,
+   "wClass": 5,
+   "materials": {
+    "/datum/material/iron": 10000,
+    "/datum/material/glass": 2500
+   },
+   "on": true,
+   "code": 2,
+   "frequency": 1449,
+   "shockCooldown": 0
+  },
+  "parent": "/obj/item"
+ }
+}

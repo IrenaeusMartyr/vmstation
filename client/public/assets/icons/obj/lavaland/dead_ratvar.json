@@ -1,0 +1,12 @@
+{
+ "width": 440,
+ "height": 196,
+ "columns": 1,
+ "states": {
+  "dead_ratvar": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

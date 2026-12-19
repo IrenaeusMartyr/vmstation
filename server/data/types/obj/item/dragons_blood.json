@@ -1,0 +1,11 @@
+{
+ "/obj/item/dragons_blood": {
+  "vars": {
+   "name": "bottle of dragons blood",
+   "desc": "You're not actually going to drink this, are you?",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "vial"
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "/obj/item/implantcase": {
+  "vars": {
+   "name": "implant case",
+   "desc": "A glass case containing an implant.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "implantcase-0",
+   "itemState": "implantcase",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "wClass": 1,
+   "materials": {
+    "/datum/material/glass": 500
+   },
+   "imp": null
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/implantcase/adrenaline": {
+  "vars": {
+   "name": "implant case - 'Adrenaline'",
+   "desc": "A glass case containing an adrenaline implant.",
+   "impType": {
+    "$type": "/obj/item/implant/adrenalin"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/chem": {
+  "vars": {
+   "name": "implant case - 'Remote Chemical'",
+   "desc": "A glass case containing a remote chemical implant.",
+   "impType": {
+    "$type": "/obj/item/implant/chem"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/exile": {
+  "vars": {
+   "name": "implant case - 'Exile'",
+   "desc": "A glass case containing an exile implant.",
+   "impType": {
+    "$type": "/obj/item/implant/exile"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/explosive": {
+  "vars": {
+   "name": "implant case - 'Explosive'",
+   "desc": "A glass case containing an explosive implant.",
+   "impType": {
+    "$type": "/obj/item/implant/explosive"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/freedom": {
+  "vars": {
+   "name": "implant case - 'Freedom'",
+   "desc": "A glass case containing a freedom implant.",
+   "impType": {
+    "$type": "/obj/item/implant/freedom"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/krav_maga": {
+  "vars": {
+   "name": "implant case - 'Krav Maga'",
+   "desc": "A glass case containing an implant that can teach the user the arts of Krav Maga.",
+   "impType": {
+    "$type": "/obj/item/implant/krav_maga"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/mindshield": {
+  "vars": {
+   "name": "implant case - 'Mindshield'",
+   "desc": "A glass case containing a mindshield implant.",
+   "impType": {
+    "$type": "/obj/item/implant/mindshield"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/sad_trombone": {
+  "vars": {
+   "name": "implant case - 'Sad Trombone'",
+   "desc": "A glass case containing a sad trombone implant.",
+   "impType": {
+    "$type": "/obj/item/implant/sad_trombone"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/spell": {
+  "vars": {
+   "name": "implant case - 'Wizardry'",
+   "desc": "A glass case containing an implant that can teach the user the arts of Wizardry.",
+   "impType": {
+    "$type": "/obj/item/implant/spell"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/tracking": {
+  "vars": {
+   "name": "implant case - 'Tracking'",
+   "desc": "A glass case containing a tracking implant.",
+   "impType": {
+    "$type": "/obj/item/implant/tracking"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ },
+ "/obj/item/implantcase/weapons_auth": {
+  "vars": {
+   "name": "implant case - 'Firearms Authentication'",
+   "desc": "A glass case containing a firearms authentication implant.",
+   "impType": {
+    "$type": "/obj/item/implant/weapons_auth"
+   }
+  },
+  "parent": "/obj/item/implantcase"
+ }
+}

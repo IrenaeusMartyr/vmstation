@@ -1,0 +1,15 @@
+{
+ "/obj/item/barcodescanner": {
+  "vars": {
+   "name": "barcode scanner",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "scanner",
+   "desc": "A fabulous tool if you need to scan a barcode.",
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 1,
+   "mode": 0
+  },
+  "parent": "/obj/item"
+ }
+}

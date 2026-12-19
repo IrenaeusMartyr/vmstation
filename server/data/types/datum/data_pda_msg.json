@@ -1,0 +1,11 @@
+{
+ "/datum/data_pda_msg": {
+  "vars": {
+   "sender": "Unspecified",
+   "recipient": "Unspecified",
+   "message": "Blank",
+   "automated": 0
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,292 @@
+{
+  "name": "emergency_narnar",
+  "size": [11, 22, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "c": [
+      {"type": "/obj/effect/forcefield/cult"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "d": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "e": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/computer/emergency_shuttle"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/computer/atmos_alert", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "i": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "j": [
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "k": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/computer/security", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "m": [
+      {"type": "/obj/machinery/computer/crew", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "n": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "o": [
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": -29}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/computer/communications", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "q": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "r": [
+      {"type": "/obj/machinery/door/airlock/cult/unruned/glass/friendly"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "s": [
+      {"type": "/obj/machinery/status_display/evac"},
+      {"type": "/turf/closed/wall/mineral/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "t": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "u": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "v": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "w": [
+      {"type": "/mob/living/simple_animal/hostile/construct/builder"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "x": [
+      {"type": "/obj/machinery/door/airlock/cult/friendly"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "y": [
+      {"type": "/obj/effect/decal/cleanable/blood/gibs/up"},
+      {"type": "/obj/item/candle/infinite"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "z": [
+      {"type": "/obj/effect/rune/raise_dead"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "A": [
+      {"type": "/obj/item/candle/infinite"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "B": [
+      {"type": "/obj/effect/rune/convert"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs/body"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs/core"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "C": [
+      {"type": "/mob/living/simple_animal/hostile/construct/armored"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "D": [
+      {"type": "/obj/effect/rune/convert"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "E": [
+      {"type": "/obj/machinery/door/airlock/cult/friendly"},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"name": "shuttle 667"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "F": [
+      {"type": "/obj/effect/decal/cleanable/blood/gibs/down"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "G": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": 27}},
+      {"type": "/obj/item/extinguisher", "vars": {"safety": 0}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "H": [
+      {"type": "/mob/living/simple_animal/hostile/construct/wraith"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "I": [
+      {"type": "/obj/effect/rune/narsie"},
+      {"type": "/obj/effect/fun_balloon/sentience/emergency_shuttle", "vars": {"effectRange": 5, "groupName": "horrible monsters on Shuttle 667"}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "J": [
+      {"type": "/mob/living/simple_animal/hostile/carp/eyeball", "vars": {"faction": ["cult"], "name": "left eyeball"}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "K": [
+      {"type": "/mob/living/simple_animal/hostile/carp/eyeball", "vars": {"faction": ["cult"], "name": "right eyeball"}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "L": [
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "M": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": 27}},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "N": [
+      {"type": "/obj/machinery/door/airlock/cult/glass/friendly"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "O": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "P": [
+      {"type": "/obj/structure/showcase/horrific_experiment"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "Q": [
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": 27}},
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "R": [
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "S": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/tome"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "T": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/cult"},
+      {"type": "/turf/open/floor/plasteel/cult"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "U": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "V": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b c c c c c b a a",
+      "a b b d e f e g b b a",
+      "a b h i j j j k l b a",
+      "a b m n o j j k p b a",
+      "b b b b b q r s b b b",
+      "b j j j j j j j t u c",
+      "b j v j w j w j j j b",
+      "x j j y j z j A v j c",
+      "b j A B j C j D A j b",
+      "E j j F j j j j j G b",
+      "b j z H j I j H z j b",
+      "c j j j j j j j j j c",
+      "c j A D j C j D A j c",
+      "c j j A j z j A j j c",
+      "b j j j J j K v j j b",
+      "x j v j L j L j j M b",
+      "b b q N b s c r c c b",
+      "x j j j O b t L j P c",
+      "b j j j M b j j j Q b",
+      "b R R S T b t j j P c",
+      "b b U U U U U U U b b",
+      "a b V V V V V V V b a"
+    ]
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "/datum/supply_order": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

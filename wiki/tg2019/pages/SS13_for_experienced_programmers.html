@@ -1,0 +1,636 @@
+<!-- imported from https://tgstation13.org/wiki/SS13_for_experienced_programmers (revision 19192 of 2017-06-14, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>Other related guides: <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a> and <a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>
+</p><p>So you know how to write programs in other languages and would like a quick guide on how to understand and code for SS13? Good, this is the guide for you. It likely doesn't contain everything that you need to know but it's a start.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Syntax"><span class="tocnumber">1</span> <span class="toctext">Syntax</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#Variables"><span class="tocnumber">1.1</span> <span class="toctext">Variables</span></a>
+<ul>
+<li class="toclevel-3 tocsection-3"><a href="#Predefined_variables"><span class="tocnumber">1.1.1</span> <span class="toctext">Predefined variables</span></a>
+</li>
+<li class="toclevel-3 tocsection-4"><a href="#Variable_definition"><span class="tocnumber">1.1.2</span> <span class="toctext">Variable definition</span></a>
+</li>
+<li class="toclevel-3 tocsection-5"><a href="#Bitflags"><span class="tocnumber">1.1.3</span> <span class="toctext">Bitflags</span></a>
+</li>
+<li class="toclevel-3 tocsection-6"><a href="#Variable_types"><span class="tocnumber">1.1.4</span> <span class="toctext">Variable types</span></a>
+</li>
+<li class="toclevel-3 tocsection-7"><a href="#Outputting_messages"><span class="tocnumber">1.1.5</span> <span class="toctext">Outputting messages</span></a>
+</li>
+<li class="toclevel-3 tocsection-8"><a href="#Determining_variable_types_in_code"><span class="tocnumber">1.1.6</span> <span class="toctext">Determining variable types in code</span></a>
+</li>
+<li class="toclevel-3 tocsection-9"><a href="#Switching_between_variable_types_in_code"><span class="tocnumber">1.1.7</span> <span class="toctext">Switching between variable types in code</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-10"><a href="#If"><span class="tocnumber">1.2</span> <span class="toctext">If</span></a>
+<ul>
+<li class="toclevel-3 tocsection-11"><a href="#Common_variable_behavior_in_if_statements:"><span class="tocnumber">1.2.1</span> <span class="toctext">Common variable behavior in if statements:</span></a>
+</li>
+<li class="toclevel-3 tocsection-12"><a href="#Logical_operators"><span class="tocnumber">1.2.2</span> <span class="toctext">Logical operators</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-13"><a href="#While"><span class="tocnumber">1.3</span> <span class="toctext">While</span></a>
+</li>
+<li class="toclevel-2 tocsection-14"><a href="#For"><span class="tocnumber">1.4</span> <span class="toctext">For</span></a>
+<ul>
+<li class="toclevel-3 tocsection-15"><a href="#For_loop"><span class="tocnumber">1.4.1</span> <span class="toctext">For loop</span></a>
+</li>
+<li class="toclevel-3 tocsection-16"><a href="#For_each"><span class="tocnumber">1.4.2</span> <span class="toctext">For each</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-17"><a href="#Do_-_While"><span class="tocnumber">1.5</span> <span class="toctext">Do - While</span></a>
+</li>
+<li class="toclevel-2 tocsection-18"><a href="#Defining_objects"><span class="tocnumber">1.6</span> <span class="toctext">Defining objects</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-19"><a href="#Important_procs"><span class="tocnumber">2</span> <span class="toctext">Important procs</span></a>
+</li>
+<li class="toclevel-1 tocsection-20"><a href="#SS13_common_variable_meanings"><span class="tocnumber">3</span> <span class="toctext">SS13 common variable meanings</span></a>
+<ul>
+<li class="toclevel-2 tocsection-21"><a href="#Datum"><span class="tocnumber">3.1</span> <span class="toctext">Datum</span></a>
+</li>
+<li class="toclevel-2 tocsection-22"><a href="#Atom"><span class="tocnumber">3.2</span> <span class="toctext">Atom</span></a>
+</li>
+<li class="toclevel-2 tocsection-23"><a href="#Area"><span class="tocnumber">3.3</span> <span class="toctext">Area</span></a>
+</li>
+<li class="toclevel-2 tocsection-24"><a href="#Mob"><span class="tocnumber">3.4</span> <span class="toctext">Mob</span></a>
+</li>
+<li class="toclevel-2 tocsection-25"><a href="#Obj"><span class="tocnumber">3.5</span> <span class="toctext">Obj</span></a>
+<ul>
+<li class="toclevel-3 tocsection-26"><a href="#Item"><span class="tocnumber">3.5.1</span> <span class="toctext">Item</span></a>
+</li>
+<li class="toclevel-3 tocsection-27"><a href="#Machinery"><span class="tocnumber">3.5.2</span> <span class="toctext">Machinery</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-28"><a href="#Turf"><span class="tocnumber">3.6</span> <span class="toctext">Turf</span></a>
+<ul>
+<li class="toclevel-3 tocsection-29"><a href="#Simulated"><span class="tocnumber">3.6.1</span> <span class="toctext">Simulated</span></a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-30"><a href="#Performance_References"><span class="tocnumber">4</span> <span class="toctext">Performance References</span></a>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="Syntax">Syntax</span></h2>
+<ul><li>Semicolons at the end are not mandatory,</li>
+<li>Loop, proc, object, variable etc. spans are determined by indentations (similar to Python, see examples below)</li></ul>
+<pre> /obj
+   var
+     i1
+     i2
+     i3
+</pre>
+<p>is the same as 
+</p>
+<pre> /obj
+   var/i1
+   var/i2
+   var/i3
+</pre>
+<p>which is inturn the same as
+</p>
+<pre> /obj/var/i1
+ /obj/var/i2
+ /obj/var/i3
+</pre>
+<p>For this project use the following layout. (This layout makes searching for variable and proc definitions easier.)
+</p>
+<pre> /obj
+   var/i1
+   var/i2
+   var/i3
+ /obj/proc/test()
+   var/a = 5
+   return a + i1    
+ /obj/del()
+   return i1
+</pre>
+<ul><li>This guide uses the word 'object' for any defined type (see <a href="#Variable_types">Variable types</a>) and the word 'obj' for derivatives of atom/obj, which are all objects which can be placed on the map.</li>
+<li>This guide uses the word 'AI controlled' for behavior to do with an <a href="/wiki/AI" title="AI">AI</a> player controlling an item. The term 'Game controlled' is used when refering to behavior which the script itself determins (Usually called AI controlled creatures or NPCs)</li>
+<li>All things are inherited from parent objects. If a variable is defined in /obj/item, it doesn't need to be (actually can't be) redefined in /obj/item/weapon.</li></ul>
+<h3><span class="mw-headline" id="Variables"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=var">Variables</a></span></h3>
+<p>Variables are very general, Byond makes no difference in the declaration of strings, integers, etc. (Similar to PHP)
+</p>
+<h4><span class="mw-headline" id="Predefined_variables"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=var">Predefined variables</a></span></h4>
+<p>There is a lot of predefined variables for objects in BYOND, but the most important are:
+</p>
+<ul><li><b><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fvar%2Fsrc">src</a></b> - a variable equal to the object containing the proc or verb. It is defined to have the same type as that object. (Similar to "this" in Java or C++)</li>
+<li><b><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fvar%2Fusr">usr</a></b> - a mob variable (var/mob/usr) containing the mob of the player who executed the current verb, or whose action ultimately called the current proc. <b>A good rule of thumb is to never put usr in a proc.</b> If src would not be the correct choice, it is better to send another argument to your proc with the information it needs.</li>
+<li><b><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fvar%2Fargs">args</a></b> - a list of the arguments passed to the proc or verb.</li>
+<li><b><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=datum%2Fvar%2Fvars">vars</a></b> - a list of object variables. If the variable name is used as an index into the list, the value of that variable is accessed.</li></ul>
+<p>For more SS13 specific variables see <a href="#SS13_common_variable_meanings">SS13 common variable meanings</a>
+</p>
+<h4><span class="mw-headline" id="Variable_definition">Variable definition</span></h4>
+<h5><span class="mw-headline" id="Basic_definitions">Basic definitions</span></h5>
+<pre> var/j
+ var/i = 4
+ var/a, b, c
+</pre>
+<h5><span class="mw-headline" id="Complex_definitions">Complex definitions</span></h5>
+<p>The general syntax is <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=var">var/type/variable_name = value</a>
+</p><p>Examples:
+</p>
+<pre> var/obj/item/I = new/obj/item
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%40dt%3B">I.name</a> = "Some item"
+</pre>
+<p>Datum definition and declaration of a variable of that datum type:
+</p>
+<pre> datum/test_datum
+   var/test_variable = 0 //declaration of the test_variable var
+   
+   proc/set_as(var/i) //proc definition within the test_datum datum
+     test_variable = i //set the test_variable var to the value in the argument
+ 
+ var/datum/test_datum/TD = new/datum/test_datum //TD will now be a reference to a datum of type test_datum
+ TD.test_variable = 4  //Byond doesn't know of private variables, so you can set any variables like this
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=world">world</a> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26lt%3B%26lt%3B">&lt;&lt;</a> TD.test_variable //will output 4 to all connected users
+ TD.set_as(10) //Will call the set_as proc in the datum with the argument 10
+ TD.test_variable //will output 10 to all connected users
+</pre>
+<h4><span class="mw-headline" id="Bitflags"><a href="/wiki/Binary_flags" title="Binary flags">Bitflags</a></span></h4>
+<p>See the main article at <a href="/wiki/Binary_flags" title="Binary flags">Binary flags</a>.
+</p><p>Bitflags are variables which use bits instead of numbers to determine conditions. The bit operators are <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26">&amp;</a> and <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%7C">|</a>. For now, you should know that bitflag operators use the binary value of numbers to determine the result. So <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26">13 &amp; 3</a> will result in 1. (<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26">1101 &amp; 0011 = 0001</a>) and <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%7C">13 | 3 = 15</a> (<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%7C">1101 | 0011 = 1111</a>) see <a href="#If">if</a> for uses
+</p>
+<h4><span class="mw-headline" id="Variable_types">Variable types</span></h4>
+<p><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=var">reference</a>
+</p>
+<ul><li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=datum">datum</a> - ordinary object type (class in java)</li>
+<li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=atom">atom</a> - atom derives into obj, turf, mob and area</li>
+<li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=turf">turf</a> - tiles which make up the floors, walls and space on SS13</li>
+<li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=area">area</a> - areas are grouped locations. They combine many turfs and it gives some common properties. Power, atmosphere, etc. are determined by areas</li>
+<li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=mob">mob</a> - an object with life, be it game controlled or player controlled.</li>
+<li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=obj">obj</a> - objects which can be placed on the map</li>
+<li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=client">client</a> - a new client object is created for each connected player</li>
+<li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=list">list</a> - a list of elements. The first element in a list called L is L[1]</li>
+<li><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=world">world</a> - this is a variable where some global variables for the entire world can be set. World's contents var contains all atoms currently in the game world.</li></ul>
+<h4><span class="mw-headline" id="Outputting_messages"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26lt%3B%26lt%3B%2Foutput">Outputting messages</a></span></h4>
+<p>The most basic way of outputting messages is with the <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26lt%3B%26lt%3B%2Foutput">'&lt;&lt;' output operator</a>.
+</p>
+<pre> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=world">world</a> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26lt%3B%26lt%3B">&lt;&lt;</a> "Hello World!" //Outputs a message to all clients in the world
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fvar%2Fusr">usr</a> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26lt%3B%26lt%3B">&lt;&lt;</a> "Hello usr" //Outputs a message to only the user who is tied to the calling of the proc which contains this.
+</pre>
+<h5><span class="mw-headline" id="Output_with_variables">Output with variables</span></h5>
+<pre> var/s1 = "Hello"
+ var/s2 = "World"
+ var/i = 2011
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=world">world</a> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26lt%3B%26lt%3B">&lt;&lt;</a> "[s1] [s2], this guide was written in [i]" //Returns "Hello World, this guide was written in 2011"
+</pre>
+<h4><span class="mw-headline" id="Determining_variable_types_in_code">Determining variable types in code</span></h4>
+<p>The <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fistype">istype()</a> proc will come in handy
+</p><p>Example
+</p>
+<pre> var/obj/item/weapon/W = new/obj/item/weapon/baton
+ if(<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fistype">istype</a>(W,/obj/item/weapon/baton))
+   <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=world">world</a> &lt;&lt; "It's a baton!"
+</pre>
+<p>The second argument is optional, if it's omitted, the variable will be checked against its declared type, like
+</p>
+<pre> var/obj/item/weapon/W = new/obj/item/weapon/baton
+ if(<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fistype">istype</a>(W))
+   <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=world">world</a> &lt;&lt; "It's a weapon!"
+</pre>
+<p>Standard code for getting specific arguments from variables which have a type that is a subclass of the type the current proc treats them with (see any attackby() proc for examples). Note that the example below is of a proc which is globaly defined, not tied to the object. It doesn't make much sense to do it like this but it works for the purposes of the example. /obj objects don't have the 'amount' variable, it's defined in /obj/item/stack (as ilustrated by the oversimplified definition of classes below. Also note where var/ is used and where it isn't).
+</p>
+<pre> /obj
+   var/name = "Object"
+ 
+ /obj/item
+   name = "Item"
+ 
+ /obj/item/stack
+   name = "Stack"
+   var/amount = 50
+ 
+ proc/get_amount(var/obj/O)
+   if(<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fistype">istype</a>(O,/obj/item/stack))
+     var/obj/item/stack/S = O
+     return <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%40dt%3B">S.amount</a>
+</pre>
+<p>There is another way of doing this. I'll show you that it exists but it is NOT TO BE USED.
+</p>
+<pre> proc/get_aount(var/obj/S)
+   if(<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fistype">istype</a>(O,/obj/item/stack))
+     return <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%3A">O:amount</a>
+</pre>
+<p>The <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%3A">colon operator</a> (:) in the example above tells the byond compiler: "I know what I'm doing, so ignore the fact the object doesn't have this variable, I'll make sure it works myself." The problem is that people will revise your code and use it in ways you never planed for. This means something might eventually make the O:amount throw exceptions in the form of runtime errors. Some variables might eventually need to be removed or replaced and this is impossible when they are used with object:variable as the compiler will not throw an error when the variable is removed. The error will only become apparent after the game is ran on the live server which might cause it to crash. So just don't use this method, ever.
+</p><p>There are some shortcuts to <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fistype">istype()</a> proc:<br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fisarea">isarea(variable)</a> = istype(variable, /area)<br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fisicon">isicon(variable)</a> = istype(variable, /icon)<br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fismob">ismob(variable)</a>  = istype(variable, /mob)<br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fisobj">isobj(variable)</a>  = istype(variable, /obj)<br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fisturf">isturf(variable)</a> = istype(variable, /turf)<br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fisloc">isloc(variable)</a>  = ismob(variable) || isobj(variable) || isturf(variable) || isarea(variable)
+</p>
+<h4><span class="mw-headline" id="Switching_between_variable_types_in_code">Switching between variable types in code</span></h4>
+<p>Byond defined:<br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fascii2text">ascii2text</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ffile2text">file2text</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Flist2params">list2params</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fnum2text">num2text</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fparams2list">params2list</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ftext2ascii">text2ascii</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ftext2file">text2file</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ftext2num">text2num</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ftext2path">text2path</a><br />
+<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ftime2text">time2text</a><br />
+</p><p>SS13 Defined:<br />
+text2dir(direction)<br />
+dir2text(direction)<br />
+dd_file2list(file_path, separator)<br />
+dd_text2list(text, separator, var/list/withinList)<br />
+dd_text2List(text, separator, var/list/withinList)<br />
+dd_list2text(var/list/the_list, separator)<br />
+angle2dir(var/degree)<br />
+angle2text(var/degree)<br />
+(Defined in <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/__HELPERS/type2type.dm">code/__HELPERS/type2type.dm</a>)
+</p><p>For more useful procs see<br />
+<a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/tree/master/code/__HELPERS">code/__HELPERS/</a> <br />
+<s><a rel="nofollow" class="external text" href="http://code.google.com/p/tgstation13/source/browse/trunk/code/defines/procs/helpers.dm">code/defines/procs/helpers.dm</a></s> (Dead link)<br />
+<s><a rel="nofollow" class="external text" href="http://code.google.com/p/tgstation13/source/browse/trunk/code/game/objects/items/helper_procs.dm">code/game/objects/items/helper_procs.dm</a></s> (Dead link) <br />
+</p>
+<h3><span class="mw-headline" id="If"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fif">If</a></span></h3>
+<p>Ifs default to checking for true if not otherwise stated. True is defined for all variable types as empty, 0 or non-existant (null).
+</p>
+<pre> if(condition)
+   action_true()
+ else
+   action_false()
+</pre>
+<h4><span class="mw-headline" id="Common_variable_behavior_in_if_statements:">Common variable behavior in if statements:</span></h4>
+<table>
+<tr>
+<th>Variable type
+</th>
+<th>False when
+</th>
+<th>True when
+</th></tr>
+<tr>
+<th>String (text / ascii)
+</th>
+<td>"" or null
+</td>
+<td>Anything else
+</td></tr>
+<tr>
+<th>Int / Real
+</th>
+<td>0 or null
+</td>
+<td>Anything else
+</td></tr>
+<tr>
+<th>datum, atom
+</th>
+<td>null
+</td>
+<td>Anything else
+</td></tr></table>
+<h4><span class="mw-headline" id="Logical_operators"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator">Logical operators</a></span></h4>
+<p>Pretty standard:
+</p>
+<pre> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%21">!statement1</a> //NOT statement1
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26%26">(statement1) &amp;&amp; (statement2)</a> //statement1 AND statement2
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%7C%7C">(statement1) || (statement2)</a> //statement1 OR statement2
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%3D%3D">==</a> //equals
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%21%3D">!=</a> //not equal
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26lt%3B">&lt;</a> (<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26lt%3B%3D">&lt;=</a>) //less (or equal)
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26gt%3B">&gt;</a> (<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26gt%3B%3D">&gt;=</a>) //more (or equal)
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%26">&amp;</a> //bitflag AND operator. 13 &amp; 3 = 1 (1101 &amp; 0011 = 0001)
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2F%7C">|</a> //bitflag OR operator. 13 | 3 = 15 (1101 | 0011 = 1111)
+</pre>
+<p>Byond does not recognize the === (identical) operator. More operators can be found in the left menu on the <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator">reference page</a>
+</p>
+<h3><span class="mw-headline" id="While"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fwhile">While</a></span></h3>
+<p>Byond will cancel a loop if it reaches a certain number of iteration and give a runtime error out of fear of infinite loops. Same applies for recursions.
+Same as anywhere else
+</p>
+<pre> while(condition)
+   action1()
+</pre>
+<p>All loops understand the <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fcontinue">continue</a> and <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fbreak">break</a> commands
+</p>
+<h3><span class="mw-headline" id="For">For</span></h3>
+<p>All loops understand the <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fcontinue">continue</a> and <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fbreak">break</a> commands
+</p><p>For combines the for loop and foreach loop:
+</p>
+<h4><span class="mw-headline" id="For_loop"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ffor%2Floop">For loop</a></span></h4>
+<pre> for(var/i = 1; i &lt;= 10; i++)
+   <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=world">world</a> &lt;&lt; i //Will write (each in a new line) 1 2 3 4 5 6 7 8 9 10
+</pre>
+<h4><span class="mw-headline" id="For_each"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ffor%2Flist">For each</a></span></h4>
+<pre> for(var/obj/item/weapon/baton/B <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=operator%2Fin">in</a> world)  //will iterate through world.contents (which contains all atoms in the world) and only pick those which are of the given type (/obj/item/weapon/baton)
+   B.name = "Smelly baton" //Will apply the new name to the baton in the current iteration loop
+</pre>
+<h3><span class="mw-headline" id="Do_-_While"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fdo">Do - While</a></span></h3>
+<p>The Do while operator is not commonly used in SS13 code, Byond does support it though.
+</p>
+<pre> var/i = 3
+ do
+   world &lt;&lt; i--
+ while(i)
+</pre>
+<p>All loops understand the <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fcontinue">continue</a> and <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fbreak">break</a> commands
+</p>
+<h3><span class="mw-headline" id="Defining_objects"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=datum">Defining objects</a></span></h3>
+<p>Doesn't matter if you want a <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=datum">datum</a> or <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=atom">atom</a>, the definition of objects is the same and simple:
+</p>
+<pre> /obj/item/weapon/item1 //will nmake a new object of type obj.
+   var/item_property = 5 //Will define a new variable type for all item1 objs
+   name = "Testing Item" //The name var is already defined in parent objects so it is not defined here, but only assigned a new valie.
+ 
+ /obj/item/weapon/item1/<a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=datum%2Fproc%2FNew">New()</a> //Constructor proc
+   <a href="#..()">..()</a> //should always be present in New() procs, see <a href="#..()">..()</a> for more information
+   item_property = 3 //An action that is performed in the object constructor.
+</pre>
+<h3><span id="Procs_.28Methods.2C_functions.2C_procedures.29"></span><span class="mw-headline" id="Procs_(Methods,_functions,_procedures)"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc">Procs</a> (Methods, functions, procedures)</span></h3>
+<p>You're used to the standards of methods, functions and procedures, right? Well procs ignore some aspects of these. They can best be compared to Java methods, as they're tied to specific objects. They cannot be defined as static, private, public, etc. tho. You can write static methods, however the compiler will not restrict you from calling them in a non-static way or environment. Same applies for non-static methods.
+</p>
+<pre> proc/proc_name(var/argument1, var/argument2)
+   <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=world">world</a> &lt;&lt; "[argument1] [argument2]"
+</pre>
+<p>The above would declare a global proc. If you wish to tie it to a certain level
+</p>
+<h4><span id="...28.29"></span><span class="mw-headline" id="..()">..()</span></h4>
+<p>This is the same as super() in Java. It calls the parent object type's proc with the same name and same arguments.
+</p><p>Example:
+</p>
+<pre> /obj/item
+   name = "Item"
+ 
+ /obj/item/New() //New() is the proc that gets called whenever a new object of this type is created. A constructor if you will.
+   src.name = "It's an item!"
+ 
+ /obj/item/stack
+   name = "Stack"
+ 
+ /obj/item/stack/New() 
+   src.name = "It's a stack!"
+   ..()
+</pre>
+<p>If you have the code from the example above and create a new object of type /obj/item/stack, it will first make the item in the game world with the name "Stack", because it's defined to be that by default. Then the New() proc will be called immedietally after. This will change the name to "It's a Stack!" but the call of the parent type's New() proc with the ..() command will then set it to "It's an item!". So in the end, the new object will be called "It's an item!". The ..() command is however very important in many cases as some things are defined only in the common parent's New() procs. In Del(), the proc which gets called prior to an object's deletion, it requires the code to get to the root Del() proc to even delete it. See examples of Del() in the code.
+</p>
+<h2><span class="mw-headline" id="Important_procs">Important procs</span></h2>
+<h3><span id="New.28.29"></span><span class="mw-headline" id="New()"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=atom%2Fproc%2FNew">New()</a></span></h3>
+<p>This proc is called whenever a new instance of the object is created. It can have arguments if needed. It should call ..() where applicable so that parent constructors can be applied.
+</p><p>If you wish to create a New() proc for <a href="#Variable_types">atoms</a> with custom arguments, ensure the first argument is for the object's location. Example:
+</p>
+<pre> obj/item/weapon/my_item/New(var/location, var/i)
+   ..()
+   //Whatever else you need to do
+</pre>
+<p>To make a general object use
+</p>
+<pre> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fnew">new</a> /datum/test_datum
+</pre>
+<p>To make an atom (which usually has a locaiton)
+</p>
+<pre> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fnew">new</a> /obj/item/weapon(src.loc)
+</pre>
+<p>For the custom example above, the code to create a new such object would be: The 5 is just an example of a value which could be assigned to the var/i in the constructor.
+</p>
+<pre> <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Fnew">new</a> /obj/item/weapon/my_item(src.loc, 5)
+</pre>
+<p>Where src is the proc owner, which contains the line above. src.loc is the locaiton of the src object.
+</p>
+<h3><span id="Del.28.29"></span><span class="mw-headline" id="Del()"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=datum%2Fproc%2FDel">Del()</a></span></h3>
+<p>This proc gets called before an object's delection. It MUST call ..() at the end as the actual deletion is done in the root Del() proc.
+</p><p>An object is deleted by using the del(O) proc with O being the object to be deleted.
+</p>
+<h3><span id="attack_hand.28mob.2FM_as_mob.29"></span><span class="mw-headline" id="attack_hand(mob/M_as_mob)">attack_hand(mob/M as mob)</span></h3>
+<p>Whenever a user (M) clicks on the object with an empty active hand
+</p>
+<h3><span id="attack_paw.28mob.2FM_as_mob.29"></span><span class="mw-headline" id="attack_paw(mob/M_as_mob)">attack_paw(mob/M as mob)</span></h3>
+<p>Whenever a monkey (M) clicks the object with an empty active hand
+</p><p>If a custom attack_paw(mob/user) proc is not written for an atom, it defaults to calling attack_hand(user)
+</p>
+<h3><span id="attack_ai.28mob.2Fuser.29"></span><span class="mw-headline" id="attack_ai(mob/user)">attack_ai(mob/user)</span></h3>
+<p>Whenever an AI or cyborg clicks the object with an empty active hand
+</p><p>If a custom attack_ai(mob/user) proc is not written for an atom, it defaults to calling attack_hand(user)
+</p>
+<h3><span id="attack.28mob.2FM_as_mob.2C_mob.2Fuser_as_mob.29"></span><span class="mw-headline" id="attack(mob/M_as_mob,_mob/user_as_mob)">attack(mob/M as mob, mob/user as mob)</span></h3>
+<p>When the object is used to attack mob M by mob user
+</p>
+<h3><span id="attackby.28obj.2Fitem.2FW.2C_mob.2Fuser.29"></span><span class="mw-headline" id="attackby(obj/item/W,_mob/user)">attackby(obj/item/W, mob/user)</span></h3>
+<p>When the object is being attacked by user with W (Example: If you click on wires with wirecutters)
+</p>
+<h3><span id="ex_act.28severity.29"></span><span class="mw-headline" id="ex_act(severity)">ex_act(severity)</span></h3>
+<p>How the item reacts to explosions. Severity can either be 1, 2 or 3 with 1 being the most destructive.
+</p>
+<h3><span id="blob_act.28.29"></span><span class="mw-headline" id="blob_act()">blob_act()</span></h3>
+<p>How the item reacts to a blob (magma) attack
+</p>
+<h3><span id="emp_act.28severity.29"></span><span class="mw-headline" id="emp_act(severity)">emp_act(severity)</span></h3>
+<p>How the item reacts to an EMP. Severity can either be 1 or 2 with 1 being the more powerful EMP surge.
+</p>
+<h3><span id="Topic.28href.2C_href_list.29"></span><span class="mw-headline" id="Topic(href,_href_list)"><a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=datum%2Fproc%2FTopic">Topic(href, href_list)</a></span></h3>
+<p>This one's called when you click a link in a pop-up window. Like when you increase the output of <a href="/wiki/SMES_cells" class="mw-redirect" title="SMES cells">SMES cells</a>. The href_list variable is the important one as it's a parsed version of the arguments you add into a link. To make a link in the pop-up window, add the following line to the text you display (dat in the example):
+</p>
+<pre> dat += <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=proc%2Ftext">text</a>("&lt;A href='?src=\ref[src];select=[i]'&gt;[src.name]&lt;/a&gt;&lt;br&gt;")
+</pre>
+<p>Check the code for more examples of this.
+</p>
+<h3><span id="process.28.29"></span><span class="mw-headline" id="process()">process()</span></h3>
+<p>This gets called for all objects on every tick. If possible, avoid it as it's processor heavy, but for some things it just can't be avoided.
+</p>
+<h2><span class="mw-headline" id="SS13_common_variable_meanings">SS13 common variable meanings</span></h2>
+<h3><span class="mw-headline" id="Datum">Datum</span></h3>
+<p>Datums have the smallest number of pre-defined variables. These are present in all objects in the game:
+</p>
+<pre> type //The type of an object. If your object is of type /obj/item/weapon/shovel writing the following: new src.type(src.loc) will make another shovel in the same tile.
+ parent_type //Parent type of /obj/item/weapon/shovel is /obj/item/weapon... seems streight-foward enough.
+ tag //The tag is used to help you identify things when using several instances. It has to be set manually for each instance tho. Lazy coders and mappers resulted in not many tags being used. Instances in the map editor are sorted by tag.
+ vars //List of object vars the datum has defined
+</pre>
+<h3><span class="mw-headline" id="Atom">Atom</span></h3>
+<p>These variables are shared by all areas, mobs, objs and turfs.
+</p>
+<pre> contents //List of contents. Closets store their contents in this var as do all storage items. All the items on a turf are in the turf's contents var.
+ density //If density is at 0, you can walk over the object, if it's set to 1, you can't.
+ desc //Description. When you right-click and examine an object, this will show under the name.
+ dir //Object direction. Sprites have a direction variable which can have 8 'legal' states. <a href="/wiki/Understanding_SS13_code#Direction_(dir)_var" title="Understanding SS13 code">More info</a>
+ gender //not used
+ icon //The dmi file where the sprite is saved. Must be written in single quotations (Example: 'items.dmi')
+ icon_state //The name of the sprite in the dmi file. If it's not a valid name or is left blank, the sprite without a name in the dmi file will be used. If such a sprite doesn't exist it will default to being blank.
+ invisibility //Invisibility is used to determine what you can and what you can't see. Check the code or wait for someone who knows how exactly this works to write it here.
+ infra_luminosity //Only mecha use this
+ underlays //List of images (see image() proc) which are underlayed under the current sprite
+ overlays //List of images (see image() proc) which are overlayed over the current sprite
+ loc //Contains a reference to the turf file where the object currently is.
+ layer //A numerical variable which determins how objects are layered. Tables with a layer of 2.8 are always under most items which have a layer of 3.0. Layers go up to 20, which is reserved for HUD items.
+ luminosity //How much the item will glow. Note that the picking up and dropping of luminous items needs to be specially handled. See flashlight code for an example.
+ mouse_over_pointer //not used
+ mouse_drag_pointer //(almost) not used
+ mouse_drop_pointer //not used
+ mouse_drop_zone //not used
+ mouse_opacity //Used in a few places. Check the description in the reference page
+ name //The name of the object which is displayed when you right click the object and in the bottom left of the screen when you hover your mouse over it.
+ opacity //Whether you can see through/past it (glass, floor) when set to 0 or whether you can't (walls, mecha) when set to 1.
+ pixel_x //How many pixels in the x direction should the sprite be offset from the starting set. See the APC's New() proc for an example and how fire alarms are defined on the map. pixel_x = -5 will move it 5 pixels to the left and pixel_x = 5 will move it 5 pixels to the right
+ pixel_y //Same as pixel_y but in the y direction. Positive values move it to the north, negative to the south.
+ pixel_z //Used in isometric maps, so it's not used in SS13
+ suffix //Rarely used. See the reference page for more information
+ text //How to represent the object on text clients. Not used.
+ type //The type of the object
+ vars //See <a href="#Datum">Datum</a> above
+ verbs //The verbs you can use with the item. Verbs are the options in the right click menu.
+ x //X position, read only. Set the loc variable to move it or use the inbulit functions.
+ y //Y position, read only. 
+ z //Z position (Which z-level it's on), read only.
+</pre>
+<h3><span class="mw-headline" id="Area">Area</span></h3>
+<pre> var/requires_power = 1 //Areas which are to work without an APC (Such as centcom areas) should have this at 0. All other areas should have it at 1.
+ var/music = null //Music to be played when you enter the area.
+ <a rel="nofollow" class="external text" href="http://www.byond.com/members/?command=reference&amp;path=atom%2Fvar%2Fluminosity">luminosity</a> = 0 //Areas which should be lit at all times (such as space and centcom) should have this at 1 as well as the sd_lighting var at 0
+ var/sd_lighting = 0 //This var determines whether dynamic lighting is to be calculated for the area's tiles. Turn this to off only for areas which have the luminosity var set to 1
+</pre>
+<p>Most other variables exist only for technical reasons and should not be messed with unless done through existing procs, they are defined in:
+</p>
+<pre> <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/game/area/Space%20Station%2013%20areas.dm">code/game/area/Space Station 13 areas.dm</a>
+</pre>
+<h3><span class="mw-headline" id="Mob">Mob</span></h3>
+<p>There is a huge amount of variables for mobs. Take a look at the following files:
+</p>
+<pre> <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/mob.dm">code/modules/mob/mob.dm</a>
+ <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/dead/observer/observer.dm">code.modules/mob/dead/observer/observer.dm</a>
+ <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/living/living.dm">code/modules/mob/living/living.dm</a>
+ <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/living/carbon/carbon.dm">code/modules/mob/living/carbon/carbon.dm</a>
+ <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/living/carbon/human/human.dm">code/modules/mob/living/carbon/human/human.dm</a>
+ <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/living/carbon/monkey/monkey.dm">code/modules/mob/living/carbon/monkey/monkey.dm</a>
+ <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/living/silicon/silicon.dm">code/modules/mob/living/silicon/silicon.dm</a>
+ <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/living/silicon/ai/ai.dm">code/modules/mob/living/silicon/ai/ai.dm</a>
+ <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/modules/mob/living/silicon/robot/robot.dm">code/modules/mob/living/silicon/robot/robot.dm</a>
+</pre>
+<p>There are also additional files for aliens, larva, facehuggers and more there, but the files above will have most of the variables you might need.
+</p>
+<h3><span class="mw-headline" id="Obj">Obj</span></h3>
+<pre> var/m_amt = 0	// How much metal the item has. Used to determine how much metal you get when feeding it into an autolathe and how much it costs to produce it at the lathe
+ var/g_amt = 0	// How much glass the item has. Used to determine how much glass you get when feeding it into an autolathe and how much it costs to produce it at the lathe
+ var/w_amt = 0	// waster amounts. Not used
+ var/origin_tech = null //Used by R&amp;D to determine what research bonuses it grants. See examples in item definitions in code.
+ var/reliability = 100	//Used by SOME devices to determine how reliable they are. The number represents the percentual chance for them to work properly.
+ var/unacidable = 0 //universal "unacidabliness" var, objects with this set to 1 cannot be destroyed by acids.
+ var/throwforce = 0 //The amount of damage applies to a target when they're hit by the item.
+</pre>
+<p>More variables are defined in:
+</p>
+<pre> <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/game/objects/objs.dm">code/game/objects/obj.dm</a>
+</pre>
+<h4><span class="mw-headline" id="Item">Item</span></h4>
+<p>Items are objs which can be picked up. They're divided into several categories according to their function.
+</p><p>/obj/item is defined in the following file:
+</p>
+<pre> <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/game/objects/items.dm">code/game/objects/items.dm</a>
+</pre>
+<p>It adds the following variables (Look at the file for more, but these are the more important ones):
+</p>
+<pre> var/horse = null //This determins how much damage the target takes when they're attacked by the item in hand. Small items usually have it at 0, medium ones between 5 and 10, rare and powerful items around 10-15 and two-handed items at 15 and more. Syndicate items have it even higher at 40 and more.
+ var/item_state = null //This it the var that determines which sprite will be used for the item from icons/mob/items_lefthand.dmi and items_righthand.dmi.
+ var/damtype = "brute" //Determines what damage type the item produces.
+ var/health = null //Some items use this to determine when they'll break from use or damage. Not common tho.
+ var/hitsound = null //Sound that's played when you hit something with the item. Not commonly used.
+ var/w_class = 3.0 //Weight class.
+   // w_class = 1 means it's an item that can fit in a pocket (diskette, pen, cigarette packet)
+   // w_class = 2 means the item can't fit in pockets but can fit in a box (clipboard, analyzer, cleaner)
+   // w_class = 3 means the item can't fit in a box but can fit in backpacks (box, rods, metal)
+   // w_class = 4 means the item can't even fit in a backpack (packpack, pickaxe, fireaxe)
+   // w_class = 5 is used but not for weight classes.
+ var/wielded = 0 //Used for double-handed items which can be carried in one hand but needs to be wielded by two hands before they can be used. This is determined by code when wielding and unwielding. All items should start with this at 0.
+ var/twohanded = 0 ///Set this to 1 if your item is two-handed.
+ flags = FPRINT | TABLEPASS //Flags
+</pre>
+<h4><span class="mw-headline" id="Machinery">Machinery</span></h4>
+<p>Defined in:
+</p>
+<pre> <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/game/machinery/machinery.dm">code/game/machinery/machinery.dm</a>
+</pre>
+<p>Machinery are objs which cannot be picked up and generally require power to operate. They have the following vars defined for all of them:
+</p>
+<pre> var/use_power = 0 //Determines if and how much power the machine will use each tick.
+   //use_power = 0 - no power is used
+   //use_power = 1 - idle power is used
+   //use_power = 2 - active power is used
+ var/idle_power_usage = 0 //How many watts of power the machine will use each tick when use_power is set to 1
+ var/active_power_usage = 0 //How many watts of power the machine will use each tick when use_power is set to 2
+ var/power_channel = EQUIP //Determines which APC power category the device falls under. EQUIP, ENVIRON or LIGHT
+ var/list/component_parts = null //A list of parts needed to construct the machine from a machine frame.
+</pre>
+<h3><span class="mw-headline" id="Turf">Turf</span></h3>
+<pre> var/intact = 1 //This determines if the turf will hide pipes, cable and such. Set to 1 to hide and to 0 to not hide them. Only pipes and wire with level set to 1 will be hidden. Set their level var to 2 to keep them from being hidden.
+ var/blocks_air = 0 //Determines if the turf prevents air from passing (walls) if set to 1.
+</pre>
+<p>Other variables exist but they're tied to atmospherics code which is not to be touched as whenever anything is changed in it it results in a million things breaking.
+</p>
+<pre> <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/game/turfs/turf.dm">code/game/turfs/turf.dm</a>
+</pre>
+<h4><span class="mw-headline" id="Simulated">Simulated</span></h4>
+<p>Simulated floors are tiles which simulate air movement and temperature. The station is made entirely from these while centcom is made from unsimulated floors to prevent massive and unneeded lag.
+</p>
+<pre> var/wet = 0 //If this it a positive number, it is wet and you'll slip on it if you run.
+ var/thermite = 0 //Will be set to 1 when thermite is poured on it.
+</pre>
+<h5><span class="mw-headline" id="Simulated_floors">Simulated floors</span></h5>
+<pre> var/icon_regular_floor = "floor" //Determines what icon the steel version of the floor should have. Determined at floor creation (New() proc). If the icon_state of the floor at that point is one from the global icons_to_ignore_at_floor_init var, then this variable is assigned the value "floor". The icons_to_ignore_at_floor_init list contains broken, plating, burnt and non-steel icon_states from icons/turf/floors.dmi
+ heat_capacity = 10000 //When a fire (hotspot) on the tile exceeds this number, the floor has a chance of melting. The more the number is exceeded, the higher the chance of melting.
+ var/broken = 0 //This mostly only determins if you'll get the tile back when you use the crowbar
+ var/burnt = 0 //This mostly only determins if you'll get the tile back when you use the crowbar
+ var/obj/item/stack/tile/floor_tile = new/obj/item/stack/tile/steel //What floor tile is on the tile
+</pre>
+<p>Simulated floors are defined in:
+</p>
+<pre> <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/game/turfs/simulated/floor.dm">code/game/turfs/simulated/floor.dm</a>
+</pre>
+<h5><span class="mw-headline" id="Simulated_walls">Simulated walls</span></h5>
+<p>Doesn't really contain any special new variables.
+</p><p>Defined in:
+</p>
+<pre> <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/code/game/turfs/simulated/walls.dm">code/game/turfs/simulated/walls.dm</a>
+</pre>
+<h2><span class="mw-headline" id="Performance_References">Performance References</span></h2>
+<p>Rastaf0: <a rel="nofollow" class="external free" href="https://raw.githubusercontent.com/rastaf0/-tg-station/faels/code/LIGHTING/performance_notes.txt">https://raw.githubusercontent.com/rastaf0/-tg-station/faels/code/LIGHTING/performance_notes.txt</a> 
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b><a href="/wiki/Category:Contribution_guides" title="Category:Contribution guides">Contribution guides</a></b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Hosting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a> • <a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a> • <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Working with /tg/station as an upstream repository</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Contributing</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a> • <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a> • <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a> • <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a> • <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Changelogs</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a> • <a class="mw-selflink selflink">SS13 for experienced programmers</a> • <a rel="nofollow" class="external text" href="https://codedocs.tgstation13.org/">Code docs</a> • <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/blob/master/.github/CONTRIBUTING.md">Coding standards</a> • <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a> • <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a> • <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a> • <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a> • <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a> • <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+<!-- categories: Guides|Game Resources|Contribution guides -->

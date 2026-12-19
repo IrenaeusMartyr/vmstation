@@ -1,0 +1,14 @@
+{
+ "/obj/effect/collapse": {
+  "vars": {
+   "name": "collapsing necropolis tendril",
+   "desc": "Get clear!",
+   "layer": 2.8,
+   "icon": "icons/mob/nest.dmi",
+   "iconState": "tendril",
+   "anchored": true,
+   "density": true
+  },
+  "parent": "/obj/effect"
+ }
+}

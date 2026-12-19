@@ -1,0 +1,2605 @@
+{
+ "durand": {
+  "baseIcon": "durand",
+  "chassisParts": [
+   "/obj/item/mecha_parts/part/durand_torso",
+   "/obj/item/mecha_parts/part/durand_left_arm",
+   "/obj/item/mecha_parts/part/durand_right_arm",
+   "/obj/item/mecha_parts/part/durand_left_leg",
+   "/obj/item/mecha_parts/part/durand_right_leg",
+   "/obj/item/mecha_parts/part/durand_head"
+  ],
+  "messages": {
+   "1": {
+    "forward": [
+     "[user] connects [parent] hydraulic systems",
+     "<span class='notice'>You connect [parent] hydraulic systems.</span>"
+    ]
+   },
+   "10": {
+    "backward": [
+     "[user] removes the weapon control module from [parent].",
+     "<span class='notice'>You remove the weapon control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the weapon control module.",
+     "<span class='notice'>You secure the weapon control module.</span>"
+    ]
+   },
+   "11": {
+    "backward": [
+     "[user] unfastens the weapon control module.",
+     "<span class='notice'>You unfasten the weapon control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "12": {
+    "backward": [
+     "[user] removes the scanner module from [parent].",
+     "<span class='notice'>You remove the scanner module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the scanner module.",
+     "<span class='notice'>You secure the scanner module.</span>"
+    ]
+   },
+   "13": {
+    "backward": [
+     "[user] unfastens the scanner module.",
+     "<span class='notice'>You unfasten the scanner module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "14": {
+    "backward": [
+     "[user] removes the capacitor from [parent].",
+     "<span class='notice'>You remove the capacitor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the capacitor.",
+     "<span class='notice'>You secure the capacitor.</span>"
+    ]
+   },
+   "15": {
+    "backward": [
+     "[user] unfastens the capacitor.",
+     "<span class='notice'>You unfasten the capacitor.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "16": {
+    "backward": [
+     "[user] pries the power cell from [parent].",
+     "<span class='notice'>You pry the power cell from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the power cell.",
+     "<span class='notice'>You secure the power cell.</span>"
+    ]
+   },
+   "17": {
+    "backward": [
+     "[user] unfastens the power cell.",
+     "<span class='notice'>You unfasten the power cell.</span>"
+    ],
+    "forward": [
+     "[user] installs the internal armor layer to [parent].",
+     "<span class='notice'>You install the internal armor layer to [parent].</span>"
+    ]
+   },
+   "18": {
+    "backward": [
+     "[user] pries internal armor layer from [parent].",
+     "<span class='notice'>You pry internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the internal armor layer.",
+     "<span class='notice'>You secure the internal armor layer.</span>"
+    ]
+   },
+   "19": {
+    "backward": [
+     "[user] unfastens the internal armor layer.",
+     "<span class='notice'>You unfasten the internal armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the internal armor layer to [parent].",
+     "<span class='notice'>You weld the internal armor layer to [parent].</span>"
+    ]
+   },
+   "2": {
+    "backward": [
+     "[user] disconnects [parent] hydraulic systems",
+     "<span class='notice'>You disconnect [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] activates [parent] hydraulic systems.",
+     "<span class='notice'>You activate [parent] hydraulic systems.</span>"
+    ]
+   },
+   "20": {
+    "backward": [
+     "[user] cuts the internal armor layer from [parent].",
+     "<span class='notice'>You cut the internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "21": {
+    "backward": [
+     "[user] pries Durand Armor Plates from [parent].",
+     "<span class='notice'>You pry Durand Armor Plates from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures Durand Armor Plates.",
+     "<span class='notice'>You secure Durand Armor Plates.</span>"
+    ]
+   },
+   "22": {
+    "backward": [
+     "[user] unfastens Durand Armor Plates.",
+     "<span class='notice'>You unfasten Durand Armor Plates.</span>"
+    ],
+    "forward": [
+     "[user] welds Durand Armor Plates to [parent].",
+     "<span class='notice'>You weld Durand Armor Plates to [parent].</span>"
+    ]
+   },
+   "3": {
+    "backward": [
+     "[user] deactivates [parent] hydraulic systems.",
+     "<span class='notice'>You deactivate [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] adds the wiring to [parent].",
+     "<span class='notice'>You add the wiring to [parent].</span>"
+    ]
+   },
+   "4": {
+    "backward": [
+     "[user] removes the wiring from [parent].",
+     "<span class='notice'>You remove the wiring from [parent].</span>"
+    ],
+    "forward": [
+     "[user] adjusts the wiring of [parent].",
+     "<span class='notice'>You adjust the wiring of [parent].</span>"
+    ]
+   },
+   "5": {
+    "backward": [
+     "[user] disconnects the wiring of [parent].",
+     "<span class='notice'>You disconnect the wiring of [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "6": {
+    "backward": [
+     "[user] removes the central control module from [parent].",
+     "<span class='notice'>You remove the central computer mainboard from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the mainboard.",
+     "<span class='notice'>You secure the mainboard.</span>"
+    ]
+   },
+   "7": {
+    "backward": [
+     "[user] unfastens the mainboard.",
+     "<span class='notice'>You unfasten the mainboard.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "8": {
+    "backward": [
+     "[user] removes the peripherals control module from [parent].",
+     "<span class='notice'>You remove the peripherals control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the peripherals control module.",
+     "<span class='notice'>You secure the peripherals control module.</span>"
+    ]
+   },
+   "9": {
+    "backward": [
+     "[user] unfastens the peripherals control module.",
+     "<span class='notice'>You unfasten the peripherals control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   }
+  },
+  "result": "/obj/mecha/combat/durand",
+  "steps": [
+   {
+    "desc": "The hydraulic systems are disconnected.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "The hydraulic systems are connected.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The hydraulic systems are active.",
+    "key": "/obj/item/stack/cable_coil"
+   },
+   {
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is added.",
+    "key": {
+     "tool": "wirecutter"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is adjusted.",
+    "key": "/obj/item/circuitboard/mecha/durand/main"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Central control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Central control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/durand/peripherals"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Peripherals control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Peripherals control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/durand/targeting"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Weapon control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Weapon control module is secured.",
+    "key": "/obj/item/stock_parts/scanning_module"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Scanner module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Scanner module is secured.",
+    "key": "/obj/item/stock_parts/capacitor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Capacitor is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Capacitor is secured.",
+    "key": "/obj/item/stock_parts/cell"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "The power cell is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The power cell is secured.",
+    "key": "/obj/item/stack/sheet/metal"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Internal armor is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "Internal armor is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "welder"
+    },
+    "desc": "Internal armor is welded.",
+    "key": "/obj/item/mecha_parts/part/durand_armor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "External armor is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "External armor is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   }
+  ]
+ },
+ "firefighter": {
+  "baseIcon": "fireripley",
+  "chassisParts": [
+   "/obj/item/mecha_parts/part/ripley_torso",
+   "/obj/item/mecha_parts/part/ripley_left_arm",
+   "/obj/item/mecha_parts/part/ripley_right_arm",
+   "/obj/item/mecha_parts/part/ripley_left_leg",
+   "/obj/item/mecha_parts/part/ripley_right_leg"
+  ],
+  "messages": {
+   "1": {
+    "forward": [
+     "[user] connects [parent] hydraulic systems",
+     "<span class='notice'>You connect [parent] hydraulic systems.</span>"
+    ]
+   },
+   "10": {
+    "backward": [
+     "[user] removes the scanner module from [parent].",
+     "<span class='notice'>You remove the scanner module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the scanner module.",
+     "<span class='notice'>You secure the scanner module.</span>"
+    ]
+   },
+   "11": {
+    "backward": [
+     "[user] unfastens the scanner module.",
+     "<span class='notice'>You unfasten the scanner module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "12": {
+    "backward": [
+     "[user] removes the capacitor from [parent].",
+     "<span class='notice'>You remove the capacitor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the capacitor.",
+     "<span class='notice'>You secure the capacitor.</span>"
+    ]
+   },
+   "13": {
+    "backward": [
+     "[user] unfastens the capacitor.",
+     "<span class='notice'>You unfasten the capacitor.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "14": {
+    "backward": [
+     "[user] pries the power cell from [parent].",
+     "<span class='notice'>You pry the power cell from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the power cell.",
+     "<span class='notice'>You secure the power cell.</span>"
+    ]
+   },
+   "15": {
+    "backward": [
+     "[user] unfastens the power cell.",
+     "<span class='notice'>You unfasten the power cell.</span>"
+    ],
+    "forward": [
+     "[user] installs the internal armor layer to [parent].",
+     "<span class='notice'>You install the internal armor layer to [parent].</span>"
+    ]
+   },
+   "16": {
+    "backward": [
+     "[user] pries internal armor layer from [parent].",
+     "<span class='notice'>You pry internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the internal armor layer.",
+     "<span class='notice'>You secure the internal armor layer.</span>"
+    ]
+   },
+   "17": {
+    "backward": [
+     "[user] unfastens the internal armor layer.",
+     "<span class='notice'>You unfasten the internal armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the internal armor layer to [parent].",
+     "<span class='notice'>You weld the internal armor layer to [parent].</span>"
+    ]
+   },
+   "18": {
+    "backward": [
+     "[user] cuts the internal armor layer from [parent].",
+     "<span class='notice'>You cut the internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] starts to install the external armor layer to [parent].",
+     "<span class='notice'>You install the external armor layer to [parent].</span>"
+    ]
+   },
+   "19": {
+    "backward": [
+     "[user] removes the external armor from [parent].",
+     "<span class='notice'>You remove the external armor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs the external reinforced armor layer to [parent].",
+     "<span class='notice'>You install the external reinforced armor layer to [parent].</span>"
+    ]
+   },
+   "2": {
+    "backward": [
+     "[user] disconnects [parent] hydraulic systems",
+     "<span class='notice'>You disconnect [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] activates [parent] hydraulic systems.",
+     "<span class='notice'>You activate [parent] hydraulic systems.</span>"
+    ]
+   },
+   "20": {
+    "backward": [
+     "[user] pries external armor layer from [parent].",
+     "<span class='notice'>You pry external armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the external armor layer.",
+     "<span class='notice'>You secure the external reinforced armor layer.</span>"
+    ]
+   },
+   "21": {
+    "backward": [
+     "[user] unfastens the external armor layer.",
+     "<span class='notice'>You unfasten the external armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the external armor layer to [parent].",
+     "<span class='notice'>You weld the external armor layer to [parent].</span>"
+    ]
+   },
+   "3": {
+    "backward": [
+     "[user] deactivates [parent] hydraulic systems.",
+     "<span class='notice'>You deactivate [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] adds the wiring to [parent].",
+     "<span class='notice'>You add the wiring to [parent].</span>"
+    ]
+   },
+   "4": {
+    "backward": [
+     "[user] removes the wiring from [parent].",
+     "<span class='notice'>You remove the wiring from [parent].</span>"
+    ],
+    "forward": [
+     "[user] adjusts the wiring of [parent].",
+     "<span class='notice'>You adjust the wiring of [parent].</span>"
+    ]
+   },
+   "5": {
+    "backward": [
+     "[user] disconnects the wiring of [parent].",
+     "<span class='notice'>You disconnect the wiring of [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "6": {
+    "backward": [
+     "[user] removes the central control module from [parent].",
+     "<span class='notice'>You remove the central computer mainboard from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the mainboard.",
+     "<span class='notice'>You secure the mainboard.</span>"
+    ]
+   },
+   "7": {
+    "backward": [
+     "[user] unfastens the mainboard.",
+     "<span class='notice'>You unfasten the mainboard.</span>"
+    ],
+    "forward": [
+     "[user] installs [I]into [parent].",
+     "<span class='notice'>You install [I]into [parent].</span>"
+    ]
+   },
+   "8": {
+    "backward": [
+     "[user] removes the peripherals control module from [parent].",
+     "<span class='notice'>You remove the peripherals control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the peripherals control module.",
+     "<span class='notice'>You secure the peripherals control module.</span>"
+    ]
+   },
+   "9": {
+    "backward": [
+     "[user] unfastens the peripherals control module.",
+     "<span class='notice'>You unfasten the peripherals control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   }
+  },
+  "result": "/obj/mecha/working/ripley/firefighter",
+  "steps": [
+   {
+    "desc": "The hydraulic systems are disconnected.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "The hydraulic systems are connected.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The hydraulic systems are active.",
+    "key": "/obj/item/stack/cable_coil"
+   },
+   {
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is added.",
+    "key": {
+     "tool": "wirecutter"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is adjusted.",
+    "key": "/obj/item/circuitboard/mecha/ripley/main"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Central control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Central control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/ripley/peripherals"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Peripherals control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Peripherals control module is secured.",
+    "key": "/obj/item/stock_parts/scanning_module"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Scanner module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Scanner module is secured.",
+    "key": "/obj/item/stock_parts/capacitor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Capacitor is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Capacitor is secured.",
+    "key": "/obj/item/stock_parts/cell"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "The power cell is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The power cell is secured.",
+    "key": "/obj/item/stack/sheet/plasteel"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Internal armor is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "Internal armor is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "welder"
+    },
+    "desc": "Internal armor is welded.",
+    "key": "/obj/item/stack/sheet/plasteel"
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "External armor is being installed.",
+    "key": "/obj/item/stack/sheet/plasteel"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "External armor is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "External armor is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   }
+  ]
+ },
+ "gygax": {
+  "baseIcon": "gygax",
+  "chassisParts": [
+   "/obj/item/mecha_parts/part/gygax_torso",
+   "/obj/item/mecha_parts/part/gygax_left_arm",
+   "/obj/item/mecha_parts/part/gygax_right_arm",
+   "/obj/item/mecha_parts/part/gygax_left_leg",
+   "/obj/item/mecha_parts/part/gygax_right_leg",
+   "/obj/item/mecha_parts/part/gygax_head"
+  ],
+  "messages": {
+   "1": {
+    "forward": [
+     "[user] connects [parent] hydraulic systems",
+     "<span class='notice'>You connect [parent] hydraulic systems.</span>"
+    ]
+   },
+   "10": {
+    "backward": [
+     "[user] removes the weapon control module from [parent].",
+     "<span class='notice'>You remove the weapon control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the weapon control module.",
+     "<span class='notice'>You secure the weapon control module.</span>"
+    ]
+   },
+   "11": {
+    "backward": [
+     "[user] unfastens the weapon control module.",
+     "<span class='notice'>You unfasten the weapon control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "12": {
+    "backward": [
+     "[user] removes the scanner module from [parent].",
+     "<span class='notice'>You remove the scanner module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the scanner module.",
+     "<span class='notice'>You secure the scanner module.</span>"
+    ]
+   },
+   "13": {
+    "backward": [
+     "[user] unfastens the scanner module.",
+     "<span class='notice'>You unfasten the scanner module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "14": {
+    "backward": [
+     "[user] removes the capacitor from [parent].",
+     "<span class='notice'>You remove the capacitor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the capacitor.",
+     "<span class='notice'>You secure the capacitor.</span>"
+    ]
+   },
+   "15": {
+    "backward": [
+     "[user] unfastens the capacitor.",
+     "<span class='notice'>You unfasten the capacitor.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "16": {
+    "backward": [
+     "[user] pries the power cell from [parent].",
+     "<span class='notice'>You pry the power cell from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the power cell.",
+     "<span class='notice'>You secure the power cell.</span>"
+    ]
+   },
+   "17": {
+    "backward": [
+     "[user] unfastens the power cell.",
+     "<span class='notice'>You unfasten the power cell.</span>"
+    ],
+    "forward": [
+     "[user] installs the internal armor layer to [parent].",
+     "<span class='notice'>You install the internal armor layer to [parent].</span>"
+    ]
+   },
+   "18": {
+    "backward": [
+     "[user] pries internal armor layer from [parent].",
+     "<span class='notice'>You pry internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the internal armor layer.",
+     "<span class='notice'>You secure the internal armor layer.</span>"
+    ]
+   },
+   "19": {
+    "backward": [
+     "[user] unfastens the internal armor layer.",
+     "<span class='notice'>You unfasten the internal armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the internal armor layer to [parent].",
+     "<span class='notice'>You weld the internal armor layer to [parent].</span>"
+    ]
+   },
+   "2": {
+    "backward": [
+     "[user] disconnects [parent] hydraulic systems",
+     "<span class='notice'>You disconnect [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] activates [parent] hydraulic systems.",
+     "<span class='notice'>You activate [parent] hydraulic systems.</span>"
+    ]
+   },
+   "20": {
+    "backward": [
+     "[user] cuts the internal armor layer from [parent].",
+     "<span class='notice'>You cut the internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "21": {
+    "backward": [
+     "[user] pries Gygax Armor Plates from [parent].",
+     "<span class='notice'>You pry Gygax Armor Plates from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures Gygax Armor Plates.",
+     "<span class='notice'>You secure Gygax Armor Plates.</span>"
+    ]
+   },
+   "22": {
+    "backward": [
+     "[user] unfastens Gygax Armor Plates.",
+     "<span class='notice'>You unfasten Gygax Armor Plates.</span>"
+    ],
+    "forward": [
+     "[user] welds Gygax Armor Plates to [parent].",
+     "<span class='notice'>You weld Gygax Armor Plates to [parent].</span>"
+    ]
+   },
+   "3": {
+    "backward": [
+     "[user] deactivates [parent] hydraulic systems.",
+     "<span class='notice'>You deactivate [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] adds the wiring to [parent].",
+     "<span class='notice'>You add the wiring to [parent].</span>"
+    ]
+   },
+   "4": {
+    "backward": [
+     "[user] removes the wiring from [parent].",
+     "<span class='notice'>You remove the wiring from [parent].</span>"
+    ],
+    "forward": [
+     "[user] adjusts the wiring of [parent].",
+     "<span class='notice'>You adjust the wiring of [parent].</span>"
+    ]
+   },
+   "5": {
+    "backward": [
+     "[user] disconnects the wiring of [parent].",
+     "<span class='notice'>You disconnect the wiring of [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "6": {
+    "backward": [
+     "[user] removes the central control module from [parent].",
+     "<span class='notice'>You remove the central computer mainboard from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the mainboard.",
+     "<span class='notice'>You secure the mainboard.</span>"
+    ]
+   },
+   "7": {
+    "backward": [
+     "[user] unfastens the mainboard.",
+     "<span class='notice'>You unfasten the mainboard.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "8": {
+    "backward": [
+     "[user] removes the peripherals control module from [parent].",
+     "<span class='notice'>You remove the peripherals control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the peripherals control module.",
+     "<span class='notice'>You secure the peripherals control module.</span>"
+    ]
+   },
+   "9": {
+    "backward": [
+     "[user] unfastens the peripherals control module.",
+     "<span class='notice'>You unfasten the peripherals control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   }
+  },
+  "result": "/obj/mecha/combat/gygax",
+  "steps": [
+   {
+    "desc": "The hydraulic systems are disconnected.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "The hydraulic systems are connected.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The hydraulic systems are active.",
+    "key": "/obj/item/stack/cable_coil"
+   },
+   {
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is added.",
+    "key": {
+     "tool": "wirecutter"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is adjusted.",
+    "key": "/obj/item/circuitboard/mecha/gygax/main"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Central control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Central control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/gygax/peripherals"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Peripherals control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Peripherals control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/gygax/targeting"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Weapon control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Weapon control module is secured.",
+    "key": "/obj/item/stock_parts/scanning_module"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Scanner module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Scanner module is secured.",
+    "key": "/obj/item/stock_parts/capacitor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Capacitor is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Capacitor is secured.",
+    "key": "/obj/item/stock_parts/cell"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "The power cell is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The power cell is secured.",
+    "key": "/obj/item/stack/sheet/metal"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Internal armor is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "Internal armor is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "welder"
+    },
+    "desc": "Internal armor is welded.",
+    "key": "/obj/item/mecha_parts/part/gygax_armor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "External armor is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "External armor is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   }
+  ]
+ },
+ "honker": {
+  "chassisParts": [
+   "/obj/item/mecha_parts/part/honker_torso",
+   "/obj/item/mecha_parts/part/honker_left_arm",
+   "/obj/item/mecha_parts/part/honker_right_arm",
+   "/obj/item/mecha_parts/part/honker_left_leg",
+   "/obj/item/mecha_parts/part/honker_right_leg",
+   "/obj/item/mecha_parts/part/honker_head"
+  ],
+  "messages": {
+   "10": {
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "12": {
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "14": {
+    "forward": [
+     "[user] puts [I] on [parent].",
+     "<span class='notice'>You put [I] on [parent].</span>"
+    ]
+   },
+   "16": {
+    "forward": [
+     "[user] puts [I] on [parent].",
+     "<span class='notice'>You put [I] on [parent].</span>"
+    ]
+   },
+   "2": {
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "4": {
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "6": {
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "8": {
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   }
+  },
+  "result": "/obj/mecha/combat/honker",
+  "steps": [
+   {
+    "key": "/obj/item/bikehorn"
+   },
+   {
+    "action": "delete",
+    "key": "/obj/item/circuitboard/mecha/honker/main"
+   },
+   {
+    "key": "/obj/item/bikehorn"
+   },
+   {
+    "action": "delete",
+    "key": "/obj/item/circuitboard/mecha/honker/peripherals"
+   },
+   {
+    "key": "/obj/item/bikehorn"
+   },
+   {
+    "action": "delete",
+    "key": "/obj/item/circuitboard/mecha/honker/targeting"
+   },
+   {
+    "key": "/obj/item/bikehorn"
+   },
+   {
+    "action": "move_inside",
+    "key": "/obj/item/stock_parts/scanning_module"
+   },
+   {
+    "key": "/obj/item/bikehorn"
+   },
+   {
+    "action": "move_inside",
+    "key": "/obj/item/stock_parts/capacitor"
+   },
+   {
+    "key": "/obj/item/bikehorn"
+   },
+   {
+    "action": "move_inside",
+    "key": "/obj/item/stock_parts/cell"
+   },
+   {
+    "key": "/obj/item/bikehorn"
+   },
+   {
+    "action": "delete",
+    "key": "/obj/item/clothing/mask/gas/clown_hat"
+   },
+   {
+    "key": "/obj/item/bikehorn"
+   },
+   {
+    "action": "delete",
+    "key": "/obj/item/clothing/shoes/clown_shoes"
+   },
+   {
+    "key": "/obj/item/bikehorn"
+   }
+  ]
+ },
+ "odysseus": {
+  "baseIcon": "odysseus",
+  "chassisParts": [
+   "/obj/item/mecha_parts/part/odysseus_torso",
+   "/obj/item/mecha_parts/part/odysseus_head",
+   "/obj/item/mecha_parts/part/odysseus_left_arm",
+   "/obj/item/mecha_parts/part/odysseus_right_arm",
+   "/obj/item/mecha_parts/part/odysseus_left_leg",
+   "/obj/item/mecha_parts/part/odysseus_right_leg"
+  ],
+  "messages": {
+   "1": {
+    "forward": [
+     "[user] connects [parent] hydraulic systems",
+     "<span class='notice'>You connect [parent] hydraulic systems.</span>"
+    ]
+   },
+   "10": {
+    "backward": [
+     "[user] removes the scanner module from [parent].",
+     "<span class='notice'>You remove the scanner module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the scanner module.",
+     "<span class='notice'>You secure the scanner module.</span>"
+    ]
+   },
+   "11": {
+    "backward": [
+     "[user] unfastens the scanner module.",
+     "<span class='notice'>You unfasten the scanner module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "12": {
+    "backward": [
+     "[user] removes the capacitor from [parent].",
+     "<span class='notice'>You remove the capacitor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the capacitor.",
+     "<span class='notice'>You secure the capacitor.</span>"
+    ]
+   },
+   "13": {
+    "backward": [
+     "[user] unfastens the capacitor.",
+     "<span class='notice'>You unfasten the capacitor.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "14": {
+    "backward": [
+     "[user] pries the power cell from [parent].",
+     "<span class='notice'>You pry the power cell from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the power cell.",
+     "<span class='notice'>You secure the power cell.</span>"
+    ]
+   },
+   "15": {
+    "backward": [
+     "[user] unfastens the power cell.",
+     "<span class='notice'>You unfasten the power cell.</span>"
+    ],
+    "forward": [
+     "[user] installs the internal armor layer to [parent].",
+     "<span class='notice'>You install the internal armor layer to [parent].</span>"
+    ]
+   },
+   "16": {
+    "backward": [
+     "[user] pries internal armor layer from [parent].",
+     "<span class='notice'>You pry internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the internal armor layer.",
+     "<span class='notice'>You secure the internal armor layer.</span>"
+    ]
+   },
+   "17": {
+    "backward": [
+     "[user] unfastens the internal armor layer.",
+     "<span class='notice'>You unfasten the internal armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the internal armor layer to [parent].",
+     "<span class='notice'>You weld the internal armor layer to [parent].</span>"
+    ]
+   },
+   "18": {
+    "backward": [
+     "[user] cuts the internal armor layer from [parent].",
+     "<span class='notice'>You cut the internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs the external armor layer to [parent].",
+     "<span class='notice'>You install the external reinforced armor layer to [parent].</span>"
+    ]
+   },
+   "19": {
+    "backward": [
+     "[user] pries the external armor layer from [parent].",
+     "<span class='notice'>You pry the external armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the external armor layer.",
+     "<span class='notice'>You secure the external reinforced armor layer.</span>"
+    ]
+   },
+   "2": {
+    "backward": [
+     "[user] disconnects [parent] hydraulic systems",
+     "<span class='notice'>You disconnect [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] activates [parent] hydraulic systems.",
+     "<span class='notice'>You activate [parent] hydraulic systems.</span>"
+    ]
+   },
+   "20": {
+    "backward": [
+     "[user] unfastens the external armor layer.",
+     "<span class='notice'>You unfasten the external armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the external armor layer to [parent].",
+     "<span class='notice'>You weld the external armor layer to [parent].</span>"
+    ]
+   },
+   "3": {
+    "backward": [
+     "[user] deactivates [parent] hydraulic systems.",
+     "<span class='notice'>You deactivate [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] adds the wiring to [parent].",
+     "<span class='notice'>You add the wiring to [parent].</span>"
+    ]
+   },
+   "4": {
+    "backward": [
+     "[user] removes the wiring from [parent].",
+     "<span class='notice'>You remove the wiring from [parent].</span>"
+    ],
+    "forward": [
+     "[user] adjusts the wiring of [parent].",
+     "<span class='notice'>You adjust the wiring of [parent].</span>"
+    ]
+   },
+   "5": {
+    "backward": [
+     "[user] disconnects the wiring of [parent].",
+     "<span class='notice'>You disconnect the wiring of [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "6": {
+    "backward": [
+     "[user] removes the central control module from [parent].",
+     "<span class='notice'>You remove the central computer mainboard from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the mainboard.",
+     "<span class='notice'>You secure the mainboard.</span>"
+    ]
+   },
+   "7": {
+    "backward": [
+     "[user] unfastens the mainboard.",
+     "<span class='notice'>You unfasten the mainboard.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "8": {
+    "backward": [
+     "[user] removes the peripherals control module from [parent].",
+     "<span class='notice'>You remove the peripherals control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the peripherals control module.",
+     "<span class='notice'>You secure the peripherals control module.</span>"
+    ]
+   },
+   "9": {
+    "backward": [
+     "[user] unfastens the peripherals control module.",
+     "<span class='notice'>You unfasten the peripherals control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   }
+  },
+  "result": "/obj/mecha/medical/odysseus",
+  "steps": [
+   {
+    "desc": "The hydraulic systems are disconnected.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "The hydraulic systems are connected.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The hydraulic systems are active.",
+    "key": "/obj/item/stack/cable_coil"
+   },
+   {
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is added.",
+    "key": {
+     "tool": "wirecutter"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is adjusted.",
+    "key": "/obj/item/circuitboard/mecha/odysseus/main"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Central control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Central control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/odysseus/peripherals"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Peripherals control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Peripherals control module is secured.",
+    "key": "/obj/item/stock_parts/scanning_module"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Scanner module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Scanner module is secured.",
+    "key": "/obj/item/stock_parts/capacitor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Capacitor is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Capacitor is secured.",
+    "key": "/obj/item/stock_parts/cell"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "The power cell is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The power cell is secured.",
+    "key": "/obj/item/stack/sheet/metal"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Internal armor is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "Internal armor is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "welder"
+    },
+    "desc": "Internal armor is welded.",
+    "key": "/obj/item/stack/sheet/plasteel"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "External armor is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "External armor is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   }
+  ]
+ },
+ "phazon": {
+  "baseIcon": "phazon",
+  "chassisParts": [
+   "/obj/item/mecha_parts/part/phazon_torso",
+   "/obj/item/mecha_parts/part/phazon_left_arm",
+   "/obj/item/mecha_parts/part/phazon_right_arm",
+   "/obj/item/mecha_parts/part/phazon_left_leg",
+   "/obj/item/mecha_parts/part/phazon_right_leg",
+   "/obj/item/mecha_parts/part/phazon_head"
+  ],
+  "messages": {
+   "1": {
+    "forward": [
+     "[user] connects [parent] hydraulic systems",
+     "<span class='notice'>You connect [parent] hydraulic systems.</span>"
+    ]
+   },
+   "10": {
+    "backward": [
+     "[user] removes the weapon control module from [parent].",
+     "<span class='notice'>You remove the weapon control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the weapon control module.",
+     "<span class='notice'>You secure the weapon control module.</span>"
+    ]
+   },
+   "11": {
+    "backward": [
+     "[user] unfastens the weapon control module.",
+     "<span class='notice'>You unfasten the weapon control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "12": {
+    "backward": [
+     "[user] removes the scanner module from [parent].",
+     "<span class='notice'>You remove the scanner module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the scanner module.",
+     "<span class='notice'>You secure the scanner module.</span>"
+    ]
+   },
+   "13": {
+    "backward": [
+     "[user] unfastens the scanner module.",
+     "<span class='notice'>You unfasten the scanner module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "14": {
+    "backward": [
+     "[user] removes the capacitor from [parent].",
+     "<span class='notice'>You remove the capacitor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the capacitor.",
+     "<span class='notice'>You secure the capacitor.</span>"
+    ]
+   },
+   "15": {
+    "backward": [
+     "[user] unsecures the capacitor from [parent].",
+     "<span class='notice'>You unsecure the capacitor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I].",
+     "<span class='notice'>You install [I].</span>"
+    ]
+   },
+   "16": {
+    "backward": [
+     "[user] removes the bluespace crystal from [parent].",
+     "<span class='notice'>You remove the bluespace crystal from [parent].</span>"
+    ],
+    "forward": [
+     "[user] connects the bluespace crystal.",
+     "<span class='notice'>You connect the bluespace crystal.</span>"
+    ]
+   },
+   "17": {
+    "backward": [
+     "[user] disconnects the bluespace crystal from [parent].",
+     "<span class='notice'>You disconnect the bluespace crystal from [parent].</span>"
+    ],
+    "forward": [
+     "[user] engages the bluespace crystal.",
+     "<span class='notice'>You engage the bluespace crystal.</span>"
+    ]
+   },
+   "18": {
+    "backward": [
+     "[user] disengages the bluespace crystal.",
+     "<span class='notice'>You disengage the bluespace crystal.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "19": {
+    "backward": [
+     "[user] pries the power cell from [parent].",
+     "<span class='notice'>You pry the power cell from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the power cell.",
+     "<span class='notice'>You secure the power cell.</span>"
+    ]
+   },
+   "2": {
+    "backward": [
+     "[user] disconnects [parent] hydraulic systems",
+     "<span class='notice'>You disconnect [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] activates [parent] hydraulic systems.",
+     "<span class='notice'>You activate [parent] hydraulic systems.</span>"
+    ]
+   },
+   "20": {
+    "backward": [
+     "[user] unfastens the power cell.",
+     "<span class='notice'>You unfasten the power cell.</span>"
+    ],
+    "forward": [
+     "[user] installs the phase armor layer to [parent].",
+     "<span class='notice'>You install the phase armor layer to [parent].</span>"
+    ]
+   },
+   "21": {
+    "backward": [
+     "[user] pries the phase armor layer from [parent].",
+     "<span class='notice'>You pry the phase armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the phase armor layer.",
+     "<span class='notice'>You secure the phase armor layer.</span>"
+    ]
+   },
+   "22": {
+    "backward": [
+     "[user] unfastens the phase armor layer.",
+     "<span class='notice'>You unfasten the phase armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the phase armor layer to [parent].",
+     "<span class='notice'>You weld the phase armor layer to [parent].</span>"
+    ]
+   },
+   "23": {
+    "backward": [
+     "[user] cuts phase armor layer from [parent].",
+     "<span class='notice'>You cut the phase armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "24": {
+    "backward": [
+     "[user] pries Phazon Armor Plates from [parent].",
+     "<span class='notice'>You pry Phazon Armor Plates from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures Phazon Armor Plates.",
+     "<span class='notice'>You secure Phazon Armor Plates.</span>"
+    ]
+   },
+   "25": {
+    "backward": [
+     "[user] unfastens Phazon Armor Plates.",
+     "<span class='notice'>You unfasten Phazon Armor Plates.</span>"
+    ],
+    "forward": [
+     "[user] welds Phazon Armor Plates to [parent].",
+     "<span class='notice'>You weld Phazon Armor Plates to [parent].</span>"
+    ]
+   },
+   "26": {
+    "forward": [
+     "[user] carefully inserts the anomaly core into [parent] and secures it.",
+     "<span class='notice'>You slowly place the anomaly core into its socket and close its chamber.</span>"
+    ]
+   },
+   "3": {
+    "backward": [
+     "[user] deactivates [parent] hydraulic systems.",
+     "<span class='notice'>You deactivate [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] adds the wiring to [parent].",
+     "<span class='notice'>You add the wiring to [parent].</span>"
+    ]
+   },
+   "4": {
+    "backward": [
+     "[user] removes the wiring from [parent].",
+     "<span class='notice'>You remove the wiring from [parent].</span>"
+    ],
+    "forward": [
+     "[user] adjusts the wiring of [parent].",
+     "<span class='notice'>You adjust the wiring of [parent].</span>"
+    ]
+   },
+   "5": {
+    "backward": [
+     "[user] disconnects the wiring of [parent].",
+     "<span class='notice'>You disconnect the wiring of [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "6": {
+    "backward": [
+     "[user] removes the central control module from [parent].",
+     "<span class='notice'>You remove the central computer mainboard from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the mainboard.",
+     "<span class='notice'>You secure the mainboard.</span>"
+    ]
+   },
+   "7": {
+    "backward": [
+     "[user] unfastens the mainboard.",
+     "<span class='notice'>You unfasten the mainboard.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "8": {
+    "backward": [
+     "[user] removes the peripherals control module from [parent].",
+     "<span class='notice'>You remove the peripherals control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the peripherals control module.",
+     "<span class='notice'>You secure the peripherals control module.</span>"
+    ]
+   },
+   "9": {
+    "backward": [
+     "[user] unfastens the peripherals control module.",
+     "<span class='notice'>You unfasten the peripherals control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   }
+  },
+  "result": "/obj/mecha/combat/phazon",
+  "steps": [
+   {
+    "desc": "The hydraulic systems are disconnected.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "The hydraulic systems are connected.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The hydraulic systems are active.",
+    "key": "/obj/item/stack/cable_coil"
+   },
+   {
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is added.",
+    "key": {
+     "tool": "wirecutter"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is adjusted.",
+    "key": "/obj/item/circuitboard/mecha/phazon/main"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Central control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Central control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/phazon/peripherals"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Peripherals control module is installed",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Peripherals control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/phazon/targeting"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Weapon control is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Weapon control module is secured.",
+    "key": "/obj/item/stock_parts/scanning_module"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Scanner module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Scanner module is secured.",
+    "key": "/obj/item/stock_parts/capacitor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Capacitor is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 1,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Capacitor is secured.",
+    "key": "/obj/item/stack/ore/bluespace_crystal"
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "The bluespace crystal is installed.",
+    "key": "/obj/item/stack/cable_coil"
+   },
+   {
+    "backKey": {
+     "tool": "wirecutter"
+    },
+    "desc": "The bluespace crystal is connected.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The bluespace crystal is engaged.",
+    "key": "/obj/item/stock_parts/cell"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "The power cell is installed.",
+    "iconState": "phazon17",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The power cell is secured.",
+    "iconState": "phazon18",
+    "key": "/obj/item/stack/sheet/plasteel"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Phase armor is installed.",
+    "iconState": "phazon19",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "Phase armor is wrenched.",
+    "iconState": "phazon20",
+    "key": {
+     "tool": "welder"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "welder"
+    },
+    "desc": "Phase armor is welded.",
+    "iconState": "phazon21",
+    "key": "/obj/item/mecha_parts/part/phazon_armor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "External armor is installed.",
+    "iconState": "phazon22",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "External armor is wrenched.",
+    "iconState": "phazon23",
+    "key": {
+     "tool": "welder"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "welder"
+    },
+    "desc": "Anomaly core socket is open.",
+    "iconState": "phazon24",
+    "key": "/obj/item/assembly/signaler/anomaly"
+   }
+  ]
+ },
+ "ripley": {
+  "baseIcon": "ripley",
+  "chassisParts": [
+   "/obj/item/mecha_parts/part/ripley_torso",
+   "/obj/item/mecha_parts/part/ripley_left_arm",
+   "/obj/item/mecha_parts/part/ripley_right_arm",
+   "/obj/item/mecha_parts/part/ripley_left_leg",
+   "/obj/item/mecha_parts/part/ripley_right_leg"
+  ],
+  "messages": {
+   "1": {
+    "forward": [
+     "[user] connects [parent] hydraulic systems",
+     "<span class='notice'>You connect [parent] hydraulic systems.</span>"
+    ]
+   },
+   "10": {
+    "backward": [
+     "[user] removes the scanner module from [parent].",
+     "<span class='notice'>You remove the scanner module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the scanner module.",
+     "<span class='notice'>You secure the scanner module.</span>"
+    ]
+   },
+   "11": {
+    "backward": [
+     "[user] unfastens the scanner module.",
+     "<span class='notice'>You unfasten the scanner module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] to [parent].",
+     "<span class='notice'>You install [I] to [parent].</span>"
+    ]
+   },
+   "12": {
+    "backward": [
+     "[user] removes the capacitor from [parent].",
+     "<span class='notice'>You remove the capacitor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures [I].",
+     "<span class='notice'>You secure [I].</span>"
+    ]
+   },
+   "13": {
+    "backward": [
+     "[user] unsecures the capacitor from [parent].",
+     "<span class='notice'>You unsecure the capacitor from [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I].",
+     "<span class='notice'>You install [I].</span>"
+    ]
+   },
+   "14": {
+    "backward": [
+     "[user] pries the power cell from [parent].",
+     "<span class='notice'>You pry the power cell from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the power cell.",
+     "<span class='notice'>You secure the power cell.</span>"
+    ]
+   },
+   "15": {
+    "backward": [
+     "[user] unfastens the power cell.",
+     "<span class='notice'>You unfasten the power cell.</span>"
+    ],
+    "forward": [
+     "[user] installs the internal armor layer to [parent].",
+     "<span class='notice'>You install the internal armor layer to [parent].</span>"
+    ]
+   },
+   "16": {
+    "backward": [
+     "[user] pries internal armor layer from [parent].",
+     "<span class='notice'>You pry internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the internal armor layer.",
+     "<span class='notice'>You secure the internal armor layer.</span>"
+    ]
+   },
+   "17": {
+    "backward": [
+     "[user] unfastens the internal armor layer.",
+     "<span class='notice'>You unfasten the internal armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the internal armor layer to [parent].",
+     "<span class='notice'>You weld the internal armor layer to [parent].</span>"
+    ]
+   },
+   "18": {
+    "backward": [
+     "[user] cuts the internal armor layer from [parent].",
+     "<span class='notice'>You cut the internal armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs the external reinforced armor layer to [parent].",
+     "<span class='notice'>You install the external reinforced armor layer to [parent].</span>"
+    ]
+   },
+   "19": {
+    "backward": [
+     "[user] pries external armor layer from [parent].",
+     "<span class='notice'>You pry external armor layer from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the external armor layer.",
+     "<span class='notice'>You secure the external reinforced armor layer.</span>"
+    ]
+   },
+   "2": {
+    "backward": [
+     "[user] disconnects [parent] hydraulic systems",
+     "<span class='notice'>You disconnect [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] activates [parent] hydraulic systems.",
+     "<span class='notice'>You activate [parent] hydraulic systems.</span>"
+    ]
+   },
+   "20": {
+    "backward": [
+     "[user] unfastens the external armor layer.",
+     "<span class='notice'>You unfasten the external armor layer.</span>"
+    ],
+    "forward": [
+     "[user] welds the external armor layer to [parent].",
+     "<span class='notice'>You weld the external armor layer to [parent].</span>"
+    ]
+   },
+   "3": {
+    "backward": [
+     "[user] deactivates [parent] hydraulic systems.",
+     "<span class='notice'>You deactivate [parent] hydraulic systems.</span>"
+    ],
+    "forward": [
+     "[user] adds the wiring to [parent].",
+     "<span class='notice'>You add the wiring to [parent].</span>"
+    ]
+   },
+   "4": {
+    "backward": [
+     "[user] removes the wiring from [parent].",
+     "<span class='notice'>You remove the wiring from [parent].</span>"
+    ],
+    "forward": [
+     "[user] adjusts the wiring of [parent].",
+     "<span class='notice'>You adjust the wiring of [parent].</span>"
+    ]
+   },
+   "5": {
+    "backward": [
+     "[user] disconnects the wiring of [parent].",
+     "<span class='notice'>You disconnect the wiring of [parent].</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "6": {
+    "backward": [
+     "[user] removes the central control module from [parent].",
+     "<span class='notice'>You remove the central computer mainboard from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the mainboard.",
+     "<span class='notice'>You secure the mainboard.</span>"
+    ]
+   },
+   "7": {
+    "backward": [
+     "[user] unfastens the mainboard.",
+     "<span class='notice'>You unfasten the mainboard.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   },
+   "8": {
+    "backward": [
+     "[user] removes the peripherals control module from [parent].",
+     "<span class='notice'>You remove the peripherals control module from [parent].</span>"
+    ],
+    "forward": [
+     "[user] secures the peripherals control module.",
+     "<span class='notice'>You secure the peripherals control module.</span>"
+    ]
+   },
+   "9": {
+    "backward": [
+     "[user] unfastens the peripherals control module.",
+     "<span class='notice'>You unfasten the peripherals control module.</span>"
+    ],
+    "forward": [
+     "[user] installs [I] into [parent].",
+     "<span class='notice'>You install [I] into [parent].</span>"
+    ]
+   }
+  },
+  "result": "/obj/mecha/working/ripley",
+  "steps": [
+   {
+    "desc": "The hydraulic systems are disconnected.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "The hydraulic systems are connected.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The hydraulic systems are active.",
+    "key": "/obj/item/stack/cable_coil"
+   },
+   {
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is added.",
+    "key": {
+     "tool": "wirecutter"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The wiring is adjusted.",
+    "key": "/obj/item/circuitboard/mecha/ripley/main"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Central control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "delete",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Central control module is secured.",
+    "key": "/obj/item/circuitboard/mecha/ripley/peripherals"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Peripherals control module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Peripherals control module is secured.",
+    "key": "/obj/item/stock_parts/scanning_module"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Scanner module is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Scanner module is secured.",
+    "key": "/obj/item/stock_parts/capacitor"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Capacitor is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "action": "move_inside",
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "Capacitor is secured.",
+    "key": "/obj/item/stock_parts/cell"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "The power cell is installed.",
+    "key": {
+     "tool": "screwdriver"
+    }
+   },
+   {
+    "amount": 5,
+    "backKey": {
+     "tool": "screwdriver"
+    },
+    "desc": "The power cell is secured.",
+    "key": "/obj/item/stack/sheet/metal"
+   },
+   {
+    "backKey": {
+     "tool": "crowbar"
+    },
+    "desc": "Outer plating is installed.",
+    "key": {
+     "tool": "wrench"
+    }
+   },
+   {
+    "backKey": {
+     "tool": "wrench"
+    },
+    "desc": "Outer Plating is wrenched.",
+    "key": {
+     "tool": "welder"
+    }
+   },
+   {
+    "amount": 10,
+    "backKey": {
+     "tool": "welder"
+    },
+    "desc": "Outer Plating is welded.",
+    "key": "/obj/item/stack/rods"
+   },
+   {
+    "backKey": {
+     "tool": "wirecutter"
+    },
+    "desc": "Cockpit wire screen is installed.",
+    "key": {
+     "tool": "welder"
+    }
+   }
+  ]
+ }
+}

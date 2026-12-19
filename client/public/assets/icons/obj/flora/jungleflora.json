@@ -1,0 +1,157 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "rock1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock5": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "busha1": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "busha2": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "busha3": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bushb1": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bushb2": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bushb3": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bushc1": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bushc2": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bushc3": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassa1": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassa2": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassa3": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassa4": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassa5": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassb1": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassb2": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassb3": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassb4": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassb5": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "busha": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bushb": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bushc": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassa": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grassb": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

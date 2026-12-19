@@ -1,0 +1,121 @@
+{
+  "name": "derelict2",
+  "size": [17, 17, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "d": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "e": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "f": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "g": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "i": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "k": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "l": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "m": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "n": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/candle", "vars": {"pixelY": 5}},
+      {"type": "/obj/item/trash/plate", "vars": {"pixelX": 10}},
+      {"type": "/obj/item/trash/plate", "vars": {"pixelX": -10}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "o": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "p": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ],
+    "r": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/dinner_for_two"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a b c d a a a a a a a",
+      "a a a a a a a b e d a a a a a a a",
+      "a a a a a a a b e d a a a a a a a",
+      "a a a a a a a b e d a a a a a a a",
+      "a a a a a a f g c g f a a a a a a",
+      "a a a a a f h i i i i f a a a a a",
+      "a a a a f i i i i i i j f a a a a",
+      "k k k k g i i i i i i i g k k k k",
+      "c l l l c i i m n o i i c l l l c",
+      "p p p p g i i i i i i i g p p p p",
+      "a a a a f q i i i i i i f a a a a",
+      "a a a a a f i i i i r f a a a a a",
+      "a a a a a a f g c g f a a a a a a",
+      "a a a a a a a b e d a a a a a a a",
+      "a a a a a a a b e d a a a a a a a",
+      "a a a a a a a b e d a a a a a a a",
+      "a a a a a a a b c d a a a a a a a"
+    ]
+  ]
+}

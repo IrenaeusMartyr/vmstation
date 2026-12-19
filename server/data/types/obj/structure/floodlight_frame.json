@@ -1,0 +1,14 @@
+{
+ "/obj/structure/floodlight_frame": {
+  "vars": {
+   "name": "floodlight frame",
+   "desc": "A bare metal frame looking vaguely like a floodlight. Requires wrenching down.",
+   "maxIntegrity": 100,
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "floodlight_c1",
+   "density": true,
+   "state": 3
+  },
+  "parent": "/obj/structure"
+ }
+}

@@ -1,0 +1,42 @@
+// What makes people happy or sad: the COMSIG_ADD_MOOD_EVENT / COMSIG_CLEAR_MOOD_EVENT call sites from the
+// original, gathered in one place. game/mood.ts holds the mood component itself.
+import { world } from "../engine/world";
+import type { Mob } from "../engine/mob";
+import type { Atom } from "../engine/atom";
+import { Human } from "./mobs/human";
+import { Trait } from "../engine/traits";
+import { addMoodEvent, clearMoodEvent, moodOf, SANITY_GREAT, SANITY_DISTURBED } from "./mood";
+
+// area/Entered -> check_area_mood: the chapel, the bar and friends have a mood_bonus
+world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
+  if (!(m instanceof Human)) return;
+  const a = m.getTurf()?.area;
+  if (!a || old?.getTurf()?.area === a) return;
+  if (a.moodBonus) addMoodEvent(m, "area", "area", [a.moodBonus, a.moodMessage]);
+  else clearMoodEvent(m, "area");
+});
+
+// carbon/help_shake_act: hugs, and the Friendly quirk's better hugs
+world.events.on("hugged", (target: Mob, user: Mob) => {
+  addMoodEvent(target, "hug", "hug");
+  if (user instanceof Human && user.hasTrait(Trait.Friendly)) {
+    const mood = moodOf(user);
+    if (mood && mood.sanity >= SANITY_GREAT) addMoodEvent(target, "friendly_hug", "besthug", user);
+    else if (mood && mood.sanity >= SANITY_DISTURBED) addMoodEvent(target, "friendly_hug", "betterhug", user);
+  }
+});
+
+// human/do_cpr(): "It feels good to save a life."
+world.events.on("performedCpr", (rescuer: Mob) => addMoodEvent(rescuer, "perform_cpr", "perform_cpr"));
+
+world.events.on("honked", (target: Mob) => addMoodEvent(target, "honk", "honk"));
+world.events.on("slipped", (m: Mob) => addMoodEvent(m, "slipped", "slipped"));
+// Throwing up over yourself is worse; flypeople don't mind vomiting
+world.events.on("vomited", (m: Mob, overSelf: boolean) => {
+  if (overSelf) addMoodEvent(m, "vomit", "vomitself");
+  else if ((m as Mob & { speciesId?: string }).speciesId !== "fly") addMoodEvent(m, "vomit", "vomit");
+});
+
+/** a generic COMSIG_ADD_MOOD_EVENT for code that can't import mood directly (food, items) */
+world.events.on("moodEvent", (m: Mob, category: string, type: string, param?: unknown) => addMoodEvent(m, category, type, param));
+world.events.on("clearMoodEvent", (m: Mob, category: string) => clearMoodEvent(m, category));

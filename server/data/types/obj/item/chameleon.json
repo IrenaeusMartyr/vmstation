@@ -1,0 +1,23 @@
+{
+ "/obj/item/chameleon": {
+  "vars": {
+   "name": "chameleon-projector",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "shield0",
+   "flags1": 32,
+   "itemFlags": 128,
+   "slotFlags": 512,
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 2,
+   "canUse": 1,
+   "activeDummy": null,
+   "savedAppearance": null
+  },
+  "parent": "/obj/item"
+ }
+}

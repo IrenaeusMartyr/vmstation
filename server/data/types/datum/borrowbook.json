@@ -1,0 +1,6 @@
+{
+ "/datum/borrowbook": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

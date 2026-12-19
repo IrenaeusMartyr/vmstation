@@ -1,0 +1,14 @@
+{
+ "/obj/item/pipe_meter": {
+  "vars": {
+   "name": "meter",
+   "desc": "A meter that can be laid on pipes.",
+   "icon": "icons/obj/atmospherics/pipes/pipe_item.dmi",
+   "iconState": "meter",
+   "itemState": "buildpipe",
+   "wClass": 4,
+   "pipingLayer": 2
+  },
+  "parent": "/obj/item"
+ }
+}

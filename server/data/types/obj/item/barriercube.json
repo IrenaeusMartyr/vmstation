@@ -1,0 +1,12 @@
+{
+ "/obj/item/barriercube": {
+  "vars": {
+   "name": "barrier cube",
+   "desc": "A compressed cube of slime. When squeezed, it grows to massive size!",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "barriercube",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ }
+}

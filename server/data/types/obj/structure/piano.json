@@ -1,0 +1,18 @@
+{
+ "/obj/structure/piano": {
+  "vars": {
+   "name": "space minimoog",
+   "icon": "icons/obj/musician.dmi",
+   "iconState": "minimoog",
+   "anchored": true,
+   "density": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/piano/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/piano"
+ }
+}

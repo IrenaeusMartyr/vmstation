@@ -1,0 +1,17 @@
+{
+ "/obj/machinery/nanite_programmer": {
+  "vars": {
+   "name": "nanite programmer",
+   "desc": "A device that can edit nanite program disks to adjust their functionality.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/nanite_programmer"
+   },
+   "icon": "icons/obj/machines/research.dmi",
+   "iconState": "nanite_programmer",
+   "usePower": 1,
+   "anchored": true,
+   "density": true
+  },
+  "parent": "/obj/machinery"
+ }
+}

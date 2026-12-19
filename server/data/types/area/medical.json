@@ -1,0 +1,154 @@
+{
+ "/area/medical": {
+  "vars": {
+   "name": "Medical",
+   "iconState": "medbay3",
+   "ambientsounds": [
+    "sound/ambience/ambinice.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/medical/abandoned": {
+  "vars": {
+   "name": "Abandoned Medbay",
+   "iconState": "medbay3",
+   "ambientsounds": [
+    "sound/ambience/signal.ogg"
+   ]
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/chemistry": {
+  "vars": {
+   "name": "Chemistry",
+   "iconState": "chem"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/cryo": {
+  "vars": {
+   "name": "Cryogenics",
+   "iconState": "cryo"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/exam_room": {
+  "vars": {
+   "name": "Exam Room",
+   "iconState": "exam_room"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/genetics": {
+  "vars": {
+   "name": "Genetics Lab",
+   "iconState": "genetics"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/genetics/cloning": {
+  "vars": {
+   "name": "Cloning Lab",
+   "iconState": "cloning"
+  },
+  "parent": "/area/medical/genetics"
+ },
+ "/area/medical/medbay": {
+  "vars": {},
+  "parent": "/area/medical"
+ },
+ "/area/medical/medbay/aft": {
+  "vars": {
+   "name": "Medbay Aft",
+   "iconState": "medbay3"
+  },
+  "parent": "/area/medical/medbay"
+ },
+ "/area/medical/medbay/central": {
+  "vars": {
+   "name": "Medbay Central",
+   "iconState": "medbay"
+  },
+  "parent": "/area/medical/medbay"
+ },
+ "/area/medical/medbay/lobby": {
+  "vars": {
+   "name": "Medbay Lobby",
+   "iconState": "medbay"
+  },
+  "parent": "/area/medical/medbay"
+ },
+ "/area/medical/medbay/zone2": {
+  "vars": {
+   "name": "Medbay",
+   "iconState": "medbay2"
+  },
+  "parent": "/area/medical/medbay"
+ },
+ "/area/medical/morgue": {
+  "vars": {
+   "name": "Morgue",
+   "iconState": "morgue",
+   "ambientsounds": [
+    "sound/ambience/ambimo1.ogg",
+    "sound/ambience/ambimo2.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiodd.ogg",
+    "sound/ambience/ambimystery.ogg"
+   ]
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/patients_rooms": {
+  "vars": {
+   "name": "Patients' Rooms",
+   "iconState": "patients"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/patients_rooms/room_a": {
+  "vars": {
+   "name": "Patient Room A",
+   "iconState": "patients"
+  },
+  "parent": "/area/medical/patients_rooms"
+ },
+ "/area/medical/patients_rooms/room_b": {
+  "vars": {
+   "name": "Patient Room B",
+   "iconState": "patients"
+  },
+  "parent": "/area/medical/patients_rooms"
+ },
+ "/area/medical/sleeper": {
+  "vars": {
+   "name": "Medbay Treatment Center",
+   "iconState": "exam_room"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/storage": {
+  "vars": {
+   "name": "Medbay Storage",
+   "iconState": "medbay2"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/surgery": {
+  "vars": {
+   "name": "Surgery",
+   "iconState": "surgery"
+  },
+  "parent": "/area/medical"
+ },
+ "/area/medical/virology": {
+  "vars": {
+   "name": "Virology",
+   "iconState": "virology",
+   "flags1": 0
+  },
+  "parent": "/area/medical"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "/datum/duel": {
+  "vars": {
+   "state": 1,
+   "requiredDistance": 5,
+   "confirmations": [],
+   "fired": [],
+   "countdownLength": 10,
+   "countdownStep": 0
+  },
+  "parent": "/datum"
+ }
+}

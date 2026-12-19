@@ -1,0 +1,85 @@
+// Cinematics, from code/datums/cinematic.dm. A full-view sequence of station_explosion.dmi states (the nuke going
+// off, the station being corrupted by Nar'Sie...) shown to everyone or to a few watchers, with its sounds, and a
+// callback in the middle for whatever actually happens (the real explosion, the round ending). While one is playing
+// the watchers can't move.
+import { world } from "../engine/world";
+import type { Mob } from "../engine/mob";
+import { globalProc } from "../engine/datum";
+
+interface Step {
+  /** The state shown: a flick() or the screen's new icon_state. None for a step that is only a sound or a callback */
+  state?: string;
+  /** sleep() after the step, in deciseconds: the client plays the steps, and the server waits for them on game time */
+  wait: number;
+  /** flick(): play the state's animation once over the screen, at the dmi's delays, rather than set icon_state */
+  flick?: boolean;
+  /** cinematic_sound() at the start of the step */
+  sound?: string;
+  /** special(): the callback fires at the start of the step */
+  special?: boolean;
+}
+interface CinematicDef {
+  steps: Step[];
+  /** cleanup_time: how long the last screen stays up after content(), in deciseconds */
+  cleanup: number;
+}
+
+const BOOM = "sound/effects/explosion_distant";
+const INTRO_NUKE: Step = { state: "intro_nuke", wait: 35, flick: true };
+/** The station blows up and the summary waits under the explosion (nuke_win, selfdestruct, cult_nuke, annihilation) */
+const nukeBoom = (summary: string): Step[] => [INTRO_NUKE, { state: "station_explode_fade_red", wait: 0, flick: true, sound: BOOM, special: true }, { state: summary, wait: 0 }];
+// Each one's content(), step for step
+const CINEMATICS: Record<string, CinematicDef> = {
+  nuke_win: { cleanup: 300, steps: nukeBoom("summary_nukewin") },
+  nuke_miss: { cleanup: 300, steps: [INTRO_NUKE, { wait: 0, sound: BOOM, special: true }, { state: "station_intact_fade_red", wait: 0, flick: true }, { state: "summary_nukefail", wait: 0 }] },
+  // Also used for the blob
+  selfdestruct: { cleanup: 300, steps: nukeBoom("summary_selfdes") },
+  selfdestruct_miss: { cleanup: 300, steps: [INTRO_NUKE, { state: "station_intact", wait: 0, sound: BOOM, special: true }] },
+  malf: { cleanup: 300, steps: [{ state: "intro_malf", wait: 76, flick: true }, { state: "station_explode_fade_red", wait: 0, flick: true, sound: BOOM, special: true }, { state: "summary_malf", wait: 0 }] },
+  cult: { cleanup: 300, steps: [{ state: "", wait: 0 }, { state: "intro_cult", wait: 25, flick: true }, { wait: 28, sound: "sound/magic/enter_blood" }, { wait: 20, sound: "sound/machines/terminal_off" }, { state: "station_corrupted", wait: 70, flick: true, sound: "sound/effects/ghost" }, { wait: 0, special: true }] },
+  cult_nuke: { cleanup: 300, steps: nukeBoom("summary_cult") },
+  annihilation: { cleanup: 300, steps: nukeBoom("summary_totala") },
+  fake: { cleanup: 100, steps: [INTRO_NUKE, { state: "summary_selfdes", wait: 0, flick: true, sound: "sound/items/bikehorn", special: true }] },
+  no_core: { cleanup: 100, steps: [INTRO_NUKE, { state: "station_intact", wait: 100, flick: true, sound: "sound/ambience/signal" }] },
+  nuke_far: { cleanup: 0, steps: [{ wait: 0, sound: BOOM, special: true }] },
+  clownop: { cleanup: 100, steps: [INTRO_NUKE, { state: "summary_selfdes", wait: 0, flick: true, sound: "sound/items/airhorn", special: true }] },
+};
+
+/** subtypesof(/datum/cinematic), by id */
+export const cinematicIds = (): string[] => Object.keys(CINEMATICS);
+
+let playing: { global: boolean } | null = null;
+
+/** Cinematic(): play it to everyone ("world") or to a list of watchers. Resolves when it's over */
+export function playCinematic(id: string, watchers: Mob[] | "world", special?: () => void): Promise<void> {
+  const def = CINEMATICS[id];
+  if (!def) return Promise.resolve();
+  const global = watchers === "world";
+  // Can't play two global or local cinematics at the same time
+  if (playing && (playing.global || !global)) return Promise.resolve();
+  const me = { global };
+  playing = me;
+  const who = global ? [...world.mobs] : watchers;
+  // nuke_far shows nothing on screen, it's just the boom
+  const visible = def.steps.some((s) => s.state !== undefined) || def.cleanup > 0;
+  for (const m of who) {
+    m.notransform = true;
+    if (visible) m.client?.sendFx({ kind: "cinematic", icon: "icons/effects/station_explosion", steps: def.steps.map((s) => ({ state: s.state, ms: s.wait * 100, flick: s.flick })), duration: def.cleanup * 100 });
+  }
+  let at = 0;
+  for (const s of def.steps) {
+    const when = at;
+    if (s.sound) globalProc.addTimer(() => {
+      for (const m of global ? world.mobs : who) m.client?.sendSound({ file: s.sound!, volume: 100 });
+    }, when);
+    if (s.special && special) globalProc.addTimer(special, when);
+    at += s.wait;
+  }
+  return new Promise((resolve) => {
+    globalProc.addTimer(() => {
+      for (const m of who) m.notransform = false;
+      if (playing === me) playing = null;
+      resolve();
+    }, at + def.cleanup);
+  });
+}

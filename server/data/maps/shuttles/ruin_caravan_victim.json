@@ -1,0 +1,816 @@
+{
+  "name": "ruin_caravan_victim",
+  "size": [21, 11, 1],
+  "keys": {
+    "ap": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/obj/item/multitool"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/mineral/silver", "vars": {"amount": 25}},
+      {"type": "/obj/item/stack/sheet/mineral/silver", "vars": {"amount": 25}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "aP": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Crew Quarters"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "bg": [
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "bu": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Crew Cabins"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "bI": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/turf_decal/box/white/corners"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "caravantrade1_cargo", "name": "Cargo Blast Door Control", "pixelY": -24}},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/mineral/diamond", "vars": {"amount": 5}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "bR": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 4}},
+      {"type": "/obj/structure/sink", "vars": {"pixelY": 24}},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "ct": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "cx": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "cX": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "ec": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "eP": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "caravantrade1_cargo", "name": "Cargo Blast Door"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "fk": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/machinery/meter"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "fD": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "gs": [
+      {"type": "/obj/structure/closet/secure_closet/freezer", "vars": {"locked": 0, "name": "fridge"}},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer", "vars": {"pixelX": 3, "pixelY": -3}},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle"},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle", "vars": {"pixelX": 3, "pixelY": -3}},
+      {"type": "/obj/item/reagent_containers/food/snacks/pizzaslice/margherita", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/food/snacks/pizzaslice/margherita"},
+      {"type": "/obj/item/reagent_containers/food/snacks/chocolatebar"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "gw": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/mob_spawn/human/corpse/cargo_tech"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/turf/open/floor/plasteel/dark", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "hk": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "if": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/ranged/smg/space"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "jg": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Restroom"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "lt": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/metal/twenty"},
+      {"type": "/obj/item/stack/sheet/glass", "vars": {"amount": 10}},
+      {"type": "/obj/item/stack/rods/ten"},
+      {"type": "/obj/item/storage/box/lights/bulbs"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "lx": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged4"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "lC": [
+      {"type": "/obj/machinery/power/port_gen/pacman", "vars": {"anchored": 1}},
+      {"type": "/obj/item/wrench"},
+      {"type": "/obj/machinery/power/terminal"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 5}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "lM": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/structure/sign/warning/vacuum", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "mo": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "mw": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": -24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "mZ": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan/trade1", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "oj": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "ot": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "oS": [
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "pR": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "qp": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "qM": [
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 4, "pixelX": -24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "rF": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "sf": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/packageWrap"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/obj/item/flashlight", "vars": {"pixelX": 1, "pixelY": 5}},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "si": [
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/airlock/locked"},
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"idTag": "caravantrade1_bolt"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "ss": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/belt/utility"},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 29}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "tg": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "ur": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "uA": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 8, "pixelX": 24}},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "caravantrade1_cabin1", "name": "Cabin Bolt Control", "normaldoorcontrol": 1, "pixelX": -25, "pixelY": 6, "specialfunctions": 4}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "uS": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/ranged/smg/space"},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "vt": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "xz": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "yn": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/mineral/titanium", "vars": {"amount": 20}},
+      {"type": "/obj/item/stack/sheet/mineral/titanium", "vars": {"amount": 20}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "yC": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "caravantrade1_bolt", "name": "External Bolt Control", "normaldoorcontrol": 1, "pixelX": -25, "pixelY": 8, "specialfunctions": 4}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "zd": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/machinery/atmospherics/components/unary/tank/air", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "zy": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Ax": [
+      {"type": "/obj/item/stack/sheet/metal/fifty"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched2"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "AM": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/door/airlock/command", "vars": {"name": "Bridge"}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "AX": [
+      {"type": "/obj/effect/turf_decal/box/white/corners"},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/glass/fifty"},
+      {"type": "/obj/item/stack/sheet/glass/fifty"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Bu": [
+      {"type": "/obj/item/stack/sheet/mineral/titanium"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged1"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Bx": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/donkpockets", "vars": {"pixelX": 6, "pixelY": 6}},
+      {"type": "/obj/item/trash/plate", "vars": {"pixelX": -5, "pixelY": -3}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "BN": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Engine Room"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "CR": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "CU": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "floorscorched1"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Dt": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 10}},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "DQ": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/mineral/gold", "vars": {"amount": 25}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "El": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Eo": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/item/stack/sheet/mineral/titanium"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "EI": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/melee/sword/space/stormtrooper"},
+      {"type": "/turf/open/floor/plasteel/dark", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "EQ": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 4, "pixelX": 24}},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/ranged/smg/space"},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "EW": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "caravantrade1_bridge", "name": "Ship Blast Door Control"}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "EZ": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Fv": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Fx": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"iconState": "singular"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "GJ": [
+      {"type": "/obj/machinery/firealarm", "vars": {"pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Hv": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Ib": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Ja": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Jv": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "Ko": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/tank/internals/oxygen"},
+      {"type": "/obj/item/radio"},
+      {"type": "/obj/item/clothing/mask/gas"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "KC": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/right", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "KX": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/left", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "LK": [
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "LM": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "caravantrade1_bridge"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "LX": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/door_assembly/door_assembly_min", "vars": {"anchored": 1, "density": 0, "name": "broken airlock"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Mb": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "NL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave", "vars": {"pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "NY": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "caravantrade1_cargo", "name": "Cargo Blast Door"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Od": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/paper_bin", "vars": {"pixelX": 6, "pixelY": 6}},
+      {"type": "/obj/item/pen", "vars": {"pixelX": 6, "pixelY": 6}},
+      {"type": "/obj/item/folder/yellow", "vars": {"pixelX": -6}},
+      {"type": "/obj/item/gps", "vars": {"gpstag": "Distress Signal"}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Ov": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged2"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Ow": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/computer/shuttle/caravan/trade1", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "OK": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/mineral/uranium", "vars": {"amount": 10}},
+      {"type": "/obj/item/stack/sheet/mineral/uranium", "vars": {"amount": 10}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "PM": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 8, "pixelX": 24}},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "caravantrade1_cabin2", "name": "Cabin Bolt Control", "normaldoorcontrol": 1, "pixelX": -25, "pixelY": 6, "specialfunctions": 4}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Qk": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 10}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Qs": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 4, "name": "Small Freighter APC", "pixelX": 24, "startCharge": 0}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "QY": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/cell_charger"},
+      {"type": "/obj/machinery/firealarm", "vars": {"pixelY": 24}},
+      {"type": "/obj/item/stack/cable_coil", "vars": {"pixelX": 12, "pixelY": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Rw": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"idTag": "caravantrade1_cabin2", "name": "Cabin 2"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "RI": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "RN": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/machinery/space_heater"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg3"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Su": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged3"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Td": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "TP": [
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/item/stack/sheet/metal/fifty"},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Ut": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "UW": [
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 8, "pixelX": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "VD": [
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/obj/effect/mapping_helpers/airlock/locked"},
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"idTag": "caravantrade1_bolt"}},
+      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 250, "dir": 2, "dwidth": 5, "height": 11, "id": "caravantrade1", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "Small Freighter", "portDirection": 8, "preferredDirection": 4, "width": 21}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "VN": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "VT": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Wm": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"idTag": "caravantrade1_cabin1", "name": "Cabin 1"}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "WU": [
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 4, "pixelX": -24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/mob_spawn/human/corpse/cargo_tech"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "WX": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/plasteel/twenty"},
+      {"type": "/obj/item/stack/sheet/plasteel/twenty"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "damaged5"}},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "WZ": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Xh": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "caravantrade1_cargo", "name": "Cargo Blast Door"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Xt": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "XI": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "Zk": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/airless"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ],
+    "ZZ": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/rglass", "vars": {"amount": 20}},
+      {"type": "/obj/item/stack/sheet/rglass", "vars": {"amount": 20}},
+      {"type": "/turf/open/floor/plasteel/airless/dark"},
+      {"type": "/area/shuttle/caravan/freighter1"}
+    ]
+  },
+  "levels": [
+    [
+      "Jv Fv El El El El LM El El El LM LM LM El El VD Fv Jv Jv Jv Jv",
+      "KX mo RN oj BN GJ Mb bg bu cx pR Dt gs NL El lM El El LM LM Jv",
+      "vt mo lC ec El Rw El Wm El El El WU cX Bx El si El Ja Od LM LM",
+      "vt mo WZ Qs El PM El uA El bR jg Hv EQ El El yC El qM EI mZ LM",
+      "vt mo lt UW El El El Fv El El El rF VT aP Ib qp AM Xt gw Ow LM",
+      "KC mo zd fk BN Qk ss sf QY ap El LX El El LK Ko El mw EW LM LM",
+      "Fv El El El El ct CU VT if VN CU Bu XI El El LM El El LM LM Jv",
+      "Jv KX mo OK DQ Zk ZZ ot Ax lx xz CR Ut zy Jv Jv Jv Jv Jv Jv Jv",
+      "Jv vt mo ax oS uS hk hk yn TP Ov Fx Td fD Jv Jv Jv Jv Jv Jv Jv",
+      "Jv KC mo tg bI EZ RI AX Su WX Td fD fD fD Jv Jv Jv Jv Jv Jv Jv",
+      "Jv Jv Fv El El eP NY Xh eP Xh ur Eo fD Jv Jv Jv Jv Jv Jv Jv Jv"
+    ]
+  ]
+}

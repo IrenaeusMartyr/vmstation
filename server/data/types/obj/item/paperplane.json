@@ -1,0 +1,26 @@
+{
+ "/obj/item/paperplane": {
+  "vars": {
+   "name": "paper plane",
+   "desc": "Paper, folded in the shape of a plane.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "paperplane",
+   "throwRange": 7,
+   "throwSpeed": 1,
+   "throwforce": 0,
+   "wClass": 1,
+   "resistanceFlags": 4,
+   "maxIntegrity": 50,
+   "hitProbability": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/paperplane/syndicate": {
+  "vars": {
+   "desc": "Paper, masterfully folded in the shape of a plane.",
+   "throwforce": 20,
+   "hitProbability": 100
+  },
+  "parent": "/obj/item/paperplane"
+ }
+}

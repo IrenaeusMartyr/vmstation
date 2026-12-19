@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "debug": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bubbleplush": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carpplush": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushvar": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "narplush": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushie_snake": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushie_lizard": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushie_slime": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushie_nuke": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushie_awake": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushie_h": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

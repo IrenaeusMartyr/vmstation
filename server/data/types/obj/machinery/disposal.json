@@ -1,0 +1,51 @@
+{
+ "/obj/machinery/disposal": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/disposal.dmi",
+   "density": true,
+   "armor": {
+    "melee": 25,
+    "bullet": 10,
+    "laser": 10,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 90,
+    "acid": 30
+   },
+   "maxIntegrity": 200,
+   "resistanceFlags": 2,
+   "interactionFlagsMachine": 29,
+   "objFlags": 132,
+   "radFlags": 3,
+   "fullPressure": false,
+   "pressureCharging": true,
+   "flush": 0,
+   "trunk": null,
+   "flushing": 0,
+   "flushEveryTicks": 30,
+   "flushCount": 0,
+   "lastSound": 0
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/disposal/bin": {
+  "vars": {
+   "name": "disposal unit",
+   "desc": "A pneumatic waste disposal unit.",
+   "iconState": "disposal"
+  },
+  "parent": "/obj/machinery/disposal"
+ },
+ "/obj/machinery/disposal/deliveryChute": {
+  "vars": {
+   "name": "delivery chute",
+   "desc": "A chute for big and small packages alike!",
+   "density": true,
+   "iconState": "intake",
+   "pressureCharging": false
+  },
+  "parent": "/obj/machinery/disposal"
+ }
+}

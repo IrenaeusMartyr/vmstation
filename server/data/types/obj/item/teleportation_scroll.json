@@ -1,0 +1,24 @@
+{
+ "/obj/item/teleportation_scroll": {
+  "vars": {
+   "name": "scroll of teleportation",
+   "desc": "A scroll for moving around.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "scroll",
+   "uses": 4,
+   "wClass": 2,
+   "itemState": "paper",
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/teleportation_scroll/apprentice": {
+  "vars": {
+   "name": "lesser scroll of teleportation",
+   "uses": 1
+  },
+  "parent": "/obj/item/teleportation_scroll"
+ }
+}

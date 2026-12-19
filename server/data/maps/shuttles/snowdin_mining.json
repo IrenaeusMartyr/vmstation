@@ -1,0 +1,59 @@
+{
+  "name": "snowdin_mining",
+  "size": [5, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Elevator Access"}},
+      {"type": "/obj/docking_port/mobile/elevator", "vars": {"dir": 4, "dwidth": 2, "height": 5, "id": "snowdin_mining", "name": "mining elevator", "width": 5}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ],
+    "b": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Elevator Access"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/computer/shuttle/snowdin/mining"},
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ],
+    "j": [
+      {"type": "/turf/closed/wall/rust"},
+      {"type": "/area/shuttle/snowdin/elevator2"}
+    ]
+  },
+  "levels": [
+    [
+      "j b c b d",
+      "b e f g b",
+      "a f f f c",
+      "b i f f b",
+      "d b c b j"
+    ]
+  ]
+}

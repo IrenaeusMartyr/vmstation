@@ -1,0 +1,16 @@
+{
+ "/turf/baseturf_skipover": {
+  "vars": {
+   "name": "Baseturf skipover placeholder",
+   "desc": "This shouldn't exist"
+  },
+  "parent": "/turf"
+ },
+ "/turf/baseturf_skipover/shuttle": {
+  "vars": {
+   "name": "Shuttle baseturf skipover",
+   "desc": "Acts as the bottom of the shuttle, if this isn't here the shuttle floor is broken through."
+  },
+  "parent": "/turf/baseturf_skipover"
+ }
+}

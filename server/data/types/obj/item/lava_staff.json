@@ -1,0 +1,32 @@
+{
+ "/obj/item/lava_staff": {
+  "vars": {
+   "name": "staff of lava",
+   "desc": "The ability to fill the emergency shuttle with lava. What more could you want out of life?",
+   "iconState": "staffofstorms",
+   "itemState": "staffofstorms",
+   "lefthandFile": "icons/mob/inhands/weapons/staves_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi",
+   "icon": "icons/obj/guns/magic.dmi",
+   "slotFlags": 1024,
+   "wClass": 4,
+   "force": 25,
+   "damtype": "fire",
+   "resistanceFlags": 35,
+   "hitsound": "sound/weapons/sear.ogg",
+   "turfType": {
+    "$type": "/turf/open/lava/smooth"
+   },
+   "transformString": "lava",
+   "resetTurfType": {
+    "$type": "/turf/open/floor/plating/asteroid/basalt"
+   },
+   "resetString": "basalt",
+   "createCooldown": 100,
+   "createDelay": 30,
+   "resetCooldown": 50,
+   "timer": 0
+  },
+  "parent": "/obj/item"
+ }
+}

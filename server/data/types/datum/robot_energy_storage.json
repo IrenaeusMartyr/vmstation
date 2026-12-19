@@ -1,0 +1,54 @@
+{
+ "/datum/robot_energy_storage": {
+  "vars": {
+   "name": "Generic energy storage",
+   "maxEnergy": 30000,
+   "rechargeRate": 1000
+  },
+  "parent": "/datum"
+ },
+ "/datum/robot_energy_storage/beacon": {
+  "vars": {
+   "maxEnergy": 30,
+   "rechargeRate": 1,
+   "name": "Marker Beacon Storage"
+  },
+  "parent": "/datum/robot_energy_storage"
+ },
+ "/datum/robot_energy_storage/glass": {
+  "vars": {
+   "name": "Glass Synthesizer"
+  },
+  "parent": "/datum/robot_energy_storage"
+ },
+ "/datum/robot_energy_storage/medical": {
+  "vars": {
+   "maxEnergy": 2500,
+   "rechargeRate": 250,
+   "name": "Medical Synthesizer"
+  },
+  "parent": "/datum/robot_energy_storage"
+ },
+ "/datum/robot_energy_storage/metal": {
+  "vars": {
+   "name": "Metal Synthesizer"
+  },
+  "parent": "/datum/robot_energy_storage"
+ },
+ "/datum/robot_energy_storage/pipe_cleaner": {
+  "vars": {
+   "maxEnergy": 50,
+   "rechargeRate": 2,
+   "name": "Pipe Cleaner Synthesizer"
+  },
+  "parent": "/datum/robot_energy_storage"
+ },
+ "/datum/robot_energy_storage/wire": {
+  "vars": {
+   "maxEnergy": 50,
+   "rechargeRate": 2,
+   "name": "Wire Synthesizer"
+  },
+  "parent": "/datum/robot_energy_storage"
+ }
+}

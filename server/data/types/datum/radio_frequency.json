@@ -1,0 +1,8 @@
+{
+ "/datum/radio_frequency": {
+  "vars": {
+   "devices": []
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "/obj/item/transfer_valve": {
+  "vars": {
+   "icon": "icons/obj/assemblies.dmi",
+   "name": "tank transfer valve",
+   "iconState": "valve_1",
+   "itemState": "ttv",
+   "lefthandFile": "icons/mob/inhands/weapons/bombs_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/bombs_righthand.dmi",
+   "desc": "Regulates the transfer of air between two tanks.",
+   "wClass": 4,
+   "attacher": null,
+   "valveOpen": false,
+   "toggle": 1
+  },
+  "parent": "/obj/item"
+ }
+}

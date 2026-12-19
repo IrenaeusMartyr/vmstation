@@ -1,0 +1,22 @@
+{
+ "/datum/centcom_podlauncher": {
+  "vars": {
+   "launchClone": false,
+   "launchChoice": 1,
+   "explosionChoice": 0,
+   "damageChoice": 0,
+   "launcherActivated": false,
+   "effectBurst": false,
+   "effectAnnounce": true,
+   "numTurfs": 0,
+   "launchCounter": 1,
+   "orderedArea": [],
+   "acceptableTurfs": [],
+   "launchList": [],
+   "selector": {
+    "$raw": "new()"
+   }
+  },
+  "parent": "/datum"
+ }
+}

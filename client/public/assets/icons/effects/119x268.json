@@ -1,0 +1,12 @@
+{
+ "width": 119,
+ "height": 268,
+ "columns": 1,
+ "states": {
+  "inath-neq": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

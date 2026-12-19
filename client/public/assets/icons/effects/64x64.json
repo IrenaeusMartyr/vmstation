@@ -1,0 +1,91 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 10,
+ "states": {
+  "ratvarspearbreak": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2
+   ],
+   "loop": 1
+  },
+  "drake_statue": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drake_statue_falling": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismhex1": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismhex2": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismhex3": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismhex4": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismhex5": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismhex6": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismhex7": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "curse": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 18,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  }
+ }
+}

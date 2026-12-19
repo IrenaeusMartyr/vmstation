@@ -1,0 +1,157 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "tile": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fr_tile": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_grass": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile-carpet": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile-wood": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_plasma": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_uranium": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_silver": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_bananium": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_diamond": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_noslip": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile-sepia": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile-bluespace": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_space": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_wire": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_e": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_pod": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_poddark": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_podlight": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_shuttle": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_darkshuttle": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_brass": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_gold": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_bcircuit": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_gcircuit": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_rcircuit": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_basalt": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile-carpet-black": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_pit": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile_snow": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

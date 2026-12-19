@@ -1,0 +1,77 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "pipe_intact": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe_exposed": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "generic": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red_white": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grey": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "generic_map": {
+   "offset": 14,
+   "dirs": 4,
+   "frames": 1
+  },
+  "orange_map": {
+   "offset": 18,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blue_map": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 1
+  },
+  "red_map": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "red_white_map": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "grey_map": {
+   "offset": 34,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

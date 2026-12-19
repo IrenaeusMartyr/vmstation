@@ -1,0 +1,45 @@
+{
+  "name": "hilbertshotelempty",
+  "size": [16, 15, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/open/space/bluespace"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "b": [
+      {"type": "/turf/closed/indestructible/hotelwall"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "c": [
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "d": [
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "e": [
+      {"type": "/turf/closed/indestructible/hoteldoor"},
+      {"type": "/area/hilbertshotel"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a",
+      "a b b b b b b b b b b b b b b a",
+      "a b c c c c c b c c c c c c b a",
+      "a b c c c c c b c c c c c c b a",
+      "a b c c c c c b c c c c c c b a",
+      "a b c c c c c c c c c c c c b a",
+      "a e c c c c c b c c c c c c b a",
+      "a b c c c c c b c b b b b b b a",
+      "a b c c c c c b d d d d d d b a",
+      "a b c c c c c b d d d d d d b a",
+      "a b c c c c c b d d d d d d b a",
+      "a b c c c c c b d d d d d d b a",
+      "a b c c c c c b d d d d d d b a",
+      "a b b b b b b b b b b b b b b a",
+      "a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+ "/obj/structure/extinguisher_cabinet": {
+  "vars": {
+   "name": "extinguisher cabinet",
+   "desc": "A small wall mounted cabinet designed to hold a fire extinguisher.",
+   "icon": "icons/obj/wallmounts.dmi",
+   "iconState": "extinguisher_closed",
+   "anchored": true,
+   "density": false,
+   "maxIntegrity": 200,
+   "integrityFailure": 50,
+   "opened": false
+  },
+  "parent": "/obj/structure"
+ }
+}

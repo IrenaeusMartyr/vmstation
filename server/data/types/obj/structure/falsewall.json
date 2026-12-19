@@ -1,0 +1,401 @@
+{
+ "/obj/structure/falsewall": {
+  "vars": {
+   "name": "wall",
+   "desc": "A huge chunk of metal used to separate rooms.",
+   "anchored": true,
+   "icon": "icons/turf/walls/wall.dmi",
+   "iconState": "wall",
+   "layer": 2.5,
+   "density": true,
+   "opacity": 1,
+   "maxIntegrity": 100,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall"
+    },
+    {
+     "$type": "/turf/closed/wall/r_wall"
+    },
+    {
+     "$type": "/obj/structure/falsewall"
+    },
+    {
+     "$type": "/obj/structure/falsewall/brass"
+    },
+    {
+     "$type": "/obj/structure/falsewall/reinforced"
+    },
+    {
+     "$type": "/turf/closed/wall/rust"
+    },
+    {
+     "$type": "/turf/closed/wall/r_wall/rust"
+    },
+    {
+     "$type": "/turf/closed/wall/clockwork"
+    }
+   ],
+   "smooth": 1,
+   "canBeUnanchored": false,
+   "CanAtmosPass": -2,
+   "radFlags": 3,
+   "radInsulation": 0.7,
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "mineralAmount": 2,
+   "walltype": {
+    "$type": "/turf/closed/wall"
+   },
+   "girderType": {
+    "$type": "/obj/structure/girder/displaced"
+   },
+   "opening": false
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/falsewall/abductor": {
+  "vars": {
+   "name": "alien wall",
+   "desc": "A wall with alien alloy plating.",
+   "icon": "icons/turf/walls/abductor_wall.dmi",
+   "iconState": "abductor",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/abductor"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/abductor"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/abductor"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/bananium": {
+  "vars": {
+   "name": "bananium wall",
+   "desc": "A wall with bananium plating. Honk!",
+   "icon": "icons/turf/walls/bananium_wall.dmi",
+   "iconState": "bananium",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/bananium"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/bananium"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/bananium"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/bananium"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/brass": {
+  "vars": {
+   "name": "clockwork wall",
+   "desc": "A huge chunk of warm metal. The clanging of machinery emanates from within.",
+   "icon": "icons/turf/walls/clockwork_wall.dmi",
+   "iconState": "clockwork_wall",
+   "resistanceFlags": 34,
+   "mineralAmount": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/effect/clockwork/overlay/wall"
+    },
+    {
+     "$type": "/obj/structure/falsewall/brass"
+    }
+   ],
+   "girderType": {
+    "$type": "/obj/structure/destructible/clockwork/wall_gear/displaced"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/clockwork"
+   },
+   "mineral": {
+    "$type": "/obj/item/stack/tile/brass"
+   }
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/diamond": {
+  "vars": {
+   "name": "diamond wall",
+   "desc": "A wall with diamond plating. You monster.",
+   "icon": "icons/turf/walls/diamond_wall.dmi",
+   "iconState": "diamond",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/diamond"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/diamond"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/diamond"
+    }
+   ],
+   "maxIntegrity": 800
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/gold": {
+  "vars": {
+   "name": "gold wall",
+   "desc": "A wall with gold plating. Swag!",
+   "icon": "icons/turf/walls/gold_wall.dmi",
+   "iconState": "gold",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/gold"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/gold"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/gold"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/gold"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/iron": {
+  "vars": {
+   "name": "rough metal wall",
+   "desc": "A wall with rough metal plating.",
+   "icon": "icons/turf/walls/iron_wall.dmi",
+   "iconState": "iron",
+   "mineral": {
+    "$type": "/obj/item/stack/rods"
+   },
+   "mineralAmount": 5,
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/iron"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/iron"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/iron"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/plasma": {
+  "vars": {
+   "name": "plasma wall",
+   "desc": "A wall with plasma plating. This is definitely a bad idea.",
+   "icon": "icons/turf/walls/plasma_wall.dmi",
+   "iconState": "plasma",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/plasma"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/plasma"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/plasma"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/plastitanium": {
+  "vars": {
+   "name": "wall",
+   "desc": "An evil wall of plasma and titanium.",
+   "icon": "icons/turf/walls/plastitanium_wall.dmi",
+   "iconState": "shuttle",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/plastitanium"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/plastitanium"
+   },
+   "smooth": 2,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/plastitanium"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock/shuttle"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle"
+    },
+    {
+     "$type": "/obj/structure/shuttle/engine/heater"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/reinforced": {
+  "vars": {
+   "name": "reinforced wall",
+   "desc": "A huge chunk of reinforced metal used to separate rooms.",
+   "icon": "icons/turf/walls/reinforced_wall.dmi",
+   "iconState": "r_wall",
+   "walltype": {
+    "$type": "/turf/closed/wall/r_wall"
+   },
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/plasteel"
+   }
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/sandstone": {
+  "vars": {
+   "name": "sandstone wall",
+   "desc": "A wall with sandstone plating. Rough.",
+   "icon": "icons/turf/walls/sandstone_wall.dmi",
+   "iconState": "sandstone",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/sandstone"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/sandstone"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/sandstone"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/sandstone"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/silver": {
+  "vars": {
+   "name": "silver wall",
+   "desc": "A wall with silver plating. Shiny.",
+   "icon": "icons/turf/walls/silver_wall.dmi",
+   "iconState": "silver",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/silver"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/silver"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/silver"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/titanium": {
+  "vars": {
+   "name": "wall",
+   "desc": "A light-weight titanium wall used in shuttles.",
+   "icon": "icons/turf/walls/shuttle_wall.dmi",
+   "iconState": "shuttle",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/titanium"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/titanium"
+   },
+   "smooth": 2,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/titanium"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock/shuttle"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle"
+    },
+    {
+     "$type": "/obj/structure/shuttle/engine/heater"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/uranium": {
+  "vars": {
+   "name": "uranium wall",
+   "desc": "A wall with uranium plating. This is probably a bad idea.",
+   "icon": "icons/turf/walls/uranium_wall.dmi",
+   "iconState": "uranium",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/uranium"
+   },
+   "active": null,
+   "lastEvent": 0,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/uranium"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/uranium"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ },
+ "/obj/structure/falsewall/wood": {
+  "vars": {
+   "name": "wooden wall",
+   "desc": "A wall with wooden plating. Stiff.",
+   "icon": "icons/turf/walls/wood_wall.dmi",
+   "iconState": "wood",
+   "mineral": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "walltype": {
+    "$type": "/turf/closed/wall/mineral/wood"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/falsewall/wood"
+    },
+    {
+     "$type": "/turf/closed/wall/mineral/wood"
+    }
+   ]
+  },
+  "parent": "/obj/structure/falsewall"
+ }
+}

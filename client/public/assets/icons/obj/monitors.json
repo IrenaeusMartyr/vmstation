@@ -1,0 +1,167 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "alarm0": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    5.0,
+    1.0,
+    1.0,
+    10.0,
+    2.0,
+    1.0
+   ]
+  },
+  "alarm1": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "alarmp": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alarmx": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alarm2": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "alarm_b2": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alarm_b1": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alarm_bitem": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fire_b2": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_b1": {
+   "offset": 61,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_b0": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire0": {
+   "offset": 69,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firex": {
+   "offset": 73,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_bitem": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fire_overlay": {
+   "offset": 78,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_0": {
+   "offset": 82,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_1": {
+   "offset": 86,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_2": {
+   "offset": 90,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "fire_3": {
+   "offset": 98,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "fire_off": {
+   "offset": 106,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_on": {
+   "offset": 110,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "fire_emagged": {
+   "offset": 118,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    5.0,
+    5.0,
+    3.0,
+    5.0,
+    2.0,
+    5.0
+   ]
+  },
+  "auth_off": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "auth_on": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

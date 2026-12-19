@@ -1,0 +1,35 @@
+<!-- imported from https://tgstation13.org/wiki/Map_Merger (revision 24624 of 2019-01-19, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>/tg/station uses a tool called the <b>Map Merger</b> to minimize differences between versions of maps and lay them out in a format known as TGM, developed by Remie. This makes changes easier for maintainers to review and less likely to conflict with changes made by others.
+</p><p>There are two ways of running the tool, each requiring some amount of setup. If you have trouble or need help, ask in <a href="/wiki/Community" class="mw-redirect" title="Community">#coderbus</a>.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Basic_Setup"><span class="tocnumber">1</span> <span class="toctext">Basic Setup</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#Manual_Use"><span class="tocnumber">2</span> <span class="toctext">Manual Use</span></a>
+</li>
+<li class="toclevel-1 tocsection-3"><a href="#Gotchas"><span class="tocnumber">3</span> <span class="toctext">Gotchas</span></a>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="Basic_Setup">Basic Setup</span></h2>
+<ol><li><b>Install Python 3.6</b>: If you don't already have Python installed, <a rel="nofollow" class="external text" href="https://www.python.org/downloads/">download and install</a> version 3.6 or later.</li>
+<li><b>Ensure Python is in your PATH</b>: For Windows users, ensure that you check the "Add Python 3.6 to PATH" option in the installer. - see <a rel="nofollow" class="external text" href="https://file.house/DA6H.png">here for example</a></li>
+<li><b>Install dependencies</b>: For Windows users, run <code>tools/mapmerge2/requirements-install.bat</code>. Non-Windows or advanced users can manually run <code>python -m pip install tools/mapmerge2/requirements.txt</code>.</li></ol>
+<h2><span id="Use_as_a_Git_Commit_Hook_.28preferred.29"></span><span class="mw-headline" id="Use_as_a_Git_Commit_Hook_(preferred)">Use as a Git Commit Hook (preferred)</span></h2>
+<p>This method requires slightly more setup, and requires you to be using git rather than just downloading the source, but requires no manual intervention after setup. For this reason, it is the recommended method.
+</p>
+<ol><li><b>Install the hook</b>: Windows users run <code>tools/hooks/install.bat</code>. Other platforms run <code>tools/hooks/install.sh</code>.</li></ol>
+<p>Now, any time you create a commit, the map merger runs automatically and bases your changes on top of the previous version of the map stored in git. The dialog box or console output of the commit will show the map merger's log. You can check the git commit log to review changes, or run <code>tools/mapmerge2/precommit.py</code> manually to review changes before comitting.
+</p>
+<h2><span class="mw-headline" id="Manual_Use">Manual Use</span></h2>
+<p>This is the older method, and is simpler but requires careful manual use each time you want to make changes to the map. Each time you want to edit a map, follow these steps:
+</p>
+<ol><li><b>Prepare maps</b>: Run <code>tools/mapmerge2/Prepare Maps.bat</code> to save a backup of all maps in their current state.</li>
+<li><b>Make your changes</b>: Don't forget to save.</li>
+<li><b>Exit DreamMaker</b>: Optional, but ensures that you don't accidentally undo the map merger's work.</li>
+<li><b>Run the map merger</b>: Run <code>tools/mapmerge2/mapmerge.bat</code> and select the map you edited to merge.</li></ol>
+<h2><span class="mw-headline" id="Gotchas">Gotchas</span></h2>
+<p>Leaving the map open in DreamMaker or reviewing it after running the map merger makes it possible to accidentally save and overwrite the merged map with an unmerged map. Close DreamMaker entirely before running the map merger or be extra-careful not to overwrite the changes the map merger made.
+</p>

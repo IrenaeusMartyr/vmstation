@@ -1,0 +1,70 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "meson": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thermal": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthhud": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securityhud": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "elecarm": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "charger_charge": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "charger_draw": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "connector": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hugmodule": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lollipop": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,302 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "detective": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boots": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "white": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chef": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jackboots": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wizard": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clown": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "galoshes": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brown": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "black": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange1": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tourist": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magboots-old0": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magboots-old1": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magboots0": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magboots1": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninja": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "green": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purple": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rain_bow": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mime": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yellow": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cultalt": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "laceups": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roman": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "advmag0": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "advmag1": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndiemag0": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndiemag1": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clown_prototype_off": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clown_prototype_on": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "winterboots": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "workboots": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "griffinboots": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "galoshes_dry": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadowling": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader-red": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader-blue": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explorer": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetboots": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightshoes": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ysing": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bsing": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bling": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jester_shoes": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wheelys": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kindleKicks": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rus_shoes": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cowboy_brown": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cowboy_black": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cowboy_white": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cowboy_fancy": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizardboots_green": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizardboots_blue": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

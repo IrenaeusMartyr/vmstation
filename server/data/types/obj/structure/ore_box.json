@@ -1,0 +1,13 @@
+{
+ "/obj/structure/ore_box": {
+  "vars": {
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "orebox",
+   "name": "ore box",
+   "desc": "A heavy wooden box, which can be filled with a lot of ores.",
+   "density": true,
+   "pressureResistance": 506.625
+  },
+  "parent": "/obj/structure"
+ }
+}

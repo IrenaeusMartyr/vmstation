@@ -1,0 +1,57 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "bible": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "scrapbook": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "koran": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "kingyellow": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "scientology": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ithaqua": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "melted": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "necronomicon": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "demonomicon": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "newspaper": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

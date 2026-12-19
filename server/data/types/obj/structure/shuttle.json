@@ -1,0 +1,136 @@
+{
+ "/obj/structure/shuttle": {
+  "vars": {
+   "name": "shuttle",
+   "icon": "icons/turf/shuttle.dmi",
+   "resistanceFlags": 35,
+   "maxIntegrity": 500,
+   "armor": {
+    "melee": 100,
+    "bullet": 10,
+    "laser": 10,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 70
+   }
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/shuttle/engine": {
+  "vars": {
+   "name": "engine",
+   "desc": "A bluespace engine used to make shuttles move.",
+   "density": true,
+   "anchored": true,
+   "enginePower": 1,
+   "state": 2
+  },
+  "parent": "/obj/structure/shuttle"
+ },
+ "/obj/structure/shuttle/engine/heater": {
+  "vars": {
+   "name": "engine heater",
+   "iconState": "heater",
+   "desc": "Directs energy into compressed particles in order to power engines.",
+   "enginePower": 0
+  },
+  "parent": "/obj/structure/shuttle/engine"
+ },
+ "/obj/structure/shuttle/engine/huge": {
+  "vars": {
+   "name": "engine",
+   "opacity": 1,
+   "icon": "icons/obj/3x3.dmi",
+   "iconState": "huge_engine",
+   "desc": "An extremely large bluespace engine used to propel extremely large ships.",
+   "boundWidth": 96,
+   "boundHeight": 96,
+   "appearanceFlags": 0
+  },
+  "parent": "/obj/structure/shuttle/engine"
+ },
+ "/obj/structure/shuttle/engine/large": {
+  "vars": {
+   "name": "engine",
+   "opacity": 1,
+   "icon": "icons/obj/2x2.dmi",
+   "iconState": "large_engine",
+   "desc": "A very large bluespace engine used to propel very large ships.",
+   "boundWidth": 64,
+   "boundHeight": 64,
+   "appearanceFlags": 0
+  },
+  "parent": "/obj/structure/shuttle/engine"
+ },
+ "/obj/structure/shuttle/engine/platform": {
+  "vars": {
+   "name": "engine platform",
+   "iconState": "platform",
+   "desc": "A platform for engine components.",
+   "enginePower": 0
+  },
+  "parent": "/obj/structure/shuttle/engine"
+ },
+ "/obj/structure/shuttle/engine/propulsion": {
+  "vars": {
+   "name": "propulsion engine",
+   "iconState": "propulsion",
+   "desc": "A standard reliable bluespace engine used by many forms of shuttles.",
+   "opacity": 1
+  },
+  "parent": "/obj/structure/shuttle/engine"
+ },
+ "/obj/structure/shuttle/engine/propulsion/burst": {
+  "vars": {
+   "name": "burst engine",
+   "desc": "An engine that releases a large bluespace burst to propel it."
+  },
+  "parent": "/obj/structure/shuttle/engine/propulsion"
+ },
+ "/obj/structure/shuttle/engine/propulsion/burst/cargo": {
+  "vars": {
+   "state": 0,
+   "anchored": false
+  },
+  "parent": "/obj/structure/shuttle/engine/propulsion/burst"
+ },
+ "/obj/structure/shuttle/engine/propulsion/burst/left": {
+  "vars": {
+   "name": "left burst engine",
+   "iconState": "burst_l"
+  },
+  "parent": "/obj/structure/shuttle/engine/propulsion/burst"
+ },
+ "/obj/structure/shuttle/engine/propulsion/burst/right": {
+  "vars": {
+   "name": "right burst engine",
+   "iconState": "burst_r"
+  },
+  "parent": "/obj/structure/shuttle/engine/propulsion/burst"
+ },
+ "/obj/structure/shuttle/engine/propulsion/left": {
+  "vars": {
+   "name": "left propulsion engine",
+   "iconState": "propulsion_l"
+  },
+  "parent": "/obj/structure/shuttle/engine/propulsion"
+ },
+ "/obj/structure/shuttle/engine/propulsion/right": {
+  "vars": {
+   "name": "right propulsion engine",
+   "iconState": "propulsion_r"
+  },
+  "parent": "/obj/structure/shuttle/engine/propulsion"
+ },
+ "/obj/structure/shuttle/engine/router": {
+  "vars": {
+   "name": "engine router",
+   "iconState": "router",
+   "desc": "Redirects around energized particles in engine structures."
+  },
+  "parent": "/obj/structure/shuttle/engine"
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "/obj/item/construction": {
+  "vars": {
+   "name": "not for ingame use",
+   "desc": "A device used to rapidly build and deconstruct. Reload with metal, plasteel, glass or compressed matter cartridges.",
+   "opacity": 0,
+   "density": false,
+   "anchored": false,
+   "flags1": 32,
+   "itemFlags": 128,
+   "force": 0,
+   "throwforce": 10,
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 100000
+   },
+   "reqAccessTxt": "11",
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 50
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/construction/rcd": {
+  "vars": {
+   "name": "rapid-construction-device (RCD)",
+   "icon": "icons/obj/tools.dmi",
+   "iconState": "rcd",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "customPrice": 150,
+   "maxMatter": 160,
+   "itemFlags": 160,
+   "hasAmmobar": true
+  },
+  "parent": "/obj/item/construction"
+ },
+ "/obj/item/construction/rcd/arcd": {
+  "vars": {
+   "name": "advanced rapid-construction-device (ARCD)",
+   "desc": "A prototype RCD with ranged capability and extended capacity. Reload with metal, plasteel, glass or compressed matter cartridges.",
+   "maxMatter": 300,
+   "matter": 300,
+   "delayMod": 0.6,
+   "ranged": true,
+   "iconState": "arcd",
+   "itemState": "oldrcd",
+   "hasAmmobar": false
+  },
+  "parent": "/obj/item/construction/rcd"
+ },
+ "/obj/item/construction/rcd/borg": {
+  "vars": {
+   "noAmmoMessage": "<span class='warning'>Insufficient charge.</span>",
+   "desc": "A device used to rapidly build walls and floors.",
+   "canRturf": true
+  },
+  "parent": "/obj/item/construction/rcd"
+ },
+ "/obj/item/construction/rcd/borg/syndicate": {
+  "vars": {
+   "iconState": "ircd",
+   "itemState": "ircd",
+   "energyfactor": 66
+  },
+  "parent": "/obj/item/construction/rcd/borg"
+ },
+ "/obj/item/construction/rcd/combat": {
+  "vars": {
+   "name": "industrial RCD",
+   "iconState": "ircd",
+   "itemState": "ircd",
+   "maxMatter": 500,
+   "matter": 500,
+   "canRturf": true
+  },
+  "parent": "/obj/item/construction/rcd"
+ },
+ "/obj/item/construction/rcd/combat/admin": {
+  "vars": {
+   "name": "admin RCD",
+   "maxMatter": 1e+31,
+   "matter": 1e+31
+  },
+  "parent": "/obj/item/construction/rcd/combat"
+ },
+ "/obj/item/construction/rcd/internal": {
+  "vars": {
+   "name": "internal RCD",
+   "maxMatter": 600,
+   "noAmmoMessage": "<span class='warning'>Internal matter exhausted. Please add additional materials.</span>",
+   "delayMod": 0.5
+  },
+  "parent": "/obj/item/construction/rcd"
+ },
+ "/obj/item/construction/rcd/loaded": {
+  "vars": {
+   "matter": 160
+  },
+  "parent": "/obj/item/construction/rcd"
+ },
+ "/obj/item/construction/rld": {
+  "vars": {
+   "name": "rapid-light-device (RLD)",
+   "desc": "A device used to rapidly provide lighting sources to an area. Reload with metal, plasteel, glass or compressed matter cartridges.",
+   "icon": "icons/obj/tools.dmi",
+   "iconState": "rld-5",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "matter": 200,
+   "maxMatter": 200,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/pick_color"
+    }
+   ]
+  },
+  "parent": "/obj/item/construction"
+ }
+}

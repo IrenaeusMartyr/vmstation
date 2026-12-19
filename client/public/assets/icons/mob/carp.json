@@ -1,0 +1,148 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "carp": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    3.0,
+    4.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "carp_dead": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carp_gib": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "carp_swell": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "magicarp": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    3.0,
+    4.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "magicarp_dead": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magicarp_gib": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "holocarp": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "eyeball": {
+   "offset": 113,
+   "dirs": 4,
+   "frames": 1
+  },
+  "base": {
+   "offset": 117,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    3.0,
+    4.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "base_dead": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "base_mouth": {
+   "offset": 130,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    3.0,
+    4.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "base_dead_mouth": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

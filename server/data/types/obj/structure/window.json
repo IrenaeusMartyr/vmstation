@@ -1,0 +1,683 @@
+{
+ "/obj/structure/window": {
+  "vars": {
+   "name": "window",
+   "desc": "A window.",
+   "iconState": "window",
+   "density": true,
+   "layer": 3.2,
+   "pressureResistance": 405.3,
+   "anchored": true,
+   "flags1": 512,
+   "maxIntegrity": 25,
+   "canBeUnanchored": true,
+   "resistanceFlags": 32,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 100
+   },
+   "CanAtmosPass": -1,
+   "radInsulation": 0.9,
+   "radFlags": 1,
+   "iniDir": null,
+   "state": 0,
+   "reinf": false,
+   "heatResistance": 800,
+   "deconSpeed": 30,
+   "wtype": "glass",
+   "fulltile": false,
+   "glassType": {
+    "$type": "/obj/item/stack/sheet/glass"
+   },
+   "glassAmount": 1,
+   "breaksound": "shatter",
+   "hitsound": "sound/effects/Glasshit.ogg"
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/window/fulltile": {
+  "vars": {
+   "icon": "icons/obj/smooth_structures/window.dmi",
+   "iconState": "window",
+   "dir": 5,
+   "maxIntegrity": 50,
+   "fulltile": true,
+   "flags1": 2048,
+   "smooth": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/window/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/tinted/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/fulltile"
+    }
+   ],
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window"
+ },
+ "/obj/structure/window/fulltile/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/fulltile"
+ },
+ "/obj/structure/window/paperframe": {
+  "vars": {
+   "name": "paper frame",
+   "desc": "A fragile separator made of thin wood and paper.",
+   "icon": "icons/obj/smooth_structures/paperframes.dmi",
+   "iconState": "frame",
+   "dir": 5,
+   "opacity": true,
+   "maxIntegrity": 15,
+   "fulltile": true,
+   "flags1": 2048,
+   "smooth": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/window/paperframe"
+    },
+    {
+     "$type": "/obj/structure/mineral_door/paperframe"
+    }
+   ],
+   "glassAmount": 2,
+   "glassType": {
+    "$type": "/obj/item/stack/sheet/paperframes"
+   },
+   "heatResistance": 233,
+   "deconSpeed": 10,
+   "CanAtmosPass": 1,
+   "resistanceFlags": 4,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 0,
+    "acid": 0
+   },
+   "breaksound": "sound/items/poster_ripped.ogg",
+   "hitsound": "sound/weapons/slashmiss.ogg"
+  },
+  "parent": "/obj/structure/window"
+ },
+ "/obj/structure/window/plasma": {
+  "vars": {
+   "name": "plasma window",
+   "desc": "A window made out of a plasma-silicate alloy. It looks insanely tough to break and burn through.",
+   "iconState": "plasmawindow",
+   "reinf": false,
+   "heatResistance": 25000,
+   "armor": {
+    "melee": 75,
+    "bullet": 5,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 45,
+    "bio": 100,
+    "rad": 100,
+    "fire": 99,
+    "acid": 100
+   },
+   "maxIntegrity": 150,
+   "explosionBlock": 1,
+   "glassType": {
+    "$type": "/obj/item/stack/sheet/plasmaglass"
+   },
+   "radInsulation": 1.0
+  },
+  "parent": "/obj/structure/window"
+ },
+ "/obj/structure/window/plasma/fulltile": {
+  "vars": {
+   "icon": "icons/obj/smooth_structures/plasma_window.dmi",
+   "iconState": "plasmawindow",
+   "dir": 5,
+   "maxIntegrity": 300,
+   "fulltile": true,
+   "flags1": 2048,
+   "smooth": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/window/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/tinted/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/fulltile"
+    }
+   ],
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window/plasma"
+ },
+ "/obj/structure/window/plasma/fulltile/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/plasma/fulltile"
+ },
+ "/obj/structure/window/plasma/reinforced": {
+  "vars": {
+   "name": "reinforced plasma window",
+   "desc": "A window made out of a plasma-silicate alloy and a rod matrix. It looks hopelessly tough to break and is most likely nigh fireproof.",
+   "iconState": "plasmarwindow",
+   "reinf": true,
+   "heatResistance": 50000,
+   "armor": {
+    "melee": 85,
+    "bullet": 20,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 60,
+    "bio": 100,
+    "rad": 100,
+    "fire": 99,
+    "acid": 100
+   },
+   "maxIntegrity": 500,
+   "explosionBlock": 2,
+   "glassType": {
+    "$type": "/obj/item/stack/sheet/plasmarglass"
+   }
+  },
+  "parent": "/obj/structure/window/plasma"
+ },
+ "/obj/structure/window/plasma/reinforced/fulltile": {
+  "vars": {
+   "icon": "icons/obj/smooth_structures/rplasma_window.dmi",
+   "iconState": "rplasmawindow",
+   "dir": 5,
+   "maxIntegrity": 1000,
+   "fulltile": true,
+   "flags1": 2048,
+   "smooth": 1,
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window/plasma/reinforced"
+ },
+ "/obj/structure/window/plasma/reinforced/fulltile/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/plasma/reinforced/fulltile"
+ },
+ "/obj/structure/window/plasma/reinforced/spawner": {
+  "vars": {},
+  "parent": "/obj/structure/window/plasma/reinforced"
+ },
+ "/obj/structure/window/plasma/reinforced/spawner/east": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/structure/window/plasma/reinforced/spawner"
+ },
+ "/obj/structure/window/plasma/reinforced/spawner/north": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/structure/window/plasma/reinforced/spawner"
+ },
+ "/obj/structure/window/plasma/reinforced/spawner/west": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/window/plasma/reinforced/spawner"
+ },
+ "/obj/structure/window/plasma/reinforced/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/plasma/reinforced"
+ },
+ "/obj/structure/window/plasma/spawner": {
+  "vars": {},
+  "parent": "/obj/structure/window/plasma"
+ },
+ "/obj/structure/window/plasma/spawner/east": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/structure/window/plasma/spawner"
+ },
+ "/obj/structure/window/plasma/spawner/north": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/structure/window/plasma/spawner"
+ },
+ "/obj/structure/window/plasma/spawner/west": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/window/plasma/spawner"
+ },
+ "/obj/structure/window/plasma/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/plasma"
+ },
+ "/obj/structure/window/plastitanium": {
+  "vars": {
+   "name": "plastitanium window",
+   "desc": "A durable looking window made of an alloy of of plasma and titanium.",
+   "icon": "icons/obj/smooth_structures/plastitanium_window.dmi",
+   "iconState": "plastitanium_window",
+   "dir": 5,
+   "maxIntegrity": 100,
+   "wtype": "shuttle",
+   "fulltile": true,
+   "flags1": 2048,
+   "reinf": true,
+   "heatResistance": 1600,
+   "armor": {
+    "melee": 50,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 50,
+    "bio": 100,
+    "rad": 100,
+    "fire": 80,
+    "acid": 100
+   },
+   "smooth": 1,
+   "canSmoothWith": null,
+   "explosionBlock": 3,
+   "level": 3,
+   "glassType": {
+    "$type": "/obj/item/stack/sheet/plastitaniumglass"
+   },
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window"
+ },
+ "/obj/structure/window/plastitanium/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/plastitanium"
+ },
+ "/obj/structure/window/reinforced": {
+  "vars": {
+   "name": "reinforced window",
+   "desc": "A window that is reinforced with metal rods.",
+   "iconState": "rwindow",
+   "reinf": true,
+   "heatResistance": 1600,
+   "armor": {
+    "melee": 50,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 25,
+    "bio": 100,
+    "rad": 100,
+    "fire": 80,
+    "acid": 100
+   },
+   "maxIntegrity": 50,
+   "explosionBlock": 1,
+   "glassType": {
+    "$type": "/obj/item/stack/sheet/rglass"
+   },
+   "radInsulation": 0.6
+  },
+  "parent": "/obj/structure/window"
+ },
+ "/obj/structure/window/reinforced/clockwork": {
+  "vars": {
+   "name": "brass window",
+   "desc": "A paper-thin pane of translucent yet reinforced brass.",
+   "icon": "icons/obj/smooth_structures/clockwork_window.dmi",
+   "iconState": "clockwork_window_single",
+   "resistanceFlags": 34,
+   "maxIntegrity": 80,
+   "armor": {
+    "melee": 60,
+    "bullet": 25,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 25,
+    "bio": 100,
+    "rad": 100,
+    "fire": 80,
+    "acid": 100
+   },
+   "explosionBlock": 2,
+   "deconSpeed": 40,
+   "glassType": {
+    "$type": "/obj/item/stack/tile/brass"
+   },
+   "glassAmount": 1,
+   "reinf": false,
+   "madeGlow": false
+  },
+  "parent": "/obj/structure/window/reinforced"
+ },
+ "/obj/structure/window/reinforced/clockwork/fulltile": {
+  "vars": {
+   "iconState": "clockwork_window",
+   "smooth": 1,
+   "canSmoothWith": null,
+   "fulltile": true,
+   "flags1": 2048,
+   "dir": 5,
+   "maxIntegrity": 120,
+   "level": 3,
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window/reinforced/clockwork"
+ },
+ "/obj/structure/window/reinforced/clockwork/fulltile/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/reinforced/clockwork/fulltile"
+ },
+ "/obj/structure/window/reinforced/clockwork/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/reinforced/clockwork"
+ },
+ "/obj/structure/window/reinforced/fulltile": {
+  "vars": {
+   "icon": "icons/obj/smooth_structures/reinforced_window.dmi",
+   "iconState": "r_window",
+   "dir": 5,
+   "maxIntegrity": 100,
+   "fulltile": true,
+   "flags1": 2048,
+   "smooth": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/window/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/tinted/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/fulltile"
+    }
+   ],
+   "level": 3,
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window/reinforced"
+ },
+ "/obj/structure/window/reinforced/fulltile/ice": {
+  "vars": {
+   "icon": "icons/obj/smooth_structures/rice_window.dmi",
+   "iconState": "ice_window",
+   "maxIntegrity": 150,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/window/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/tinted/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/fulltile"
+    }
+   ],
+   "level": 3,
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window/reinforced/fulltile"
+ },
+ "/obj/structure/window/reinforced/fulltile/indestructable": {
+  "vars": {
+   "name": "robust window",
+   "flags1": 2176,
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/structure/window/reinforced/fulltile"
+ },
+ "/obj/structure/window/reinforced/fulltile/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/reinforced/fulltile"
+ },
+ "/obj/structure/window/reinforced/spawner": {
+  "vars": {},
+  "parent": "/obj/structure/window/reinforced"
+ },
+ "/obj/structure/window/reinforced/spawner/east": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/structure/window/reinforced/spawner"
+ },
+ "/obj/structure/window/reinforced/spawner/north": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/structure/window/reinforced/spawner"
+ },
+ "/obj/structure/window/reinforced/spawner/west": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/window/reinforced/spawner"
+ },
+ "/obj/structure/window/reinforced/survival_pod": {
+  "vars": {
+   "name": "pod window",
+   "icon": "icons/obj/lavaland/survival_pod.dmi",
+   "iconState": "pwindow"
+  },
+  "parent": "/obj/structure/window/reinforced"
+ },
+ "/obj/structure/window/reinforced/tinted": {
+  "vars": {
+   "name": "tinted window",
+   "iconState": "twindow",
+   "opacity": 1
+  },
+  "parent": "/obj/structure/window/reinforced"
+ },
+ "/obj/structure/window/reinforced/tinted/frosted": {
+  "vars": {
+   "name": "frosted window",
+   "iconState": "fwindow"
+  },
+  "parent": "/obj/structure/window/reinforced/tinted"
+ },
+ "/obj/structure/window/reinforced/tinted/fulltile": {
+  "vars": {
+   "icon": "icons/obj/smooth_structures/tinted_window.dmi",
+   "iconState": "tinted_window",
+   "dir": 5,
+   "fulltile": true,
+   "flags1": 2048,
+   "smooth": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/window/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/reinforced/tinted/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/fulltile"
+    },
+    {
+     "$type": "/obj/structure/window/plasma/reinforced/fulltile"
+    }
+   ],
+   "level": 3,
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window/reinforced/tinted"
+ },
+ "/obj/structure/window/reinforced/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/reinforced"
+ },
+ "/obj/structure/window/shuttle": {
+  "vars": {
+   "name": "shuttle window",
+   "desc": "A reinforced, air-locked pod window.",
+   "icon": "icons/obj/smooth_structures/shuttle_window.dmi",
+   "iconState": "shuttle_window",
+   "dir": 5,
+   "maxIntegrity": 100,
+   "wtype": "shuttle",
+   "fulltile": true,
+   "flags1": 2048,
+   "reinf": true,
+   "heatResistance": 1600,
+   "armor": {
+    "melee": 50,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 50,
+    "bio": 100,
+    "rad": 100,
+    "fire": 80,
+    "acid": 100
+   },
+   "smooth": 1,
+   "canSmoothWith": null,
+   "explosionBlock": 3,
+   "level": 3,
+   "glassType": {
+    "$type": "/obj/item/stack/sheet/titaniumglass"
+   },
+   "glassAmount": 2
+  },
+  "parent": "/obj/structure/window"
+ },
+ "/obj/structure/window/shuttle/survival_pod": {
+  "vars": {
+   "name": "pod window",
+   "icon": "icons/obj/smooth_structures/pod_window.dmi",
+   "iconState": "smooth",
+   "smooth": 2,
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed/wall/mineral/titanium/survival"
+    },
+    {
+     "$type": "/obj/machinery/door/airlock/survival_pod"
+    },
+    {
+     "$type": "/obj/structure/window/shuttle/survival_pod"
+    }
+   ]
+  },
+  "parent": "/obj/structure/window/shuttle"
+ },
+ "/obj/structure/window/shuttle/survival_pod/spawner": {
+  "vars": {},
+  "parent": "/obj/structure/window/shuttle/survival_pod"
+ },
+ "/obj/structure/window/shuttle/survival_pod/spawner/east": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/structure/window/shuttle/survival_pod/spawner"
+ },
+ "/obj/structure/window/shuttle/survival_pod/spawner/north": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/structure/window/shuttle/survival_pod/spawner"
+ },
+ "/obj/structure/window/shuttle/survival_pod/spawner/west": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/window/shuttle/survival_pod/spawner"
+ },
+ "/obj/structure/window/shuttle/tinted": {
+  "vars": {
+   "opacity": true
+  },
+  "parent": "/obj/structure/window/shuttle"
+ },
+ "/obj/structure/window/shuttle/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window/shuttle"
+ },
+ "/obj/structure/window/spawner": {
+  "vars": {},
+  "parent": "/obj/structure/window"
+ },
+ "/obj/structure/window/spawner/east": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/structure/window/spawner"
+ },
+ "/obj/structure/window/spawner/north": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/structure/window/spawner"
+ },
+ "/obj/structure/window/spawner/west": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/structure/window/spawner"
+ },
+ "/obj/structure/window/unanchored": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/window"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "width": 28,
+ "height": 28,
+ "columns": 1,
+ "states": {
+  "blag": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

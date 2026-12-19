@@ -1,0 +1,32 @@
+{
+ "/datum/station_goal": {
+  "vars": {
+   "name": "Generic Goal",
+   "weight": 1,
+   "requiredCrew": 10,
+   "gamemodeBlacklist": [],
+   "completed": false,
+   "reportMessage": "Complete this goal."
+  },
+  "parent": "/datum"
+ },
+ "/datum/station_goal/bluespace_cannon": {
+  "vars": {
+   "name": "Bluespace Artillery"
+  },
+  "parent": "/datum/station_goal"
+ },
+ "/datum/station_goal/dna_vault": {
+  "vars": {
+   "name": "DNA Vault"
+  },
+  "parent": "/datum/station_goal"
+ },
+ "/datum/station_goal/station_shield": {
+  "vars": {
+   "name": "Station Shield",
+   "coverageGoal": 500
+  },
+  "parent": "/datum/station_goal"
+ }
+}

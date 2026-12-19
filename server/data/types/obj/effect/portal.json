@@ -1,0 +1,79 @@
+{
+ "/obj/effect/portal": {
+  "vars": {
+   "name": "portal",
+   "desc": "Looks unstable. Best to test it with the clown.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "portal",
+   "anchored": true,
+   "mechSized": false,
+   "hardlinked": true,
+   "teleportChannel": "bluespace",
+   "atmosLink": false,
+   "allowAnchored": false,
+   "innateAccuracyPenalty": 0,
+   "lastEffect": 0
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/portal/anom": {
+  "vars": {
+   "name": "wormhole",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "anom",
+   "layer": 5.1,
+   "mechSized": true,
+   "teleportChannel": "wormhole"
+  },
+  "parent": "/obj/effect/portal"
+ },
+ "/obj/effect/portal/jaunt_tunnel": {
+  "vars": {
+   "name": "jaunt tunnel",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "bhole3",
+   "desc": "A stable hole in the universe made by a wormhole jaunter. Turbulent doesn't even begin to describe how rough passage through one of these is, but at least it will always get you somewhere near a beacon.",
+   "mechSized": true,
+   "innateAccuracyPenalty": 6
+  },
+  "parent": "/obj/effect/portal"
+ },
+ "/obj/effect/portal/permanent": {
+  "vars": {
+   "name": "permanent portal",
+   "desc": "An unwavering portal that will never fade.",
+   "hardlinked": false
+  },
+  "parent": "/obj/effect/portal"
+ },
+ "/obj/effect/portal/permanent/one_way": {
+  "vars": {
+   "name": "one-way portal",
+   "desc": "You get the feeling that this might not be the safest thing you've ever done.",
+   "possibleExits": []
+  },
+  "parent": "/obj/effect/portal/permanent"
+ },
+ "/obj/effect/portal/permanent/one_way/destroy": {
+  "vars": {
+   "keep": false
+  },
+  "parent": "/obj/effect/portal/permanent/one_way"
+ },
+ "/obj/effect/portal/permanent/one_way/keep": {
+  "vars": {
+   "keep": true
+  },
+  "parent": "/obj/effect/portal/permanent/one_way"
+ },
+ "/obj/effect/portal/wormhole": {
+  "vars": {
+   "name": "wormhole",
+   "desc": "It looks highly unstable; It could close at any moment.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "anom",
+   "mechSized": true
+  },
+  "parent": "/obj/effect/portal"
+ }
+}

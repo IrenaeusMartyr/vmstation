@@ -1,0 +1,28 @@
+{
+ "/obj/item/sord": {
+  "vars": {
+   "name": " SORD",
+   "desc": "This thing is so unspeakably shitty you are having a hard time even holding it.",
+   "iconState": "sord",
+   "itemState": "sord",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "slotFlags": 512,
+   "force": 2,
+   "throwforce": 1,
+   "wClass": 3,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

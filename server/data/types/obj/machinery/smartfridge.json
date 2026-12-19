@@ -1,0 +1,163 @@
+{
+ "/obj/machinery/smartfridge": {
+  "vars": {
+   "name": "smartfridge",
+   "desc": "Keeps cold things cold and hot things cold.",
+   "icon": "icons/obj/vending.dmi",
+   "iconState": "smartfridge",
+   "layer": 2.9,
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 100,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/smartfridge"
+   },
+   "maxNOfItems": 1500,
+   "allowAiRetrieve": false,
+   "visibleContents": true
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/smartfridge/black_box": {
+  "vars": {
+   "name": "black box",
+   "desc": "A completely indestructible chunk of crystal, rumoured to predate the start of this universe. It looks like you could store things inside it.",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "iconState": "blackbox",
+   "lightRange": 8,
+   "maxNOfItems": 1e+31,
+   "resistanceFlags": 35,
+   "pixelY": -4,
+   "usePower": 0,
+   "memorySaved": false,
+   "storedItems": [],
+   "blacklist": []
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/chemistry": {
+  "vars": {
+   "name": "smart chemical storage",
+   "desc": "A refrigerated storage unit for medicine storage."
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/chemistry/preloaded": {
+  "vars": {
+   "initialContents": {
+    "/obj/item/reagent_containers/pill/epinephrine": 12,
+    "/obj/item/reagent_containers/pill/charcoal": 5,
+    "/obj/item/reagent_containers/glass/bottle/epinephrine": 1,
+    "/obj/item/reagent_containers/glass/bottle/charcoal": 1
+   }
+  },
+  "parent": "/obj/machinery/smartfridge/chemistry"
+ },
+ "/obj/machinery/smartfridge/chemistry/virology": {
+  "vars": {
+   "name": "smart virus storage",
+   "desc": "A refrigerated storage unit for volatile sample storage."
+  },
+  "parent": "/obj/machinery/smartfridge/chemistry"
+ },
+ "/obj/machinery/smartfridge/chemistry/virology/preloaded": {
+  "vars": {
+   "initialContents": {
+    "/obj/item/reagent_containers/syringe/antiviral": 4,
+    "/obj/item/reagent_containers/glass/bottle/cold": 1,
+    "/obj/item/reagent_containers/glass/bottle/flu_virion": 1,
+    "/obj/item/reagent_containers/glass/bottle/mutagen": 1,
+    "/obj/item/reagent_containers/glass/bottle/plasma": 1,
+    "/obj/item/reagent_containers/glass/bottle/synaptizine": 1,
+    "/obj/item/reagent_containers/glass/bottle/formaldehyde": 1
+   }
+  },
+  "parent": "/obj/machinery/smartfridge/chemistry/virology"
+ },
+ "/obj/machinery/smartfridge/disks": {
+  "vars": {
+   "name": "disk compartmentalizer",
+   "desc": "A machine capable of storing a variety of disks. Denoted by most as the DSU (disk storage unit).",
+   "iconState": "disktoaster",
+   "passFlags": 1,
+   "visibleContents": false
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/drinks": {
+  "vars": {
+   "name": "drink showcase",
+   "desc": "A refrigerated storage unit for tasty tasty alcohol."
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/drying_rack": {
+  "vars": {
+   "name": "drying rack",
+   "desc": "A wooden contraption, used to dry plant products, food and leather.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "drying_rack",
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 200,
+   "visibleContents": false,
+   "drying": false
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/extract": {
+  "vars": {
+   "name": "smart slime extract storage",
+   "desc": "A refrigerated storage unit for slime extracts."
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/extract/preloaded": {
+  "vars": {
+   "initialContents": {
+    "/obj/item/slime_scanner": 2
+   }
+  },
+  "parent": "/obj/machinery/smartfridge/extract"
+ },
+ "/obj/machinery/smartfridge/food": {
+  "vars": {
+   "desc": "A refrigerated storage unit for food."
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/organ": {
+  "vars": {
+   "name": "smart organ storage",
+   "desc": "A refrigerated storage unit for organ storage.",
+   "maxNOfItems": 20,
+   "repairRate": 0
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/survival_pod": {
+  "vars": {
+   "name": "survival pod storage",
+   "desc": "A heated storage unit.",
+   "iconState": "donkvendor",
+   "icon": "icons/obj/lavaland/donkvendor.dmi",
+   "lightRange": 5,
+   "lightPower": 1.2,
+   "lightColor": "#DDFFD3",
+   "maxNOfItems": 10,
+   "pixelY": -4,
+   "flags1": 128,
+   "empty": false
+  },
+  "parent": "/obj/machinery/smartfridge"
+ },
+ "/obj/machinery/smartfridge/survival_pod/empty": {
+  "vars": {
+   "name": "dusty survival pod storage",
+   "desc": "A heated storage unit. This one's seen better days.",
+   "empty": true
+  },
+  "parent": "/obj/machinery/smartfridge/survival_pod"
+ }
+}

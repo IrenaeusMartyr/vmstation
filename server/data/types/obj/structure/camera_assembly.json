@@ -1,0 +1,13 @@
+{
+ "/obj/structure/camera_assembly": {
+  "vars": {
+   "name": "camera assembly",
+   "desc": "The basic construction for Nanotrasen-Always-Watching-You cameras.",
+   "icon": "icons/obj/machines/camera.dmi",
+   "iconState": "camera_assembly",
+   "maxIntegrity": 150,
+   "state": 1
+  },
+  "parent": "/obj/structure"
+ }
+}

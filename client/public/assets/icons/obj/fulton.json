@@ -1,0 +1,21 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 2,
+ "states": {
+  "extraction_point": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "extraction_pack": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

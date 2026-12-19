@@ -1,0 +1,18 @@
+{
+ "/obj/item/syndicatedetonator": {
+  "vars": {
+   "name": "big red button",
+   "desc": "Your standard issue bomb synchronizing button. Five second safety delay to prevent 'accidents'.",
+   "icon": "icons/obj/assemblies.dmi",
+   "iconState": "bigred",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 1,
+   "timer": 0,
+   "detonated": 0,
+   "existent": 0
+  },
+  "parent": "/obj/item"
+ }
+}

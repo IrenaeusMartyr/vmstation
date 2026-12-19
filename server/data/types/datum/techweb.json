@@ -1,0 +1,88 @@
+{
+ "/datum/techweb": {
+  "vars": {
+   "researchedNodes": [],
+   "visibleNodes": [],
+   "availableNodes": [],
+   "researchedDesigns": [],
+   "customDesigns": [],
+   "boostedNodes": [],
+   "hiddenNodes": [],
+   "deconstructedItems": [],
+   "researchPoints": [],
+   "consolesAccessing": [],
+   "id": "generic",
+   "researchLogs": [],
+   "largestBombValue": 0,
+   "organization": "Third-Party",
+   "lastBitcoins": [],
+   "discoveredMutations": [],
+   "tiers": []
+  },
+  "parent": "/datum"
+ },
+ "/datum/techweb/admin": {
+  "vars": {
+   "id": "ADMIN",
+   "organization": "CentCom"
+  },
+  "parent": "/datum/techweb"
+ },
+ "/datum/techweb/science": {
+  "vars": {
+   "id": "SCIENCE",
+   "organization": "Nanotrasen"
+  },
+  "parent": "/datum/techweb"
+ },
+ "/datum/techweb/specialized": {
+  "vars": {
+   "allowedBuildtypes": -1
+  },
+  "parent": "/datum/techweb"
+ },
+ "/datum/techweb/specialized/autounlocking": {
+  "vars": {
+   "designAutounlockBuildtypes": 0,
+   "designAutounlockCategories": [
+    "initial"
+   ],
+   "nodeAutounlockIds": []
+  },
+  "parent": "/datum/techweb/specialized"
+ },
+ "/datum/techweb/specialized/autounlocking/autolathe": {
+  "vars": {
+   "designAutounlockBuildtypes": 4,
+   "allowedBuildtypes": 4
+  },
+  "parent": "/datum/techweb/specialized/autounlocking"
+ },
+ "/datum/techweb/specialized/autounlocking/biogenerator": {
+  "vars": {
+   "designAutounlockBuildtypes": 32,
+   "allowedBuildtypes": 32
+  },
+  "parent": "/datum/techweb/specialized/autounlocking"
+ },
+ "/datum/techweb/specialized/autounlocking/exofab": {
+  "vars": {
+   "allowedBuildtypes": 16
+  },
+  "parent": "/datum/techweb/specialized/autounlocking"
+ },
+ "/datum/techweb/specialized/autounlocking/limbgrower": {
+  "vars": {
+   "designAutounlockBuildtypes": 64,
+   "allowedBuildtypes": 64
+  },
+  "parent": "/datum/techweb/specialized/autounlocking"
+ },
+ "/datum/techweb/specialized/autounlocking/smelter": {
+  "vars": {
+   "designAutounlockBuildtypes": 128,
+   "allowedBuildtypes": 128
+  },
+  "parent": "/datum/techweb/specialized/autounlocking"
+ }
+}

@@ -1,0 +1,166 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "sheetwhite": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetgrey": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetred": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetorange": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetyellow": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetgreen": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetblue": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetpurple": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetbrown": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetblack": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetrainbow": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetclown": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetmime": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetmedical": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetrd": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetcmo": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheethos": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetce": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheethop": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetcaptain": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetian": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetNT": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetcentcom": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetsyndie": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetcult": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetwiz": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetqm": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetUSA": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "random_bedsheet": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetcosmos": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  }
+ }
+}

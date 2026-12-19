@@ -1,0 +1,23 @@
+{
+ "/obj/item/mining_scanner": {
+  "vars": {
+   "desc": "A scanner that checks surrounding rock for useful minerals; it can also be used to stop gibtonite detonations.",
+   "name": "manual mining scanner",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "mining1",
+   "itemState": "analyzer",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "wClass": 2,
+   "flags1": 32,
+   "slotFlags": 512,
+   "cooldown": 35,
+   "currentCooldown": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/mining_scanner/admin": {
+  "vars": {},
+  "parent": "/obj/item/mining_scanner"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "/turf/template_noop": {
+  "vars": {
+   "name": "Turf Passthrough",
+   "iconState": "noop",
+   "bulletBounceSound": null
+  },
+  "parent": "/turf"
+ }
+}

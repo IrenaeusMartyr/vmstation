@@ -1,0 +1,244 @@
+{
+ "/obj/effect/projectile": {
+  "vars": {
+   "name": "pew",
+   "icon": "icons/obj/projectiles.dmi",
+   "iconState": "nothing",
+   "layer": 4.1,
+   "anchored": true,
+   "mouseOpacity": 0,
+   "appearanceFlags": 0
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/projectile/impact": {
+  "vars": {
+   "name": "beam impact",
+   "icon": "icons/obj/projectiles_impact.dmi"
+  },
+  "parent": "/obj/effect/projectile"
+ },
+ "/obj/effect/projectile/impact/disabler": {
+  "vars": {
+   "name": "disabler impact",
+   "iconState": "impact_omni"
+  },
+  "parent": "/obj/effect/projectile/impact"
+ },
+ "/obj/effect/projectile/impact/heavy_laser": {
+  "vars": {
+   "name": "heavy laser impact",
+   "iconState": "impact_beam_heavy"
+  },
+  "parent": "/obj/effect/projectile/impact"
+ },
+ "/obj/effect/projectile/impact/laser": {
+  "vars": {
+   "name": "laser impact",
+   "iconState": "impact_laser"
+  },
+  "parent": "/obj/effect/projectile/impact"
+ },
+ "/obj/effect/projectile/impact/laser/blue": {
+  "vars": {
+   "name": "laser impact",
+   "iconState": "impact_blue"
+  },
+  "parent": "/obj/effect/projectile/impact/laser"
+ },
+ "/obj/effect/projectile/impact/plasma_cutter": {
+  "vars": {
+   "name": "plasma impact",
+   "iconState": "impact_plasmacutter"
+  },
+  "parent": "/obj/effect/projectile/impact"
+ },
+ "/obj/effect/projectile/impact/pulse": {
+  "vars": {
+   "name": "pulse impact",
+   "iconState": "impact_u_laser"
+  },
+  "parent": "/obj/effect/projectile/impact"
+ },
+ "/obj/effect/projectile/impact/stun": {
+  "vars": {
+   "name": "stun impact",
+   "iconState": "impact_stun"
+  },
+  "parent": "/obj/effect/projectile/impact"
+ },
+ "/obj/effect/projectile/impact/wormhole": {
+  "vars": {
+   "iconState": "wormhole_g"
+  },
+  "parent": "/obj/effect/projectile/impact"
+ },
+ "/obj/effect/projectile/impact/xray": {
+  "vars": {
+   "name": " X-ray impact",
+   "iconState": "impact_xray"
+  },
+  "parent": "/obj/effect/projectile/impact"
+ },
+ "/obj/effect/projectile/muzzle": {
+  "vars": {
+   "name": "muzzle flash",
+   "icon": "icons/obj/projectiles_muzzle.dmi"
+  },
+  "parent": "/obj/effect/projectile"
+ },
+ "/obj/effect/projectile/muzzle/disabler": {
+  "vars": {
+   "iconState": "muzzle_omni"
+  },
+  "parent": "/obj/effect/projectile/muzzle"
+ },
+ "/obj/effect/projectile/muzzle/heavy_laser": {
+  "vars": {
+   "iconState": "muzzle_beam_heavy"
+  },
+  "parent": "/obj/effect/projectile/muzzle"
+ },
+ "/obj/effect/projectile/muzzle/laser": {
+  "vars": {
+   "iconState": "muzzle_laser"
+  },
+  "parent": "/obj/effect/projectile/muzzle"
+ },
+ "/obj/effect/projectile/muzzle/laser/blue": {
+  "vars": {
+   "iconState": "muzzle_laser_blue"
+  },
+  "parent": "/obj/effect/projectile/muzzle/laser"
+ },
+ "/obj/effect/projectile/muzzle/plasma_cutter": {
+  "vars": {
+   "iconState": "muzzle_plasmacutter"
+  },
+  "parent": "/obj/effect/projectile/muzzle"
+ },
+ "/obj/effect/projectile/muzzle/pulse": {
+  "vars": {
+   "iconState": "muzzle_u_laser"
+  },
+  "parent": "/obj/effect/projectile/muzzle"
+ },
+ "/obj/effect/projectile/muzzle/stun": {
+  "vars": {
+   "iconState": "muzzle_stun"
+  },
+  "parent": "/obj/effect/projectile/muzzle"
+ },
+ "/obj/effect/projectile/muzzle/wormhole": {
+  "vars": {
+   "iconState": "wormhole_g"
+  },
+  "parent": "/obj/effect/projectile/muzzle"
+ },
+ "/obj/effect/projectile/muzzle/xray": {
+  "vars": {
+   "iconState": "muzzle_xray"
+  },
+  "parent": "/obj/effect/projectile/muzzle"
+ },
+ "/obj/effect/projectile/tracer": {
+  "vars": {
+   "name": "beam",
+   "icon": "icons/obj/projectiles_tracer.dmi"
+  },
+  "parent": "/obj/effect/projectile"
+ },
+ "/obj/effect/projectile/tracer/disabler": {
+  "vars": {
+   "name": "disabler",
+   "iconState": "beam_omni"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/heavy_laser": {
+  "vars": {
+   "name": "heavy laser",
+   "iconState": "beam_heavy"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/laser": {
+  "vars": {
+   "name": "laser",
+   "iconState": "beam"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/laser/blue": {
+  "vars": {
+   "iconState": "beam_blue"
+  },
+  "parent": "/obj/effect/projectile/tracer/laser"
+ },
+ "/obj/effect/projectile/tracer/legion": {
+  "vars": {
+   "icon": "icons/effects/beam.dmi",
+   "iconState": "blood"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/legion/tracer": {
+  "vars": {
+   "icon": "icons/effects/beam.dmi",
+   "iconState": "blood_light"
+  },
+  "parent": "/obj/effect/projectile/tracer/legion"
+ },
+ "/obj/effect/projectile/tracer/plasma_cutter": {
+  "vars": {
+   "name": "plasma blast",
+   "iconState": "plasmacutter"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/pulse": {
+  "vars": {
+   "name": "pulse laser",
+   "iconState": "u_laser"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/stun": {
+  "vars": {
+   "name": "stun beam",
+   "iconState": "stun"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/tracer": {
+  "vars": {},
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/tracer/aiming": {
+  "vars": {
+   "iconState": "pixelbeam_greyscale",
+   "layer": 16,
+   "plane": 16
+  },
+  "parent": "/obj/effect/projectile/tracer/tracer"
+ },
+ "/obj/effect/projectile/tracer/tracer/beam_rifle": {
+  "vars": {
+   "iconState": "tracer_beam"
+  },
+  "parent": "/obj/effect/projectile/tracer/tracer"
+ },
+ "/obj/effect/projectile/tracer/wormhole": {
+  "vars": {
+   "iconState": "wormhole_g"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ },
+ "/obj/effect/projectile/tracer/xray": {
+  "vars": {
+   "name": " X-ray laser",
+   "iconState": "xray"
+  },
+  "parent": "/obj/effect/projectile/tracer"
+ }
+}

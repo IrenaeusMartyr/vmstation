@@ -1,0 +1,25 @@
+{
+ "/obj/item/reverse_bear_trap": {
+  "vars": {
+   "name": "reverse bear trap",
+   "desc": "A horrifying set of shut metal jaws, rigged to a kitchen timer and secured by padlock to a head-mounted clamp. To apply, hit someone with it.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "reverse_bear_trap",
+   "slotFlags": 64,
+   "flags1": 32,
+   "resistanceFlags": 18,
+   "wClass": 3,
+   "objIntegrity": 300,
+   "maxIntegrity": 300,
+   "itemState": "rack_parts",
+   "lefthandFile": "icons/mob/inhands/items_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/items_righthand.dmi",
+   "ticking": false,
+   "timeLeft": 60,
+   "escapeChance": 0,
+   "struggling": false,
+   "timeSinceLastBeep": 0
+  },
+  "parent": "/obj/item"
+ }
+}

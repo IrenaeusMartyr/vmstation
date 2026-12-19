@@ -1,0 +1,276 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_contributing_to_the_wiki (revision 26645 of 2019-04-12, from the wiki's history; the editing sections rewritten for /vm/station, whose wiki is kept in git). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Welcome"><span class="tocnumber">1</span> <span class="toctext">Welcome</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#The_Pages"><span class="tocnumber">2</span> <span class="toctext">The Pages</span></a>
+<ul>
+<li class="toclevel-2 tocsection-3"><a href="#New_pages"><span class="tocnumber">2.1</span> <span class="toctext">New pages</span></a>
+</li>
+<li class="toclevel-2 tocsection-4"><a href="#Content_revisions"><span class="tocnumber">2.2</span> <span class="toctext">Content revisions</span></a>
+</li>
+<li class="toclevel-2 tocsection-5"><a href="#Images"><span class="tocnumber">2.3</span> <span class="toctext">Images</span></a>
+</li>
+<li class="toclevel-2 tocsection-6"><a href="#Tables_from_the_game"><span class="tocnumber">2.4</span> <span class="toctext">Tables from the game</span></a>
+</li>
+<li class="toclevel-2 tocsection-7"><a href="#Tabs"><span class="tocnumber">2.5</span> <span class="toctext">Tabs</span></a>
+</li>
+<li class="toclevel-2 tocsection-8"><a href="#Marking_for_revision_and_deletion"><span class="tocnumber">2.6</span> <span class="toctext">Marking for revision and deletion</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-9"><a href="#Building_It"><span class="tocnumber">3</span> <span class="toctext">Building It</span></a>
+</li>
+<li class="toclevel-1 tocsection-10"><a href="#Talk_Pages"><span class="tocnumber">4</span> <span class="toctext">Talk Pages</span></a>
+</li>
+<li class="toclevel-1 tocsection-11"><a href="#Jokes"><span class="tocnumber">5</span> <span class="toctext">Jokes</span></a>
+</li>
+<li class="toclevel-1 tocsection-12"><a href="#Guide_to_Writing_and_Revising_a_Guide"><span class="tocnumber">6</span> <span class="toctext">Guide to Writing and Revising a Guide</span></a>
+</li>
+<li class="toclevel-1 tocsection-13"><a href="#Useful_pages"><span class="tocnumber">7</span> <span class="toctext">Useful pages</span></a>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="Welcome">Welcome</span></h2>
+<p>We're happy you've shown interest in contributing to the wiki. We welcome all editors and assume good faith for all edits made. Don't be afraid to jump in and start correcting and adding to pages.
+</p><p>This is a quick guide to how you can help.
+</p><p>One note: this wiki isn't edited in a browser. It lives in the game's git repository, in the <tt>wiki</tt> folder, and you change it the way you'd change the game: edit the files, and send a pull request. See <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a> and <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a> if you've never done that. The good news is that a change to the game and the change to its wiki page can go in together, and nothing on the wiki is ever out of date because somebody forgot their forum password.
+</p>
+<h2><span class="mw-headline" id="The_Pages">The Pages</span></h2>
+<p>Every page is one HTML file in <tt>wiki/tg2019/pages</tt>, named after the page: <tt>Guide_to_chemistry.html</tt> is <a href="/wiki/Guide_to_chemistry" title="Guide to chemistry">Guide to chemistry</a>. Most of them are the /tg/station wiki's own pages as they stood in September 2019, when our code left theirs, and the rest were written for /vm/station since. <b>They're all one wiki.</b> There's no old section and new section.
+</p><p>The files hold the <i>inside</i> of the page only, in the markup MediaWiki itself produced. The header, the sidebar, the search box and the contents box's styling are added when the wiki is built. If you don't know HTML and aren't prepared to learn, fret not, you can still help: write the words in a text file and ask somebody to format them.
+</p><p>The pieces you'll use most:
+</p>
+<table class="wikitable" style="background-color:#FFFFDD;" width="90%">
+<tr>
+<th style="background-color:orange;">For
+</th>
+<th style="background-color:orange;">Write
+</th></tr>
+<tr>
+<th>A section heading
+</th>
+<td><pre>
+&lt;h2&gt;&lt;span class=&quot;mw-headline&quot; id=&quot;Brewing_Ale&quot;&gt;Brewing Ale&lt;/span&gt;&lt;/h2&gt;
+</pre>
+The <tt>id</tt> is the heading with underscores. <tt>h1</tt> to <tt>h4</tt>, as the page around it does.
+</td></tr>
+<tr>
+<th>A paragraph
+</th>
+<td><pre>
+&lt;p&gt;Text.
+&lt;/p&gt;
+</pre>
+
+</td></tr>
+<tr>
+<th>A link to another page
+</th>
+<td><pre>
+&lt;a href=&quot;/wiki/Lava_Dwarf&quot; title=&quot;Lava Dwarf&quot;&gt;lava dwarves&lt;/a&gt;
+</pre>
+A link to a page that doesn't exist turns red when the wiki is built, as it should.
+</td></tr>
+<tr>
+<th>A link to a section
+</th>
+<td><pre>
+&lt;a href=&quot;/wiki/Guide_to_robotics#Exosuits&quot; title=&quot;Guide to robotics&quot;&gt;exosuits&lt;/a&gt;
+</pre>
+
+</td></tr>
+<tr>
+<th>A list
+</th>
+<td><pre>
+&lt;ul&gt;&lt;li&gt; One thing
+&lt;/li&gt;
+&lt;li&gt; Another
+&lt;/li&gt;&lt;/ul&gt;
+</pre>
+
+</td></tr>
+<tr>
+<th>A table
+</th>
+<td><pre>
+&lt;table class=&quot;wikitable&quot;&gt;
+&lt;tr&gt;
+&lt;th&gt;Name
+&lt;/th&gt;
+&lt;th&gt;Effect
+&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Ale
+&lt;/td&gt;
+&lt;td&gt;Drunk
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+</pre>
+
+</td></tr>
+<tr>
+<th>A picture
+</th>
+<td><pre>
+&lt;a href=&quot;/wiki/images/Wrench.png&quot; class=&quot;image&quot;&gt;&lt;img alt=&quot;Wrench.png&quot; src=&quot;/wiki/images/Wrench.png&quot; width=&quot;32&quot; height=&quot;32&quot; /&gt;&lt;/a&gt;
+</pre>
+
+</td></tr>
+<tr>
+<th>The contents box
+</th>
+<td><pre>
+&lt;div id=&quot;toc&quot; class=&quot;toc&quot;&gt;...&lt;/div&gt;
+</pre>
+Copy one from a page of the same shape and change its entries. <b>If you add a heading, add it to the contents box.</b>
+</td></tr>
+</table>
+<p>Job pages, location pages and guides each have their own furniture: the job infobox, the location box, the navigation boxes at the bottom. Don't build these from nothing. <b>Copy them from a page of the same kind</b> and change what's in them.
+</p>
+<p><b>What needs doing?</b>
+</p>
+<h3><span class="mw-headline" id="New_pages">New pages</span></h3>
+<p>New content is constantly being added to the game which needs tutorials and such. Before you start to write a page, search for it, and if you can't find it, start one yourself.
+</p>
+<ol><li> Make the file in <tt>wiki/tg2019/pages</tt>. Its first line says where it came from:<pre>
+&lt;!-- written for /vm/station 13. CC BY-SA 3.0, /vm/station contributors --&gt;
+</pre>
+
+</li>
+<li> Give it a title in <tt>wiki/tg2019/index.json</tt>:<pre>
+&quot;Lava_Dwarf&quot;: { &quot;title&quot;: &quot;Lava Dwarf&quot; },
+</pre>
+
+</li>
+<li> Put its categories in a comment on its last line:<pre>
+&lt;!-- categories: Species|Jobs --&gt;
+</pre>
+
+</li>
+<li> Link to it from the pages a reader would come from. A page nothing links to is a page nobody reads.
+</li></ol>
+<p>A <b>redirect</b> is one line in <tt>index.json</tt> and no file. It can point at a section:
+</p>
+<pre>
+&quot;Dwarf&quot;: { &quot;redirect&quot;: &quot;Lava_Dwarf&quot; },
+&quot;Mech&quot;: { &quot;redirect&quot;: &quot;Guide_to_robotics#Exosuits&quot; },
+</pre>
+<p>Add one for every other name people will type: the plural, the nickname, the old name.
+</p>
+<h3><span class="mw-headline" id="Content_revisions">Content revisions</span></h3>
+<p>Updates are frequent and we need people to update the information on the wiki. To do this, simply edit the page with the new information.
+</p>
+<ul><li> <b>When the game changes, change the page.</b> If the 2019 text is wrong for /vm/station, fix the text. Don't leave it and add a note underneath saying it's wrong.
+</li>
+<li> <b>Put new things where they belong</b>: a new row in the table, a new tip in the tips, a new section between the sections it sits between. Don't box /vm/station's additions off in a corner of the page.
+</li>
+<li> <b>Write it like the text around it.</b> Same tense, same person, same kind of joke.
+</li>
+<li> <b>Check it against the game</b>, not against your memory. Numbers especially. If the code says 25, the wiki says 25.
+</li>
+<li> Pages that are known to need work carry the <i>needs revising</i> banner. They're listed in <a href="/wiki/Category:Needs_revision" title="Category:Needs revision">Category:Needs revision</a>.
+</li></ul>
+<h3><span class="mw-headline" id="Images">Images</span></h3>
+<p>If you have relevant images then add them to the page they're intended for. Pictures go in <tt>wiki/tg2019/images</tt>. It is appreciated if the pictures of items you add have a blank background and are in the .gif or .png format.
+</p><p>The easiest way to add images of items is to cut them out of the game's own sprite sheets in <tt>client/public/assets/icons</tt>: every item is in there, 32 pixels square. See <a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a> for how the sheets are laid out.
+</p>
+<h3><span class="mw-headline" id="Tables_from_the_game">Tables from the game</span></h3>
+<p>Some tables are too big and change too often to keep by hand, so the wiki builds them from the game's own data every time. A comment in the page marks where one goes:
+</p>
+<pre>
+&lt;!-- generated: reactions|medicine --&gt;
+&lt;!-- generated: supplypacks --&gt;
+&lt;!-- generated: research --&gt;
+</pre>
+<p>Those are every chemical reaction of one kind, every cargo crate, and every research node. If you find yourself copying a long list out of the code by hand, ask whether it should be one of these.
+</p>
+<h3><span class="mw-headline" id="Tabs">Tabs</span></h3>
+<p>Any page can have tabs, like the ones that switch between stations on the location pages. They're made of plain radio buttons and labels, and need no script. Copy a set from a page that has them, such as <a href="/wiki/AI_Chamber" title="AI Chamber">AI Chamber</a>, and give its radio buttons a <tt>name</tt> no other set on the page is using.
+</p>
+<h3><span class="mw-headline" id="Marking_for_revision_and_deletion">Marking for revision and deletion</span></h3>
+<p>If a page is out of date and you can't fix it yourself, say so at the top of it. Copy the <i>This page needs revising!</i> banner from a page that has one (<a href="/wiki/Detective" title="Detective">Detective</a>, at the time of writing), put your reason in it, and add <tt>Needs revision</tt> to the page's categories. When you fix a page that has the banner, take the banner off.
+</p><p>A page that has no reason to exist is deleted by deleting its file and its line in <tt>index.json</tt>. If people will still look for it under that name, leave a redirect behind.
+</p>
+<h2><span class="mw-headline" id="Building_It">Building It</span></h2>
+<pre>
+bash wiki/build.sh
+</pre>
+<p>That builds the whole wiki into <tt>wiki/dist</tt>, which the game's server serves at <tt>/wiki</tt>. It takes a few seconds. Read your page in a browser before you send it: a table with one <tt>&lt;/td&gt;</tt> missing looks fine in a text editor.
+</p><p>The build doesn't check your facts or your spelling. It does turn links to missing pages red, so look for red on your page.
+</p>
+<h2><span class="mw-headline" id="Talk_Pages">Talk Pages</span></h2>
+<p>There aren't any. What a talk page was for happens on the pull request that makes the change, or on the Discord. If you're about to rewrite a page somebody plainly cared about, ask first.
+</p>
+<h2><span class="mw-headline" id="Jokes">Jokes</span></h2>
+<p>Some pages are intended to be entertaining but when writing guides, remember that a newbie might not realize something is a joke or sarcasm, even if it's blatantly obvious to the rest of us. Think where jokes fit and where they don't. Also, if you're updating someone else's joke, think whether yours is actually funnier.
+</p>
+<h2><span class="mw-headline" id="Guide_to_Writing_and_Revising_a_Guide">Guide to Writing and Revising a Guide</span></h2>
+<p>Always keep in mind what these guides are for; they're so newbies can quickly skim across them so they can have half an idea what they've just been selected for.
+</p><p><b>A good guide needs, by order:</b>
+</p>
+<ul><li>A brief one-two paragraph description of what the mode is.</li>
+<li>A bullet point list of short to the point key points of key mechanics, these should be no longer than two sentences each. And remember: key points means the important shit you need to know to atleast bumble fuck your way around at round start, you should be able to read and understand it within 5 minutes.</li>
+<li>A more meaty section detailing the game mechanics in depth (this is where you explain what all runes and talismans do, including the ones that are barely used), it should still be clear and concise.</li>
+<li>A summary of the key points, yes - one at the start and one at the end. Reiteration helps to hammer things home. This one will more or less be simple list to remind the reader of things, it wont explain them.</li>
+<li>Further reading - this is where you link to the pages that detail advanced strategies for fighting for and against the cult. No you don't put them on the main page because that will clutter it.</li>
+<li>Links! Remember to add links to <a href="/wiki/Game_modes" class="mw-redirect" title="Game modes">game modes</a>, <a href="/wiki/Guides#Antagonist_Guides" title="Guides">antagonist roles</a>, <a href="/wiki/Jobs" title="Jobs">jobs</a>, items and <a href="/wiki/Guides" title="Guides">guides</a> you mention! Simply do it when you re-read your content before submitting.</li></ul>
+<p><br />
+A bad guide is one that's a giant wall of text that's overly fluffed up and full of opinionated bullshit.<br />
+A newbie is going to take one glance at it and shit their pants out of fright, and advanced player is just going to go "Yeah.... I'm not reading someone's sperg page".
+</p><p>[At the moment]<sup>[<a href="/wiki/Category:Citation_needed" title="Category:Citation needed">Citation needed</a>]</sup> <a href="/wiki/Guides#Security_guides" title="Guides">Security's guides</a> are good. <a href="/wiki/Space_Law" title="Space Law">Space Law</a> is unfluffed and tells plainly the basics of what a <a href="/wiki/Security_officer" class="mw-redirect" title="Security officer">security officer</a> needs to know to start patrolling and robusting greyshirts. The <a href="/wiki/Guide_to_security" title="Guide to security">Guide to security</a> is more fleshed out and explains things more in depth and lists strategies to counter antags.<br />
+<a href="/wiki/Cult" class="mw-redirect" title="Cult">Cult</a>, <a href="/wiki/Malf" class="mw-redirect" title="Malf">Malf</a>, and <a href="/wiki/Traitor" title="Traitor">Traitor</a> are bad because they're giant imposing walls of text that reads like a newspaper: squished up text that obscures the facts with needless opinions and blurbs that you don't need to know off the bat.
+</p><p><b>So remember:</b>
+</p>
+<ul><li>Facts good, opinions bad.</li>
+<li>Keep your facts clear of irrelevant fluff and other bullshit.</li>
+<li>Keep the basic guide basic, keep the advanced stuff on a separate page.</li>
+<li>Important stuff first, depth and explanation and unimportant things second.</li>
+<li>White space, tables, sections, and formatting are essential for ease of reading. We're not print media, space isn't at a premium so use it freely.</li>
+<li>Links!</li>
+<li>I just used the above template to write this guide.</li></ul>
+<h2><span class="mw-headline" id="Useful_pages">Useful pages</span></h2>
+<ul><li> <a href="/wiki/Special:AllPages" title="Special:AllPages">All pages</a>, and every category from there.
+</li>
+<li> <a href="/wiki/Special:Random" title="Special:Random">A random page</a>. Read one and fix what you find: it's the best way to start.
+</li>
+<li> <a href="/wiki/Category:Needs_revision" title="Category:Needs revision">Pages that need revising</a>.
+</li>
+<li> <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, for how a pull request works.
+</li></ul>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b><a href="/wiki/Category:Contribution_guides" title="Category:Contribution guides">Contribution guides</a></b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Hosting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a> • <a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a> • <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Working with /tg/station as an upstream repository</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Contributing</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a> • <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a> • <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a> • <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a> • <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Changelogs</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a> • <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a> • <a rel="nofollow" class="external text" href="https://codedocs.tgstation13.org/">Code docs</a> • <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/blob/master/.github/CONTRIBUTING.md">Coding standards</a> • <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a> • <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a> • <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a> • <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a> • <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a class="mw-selflink selflink">Guide to contributing to the wiki</a> • <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+<!-- categories: Citation needed|Guides|Game Resources|Contribution guides -->

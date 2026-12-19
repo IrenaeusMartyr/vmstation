@@ -1,0 +1,1113 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 21,
+ "states": {
+  "analyzer": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "analyzer_old": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining0": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining1": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spectrometer": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spectrometer_s": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    4.0,
+    4.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "adv_spectrometer": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health1": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health_adv": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydro": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locator": {
+   "offset": 13,
+   "dirs": 8,
+   "frames": 1
+  },
+  "shield0": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shield1": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hand_tele": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "motion0": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "motion1": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "motion2": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    5.0
+   ]
+  },
+  "motion3": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "forensic0": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "forensic1": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "t-ray0": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "t-ray1": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    10.0
+   ]
+  },
+  "emp": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "empar": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "powersink0": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "powersink1": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pinpointer": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pinpointer_syndicate": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pinpointer_crew": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pinonfar": {
+   "offset": 53,
+   "dirs": 8,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pinonmedium": {
+   "offset": 69,
+   "dirs": 8,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pinonclose": {
+   "offset": 85,
+   "dirs": 8,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pinondirect": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pinonnull": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pinonalertnull": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pinonalert": {
+   "offset": 107,
+   "dirs": 8,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pinonalertdirect": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pinpointer_hunter": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pinonfar_hunter": {
+   "offset": 126,
+   "dirs": 8,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pinonmedium_hunter": {
+   "offset": 142,
+   "dirs": 8,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pinonclose_hunter": {
+   "offset": 158,
+   "dirs": 8,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pinondirect_hunter": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "pinonnull_hunter": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pinonalertnull_hunter": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pinonalert_hunter": {
+   "offset": 178,
+   "dirs": 8,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pinonalertdirect_hunter": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "clownbeacon": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "syndbeacon": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multitool": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tonercartridge": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "batterer": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "battererburnt": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taperecorder_idle": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taperecorder_recording": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "taperecorder_playing": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "taperecorder_empty": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "random_tape": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tape_white": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tape_blue": {
+   "offset": 217,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tape_red": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tape_yellow": {
+   "offset": 219,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tape_purple": {
+   "offset": 220,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ribbonoverlay": {
+   "offset": 221,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mindflash": {
+   "offset": 222,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "mindflash2": {
+   "offset": 228,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    2.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "mindflash_burnt": {
+   "offset": 231,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "multitool_red": {
+   "offset": 232,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pointer": {
+   "offset": 233,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pointer_red_laser": {
+   "offset": 234,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pointer_blue_laser": {
+   "offset": 235,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pointer_green_laser": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pointer_purple_laser": {
+   "offset": 237,
+   "dirs": 1,
+   "frames": 1
+  },
+  "camera_bug": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "memorizer": {
+   "offset": 245,
+   "dirs": 1,
+   "frames": 1
+  },
+  "memorizerburnt": {
+   "offset": 246,
+   "dirs": 1,
+   "frames": 1
+  },
+  "memorizer2": {
+   "offset": 247,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "gangtool-white": {
+   "offset": 251,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gangtool-blue": {
+   "offset": 252,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gangtool-red": {
+   "offset": 253,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gangtool-orange": {
+   "offset": 254,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gangtool-yellow": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gangtool-green": {
+   "offset": 256,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gangtool-purple": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scanner": {
+   "offset": 258,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "firing_pin": {
+   "offset": 260,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firing_pin_test": {
+   "offset": 261,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firing_pin_loyalty": {
+   "offset": 262,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    5.0,
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "firing_pin_pindi": {
+   "offset": 265,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "firing_pin_red": {
+   "offset": 266,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firing_pin_blue": {
+   "offset": 267,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firing_pin_dna": {
+   "offset": 268,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firing_pin_ayy": {
+   "offset": 269,
+   "dirs": 1,
+   "frames": 1
+  },
+  "megaphone": {
+   "offset": 270,
+   "dirs": 1,
+   "frames": 1
+  },
+  "megaphone-sec": {
+   "offset": 271,
+   "dirs": 1,
+   "frames": 1
+  },
+  "megaphone-cargo": {
+   "offset": 272,
+   "dirs": 1,
+   "frames": 1
+  },
+  "megaphone-command": {
+   "offset": 273,
+   "dirs": 1,
+   "frames": 1
+  },
+  "forensicnew": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    2.0
+   ]
+  },
+  "cargotagger": {
+   "offset": 276,
+   "dirs": 1,
+   "frames": 1
+  },
+  "export_scanner": {
+   "offset": 277,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doorCharge": {
+   "offset": 278,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geiger_off": {
+   "offset": 279,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geiger_on_1": {
+   "offset": 280,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geiger_on_2": {
+   "offset": 281,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geiger_on_3": {
+   "offset": 282,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geiger_on_4": {
+   "offset": 283,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geiger_on_5": {
+   "offset": 284,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    1.0
+   ]
+  },
+  "geiger_on_emag": {
+   "offset": 286,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    10.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "plasmarefill": {
+   "offset": 294,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluebeacon": {
+   "offset": 295,
+   "dirs": 1,
+   "frames": 1
+  },
+  "autoimplanter": {
+   "offset": 296,
+   "dirs": 1,
+   "frames": 1
+  },
+  "signmaker": {
+   "offset": 297,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "signmaker_sec": {
+   "offset": 301,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "signmaker_engi": {
+   "offset": 305,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "megaphone-clown": {
+   "offset": 309,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multitool_yellow": {
+   "offset": 310,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack": {
+   "offset": 311,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack_off": {
+   "offset": 312,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack_on": {
+   "offset": 313,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "flightpack_boost": {
+   "offset": 317,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "ai-slipper0": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pressureplate": {
+   "offset": 321,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai-slipper1": {
+   "offset": 322,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "jammer": {
+   "offset": 328,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reverse_bear_trap": {
+   "offset": 329,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beacon": {
+   "offset": 330,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    18.0,
+    1.0
+   ]
+  },
+  "beacon-off": {
+   "offset": 332,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod_beacon": {
+   "offset": 333,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sp_orange": {
+   "offset": 334,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sp_yellow": {
+   "offset": 335,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sp_green": {
+   "offset": 336,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "signmaker_med": {
+   "offset": 338,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nanite_remote_locked": {
+   "offset": 343,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanite_remote": {
+   "offset": 344,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nanite_scanner": {
+   "offset": 347,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.7,
+    1.7,
+    1.7,
+    1.7,
+    1.7,
+    1.7,
+    1.7,
+    1.7
+   ]
+  },
+  "nanite_program": {
+   "offset": 355,
+   "dirs": 1,
+   "frames": 1
+  },
+  "musicaltuner": {
+   "offset": 356,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quantum_keycard": {
+   "offset": 357,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quantum_keycard_on": {
+   "offset": 358,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "signmaker_atmos": {
+   "offset": 363,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "signmaker_forcefield": {
+   "offset": 367,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hilbertsanalyzer": {
+   "offset": 371,
+   "dirs": 1,
+   "frames": 1
+  },
+  "desynchronizer-on": {
+   "offset": 372,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "desynchronizer": {
+   "offset": 377,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "gene": {
+   "offset": 379,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gene_recharging": {
+   "offset": 380,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ethdisco_base": {
+   "offset": 388,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ethdisco_head_1": {
+   "offset": 389,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "ethdisco_head_0": {
+   "offset": 393,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ethdisco": {
+   "offset": 394,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanite_comm_remote": {
+   "offset": 395,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "hypertool": {
+   "offset": 397,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swapper": {
+   "offset": 398,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swapper-linked": {
+   "offset": 399,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  }
+ }
+}

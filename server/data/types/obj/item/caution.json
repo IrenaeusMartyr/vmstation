@@ -1,0 +1,23 @@
+{
+ "/obj/item/caution": {
+  "vars": {
+   "desc": "Caution! Wet Floor!",
+   "name": "wet floor sign",
+   "icon": "icons/obj/janitor.dmi",
+   "iconState": "caution",
+   "lefthandFile": "icons/mob/inhands/equipment/custodial_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/custodial_righthand.dmi",
+   "force": 1,
+   "throwforce": 3,
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "wClass": 2,
+   "attackVerb": [
+    "warned",
+    "cautioned",
+    "smashed"
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

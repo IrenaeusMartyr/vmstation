@@ -1,0 +1,13 @@
+{
+ "/obj/item/jammer": {
+  "vars": {
+   "name": "radio jammer",
+   "desc": "Device used to disrupt nearby radio communication.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "jammer",
+   "active": false,
+   "range": 12
+  },
+  "parent": "/obj/item"
+ }
+}

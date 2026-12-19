@@ -1,0 +1,152 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "cannabis": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ocannabis": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "blackcannabis": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whitecannabis": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "megacannabis": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cannabis-dead": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cannabis-grow1": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cannabis-harvest": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ocannabis-dead": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blackcannabis-dead": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whitecannabis-dead": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "megacannabis-dead": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "megacannabis-grow1": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "megacannabis-harvest": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ocannabis-grow1": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "ocannabis-harvest": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "blackcannabis-grow1": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blackcannabis-harvest": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whitecannabis-grow1": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whitecannabis-harvest": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

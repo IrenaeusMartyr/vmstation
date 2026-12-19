@@ -1,0 +1,752 @@
+{
+ "width": 16,
+ "height": 16,
+ "columns": 13,
+ "states": {
+  "toolbox": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wetfloorsign": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paper": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperwrote": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "d6": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "d20": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "id": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "capid": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ian": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surprised": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sad": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reallyhappy": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "happy": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "face": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "superhappy": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cat": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mad": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluetank": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toysword": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clean": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tile": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medbot": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thelaw": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ninja": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkman": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silentman": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "unknownman": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "owlman": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pigman": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "neigh": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkey": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xeno": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hug": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "igloves": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "capgun": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "revolver": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disk": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "singulo": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engie": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "newcop": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cardborg": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shades": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brain": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flash": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flashbang": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c4": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burn": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "salt": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "popcorn": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burger": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donut": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donut2": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "faggot": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beer": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whiskey": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peel": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honk": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bball": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pepper": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "1997": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blob": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "onisoma": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rollie": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ambrosia": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hugbox": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carp": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "liz": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fedora": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medal": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggplant": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dosh": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliathold": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trophy": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coffee": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tea": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gear": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supermatter": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "forcesword": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    0.1,
+    0.7
+   ]
+  },
+  "gift": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kudzu": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chrono": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nya": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tophat": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candycorn": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "evilcrab": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperman": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arrrman": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jack": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skull": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snya": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hip": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "riot": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "viva": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drone": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cyka": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "up": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "down": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "unepipe": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plague": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainhonk": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thenews": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "help": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disarm": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grab": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harm": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "queen": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tada": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "joy": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thinking": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lsd": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engban": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medban": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sciban": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supban": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secban": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "camera": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redban": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluban": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushbles": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushvar": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "narplush": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushake": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushizzard": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plushop": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slime": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "cow": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chick": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jerry": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pete": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poly": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clocky": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snek": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "bear": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frog": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swarmer": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flushed": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

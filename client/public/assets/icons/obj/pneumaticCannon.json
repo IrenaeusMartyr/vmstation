@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "pneumaticCannon": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "anesthetic": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen_fr": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oxygen_f": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "piecannon": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmaman_tank": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "air": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergency_double": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmaman_tank_belt": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

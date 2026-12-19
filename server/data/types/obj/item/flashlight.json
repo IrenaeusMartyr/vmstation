@@ -1,0 +1,307 @@
+{
+ "/obj/item/flashlight": {
+  "vars": {
+   "name": "flashlight",
+   "desc": "A hand-held emergency light.",
+   "customPrice": 10,
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "flashlight",
+   "itemState": "flashlight",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 2,
+   "flags1": 32,
+   "slotFlags": 512,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 20
+   },
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_light"
+    }
+   ],
+   "on": false,
+   "brightnessOn": 4,
+   "flashlightPower": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/flashlight/emp": {
+  "vars": {
+   "empMaxCharges": 4,
+   "empCurCharges": 4,
+   "chargeTick": 0
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/emp/debug": {
+  "vars": {
+   "name": "debug EMP flashlight",
+   "empMaxCharges": 100,
+   "empCurCharges": 100
+  },
+  "parent": "/obj/item/flashlight/emp"
+ },
+ "/obj/item/flashlight/eyelight": {
+  "vars": {
+   "name": "eyelight",
+   "desc": "This shouldn't exist outside of someone's head, how are you seeing this?",
+   "brightnessOn": 15,
+   "flashlightPower": 1,
+   "flags1": 32,
+   "itemFlags": 64,
+   "actionsTypes": []
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/flare": {
+  "vars": {
+   "name": "flare",
+   "desc": "A red Nanotrasen issued flare. There are instructions on the side, it reads 'pull cord, make light'.",
+   "wClass": 2,
+   "brightnessOn": 7,
+   "iconState": "flare",
+   "itemState": "flare",
+   "actionsTypes": [],
+   "fuel": 0,
+   "onDamage": 7,
+   "produceHeat": 1500,
+   "heat": 1000,
+   "lightColor": "#FA644B",
+   "grindResults": {
+    "/datum/reagent/sulfur": 15
+   }
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/flare/culttorch": {
+  "vars": {
+   "name": "void torch",
+   "desc": "Used by veteran cultists to instantly transport items to their needful brethren.",
+   "wClass": 2,
+   "brightnessOn": 1,
+   "iconState": "torch",
+   "itemState": "torch",
+   "color": "#ff0000",
+   "onDamage": 15,
+   "slotFlags": null,
+   "on": true,
+   "charges": 5
+  },
+  "parent": "/obj/item/flashlight/flare"
+ },
+ "/obj/item/flashlight/flare/torch": {
+  "vars": {
+   "name": "torch",
+   "desc": "A torch fashioned from some leaves and a log.",
+   "wClass": 4,
+   "brightnessOn": 4,
+   "iconState": "torch",
+   "itemState": "torch",
+   "lefthandFile": "icons/mob/inhands/items_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/items_righthand.dmi",
+   "lightColor": "#FA9632",
+   "onDamage": 10,
+   "slotFlags": null
+  },
+  "parent": "/obj/item/flashlight/flare"
+ },
+ "/obj/item/flashlight/flashdark": {
+  "vars": {
+   "name": "flashdark",
+   "desc": "A strange device manufactured with mysterious elements that somehow emits darkness. Or maybe it just sucks in light? Nobody knows for sure.",
+   "iconState": "flashdark",
+   "itemState": "flashdark",
+   "brightnessOn": 2.5,
+   "flashlightPower": -3
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/glowstick": {
+  "vars": {
+   "name": "glowstick",
+   "desc": "A military-grade glowstick.",
+   "customPrice": 10,
+   "wClass": 2,
+   "brightnessOn": 4,
+   "color": "#64C864",
+   "iconState": "glowstick",
+   "itemState": "glowstick",
+   "grindResults": {
+    "/datum/reagent/phenol": 15,
+    "/datum/reagent/hydrogen": 10,
+    "/datum/reagent/oxygen": 5
+   },
+   "fuel": 0
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/glowstick/blue": {
+  "vars": {
+   "name": "blue glowstick",
+   "color": "#6496FA"
+  },
+  "parent": "/obj/item/flashlight/glowstick"
+ },
+ "/obj/item/flashlight/glowstick/cyan": {
+  "vars": {
+   "name": "cyan glowstick",
+   "color": "#7DE1E1"
+  },
+  "parent": "/obj/item/flashlight/glowstick"
+ },
+ "/obj/item/flashlight/glowstick/orange": {
+  "vars": {
+   "name": "orange glowstick",
+   "color": "#FA9632"
+  },
+  "parent": "/obj/item/flashlight/glowstick"
+ },
+ "/obj/item/flashlight/glowstick/pink": {
+  "vars": {
+   "name": "pink glowstick",
+   "color": "#E17DE1"
+  },
+  "parent": "/obj/item/flashlight/glowstick"
+ },
+ "/obj/item/flashlight/glowstick/red": {
+  "vars": {
+   "name": "red glowstick",
+   "color": "#FA8282"
+  },
+  "parent": "/obj/item/flashlight/glowstick"
+ },
+ "/obj/item/flashlight/glowstick/yellow": {
+  "vars": {
+   "name": "yellow glowstick",
+   "color": "#E1E17D"
+  },
+  "parent": "/obj/item/flashlight/glowstick"
+ },
+ "/obj/item/flashlight/lamp": {
+  "vars": {
+   "name": "desk lamp",
+   "desc": "A desk lamp with an adjustable mount.",
+   "iconState": "lamp",
+   "itemState": "lamp",
+   "lefthandFile": "icons/mob/inhands/items_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/items_righthand.dmi",
+   "force": 10,
+   "brightnessOn": 5,
+   "wClass": 4,
+   "flags1": 32,
+   "materials": [],
+   "on": true
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/lamp/bananalamp": {
+  "vars": {
+   "name": "banana lamp",
+   "desc": "Only a clown would think to make a ghetto banana-shaped lamp. Even has a goofy pullstring.",
+   "iconState": "bananalamp",
+   "itemState": "bananalamp"
+  },
+  "parent": "/obj/item/flashlight/lamp"
+ },
+ "/obj/item/flashlight/lamp/green": {
+  "vars": {
+   "desc": "A classic green-shaded desk lamp.",
+   "iconState": "lampgreen",
+   "itemState": "lampgreen"
+  },
+  "parent": "/obj/item/flashlight/lamp"
+ },
+ "/obj/item/flashlight/lantern": {
+  "vars": {
+   "name": "lantern",
+   "iconState": "lantern",
+   "itemState": "lantern",
+   "lefthandFile": "icons/mob/inhands/equipment/mining_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/mining_righthand.dmi",
+   "desc": "A mining lantern.",
+   "brightnessOn": 6
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/lantern/heirloom_moth": {
+  "vars": {
+   "name": "old lantern",
+   "desc": "An old lantern that has seen plenty of use.",
+   "brightnessOn": 4
+  },
+  "parent": "/obj/item/flashlight/lantern"
+ },
+ "/obj/item/flashlight/lantern/syndicate": {
+  "vars": {
+   "name": "suspicious lantern",
+   "desc": "A suspicious looking lantern.",
+   "iconState": "syndilantern",
+   "itemState": "syndilantern",
+   "brightnessOn": 10
+  },
+  "parent": "/obj/item/flashlight/lantern"
+ },
+ "/obj/item/flashlight/pen": {
+  "vars": {
+   "name": "penlight",
+   "desc": "A pen-sized light, used by medical staff. It can also be used to create a hologram to alert people of incoming medical assistance.",
+   "iconState": "penlight",
+   "itemState": "",
+   "flags1": 32,
+   "brightnessOn": 2,
+   "holoCooldown": 0
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/seclite": {
+  "vars": {
+   "name": "seclite",
+   "desc": "A robust flashlight used by security.",
+   "iconState": "seclite",
+   "itemState": "seclite",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "force": 9,
+   "brightnessOn": 5,
+   "hitsound": "sound/weapons/genhit1.ogg"
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/slime": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "glowing slime extract",
+   "desc": "Extract from a yellow slime. It emits a strong light when squeezed.",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "slime",
+   "itemState": "slime",
+   "wClass": 2,
+   "slotFlags": 512,
+   "materials": [],
+   "brightnessOn": 6
+  },
+  "parent": "/obj/item/flashlight"
+ },
+ "/obj/item/flashlight/spotlight": {
+  "vars": {
+   "name": "disco light",
+   "desc": "Groovy...",
+   "iconState": null,
+   "lightColor": null,
+   "brightnessOn": 0,
+   "lightRange": 0,
+   "lightPower": 10,
+   "alpha": 0,
+   "layer": 0,
+   "on": true,
+   "anchored": true,
+   "range": null,
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/item/flashlight"
+ }
+}

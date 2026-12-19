@@ -1,0 +1,19 @@
+// Slimecrossing (modules/research/xenobiology/crossbreeding/*.dm): every crossbreed family and its items.
+import "./corecross";
+import "./status_effects";
+import "./burning";
+import "./charged";
+import "./chilling";
+import "./consuming";
+import "./industrial";
+import "./prismatic";
+import "./recurring";
+import "./regenerative";
+import "./reproductive";
+import "./selfsustaining";
+import "./stabilized";
+import "./misc";
+import "./clothing";
+import "./mobs";
+import "./potions";
+import "./weapons";

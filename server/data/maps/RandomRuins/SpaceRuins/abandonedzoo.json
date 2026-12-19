@@ -1,0 +1,632 @@
+{
+  "name": "abandonedzoo",
+  "size": [19, 19, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/machinery/power/shieldwallgen", "vars": {"active": 2, "anchored": 1, "power": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ac": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ag": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ah": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ai": [
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/flora/rock"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "al": [
+      {"type": "/obj/structure/flora/ausbushes/genericbush"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "am": [
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "an": [
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/flora/ausbushes/lavendergrass"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ap": [
+      {"type": "/mob/living/simple_animal/hostile/asteroid/goldgrub", "vars": {"willBurrow": 0}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/flora/ausbushes/grassybush"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/flora/rock/pile"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "as": [
+      {"type": "/mob/living/simple_animal/hostile/asteroid/basilisk"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "at": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "au": [
+      {"type": "/obj/structure/flora/ausbushes/leafybush"},
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "av": [
+      {"type": "/obj/structure/flora/ausbushes/brflowers"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/flora/rock"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/clipboard"},
+      {"type": "/obj/item/clothing/mask/surgical"},
+      {"type": "/obj/item/razor"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ay": [
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "az": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/storage/box/syringes", "vars": {"pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/item/storage/box/beakers"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/flora/ausbushes/ywflowers"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aB": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/mob/living/simple_animal/hostile/poison/bees"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/flora/ausbushes/ppflowers"},
+      {"type": "/turf/open/floor/grass"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aD": [
+      {"type": "/obj/machinery/door/airlock/highsecurity", "vars": {"name": "Bio Containment", "reqOneAccessTxt": "47"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aE": [
+      {"type": "/obj/machinery/power/shieldwallgen", "vars": {"active": 2, "anchored": 1, "power": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/gun/energy/floragun"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/computer/med_data/laptop", "vars": {"dir": 8, "pixelY": 1}},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/folder"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/glass/bottle/random_virus"},
+      {"type": "/obj/item/reagent_containers/dropper"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "aR": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aS": [
+      {"type": "/obj/machinery/power/apc/unlocked", "vars": {"dir": 8, "environ": 0, "equipment": 0, "lighting": 0, "name": "Worn-out APC", "pixelX": -25}},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/melee/baton/cattleprod"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/suit/space/hardsuit/medical"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen/double"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/obj/item/shield/riot"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/smartfridge/chemistry"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/gun/syringe"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aX": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/grenade/chem_grenade/antiweed", "vars": {"pixelX": 3, "pixelY": 5}},
+      {"type": "/obj/item/grenade/chem_grenade/antiweed", "vars": {"pixelX": 4}},
+      {"type": "/obj/item/grenade/chem_grenade/antiweed", "vars": {"pixelX": -3, "pixelY": -1}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/gun/energy/temperature", "vars": {"pin": {"$type": "/obj/item/firing_pin"}}},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/obj/item/shovel"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "ba": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bb": [
+      {"type": "/obj/machinery/door/airlock/hatch", "vars": {"name": "Bio-Research Station"}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bd": [
+      {"type": "/obj/machinery/power/terminal"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "be": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bf": [
+      {"type": "/obj/machinery/power/smes/magical", "vars": {"desc": "A high-capacity superconducting magnetic energy storage (SMES) unit.", "name": "power storage unit"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bh": [
+      {"type": "/obj/machinery/disposal/bin"},
+      {"type": "/obj/structure/disposalpipe/trunk"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bi": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/hypospray/medipen/stimpack"},
+      {"type": "/obj/item/reagent_containers/glass/bottle/mutagen"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/surgicaldrill"},
+      {"type": "/obj/item/hemostat"},
+      {"type": "/obj/item/scalpel"},
+      {"type": "/obj/item/surgical_drapes"},
+      {"type": "/obj/item/retractor"},
+      {"type": "/obj/item/cautery"},
+      {"type": "/obj/item/circular_saw"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/table/optable"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bl": [
+      {"type": "/obj/machinery/computer/operating", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/closet/wardrobe/science_white"},
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/food/snacks/carrotfries"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/green"},
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "br": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bs": [
+      {"type": "/obj/machinery/power/shieldwallgen"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bt": [
+      {"type": "/obj/machinery/power/shieldwallgen"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bu": [
+      {"type": "/obj/structure/flora/ausbushes/sunnybush"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bv": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bw": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/mob/living/simple_animal/hostile/carp"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/flora/ausbushes/palebush"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "by": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 6}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bz": [
+      {"type": "/obj/machinery/space_heater"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 9}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bA": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/reagentgrinder"},
+      {"type": "/turf/open/floor/plasteel/dark/side"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bB": [
+      {"type": "/obj/structure/alien/weeds"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bC": [
+      {"type": "/obj/structure/alien/weeds/node"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bD": [
+      {"type": "/obj/item/clothing/mask/facehugger/dead"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bE": [
+      {"type": "/obj/structure/flora/ausbushes/sparsegrass"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bG": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/alien/resin/wall"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bI": [
+      {"type": "/obj/structure/flora/ausbushes/reedbush"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bJ": [
+      {"type": "/mob/living/simple_animal/crab", "vars": {"faction": ["carp"]}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bK": [
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "bL": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bM": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bN": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/obj/item/shard", "vars": {"iconState": "small"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bO": [
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bP": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "bR": [
+      {"type": "/obj/structure/disposalpipe/trunk", "vars": {"dir": 1}},
+      {"type": "/obj/structure/disposaloutlet"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "bT": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bU": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "bV": [
+      {"type": "/obj/machinery/power/shieldwallgen"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bW": [
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "bX": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "lo": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "rY": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/item/stack/cable_coil/cut"},
+      {"type": "/obj/item/stack/tile/plasteel", "vars": {"pixelX": 3, "pixelY": -4}},
+      {"type": "/obj/item/wirecutters"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "wF": [
+      {"type": "/obj/machinery/door/airlock/hatch", "vars": {"name": "Bio-Research Station"}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "Ck": [
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/abandonedzoo"}
+    ],
+    "KN": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ]
+  },
+  "levels": [
+    [
+      "ab ac ac ac ac ab aa aa aa aa aa aa ab ac ac ac ac ab aa",
+      "ac ah ah ai aj ac aa aa aa aa aa aa ac al am an ao ac aa",
+      "ac ai ap ah ai ac aa aa aa aa aa aa ac an am aq an ac aa",
+      "ac ar ai ai as ac at ag ag ag ag at ac an ao au av ac aa",
+      "ac ah ai aw ar ac at ax ay ay az at ac aA aB am aC ac aa",
+      "ab ac aD ac ac aE at aG ay ay aI at aE ac ac aD ac ab aa",
+      "aa aK aL at at at at aN aO ay aP at at at at aL aQ aa aa",
+      "aa aK aR at aS aT aU aV ay ay aW aX aY aZ at ba aQ aa aa",
+      "aa aK aL bb Ck ay ay ay ay ay ay ay ay ay bb aL aQ aa aa",
+      "aa aK aL wF Ck bd Ck Ck Ck Ck Ck Ck Ck Ck wF aL aQ aa aa",
+      "aa aK aR at be bf bg bh ay ay bi bj bk bl at rY aQ aa aa",
+      "aa aK aL at at at at bm ay ay bn at at at at aL aQ aa aa",
+      "ab ac aD ac ac aE at bp ay ay br at bs ac ac aD ac bt aa",
+      "ac bu bv bw bx ac by bz ay ay bA at ac bB bC bD bB ac aa",
+      "ac bv bv bv bE ac bF at bG bG at at ac bB bH bB bB ac aa",
+      "ac bI bJ bv bv ac bK at bL bM at aa ac bD bH bX bX bN aa",
+      "ac bv bv bv bv ac bK at lo lo at aa ac bH bX bO bX bP aa",
+      "ab ac ac ac ac ab bR aa aa aa aa aa bt ac bT bU bP KN bV",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa bW aa aa aa"
+    ]
+  ]
+}

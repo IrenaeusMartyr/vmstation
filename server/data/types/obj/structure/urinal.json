@@ -1,0 +1,15 @@
+{
+ "/obj/structure/urinal": {
+  "vars": {
+   "name": "urinal",
+   "desc": "The HU-452, an experimental urinal. Comes complete with experimental urinal cake.",
+   "icon": "icons/obj/watercloset.dmi",
+   "iconState": "urinal",
+   "density": false,
+   "anchored": true,
+   "exposed": 0,
+   "hiddenitem": null
+  },
+  "parent": "/obj/structure"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "/datum/ductnet": {
+  "vars": {
+   "suppliers": [],
+   "demanders": [],
+   "ducts": []
+  },
+  "parent": "/datum"
+ }
+}

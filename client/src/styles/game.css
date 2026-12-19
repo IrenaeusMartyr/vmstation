@@ -1,0 +1,202 @@
+/* the game page. map on the left, stat panel + chat on the right, both draggable to resize */
+.game-page { overflow: hidden; }
+#app { height: 100%; }
+.layout { display: flex; height: 100%; width: 100%; }
+.map-pane { position: relative; flex: 1 1 auto; min-width: 300px; background: #000; overflow: hidden; }
+.hover-hint { position: absolute; left: 6px; bottom: 4px; z-index: 5; pointer-events: none; color: #fff; font-size: 12px; text-shadow: 0 0 2px #000, 1px 1px 1px #000; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-pane canvas { image-rendering: pixelated; display: block; }
+.splitter-v { width: 5px; cursor: col-resize; background: var(--border); flex: 0 0 auto; }
+.splitter-h { height: 5px; cursor: row-resize; background: var(--border); flex: 0 0 auto; }
+.splitter-v:hover, .splitter-h:hover { background: var(--accent); }
+.side { display: flex; flex-direction: column; flex: 0 0 auto; width: 520px; min-width: 260px; background: var(--bg); }
+.link-bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-bottom: 1px solid #333; flex: 0 0 auto; }
+.link-bar button { flex: 1 1 auto; font-size: 11px; padding: 2px 6px; background: #40628a; color: #fff; border: 1px solid #2a4560; cursor: pointer; }
+.link-bar button:hover { background: #4f78a8; }
+/* Something in the changelog this player hasn't read */
+.link-bar button.new { font-weight: bold; background: #5a7fb0; }
+.link-bar button.bug { background: #8a4040; border-color: #602a2a; }
+.stat-pane { height: 38%; min-height: 60px; display: flex; flex-direction: column; overflow: hidden; }
+.chat-pane { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 100px; overflow: hidden; }
+
+/* stat panel */
+.stat-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--bg2); border-bottom: 1px solid var(--border); }
+.stat-tabs button { font-size: 11px; padding: 2px 8px; }
+.stat-body { flex: 1; overflow: auto; padding: 6px 10px; font-size: 12px; }
+.stat-body table { border-collapse: collapse; width: 100%; }
+.stat-body td { padding: 1px 6px 1px 0; vertical-align: top; }
+.stat-body td:first-child { color: var(--dim); white-space: nowrap; width: 1%; }
+.stat-verbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 2px; }
+.stat-verbs a { cursor: pointer; padding: 2px 4px; color: var(--fg); text-decoration: none; border-radius: 2px; font-size: 12px; }
+.stat-verbs a:hover { background: var(--accent); color: #fff; }
+
+/* chat */
+/* goonchat's output over BYOND's input bar: its body scrolls, the user bar, popups and new-messages link sit over it */
+.chat-output { position: relative; flex: 1 1 auto; overflow: hidden; }
+.chat-output .chat-body { position: absolute; inset: 0; height: auto !important; }
+#userBar, #newMessages, .chat-output .popup { z-index: 5; }
+#userBar #options { clear: both; }
+.chat-input { display: flex; border-top: 1px solid var(--border); background: var(--bg2); }
+.chat-input select { border: 0; border-right: 1px solid var(--border); border-radius: 0; }
+.chat-input input { flex: 1; border: 0; border-radius: 0; padding: 6px; font-size: 13px; }
+
+/* ss13 chat spans, colours from the og goonchat css */
+.say .name, .whisper .name { font-weight: bold; }
+.radio { color: #008000; }
+.radio.sec { color: #a30000; }
+.ooc { color: #002eb8; }
+.theme-dark .ooc, body:not(.theme-light) .ooc { color: #6b8cff; }
+.ooc .prefix, .looc .prefix { font-weight: bold; }
+/* browserOutput.css: an admin's OOC, and that of an admin rank without R_ADMIN */
+.ooc, .adminooc, .adminobserverooc { font-weight: bold; }
+.adminooc { color: #700038; }
+.theme-dark .adminooc, body:not(.theme-light) .adminooc { color: #3d5bc3; }
+.adminobserverooc { color: #0099cc; }
+/* emoji_parse(): an icon from the emoji sheet, inline with the text */
+.emoji { display: inline-block; vertical-align: middle; image-rendering: pixelated; }
+.looc { color: #6699cc; }
+.deadsay { color: #b779d8; }
+.notice { color: #6685f5; }
+.boldnotice { color: #6685f5; font-weight: bold; }
+.warning { color: #f33; font-style: italic; }
+.danger { color: #f33; font-weight: bold; }
+.userdanger { color: #f33; font-weight: bold; font-size: 1.2em; }
+.boldwarning { color: #f33; font-style: italic; font-weight: bold; }
+.boldannounce, .announce { color: #f33; font-weight: bold; }
+.announce { display: block; border: 1px solid #a22; padding: 6px; margin: 4px 0; background: rgba(160, 30, 30, 0.12); }
+.adminhelp, .adminnotice { color: #f55; }
+.admin_channel { color: #ff8c00; font-weight: bold; }
+.mentor_channel { color: #7d8ccd; font-weight: bold; }
+.adminsay { color: #ff4500; font-weight: bold; }
+.emote { }
+.examine { border-left: 3px solid var(--accent); padding-left: 6px; margin: 3px 0; }
+.motd { border: 1px solid var(--border); padding: 6px; margin: 4px 0; }
+.interface { color: #330033; }
+.deadsay .name { font-weight: bold; }
+.unconscious { color: #00f; font-weight: bold; }
+.alien { color: #c433c4; }
+.changeling { color: #800080; font-style: italic; }
+.roundend h2 { margin: 4px 0; }
+
+/* in game windows. draggable, resizable, NOT browser popups */
+.windows { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+.win { position: absolute; background: var(--bg2); border: 1px solid #555; box-shadow: 0 4px 24px rgba(0,0,0,.6); display: flex; flex-direction: column; pointer-events: auto; min-width: 180px; min-height: 80px; border-radius: 4px; overflow: hidden; }
+.win-title { background: #2b3a5c; color: #fff; padding: 4px 8px; font-size: 12px; font-weight: bold; cursor: move; display: flex; align-items: center; user-select: none; }
+.win-title .t { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.win-title button { padding: 0 6px; font-size: 11px; background: transparent; border: 0; color: #fff; }
+.win-title button:hover { background: #c33; }
+.win-body { flex: 1; overflow: auto; padding: 8px; font-size: 12px; }
+/* A ghost looking at a machine: everything shows, nothing can be pressed */
+.win.readonly .win-body :is(button, input, select, textarea, a, [onclick]) { pointer-events: none; }
+.win.readonly .win-body :is(input, select, textarea) { opacity: 0.7; }
+.win.readonly .win-title .t::after { content: " (observing)"; opacity: 0.7; }
+.win-resize { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #777 50%); }
+.win .section { border: 1px solid var(--border); border-radius: 3px; padding: 6px; margin-bottom: 8px; }
+.win .section h3 { margin: 0 0 6px; font-size: 12px; color: var(--accent); }
+.win table { border-collapse: collapse; width: 100%; }
+.win td, .win th { padding: 2px 4px; text-align: left; font-size: 12px; border-bottom: 1px solid var(--border); }
+.win .row { display: flex; gap: 6px; align-items: center; margin: 3px 0; flex-wrap: wrap; }
+.win .reagents { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 2px; }
+.win .reagents button { text-align: left; }
+.win .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 4px; }
+.win .good { color: var(--good); }
+.win .bad { color: var(--danger); }
+.win .dim { color: var(--dim); }
+
+/* lobby */
+.lobby { position: absolute; inset: 0; z-index: 30; background: #000 center/cover no-repeat; display: flex; align-items: center; justify-content: center; }
+/* the original popups: fixed size, centred over the title screen (playeroptions.css for the job list) */
+.lobby .win.lobby-options { position: relative; width: 250px; height: 265px; z-index: 1; }
+.lobby .win.lobby-late { position: absolute; width: 680px; height: 580px; max-width: 96%; max-height: 96%; z-index: 2; }
+.lobby .win.lobby-options p { margin: 10px 0; }
+.lobby .job { display: block; width: 173px; margin: 1px 0; text-align: left; }
+.lobby .job.command { font-weight: bold; }
+.lobby .priority { color: #00ff00; font-weight: bold; }
+.lobby .nopositions { font-style: italic; }
+.lobby legend { padding: 0 4px; }
+.joblist { max-height: 360px; overflow: auto; }
+
+/* loading / reconnecting */
+.overlay { position: fixed; inset: 0; background: rgba(5, 8, 16, 0.94); z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #ccd; }
+.overlay .spinner { width: 48px; height: 48px; border: 4px solid #334; border-top-color: #5b8ef0; border-radius: 50%; animation: spin 1s linear infinite; }
+.overlay .big { font-size: 20px; }
+.overlay .small { font-size: 12px; color: #889; }
+.overlay .logo { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 0 12px #2a5cc0); }
+.overlay .flavour { font-size: 12px; color: #6f86b8; font-style: italic; min-height: 16px; }
+.overlay .row { display: flex; gap: 8px; }
+.overlay button { background: #2b3a5c; color: #fff; border: 1px solid #4a5f8f; padding: 5px 12px; cursor: pointer; }
+.overlay button:hover { background: #3b5080; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.context-menu { position: fixed; z-index: 200; background: var(--bg2); border: 1px solid #555; min-width: 150px; font-size: 12px; box-shadow: 0 2px 10px #000; }
+.context-menu a { display: block; padding: 3px 8px; cursor: pointer; color: var(--fg); text-decoration: none; }
+.context-menu a:hover { background: var(--accent); color: #fff; }
+.context-menu .named { display: flex; align-items: center; gap: 6px; }
+.context-menu .dmi-icon { image-rendering: auto; }
+.context-menu .entry { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 1px 8px 1px 4px; cursor: default; color: var(--fg); }
+.context-menu .entry:hover { background: var(--accent); color: #fff; }
+.context-menu .entry .sub { display: none; position: absolute; left: 100%; top: -1px; }
+.context-menu .entry:hover .sub { display: block; }
+.dmi-icon { image-rendering: pixelated; object-fit: contain; display: inline-block; vertical-align: middle; }
+
+/* radio channel colours (from the og goonchat css) */
+.sciradio { color: #993399; }
+.comradio { color: #948f02; }
+.medradio { color: #337296; }
+.engradio { color: #fb5613; }
+.secradio { color: #a30000; }
+.centcomradio { color: #686868; }
+.syndradio { color: #6d3f40; }
+.suppradio { color: #a8732b; }
+.servradio { color: #6eaa2c; }
+.aiprivradio { color: #ff00ff; }
+body:not(.theme-light) .radio { color: #31c431; }
+body:not(.theme-light) .comradio { color: #d4cb2a; }
+body:not(.theme-light) .medradio { color: #5ba7d6; }
+body:not(.theme-light) .sciradio { color: #c65bd6; }
+body:not(.theme-light) .secradio { color: #ff4040; }
+.bar { height: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--good); }
+.preview-doll { display: flex; align-items: center; gap: 6px; } .preview-doll img { background: #20242e; border: 1px solid #333; }
+
+/* the alt-clicked turf's contents in the stat panel */
+.stat-atoms { display: flex; flex-direction: column; }
+.stat-atom { display: flex; align-items: center; gap: 6px; padding: 1px 4px; cursor: pointer; }
+.stat-atom:hover { background: var(--accent); color: #fff; }
+
+/* The map, HUD and stat panel are game surfaces: no selecting or dragging them like page content */
+canvas, .stat-atoms, .stat-atom, .stat-tabs, .link-bar { user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.stat-atom img { -webkit-user-drag: none; pointer-events: none; }
+.announce h1.alert, .announce h2.alert { margin: 0; color: #f33; }
+.announce h1.alert { font-size: 1.3em; }
+.announce h2.alert { font-size: 1.1em; }
+.big { font-size: 1.2em; }
+.bold { font-weight: bold; }
+
+/* the server schedule, beside the player options */
+.lobby .win.lobby-schedule { position: relative; width: 320px; margin-left: 8px; z-index: 1; }
+/* the crew monitor (crew.ract) */
+table.crew { border-collapse: collapse; }
+table.crew td { padding: 0 10px; }
+.crew-health { width: 16px; height: 16px; border: 1px solid #434343; position: relative; top: 2px; display: inline-block; }
+
+/* the changelog (html/changelog.css) */
+.changelog ul { list-style: none; margin: 5px 0; padding: 0; }
+.changelog li { padding: 2px 10px 2px 30px; background-position: 6px 4px; background-repeat: no-repeat; border: 1px solid #444; border-left: 4px solid #999; margin-bottom: 2px; }
+.changelog .lic { font-size: 9px; }
+.changelog .bugfix { background-image: url("/assets/html/bug-minus.png"); }
+.changelog .wip { background-image: url("/assets/html/hard-hat-exclamation.png"); }
+.changelog .tweak { background-image: url("/assets/html/wrench-screwdriver.png"); }
+.changelog .soundadd { background-image: url("/assets/html/music-plus.png"); }
+.changelog .sounddel { background-image: url("/assets/html/music-minus.png"); }
+.changelog .rscdel { background-image: url("/assets/html/cross-circle.png"); }
+.changelog .rscadd { background-image: url("/assets/html/tick-circle.png"); }
+.changelog .imageadd { background-image: url("/assets/html/image-plus.png"); }
+.changelog .imagedel { background-image: url("/assets/html/image-minus.png"); }
+.changelog .spellcheck { background-image: url("/assets/html/spell-check.png"); }
+.changelog .experiment { background-image: url("/assets/html/burn-exclamation.png"); }
+.changelog .refactor { background-image: url("/assets/html/burn-exclamation.png"); }
+.changelog .code_imp { background-image: url("/assets/html/coding.png"); }
+.changelog .config { background-image: url("/assets/html/chrome-wrench.png"); }
+.changelog .admin { background-image: url("/assets/html/ban.png"); }
+.changelog .server { background-image: url("/assets/html/hard-hat-exclamation.png"); }
+.changelog .balance { background-image: url("/assets/html/scales.png"); }

@@ -1,0 +1,87 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "bluetie": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "redtie": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "horribletie": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stethoscope": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blacktie": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scarf": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "zebrascarf": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "christmasscarf": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stripedgreenscarf": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stripedbluescarf": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stripedredscarf": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "petcollar": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pettag": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "petcollar-overlay": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bling": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

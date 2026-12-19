@@ -1,0 +1,22 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "arm_blade": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ling_shield": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tentacle": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "/obj/structure/transit_tube_pod": {
+  "vars": {
+   "icon": "icons/obj/atmospherics/pipes/transit_tube.dmi",
+   "iconState": "pod",
+   "animateMovement": {
+    "$raw": "FORWARD_STEPS"
+   },
+   "anchored": true,
+   "density": true,
+   "moving": 0,
+   "airContents": {
+    "$raw": "new()"
+   }
+  },
+  "parent": "/obj/structure"
+ }
+}

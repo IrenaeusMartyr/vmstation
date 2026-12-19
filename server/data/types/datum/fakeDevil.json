@@ -1,0 +1,6 @@
+{
+ "/datum/fakeDevil": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,397 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_mapping (revision 24000 of 2018-11-22, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>Other related guides: <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a> and <a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#The_map_files"><span class="tocnumber">1</span> <span class="toctext">The map files</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#Meta's_Guide_to_Enthusiast_Mapping"><span class="tocnumber">2</span> <span class="toctext">Meta's Guide to Enthusiast Mapping</span></a>
+</li>
+<li class="toclevel-1 tocsection-3"><a href="#Pre-commit_checks"><span class="tocnumber">3</span> <span class="toctext">Pre-commit checks</span></a>
+</li>
+<li class="toclevel-1 tocsection-4"><a href="#General_Station-wide_Mapping_Guidelines"><span class="tocnumber">4</span> <span class="toctext">General Station-wide Mapping Guidelines</span></a>
+<ul>
+<li class="toclevel-2 tocsection-5"><a href="#In_general"><span class="tocnumber">4.1</span> <span class="toctext">In general</span></a>
+</li>
+<li class="toclevel-2 tocsection-6"><a href="#Atmospherics"><span class="tocnumber">4.2</span> <span class="toctext">Atmospherics</span></a>
+</li>
+<li class="toclevel-2 tocsection-7"><a href="#Power"><span class="tocnumber">4.3</span> <span class="toctext">Power</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-8"><a href="#Atmospherics_2"><span class="tocnumber">5</span> <span class="toctext">Atmospherics</span></a>
+<ul>
+<li class="toclevel-2 tocsection-9"><a href="#Pipes_and_manifolds"><span class="tocnumber">5.1</span> <span class="toctext">Pipes and manifolds</span></a>
+</li>
+<li class="toclevel-2 tocsection-10"><a href="#Air_Alarm"><span class="tocnumber">5.2</span> <span class="toctext">Air Alarm</span></a>
+</li>
+<li class="toclevel-2 tocsection-11"><a href="#Scrubbers_(Station_air_supply)"><span class="tocnumber">5.3</span> <span class="toctext">Scrubbers (Station air supply)</span></a>
+</li>
+<li class="toclevel-2 tocsection-12"><a href="#Vent_Pumps_(Station_air_supply)"><span class="tocnumber">5.4</span> <span class="toctext">Vent Pumps (Station air supply)</span></a>
+</li>
+<li class="toclevel-2 tocsection-13"><a href="#Gas_tanks_and_filters"><span class="tocnumber">5.5</span> <span class="toctext">Gas tanks and filters</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-14"><a href="#Power_2"><span class="tocnumber">6</span> <span class="toctext">Power</span></a>
+<ul>
+<li class="toclevel-2 tocsection-15"><a href="#APC"><span class="tocnumber">6.1</span> <span class="toctext">APC</span></a>
+</li>
+<li class="toclevel-2 tocsection-16"><a href="#Wiring"><span class="tocnumber">6.2</span> <span class="toctext">Wiring</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-17"><a href="#Equipment"><span class="tocnumber">7</span> <span class="toctext">Equipment</span></a>
+<ul>
+<li class="toclevel-2 tocsection-18"><a href="#Lights"><span class="tocnumber">7.1</span> <span class="toctext">Lights</span></a>
+</li>
+<li class="toclevel-2 tocsection-19"><a href="#Light_switch"><span class="tocnumber">7.2</span> <span class="toctext">Light switch</span></a>
+</li>
+<li class="toclevel-2 tocsection-20"><a href="#Request_Console"><span class="tocnumber">7.3</span> <span class="toctext">Request Console</span></a>
+</li>
+<li class="toclevel-2 tocsection-21"><a href="#Intercoms"><span class="tocnumber">7.4</span> <span class="toctext">Intercoms</span></a>
+</li>
+<li class="toclevel-2 tocsection-22"><a href="#Security_Cameras"><span class="tocnumber">7.5</span> <span class="toctext">Security Cameras</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-23"><a href="#Room_Structure"><span class="tocnumber">8</span> <span class="toctext">Room Structure</span></a>
+<ul>
+<li class="toclevel-2 tocsection-24"><a href="#Access"><span class="tocnumber">8.1</span> <span class="toctext">Access</span></a>
+</li>
+<li class="toclevel-2 tocsection-25"><a href="#Airless_Floors"><span class="tocnumber">8.2</span> <span class="toctext">Airless Floors</span></a>
+</li>
+<li class="toclevel-2 tocsection-26"><a href="#Fire_Alarms_and_Fire_Doors"><span class="tocnumber">8.3</span> <span class="toctext">Fire Alarms and Fire Doors</span></a>
+</li>
+<li class="toclevel-2 tocsection-27"><a href="#Weak_Points"><span class="tocnumber">8.4</span> <span class="toctext">Weak Points</span></a>
+</li>
+<li class="toclevel-2 tocsection-28"><a href="#Item_and_Machinery_Distribution"><span class="tocnumber">8.5</span> <span class="toctext">Item and Machinery Distribution</span></a>
+</li>
+<li class="toclevel-2 tocsection-29"><a href="#Indestructible_Turfs"><span class="tocnumber">8.6</span> <span class="toctext">Indestructible Turfs</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-30"><a href="#Balance"><span class="tocnumber">9</span> <span class="toctext">Balance</span></a>
+<ul>
+<li class="toclevel-2 tocsection-31"><a href="#Item_contents"><span class="tocnumber">9.1</span> <span class="toctext">Item contents</span></a>
+</li>
+<li class="toclevel-2 tocsection-32"><a href="#Room_security"><span class="tocnumber">9.2</span> <span class="toctext">Room security</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-33"><a href="#Shuttles"><span class="tocnumber">10</span> <span class="toctext">Shuttles</span></a>
+<ul>
+<li class="toclevel-2 tocsection-34"><a href="#Dwidth_and_Dheight_in_more_depth"><span class="tocnumber">10.1</span> <span class="toctext">Dwidth and Dheight in more depth</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-35"><a href="#Other_files"><span class="tocnumber">11</span> <span class="toctext">Other files</span></a>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="The_map_files">The map files</span></h2>
+<p>/vm/station's maps are not .dmm files. Each one is a ".json" file in <tt>server/data/maps</tt>, which is plain text, and it holds exactly what a .dmm held, in the same two parts:
+</p>
+<pre>
+{
+  "name": "BoxStation",
+  "size": [255, 255, 1],
+  "keys": {
+    "aab": [
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": 24}},
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/crew_quarters/bar"}
+    ]
+  },
+  "levels": [ [ "aaa aaa aab aab aaa ...", "..." ] ]
+}
+</pre>
+<ul><li> <b>size</b> is the width, the height and the number of z-levels.
+</li>
+<li> <b>keys</b> is the list of every different tile on the map. A tile is its objects and mobs, then its turf, then its area, each with any variables that were edited on the map. Variable names are written the way the code writes them (pixel_x is <tt>pixelX</tt>, req_access_txt is <tt>reqAccessTxt</tt>).
+</li>
+<li> <b>levels</b> is the map itself: for each z-level, one line of keys for each row, top row first.
+</li></ul>
+<p>You will never have to write one of these by hand, but because every object is on a line of its own you can read a change to a map, and so can the people reviewing it. This is the job the <b>Map Merger</b> did for .dmm files. There is no merging step here: the map editor always saves in this layout, so <b>just save and commit</b>.
+</p><p>There are two map editors, and both make the same files. <a href="/map-editor">The one for your browser</a> runs on the website: open it and you have every map, sprite and type of the game, with nothing to install. The first visit puts all of it, some 40 MB, in your browser's storage, and from then on it opens from there, even without the website. The maps you save stay there too, so nothing you do changes the game: File &gt; Download to this computer gives you the file. Things look in it as they look in the game, cables and pipes are laid by dragging, and it checks your map for mistakes. File &gt; Open lists the maps you opened last first, then the six stations the game plays (Box, Delta, Donut, Meta, Mini and Pubby, each marked <i>station</i>), then the rest. If you have the source code, <tt>build/map-editor.sh</tt> opens the same editor on the maps in it. It saves to <tt>tools/web-map-editor/saved-maps</tt> unless you start it with <tt>--in-place</tt>, which saves over the game's maps. The guide below was written with the other one, which is older and plainer, but what it tells you about mapping goes for both.
+</p><p>If you have a map as a .dmm (it must be in the TGM format the Map Merger wrote), it can be converted:
+</p>
+<pre>
+python3 tools/scripts/port-scripts/dmm2json.py mymap.dmm server/data/maps/map_files/MyStation/MyStation.json
+</pre>
+<p><br />
+</p>
+<h2><span id="Meta.27s_Guide_to_Enthusiast_Mapping"></span><span class="mw-headline" id="Meta's_Guide_to_Enthusiast_Mapping">Meta's Guide to Enthusiast Mapping</span></h2>
+<p><b>Written for those with any or no idea of how to use the map-maker.</b>
+</p><p>I have no idea how experienced anyone reading this is, so I'll start from the top and try to assume little. First, you need to get yourself a copy of all the files for editing. See <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>, or just download the repository as a ZIP and extract it wherever. You won't be able to push to the repo or anything, but that's complicated and something you can get round to later.
+</p><p>So now you have your folder with the latest code in, and a zip backup to go back to if you break everything. The map-maker is in there too. It needs Python 3 and nothing else (on Debian and Ubuntu, tkinter is a separate package: <tt>apt install python3-tk</tt>). Run <tt>build/mapedit.sh</tt> from the master folder and choose File &gt; Open, then go to <tt>server/data/maps/map_files/BoxStation</tt> and open 'BoxStation.json'. Or give it the map straight away:
+</p>
+<pre>
+build/mapedit.sh server/data/maps/map_files/BoxStation/BoxStation.json
+</pre>
+<p>You'll then get something looking a bit like this:
+</p>
+<div class="center"><div class="floatnone"><a href="/wiki/images/Map_editor.png" class="image"><img alt="Map_editor.png" src="/wiki/images/Map_editor.png" width="600" height="407" /></a></div></div>
+<p><br />
+On the right is the <b>type tree</b>, and in it you'll see <b>area</b>, <b>mob</b>, <b>obj</b>, and <b>turf</b>. These are the four primary 'layers' that you can see in the editor. You can toggle their visibility on and off using the tick boxes above the tree (turfs, objs, mobs, areas and a grid). I'd advise copying this map (File &gt; Save as), and renaming it to, say, TestStation.json in a folder of its own.  Perhaps delete most or all of the default station, and build on the now-empty z-level, wherever you like. (File &gt; New map gives you an empty one of any size, too.) To build stuff, use the type tree to select things, which makes them your <b>brush</b>, then press A for the Add tool and click to place them. A turf replaces the turf that was there and an area repaints the area, while anything else stacks on top of what's already on the tile. The Erase tool (E) deletes the topmost object. You can have multiple maps open at once, each in a tab - I usually have the default /vm/station map and mine open, and can then shamelessly copy-paste things far more easily. Also, finding stuff in the type tree can be tedious as hell - right click something you see and the Tile panel lists what's on that tile with its path - obj/structure/closet/etc. Better still, press P for the Pick tool and click it, and it becomes your brush, edited variables and all. And there's a Search box (Ctrl+F) which finds things by their path or by their name. From this point on, really, you can begin mapping proper.
+</p><p><br />
+With the Select tool (S) you can drag out a rectangle to copy/paste/delete, and the Fill tool (F) fills a rectangle with your brush. Basically just click around all the menus and you'll work out how they work, more or less, and Ctrl+Z undoes whatever you did (200 steps of it). Ctrl and the mouse wheel zooms out as far as 25% to see more stuff, and View &gt; Minimap shows the whole level at once. If you actually want to be able to see anything, I'd leave the areas box unticked until you need it.
+</p><p>The first step, then, is to be able to create your first few rooms. Select a turf (floor) from /turf/open/floor - the plasteel ones are the ordinary station floor. These will start with the right make-up and pressure of air on them, which is how you'll want it. Surround these floors with walls (/turf/closed/wall), and hey presto you have a room. Try sticking some tables in there, perhaps a vending machine or two. 
+</p><p>If you want to add some chips to your new den but are unhappy of how they neatly stack on top of eachother, you can change their "pixelX" and "pixelY" values to arrange them as you want! Right click the tile, pick the chips in the Tile panel and double click the variable. (Values are written as JSON: text starts and ends with doublequotes, numbers go without, and a type path is written {"$type": "/obj/item/pen"}. Also, all custom values are <b>bold</b> so it's easier to identify them, and Reset var puts the default back.) In fact, most wall-mounted machines on stations are shifted like this, and while they APPEAR to be on a wall, they are actually on the tile in front of it. Just don't go overboard with this, as every differently edited object makes a new kind of tile in the map file. Once you've made your room you'll want to put lights in. 
+</p><p><b>Important:</b> While building your station you might find yourself in need of an object with a specific alignment (windows, pipes, disposal pipes etc). There's no need to generate anything: the <b>Vars...</b> button under the brush gives the brush its own variables, so set "dir" there and every one you place faces that way. Cables are the exception. They have no direction at all and simply join up with the cables on the tiles next to them when the round starts.
+</p>
+<table>
+<tr>
+<td>So now we get to the basics of making a functioning room. First of all, you'll need to tick the areas box, which tints each area its own colour. Pick some area from the type tree, and cover your room in it. Use the area types that already exist wherever one fits, as lights, power and the alarms all work by area. Make sure the area isn't used anywhere else on the map. Each area should have one APC or Area Power Controller in it. Copy one in from the default map or place one yourself, then change its "name" variable to something appropriate. If you copied your APC from another map, chances are that name, dir and a pixel offset are all in bold. For your first map you'll want one that holds plenty of power as you don't have any sort of generator yet - /obj/machinery/power/apc/highcap/fifteen_k ought to do. Dir defines the direction the APC is in with regards to the cell it occupies. Basically, 1 means it is above the cell you place it in, 2 is below, 4 is to the right and 8 to the left.
+<p>Note that with APCs, <b>dir </b> is the only variable controlling their position. Other objects have their positions defined by <b>pixelX </b>and <b>pixelY</b> - this changes where APCs appear in the editor, but once ingame they snap to whatever the <b>dir</b> variable says. Other things, like signs on walls, will only take notice of the pixel variables and not necessarily dir. In a normal power system, you'd connect the APC up to all the others and the station's generator via SMES cells, but we'll do that later. For now you have a basic room that is powered and starts with enough air to breathe happily. You can put an air canister in if you think you'll consume all the oxygen, or somesuch. 
+</p>
+</td>
+<td><div class="floatright"><a href="/wiki/images/Directions.png" class="image"><img alt="Directions.png" src="/wiki/images/Directions.png" width="200" height="198" /></a></div>
+</td></tr></table>
+<p><br />
+</p><p>To be able to actually spawn into a room, you'll want to place spawners. You'll see these as the big red X symbols on the default map, for each role (/obj/effect/landmark/start and the ones under it). There are also blue Xs for xeno spawn locations and the spawns for all latecomers on the arrival shuttle. Stick in a /obj/effect/landmark/latejoin somewhere in your room for now. 
+</p><p>To actually play your map and be able to screw around in it as an admin, the game has to be told it exists. There's nothing to compile. Open <tt>server/src/game/index.ts</tt> in a text editor, find the list which starts <tt>const MAPS</tt>, and add a line for yours:
+</p>
+<pre>
+  TestStation: "map_files/TestStation/TestStation.json",
+</pre>
+<p>Now to actually boot up a server so you can run your map! From the master folder, run:
+</p>
+<pre>
+VMSTATION_MAP=TestStation build/dev.sh
+</pre>
+<p>This will take a little while, and then prints the address to open in your browser (http://localhost:13131). It lets you in without an account and makes you an admin, which is very helpful for tinkering ingame. Once in, go to the Server tab and click 'Start Now'. By joining after the start, you'll spawn at the late spawn you made, and, being an admin, will be able to make stuff, delete stuff, and other handy admin things (like causing massive explosions). The server only reads the map when it starts, so after saving a change in the editor, type <tt>reboot</tt> in the window the server is running in. 
+</p><p>From there on, you can make whatever you like, really. Copying the default map and working out how everything works isn't too hard and is fairly rewarding. You could just tweak the default one for a bit if you like. The first thing I made was a small shuttle. Just tweak it and add stuff and you'll work out how almost everything works fairly easily. If you're a good engineer in-game, it'll help a lot as a mapper. 
+</p><p>A few more things the editor does that are worth knowing about before you've clicked ten thousand tiles by hand:
+</p>
+<ul><li> <b>Map &gt; Find and replace</b> (Ctrl+H) finds every one of a type on the map, with or without its subtypes, and can swap them all for another type or delete them. Double click a result to go there.
+</li>
+<li> <b>Map &gt; Resize map</b> grows or crops the map from any side.
+</li>
+<li> <b>Map &gt; Unknown types</b> lists the things on the map which the game doesn't know. There shouldn't be any.
+</li>
+<li> <b>Ctrl+Shift+V</b> pastes only the objects, leaving the floor and areas you're pasting onto alone.
+</li>
+<li> <b>PageUp and PageDown</b> change the z-level of a map with more than one.
+</li></ul>
+<h2><span class="mw-headline" id="Pre-commit_checks">Pre-commit checks</span></h2>
+<ul><li>Are floors with or without air, as they should be? (regular or airless)</li>
+<li>Does the area have an APC?</li>
+<li>Does the area have an Air Alarm?</li>
+<li>Does the area have a Request Console?</li>
+<li>Does the area have lights?</li>
+<li>Does the area have a light switch?</li>
+<li>Does the area have enough intercoms?</li>
+<li>Does the area have enough security cameras? (Use the verbs under Mapping for help: they appear when you use Debug verbs - Enable in the Debug tab. Camera Range Display and Intercom Range Display show the coverage on the floor, and Test Areas lists what each area is missing.)</li>
+<li>Is the area connected to the scrubbers air loop?</li>
+<li>Is the area connected to the vent air loop? (vent pumps)</li>
+<li>Is everything wired properly?</li>
+<li>Does the area have a fire alarm and firedoors?</li>
+<li>Do all pod doors work properly?</li>
+<li>Are accesses set properly on doors, pod buttons, etc.</li>
+<li>Are all items placed properly? (not below vents, scrubbers, tables)</li>
+<li>Does the disposal system work properly from all the disposal units in this room and all the units, the pipes of which pass through this room?</li>
+<li>Check for any misplaced or stacked piece of pipe (air and disposal)</li>
+<li>Check for any misplaced or stacked piece of wire</li>
+<li>Identify how hard it is to break into the area and where the weak points are, and balance the area accordingly (eg. the Vault should be made of reinforced structures and electrified windows, the Kitchen should not)</li>
+<li>Check if the area has too much empty space. If so, make it smaller and replace the rest with maintenance tunnels</li>
+<li>Are there any <a class="mw-selflink-fragment" href="#Room_Structure">indestructible turfs</a> where they shouldn't be?</li></ul>
+<h2><span class="mw-headline" id="General_Station-wide_Mapping_Guidelines">General Station-wide Mapping Guidelines</span></h2>
+<h3><span class="mw-headline" id="In_general">In general</span></h3>
+<ul><li>Don't run pipes/cables/disposals through walls if you can avoid it. Otherwise it's a pain to repair or sabotage them, especially under r-walls.</li>
+<li>Try to connect departments to maintenance through a back or side door. This lets players escape and allows antags to break in. Metastation is a good example for this.</li></ul>
+<h3><span class="mw-headline" id="Atmospherics">Atmospherics</span></h3>
+<ul><li>Each area should have EXACTLY one air alarm (Exceptions are only possible if a room has scrubbers or vent pumps on different frequencies).</li>
+<li>Each ROOM (Walled off space) should have at least one vent pump and scrubber, which is properly connected to its respective loop.<br /> Keep in mind that scrubbers don't detect gases/pressure; only air alarms do.</li>
+<li>The air supply loop's pipes should be colored blue.</li>
+<li>The scrubbers loop's pipes should be colored red.</li>
+<li>Some areas require special air alarm subtypes: /engine for the SME and /server for tcomms or the RnD server room.</li></ul>
+<h3><span class="mw-headline" id="Power">Power</span></h3>
+<ul><li>Each area (which requires power) should have exactly one APC. For areas with a high roundstart power draw (engineering/cargo), one of the highcap subtypes can be used.</li></ul>
+<h2><span class="mw-headline" id="Atmospherics_2">Atmospherics</span></h2>
+<h3><span class="mw-headline" id="Pipes_and_manifolds">Pipes and manifolds</span></h3>
+<p>Atmospherics releases it's cocktail of gases into the air supply loop (blue pipes). The station is also equipped with a scrubber loop, which filters unwanted gases and sends them back to atmospherics via the scrubber loop (red pipes).
+</p><p>If you're expanding the air supply loop (blue pipes) use the objects in /obj/machinery/atmospherics/pipe/simple/supply/visible or ../hidden depending on if you want it to show above floors or below them. For manifolds use the objects in /obj/machinery/atmospherics/pipe/manifold/supply/visible and ../hidden.
+</p><p>If you are expanding the scrubber loop (red pipes) use the objects in /obj/machinery/atmospherics/pipe/simple/scrubbers/visible or ../hidden depending on if you want it to show above floors or below them. For manifolds use the objects in /obj/machinery/atmospherics/pipe/manifold/scrubbers/visible and ../hidden.
+</p><p>If you are however building a pipe network which has nothing to do with the air supply or scrubbers loop, you should use the objects in /obj/machinery/atmospherics/pipe/simple/general/visible or ../hidden. For manifolds use the objects in /obj/machinery/atmospherics/pipe/manifold/general/visible and ../hidden. 
+</p><p>To add new colors of pipes, you will need add a new line to the list of colors at the top of server/src/game/atmos/pipes.ts. The map editor picks the new types up by itself.
+</p><p>Please refrain from var-editing pipes, as it typically introduces graphical glitches and other issues.
+</p>
+<h3><span class="mw-headline" id="Air_Alarm">Air Alarm</span></h3>
+<p>Every single area (with scrubbers and/or vent pumps) should have exactly one air alarm. More than one should be placed if vent pumps or scrubbers use different radio frequencies than the default one (1439).
+</p>
+<h3><span id="Scrubbers_.28Station_air_supply.29"></span><span class="mw-headline" id="Scrubbers_(Station_air_supply)">Scrubbers (Station air supply)</span></h3>
+<p>Every room (ie. walled off space) except for maintenance hallways should have at least one scrubber.
+</p><p>The path for scrubbers that start on is <b>/obj/machinery/atmospherics/components/unary/vent_scrubber/on</b>
+</p><p>And make sure the <b>id_tag</b> is the default one (null)
+</p><p>Also ensure the scrubber is connected to the scrubber loop!!
+</p>
+<h3><span id="Vent_Pumps_.28Station_air_supply.29"></span><span class="mw-headline" id="Vent_Pumps_(Station_air_supply)">Vent Pumps (Station air supply)</span></h3>
+<p>Every room (ie. walled off space) except for maintenance hallways should have at least one vent pump.
+</p><p>The path for vents that start on is <b>/obj/machinery/atmospherics/components/unary/vent_pump/on</b>
+</p><p>Please make sure the <b>id_tag</b> is the default one (null)
+</p><p>Also ensure the vent pump is connected to the air supply loop!!
+</p>
+<h3><span class="mw-headline" id="Gas_tanks_and_filters">Gas tanks and filters</span></h3>
+<p>Each station should have a full set of these - or at the bare minimum, one for N2, one for O2 and a third tank to filter dangerous gases into.
+</p>
+<div class="thumb tright"><div class="thumbinner" style="width:602px;"><a href="/wiki/images/Atmos_mapping.jpg" class="image"><img alt="Atmos mapping.jpg" src="/wiki/images/Atmos_mapping.jpg" width="600" height="497" class="thumbimage" /></a>  <div class="thumbcaption">Left to right: N2, O2, Airmix. The canisters inside are just for decoration.</div></div></div>
+<p>Each gas tank needs:
+</p>
+<ul><li><b>Outside</b>: A tank computer and a gas filter to pick what gases will be filtered into it.</li>
+<li><b>Inside</b>: A gas injector (input), a vent pump (output), a gas sensor and a specific turf.</li></ul>
+<p>The tank computer controls the input/output and receives data from the gas sensor.
+</p><p>The specific turf creates the gases that will be inside each tank - the gas canister is just for decoration.
+</p><p>Let's take a look at the MetaStation N2 tank:
+</p>
+<ul><li><b>Tank computer</b>: /obj/machinery/computer/atmos_control/tank/nitrogen_tank</li>
+<li><b>N2 filter</b>: /obj/machinery/atmospherics/components/trinary/filter/atmos/n2</li>
+<li><b>Gas injector</b>: /obj/machinery/atmospherics/components/unary/outlet_injector/atmos/nitrogen_input</li>
+<li><b>Vent pump</b>: /obj/machinery/atmospherics/components/unary/vent_pump/siphon/atmos/nitrogen_output</li>
+<li><b>Gas sensor</b>: /obj/machinery/air_sensor/atmos/nitrogen_tank</li>
+<li><b>Turf</b>: /turf/open/floor/engine/n2</li></ul>
+<p>These objects have all the neccessary vars preset and start switched on - you'll only have to edit the dir if neccessary.
+</p><p>Additionally, you'll want this type of gas mixer for the airmix tank (N2 + O2):
+</p>
+<ul><li><b>Air mixer</b>: /obj/machinery/atmospherics/components/trinary/mixer/airmix</li></ul>
+<h2><span class="mw-headline" id="Power_2">Power</span></h2>
+<h3><span class="mw-headline" id="APC">APC</span></h3>
+<p>Each new room needs at least one, this will provide all the power for the room (magically). Each piece of machinery inside the APC's area will draw power from either the lighting, equipment or environmental channel.
+</p><p>Any room that is very equipment heavy (for example cargo bay) may need a beefed up APC (apc/highcap) to prevent early blackouts. These start with higher capacity power cells.
+</p>
+<h3><span class="mw-headline" id="Wiring">Wiring</span></h3>
+<p>Make sure the wires lead from the main power grid, and to the APC(s) of your area. If any equipment in your new area requires a wire under it, line it up, connected to the main power grid, and under the machinery. 
+</p><p>Wires are also helpful when making electrical grilles (just dot wire under a grille), make sure the wires touch the main power grid (or they won't shock people).
+</p>
+<h2><span class="mw-headline" id="Equipment">Equipment</span></h2>
+<h3><span class="mw-headline" id="Lights">Lights</span></h3>
+<p>Lights take up a lot of power, don't use too many! Make sure to put in just enough so the room is fully lit, but not so many that the equipment will go out in ten minutes of the round starting.
+</p>
+<h3><span class="mw-headline" id="Light_switch">Light switch</span></h3>
+<p>For mood lighting, or to show the room is currently not in use by the primary occupant. These disable the lighting equipment (and power drain associated) in the area, but not desk lamps. Place these on walls, usually by a door.
+</p>
+<h3><span class="mw-headline" id="Request_Console">Request Console</span></h3>
+<p>If a certain room has no need for materials, or produces no materials, do not give it a Request Console. If it does (for either case or both) make sure it has at least one, that is in a place where some one will see it.
+</p>
+<h3><span class="mw-headline" id="Intercoms">Intercoms</span></h3>
+<p>At least every room should have one of these. They should be set to 145.9, and be speaker ON Microphone OFF. This is so radio signals can reach people even without head sets on. Larger room will require more than one at a time.
+</p>
+<h3><span class="mw-headline" id="Security_Cameras">Security Cameras</span></h3>
+<p>Most areas should have these, enough to see the general area from a Human point of view, but, not bunched together for the AI's sake. Larger rooms may require more than one.
+</p>
+<h2><span class="mw-headline" id="Room_Structure">Room Structure</span></h2>
+<h3><span class="mw-headline" id="Access">Access</span></h3>
+<p>Access to doors is handled by req_access values. There are four on a door - reqAccess, reqAccessTxt, reqOneAccess, and reqOneAccessTxt. The one's we're concerned with are <b>reqAccessTxt</b> and <b>reqOneAccessTxt</b>. 
+</p><p>A door on the Arrivals shuttle is a public door, so the access is left at "0", as everyone should be able to open it. If we look at the Brig front door, we would set the access to "63", because that's the value for Security front doors - accessible by Security positions, but no one else.
+</p><p>Multiple accesses to doors are handled by adding a semicolon between access values (eg. "28;31" is for Kitchen and Cargo access). This might seem worthless, but it's useful for small maps, where jobs might need to share access due to cramped spaces. The whole value is text, so it goes in doublequotes.
+</p><p>There's an important difference between the two that you need to pay attention to - reqAccessTxt requires <b>ALL LISTED ACCESSES</b> to open the door, while reqOneAccessTxt lets anyone with <b>ONE OF THE LISTED ACCESSES</b> open the door. For example - say you want your Brig to be openable by the Detective and Security Officers, we would put "63;4" in <b>reqOneAccessTxt</b>, because we want the Detective <b>AND</b> Security to have access. If we used reqAccessTxt, you would need <b>BOTH</b> accesses to open the door, meaning neither the Detective or Security could open it.
+</p><p>You can view all of the access values in the server/src/game/access.ts file. (Most should be self explanatory or have a label, but if you really aren't sure, you can take a look at Boxstation's map file and check the value on the door you're looking for).
+</p>
+<h3><span class="mw-headline" id="Airless_Floors">Airless Floors</span></h3>
+<p>Ideal for rooms or chambers that mix gas, and for tiles exposed to space. Not ideal for areas that humans will cross in frequency.
+</p><p>Use these on external tiles (to prevent lag when the game starts) and chambers that will require gas mixing (toxins mix chamber/ furnace). Double check these to make sure you don't suffocate mobs in the new rooms.
+</p>
+<h3><span class="mw-headline" id="Fire_Alarms_and_Fire_Doors">Fire Alarms and Fire Doors</span></h3>
+<p>Make sure to put these INSIDE of the boundary of the area, so there is a lock down. Any spot that gets hot as a normal function should not have a fire Alarm right next to the heat source (toxin mix chamber). Make sure there is a fully sealed area (with the exception of maintenance doors for people to escape fires) that can't be open by normal civilians.
+</p>
+<h3><span class="mw-headline" id="Weak_Points">Weak Points</span></h3>
+<p>Judge how high security the room will be, if it is high security, reinforced walls and electrified grill windows may be in order. Areas that do not need a lot of security can use basic walls, and windows to your liking (though normal glass windows break very very easy). Each room should have one place that's weaker than the rest (like a back door, side entrance, or a window), just because the main entrance might be out of commission (and realistically, for traitors to break into).
+</p>
+<h3><span class="mw-headline" id="Item_and_Machinery_Distribution">Item and Machinery Distribution</span></h3>
+<p>Be smart about what will go in an area, keep a fine balance between the size of the room and amount of equipment. Large rooms may require multiple APCs to prevent power outages early in game. Second, make sure to place equipment that make sense for the area (security computer in a security area/ Medical vendor in a medical area).
+</p>
+<h3><span class="mw-headline" id="Indestructible_Turfs">Indestructible Turfs</span></h3>
+<p>Before you finalize a map, check for any indestructible turfs. These turfs ignore things like external damage and are typically meant for things like special ruins/rooms where you want to avoid people trying to circumvent a path. Due to these characteristics, they have no real place on regular station maps and would probably lead to confusion for players more than anything.
+</p>
+<h2><span class="mw-headline" id="Balance">Balance</span></h2>
+<h3><span class="mw-headline" id="Item_contents">Item contents</span></h3>
+<p>The harder the room is to enter, the more goodies or sensitive equipment there is inside. Make sure to keep this in mind (and don't make an empty room that's covered in blast doors, electrified grills, reinforced walls, and captain level doors).
+</p>
+<h3><span class="mw-headline" id="Room_security">Room security</span></h3>
+<p>A room is only as secure as its necessity. Public rooms should not have many security functions (other than a fire alarm), but private work space must be more secure (based on job). The bartenders do not need reinforced walls around their storage, but engineers do.
+</p><p>The highest security rooms should utilize the highest security measures. The lowest security rooms should utilize the cheapest security measures.
+</p>
+<h2><span class="mw-headline" id="Shuttles">Shuttles</span></h2>
+<p>Basically there's 3 types of shuttle dock stationary, transit and mobile
+</p>
+<ul><li>stationary == places where the shuttle can dock</li>
+<li>transit == shuttle as it moves</li>
+<li>mobile == the place with the actual shuttle</li></ul>
+<p>so you'd have 2 stationary docks, one in centcomm and the other one in the station and 1 mobile dock, on the shuttle itself. The transit dock you don't place: the game reserves a piece of hyperspace for a shuttle when it sets off.
+</p><p>A shuttle is not drawn on the station's map. Each one is a small map of its own in <tt>server/data/maps/shuttles</tt>, with its mobile dock on it, named after what it is and which one it is: cargo_box.json, emergency_delta.json, whiteship_meta.json. The stationary dock where it starts the round names it in its <b>roundstartTemplate</b> variable (eg. {"$type": "/datum/map_template/shuttle/mining/large"}), and the cargo, ferry, whiteship and emergency shuttles are chosen by the station's own file (see <a href="#Other_files">Other files</a>). So to give your station a different escape shuttle you change one line, and to make a new shuttle you draw it in a new file.
+</p><p>The shuttle docks are grouped by id eg id = "supply_home" id = "supply_away"
+</p><p>You need to add the dock types to the map and edit the bounding boxes by editing the dock's variables, you need to set height, width, dheight and dwidth at minimum. These are offset by the dir so do keep that in mind, eg if dir == 2 then width goes from EAST to WEST, if dir == 4 then width goes from NORTH to SOUTH and dwidth/dheight are offsets from the lower-left corner of the plane switched to the dock's dir
+</p><p>You should also ensure the directions face the shuttle or face away from the thing the shuttle docks with.
+</p><p>If a shuttle's mobile docking port direction is different then the stationary docking port's direction, the shuttle and all items on it will be rotated accordingly. (Try it, it works properly for just about everything)
+</p><p><b>Warning the bounding box for the mobile dock must fit inside of the stationary dock (after any rotation)</b> Or the shuttle will refuse to move.
+</p><p>If the shuttle's mobile docking port is in an area that is a subtype of /area/shuttle, Only turfs in the bounding box in that same area are moved. Otherwise it moves all turfs in the bounding box. This can be used for odd shaped shuttles. (the area will be transfer over as well)
+</p><p>Also note that the emergency shuttle and cargo shuttle need special subtypes of the dock type eg so /obj/docking_port/mobile/emergency
+</p><p>The other variables of note are on the mobile dock: <b>preferredDirection</b>, which is the direction the shuttle flies in while in transit, and <b>portDirection</b>, the side of the shuttle its airlock is on. Both are ordinary directions (1, 2, 4, 8).
+</p>
+<h3><span class="mw-headline" id="Dwidth_and_Dheight_in_more_depth">Dwidth and Dheight in more depth</span></h3>
+<p>dwidth/dheight is the offset of the docking_port obj from the (0,0) bounding box corner. In dir == 1 (north) 0,0 is the bottom left corner? This changes for each direction, For example when dir is 2 it's the upper right corner. so dwidth and dheight identify where the bounding box starts relative to the docking port obj whereaswidth and height determine the actual width and height of the bounding box
+</p><p><b>Note: We count step 0 as a tile, so a height and width of 9 is actually 10 tiles (tile 0 to tile 9)</b>
+</p><p>Here is an example for the north facing shuttle dock direction - you can rotate this image to determine where the offset is for each other cardinal direction
+<a href="/wiki/images/ShuttleBox.png" class="image"><img alt="ShuttleBox.png" src="/wiki/images/ShuttleBox.png" width="712" height="401" /></a>
+</p>
+<h2><span class="mw-headline" id="Other_files">Other files</span></h2>
+<p>If you are adding a map to the game, you need to ensure it has a JSON file of its own in server/data/maps (next to boxstation.json, not in map_files), and is included in the maps config file. That makes three things to do:
+</p>
+<ol><li> <b>The station's file.</b> It names the station, says where its map is and picks its shuttles:<pre>
+{
+    "map_name": "Box Station",
+    "map_path": "map_files/BoxStation",
+    "map_file": "BoxStation.dmm",
+    "shuttles": {
+        "cargo": "cargo_box",
+        "ferry": "ferry_fancy",
+        "whiteship": "whiteship_box",
+        "emergency": "emergency_box"
+    }
+}
+</pre>
+Yes, map_file still says .dmm. The files were left as /tg/station wrote them, and the game reads the .json of the same name. A station with more than one z-level also has a "traits" list here, saying which levels are above and below which.
+</li>
+<li> <b>The maps config file</b>, server/data/original-config/maps.txt. A map listed there can be voted for and rotated to. The file explains itself: <tt>votable</tt>, <tt>minplayers</tt> and <tt>maxplayers</tt>, <tt>voteweight</tt>, and <tt>default</tt> for the map that gets the votes of everyone who didn't vote.
+</li>
+<li> <b>The list in server/src/game/index.ts</b> (const MAPS), if you want to be able to force the map with <tt>VMSTATION_MAP</tt> as we did above.
+</li></ol>
+<p>With VMSTATION_MAP left empty, the server loads whichever map won the last vote or rotation, and Box Station when there hasn't been one.
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b><a href="/wiki/Category:Contribution_guides" title="Category:Contribution guides">Contribution guides</a></b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Hosting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a> • <a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a> • <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Working with /tg/station as an upstream repository</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Contributing</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a> • <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a> • <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a> • <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a> • <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Changelogs</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a> • <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a> • <a rel="nofollow" class="external text" href="https://codedocs.tgstation13.org/">Code docs</a> • <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/blob/master/.github/CONTRIBUTING.md">Coding standards</a> • <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a> • <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a> • <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a> • <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a class="mw-selflink selflink">Guide to mapping</a> • <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a> • <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+<!-- categories: Guides|Game Resources|Contribution guides -->

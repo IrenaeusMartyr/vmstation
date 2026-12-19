@@ -1,0 +1,20 @@
+{
+ "/obj/structure/windoor_assembly": {
+  "vars": {
+   "icon": "icons/obj/doors/windoor.dmi",
+   "name": "windoor Assembly",
+   "iconState": "l_windoor_assembly01",
+   "desc": "A small glass and wire assembly for windoors.",
+   "anchored": false,
+   "density": false,
+   "dir": 1,
+   "electronics": null,
+   "createdName": null,
+   "facing": "l",
+   "secure": false,
+   "state": "01",
+   "CanAtmosPass": -1
+  },
+  "parent": "/obj/structure"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "/datum/cameranet": {
+  "vars": {
+   "name": "Camera Net",
+   "cameras": [],
+   "chunks": [],
+   "ready": 0
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,1115 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 30,
+ "states": {
+  "cow": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cow_dead": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cow_gib": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "chicken_brown": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chicken_brown:move": {
+   "offset": 21,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "chicken_black": {
+   "offset": 33,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chicken_black:move": {
+   "offset": 37,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "chicken_white": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chicken_white:move": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "chicken_brown_dead": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chicken_black_dead": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chicken_white_dead": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chick": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chick_dead": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chick_gib": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    6.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lizard": {
+   "offset": 89,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lizard_dead": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizard_gib": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    6.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "brownbear": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 1
+  },
+  "brownbear_dead": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brownbear_gib": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "bearfloor": {
+   "offset": 125,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bear": {
+   "offset": 129,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bear_dead": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bear_gib": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "snowbear": {
+   "offset": 149,
+   "dirs": 4,
+   "frames": 1
+  },
+  "snowbear_dead": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomato": {
+   "offset": 154,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tomato:move": {
+   "offset": 158,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "tomato_dead": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guard": {
+   "offset": 171,
+   "dirs": 4,
+   "frames": 1
+  },
+  "guard:move": {
+   "offset": 175,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "guard_dead": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hunter": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hunter:move": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "hunter_dead": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nurse": {
+   "offset": 205,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nurse:move": {
+   "offset": 209,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "nurse_dead": {
+   "offset": 221,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tarantula": {
+   "offset": 222,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tarantula:move": {
+   "offset": 226,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "tarantula_dead": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "viper": {
+   "offset": 239,
+   "dirs": 4,
+   "frames": 1
+  },
+  "viper:move": {
+   "offset": 243,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "viper_dead": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "midwife": {
+   "offset": 256,
+   "dirs": 4,
+   "frames": 1
+  },
+  "midwife:move": {
+   "offset": 260,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "midwife_dead": {
+   "offset": 272,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mushroom": {
+   "offset": 273,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "mouse_brown": {
+   "offset": 285,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_brown:move": {
+   "offset": 289,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mouse_brown_dead": {
+   "offset": 301,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouse_brown_splat": {
+   "offset": 302,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouse_gray": {
+   "offset": 303,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_gray:move": {
+   "offset": 307,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mouse_gray_dead": {
+   "offset": 319,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouse_gray_splat": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouse_white": {
+   "offset": 321,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse_white:move": {
+   "offset": 325,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mouse_white_dead": {
+   "offset": 337,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouse_white_splat": {
+   "offset": 338,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goat": {
+   "offset": 339,
+   "dirs": 4,
+   "frames": 1
+  },
+  "goat_dead": {
+   "offset": 343,
+   "dirs": 1,
+   "frames": 1
+  },
+  "parrot_fly": {
+   "offset": 344,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "parrot_sit": {
+   "offset": 392,
+   "dirs": 4,
+   "frames": 1
+  },
+  "parrot_dead": {
+   "offset": 396,
+   "dirs": 1,
+   "frames": 1
+  },
+  "faithless": {
+   "offset": 397,
+   "dirs": 4,
+   "frames": 1
+  },
+  "faithless_dead": {
+   "offset": 401,
+   "dirs": 1,
+   "frames": 1
+  },
+  "forgotten": {
+   "offset": 402,
+   "dirs": 4,
+   "frames": 1
+  },
+  "forgotten_dead": {
+   "offset": 406,
+   "dirs": 1,
+   "frames": 1
+  },
+  "viscerator": {
+   "offset": 407,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "viscerator_attack": {
+   "offset": 412,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "otherthing": {
+   "offset": 416,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    1.0,
+    2.0
+   ]
+  },
+  "otherthing-dead": {
+   "offset": 432,
+   "dirs": 4,
+   "frames": 1
+  },
+  "heart": {
+   "offset": 436,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bat": {
+   "offset": 444,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bat_dead": {
+   "offset": 460,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mushroom_cap_dead": {
+   "offset": 461,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mushroom_cap": {
+   "offset": 462,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "mushroom_color": {
+   "offset": 474,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "mushroom_dead": {
+   "offset": 486,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bee_1": {
+   "offset": 487,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bee_2": {
+   "offset": 496,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bee_3": {
+   "offset": 505,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bee_4": {
+   "offset": 514,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "butterfly": {
+   "offset": 523,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "butterfly_dead": {
+   "offset": 539,
+   "dirs": 1,
+   "frames": 1
+  },
+  "headcrab": {
+   "offset": 540,
+   "dirs": 4,
+   "frames": 1
+  },
+  "headcrab_dead": {
+   "offset": 544,
+   "dirs": 1,
+   "frames": 1
+  },
+  "morph": {
+   "offset": 545,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "morph_dead": {
+   "offset": 548,
+   "dirs": 1,
+   "frames": 1
+  },
+  "venus_human_trap": {
+   "offset": 549,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cockroach": {
+   "offset": 553,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.5,
+    2.5
+   ]
+  },
+  "old_dead": {
+   "offset": 561,
+   "dirs": 1,
+   "frames": 1
+  },
+  "old": {
+   "offset": 562,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stickman": {
+   "offset": 563,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "stickman:move": {
+   "offset": 565,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "stickman_dead": {
+   "offset": 567,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stickmanranged": {
+   "offset": 568,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "stickmanranged:move": {
+   "offset": 570,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "stickdog": {
+   "offset": 572,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "stickdog:move": {
+   "offset": 574,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "stickdog_dead": {
+   "offset": 576,
+   "dirs": 1,
+   "frames": 1
+  },
+  "combatbear": {
+   "offset": 577,
+   "dirs": 4,
+   "frames": 1
+  },
+  "combatbear_dead": {
+   "offset": 581,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armor_bear": {
+   "offset": 582,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lightgeist": {
+   "offset": 586,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    4.0,
+    4.0,
+    2.0
+   ]
+  },
+  "frog": {
+   "offset": 610,
+   "dirs": 4,
+   "frames": 1
+  },
+  "frog:move": {
+   "offset": 614,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "frog_dead": {
+   "offset": 626,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rare_frog": {
+   "offset": 627,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rare_frog_dead": {
+   "offset": 631,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flan0": {
+   "offset": 632,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flan1": {
+   "offset": 636,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fireflan0": {
+   "offset": 640,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fireflan1": {
+   "offset": 644,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flan_dead": {
+   "offset": 648,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fireflan_dead": {
+   "offset": 649,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crab": {
+   "offset": 650,
+   "dirs": 4,
+   "frames": 1,
+   "loop": 1
+  },
+  "crab:move": {
+   "offset": 654,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "crab_dead": {
+   "offset": 666,
+   "dirs": 1,
+   "frames": 1
+  },
+  "evilcrab": {
+   "offset": 667,
+   "dirs": 4,
+   "frames": 1
+  },
+  "evilcrab_dead": {
+   "offset": 671,
+   "dirs": 1,
+   "frames": 1
+  },
+  "evilkreb": {
+   "offset": 672,
+   "dirs": 1,
+   "frames": 1
+  },
+  "evilkreb_dead": {
+   "offset": 673,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kreb": {
+   "offset": 674,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "kreb_dead": {
+   "offset": 675,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "clock_hawk_fly": {
+   "offset": 676,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "clock_hawk_sit": {
+   "offset": 724,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mi-go": {
+   "offset": 728,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mi-go:move": {
+   "offset": 729,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mi-go-dead": {
+   "offset": 732,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blank-body": {
+   "offset": 733,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blank-dead": {
+   "offset": 734,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snake_dead": {
+   "offset": 735,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "loop": 1
+  },
+  "snake:move": {
+   "offset": 741,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "snake": {
+   "offset": 765,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    25.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "goose": {
+   "offset": 781,
+   "dirs": 4,
+   "frames": 1
+  },
+  "goose_dead": {
+   "offset": 785,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vomit_start": {
+   "offset": 786,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    5.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "vomit": {
+   "offset": 818,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "vomit_end": {
+   "offset": 826,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "lizard_space": {
+   "offset": 838,
+   "dirs": 4,
+   "frames": 1
+  },
+  "regalrat": {
+   "offset": 842,
+   "dirs": 4,
+   "frames": 1
+  },
+  "regalrat_dead": {
+   "offset": 846,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

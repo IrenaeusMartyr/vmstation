@@ -1,0 +1,1043 @@
+{
+  "name": "TheBeach",
+  "size": [135, 105, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/closed/indestructible/sandstone"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ab": [
+      {"type": "/turf/open/indestructible/binary", "vars": {"density": 1, "desc": "I can't move through this.", "icon": "icons/misc/beach.dmi", "iconState": "water", "name": "deep ocean water"}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ac": [
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ad": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b", "vars": {"dir": 1}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ae": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b", "vars": {"dir": 8}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "af": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t", "vars": {"dir": 9}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ag": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t", "vars": {"dir": 1}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ah": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t", "vars": {"dir": 5}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ai": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b", "vars": {"dir": 4}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aj": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t", "vars": {"dir": 8}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ak": [
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "al": [
+      {"type": "/obj/effect/overlay/palmtree_r", "vars": {"desc": "How did you get here?", "iconState": "palm2", "name": " island palm tree"}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "am": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t", "vars": {"dir": 4}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "an": [
+      {"type": "/obj/effect/overlay/coconut", "vars": {"pixelX": 17, "pixelY": 7}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ao": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t", "vars": {"dir": 10}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ap": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aq": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t", "vars": {"dir": 6}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ar": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "as": [
+      {"type": "/obj/structure/flora/rock", "vars": {"desc": "A volcanic rock.", "name": "coastal rock"}},
+      {"type": "/obj/structure/flora/ausbushes/stalkybush", "vars": {"desc": "It can't be smoked.", "name": "sea weed"}},
+      {"type": "/turf/open/indestructible/binary", "vars": {"density": 1, "desc": "I can't move through this.", "icon": "icons/misc/beach.dmi", "iconState": "water", "name": "deep ocean water"}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "at": [
+      {"type": "/obj/structure/flora/rock", "vars": {"desc": "A volcanic rock.", "name": "coastal rock"}},
+      {"type": "/turf/open/indestructible/binary", "vars": {"density": 1, "desc": "I can't move through this.", "icon": "icons/misc/beach.dmi", "iconState": "water", "name": "deep ocean water"}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "au": [
+      {"type": "/obj/structure/closet/crate/wooden", "vars": {"desc": "Now this is what island exploration is all about.", "name": "Treasure Chest"}},
+      {"type": "/obj/item/clothing/head/pirate"},
+      {"type": "/obj/item/clothing/glasses/eyepatch"},
+      {"type": "/obj/item/clothing/suit/pirate"},
+      {"type": "/obj/item/melee/sabre", "vars": {"desc": "This isn't real however it can trick someone into thinking you have something real..", "force": 0, "name": "foam pirate's sabre", "throwforce": 0}},
+      {"type": "/obj/item/melee/sabre", "vars": {"desc": "This isn't real however it can trick someone into thinking you have something real..", "force": 0, "name": "foam pirate's sabre", "throwforce": 0}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "av": [
+      {"type": "/turf/open/floor/plating/beach/water", "vars": {"desc": "What's the difference?", "name": "coastline water"}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aw": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b", "vars": {"dir": 6}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ax": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b", "vars": {"dir": 10}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ay": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t/sandwater_inner", "vars": {"dir": 4}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "az": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t/sandwater_inner", "vars": {"dir": 1}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aA": [
+      {"type": "/obj/effect/overlay/palmtree_l"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aB": [
+      {"type": "/mob/living/simple_animal/crab/kreb"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aC": [
+      {"type": "/obj/item/flashlight/flare/torch"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aD": [
+      {"type": "/obj/effect/overlay/coconut"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/bonfire/prelit"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aG": [
+      {"type": "/obj/item/clothing/mask/gas/tiki_mask"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aH": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/space_mountain_wind", "vars": {"pixelX": -17, "pixelY": 17}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aI": [
+      {"type": "/obj/item/melee/skateboard", "vars": {"color": "#6666ff", "desc": "Yes, surf boards have wheels. Stop laughing.", "name": "surf board", "pixelX": -15, "pixelY": 1}},
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aJ": [
+      {"type": "/obj/item/reagent_containers/food/drinks/beer/light", "vars": {"pixelX": -14, "pixelY": 15}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aK": [
+      {"type": "/mob/living/simple_animal/crab"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aL": [
+      {"type": "/obj/machinery/gateway", "vars": {"dir": 9}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aM": [
+      {"type": "/obj/machinery/gateway", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aN": [
+      {"type": "/obj/machinery/gateway", "vars": {"dir": 5}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aO": [
+      {"type": "/obj/effect/baseturf_helper/beach/sand"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aP": [
+      {"type": "/obj/machinery/gateway", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aQ": [
+      {"type": "/obj/machinery/gateway/centeraway"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aR": [
+      {"type": "/obj/machinery/gateway", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aS": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/lemon_lime", "vars": {"pixelX": -12, "pixelY": 14}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aT": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t/sandwater_inner", "vars": {"dir": 8}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aU": [
+      {"type": "/obj/machinery/gateway", "vars": {"dir": 10}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/gateway"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aW": [
+      {"type": "/obj/machinery/gateway", "vars": {"dir": 6}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aX": [
+      {"type": "/turf/closed/wall/mineral/sandstone"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aY": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b", "vars": {"dir": 5}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "aZ": [
+      {"type": "/obj/effect/overlay/palmtree_r"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ba": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/dresser", "vars": {"density": 0, "pixelY": 18}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelY": 28}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bd": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "be": [
+      {"type": "/obj/machinery/computer/security/telescreen/entertainment", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bf": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bg": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bh": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bi": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "changlinhut2", "name": "changing room lock", "normaldoorcontrol": 1, "pixelX": 24, "specialfunctions": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bj": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "changlinhut1", "name": "changing room lock", "normaldoorcontrol": 1, "pixelX": -24, "specialfunctions": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/closet/secure_closet/personal/cabinet"},
+      {"type": "/obj/item/clothing/glasses/heat"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "theloveshack1", "name": "door lock", "normaldoorcontrol": 1, "pixelX": 24, "specialfunctions": 4}},
+      {"type": "/obj/item/bedsheet/dorms"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "theloveshack2", "name": "door lock", "normaldoorcontrol": 1, "pixelX": 24, "specialfunctions": 4}},
+      {"type": "/obj/item/bedsheet/dorms"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "theloveshack3", "name": "door lock", "normaldoorcontrol": 1, "pixelX": 24, "specialfunctions": 4}},
+      {"type": "/obj/item/bedsheet/dorms"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bo": [
+      {"type": "/turf/open/floor/plating/beach/coastline_t/sandwater_inner"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bp": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bq": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/telecomms/relay/preset/mining"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "br": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bs": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "changlinhut2", "name": "changing room"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bt": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "changlinhut1", "name": "changing room"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bu": [
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/wine"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/rum"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bv": [
+      {"type": "/obj/effect/overlay/palmtree_r"},
+      {"type": "/obj/effect/overlay/coconut"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bw": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b", "vars": {"dir": 9}},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bx": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "by": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bz": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bA": [
+      {"type": "/obj/structure", "vars": {"desc": "Bar and beach south, dorms east.", "icon": "icons/obj/stationobjs.dmi", "iconState": "signpost", "name": "directions signpost"}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bB": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "theloveshack1", "name": "Beach Hut"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bC": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "theloveshack2", "name": "Beach Hut"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bD": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "theloveshack3", "name": "Beach Hut"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bE": [
+      {"type": "/obj/effect/overlay/palmtree_l", "vars": {"pixelY": 25}},
+      {"type": "/obj/effect/overlay/coconut", "vars": {"pixelX": -7, "pixelY": 7}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/bedsheetbin"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bG": [
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/item/clothing/shoes/sandal"},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/closet/athletic_mixed"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bI": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "loveshack", "name": "Beach Hut"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bJ": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "theloveshack4", "name": "Beach Hut"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bK": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "theloveshack5", "name": "Beach Hut"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bL": [
+      {"type": "/obj/structure/toilet", "vars": {"pixelY": 8}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bM": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 28}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/structure/sink", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bN": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -28}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/structure/sink", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bO": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/champagne"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bP": [
+      {"type": "/obj/item/trash/chips", "vars": {"pixelX": -18, "pixelY": 7}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bQ": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bR": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "toilet1", "name": "restroom lock", "normaldoorcontrol": 1, "pixelX": 24, "specialfunctions": 4}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bS": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "toilet2", "name": "restroom lock", "normaldoorcontrol": 1, "pixelX": -24, "specialfunctions": 4}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bT": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "loveshack", "name": "love shack lock", "normaldoorcontrol": 1, "pixelX": 24, "specialfunctions": 4}},
+      {"type": "/obj/item/bedsheet/red"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bU": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "theloveshack4", "name": "door lock", "normaldoorcontrol": 1, "pixelX": 24, "specialfunctions": 4}},
+      {"type": "/obj/item/bedsheet/dorms"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bV": [
+      {"type": "/obj/structure/sign/poster/ripped", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bW": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "theloveshack5", "name": "door lock", "normaldoorcontrol": 1, "pixelX": 24, "specialfunctions": 4}},
+      {"type": "/obj/item/bedsheet/dorms"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bX": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "toilet1", "name": "restroom stall"}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bY": [
+      {"type": "/obj/machinery/door/airlock/sandstone", "vars": {"idTag": "toilet2", "name": "restroom stall"}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "bZ": [
+      {"type": "/obj/structure/dresser", "vars": {"density": 0}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ca": [
+      {"type": "/obj/machinery/computer/security/telescreen/entertainment", "vars": {"pixelY": -32}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cb": [
+      {"type": "/obj/structure/sign/poster/contraband/syndicate_recruitment", "vars": {"pixelX": -28}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cc": [
+      {"type": "/obj/item/trash/can", "vars": {"pixelX": 14, "pixelY": 7}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cd": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/vending/cola/starkist"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ce": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/vending/snack/random"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cf": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/vending/cigarette"},
+      {"type": "/obj/structure/sign/poster/contraband/smoke", "vars": {"pixelY": -32}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cg": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/machinery/vending/cola/space_up"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ch": [
+      {"type": "/obj/effect/overlay/palmtree_l"},
+      {"type": "/obj/effect/overlay/coconut"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ci": [
+      {"type": "/obj/structure/closet/gmcloset"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cj": [
+      {"type": "/obj/structure/closet/secure_closet/bar"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/obj/item/storage/box/drinkingglasses"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ck": [
+      {"type": "/obj/effect/mob_spawn/human/bartender/alive"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cl": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/shaker"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cm": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/clothing/glasses/sunglasses"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cn": [
+      {"type": "/obj/machinery/vending/boozeomat/all_access", "vars": {"desc": "A technological marvel, supposedly able to mix just the mixture you'd like to drink the moment you ask for one. May not work for bartenders that don't have Nanotrasen bank accounts."}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "co": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/machinery/chem_dispenser/drinks/fullupgrade"},
+      {"type": "/obj/structure/sign/picture_frame", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cp": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/machinery/chem_dispenser/drinks/beer/fullupgrade"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cq": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cr": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/kitchen", "vars": {"reqAccess": [25]}},
+      {"type": "/obj/item/storage/fancy/egg_box"},
+      {"type": "/obj/item/reagent_containers/food/condiment/milk"},
+      {"type": "/obj/item/reagent_containers/food/condiment/milk"},
+      {"type": "/obj/item/reagent_containers/food/condiment/flour"},
+      {"type": "/obj/item/reagent_containers/food/condiment/flour"},
+      {"type": "/obj/item/reagent_containers/food/condiment/mayonnaise"},
+      {"type": "/obj/item/reagent_containers/food/condiment/sugar"},
+      {"type": "/obj/item/reagent_containers/food/condiment/sugar"},
+      {"type": "/obj/item/reagent_containers/food/condiment/enzyme"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cs": [
+      {"type": "/obj/machinery/processor"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "ct": [
+      {"type": "/obj/effect/turf_decal/stripes/white/corner"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cu": [
+      {"type": "/obj/effect/turf_decal/stripes/white/line"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cv": [
+      {"type": "/obj/effect/turf_decal/stripes/white/corner", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cw": [
+      {"type": "/obj/structure/closet/secure_closet/freezer/meat/open"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/goliath"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/spider"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/killertomato"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/bear"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cx": [
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cy": [
+      {"type": "/obj/effect/turf_decal/stripes/white/full"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cz": [
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cA": [
+      {"type": "/obj/structure/mineral_door/wood", "vars": {"name": "bar"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cB": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/ale"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cC": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cD": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/glass/rag", "vars": {"pixelY": 7}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cE": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/dr_gibb"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cF": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/lemon_lime"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cG": [
+      {"type": "/obj/item/toy/beach_ball"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cH": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cI": [
+      {"type": "/obj/structure/sign/barsign", "vars": {"pixelY": 32}},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cJ": [
+      {"type": "/obj/effect/turf_decal/stripes/white/corner"},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/clothing/under/color/rainbow"},
+      {"type": "/obj/item/clothing/glasses/sunglasses"},
+      {"type": "/obj/item/clothing/head/collectable/petehat", "vars": {"pixelY": 5}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cM": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/snacks/chips"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cN": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/sodawater"},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/shamblers"},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/pwr_game"},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/air"},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/canned_laughter"},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/tonic"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cO": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cP": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/lemon_lime", "vars": {"pixelX": -12}},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/dr_gibb", "vars": {"pixelX": 13}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cQ": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/starkist", "vars": {"pixelX": -12, "pixelY": 3}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cR": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/cola", "vars": {"pixelX": -8, "pixelY": -4}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cS": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/dr_gibb", "vars": {"pixelX": -9, "pixelY": -7}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cT": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/space_mountain_wind"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cU": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/cola", "vars": {"pixelX": -8, "pixelY": -4}},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/space_mountain_wind", "vars": {"pixelX": 15}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cV": [
+      {"type": "/obj/effect/overlay/coconut", "vars": {"pixelX": -5, "pixelY": 4}},
+      {"type": "/turf/open/floor/plating/beach/coastline_t/sandwater_inner"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cW": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/lemon_lime", "vars": {"pixelX": -12}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cX": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/cola", "vars": {"pixelX": -5}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cY": [
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/starkist", "vars": {"pixelX": -6}},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "cZ": [
+      {"type": "/obj/item/clothing/head/collectable/paper", "vars": {"desc": "What looks like an ordinary paper hat is actually a rare and valuable collector's edition paper hat. Keep away from fire, Curators, and ocean waves."}},
+      {"type": "/turf/open/floor/plating/beach/water"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "da": [
+      {"type": "/mob/living/simple_animal/parrot"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "db": [
+      {"type": "/obj/structure/closet/secure_closet/personal/cabinet"},
+      {"type": "/obj/item/clothing/suit/jacket/letterman_nanotrasen"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "dc": [
+      {"type": "/obj/structure/closet/secure_closet/personal/cabinet"},
+      {"type": "/obj/item/clothing/suit/jacket/letterman_syndie"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "dd": [
+      {"type": "/obj/structure/closet/secure_closet/personal/cabinet"},
+      {"type": "/obj/item/clothing/suit/jacket/letterman_red"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "de": [
+      {"type": "/obj/structure/closet/secure_closet/personal/cabinet"},
+      {"type": "/obj/item/clothing/suit/jacket/letterman"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "df": [
+      {"type": "/obj/structure/closet/secure_closet/personal/cabinet"},
+      {"type": "/obj/item/clothing/neck/necklace/dope"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "dg": [
+      {"type": "/obj/item/clothing/glasses/heat"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "iy": [
+      {"type": "/obj/item/toy/seashell"},
+      {"type": "/turf/open/floor/plating/beach/coastline_t"},
+      {"type": "/area/awaymission/beach"}
+    ],
+    "MD": [
+      {"type": "/obj/item/toy/seashell"},
+      {"type": "/turf/open/floor/plating/beach/sand"},
+      {"type": "/area/awaymission/beach"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ad ad ad ad ad ac aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ae af ag ag ag ah ai aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ae aj ak au al am ai aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ae aj ak an ak am ai aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ae aj da ak MD am ai aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ae ao ap ap ap aq ai aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ar ar ar ar ar ac aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab as ab ab ab ab at ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab at ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab at ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab as at ab ab ab ab ab ab ab ab ab ab as ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av as ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab at av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av at ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av as ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ad ad ad ad ad ad ad ad ad ad ad ad ad ad ad ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab as av av av av av av av av av av av av av ac ac ac ac ac ac ac ac aw af ag ag ag ag ag ag ag ag ag ag ag ag ag ah ax ad ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ad ad ad ad ad ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac aw af ay ak ak ak ak ak ak ak ak ak ak ak ak MD az ag ah ax ad ad ad ad ad ad ad ad ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac aw af ag ag ag ah ax ad ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac aw af ay ak ak ak ak ak aA ak ak ak ak ak ak ak ak ak ak az ag ag ag ag ag ag ag ag ah ax ad ad ad ad ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac aw af ag ay ak aA ak az ag ah ax ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac aw af ay ak ak ak aA ak ak ak ak ak ak aA ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak az ag ag ag ag ah ax ad ad ac ac ac ac ac ac ac ac ac ac ac ad aw af ay MD ak ak aB ak ak MD az ah ax ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac aw af ay ak ak ak aA ak ak aC ak aC ak aD ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak aE ak az ag ag ah ai ac ac ac ac ac ac ac ac ac aw af ag ay ak ak MD ak ak ak ak ak ak az ah ax ad ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ae af ay MD ak ak ak ak ak aC aF aG aF aC ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak aH ak aE ak am ax ac ac ac ac aI ac ac ac ae af ay ak ak ak ak ak ak ak ak ak ak ak ak az ag ah ax ac ac ac ac ac ac ac ac av av av av av av av av av av av av av at ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ae aj MD ak ak aA ak aD ak ak aC ak aC ak ak ak aA ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak dg ak ak aJ az ah ai ac ac ac ac ac ac ac aw aj aA aK ak ak ak ak ak ak ak ak ak ak ak aK aA az ah ax ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ae aj ak ak MD ak ak ak ak ak ak aD ak ak ak ak ak ak ak ak ak ak ak aL aM aN ak ak ak ak ak ak ak ak aA ak ak ak aE ak am ax ad ad ad ad ad ad aw af ay ak ak ak ak ak ak ak ak ak aO ak ak ak ak ak ak az ah ax ad ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ae aj MD ak ak ak aA ak ak ak ak ak ak aA ak ak ak ak ak ak ak ak ak aP aQ aR ak ak ak ak ak ak ak ak ak aD ak ak ak aS az ag ag ag ag ag ag ag ag ay ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak az ag ah ax ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ae ao aT ak ak ak ak ak aD aA ak ak ak ak ak aA ak ak ak ak ak ak ak aU aV aW ak ak ak aX aX aX aX ak ak ak ak aX aX aX aX ak aA ak ak ak aX aX aX aX aX ak ak aX aX aX aX aX aA ak aX aX aX aX aX ak ak ak ak ak az ah ax ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac aY ao aT ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak aZ ak ak ak ak ba ak ak ak ak aX bb bc aX ak ak ak ak aX bb bc aX ak ak ak ak ak aX bb bd be aX ak ak aX bb bd be aX ak ak aX bb bd be aX ak ak ak ak ak ak az ah ai ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab at av av av av av av av av av av av av av ac ac ac ac ac aY ao aT ak ak ak ak ak ak ak ak ak ak ak ak ak ak bf bg bh ak ak ba ak ak ak ak aX bd bi aX ak ak ak ak aX bj bd aX ak ak ak ak ak aX de bd bl aX ak ak aX df bd bm aX ak ak aX dd bd bn aX ak ak ak ak ak ak bo aq ai ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac aY aj ak ak ak ak ak ak ak ak ak ak ak ak ak ak bp bq br ba ba ba ak ak ak ak aX aX bs aX ak ak ak ak aX bt aX aX ak ak ak ak ak aX bu bd bd aX ak ak aX bu bd bd aX ak bv aX bu bd bd aX ak ak ak ak ak ak am bw ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ae aj ak ak ak ak ak ak aA ak ak ak ak ak ak ak bx by bz ak ak ba bA ak ak ak ak ak ba ak ak ak ak ak ak ba ak ak ak ak ak ak ak aX aX bB aX aX ak ak aX aX bC aX aX ak ak aX aX bD aX aX ak ak ak ak ak ak am ai ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ae ao aT ak ak ak ak aD ak ak ak ak ak ak ak ak ak ak ak ak ak ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ak ak ak ak ak bo aq ai ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac aY aj ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak aA aD ak ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba bE ak ak ak ak am bw ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ae aj ak ak ak ak ak ak ak ak ak ak ak ak ak aX aX aX aX ak ba ak aX aX aX aX ak bF bG bH bG bH bG bH bG bH bG bH bG bH ak ak aX aX bI aX aX ak ak aX aX bJ aX aX ak ak aX aX bK aX aX ak ak ak ak ak am ax ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ae aj ak ak ak ak ak ak ak ak ak ak ak ak ak aX bL bM aX ak ba ak aX bN bL aX ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak aX bO bd bd aX ak ak aX bu bd bd aX ak bP aX bu bd bd aX ak ak ak ak ak az ah ai ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ae aj ak ak ak ak ak ak ak ak ak aZ ak ak ak aX bQ bR aX ak ba ak aX bS bQ aX ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak aX db bd bT aX ak ak aX dc bd bU aX ak bV aX bk bd bW aX ak ak ak ak ak bo aq ai ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ae ao aT ak ak ak ak ak ak ak ak ak ak ak ak aX aX bX aX ak ba ak aX bY aX aX ak ak ak ak aZ ak ak ak ak ak ak ak ak ak ak ak aX bZ bd ca aX ak ak aX bZ bd ca aX cb cc aX bZ bd ca aX ak ak ak bo ap aq bw ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac aY aj ak ak ak ak ak ak ak ak ak ak ak ak ak ak ba ak ak ba ak ak ba ak ak ak ak ak ak ak ak ak ak ak aA ak ak ak ak ak ak aX aX aX aX aX ak ak aX aX aX aX aX ak ak aX aX aX aX aX ak ak bo aq bw ar ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ae ao aT MD ak ak ak ak ak ak ak ak ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak am bw ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac aY ao aT ak ak ak ak ak ak ak ak ba ba cd ce ba ba ba cf ba ba ba ce cg ba ba ak ak ak ak ak ak ak ak ak ak MD bv ak ak ak ak ak aZ ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak bo aq ai ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab at av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac aY aj ak ak ak ak ak ak ak ak ba aX aX aX aX aX aX aX aX aX aX aX aX aX ba ak ak ak ak aD ak ak ak ak ak ak ak ak ak ak ak ak ak aD ak ak ak ak ak ak ak ak ak ak ak ak aA ak ak am bw ac ac ac ac ac ac ac ac av av av av av av av av av av av av av as ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ae aj ak ak ak ak ak ch ak ak ba aX ci cj ck cl cm cn co cp cq bd cr aX ba ak ak ak ak ak ak ak aA ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak am ai ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ad aw aj ak ak ak ak ak ak ak ak ba aX bd bd bd bd bd bd bd bd bd bd cs aX ba ak ak ak ak ak ak ak ak ak ct cu cu cu cu cu cu cu cu cu cu cu cv aZ aD ak ak ak aA ak ak ak ak ak ak am ai ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ae af ag ay ak ak ak ak ak ak ak ak ba aX bd bd bd bd bd bd bd bd bd bd cw aX ba ak ak ak ak ak ak ak ak ak cx ak ak ak ak ak cy ak ak ak ak ak cz ak ak ak ak ak ak ak ak ak ak ak ak am ai ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ae aj MD ak ak ak ak ak ak ak ak ak ba cA bd bd bd bd bd bd bd bd bd bd bd aX ba ak ak ak ak ak ak ak aA ak cx ak ak ak ak ak cy ak ak ak ak ak cz ak ak ak ak ak ak ak aK ak ak ak ak am ai ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ae aj aZ ak ak ak ak ak ak ak ak ak ba aX cB cB cC cD cC cE cF cC cC cC aX aX ba ak ak ak ak cG ak ak ak ak cx ak ak ak ak ak cy ak ak ak ak ak cz ak ak ak ak ak ak ak ak ak cG ak ak am ai ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ae aj ak ak ak ak ak ak ak ak ak ak ba ba cH cH cH cH cH cH cH cH cH cH cI ba ba ak ak ak ak ak ak ak ak ak cx ak ak ak ak ak cy ak ak ak ak ak cz ak ak aZ ak ak ak ak ak ak ak ak ak am ai ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ae aj ak ak ak ak ak ak ak ak ak ak ba ba ba ba ba ba ba ba ba ba ba ba ba ba ba ak ak ak ak ak ak ak aK ak cJ cu cu cu cu cu cy cu cu cu cu cu cz ak ak ak ak ak ak ak ak ak ak ak bo aq ai ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ae aj ak ak aK ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak cK cL ak aZ ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak aA ak bo aq bw ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ae ao aT MD ak ak ak aA aD ak ak ak ak ak ak ak ak ak ak ak ak ak ak aA ak ak ak ak ak cM cN ak ak aD ak ak ak ak ak aZ ak aK ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak aD bo aq bw ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac aY ao aT cG ak ak ak ak ak ak aK ak ak cO cP cO ak cO cQ cO cR cO cS cO cT ak ak bo ap ap aT ak ak ak cO cU cO ak bo ap ap aT cV ap ap aT ak cO cW cO cX cO cY aK ak MD bo aq bw ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab at av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac aY ao ap aT ak bo ap ap aT ak ak ak ak ak ak ak ak ak ak ak ak ak ak ak bo ap aq bw aY ao ap ap aT ak ak ak bo aq bw aY ao aq bw aY ao aT ak ak ak ak ak ak MD ak bo aq bw ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ar aY ao ap aq bw aY ao ap iy ap ap ap ap ap ap ap ap ap ap ap ap ap aq bw ar ac ac ar ar aY ao ap ap ap aq bw ac ac ar ar ac ac aY ao ap ap ap ap iy ap ap ap aq bw ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ar ar ar ac ac ar ar ar ar ar ar ar ar ar ar ar ar ar ar ar ar ar ac ac ac ac ac ac ac ar ar ar ar ar ac ac ac ac ac ac ac ac ar ar ar ar ar ar ar ar ar ar ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av at ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac cZ ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab as av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av as ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab at av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av av ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab at ab ab ab ab ab ab ab ab ab as ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab at ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab at ab ab ab ab ab ab as ab at ab ab ab ab ab ab ab ab ab ab ab as ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab at ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

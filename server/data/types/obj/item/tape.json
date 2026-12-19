@@ -1,0 +1,32 @@
+{
+ "/obj/item/tape": {
+  "vars": {
+   "name": "tape",
+   "desc": "A magnetic tape that can hold up to ten minutes of content.",
+   "iconState": "tape_white",
+   "icon": "icons/obj/device.dmi",
+   "itemState": "analyzer",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "wClass": 1,
+   "materials": {
+    "/datum/material/iron": 20,
+    "/datum/material/glass": 5
+   },
+   "force": 1,
+   "throwforce": 0,
+   "maxCapacity": 600,
+   "usedCapacity": 0,
+   "storedinfo": [],
+   "timestamp": [],
+   "ruined": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/tape/random": {
+  "vars": {
+   "iconState": "random_tape"
+  },
+  "parent": "/obj/item/tape"
+ }
+}

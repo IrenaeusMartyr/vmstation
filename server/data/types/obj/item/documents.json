@@ -1,0 +1,62 @@
+{
+ "/obj/item/documents": {
+  "vars": {
+   "name": "secret documents",
+   "desc": "\"Top Secret\" documents.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "docs_generic",
+   "itemState": "paper",
+   "throwforce": 0,
+   "wClass": 1,
+   "throwRange": 1,
+   "throwSpeed": 1,
+   "layer": 4,
+   "pressureResistance": 2,
+   "resistanceFlags": 99
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/documents/nanotrasen": {
+  "vars": {
+   "desc": "\"Top Secret\" Nanotrasen documents, filled with complex diagrams and lists of names, dates and coordinates.",
+   "iconState": "docs_verified"
+  },
+  "parent": "/obj/item/documents"
+ },
+ "/obj/item/documents/photocopy": {
+  "vars": {
+   "desc": "A copy of some top-secret documents. Nobody will notice they aren't the originals... right?",
+   "forgedseal": 0,
+   "copyType": null
+  },
+  "parent": "/obj/item/documents"
+ },
+ "/obj/item/documents/syndicate": {
+  "vars": {
+   "desc": "\"Top Secret\" documents detailing sensitive Syndicate operational intelligence."
+  },
+  "parent": "/obj/item/documents"
+ },
+ "/obj/item/documents/syndicate/blue": {
+  "vars": {
+   "name": "blue secret documents",
+   "desc": "\"Top Secret\" documents detailing sensitive Syndicate operational intelligence. These documents are verified with a blue wax seal.",
+   "iconState": "docs_blue"
+  },
+  "parent": "/obj/item/documents/syndicate"
+ },
+ "/obj/item/documents/syndicate/mining": {
+  "vars": {
+   "desc": "\"Top Secret\" documents detailing Syndicate plasma mining operations."
+  },
+  "parent": "/obj/item/documents/syndicate"
+ },
+ "/obj/item/documents/syndicate/red": {
+  "vars": {
+   "name": "red secret documents",
+   "desc": "\"Top Secret\" documents detailing sensitive Syndicate operational intelligence. These documents are verified with a red wax seal.",
+   "iconState": "docs_red"
+  },
+  "parent": "/obj/item/documents/syndicate"
+ }
+}

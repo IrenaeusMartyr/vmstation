@@ -1,0 +1,2023 @@
+{
+  "name": "whiteship_meta",
+  "size": [26, 17, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "ac": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "ad": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "ae": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "whiteship_port"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "af": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "whiteship_port"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "ag": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "ah": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 250, "canMoveDockingPorts": 1, "dir": 2, "dwidth": 11, "height": 17, "id": "whiteship", "launchStatus": 0, "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "Salvage Ship", "portDirection": 8, "preferredDirection": 4, "width": 33}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "ai": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aj": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "whiteship_windows"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "ak": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible"},
+      {"type": "/obj/machinery/portable_atmospherics/canister/oxygen"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "al": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/space_heater"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "am": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "whiteship_windows"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "an": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "ao": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "whiteship_port", "name": "Port Blast Door Control", "pixelX": -24, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "ap": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "aq": [
+      {"type": "/obj/item/reagent_containers/food/snacks/beans", "vars": {"pixelX": -5, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/food/snacks/beans", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/food/snacks/beans", "vars": {"pixelX": -2}},
+      {"type": "/obj/item/reagent_containers/food/snacks/beans", "vars": {"pixelX": 5}},
+      {"type": "/obj/item/reagent_containers/food/snacks/beans", "vars": {"pixelX": 1, "pixelY": -3}},
+      {"type": "/obj/item/reagent_containers/food/snacks/beans", "vars": {"pixelX": 8, "pixelY": -3}},
+      {"type": "/obj/structure/closet/crate", "vars": {"name": "food crate"}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "ar": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/crate", "vars": {"name": "food crate"}},
+      {"type": "/obj/item/vending_refill/cigarette", "vars": {"pixelX": 3, "pixelY": 3}},
+      {"type": "/obj/item/vending_refill/cigarette"},
+      {"type": "/obj/item/vending_refill/coffee", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "as": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "whiteship_port", "name": "Port Blast Door Control", "pixelX": 24, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "at": [
+      {"type": "/obj/structure/sign/warning/vacuum/external", "vars": {"pixelX": -32}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "au": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"pixelY": 24}},
+      {"type": "/obj/structure/closet/secure_closet/personal"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "av": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 4}},
+      {"type": "/obj/item/bedsheet/brown"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aw": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/brown"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/left", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "az": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aA": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aB": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/firecloset/full", "vars": {"anchored": 1}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aC": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/emcloset/anchored"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aD": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/closet/crate", "vars": {"name": "food crate"}},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large", "vars": {"pixelX": -5, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large", "vars": {"pixelX": -2}},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large", "vars": {"pixelX": 5}},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large", "vars": {"pixelX": 1, "pixelY": -3}},
+      {"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large", "vars": {"pixelX": 8, "pixelY": -3}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "aF": [
+      {"type": "/obj/effect/turf_decal/box/white/corners"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "aG": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/firecloset/full", "vars": {"anchored": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "aH": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/obj/effect/turf_decal/delivery/white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aI": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aJ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Cabin 1"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aK": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Cabin 2"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/right", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aM": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/meter"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aN": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aO": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/ranged", "vars": {"environmentSmash": 0, "name": "Syndicate Salvage Worker"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aP": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aQ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "aR": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "aT": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "aU": [
+      {"type": "/obj/effect/turf_decal/arrows/white", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aW": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 6}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aX": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aY": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 10}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "aZ": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/glass", "vars": {"name": "Crew Quarters"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "ba": [
+      {"type": "/obj/machinery/light/small/built"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/firealarm", "vars": {"pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bb": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bc": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "be": [
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bf": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sign/poster/contraband/random", "vars": {"pixelX": 32}},
+      {"type": "/obj/structure/closet/wardrobe/black"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bg": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/tank/air", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bh": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/mechanical", "vars": {"pixelY": 4}},
+      {"type": "/obj/item/flashlight", "vars": {"pixelX": 3, "pixelY": 3}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bi": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/obj/machinery/light/small/built"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bj": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bk": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/belt/utility"},
+      {"type": "/obj/item/weldingtool"},
+      {"type": "/obj/item/clothing/head/welding"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bm": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bn": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bo": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bp": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/box/lights/bulbs"},
+      {"type": "/obj/item/stack/cable_coil", "vars": {"pixelX": 2}},
+      {"type": "/obj/item/stock_parts/cell/high/plus"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bq": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/belt/utility"},
+      {"type": "/obj/item/radio/off", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/radio/off"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "br": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bs": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/structure/closet/emcloset/anchored"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bt": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Restroom"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bu": [
+      {"type": "/obj/structure/sign/departments/restroom"},
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bv": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/bedsheetbin"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Salvage Ship Crew Quarters APC", "pixelY": -24}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bw": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/washing_machine"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bx": [
+      {"type": "/obj/machinery/porta_turret/centcom_shuttle/weak", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "by": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Engineering"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bz": [
+      {"type": "/obj/machinery/light/built", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": -26}},
+      {"type": "/obj/structure/closet/crate/internals"},
+      {"type": "/obj/item/tank/internals/oxygen", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/tank/internals/oxygen"},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bA": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bB": [
+      {"type": "/obj/effect/turf_decal/arrows/white", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bC": [
+      {"type": "/obj/machinery/light/built", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 8, "pixelX": 24}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bD": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "bE": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Bar"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "bF": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/light/small/built"},
+      {"type": "/obj/structure/curtain"},
+      {"type": "/obj/machinery/shower", "vars": {"pixelY": 15}},
+      {"type": "/obj/item/soap"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bG": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/structure/toilet", "vars": {"dir": 1}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 28}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/abandoned/crew"}
+    ],
+    "bH": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/portable_atmospherics/canister/air"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bI": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bJ": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/belt/utility"},
+      {"type": "/obj/item/radio/off", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/radio/off"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bK": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 3, "name": "3maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bL": [
+      {"type": "/obj/effect/turf_decal/arrows/white", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bM": [
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sign/poster/contraband/random", "vars": {"pixelY": 32}},
+      {"type": "/obj/item/storage/box/donkpockets"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "bN": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/trash/plate", "vars": {"pixelX": -6, "pixelY": -2}},
+      {"type": "/obj/item/trash/plate", "vars": {"pixelX": -6}},
+      {"type": "/obj/item/trash/plate", "vars": {"pixelX": -6, "pixelY": 2}},
+      {"type": "/obj/item/trash/plate", "vars": {"pixelX": -6, "pixelY": 4}},
+      {"type": "/obj/item/trash/plate", "vars": {"pixelX": -6, "pixelY": 6}},
+      {"type": "/obj/item/kitchen/fork", "vars": {"pixelX": 12, "pixelY": 3}},
+      {"type": "/obj/item/kitchen/fork", "vars": {"pixelX": 6, "pixelY": 3}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 1, "name": "Salvage Ship Bar APC", "pixelY": 23}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "bO": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "bP": [
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/vending/coffee"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sign/poster/contraband/random", "vars": {"pixelX": 32}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "bQ": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "bR": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "whiteship_bridge"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "bS": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": -26}},
+      {"type": "/obj/effect/turf_decal/stripes/white/corner", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bT": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/metal/twenty"},
+      {"type": "/obj/item/stack/sheet/glass", "vars": {"amount": 10}},
+      {"type": "/obj/item/stack/rods/twentyfive"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bU": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "bV": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bW": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bX": [
+      {"type": "/obj/effect/turf_decal/box/white/corners"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 3, "name": "3maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "bY": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "bZ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/chair"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "ca": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/chair"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cb": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cc": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 8, "pixelX": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cd": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/item/paper_bin", "vars": {"pixelX": -4}},
+      {"type": "/obj/item/pen", "vars": {"pixelX": -4}},
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 1, "name": "Salvage Ship Bridge APC", "pixelY": 23}},
+      {"type": "/obj/item/camera", "vars": {"pixelX": 12, "pixelY": 6}},
+      {"type": "/obj/item/storage/photo_album", "vars": {"pixelX": 14}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "ce": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/item/folder/blue", "vars": {"pixelX": 6, "pixelY": 9}},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cf": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/turretid", "vars": {"iconState": "control_kill", "lethal": 1, "locked": 0, "pixelY": 28, "reqAccess": null}},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cg": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/computer/shuttle/white_ship/pod/recall", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "ch": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "ci": [
+      {"type": "/obj/structure/sign/warning/vacuum/external", "vars": {"pixelY": 32}},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cj": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "ck": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cl": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/space_heater"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cm": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs/old"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "cn": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/condiment/saltshaker", "vars": {"pixelX": -8, "pixelY": 10}},
+      {"type": "/obj/item/reagent_containers/food/condiment/peppermill", "vars": {"pixelX": -8, "pixelY": 4}},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass", "vars": {"pixelX": 1, "pixelY": 8}},
+      {"type": "/obj/item/reagent_containers/food/drinks/soda_cans/cola", "vars": {"pixelX": 6}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "co": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/fancy/donut_box", "vars": {"pixelX": -11, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer", "vars": {"pixelX": 6, "pixelY": 14}},
+      {"type": "/obj/item/reagent_containers/food/snacks/chocolatebar", "vars": {"pixelX": 5, "pixelY": -3}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cq": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cr": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/command", "vars": {"name": "Bridge"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cs": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "ct": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs/old"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/melee", "vars": {"environmentSmash": 0}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cu": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cv": [
+      {"type": "/obj/machinery/computer/shuttle/white_ship", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cw": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 4, "pixelX": -24}},
+      {"type": "/obj/effect/turf_decal/stripes/white/corner", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cx": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/cell_charger"},
+      {"type": "/obj/item/stack/cable_coil", "vars": {"pixelX": 2, "pixelY": 6}},
+      {"type": "/obj/item/stock_parts/cell/high/plus"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cy": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 3, "name": "3maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "cz": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cA": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cC": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 4, "pixelX": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cD": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/item/gps", "vars": {"gpstag": "NTREC1", "pixelX": -9, "pixelY": 7}},
+      {"type": "/obj/item/radio/off", "vars": {"pixelX": 6, "pixelY": 7}},
+      {"type": "/obj/item/megaphone", "vars": {"pixelX": -2, "pixelY": -4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cE": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/cell_charger"},
+      {"type": "/obj/item/stock_parts/cell/high/plus"},
+      {"type": "/obj/item/storage/toolbox/emergency", "vars": {"pixelX": -12}},
+      {"type": "/obj/item/wrench", "vars": {"pixelX": -12}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cF": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "whiteship_bridge", "name": "Bridge Blast Door Control", "pixelX": 5, "pixelY": -24}},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "whiteship_windows", "name": "Windows Blast Door Control", "pixelX": -5, "pixelY": -24}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cG": [
+      {"type": "/obj/machinery/computer/camera_advanced/shuttle_docker/whiteship", "vars": {"dir": 8, "viewRange": 14, "xOffset": -4, "yOffset": -8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bridge"}
+    ],
+    "cH": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/emcloset/anchored"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cI": [
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/toolbox/electrical", "vars": {"pixelX": 1, "pixelY": 6}},
+      {"type": "/obj/item/storage/toolbox/mechanical", "vars": {"pixelX": -2, "pixelY": -1}},
+      {"type": "/obj/item/clothing/head/welding", "vars": {"pixelX": -2, "pixelY": 1}},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cJ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 8, "name": "Salvage Ship Cargo APC", "pixelX": -25}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "cK": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 3, "name": "3maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "cL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/vodka", "vars": {"pixelY": 12}},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/whiskey", "vars": {"pixelX": 16, "pixelY": 12}},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/gin", "vars": {"pixelX": -8, "pixelY": 4}},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/cognac", "vars": {"pixelX": 8, "pixelY": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sign/poster/contraband/random", "vars": {"pixelY": -32}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cM": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/wine", "vars": {"pixelY": 12}},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/vermouth", "vars": {"pixelX": -8, "pixelY": 4}},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/tequila", "vars": {"pixelX": 8, "pixelY": 4}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cN": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cO": [
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/vending/cigarette"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sign/poster/contraband/random", "vars": {"pixelX": 32}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cP": [
+      {"type": "/obj/machinery/light/built", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 4, "pixelX": -24}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "cQ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/crate/secure/weapon"},
+      {"type": "/obj/item/gun/energy/laser/retro"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "cR": [
+      {"type": "/obj/effect/turf_decal/arrows/white", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "cS": [
+      {"type": "/obj/machinery/light/built", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 4, "pixelX": 24}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "cT": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Bar"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cU": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 4, "pixelX": -24}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/processor"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cV": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/deepfryer"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cW": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "cX": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/power/smes/engineering", "vars": {"charge": 1000000.0}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cY": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/firealarm", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/cell_charger"},
+      {"type": "/obj/item/stack/cable_coil"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/item/multitool"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "cZ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"pixelY": 24}},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "da": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/item/mop"},
+      {"type": "/obj/item/storage/bag/trash", "vars": {"pixelX": 6}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "db": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dc": [
+      {"type": "/obj/effect/turf_decal/box/white/corners"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dd": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/melee", "vars": {"environmentSmash": 0}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "de": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "df": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/analyzer"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dg": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/head/welding", "vars": {"pixelX": -3, "pixelY": 5}},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/obj/item/multitool", "vars": {"pixelX": 7, "pixelY": -4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dh": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "di": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/structure/closet/emcloset/anchored"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dj": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/secure_closet/freezer/fridge/open"},
+      {"type": "/obj/item/reagent_containers/food/condiment/flour", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/food/condiment/flour"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat"},
+      {"type": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat", "vars": {"pixelX": 3, "pixelY": -3}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dk": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dl": [
+      {"type": "/obj/structure/sign/departments/botany"},
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dm": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/hydroponics/constructable"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dn": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/hydroponics/constructable"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 8, "pixelX": 24}},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "do": [
+      {"type": "/obj/machinery/porta_turret/centcom_shuttle/weak", "vars": {"dir": 4}},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dp": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/power/terminal", "vars": {"dir": 1}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dq": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dr": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "ds": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 5}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dt": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dv": [
+      {"type": "/obj/effect/turf_decal/arrows/white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dw": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dx": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 5}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dy": [
+      {"type": "/obj/machinery/light/small/built"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/airalarm/all_access", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/stripes/white/line"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dz": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 9}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dA": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/glass", "vars": {"name": "Kitchen"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dB": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dC": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dD": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/door/airlock/glass", "vars": {"name": "Hydroponics"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dE": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dF": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dG": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sign/poster/contraband/random", "vars": {"pixelX": 32}},
+      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"usePower": 0}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dH": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dI": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dJ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Salvage Ship Engineering APC", "pixelY": -24}},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/metal/twenty"},
+      {"type": "/obj/item/stack/sheet/glass", "vars": {"amount": 10}},
+      {"type": "/obj/item/stack/sheet/mineral/plasma", "vars": {"amount": 10}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dK": [
+      {"type": "/obj/machinery/computer/monitor", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dL": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dM": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 3, "name": "3maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dN": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/tank_dispenser/oxygen"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dO": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/obj/effect/turf_decal/delivery/white"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dP": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dQ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/food/condiment/saltshaker", "vars": {"pixelX": -8, "pixelY": 10}},
+      {"type": "/obj/item/reagent_containers/food/condiment/peppermill", "vars": {"pixelX": -8, "pixelY": 4}},
+      {"type": "/obj/item/storage/box/drinkingglasses", "vars": {"pixelX": 4, "pixelY": 4}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dR": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/effect/decal/cleanable/food/flour"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dS": [
+      {"type": "/obj/machinery/smartfridge"},
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dT": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dU": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/green"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dV": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/bag/plants/portaseeder"},
+      {"type": "/obj/item/shovel/spade"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/obj/item/plant_analyzer"},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "dW": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/power/port_gen/pacman", "vars": {"anchored": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dX": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/shovel"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/item/storage/box/lights/mixed"},
+      {"type": "/obj/item/mining_scanner"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "dY": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "whiteship_starboard", "name": "Starboard Blast Door Control", "pixelX": -24, "pixelY": -5}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "dZ": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/item/reagent_containers/glass/bottle/morphine"},
+      {"type": "/obj/item/reagent_containers/syringe"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "ea": [
+      {"type": "/obj/effect/turf_decal/box/white/corners"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "whiteship_starboard", "name": "Starboard Blast Door Control", "pixelX": 24, "pixelY": -5}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "eb": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "whiteship_windows"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "ec": [
+      {"type": "/obj/structure/sign/warning/vacuum/external", "vars": {"pixelX": -32}},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "ed": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": -26}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/reagentgrinder", "vars": {"pixelY": 6}},
+      {"type": "/obj/item/kitchen/rollingpin", "vars": {"pixelX": 8}},
+      {"type": "/obj/item/kitchen/knife", "vars": {"pixelX": 16}},
+      {"type": "/obj/item/reagent_containers/food/condiment/sugar", "vars": {"pixelX": -9, "pixelY": 14}},
+      {"type": "/obj/item/reagent_containers/food/condiment/enzyme", "vars": {"layer": 5, "pixelX": -5, "pixelY": 6}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "ee": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave", "vars": {"pixelX": -3, "pixelY": 6}},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "ef": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/light/small/built", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/hydroponics/constructable"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "eg": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/machinery/hydroponics/constructable"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 4, "pixelX": 26}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "eh": [
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "whiteship_starboard"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "ei": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "whiteship_starboard"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "ej": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/bar"}
+    ],
+    "el": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/abandoned/engine"}
+    ],
+    "em": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "fa": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "hv": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "nT": [
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "qY": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/mob/living/simple_animal/hostile/syndicate/melee", "vars": {"environmentSmash": 0}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "wM": [
+      {"type": "/obj/effect/turf_decal/arrows/white", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ],
+    "Fb": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/obj/effect/decal/cleanable/dirt/dust"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/abandoned/cargo"}
+    ]
+  },
+  "levels": [
+    [
+      "aa ab ac ac ab aa aa ad ae ae af ae af ad aa aa ag ah ai ai aj ai aj ai ag aa",
+      "ab ac ak al ac am ac an ao ap aq ar as an ai aj ai at ai au av ai aw au ai ag",
+      "ax ay az aA aB aC ac aD aE ap ap ap aF aG ai aH ai aI ai ai aJ ai aK ai ai ai",
+      "aL ay aM aN aO aP aQ aR aR aT aU aR aR aR aV aW aX aY aZ ba bb bc bb be bf ai",
+      "ab ac bg bh bi bj ac bk fa qY bn de bo bp ai bq br bs ai ai bt bu bv bw ai bx",
+      "aa ab ac ac ac by ac ac bz bA bB ap bC bD bD bD bE bD ai bF bG ai ai ai ag aa",
+      "aa aa aa am bH bI bJ ac bK ap bL ap ap bD bM bN bO bP bQ bQ bQ bQ bR bR aa aa",
+      "aa aa ab ac ac bS bT bU Fb aF bW dq bX bY bZ ca cb cc bQ cd ce cf cg bR aa aa",
+      "aa aa ch ci cj ck cl bU bW bW bW bW cm bY cn co cb cq cr cs ct cu cv bR aa aa",
+      "aa aa ab ac ac cw cx bU cy bo nT hv bo bY cz cA bO cC bQ cD cE cF cG bR aa aa",
+      "aa aa aa am cH bI cI ac cJ ap wM ap cK bD cL cM cN cO bQ bQ bQ bQ bR bR aa aa",
+      "aa ab ac ac ac by ac ac cP cQ cR ap cS bD bD bD cT bD bD cU cV bD bD bD cW aa",
+      "ab ac cX cY cZ bj ac da db dc dd bm aF df bD dg dh di bD dj dk dl dm dn bD do",
+      "ax ay dp el dr ds dt aR aT aR dv aT aR aT dw dx dy dz dA dB dC dD dE dF dG bD",
+      "aL ay dH dI dJ dK ac dL bV em ap ap dM dN bD dO bD dP bD dQ dR dS dT dU dV bD",
+      "ab ac dW dX ac am ac an dY bA ap dZ ea an bD eb bD ec bD ed ee bD ef eg bD cW",
+      "aa ab ac ac ab aa aa ad eh ei ei eh ei ad aa aa cW ej bD bD eb bD eb bD cW aa"
+    ]
+  ]
+}

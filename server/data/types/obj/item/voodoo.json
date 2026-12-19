@@ -1,0 +1,21 @@
+{
+ "/obj/item/voodoo": {
+  "vars": {
+   "name": "wicker doll",
+   "desc": "Something creepy about it.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "voodoo",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "target": null,
+   "possible": [],
+   "voodooLink": null,
+   "cooldownTime": 30,
+   "cooldown": 0,
+   "maxIntegrity": 10,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ }
+}

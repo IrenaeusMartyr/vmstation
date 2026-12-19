@@ -1,0 +1,15 @@
+{
+ "/obj/machinery/pdapainter": {
+  "vars": {
+   "name": " PDA painter",
+   "desc": "A PDA painting machine. To use, simply insert your PDA and choose the desired preset paint scheme.",
+   "icon": "icons/obj/pda.dmi",
+   "iconState": "pdapainter",
+   "density": true,
+   "maxIntegrity": 200,
+   "storedpda": null,
+   "colorlist": []
+  },
+  "parent": "/obj/machinery"
+ }
+}

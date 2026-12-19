@@ -1,0 +1,11 @@
+{
+ "/obj/item/ship_in_a_bottle": {
+  "vars": {
+   "name": "ship in a bottle",
+   "desc": "A tiny ship inside a bottle.",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "iconState": "ship_bottle"
+  },
+  "parent": "/obj/item"
+ }
+}

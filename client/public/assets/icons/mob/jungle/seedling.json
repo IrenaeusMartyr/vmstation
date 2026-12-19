@@ -1,0 +1,67 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 5,
+ "states": {
+  "seedling": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "seedling_fire": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seedling_charging": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "seedling_wilting": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seedling_dead": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seedling_beam_indicator": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "seedling_weakpoint1": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seedling_weakpoint2": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seedling_weakpoint3": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

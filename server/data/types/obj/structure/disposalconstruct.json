@@ -1,0 +1,19 @@
+{
+ "/obj/structure/disposalconstruct": {
+  "vars": {
+   "name": "disposal pipe segment",
+   "desc": "A huge pipe segment used for constructing disposal systems.",
+   "icon": "icons/obj/atmospherics/pipes/disposal.dmi",
+   "iconState": "conpipe",
+   "anchored": false,
+   "density": false,
+   "pressureResistance": 506.625,
+   "level": 2,
+   "maxIntegrity": 200,
+   "pipeType": {
+    "$type": "/obj/structure/disposalpipe/segment"
+   }
+  },
+  "parent": "/obj/structure"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "/obj/machinery/processor": {
+  "vars": {
+   "name": "food processor",
+   "desc": "An industrial grinder used to process meat and other foods. Keep hands clear of intake area while operating.",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "processor1",
+   "layer": 2.9,
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 50,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/processor"
+   },
+   "broken": false,
+   "processing": false,
+   "ratingSpeed": 1,
+   "ratingAmount": 1
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/processor/slime": {
+  "vars": {
+   "name": "slime processor",
+   "desc": "An industrial grinder with a sticker saying appropriated for science department. Keep hands clear of intake area while operating."
+  },
+  "parent": "/obj/machinery/processor"
+ }
+}

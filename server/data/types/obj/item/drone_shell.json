@@ -1,0 +1,56 @@
+{
+ "/obj/item/drone_shell": {
+  "vars": {
+   "name": "drone shell",
+   "desc": "A shell of a maintenance drone, an expendable robot built to perform station repairs.",
+   "icon": "icons/mob/drone.dmi",
+   "iconState": "drone_maint_hat",
+   "layer": 3.7,
+   "droneType": {
+    "$type": "/mob/living/simple_animal/drone"
+   },
+   "seasonalHats": true
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/drone_shell/dusty": {
+  "vars": {
+   "name": "derelict drone shell",
+   "desc": "A long-forgotten drone shell. It seems kind of... Space Russian.",
+   "droneType": {
+    "$type": "/mob/living/simple_animal/drone/derelict"
+   }
+  },
+  "parent": "/obj/item/drone_shell"
+ },
+ "/obj/item/drone_shell/snowflake": {
+  "vars": {
+   "name": "snowflake drone shell",
+   "desc": "A shell of a snowflake drone, a maintenance drone with a built in holographic projector to display hats and masks.",
+   "droneType": {
+    "$type": "/mob/living/simple_animal/drone/snowflake"
+   }
+  },
+  "parent": "/obj/item/drone_shell"
+ },
+ "/obj/item/drone_shell/syndrone": {
+  "vars": {
+   "name": "syndrone shell",
+   "desc": "A shell of a syndrone, a modified maintenance drone designed to infiltrate and annihilate.",
+   "iconState": "syndrone_item",
+   "droneType": {
+    "$type": "/mob/living/simple_animal/drone/syndrone"
+   }
+  },
+  "parent": "/obj/item/drone_shell"
+ },
+ "/obj/item/drone_shell/syndrone/badass": {
+  "vars": {
+   "name": "badass syndrone shell",
+   "droneType": {
+    "$type": "/mob/living/simple_animal/drone/syndrone/badass"
+   }
+  },
+  "parent": "/obj/item/drone_shell/syndrone"
+ }
+}

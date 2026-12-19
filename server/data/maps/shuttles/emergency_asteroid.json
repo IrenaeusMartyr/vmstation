@@ -1,0 +1,428 @@
+{
+  "name": "emergency_asteroid",
+  "size": [28, 13, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ac": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ad": [
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ae": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ah": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aj": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dir": 2, "dwidth": 10, "height": 13, "name": "Asteroid emergency shuttle", "width": 28}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "al": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "am": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "an": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/ore_box"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aq": [
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ar": [
+      {"type": "/obj/machinery/recharge_station"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "at": [
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "av": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aw": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "az": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aB": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/item/radio/intercom", "vars": {"dir": 8, "name": "Station Intercom (General)", "pixelX": -28}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/suit_storage_unit"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aG": [
+      {"type": "/obj/machinery/door/airlock/mining", "vars": {"name": "Emergency Shuttle Storage"}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/extinguisher"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": 23}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/bed/roller"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aP": [
+      {"type": "/obj/machinery/door/airlock/security/glass", "vars": {"name": "Emergency Shuttle Brig", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aR": [
+      {"type": "/obj/machinery/computer/station_alert", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aS": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"name": "Chief Engineer"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"name": "Captain"}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"name": "Head of Security"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aW": [
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": 23}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aX": [
+      {"type": "/obj/machinery/status_display/ai"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bb": [
+      {"type": "/obj/machinery/computer/security", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin", "vars": {"pixelX": -1, "pixelY": 6}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bd": [
+      {"type": "/obj/machinery/computer/emergency_shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "be": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/folder/blue"},
+      {"type": "/obj/item/pen"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bf": [
+      {"type": "/obj/machinery/ai_slipper"},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bg": [
+      {"type": "/obj/machinery/door/airlock/command/glass", "vars": {"name": "Emergency Shuttle Cockpit", "reqAccessTxt": "19"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bi": [
+      {"type": "/obj/machinery/status_display/evac"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bj": [
+      {"type": "/obj/machinery/computer/communications", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"dir": 1, "name": "Research Director"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"dir": 1, "name": "Head of Personnel"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"dir": 1, "name": "Chief Medical Officer"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bp": [
+      {"type": "/obj/machinery/computer/crew", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bq": [
+      {"type": "/obj/machinery/door/airlock/medical/glass", "vars": {"name": "Escape Shuttle Infirmary", "reqAccessTxt": "5"}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "br": [
+      {"type": "/obj/machinery/door/airlock/medical/glass", "vars": {"name": "Escape Shuttle Infirmary"}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bs": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bt": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -30}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bu": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Emergency Shuttle Restroom"}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bv": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": -29}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "by": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/extinguisher"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bz": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bC": [
+      {"type": "/obj/item/radio/intercom", "vars": {"dir": 8, "name": "Station Intercom (General)", "pixelX": -28}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bD": [
+      {"type": "/obj/structure/closet/secure_closet/medical2"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bE": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/retractor"},
+      {"type": "/obj/item/hemostat"},
+      {"type": "/obj/item/scalpel"},
+      {"type": "/obj/item/surgicaldrill"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bG": [
+      {"type": "/obj/structure/table/optable"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/circular_saw"},
+      {"type": "/obj/item/cautery", "vars": {"pixelX": 4}},
+      {"type": "/obj/item/surgical_drapes"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bI": [
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bJ": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bK": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bM": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bN": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bP": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "Jx": [
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "aa ac ac ac ad ae ad ac aa aa ah ai ah aa aa aa ah aj ah aa aa ac ac al ac ac aa aa",
+      "aa am an ac ap aq ar ac ac aa ah at ah aa aa aa ah at ah aa ac ac av aw ax ac aa aa",
+      "ac ac ac az aq aq aq ac ac ac aB at aB ad ad ad aB at aB ac ac ac aE aw ax ac ac aa",
+      "am an ac aF bJ aq aq aG aH aI aJ at bK aK aK aK bK at aL aM aN ad av aw ax ac ac ac",
+      "ac ac ac ac ac ac ac ac at at at at at at at at at at at at at aP aw aw aw ad aQ ac",
+      "ad aR at aT aU aV aW aX at aY aZ aZ aZ aZ at aZ aZ aZ aZ ba at ad bb aw bM aP aw ad",
+      "ad aS at bc bd be bf bg at aY ah ah ah ah at ah ah ah ah ba at bi ac ad ac ac ad ac",
+      "bI bj at bk bl bm bn bi at aY aK aK aK aK at aK aK aK aK ba at ad bp Jx bN bq Jx ad",
+      "ac ac ac ac ac ac ac az at at at at at at at at at at at at at br Jx Jx Jx ad bs ac",
+      "am an ac bt bN Jx Jx bu at bv aL bP bw aZ aZ aZ bx bP by aI aN ad Jx Jx bz ac ac ac",
+      "ac ac ac az bu ac bu az ac ac ac ac ac ad ad ad ac ac ac ac ac ac bC Jx bD ac ac aa",
+      "aa am an ac bE ac bE ac ac aa aa aa aa aa aa aa aa aa aa aa ac ac bF bG bH ac aa aa",
+      "aa ac ac ac ad ac ad ac aa aa aa aa aa aa aa aa aa aa aa aa aa ac ac ad ac ac aa aa"
+    ]
+  ]
+}

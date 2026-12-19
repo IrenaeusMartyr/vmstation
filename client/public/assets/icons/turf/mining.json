@@ -1,0 +1,183 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "rock_Gibtonite_active": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "rock_Gibtonite_inactive": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_Adamantine": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_Coal": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_Bananium": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_labor": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_nochance": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_lowchance": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_highchance": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_side_s": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_side_n": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_side_w": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_side_e": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_Iron": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ash": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock2": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rockyash": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock1": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock2": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock3": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock4": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock5": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock6": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock7": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock8": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wateryrock9": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spring": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icerock": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mountainrock": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icerock_diamond": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icerock_plasma": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icerock_iron": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

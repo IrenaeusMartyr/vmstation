@@ -1,0 +1,71 @@
+{
+ "/obj/machinery/bot_core": {
+  "vars": {
+   "usePower": 0,
+   "anchored": false,
+   "owner": null
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/bot_core/cleanbot": {
+  "vars": {
+   "reqOneAccess": [
+    26,
+    29
+   ]
+  },
+  "parent": "/obj/machinery/bot_core"
+ },
+ "/obj/machinery/bot_core/firebot": {
+  "vars": {
+   "reqOneAccess": [
+    32,
+    29
+   ]
+  },
+  "parent": "/obj/machinery/bot_core"
+ },
+ "/obj/machinery/bot_core/floorbot": {
+  "vars": {
+   "reqOneAccess": [
+    32,
+    29
+   ]
+  },
+  "parent": "/obj/machinery/bot_core"
+ },
+ "/obj/machinery/bot_core/honkbot": {
+  "vars": {
+   "reqOneAccess": [
+    46,
+    29
+   ]
+  },
+  "parent": "/obj/machinery/bot_core"
+ },
+ "/obj/machinery/bot_core/medbot": {
+  "vars": {
+   "reqOneAccess": [
+    5,
+    29
+   ]
+  },
+  "parent": "/obj/machinery/bot_core"
+ },
+ "/obj/machinery/bot_core/mulebot": {
+  "vars": {
+   "reqAccess": [
+    31
+   ]
+  },
+  "parent": "/obj/machinery/bot_core"
+ },
+ "/obj/machinery/bot_core/secbot": {
+  "vars": {
+   "reqAccess": [
+    1
+   ]
+  },
+  "parent": "/obj/machinery/bot_core"
+ }
+}

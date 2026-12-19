@@ -1,0 +1,132 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "flashbang": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stunbaton": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stunbaton_active": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stunbaton_nocell": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screwdriver": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screwdriver_head": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screwdriver_nuke": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screwdriver_brass": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutters_red": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutters_yellow": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutters_brass": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crowbar": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crowbar_large": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crowbar_red": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crowbar_brass": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wrench": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wrench_medical": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wrench_brass": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multitool": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multitool_yellow": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multitool_red": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drill_screw": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drill_bolt": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jaws_cutter": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jaws_pry": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

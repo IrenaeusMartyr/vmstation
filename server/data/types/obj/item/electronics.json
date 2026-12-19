@@ -1,0 +1,76 @@
+{
+ "/obj/item/electronics": {
+  "vars": {
+   "desc": "Looks like a circuit. Probably is.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "door_electronics",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "flags1": 32,
+   "wClass": 2,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 50
+   },
+   "grindResults": {
+    "/datum/reagent/iron": 10,
+    "/datum/reagent/silicon": 10
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/electronics/airalarm": {
+  "vars": {
+   "name": "air alarm electronics",
+   "customPrice": 5,
+   "iconState": "airalarm_electronics"
+  },
+  "parent": "/obj/item/electronics"
+ },
+ "/obj/item/electronics/airlock": {
+  "vars": {
+   "name": "airlock electronics",
+   "reqAccess": [
+    12
+   ],
+   "customPrice": 5,
+   "accesses": [],
+   "oneAccess": 0,
+   "unresSides": 0
+  },
+  "parent": "/obj/item/electronics"
+ },
+ "/obj/item/electronics/apc": {
+  "vars": {
+   "name": "power control module",
+   "iconState": "power_mod",
+   "customPrice": 5,
+   "desc": "Heavy-duty switching circuits for power control."
+  },
+  "parent": "/obj/item/electronics"
+ },
+ "/obj/item/electronics/firealarm": {
+  "vars": {
+   "name": "fire alarm electronics",
+   "customPrice": 5,
+   "desc": "A fire alarm circuit. Can handle heat levels up to 40 degrees celsius."
+  },
+  "parent": "/obj/item/electronics"
+ },
+ "/obj/item/electronics/firelock": {
+  "vars": {
+   "name": "firelock circuitry",
+   "customPrice": 5,
+   "desc": "A circuit board used in construction of firelocks.",
+   "iconState": "mainboard"
+  },
+  "parent": "/obj/item/electronics"
+ },
+ "/obj/item/electronics/tracker": {
+  "vars": {
+   "name": "tracker electronics"
+  },
+  "parent": "/obj/item/electronics"
+ }
+}

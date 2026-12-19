@@ -1,0 +1,15 @@
+{
+ "/obj/machinery/shieldwall": {
+  "vars": {
+   "name": "shield wall",
+   "desc": "An energy shield.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "shieldwall",
+   "density": true,
+   "resistanceFlags": 115,
+   "lightRange": 3,
+   "needsPower": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

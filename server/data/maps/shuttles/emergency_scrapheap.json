@@ -1,0 +1,399 @@
+{
+  "name": "emergency_scrapheap",
+  "size": [11, 22, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ac": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ad": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "af": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ag": [
+      {"type": "/obj/machinery/computer/emergency_shuttle"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ah": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/computer/atmos_alert", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ak": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "al": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "am": [
+      {"type": "/obj/machinery/computer/crew", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "an": [
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": -29}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ao": [
+      {"type": "/obj/machinery/button/flasher", "vars": {"id": "cockpit_flasher", "pixelX": 6, "pixelY": -24}},
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aq": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ar": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Emergency Shuttle Cockpit", "reqAccessTxt": "19"}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "as": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "at": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "au": [
+      {"type": "/obj/machinery/flasher", "vars": {"id": "cockpit_flasher", "pixelX": 6, "pixelY": 24}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "av": [
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aw": [
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ax": [
+      {"type": "/obj/machinery/flasher", "vars": {"id": "shuttle_flasher", "pixelX": -24, "pixelY": 6}},
+      {"type": "/obj/machinery/button/flasher", "vars": {"id": "shuttle_flasher", "pixelX": -24, "pixelY": -6}},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ay": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "az": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Emergency Shuttle Brig", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aB": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aC": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/extinguisher"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aF": [
+      {"type": "/obj/item/twohanded/required/kirbyplants/random"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": 23}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aK": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"name": "Scrapheap Challenge"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/toy/cards/deck/cas/black"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/toy/cards/deck/cas"},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/table_frame"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aU": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aX": [
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/chair/wood", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aZ": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/barricade/wooden"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bc": [
+      {"type": "/obj/machinery/status_display/evac"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bd": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Unisex Restrooms"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "be": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 30}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bg": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Unit 1"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bh": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Unit 2"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bi": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Unit B"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bk": [
+      {"type": "/obj/machinery/recharge_station"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bo": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa ab ac ac ac ac ac aa aa aa",
+      "aa ab ad ae af ag af ah aa aa aa",
+      "aa ab ai aj ak ak ak al aa aa aa",
+      "aa ab am ak an ao ap aa aa aa aa",
+      "ab ac aq ac ab ab ar ac as ac aa",
+      "ab ac at ac ac au av ac aw ac aa",
+      "ab ax ay ay az aA ac aB aw aB ab",
+      "aC aD aE aE ac aF aG bo aw aH aI",
+      "ab ab ab ab ad aw aw aw aw aw aJ",
+      "aK bp aL aL aL aw aL aL aL aL aM",
+      "ab aA ac ac ac aw ac ac ac ac aM",
+      "ac aG aN aO aG aw aG aG aG aG aM",
+      "ac aw aP aQ aw aw aw aw aw aw aJ",
+      "ac aR aS aO aL aL aL aT aU aV aW",
+      "ab aX aY aY ac ac ac ab ab ab ab",
+      "aZ av ba av av av bb aa aa aa aa",
+      "ab ab ab ab bc bd ad aa aa aa aa",
+      "aZ be be bf be be ab aa aa aa aa",
+      "ab bg ab bh ab bi ab aa aa aa aa",
+      "ab bj ab bj ab bk ab aa aa aa aa",
+      "ab ab bl bl bl bl bm aa aa aa aa",
+      "aa ab bn bn bn bn bn aa aa aa aa"
+    ]
+  ]
+}

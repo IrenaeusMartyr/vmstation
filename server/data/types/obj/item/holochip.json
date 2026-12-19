@@ -1,0 +1,15 @@
+{
+ "/obj/item/holochip": {
+  "vars": {
+   "name": "credit holochip",
+   "desc": "A hard-light chip encoded with an amount of credits. It is a modern replacement for physical money that can be directly converted to virtual currency and viceversa. Keep away from magnets.",
+   "icon": "icons/obj/economy.dmi",
+   "iconState": "holochip",
+   "throwforce": 0,
+   "force": 0,
+   "wClass": 1,
+   "credits": 0
+  },
+  "parent": "/obj/item"
+ }
+}

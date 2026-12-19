@@ -1,0 +1,947 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 20,
+ "states": {
+  "igniter1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "igniter0": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mass_driver": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mass_driver1": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "sec_lock": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb_off": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb_on": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb_active": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "nuclearbomb_exploding": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "doorctrl": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doorctrl1": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    1.0
+   ]
+  },
+  "doorctrl-denied": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ],
+   "loop": 5
+  },
+  "doorctrl-p": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "launcher": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "launcher1": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "launcher-denied": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ],
+   "loop": 5
+  },
+  "launcher-p": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "button-open": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "button-board": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "button-device": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gsensor1": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gsensor0": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "filter_control1": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "filter_control0": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "filter_control-nopower": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control-o2": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control-n2": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control-co2": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control-tox": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control10": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control00": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_control-unlocked": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "filter_control-wirecut": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "telescreen": {
+   "offset": 73,
+   "dirs": 4,
+   "frames": 1
+  },
+  "telescreenb": {
+   "offset": 77,
+   "dirs": 4,
+   "frames": 1,
+   "loop": 1
+  },
+  "mflash1": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "mflash_flash": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    3.0
+   ]
+  },
+  "mflash1-p": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mflash_frame": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wooden_tv_unpowered": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wooden_tv": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wooden_tv_broken": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pflash1": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pflash_flash": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    3.0
+   ]
+  },
+  "pflash1-p": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pflash-s": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nboard00": {
+   "offset": 97,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nboard01": {
+   "offset": 101,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nboard02": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nboard03": {
+   "offset": 109,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nboard04": {
+   "offset": 113,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nboard05": {
+   "offset": 117,
+   "dirs": 4,
+   "frames": 1
+  },
+  "deskclutter": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasticflaps": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crema0": {
+   "offset": 123,
+   "dirs": 4,
+   "frames": 1
+  },
+  "crema1": {
+   "offset": 127,
+   "dirs": 4,
+   "frames": 1
+  },
+  "crema2": {
+   "offset": 131,
+   "dirs": 4,
+   "frames": 1
+  },
+  "crema_active": {
+   "offset": 135,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cremat": {
+   "offset": 139,
+   "dirs": 4,
+   "frames": 1
+  },
+  "morgue1": {
+   "offset": 143,
+   "dirs": 4,
+   "frames": 1
+  },
+  "morgue0": {
+   "offset": 147,
+   "dirs": 4,
+   "frames": 1
+  },
+  "morguet": {
+   "offset": 151,
+   "dirs": 4,
+   "frames": 1
+  },
+  "morgue2": {
+   "offset": 155,
+   "dirs": 4,
+   "frames": 1
+  },
+  "morgue3": {
+   "offset": 159,
+   "dirs": 4,
+   "frames": 1
+  },
+  "morgue4": {
+   "offset": 163,
+   "dirs": 4,
+   "frames": 1
+  },
+  "migniter": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "migniter-p": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "migniter-d": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "migniter-b": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "migniter-spark": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "portal": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "portal1": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "glassbox0": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glassboxb0": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doortimer0": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doortimer2": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ]
+  },
+  "doortimer-p": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doortimer1": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ]
+  },
+  "doortimer-b": {
+   "offset": 211,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holopad0": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holopad1": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "holopad_ringing": {
+   "offset": 221,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    6.0
+   ]
+  },
+  "shield_wall_gen": {
+   "offset": 227,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shield_wall_gen_on": {
+   "offset": 228,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "showcase_1": {
+   "offset": 231,
+   "dirs": 1,
+   "frames": 1
+  },
+  "showcase_2": {
+   "offset": 232,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    255.0,
+    1.0
+   ]
+  },
+  "showcase_3": {
+   "offset": 234,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    255.0,
+    1.0
+   ]
+  },
+  "showcase_4": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 1
+  },
+  "showcase_5": {
+   "offset": 237,
+   "dirs": 1,
+   "frames": 1
+  },
+  "signpost": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "minibar": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 1
+  },
+  "minibar_left": {
+   "offset": 240,
+   "dirs": 1,
+   "frames": 1
+  },
+  "minibar_right": {
+   "offset": 241,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dresser": {
+   "offset": 242,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holopad_open": {
+   "offset": 243,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glassbox_open": {
+   "offset": 244,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glassbox_chassis": {
+   "offset": 245,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soapstone_message": {
+   "offset": 246,
+   "dirs": 1,
+   "frames": 1
+  },
+  "recharger0": {
+   "offset": 247,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    1.0
+   ]
+  },
+  "recharger1": {
+   "offset": 249,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "recharger2": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    1.0
+   ]
+  },
+  "recharger3": {
+   "offset": 259,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    1.0
+   ]
+  },
+  "rechargeroff": {
+   "offset": 261,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rechargeropen": {
+   "offset": 262,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mechfab1": {
+   "offset": 263,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mechfab2": {
+   "offset": 264,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    3.0
+   ]
+  },
+  "mechfab3": {
+   "offset": 273,
+   "dirs": 1,
+   "frames": 22,
+   "delay": [
+    15.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    1.0,
+    3.0,
+    1.0,
+    0.5,
+    1.0,
+    3.0,
+    1.0,
+    0.5,
+    1.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "autolathe": {
+   "offset": 295,
+   "dirs": 1,
+   "frames": 1
+  },
+  "autolathe_n": {
+   "offset": 296,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ],
+   "rewind": 1
+  },
+  "autolathe_t": {
+   "offset": 305,
+   "dirs": 1,
+   "frames": 1
+  },
+  "autolathe_r": {
+   "offset": 306,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "autolathe_o": {
+   "offset": 315,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pipe_d": {
+   "offset": 324,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_d_l": {
+   "offset": 325,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0
+   ]
+  },
+  "blackbox": {
+   "offset": 341,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  "exonet_node": {
+   "offset": 348,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    8.0,
+    1.0,
+    1.0,
+    2.0,
+    3.0,
+    3.0,
+    5.0,
+    1.0,
+    3.0,
+    2.0,
+    6.0,
+    3.0,
+    6.0
+   ]
+  },
+  "exonet_node_idle": {
+   "offset": 363,
+   "dirs": 1,
+   "frames": 1
+  },
+  "exonet_node_off": {
+   "offset": 364,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disco-active": {
+   "offset": 365,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "disco": {
+   "offset": 377,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disco-broken": {
+   "offset": 378,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jukebox": {
+   "offset": 379,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "jukebox-broken": {
+   "offset": 380,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    50.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "jukebox-active": {
+   "offset": 385,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  }
+ }
+}

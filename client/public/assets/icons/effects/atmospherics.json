@@ -1,0 +1,220 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "plasma": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nitrous_oxide": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "freon": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    3.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "water_vapor": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    3.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "fusion_gas": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nitryl": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tritium": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "miasma": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    3.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "plasma_old": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "nitrous_oxide_old": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "freon_old": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "water_vapor_old": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "chem_gas_old": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nitryl_old": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tritium_old": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "miasma_old": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3
+   ]
+  }
+ }
+}

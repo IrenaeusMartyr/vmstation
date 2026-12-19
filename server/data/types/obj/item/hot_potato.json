@@ -1,0 +1,52 @@
+{
+ "/obj/item/hot_potato": {
+  "vars": {
+   "name": "hot potato",
+   "desc": "A label on the side of this potato reads \"Product of DonkCo Service Wing. Activate far away from populated areas. Device will only attach to sapient creatures.\" <span class='boldnotice'>You can attack anyone with it to force it on them instead of yourself!</span>",
+   "icon": "icons/obj/hydroponics/harvest.dmi",
+   "iconState": "potato",
+   "itemFlags": 128,
+   "force": 0,
+   "iconOff": "potato",
+   "iconOn": "potato_active",
+   "activationTime": 0,
+   "timer": 600,
+   "showTimer": false,
+   "reusable": false,
+   "sticky": true,
+   "forcefulAttachment": true,
+   "stimulant": true,
+   "detonateExplosion": true,
+   "detonateDevRange": 0,
+   "detonateHeavyRange": 0,
+   "detonateLightRange": 2,
+   "detonateFlashRange": 5,
+   "detonateFireRange": 5,
+   "active": false,
+   "colorVal": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/hot_potato/harmless": {
+  "vars": {
+   "detonateExplosion": false
+  },
+  "parent": "/obj/item/hot_potato"
+ },
+ "/obj/item/hot_potato/harmless/toy": {
+  "vars": {
+   "desc": "A label on the side of this potato reads \"Product of DonkCo Toys and Recreation department.\" <span class='boldnotice'>You can attack anyone with it to put it on them instead, if they have a free hand to take it!</span>",
+   "sticky": false,
+   "reusable": true,
+   "forcefulAttachment": false
+  },
+  "parent": "/obj/item/hot_potato/harmless"
+ },
+ "/obj/item/hot_potato/syndicate": {
+  "vars": {
+   "detonateLightRange": 4,
+   "detonateFireRange": 5
+  },
+  "parent": "/obj/item/hot_potato"
+ }
+}

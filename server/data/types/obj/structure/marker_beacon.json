@@ -1,0 +1,28 @@
+{
+ "/obj/structure/marker_beacon": {
+  "vars": {
+   "name": "marker beacon",
+   "desc": "A Prism-brand path illumination device. It is anchored in place and glowing steadily.",
+   "icon": "icons/obj/lighting.dmi",
+   "iconState": "marker",
+   "layer": 2.6,
+   "armor": {
+    "melee": 50,
+    "bullet": 75,
+    "laser": 75,
+    "energy": 75,
+    "bomb": 25,
+    "bio": 100,
+    "rad": 100,
+    "fire": 25,
+    "acid": 0
+   },
+   "maxIntegrity": 50,
+   "anchored": true,
+   "lightRange": 2,
+   "lightPower": 3,
+   "removeSpeed": 15
+  },
+  "parent": "/obj/structure"
+ }
+}

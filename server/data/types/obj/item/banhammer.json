@@ -1,0 +1,33 @@
+{
+ "/obj/item/banhammer": {
+  "vars": {
+   "desc": "A banhammer.",
+   "name": "banhammer",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "toyhammer",
+   "slotFlags": 512,
+   "throwforce": 0,
+   "force": 1,
+   "wClass": 1,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "attackVerb": [
+    "banned"
+   ],
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 70
+   },
+   "resistanceFlags": 2
+  },
+  "parent": "/obj/item"
+ }
+}

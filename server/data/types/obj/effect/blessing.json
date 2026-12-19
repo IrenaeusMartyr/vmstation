@@ -1,0 +1,14 @@
+{
+ "/obj/effect/blessing": {
+  "vars": {
+   "name": "holy blessing",
+   "desc": "Holy energies interfere with ethereal travel at this location.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": null,
+   "anchored": true,
+   "density": false,
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect"
+ }
+}

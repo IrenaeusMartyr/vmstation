@@ -1,0 +1,172 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "suspenders": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "utilitybelt": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "utilitybelt_ce": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soulstonebelt": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medicalbelt": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "championbelt": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "militarybelt": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "janibelt": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securitybelt": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bandolier": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holster": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_orange": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_black": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_red": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_purple": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_blue": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_leather": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_white": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_green": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_pink": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_yellow": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fannypack_cyan": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grenadebeltold": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "assaultbelt": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grenadebeltnew": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ebelt": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explorer1": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explorer2": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "militarywebbing": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securitywebbing": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheath-sabre": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheath": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gangbelt": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

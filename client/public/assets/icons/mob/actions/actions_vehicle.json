@@ -1,0 +1,42 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "car_horn": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "car_eject": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "car_dump": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "car_removekey": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "car_rtd": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "car_cannon": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "car_thanktheclown": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "ion_fade": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "loop": 1
+  },
+  "ion_trails": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

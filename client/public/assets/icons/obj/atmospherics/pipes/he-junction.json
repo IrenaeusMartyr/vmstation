@@ -1,0 +1,67 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "pipe11-1": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe11-2": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe11-3": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe10-1": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe10-2": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe10-3": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe01-1": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe01-2": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe01-3": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe00-1": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe00-2": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pipe00-3": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

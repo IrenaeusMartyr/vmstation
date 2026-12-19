@@ -1,0 +1,66 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 6,
+ "states": {
+  "guillotine_raised": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guillotine_drop": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "guillotine": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guillotine_raise": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "guillotine_bloody_overlay": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guillotine_bloodier_overlay": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guillotine_bloodiest_overlay": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

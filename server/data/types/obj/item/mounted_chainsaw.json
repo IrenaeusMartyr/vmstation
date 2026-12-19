@@ -1,0 +1,28 @@
+{
+ "/obj/item/mounted_chainsaw": {
+  "vars": {
+   "name": "mounted chainsaw",
+   "desc": "A chainsaw that has replaced your arm.",
+   "iconState": "chainsaw_on",
+   "itemState": "mounted_chainsaw",
+   "lefthandFile": "icons/mob/inhands/weapons/chainsaw_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/chainsaw_righthand.dmi",
+   "itemFlags": 576,
+   "wClass": 5,
+   "force": 24,
+   "throwforce": 0,
+   "throwRange": 0,
+   "throwSpeed": 0,
+   "sharpness": 1,
+   "attackVerb": [
+    "sawed",
+    "torn",
+    "cut",
+    "chopped",
+    "diced"
+   ],
+   "hitsound": "sound/weapons/chainsawhit.ogg"
+  },
+  "parent": "/obj/item"
+ }
+}

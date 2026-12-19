@@ -1,0 +1,247 @@
+{
+ "/obj/item/instrument": {
+  "vars": {
+   "name": "generic instrument",
+   "resistanceFlags": 4,
+   "force": 10,
+   "maxIntegrity": 100,
+   "icon": "icons/obj/musician.dmi",
+   "lefthandFile": "icons/mob/inhands/equipment/instruments_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/instruments_righthand.dmi",
+   "instrumentId": "generic",
+   "instrumentExt": "mid"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/instrument/accordion": {
+  "vars": {
+   "name": "accordion",
+   "desc": "Pun-Pun not included.",
+   "iconState": "accordion",
+   "itemState": "accordion",
+   "instrumentId": "accordion"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/bikehorn": {
+  "vars": {
+   "name": "gilded bike horn",
+   "desc": "An exquisitely decorated bike horn, capable of honking in a variety of notes.",
+   "iconState": "bike_horn",
+   "itemState": "bike_horn",
+   "lefthandFile": "icons/mob/inhands/equipment/horns_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/horns_righthand.dmi",
+   "attackVerb": [
+    "beautifully honks"
+   ],
+   "instrumentId": "bikehorn",
+   "instrumentExt": "ogg",
+   "wClass": 1,
+   "force": 0,
+   "throwSpeed": 3,
+   "throwRange": 15,
+   "hitsound": "sound/items/bikehorn.ogg"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/eguitar": {
+  "vars": {
+   "name": "electric guitar",
+   "desc": "Makes all your shredding needs possible.",
+   "iconState": "eguitar",
+   "itemState": "eguitar",
+   "force": 12,
+   "attackVerb": [
+    "played metal on",
+    "shredded",
+    "crashed",
+    "smashed"
+   ],
+   "hitsound": "sound/weapons/stringsmash.ogg",
+   "instrumentId": "eguitar",
+   "instrumentExt": "ogg"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/glockenspiel": {
+  "vars": {
+   "name": "glockenspiel",
+   "desc": "Smooth metal bars perfect for any marching band.",
+   "iconState": "glockenspiel",
+   "itemState": "glockenspiel",
+   "instrumentId": "glockenspiel"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/guitar": {
+  "vars": {
+   "name": "guitar",
+   "desc": "It's made of wood and has bronze strings.",
+   "iconState": "guitar",
+   "itemState": "guitar",
+   "instrumentExt": "ogg",
+   "attackVerb": [
+    "played metal on",
+    "serenaded",
+    "crashed",
+    "smashed"
+   ],
+   "hitsound": "sound/weapons/stringsmash.ogg",
+   "instrumentId": "guitar"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/harmonica": {
+  "vars": {
+   "name": "harmonica",
+   "desc": "For when you get a bad case of the space blues.",
+   "iconState": "harmonica",
+   "itemState": "harmonica",
+   "instrumentId": "harmonica",
+   "slotFlags": 32,
+   "force": 5,
+   "wClass": 2,
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/instrument"
+    }
+   ]
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/piano_synth": {
+  "vars": {
+   "name": "synthesizer",
+   "desc": "An advanced electronic synthesizer that can be used as various instruments.",
+   "iconState": "synth",
+   "itemState": "synth",
+   "instrumentId": "piano",
+   "instrumentExt": "ogg",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/synthswitch"
+    }
+   ]
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/recorder": {
+  "vars": {
+   "name": "recorder",
+   "desc": "Just like in school, playing ability and all.",
+   "force": 5,
+   "iconState": "recorder",
+   "itemState": "recorder",
+   "instrumentId": "recorder"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/saxophone": {
+  "vars": {
+   "name": "saxophone",
+   "desc": "This soothing sound will be sure to leave your audience in tears.",
+   "iconState": "saxophone",
+   "itemState": "saxophone",
+   "instrumentId": "saxophone"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/saxophone/spectral": {
+  "vars": {
+   "name": "spectral saxophone",
+   "desc": "This spooky sound will be sure to leave mortals in bones.",
+   "iconState": "saxophone",
+   "itemState": "saxophone",
+   "instrumentId": "saxophone",
+   "force": 0,
+   "attackVerb": [
+    "played",
+    "jazzed",
+    "saxxed",
+    "mourned",
+    "dooted",
+    "spooked"
+   ]
+  },
+  "parent": "/obj/item/instrument/saxophone"
+ },
+ "/obj/item/instrument/trombone": {
+  "vars": {
+   "name": "trombone",
+   "desc": "How can any pool table ever hope to compete?",
+   "iconState": "trombone",
+   "itemState": "trombone",
+   "instrumentId": "trombone"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/trombone/spectral": {
+  "vars": {
+   "name": "spectral trombone",
+   "desc": "A skeleton's favorite instrument. Apply directly on the mortals.",
+   "instrumentId": "trombone",
+   "iconState": "trombone",
+   "itemState": "trombone",
+   "force": 0,
+   "attackVerb": [
+    "played",
+    "jazzed",
+    "tromboned",
+    "mourned",
+    "dooted",
+    "spooked"
+   ]
+  },
+  "parent": "/obj/item/instrument/trombone"
+ },
+ "/obj/item/instrument/trumpet": {
+  "vars": {
+   "name": "trumpet",
+   "desc": "To announce the arrival of the king!",
+   "iconState": "trumpet",
+   "itemState": "trombone",
+   "instrumentId": "trombone"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/trumpet/spectral": {
+  "vars": {
+   "name": "spectral trumpet",
+   "desc": "Things are about to get spooky!",
+   "iconState": "trumpet",
+   "itemState": "trombone",
+   "force": 0,
+   "instrumentId": "trombone",
+   "attackVerb": [
+    "played",
+    "jazzed",
+    "trumpeted",
+    "mourned",
+    "dooted",
+    "spooked"
+   ]
+  },
+  "parent": "/obj/item/instrument/trumpet"
+ },
+ "/obj/item/instrument/violin": {
+  "vars": {
+   "name": "space violin",
+   "desc": "A wooden musical instrument with four strings and a bow. \"The devil went down to space, he was looking for an assistant to grief.\"",
+   "iconState": "violin",
+   "itemState": "violin",
+   "hitsound": "swing_hit",
+   "instrumentId": "violin"
+  },
+  "parent": "/obj/item/instrument"
+ },
+ "/obj/item/instrument/violin/golden": {
+  "vars": {
+   "name": "golden violin",
+   "desc": "A golden musical instrument with four strings and a bow. \"The devil went down to space, he was looking for an assistant to grief.\"",
+   "iconState": "golden_violin",
+   "itemState": "golden_violin",
+   "resistanceFlags": 35
+  },
+  "parent": "/obj/item/instrument/violin"
+ }
+}

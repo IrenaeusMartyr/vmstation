@@ -1,0 +1,27 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "card-id": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "orange-id": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gold_id": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "silver_id": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

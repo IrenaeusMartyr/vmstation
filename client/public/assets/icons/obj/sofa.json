@@ -1,0 +1,52 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "sofacorner": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sofaend_left": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sofaend_right": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sofamiddle": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pewmiddle": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pewend_left": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pewend_right": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pewend_left_armrest": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pewend_right_armrest": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

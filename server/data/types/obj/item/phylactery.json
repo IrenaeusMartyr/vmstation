@@ -1,0 +1,16 @@
+{
+ "/obj/item/phylactery": {
+  "vars": {
+   "name": "phylactery",
+   "desc": "Stores souls. Revives liches. Also repels mosquitos.",
+   "icon": "icons/obj/projectiles.dmi",
+   "iconState": "bluespace",
+   "color": "#003300",
+   "lightColor": "#003300",
+   "lonRange": 3,
+   "resurrections": 0,
+   "respawnTime": 1800
+  },
+  "parent": "/obj/item"
+ }
+}

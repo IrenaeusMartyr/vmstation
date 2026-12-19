@@ -1,0 +1,22 @@
+{
+ "/obj/structure/energy_net": {
+  "vars": {
+   "name": "energy net",
+   "desc": "It's a net made of green energy.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "energynet",
+   "density": true,
+   "opacity": 0,
+   "mouseOpacity": 1,
+   "anchored": true,
+   "layer": 4.5,
+   "maxIntegrity": 25,
+   "canBuckle": 1,
+   "buckleLying": 0,
+   "bucklePreventsPull": true,
+   "check": 15,
+   "success": false
+  },
+  "parent": "/obj/structure"
+ }
+}

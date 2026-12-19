@@ -1,0 +1,179 @@
+{
+ "/obj/item/coin": {
+  "vars": {
+   "icon": "icons/obj/economy.dmi",
+   "name": "coin",
+   "iconState": "coin__heads",
+   "flags1": 32,
+   "force": 1,
+   "throwforce": 2,
+   "wClass": 1,
+   "sideslist": [
+    "heads",
+    "tails"
+   ],
+   "cmineral": null,
+   "cooldown": 0,
+   "value": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/coin/adamantine": {
+  "vars": {
+   "name": "adamantine coin",
+   "cmineral": "adamantine",
+   "iconState": "coin_adamantine_heads",
+   "value": 100
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/antagtoken": {
+  "vars": {
+   "name": "antag token",
+   "iconState": "coin_valid_valid",
+   "cmineral": "valid",
+   "desc": "A novelty coin that helps the heart know what hard evidence cannot prove.",
+   "sideslist": [
+    "valid",
+    "salad"
+   ],
+   "value": 0,
+   "grindResults": {
+    "/datum/reagent/consumable/sodiumchloride": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/bananium": {
+  "vars": {
+   "name": "bananium coin",
+   "cmineral": "bananium",
+   "iconState": "coin_bananium_heads",
+   "value": 200,
+   "materials": {
+    "/datum/material/bananium": 400
+   },
+   "grindResults": {
+    "/datum/reagent/consumable/banana": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/diamond": {
+  "vars": {
+   "name": "diamond coin",
+   "cmineral": "diamond",
+   "iconState": "coin_diamond_heads",
+   "value": 100,
+   "materials": {
+    "/datum/material/diamond": 400
+   },
+   "grindResults": {
+    "/datum/reagent/carbon": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/gold": {
+  "vars": {
+   "name": "gold coin",
+   "cmineral": "gold",
+   "iconState": "coin_gold_heads",
+   "value": 25,
+   "materials": {
+    "/datum/material/gold": 400
+   },
+   "grindResults": {
+    "/datum/reagent/gold": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/iron": {
+  "vars": {
+   "name": "iron coin",
+   "cmineral": "iron",
+   "iconState": "coin_iron_heads",
+   "value": 1,
+   "materials": {
+    "/datum/material/iron": 400
+   },
+   "grindResults": {
+    "/datum/reagent/iron": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/mythril": {
+  "vars": {
+   "name": "mythril coin",
+   "cmineral": "mythril",
+   "iconState": "coin_mythril_heads",
+   "value": 300
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/plasma": {
+  "vars": {
+   "name": "plasma coin",
+   "cmineral": "plasma",
+   "iconState": "coin_plasma_heads",
+   "value": 40,
+   "materials": {
+    "/datum/material/plasma": 400
+   },
+   "grindResults": {
+    "/datum/reagent/toxin/plasma": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/silver": {
+  "vars": {
+   "name": "silver coin",
+   "cmineral": "silver",
+   "iconState": "coin_silver_heads",
+   "value": 10,
+   "materials": {
+    "/datum/material/silver": 400
+   },
+   "grindResults": {
+    "/datum/reagent/silver": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/twoheaded": {
+  "vars": {
+   "cmineral": "iron",
+   "iconState": "coin_iron_heads",
+   "desc": "Hey, this coin's the same on both sides!",
+   "sideslist": [
+    "heads"
+   ],
+   "materials": {
+    "/datum/material/iron": 400
+   },
+   "value": 1,
+   "grindResults": {
+    "/datum/reagent/iron": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ },
+ "/obj/item/coin/uranium": {
+  "vars": {
+   "name": "uranium coin",
+   "cmineral": "uranium",
+   "iconState": "coin_uranium_heads",
+   "value": 25,
+   "materials": {
+    "/datum/material/uranium": 400
+   },
+   "grindResults": {
+    "/datum/reagent/uranium": 4
+   }
+  },
+  "parent": "/obj/item/coin"
+ }
+}

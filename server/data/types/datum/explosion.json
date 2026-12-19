@@ -1,0 +1,9 @@
+{
+ "/datum/explosion": {
+  "vars": {
+   "running": true,
+   "stopped": 0
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,293 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "spell_default": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mime": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jaunt": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shield": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emp": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "mindswap": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gib": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "statue": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knock": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blind": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mutate": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blink": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lightning": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lightning0": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lightning1": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smoke": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barn": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "summons": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "repulse": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magicm": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "the_traps": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "fireball": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fireball0": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fireball1": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    0.95,
+    0.95,
+    0.95,
+    0.95,
+    0.95
+   ]
+  },
+  "bolt_action": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arcane_barrage": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "time": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "immrod": {
+   "offset": 35,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shapeshift": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sacredflame": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "exit_possession": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skeleton": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile0": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "projectile1": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "transformslime": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "telepathy": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "void_magnet": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soultap": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bonechill": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "zap": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icebeam1": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snow": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icebeam": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icebeam0": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nose": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mindread": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charge": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thrownlightning": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spellcard": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spellcard0": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spellcard1": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacetime": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "teleport": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

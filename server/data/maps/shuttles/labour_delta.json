@@ -1,0 +1,187 @@
+{
+  "name": "labour_delta",
+  "size": [5, 9, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "b": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/computer/shuttle/labor", "vars": {"dir": 4}},
+      {"type": "/obj/structure/reagent_dispensers/peppertank", "vars": {"pixelX": -31}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "d": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "e": [
+      {"type": "/obj/item/folder/red"},
+      {"type": "/obj/item/restraints/handcuffs"},
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "f": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "g": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/button/flasher", "vars": {"id": "gulagshuttleflasher", "name": "Flash Control", "pixelY": -26, "reqAccessTxt": "1"}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/mineral/stacking_unit_console", "vars": {"machinedir": 2, "pixelX": 30, "pixelY": 30}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/door/airlock/shuttle", "vars": {"name": "Labor Shuttle Airlock", "reqAccessTxt": "2"}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/door/airlock/shuttle", "vars": {"name": "Labor Shuttle Airlock", "reqAccessTxt": "2"}},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "l": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "m": [
+      {"type": "/obj/machinery/mineral/stacking_machine/laborstacker", "vars": {"inputDir": 2, "outputDir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "n": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "o": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/mineral/labor_claim_console", "vars": {"machinedir": 1, "pixelX": 30}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "q": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "r": [
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "s": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/flasher", "vars": {"id": "gulagshuttleflasher", "pixelX": 25}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "t": [
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/structure/closet/crate/internals"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "u": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "v": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/door/airlock/shuttle", "vars": {"idTag": "prisonshuttle", "name": "Labor Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 8, "dwidth": 2, "height": 5, "id": "laborcamp", "name": "labor camp shuttle", "portDirection": 4, "width": 9}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "x": [
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/labor"}
+    ],
+    "y": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/labor"}
+    ]
+  },
+  "levels": [
+    [
+      "a b b b a",
+      "a c d e a",
+      "f g h i j",
+      "a k l m a",
+      "a n o p a",
+      "f q r s a",
+      "a t u v w",
+      "a a x a a",
+      "a y y y a"
+    ]
+  ]
+}

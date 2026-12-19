@@ -1,0 +1,326 @@
+{
+  "name": "emergency_supermatter",
+  "size": [11, 22, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/sign/warning/radiation"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ad": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ae": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/closet/radiation", "vars": {"anchored": 1}},
+      {"type": "/obj/item/clothing/glasses/meson/engine"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ah": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ai": [
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aj": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "al": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/noslip"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "am": [
+      {"type": "/obj/structure/reflector/single/mapping", "vars": {"dir": 6}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "an": [
+      {"type": "/obj/structure/reflector/box/mapping"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/reflector/single/mapping", "vars": {"dir": 10}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ap": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/noslip"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "as": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "at": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "au": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "av": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aw": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aA": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aB": [
+      {"type": "/obj/machinery/power/supermatter_crystal/shard/hugbox/fakecrystal"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/storage/firstaid/toxin"},
+      {"type": "/obj/item/crowbar/red"},
+      {"type": "/obj/item/storage/box/snappops", "vars": {"pixelX": 4, "pixelY": -4}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"name": "Hyperfractal Gigashuttle"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/sign/warning/radiation"},
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aL": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Emergency Launch Catwalk", "reqAccessTxt": "10;13"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aM": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/reflector/single/mapping", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/reflector/double/mapping", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/reflector/double/mapping", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/reflector/single/mapping", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aR": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aS": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aT": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aU": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/power/supermatter_crystal/shard/hugbox"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aW": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aX": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aY": [
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aZ": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ba": [
+      {"type": "/obj/machinery/power/emitter/energycannon", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bd": [
+      {"type": "/obj/machinery/computer/emergency_shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "be": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bh": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bi": [
+      {"type": "/obj/structure/closet/radiation", "vars": {"anchored": 1}},
+      {"type": "/obj/item/clothing/glasses/meson/engine"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/closet/radiation", "vars": {"anchored": 1}},
+      {"type": "/obj/item/clothing/glasses/meson/engine"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bk": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bl": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "hD": [
+      {"type": "/obj/structure/lattice/catwalk"},
+      {"type": "/turf/open/space"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "pb": [
+      {"type": "/obj/structure/closet/radiation", "vars": {"anchored": 1}},
+      {"type": "/obj/item/clothing/glasses/meson/engine"},
+      {"type": "/obj/machinery/status_display/evac", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "Bi": [
+      {"type": "/obj/structure/closet/radiation", "vars": {"anchored": 1}},
+      {"type": "/obj/item/clothing/glasses/meson/engine"},
+      {"type": "/obj/machinery/status_display/evac", "vars": {"pixelX": -32}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "UA": [
+      {"type": "/obj/machinery/status_display/evac", "vars": {"pixelY": -32}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aw ac ad ad ad ad ad ac aw aa",
+      "aa ae ag ah ag ag ag ah ag ae aa",
+      "aa ad ag ai aj aj aj ai ag ad aa",
+      "aa ac bi al am an ao ap bj ac aa",
+      "aa ae Bi ar as at au av pb ae aa",
+      "aa ad ag ar as at au av ag ad aa",
+      "aw aw ag ar as bf au av ag aw aw",
+      "aA ai ai ar bg aB bh av ai ai aA",
+      "ac aD ai ar as bf au av ai aE ac",
+      "aF UA ai ar as at au av ai UA aA",
+      "aw ae ad aI bk at bl aI ad ae aw",
+      "aa aa aa aw ad aL ad aw aa aa aa",
+      "aa aa aa aa aM aM aM aa aa aa aa",
+      "aa aN aM aM aO aM aP aM aM aQ aa",
+      "aa aM aa aa aa hD aa aa aa aM aa",
+      "aa aR aS aT aa hD aa aR aS aT aa",
+      "aa aU aV aW hD hD hD aU aV aW aa",
+      "aa aX aY aZ aa hD aa aX aY aZ aa",
+      "aa aM aM aa aa hD aa aa aM aM aa",
+      "aa ba ba hD aR bb aT hD ba ba aa",
+      "aa bc bc aa aU bd aW aa bc bc aa",
+      "aa be be aa aX aY aZ aa be be aa"
+    ]
+  ]
+}

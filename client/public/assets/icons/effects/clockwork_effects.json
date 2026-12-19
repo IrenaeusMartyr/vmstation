@@ -1,0 +1,411 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 20,
+ "states": {
+  "sigil": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvars_flame": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "spatial_gateway": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 24,
+   "delay": [
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.3,
+    0.3
+   ]
+  },
+  "city_of_cogs_rift": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ratvar_alert": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sigilvitality": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sigilsubmission": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sigiltransgression": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sigiltransmission": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sigildull": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sigilactiveoverlay": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sigilactivepulse": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nothing": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvarbeamglow": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.8,
+    1.6,
+    1.4,
+    1.2,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvarwallglow": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvarfloorglow": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvardoorglow": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvargearglow": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvarwindowglow": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    2.5,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvarwindowglow_s": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 17,
+   "delay": [
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvargrilleglow": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvarbrokengrilleglow": {
+   "offset": 229,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ratvarwindoorglow": {
+   "offset": 246,
+   "dirs": 4,
+   "frames": 17,
+   "delay": [
+    0.3,
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.5,
+    1.0,
+    1.0,
+    0.75,
+    0.75,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    1.0
+   ],
+   "loop": 1
+  },
+  "warden_gaze": {
+   "offset": 314,
+   "dirs": 1,
+   "frames": 1
+  },
+  "volt_hit": {
+   "offset": 315,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mending_mantra": {
+   "offset": 316,
+   "dirs": 1,
+   "frames": 1
+  },
+  "servant_blocker": {
+   "offset": 317,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "eminence": {
+   "offset": 365,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "/obj/structure/particle_accelerator": {
+  "vars": {
+   "name": "Particle Accelerator",
+   "desc": "Part of a Particle Accelerator.",
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "iconState": "none",
+   "anchored": false,
+   "density": true,
+   "maxIntegrity": 500,
+   "armor": {
+    "melee": 30,
+    "bullet": 20,
+    "laser": 20,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 90,
+    "acid": 80
+   },
+   "master": null,
+   "reference": null,
+   "powered": 0,
+   "strength": null
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/particle_accelerator/end_cap": {
+  "vars": {
+   "name": "Alpha Particle Generation Array",
+   "desc": "This is where Alpha particles are generated from \\[REDACTED\\].",
+   "iconState": "end_cap",
+   "reference": "end_cap"
+  },
+  "parent": "/obj/structure/particle_accelerator"
+ },
+ "/obj/structure/particle_accelerator/fuel_chamber": {
+  "vars": {
+   "name": "EM Acceleration Chamber",
+   "desc": "This is where the Alpha particles are accelerated to <b><i>radical speeds</i></b>.",
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "iconState": "fuel_chamber",
+   "reference": "fuel_chamber"
+  },
+  "parent": "/obj/structure/particle_accelerator"
+ },
+ "/obj/structure/particle_accelerator/particle_emitter": {
+  "vars": {
+   "name": "EM Containment Grid",
+   "desc": "This launches the Alpha particles, might not want to stand near this end.",
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "iconState": "none",
+   "fireDelay": 50,
+   "lastShot": 0
+  },
+  "parent": "/obj/structure/particle_accelerator"
+ },
+ "/obj/structure/particle_accelerator/particle_emitter/center": {
+  "vars": {
+   "iconState": "emitter_center",
+   "reference": "emitter_center"
+  },
+  "parent": "/obj/structure/particle_accelerator/particle_emitter"
+ },
+ "/obj/structure/particle_accelerator/particle_emitter/left": {
+  "vars": {
+   "iconState": "emitter_left",
+   "reference": "emitter_left"
+  },
+  "parent": "/obj/structure/particle_accelerator/particle_emitter"
+ },
+ "/obj/structure/particle_accelerator/particle_emitter/right": {
+  "vars": {
+   "iconState": "emitter_right",
+   "reference": "emitter_right"
+  },
+  "parent": "/obj/structure/particle_accelerator/particle_emitter"
+ },
+ "/obj/structure/particle_accelerator/power_box": {
+  "vars": {
+   "name": "Particle Focusing EM Lens",
+   "desc": "This uses electromagnetic waves to focus the Alpha particles.",
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "iconState": "power_box",
+   "reference": "power_box"
+  },
+  "parent": "/obj/structure/particle_accelerator"
+ }
+}

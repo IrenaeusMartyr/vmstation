@@ -1,0 +1,48 @@
+{
+ "/obj/machinery/status_display": {
+  "vars": {
+   "name": "status display",
+   "desc": null,
+   "icon": "icons/obj/status_display.dmi",
+   "iconState": "frame",
+   "density": false,
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "maptextHeight": 26,
+   "maptextWidth": 32,
+   "maptextY": -1,
+   "message1": "",
+   "message2": ""
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/status_display/ai": {
+  "vars": {
+   "name": " AI display",
+   "desc": "A small screen which the AI can use to present itself.",
+   "mode": 0,
+   "emotion": "Neutral"
+  },
+  "parent": "/obj/machinery/status_display"
+ },
+ "/obj/machinery/status_display/evac": {
+  "vars": {
+   "frequency": 1435,
+   "mode": 1,
+   "friendc": false
+  },
+  "parent": "/obj/machinery/status_display"
+ },
+ "/obj/machinery/status_display/shuttle": {
+  "vars": {
+   "name": "shuttle display"
+  },
+  "parent": "/obj/machinery/status_display"
+ },
+ "/obj/machinery/status_display/supply": {
+  "vars": {
+   "name": "supply display"
+  },
+  "parent": "/obj/machinery/status_display"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "/obj/machinery/conveyor_switch": {
+  "vars": {
+   "name": "conveyor switch",
+   "desc": "A conveyor control switch.",
+   "icon": "icons/obj/recycling.dmi",
+   "iconState": "switch-off",
+   "speedProcess": true,
+   "position": 0,
+   "lastPos": -1,
+   "operated": 1,
+   "oneway": false,
+   "invertIcon": false,
+   "id": ""
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/conveyor_switch/oneway": {
+  "vars": {
+   "iconState": "conveyor_switch_oneway",
+   "desc": "A conveyor control switch. It appears to only go in one direction.",
+   "oneway": true
+  },
+  "parent": "/obj/machinery/conveyor_switch"
+ }
+}

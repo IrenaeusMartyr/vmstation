@@ -1,0 +1,240 @@
+{
+  "name": "vaporwave",
+  "size": [19, 15, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/open/space"},
+      {"type": "/area/space"}
+    ],
+    "b": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/open/space"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "c": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "e": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "f": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "g": [
+      {"type": "/turf/closed/wall/rust"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "h": [
+      {"type": "/obj/effect/overlay/palmtree_r"},
+      {"type": "/turf/open/floor/holofloor/beach"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "i": [
+      {"type": "/obj/structure/piano"},
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "j": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "k": [
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "l": [
+      {"type": "/obj/structure/chair/comfy/black", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "m": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/taperecorder"},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "n": [
+      {"type": "/obj/structure/chair/comfy/black", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "o": [
+      {"type": "/obj/structure/window", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "p": [
+      {"type": "/obj/effect/overlay/palmtree_l"},
+      {"type": "/turf/open/floor/holofloor/beach"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "q": [
+      {"type": "/turf/open/floor/holofloor/beach"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "r": [
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/clothing/glasses/sunglasses/big", "vars": {"name": "aesthetic sunglasses"}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "t": [
+      {"type": "/obj/item/instrument/eguitar"},
+      {"type": "/turf/open/floor/holofloor/beach"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "u": [
+      {"type": "/turf/open/floor/holofloor/beach/coast_t"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "v": [
+      {"type": "/obj/item/statuebust"},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "w": [
+      {"type": "/mob/living/simple_animal/butterfly"},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "x": [
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/item/tape/random"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "y": [
+      {"type": "/turf/open/floor/holofloor/beach/coast_b"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "z": [
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/obj/machinery/door/airlock/hatch"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "A": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/sand/plating"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "B": [
+      {"type": "/obj/effect/turf_decal/sand/plating"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "C": [
+      {"type": "/obj/structure/statue/sandstone/venus", "vars": {"desc": "Ugh, this is merely an ugly amateurish replica of the other statue! The letters RIPGOAT are scribbled onto the base.", "dir": 8}},
+      {"type": "/obj/effect/turf_decal/sand/plating"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "D": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "recharge_floor_asteroid"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "E": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "F": [
+      {"type": "/obj/structure/statue/sandstone/venus", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/sand/plating"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "G": [
+      {"type": "/obj/effect/turf_decal/stripes/asteroid/line"},
+      {"type": "/obj/effect/turf_decal/sand/plating"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "H": [
+      {"type": "/obj/effect/overlay/palmtree_l"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "I": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "J": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "stairs-l"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "K": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "stairs-m"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "L": [
+      {"type": "/obj/effect/turf_decal/sand"},
+      {"type": "/turf/open/floor/plasteel/airless", "vars": {"iconState": "stairs-r"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "M": [
+      {"type": "/obj/effect/overlay/palmtree_r"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "O": [
+      {"type": "/obj/structure/chair/comfy/black", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "P": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/vaporwave"},
+      {"type": "/area/ruin/space/has_grav/powered/aesthetic"}
+    ],
+    "R": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/sand/plating"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "TEMP=2.7"}},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a b a a a a a a",
+      "a a a a a a b a a a a a b a a a a a a",
+      "a a a a a c c d d d d d c d d a a a a",
+      "a a a d d d e d d c c c e d d d a a a",
+      "a a d d f f g f f f g g f g f d a a a",
+      "a d d d f h i j k l m O o p f d d a a",
+      "b c c e g q r k k l s n o t g e c b b",
+      "a d d c g h r k k k k k o p f c d d a",
+      "a a d d g u r v k k k w o u g x d d a",
+      "a b c e f y r P k k k P o y g e c d a",
+      "a a d d g f f f f z f g f g g d d d a",
+      "a a d d A R B C D E D F G R A d d a a",
+      "a a a d d d H I J K L I M d d d d a a",
+      "a a a a d d d A I E E A d d d a a a a",
+      "a a a a a a d d d I I A d a a a a a a"
+    ]
+  ]
+}

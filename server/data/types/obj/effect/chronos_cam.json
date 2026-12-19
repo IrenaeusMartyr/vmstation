@@ -1,0 +1,15 @@
+{
+ "/obj/effect/chronos_cam": {
+  "vars": {
+   "name": "Chronosuit View",
+   "density": false,
+   "anchored": true,
+   "invisibility": 101,
+   "opacity": 0,
+   "mouseOpacity": 0,
+   "phaseTime": 0,
+   "phaseTimeLength": 3
+  },
+  "parent": "/obj/effect"
+ }
+}

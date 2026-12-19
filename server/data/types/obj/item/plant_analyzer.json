@@ -1,0 +1,20 @@
+{
+ "/obj/item/plant_analyzer": {
+  "vars": {
+   "name": "plant analyzer",
+   "desc": "A scanner used to evaluate a plant's various areas of growth.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "hydro",
+   "itemState": "analyzer",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "wClass": 1,
+   "slotFlags": 512,
+   "materials": {
+    "/datum/material/iron": 30,
+    "/datum/material/glass": 20
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

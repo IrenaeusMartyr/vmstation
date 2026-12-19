@@ -1,0 +1,12 @@
+{
+ "/obj/item/rollingpaper": {
+  "vars": {
+   "name": "rolling paper",
+   "desc": "A thin piece of paper used to make fine smokeables.",
+   "icon": "icons/obj/cigarettes.dmi",
+   "iconState": "cig_paper",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ }
+}

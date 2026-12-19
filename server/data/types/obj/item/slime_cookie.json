@@ -1,0 +1,214 @@
+{
+ "/obj/item/slime_cookie": {
+  "vars": {
+   "name": "error cookie",
+   "desc": "A weird slime cookie. You shouldn't see this.",
+   "icon": "icons/obj/food/slimecookies.dmi",
+   "taste": "error",
+   "nutrition": 5,
+   "iconState": "base",
+   "force": 0,
+   "wClass": 1,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 6
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/slime_cookie/adamantine": {
+  "vars": {
+   "name": "crystal cookie",
+   "desc": "A translucent rock candy in the shape of a cookie. Surprisingly chewy.",
+   "iconState": "adamantine",
+   "taste": "crystalline sugar and metal"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/black": {
+  "vars": {
+   "name": "spooky cookie",
+   "desc": "A pitch black cookie with an icing ghost on the front. Spooky!",
+   "iconState": "black",
+   "taste": "ghosts and stuff"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/blue": {
+  "vars": {
+   "name": "water cookie",
+   "desc": "A transparent blue cookie. Constantly dripping wet.",
+   "iconState": "blue",
+   "taste": {
+    "$type": "/datum/reagent/water"
+   }
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/bluespace": {
+  "vars": {
+   "name": "space cookie",
+   "desc": "A white cookie with green icing. Surprisingly hard to hold.",
+   "iconState": "bluespace",
+   "taste": "sugar and starlight"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/cerulean": {
+  "vars": {
+   "name": "duplicookie",
+   "desc": "A cerulean cookie with strange proportions. It feels like it could break apart easily.",
+   "iconState": "cerulean",
+   "taste": "a sugar cookie"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/darkblue": {
+  "vars": {
+   "name": "frosty cookie",
+   "desc": "A dark blue cookie with a snowflake pattern. Feels cold.",
+   "iconState": "darkblue",
+   "taste": "mint and bitter cold"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/darkpurple": {
+  "vars": {
+   "name": "toxic cookie",
+   "desc": "A dark purple cookie, stinking of plasma.",
+   "iconState": "darkpurple",
+   "taste": "slime jelly and toxins"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/gold": {
+  "vars": {
+   "name": "gilded cookie",
+   "desc": "A buttery golden cookie, closer to a bread than anything. May good fortune find you.",
+   "iconState": "gold",
+   "taste": "sweet cornbread and wealth"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/green": {
+  "vars": {
+   "name": "gross cookie",
+   "desc": "A disgusting green cookie, seeping with pus. You kind of feel ill just looking at it.",
+   "iconState": "green",
+   "taste": "the contents of your stomach"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/grey": {
+  "vars": {
+   "name": "slime cookie",
+   "desc": "A grey-ish transparent cookie. Nutritious, probably.",
+   "iconState": "grey",
+   "taste": "goo",
+   "nutrition": 15
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/lightpink": {
+  "vars": {
+   "name": "peace cookie",
+   "desc": "A light pink cookie with a peace symbol in the icing. Lovely!",
+   "iconState": "lightpink",
+   "taste": "strawberry icing and P.L.U.R"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/metal": {
+  "vars": {
+   "name": "metallic cookie",
+   "desc": "A shiny grey cookie. Hard to the touch.",
+   "iconState": "metal",
+   "taste": {
+    "$type": "/datum/reagent/copper"
+   }
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/oil": {
+  "vars": {
+   "name": "tar cookie",
+   "desc": "An oily black cookie, which sticks to your hands. Smells like chocolate.",
+   "iconState": "oil",
+   "taste": "rich molten chocolate and tar"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/orange": {
+  "vars": {
+   "name": "fiery cookie",
+   "desc": "A orange cookie with a fiery pattern. Feels warm.",
+   "iconState": "orange",
+   "taste": "cinnamon and burning"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/pink": {
+  "vars": {
+   "name": "love cookie",
+   "desc": "A pink cookie with an icing heart. D'aww.",
+   "iconState": "pink",
+   "taste": "love and hugs"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/purple": {
+  "vars": {
+   "name": "health cookie",
+   "desc": "A purple cookie with a cross pattern. Soothing.",
+   "iconState": "purple",
+   "taste": "fruit jam and cough medicine"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/pyrite": {
+  "vars": {
+   "name": "color cookie",
+   "desc": "A yellow cookie with rainbow-colored icing. Reflects the light strangely.",
+   "iconState": "pyrite",
+   "taste": "vanilla and ",
+   "colour": "#FFFFFF"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/red": {
+  "vars": {
+   "name": "blood cookie",
+   "desc": "A red cookie, oozing a thick red fluid. Vampires might enjoy it.",
+   "iconState": "red",
+   "taste": "red velvet and iron"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/sepia": {
+  "vars": {
+   "name": "time cookie",
+   "desc": "A light brown cookie with a clock pattern. Takes some time to chew.",
+   "iconState": "sepia",
+   "taste": "brown sugar and a metronome"
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/silver": {
+  "vars": {
+   "name": "waybread cookie",
+   "desc": "A warm, crispy cookie, sparkling silver in the light. Smells wonderful.",
+   "iconState": "silver",
+   "taste": "masterful elven baking",
+   "nutrition": 0
+  },
+  "parent": "/obj/item/slime_cookie"
+ },
+ "/obj/item/slime_cookie/yellow": {
+  "vars": {
+   "name": "sparking cookie",
+   "desc": "A yellow cookie with a lightning pattern. Has a rubbery texture.",
+   "iconState": "yellow",
+   "taste": "lemon cake and rubber gloves"
+  },
+  "parent": "/obj/item/slime_cookie"
+ }
+}

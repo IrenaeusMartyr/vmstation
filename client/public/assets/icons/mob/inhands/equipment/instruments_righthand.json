@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "violin": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "guitar": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "eguitar": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "golden_violin": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "synth": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "accordion": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "saxophone": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glockenspiel": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "recorder": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "trombone": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "harmonica": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

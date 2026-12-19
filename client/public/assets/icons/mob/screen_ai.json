@@ -1,0 +1,107 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "view_images": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "take_picture": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "announcement": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "track": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_core": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "camera_light": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "camera": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crew_monitor": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda_receive": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pda_send": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "state_laws": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "call_shuttle": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manifest": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alerts": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "botcall": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_sensor": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multicam": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "new_cam": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "/obj/effect/dumpeetFall": {
+  "vars": {
+   "name": "",
+   "icon": "icons/obj/money_machine_64.dmi",
+   "pixelZ": 300,
+   "desc": "Get out of the way!",
+   "layer": 5,
+   "iconState": "missile_blur"
+  },
+  "parent": "/obj/effect"
+ }
+}

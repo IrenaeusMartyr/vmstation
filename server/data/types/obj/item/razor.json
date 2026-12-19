@@ -1,0 +1,13 @@
+{
+ "/obj/item/razor": {
+  "vars": {
+   "name": "electric razor",
+   "desc": "The latest and greatest power razor born from the science of shaving.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "razor",
+   "flags1": 32,
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ }
+}

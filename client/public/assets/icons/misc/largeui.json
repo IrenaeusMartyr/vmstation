@@ -1,0 +1,12 @@
+{
+ "width": 480,
+ "height": 160,
+ "columns": 1,
+ "states": {
+  "testbg": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

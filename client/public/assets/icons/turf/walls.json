@@ -1,0 +1,341 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "riveted": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rockvault": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sandstonevault": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienvault": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron0": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron2": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron3": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron4": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron5": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron6": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron7": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron8": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron9": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron10": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron11": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron12": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron13": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron14": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iron15": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fakewindows": {
+   "offset": 21,
+   "dirs": 8,
+   "frames": 1
+  },
+  "fakewindows2": {
+   "offset": 29,
+   "dirs": 8,
+   "frames": 1
+  },
+  "rock_labor": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_lowchance": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_nochance": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien1": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien2": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien3": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien4": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien5": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien6": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien7": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien8": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien9": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien10": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien11": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien12": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien13": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien14": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien15": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien16": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien17": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien18": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien19": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien20": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien21": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien22": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien23": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien24": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "iced": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snowrock": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icerock": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wall3": {
+   "offset": 67,
+   "dirs": 8,
+   "frames": 1
+  },
+  "4 dir": {
+   "offset": 77,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sign": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "diagonal": {
+   "offset": 82,
+   "dirs": 8,
+   "frames": 1
+  },
+  "floor": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_wall": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "necro": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paperwall": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reebe": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hoteldoor": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    25.0,
+    0.2,
+    0.15,
+    0.1,
+    0.15,
+    0.2,
+    25.0,
+    0.2,
+    0.15,
+    0.1,
+    0.15,
+    0.2
+   ]
+  },
+  "hotelwall": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

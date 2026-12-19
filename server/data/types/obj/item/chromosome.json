@@ -1,0 +1,64 @@
+{
+ "/obj/item/chromosome": {
+  "vars": {
+   "name": "blank chromosome",
+   "icon": "icons/obj/chromosomes.dmi",
+   "iconState": "",
+   "desc": "A tube holding chromosomic data.",
+   "force": 0,
+   "wClass": 2,
+   "stabilizerCoeff": 1,
+   "synchronizerCoeff": 1,
+   "powerCoeff": 1,
+   "energyCoeff": 1,
+   "weight": 5
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/chromosome/energy": {
+  "vars": {
+   "name": "energetic chromosome",
+   "desc": "A chromosome that reduces cooldown on action based mutations by 50%.",
+   "iconState": "energy",
+   "energyCoeff": 0.5
+  },
+  "parent": "/obj/item/chromosome"
+ },
+ "/obj/item/chromosome/power": {
+  "vars": {
+   "name": "power chromosome",
+   "desc": "A power chromosome for boosting certain mutation's power by 50%.",
+   "iconState": "power",
+   "powerCoeff": 1.5
+  },
+  "parent": "/obj/item/chromosome"
+ },
+ "/obj/item/chromosome/reinforcer": {
+  "vars": {
+   "name": "reinforcement chromosome",
+   "desc": "Renders the mutation immune to mutadone.",
+   "iconState": "reinforcer",
+   "weight": 3
+  },
+  "parent": "/obj/item/chromosome"
+ },
+ "/obj/item/chromosome/stabilizer": {
+  "vars": {
+   "name": "stabilizer chromosome",
+   "desc": "A chromosome that adjusts to the body to reduce genetic damage by 20%.",
+   "iconState": "stabilizer",
+   "stabilizerCoeff": 0.8,
+   "weight": 1
+  },
+  "parent": "/obj/item/chromosome"
+ },
+ "/obj/item/chromosome/synchronizer": {
+  "vars": {
+   "name": "synchronizer chromosome",
+   "desc": "A chromosome that gives the mind more controle over the mutation, reducing knockback and downsides by 50%.",
+   "iconState": "synchronizer",
+   "synchronizerCoeff": 0.5
+  },
+  "parent": "/obj/item/chromosome"
+ }
+}

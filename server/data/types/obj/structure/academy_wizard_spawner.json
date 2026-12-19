@@ -1,0 +1,18 @@
+{
+ "/obj/structure/academy_wizard_spawner": {
+  "vars": {
+   "name": "Academy Defensive System",
+   "desc": "Made by Abjuration, Inc.",
+   "icon": "icons/obj/cult.dmi",
+   "iconState": "forge",
+   "anchored": true,
+   "maxIntegrity": 200,
+   "currentWizard": null,
+   "nextCheck": 0,
+   "cooldown": 600,
+   "faction": "Wizard",
+   "braindeadCheck": 0
+  },
+  "parent": "/obj/structure"
+ }
+}

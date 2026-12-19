@@ -1,0 +1,17 @@
+{
+ "width": 36,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "dragon_boat": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "goliath_boat": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

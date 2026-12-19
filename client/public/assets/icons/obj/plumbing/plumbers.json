@@ -1,0 +1,226 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "north-red": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "south-red": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "east-red": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "west-red": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "north-blue": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "south-blue": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "east-blue": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "west-blue": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "north-red-s": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "south-red-s": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "east-red-s": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "west-red-s": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "north-blue-s": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "south-blue-s": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "east-blue-s": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "west-blue-s": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pump": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pump-on": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pump_open": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "synthesizer_inactive": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "synthesizer": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_output": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_input": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "synthesizer_overlay": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reaction_chamber": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pill_press": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "filter": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 1
+  },
+  "splitter": {
+   "offset": 61,
+   "dirs": 4,
+   "frames": 1
+  },
+  "disposal": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disposal_working": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "chem_overlay": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "acclimator_hot": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "acclimator": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "acclimator_cold": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

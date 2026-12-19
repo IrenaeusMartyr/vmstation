@@ -1,0 +1,200 @@
+{
+ "/datum/weather": {
+  "vars": {
+   "name": "space wind",
+   "desc": "Heavy gusts of wind blanket the area, periodically knocking down anyone caught in the open.",
+   "telegraphMessage": "<span class='warning'>The wind begins to pick up.</span>",
+   "telegraphDuration": 300,
+   "weatherMessage": "<span class='userdanger'>The wind begins to blow ferociously!</span>",
+   "weatherDuration": 1200,
+   "weatherDurationLower": 1200,
+   "weatherDurationUpper": 1500,
+   "weatherColor": null,
+   "endMessage": "<span class='danger'>The wind relents its assault.</span>",
+   "endDuration": 300,
+   "areaType": {
+    "$type": "/area/space"
+   },
+   "impactedAreas": [],
+   "protectedAreas": [],
+   "overlayLayer": 10,
+   "overlayPlane": 0,
+   "aesthetic": false,
+   "immunityType": "storm",
+   "stage": 4,
+   "probability": 0,
+   "targetTrait": "Station",
+   "barometerPredictable": false,
+   "nextHitTime": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/weather/acid_rain": {
+  "vars": {
+   "name": "acid rain",
+   "desc": "The planet's thunderstorms are by nature acidic, and will incinerate anyone standing beneath them without protection.",
+   "telegraphDuration": 400,
+   "telegraphMessage": "<span class='boldwarning'>Thunder rumbles far above. You hear droplets drumming against the canopy. Seek shelter.</span>",
+   "telegraphSound": "sound/ambience/acidrain_start.ogg",
+   "weatherMessage": "<span class='userdanger'><i>Acidic rain pours down around you! Get inside!</i></span>",
+   "weatherOverlay": "acid_rain",
+   "weatherDurationLower": 600,
+   "weatherDurationUpper": 1500,
+   "weatherSound": "sound/ambience/acidrain_mid.ogg",
+   "endDuration": 100,
+   "endMessage": "<span class='boldannounce'>The downpour gradually slows to a light shower. It should be safe outside now.</span>",
+   "endSound": "sound/ambience/acidrain_end.ogg",
+   "areaType": {
+    "$type": "/area/lavaland/surface/outdoors"
+   },
+   "targetTrait": "Mining",
+   "immunityType": "acid",
+   "barometerPredictable": true
+  },
+  "parent": "/datum/weather"
+ },
+ "/datum/weather/ash_storm": {
+  "vars": {
+   "name": "ash storm",
+   "desc": "An intense atmospheric storm lifts ash off of the planet's surface and billows it down across the area, dealing intense fire damage to the unprotected.",
+   "telegraphMessage": "<span class='boldwarning'>An eerie moan rises on the wind. Sheets of burning ash blacken the horizon. Seek shelter.</span>",
+   "telegraphDuration": 300,
+   "telegraphOverlay": "light_ash",
+   "weatherMessage": "<span class='userdanger'><i>Smoldering clouds of scorching ash billow down around you! Get inside!</i></span>",
+   "weatherDurationLower": 600,
+   "weatherDurationUpper": 1200,
+   "weatherOverlay": "ash_storm",
+   "endMessage": "<span class='boldannounce'>The shrieking wind whips away the last of the ash and falls to its usual murmur. It should be safe to go outside now.</span>",
+   "endDuration": 300,
+   "endOverlay": "light_ash",
+   "areaType": {
+    "$type": "/area/lavaland/surface/outdoors"
+   },
+   "targetTrait": "Mining",
+   "immunityType": "ash",
+   "probability": 90,
+   "barometerPredictable": true,
+   "soundAo": {
+    "$raw": "new(list(), FALSE, TRUE)"
+   },
+   "soundAi": {
+    "$raw": "new(list(), FALSE, TRUE)"
+   },
+   "soundWo": {
+    "$raw": "new(list(), FALSE, TRUE)"
+   },
+   "soundWi": {
+    "$raw": "new(list(), FALSE, TRUE)"
+   }
+  },
+  "parent": "/datum/weather"
+ },
+ "/datum/weather/ash_storm/emberfall": {
+  "vars": {
+   "name": "emberfall",
+   "desc": "A passing ash storm blankets the area in harmless embers.",
+   "weatherMessage": "<span class='notice'>Gentle embers waft down around you like grotesque snow. The storm seems to have passed you by...</span>",
+   "weatherOverlay": "light_ash",
+   "endMessage": "<span class='notice'>The emberfall slows, stops. Another layer of hardened soot to the basalt beneath your feet.</span>",
+   "endSound": null,
+   "aesthetic": true,
+   "probability": 10
+  },
+  "parent": "/datum/weather/ash_storm"
+ },
+ "/datum/weather/floor_is_lava": {
+  "vars": {
+   "name": "the floor is lava",
+   "desc": "The ground turns into surprisingly cool lava, lightly damaging anything on the floor.",
+   "telegraphMessage": "<span class='warning'>You feel the ground beneath you getting hot. Waves of heat distort the air.</span>",
+   "telegraphDuration": 150,
+   "weatherMessage": "<span class='userdanger'>The floor is lava! Get on top of something!</span>",
+   "weatherDurationLower": 300,
+   "weatherDurationUpper": 600,
+   "weatherOverlay": "lava",
+   "endMessage": "<span class='danger'>The ground cools and returns to its usual form.</span>",
+   "endDuration": 0,
+   "areaType": {
+    "$type": "/area"
+   },
+   "protectedAreas": [
+    {
+     "$type": "/area/space"
+    }
+   ],
+   "targetTrait": "Station",
+   "overlayLayer": 2.04,
+   "overlayPlane": -2,
+   "immunityType": "lava"
+  },
+  "parent": "/datum/weather"
+ },
+ "/datum/weather/rad_storm": {
+  "vars": {
+   "name": "radiation storm",
+   "desc": "A cloud of intense radiation passes through the area dealing rad damage to those who are unprotected.",
+   "telegraphDuration": 400,
+   "telegraphMessage": "<span class='danger'>The air begins to grow warm.</span>",
+   "weatherMessage": "<span class='userdanger'><i>You feel waves of heat wash over you! Find shelter!</i></span>",
+   "weatherOverlay": "ash_storm",
+   "weatherDurationLower": 600,
+   "weatherDurationUpper": 1500,
+   "weatherColor": "green",
+   "weatherSound": "sound/misc/bloblarm.ogg",
+   "endDuration": 100,
+   "endMessage": "<span class='notice'>The air seems to be cooling off again.</span>",
+   "areaType": {
+    "$type": "/area"
+   },
+   "protectedAreas": [
+    {
+     "$type": "/area/maintenance"
+    },
+    {
+     "$type": "/area/ai_monitored/turret_protected/ai_upload"
+    },
+    {
+     "$type": "/area/ai_monitored/turret_protected/ai_upload_foyer"
+    },
+    {
+     "$type": "/area/ai_monitored/turret_protected/ai"
+    },
+    {
+     "$type": "/area/storage/emergency/starboard"
+    },
+    {
+     "$type": "/area/storage/emergency/port"
+    },
+    {
+     "$type": "/area/shuttle"
+    }
+   ],
+   "targetTrait": "Station",
+   "immunityType": "rad"
+  },
+  "parent": "/datum/weather"
+ },
+ "/datum/weather/snow_storm": {
+  "vars": {
+   "name": "snow storm",
+   "desc": "Harsh snowstorms roam the topside of this arctic planet, burying any area unfortunate enough to be in its path.",
+   "probability": 90,
+   "telegraphMessage": "<span class='warning'>Drifting particles of snow begin to dust the surrounding area..</span>",
+   "telegraphDuration": 300,
+   "telegraphOverlay": "light_snow",
+   "weatherMessage": "<span class='userdanger'><i>Harsh winds pick up as dense snow begins to fall from the sky! Seek shelter!</i></span>",
+   "weatherOverlay": "snow_storm",
+   "weatherDurationLower": 600,
+   "weatherDurationUpper": 1500,
+   "endDuration": 100,
+   "endMessage": "<span class='boldannounce'>The snowfall dies down, it should be safe to go outside again.</span>",
+   "areaType": {
+    "$type": "/area/awaymission/snowdin/outside"
+   },
+   "targetTrait": "Away Mission",
+   "immunityType": "snow",
+   "barometerPredictable": true
+  },
+  "parent": "/datum/weather"
+ }
+}

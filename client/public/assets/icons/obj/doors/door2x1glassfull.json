@@ -1,0 +1,115 @@
+{
+ "width": 64,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "door_closed": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_locked": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_open": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_open": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welded": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_deny": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "door_opening": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "door_closing": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "door_spark": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "o_door_opening": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "o_door_closing": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  }
+ }
+}

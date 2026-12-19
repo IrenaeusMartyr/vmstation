@@ -1,0 +1,123 @@
+{
+  "name": "emergency_meteor",
+  "size": [40, 40, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "c": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/computer/emergency_shuttle", "vars": {"dir": 4, "usePower": 0}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "f": [
+      {"type": "/mob/living/simple_animal/hostile/asteroid/goliath"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "g": [
+      {"type": "/obj/structure/mineral_door/iron"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "h": [
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "i": [
+      {"type": "/obj/effect/station_crash"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "k": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "m": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "n": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "u": [
+      {"type": "/obj/machinery/power/terminal", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ],
+    "L": [
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dwidth": 20, "height": 40, "movementForce": {"KNOCKDOWN": 3, "THROW": 6}, "name": " a meteor with engines strapped to it", "width": 40}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/shuttle/escape/meteor"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a b b b b b b a a a b b b b a a a a a b b b b b a b b b b a a a a a a a a a",
+      "a a b b b b b b b b b b b b b b c c c c c b b b b b b b b b b b b b b b b b a a",
+      "a b b b b b b b b b b b b b b b d d d d d b b b b b b b b b b b b b b b b b b a",
+      "b b b b b b b b b b b b b b b b e d d d d b b b b b b b b b b b b b b b b b b a",
+      "b b b b b b b b b b b b b b b b b b d b b b b b b b b b b b b b b b b b b b b a",
+      "b b d d b b b b b b d b b b b b b b d b b b b b b b b b b b b b b b b b b b b a",
+      "b d d d d d d d d d d d b b b b b b d b b b b b b b b b b b b b b b d d b b b b",
+      "b d d d b b b b b b d d b b b b b b d b b b d d d d d b b b b b b d d d b b b b",
+      "b b b b b b b b b b d d b b b b b b d d d d d d d d d b b b b b b d f d b b b b",
+      "b b b b b b b b b b d d b b b b b b b b b d d b b b b b b b b b b d d d b b b b",
+      "b b b b b b b b b b d d b b b b b b b b b d d b b b b b b b b b b b b b b b b b",
+      "d b b b b b b b b b d d b b b b b b b b b d d b b b b b b b b b b b b b b b b b",
+      "d b d d b b b b b d d d b b b b b b b b d d d d d d d b b b b b b b b b b b b b",
+      "d b d d d d d d g d d d b b b b b b b d d d d d d d d b b b b b b b b b b b a a",
+      "b b d d d d d d g d d d b b b b b b b d b b b b b b b b b b b b b b d b b b a a",
+      "b d d b b b b b b b b d b b b b b b b d b b b b b b b d d d d d d d d b b b b b",
+      "b d b b b b b b b b b d b b b b b b b d b b b b b b b b d b b b b b d b b b b b",
+      "d d b b b b b b b b b d b b b b b b b d b b b b b b b b d b b b b b d b b b b b",
+      "d b b b b b b b b b b d b b b b b b b d b b b b b b b b d d d d h b d b b b b b",
+      "d i b b b b b b b b b d b b b b b b b d b b b b b b b b b b b b b b d b b b b b",
+      "L b b b b b b b b b b d b b b b b b b d b b b b b b b b b b b b b b d b b b b a",
+      "d b b b b d d d d d d d d d d d d d d d d b b b b b b d b b b b b b d b b b b a",
+      "d b b b d d d b b b b d b b b b b b b d b b b b b b b d d d d d d d d b b b b b",
+      "b b b b d d d b b b b d b b b b b b b d b b b b b b b d b b b b b b b b b b b a",
+      "d b b b d d d b b b b d b b b b b b b d b b b b b b b d b b b b b b b b b b b a",
+      "d b b b d d b b b b b b b b b b b b b d b b b b b b b d b b b b b b b b b b b a",
+      "d b b b k k k b b b b b b b b b b b b d b b b b b b b d b b b l l l l l l b b a",
+      "d d b b b b b b b b b b b b b b b b b d b b b b b b b d b b b u u u u u u b b b",
+      "d d d b b b b b b b b b b b b b b b b d d d d d d d d d d d d d d d d d d b b b",
+      "b d d b b b b b b b b b b b b b b b b d b b b b b b b b b b b d d d d d d b b b",
+      "b d d d b b b b b b b b b b b b b b b d b b b b b b b b b b b d d d d d d b b b",
+      "b d d d b b b b b b b b b b b b b b b d b b b b b b b b b b b d d d d d d b b b",
+      "b b d d b b b b b b b b b b b b b b b d b b b b b b b b b b b b b b b d b b b b",
+      "b b d d b b b b b b b b b b b b b b b d b b b b b b b b b b b b b b b d b b b b",
+      "b b b b b b b b b b b b b b b b b b b d b b b b b b b b b b b b b b b d b b b b",
+      "b b b b b b b b b b b b b b b b b b d d d d b b b b b b b b b b b b b d b b b b",
+      "b b b b b b b b b b b b b b b b b b d d d d b b b b b b b b b b b b b d b b b b",
+      "a b b b b b b b b b b b b b b b b b d d d d b b b b b b b b b b b m m m m b b a",
+      "a a a b b b b a a a a a a b b b b b m m m m b b b b b b b b a a a n n n n b a a",
+      "a a a a a b b a a a a a a b b a a b n n n n a a a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

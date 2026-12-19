@@ -1,0 +1,15 @@
+{
+ "/obj/structure/healingfountain": {
+  "vars": {
+   "name": "healing fountain",
+   "desc": "A fountain containing the waters of life.",
+   "icon": "icons/obj/hand_of_god_structures.dmi",
+   "iconState": "fountain",
+   "anchored": true,
+   "density": true,
+   "timeBetweenUses": 1800,
+   "lastProcess": 0
+  },
+  "parent": "/obj/structure"
+ }
+}

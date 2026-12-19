@@ -1,0 +1,94 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "flightpack_off": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack_on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "flightpack_boost": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "flightsuit_mob": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flightsuit": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flighthelmet_mob": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flighthelmet": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightsuit_lock": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flightpack_on_mob": {
+   "offset": 19,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "flightpack_boost_mob": {
+   "offset": 35,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "flightpack_off_mob": {
+   "offset": 51,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flightshoes": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+  "name": "medium_shuttle2",
+  "size": [28, 13, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/left", "vars": {"dir": 8}},
+      {"type": "/turf/open/space"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "c": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "f": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/right", "vars": {"dir": 8}},
+      {"type": "/turf/open/space"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "g": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "i": [
+      {"type": "/turf/closed/wall/mineral/titanium/overspace"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "k": [
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/door/airlock/external/glass"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "m": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "n": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "o": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "p": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "r": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "u": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "v": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/power/smes/magical"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "x": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "y": [
+      {"type": "/obj/structure/chair/comfy", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ],
+    "B": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/ruin/powered/shuttle/medium_2"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a b c d d d d d a a a a a a a a a a a a a a a a a a",
+      "a a a f c d d g g g i a a a a a a a a a a a a a a a a a",
+      "a a a d d g g g k k g g g g l i a a a a a a a a a a a a",
+      "b c d d d g m n k k n k k g k g g g g g g g g g g g i a",
+      "f c d d g g m g g g g k k n k n k n o o n k k n p p g i",
+      "a a a d g r m B g g g n g g g g k g s t g k k g p u v a",
+      "a a a a l m m w B g g k g g g g k g x x g x x g y u v a",
+      "a a a d g r m B g g g n g g g g k g k k g k k g p u v a",
+      "b c d d g g m g g g g k k n k n k n k k n k k n p p g i",
+      "f c d d d g m n k k n k k g k g g g g g g g g g g g i a",
+      "a a a d d g g g k k g g g g l i a a a a a a a a a a a a",
+      "a a a b c d d g g g i a a a a a a a a a a a a a a a a a",
+      "a a a f c d d d d d a a a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

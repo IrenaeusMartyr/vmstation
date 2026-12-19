@@ -1,0 +1,317 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "bio": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doors": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fire": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nosmoking2": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nosmoking": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "securearea": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shock": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathsposal": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pods": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goldenplaque": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "evac": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drop": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "custodian": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cargo": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "security": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holy": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "restroom": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "atmosplaque": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kiddieplaque": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluecross": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluecross2": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radiation": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "examroom": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkey_painting": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xenobio": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "science1": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "science2": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemistry1": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemistry2": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydro1": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydro2": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydro3": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xenobio2": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "map-left": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "map-right": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "map-left-MS": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "map-right-MS": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "direction_eng": {
+   "offset": 39,
+   "dirs": 4,
+   "frames": 1
+  },
+  "direction_supply": {
+   "offset": 43,
+   "dirs": 4,
+   "frames": 1
+  },
+  "direction_sci": {
+   "offset": 47,
+   "dirs": 4,
+   "frames": 1
+  },
+  "direction_sec": {
+   "offset": 51,
+   "dirs": 4,
+   "frames": 1
+  },
+  "direction_med": {
+   "offset": 55,
+   "dirs": 4,
+   "frames": 1
+  },
+  "direction_evac": {
+   "offset": 59,
+   "dirs": 4,
+   "frames": 1
+  },
+  "direction_bridge": {
+   "offset": 63,
+   "dirs": 4,
+   "frames": 1
+  },
+  "backing": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "safety": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roomnum": {
+   "offset": 69,
+   "dirs": 8,
+   "frames": 1
+  },
+  "nanotrasen": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "map-pubby": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frame-empty": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frame-overlay": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "map-CS": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_sign1": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_sign2": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_sign3": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_sign4": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_sign5": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explosives": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explosives2": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bodysposal": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

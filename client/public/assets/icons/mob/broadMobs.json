@@ -1,0 +1,50 @@
+{
+ "width": 64,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "megacarp": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    3.0,
+    4.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "megacarp_dead": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "megacarp_gib": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "miner": {
+   "offset": 23,
+   "dirs": 4,
+   "frames": 1
+  },
+  "miner_transformed": {
+   "offset": 27,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

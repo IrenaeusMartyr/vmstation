@@ -1,0 +1,40 @@
+{
+ "/obj/structure/swarmer": {
+  "vars": {
+   "name": "swarmer ui",
+   "desc": null,
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "icon": "icons/mob/swarmer.dmi",
+   "iconState": "ui_light",
+   "layer": 4,
+   "resistanceFlags": 50,
+   "lightColor": "#7DE1E1",
+   "maxIntegrity": 30,
+   "anchored": true,
+   "lonRange": 1
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/swarmer/blockade": {
+  "vars": {
+   "name": "swarmer blockade",
+   "desc": "A quickly assembled energy blockade. Will not retain its form if damaged enough, but disabler beams and swarmers pass right through.",
+   "iconState": "barricade",
+   "lightRange": 1.4,
+   "maxIntegrity": 50
+  },
+  "parent": "/obj/structure/swarmer"
+ },
+ "/obj/structure/swarmer/trap": {
+  "vars": {
+   "name": "swarmer trap",
+   "desc": "A quickly assembled trap that electrifies living beings and overwhelms machine sensors. Will not retain its form if damaged enough.",
+   "iconState": "trap",
+   "maxIntegrity": 10,
+   "density": false
+  },
+  "parent": "/obj/structure/swarmer"
+ }
+}

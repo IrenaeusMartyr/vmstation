@@ -1,0 +1,276 @@
+{
+ "/obj/structure/spawner": {
+  "vars": {
+   "name": "monster nest",
+   "icon": "icons/mob/animal.dmi",
+   "iconState": "hole",
+   "maxIntegrity": 100,
+   "moveResist": 9000,
+   "anchored": true,
+   "density": true,
+   "maxMobs": 5,
+   "spawnTime": 300,
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/carp"
+    }
+   ],
+   "spawnText": "emerges from",
+   "faction": [
+    "hostile"
+   ],
+   "spawnerType": {
+    "$type": "/datum/component/spawner"
+   }
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/spawner/clown": {
+  "vars": {
+   "name": "Laughing Larry",
+   "desc": "A laughing, jovial figure. Something seems stuck in his throat.",
+   "iconState": "clownbeacon",
+   "icon": "icons/obj/device.dmi",
+   "maxIntegrity": 200,
+   "maxMobs": 15,
+   "spawnTime": 150,
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/fleshclown"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/clownhulk"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/longface"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/clownhulk/chlown"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/clownhulk/honcmunculus"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/mutant/blob"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/banana"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/honkling"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/lube"
+    }
+   ],
+   "spawnText": "climbs out of",
+   "faction": [
+    "clown"
+   ]
+  },
+  "parent": "/obj/structure/spawner"
+ },
+ "/obj/structure/spawner/lavaland": {
+  "vars": {
+   "name": "necropolis tendril",
+   "desc": "A vile tendril of corruption, originating deep underground. Terrible monsters are pouring out of it.",
+   "icon": "icons/mob/nest.dmi",
+   "iconState": "tendril",
+   "faction": [
+    "mining"
+   ],
+   "maxMobs": 3,
+   "maxIntegrity": 250,
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher/tendril"
+    }
+   ],
+   "moveResist": 1e+31,
+   "anchored": true,
+   "resistanceFlags": 3,
+   "gps": null
+  },
+  "parent": "/obj/structure/spawner"
+ },
+ "/obj/structure/spawner/lavaland/goliath": {
+  "vars": {
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/goliath/beast/tendril"
+    }
+   ]
+  },
+  "parent": "/obj/structure/spawner/lavaland"
+ },
+ "/obj/structure/spawner/lavaland/legion": {
+  "vars": {
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/hivelord/legion/tendril"
+    }
+   ]
+  },
+  "parent": "/obj/structure/spawner/lavaland"
+ },
+ "/obj/structure/spawner/mining": {
+  "vars": {
+   "name": "monster den",
+   "desc": "A hole dug into the ground, harboring all kinds of monsters found within most caves or mining asteroids.",
+   "iconState": "hole",
+   "maxIntegrity": 200,
+   "maxMobs": 3,
+   "icon": "icons/mob/nest.dmi",
+   "spawnText": "crawls out of",
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/goldgrub"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/goliath"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/hivelord"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/basilisk"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/fugu"
+    }
+   ],
+   "faction": [
+    "mining"
+   ]
+  },
+  "parent": "/obj/structure/spawner"
+ },
+ "/obj/structure/spawner/mining/basilisk": {
+  "vars": {
+   "name": "basilisk den",
+   "desc": "A den housing a nest of basilisks, bring a coat.",
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/basilisk"
+    }
+   ]
+  },
+  "parent": "/obj/structure/spawner/mining"
+ },
+ "/obj/structure/spawner/mining/goldgrub": {
+  "vars": {
+   "name": "goldgrub den",
+   "desc": "A den housing a nest of goldgrubs, annoying but arguably much better than anything else you'll find in a nest.",
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/goldgrub"
+    }
+   ]
+  },
+  "parent": "/obj/structure/spawner/mining"
+ },
+ "/obj/structure/spawner/mining/goliath": {
+  "vars": {
+   "name": "goliath den",
+   "desc": "A den housing a nest of goliaths, oh god why?",
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/goliath"
+    }
+   ]
+  },
+  "parent": "/obj/structure/spawner/mining"
+ },
+ "/obj/structure/spawner/mining/hivelord": {
+  "vars": {
+   "name": "hivelord den",
+   "desc": "A den housing a nest of hivelords.",
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/hivelord"
+    }
+   ]
+  },
+  "parent": "/obj/structure/spawner/mining"
+ },
+ "/obj/structure/spawner/mining/wumborian": {
+  "vars": {
+   "name": "wumborian fugu den",
+   "desc": "A den housing a nest of wumborian fugus, how do they all even fit in there?",
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/asteroid/fugu"
+    }
+   ]
+  },
+  "parent": "/obj/structure/spawner/mining"
+ },
+ "/obj/structure/spawner/nether": {
+  "vars": {
+   "name": "netherworld link",
+   "desc": null,
+   "iconState": "nether",
+   "maxIntegrity": 50,
+   "spawnTime": 600,
+   "maxMobs": 15,
+   "icon": "icons/mob/nest.dmi",
+   "spawnText": "crawls through",
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/netherworld/migo"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/netherworld"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/netherworld/blankbody"
+    }
+   ],
+   "faction": [
+    "nether"
+   ]
+  },
+  "parent": "/obj/structure/spawner"
+ },
+ "/obj/structure/spawner/skeleton": {
+  "vars": {
+   "name": "bone pit",
+   "desc": "A pit full of bones, and some still seem to be moving...",
+   "iconState": "hole",
+   "icon": "icons/mob/nest.dmi",
+   "maxIntegrity": 150,
+   "maxMobs": 15,
+   "spawnTime": 150,
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/skeleton"
+    }
+   ],
+   "spawnText": "climbs out of",
+   "faction": [
+    "skeleton"
+   ]
+  },
+  "parent": "/obj/structure/spawner"
+ },
+ "/obj/structure/spawner/syndicate": {
+  "vars": {
+   "name": "warp beacon",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "syndbeacon",
+   "spawnText": "warps in from",
+   "mobTypes": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/syndicate/ranged"
+    }
+   ],
+   "faction": [
+    "Syndicate"
+   ]
+  },
+  "parent": "/obj/structure/spawner"
+ }
+}

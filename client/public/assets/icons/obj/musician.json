@@ -1,0 +1,102 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "piano": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "minimoog": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "minimoogbroken": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pianobroken": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "violin": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "guitar": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eguitar": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "golden_violin": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "synth": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xylophone": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "xylophone-broken": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  },
+  "accordion": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saxophone": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glockenspiel": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "recorder": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trombone": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harmonica": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bike_horn": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trumpet": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "tile": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-grass": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-carpet": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-wood": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-plasma": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-uranium": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-silver": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-bananium": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-diamond": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-noslip": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-sepia": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-bluespace": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-space": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-gold": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-bcircuit": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-gcircuit": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-rcircuit": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-basalt": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-carpet-black": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-pod": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-shuttle": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-darkshuttle": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tile-abductor": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

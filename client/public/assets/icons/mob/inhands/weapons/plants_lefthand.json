@@ -1,0 +1,27 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "nettle": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "deathnettle": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sunflower": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "novaflower": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

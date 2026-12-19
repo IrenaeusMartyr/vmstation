@@ -1,0 +1,12 @@
+{
+ "width": 166,
+ "height": 195,
+ "columns": 1,
+ "states": {
+  "sevtug": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

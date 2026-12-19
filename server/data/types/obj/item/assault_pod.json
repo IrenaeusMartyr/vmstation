@@ -1,0 +1,43 @@
+{
+ "/obj/item/assault_pod": {
+  "vars": {
+   "name": "Assault Pod Targeting Device",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "gangtool-red",
+   "itemState": "radio",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "desc": "Used to select a landing zone for assault pods.",
+   "shuttleId": "steel_rain",
+   "dwidth": 3,
+   "dheight": 0,
+   "width": 7,
+   "height": 7,
+   "lzDir": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/assault_pod/mining": {
+  "vars": {
+   "name": "Landing Field Designator",
+   "iconState": "gangtool-purple",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "desc": "Deploy to designate the landing zone of the auxillary base.",
+   "wClass": 2,
+   "shuttleId": "colony_drop",
+   "setting": false,
+   "noRestrictions": false
+  },
+  "parent": "/obj/item/assault_pod"
+ },
+ "/obj/item/assault_pod/mining/unrestricted": {
+  "vars": {
+   "name": "omni-locational landing field designator",
+   "desc": "Allows the deployment of the mining base ANYWHERE. Use with caution.",
+   "noRestrictions": true
+  },
+  "parent": "/obj/item/assault_pod/mining"
+ }
+}

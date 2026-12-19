@@ -1,0 +1,38 @@
+{
+ "/obj/structure/necropolis_gate": {
+  "vars": {
+   "name": "necropolis gate",
+   "desc": "A massive stone gateway.",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "gate_full",
+   "flags1": 512,
+   "appearanceFlags": 0,
+   "layer": 2.8,
+   "anchored": true,
+   "density": true,
+   "pixelX": -32,
+   "pixelY": -32,
+   "resistanceFlags": 115,
+   "lightRange": 8,
+   "lightColor": "#C48A18",
+   "open": false,
+   "changingOpenness": false,
+   "locked": false,
+   "sightBlockerDistance": 1
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/necropolis_gate/legion_gate": {
+  "vars": {
+   "desc": "A tremendous, impossibly large gateway, set into a massive tower of stone.",
+   "sightBlockerDistance": 2
+  },
+  "parent": "/obj/structure/necropolis_gate"
+ },
+ "/obj/structure/necropolis_gate/locked": {
+  "vars": {
+   "locked": true
+  },
+  "parent": "/obj/structure/necropolis_gate"
+ }
+}

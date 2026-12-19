@@ -1,0 +1,139 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 14,
+ "states": {
+  "staff": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "broom": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "staffofchange": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "staffofanimation": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "staffofhealing": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    2.0,
+    2.0,
+    1.0,
+    2.0,
+    2.0,
+    1.0,
+    2.0,
+    2.0,
+    1.0,
+    2.0,
+    2.0,
+    1.0
+   ]
+  },
+  "staffofchaos": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "staffofdoor": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ]
+  },
+  "godstaff-red": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "godstaff-blue": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "honker": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "staffofstorms": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    16.0,
+    4.0
+   ]
+  },
+  "bostaff0": {
+   "offset": 168,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bostaff1": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pharoah_sceptre": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 1
+  },
+  "locker": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "/datum/newscaster": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/newscaster/feed_channel": {
+  "vars": {
+   "channelName": "",
+   "messages": [],
+   "locked": false,
+   "author": "",
+   "censored": 0,
+   "authorCensorTime": [],
+   "DclassCensorTime": [],
+   "isAdminChannel": 0
+  },
+  "parent": "/datum/newscaster"
+ },
+ "/datum/newscaster/feed_comment": {
+  "vars": {
+   "author": "",
+   "body": "",
+   "timeStamp": ""
+  },
+  "parent": "/datum/newscaster"
+ },
+ "/datum/newscaster/feed_message": {
+  "vars": {
+   "author": "",
+   "body": "",
+   "authorCensorTime": [],
+   "bodyCensorTime": [],
+   "isAdminMessage": 0,
+   "img": null,
+   "timeStamp": "",
+   "comments": [],
+   "locked": false,
+   "caption": ""
+  },
+  "parent": "/datum/newscaster"
+ },
+ "/datum/newscaster/feed_network": {
+  "vars": {
+   "networkChannels": [],
+   "redactedText": "\\[REDACTED\\]"
+  },
+  "parent": "/datum/newscaster"
+ },
+ "/datum/newscaster/wanted_message": {
+  "vars": {},
+  "parent": "/datum/newscaster"
+ }
+}

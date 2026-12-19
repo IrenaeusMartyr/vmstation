@@ -1,0 +1,37 @@
+{
+ "/obj/structure/beebox": {
+  "vars": {
+   "name": "apiary",
+   "desc": "Dr. Miles Manners is just your average wasp-themed super hero by day, but by night he becomes DR. BEES!",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "beebox",
+   "anchored": true,
+   "density": true,
+   "queenBee": null,
+   "bees": [],
+   "honeycombs": [],
+   "honeyFrames": [],
+   "beeResources": 0
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/beebox/premade": {
+  "vars": {
+   "randomReagent": false
+  },
+  "parent": "/obj/structure/beebox"
+ },
+ "/obj/structure/beebox/premade/random": {
+  "vars": {
+   "iconState": "random_beebox",
+   "randomReagent": true
+  },
+  "parent": "/obj/structure/beebox/premade"
+ },
+ "/obj/structure/beebox/unwrenched": {
+  "vars": {
+   "anchored": false
+  },
+  "parent": "/obj/structure/beebox"
+ }
+}

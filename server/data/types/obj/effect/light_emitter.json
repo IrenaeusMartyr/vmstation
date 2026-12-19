@@ -1,0 +1,28 @@
+{
+ "/obj/effect/light_emitter": {
+  "vars": {
+   "name": "Light emitter",
+   "anchored": true,
+   "invisibility": 101,
+   "setLuminosity": 8,
+   "setCap": 0
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/light_emitter/red_energy_sword": {
+  "vars": {
+   "setLuminosity": 2,
+   "setCap": 2.5,
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/effect/light_emitter"
+ },
+ "/obj/effect/light_emitter/tendril": {
+  "vars": {
+   "setLuminosity": 4,
+   "setCap": 2.5,
+   "lightColor": "#C48A18"
+  },
+  "parent": "/obj/effect/light_emitter"
+ }
+}

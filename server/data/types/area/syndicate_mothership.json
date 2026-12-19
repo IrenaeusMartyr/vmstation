@@ -1,0 +1,33 @@
+{
+ "/area/syndicate_mothership": {
+  "vars": {
+   "name": "Syndicate Mothership",
+   "iconState": "syndie-ship",
+   "requiresPower": false,
+   "hasGravity": 1,
+   "noteleport": true,
+   "blobAllowed": false,
+   "flags1": 0,
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/syndicate_mothership/control": {
+  "vars": {
+   "name": "Syndicate Control Room",
+   "iconState": "syndie-control",
+   "dynamicLighting": 2
+  },
+  "parent": "/area/syndicate_mothership"
+ },
+ "/area/syndicate_mothership/elite_squad": {
+  "vars": {
+   "name": "Syndicate Elite Squad",
+   "iconState": "syndie-elite"
+  },
+  "parent": "/area/syndicate_mothership"
+ }
+}

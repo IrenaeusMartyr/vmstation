@@ -1,0 +1,14 @@
+{
+ "/obj/item/changeling": {
+  "vars": {
+   "name": "flesh",
+   "slotFlags": -1,
+   "allowed": [
+    {
+     "$type": "/obj/item/changeling"
+    }
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

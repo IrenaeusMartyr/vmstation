@@ -1,0 +1,12 @@
+{
+ "/obj/item/pestle": {
+  "vars": {
+   "name": "pestle",
+   "desc": "An ancient, simple tool used in conjunction with a mortar to grind or juice items.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "pestle",
+   "force": 7
+  },
+  "parent": "/obj/item"
+ }
+}

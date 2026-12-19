@@ -1,0 +1,13 @@
+{
+ "/obj/machinery/fugitive_capture": {
+  "vars": {
+   "name": "bluespace capture machine",
+   "desc": "Much, MUCH bigger on the inside to transport prisoners safely.",
+   "icon": "icons/obj/machines/research.dmi",
+   "iconState": "bluespace-prison",
+   "density": true,
+   "resistanceFlags": 99
+  },
+  "parent": "/obj/machinery"
+ }
+}

@@ -1,0 +1,230 @@
+{
+  "name": "emergency_goon",
+  "size": [19, 11, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "c": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/status_display/evac"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dir": 2, "name": "NES Port", "width": 19}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/vending/wallmed"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "m": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "n": [
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "o": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "p": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "r": [
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "s": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "t": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "u": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "v": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Emergency Shuttle Infirmary"}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "y": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "A": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "B": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/radio"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "D": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "E": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Emergency Shuttle Cockpit", "reqAccessTxt": "19"}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "F": [
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "G": [
+      {"type": "/obj/machinery/computer/emergency_shuttle", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "H": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "I": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "J": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "K": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Emergency Shuttle Brig", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "L": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "Q": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "R": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "S": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "T": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "V": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "W": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "X": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "Y": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "a W c d d a a d g h d a a a a a a a a",
+      "d d d l d d m d r r d m m d d a a a a",
+      "b p q n d s s s r r s s s t d m d a a",
+      "b p v n w r r Q r r s s s s m y d m d",
+      "b p q R f s s d r r o s s S d A u B m",
+      "d d d d d s s m r r r r r r E F A G m",
+      "b p H T f s s d r r o s s S f A D I m",
+      "b p H J K r r V r r s s s s m L d m d",
+      "b p H H d s s s r r s s s t d m d a a",
+      "d d d d d d m d r r d m m d d a a a a",
+      "a X Y d d a a d g g d a a a a a a a a"
+    ]
+  ]
+}

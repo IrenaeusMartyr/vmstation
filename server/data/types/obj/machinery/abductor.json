@@ -1,0 +1,55 @@
+{
+ "/obj/machinery/abductor": {
+  "vars": {
+   "resistanceFlags": 99,
+   "teamNumber": 0
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/abductor/console": {
+  "vars": {
+   "name": "abductor console",
+   "desc": "Ship command center.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "console",
+   "density": true,
+   "disguises": []
+  },
+  "parent": "/obj/machinery/abductor"
+ },
+ "/obj/machinery/abductor/experiment": {
+  "vars": {
+   "name": "experimentation machine",
+   "desc": "A large man-sized tube sporting a complex array of surgical machinery.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "experiment-open",
+   "density": false,
+   "stateOpen": true,
+   "points": 0,
+   "credits": 0,
+   "flash": " - || - ",
+   "messageCooldown": 0,
+   "breakoutTime": 450
+  },
+  "parent": "/obj/machinery/abductor"
+ },
+ "/obj/machinery/abductor/gland_dispenser": {
+  "vars": {
+   "name": "replacement organ storage",
+   "desc": "A tank filled with replacement organs.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "dispenser",
+   "density": true
+  },
+  "parent": "/obj/machinery/abductor"
+ },
+ "/obj/machinery/abductor/pad": {
+  "vars": {
+   "name": "Alien Telepad",
+   "desc": "Use this to transport to and from the humans' habitat.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "alien-pad-idle"
+  },
+  "parent": "/obj/machinery/abductor"
+ }
+}

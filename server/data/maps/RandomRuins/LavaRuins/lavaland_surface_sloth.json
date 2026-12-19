@@ -1,0 +1,54 @@
+{
+  "name": "lavaland_surface_sloth",
+  "size": [50, 10, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/indestructible/riveted"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "b": [
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "c": [
+      {"type": "/obj/item/paper/fluff/stations/lavaland/sloth/note"},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/door/airlock/wood"},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange"},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "g": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/brown"},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b a",
+      "a b a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a b a c d d d a d d d a d d d a d d d a d d d a d d d a d d d a d d d a d d d a d d d a d d d a d a",
+      "a b a d d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d e",
+      "a b a d d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d a d e",
+      "a b a f g a d d d a d d d a d d d a d d d a d d d a d d d a d d d a d d d a d d d a d d d a d d d a",
+      "a b a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b b a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

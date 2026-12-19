@@ -1,0 +1,14 @@
+{
+ "/obj/structure/cursed_slot_machine": {
+  "vars": {
+   "name": "greed's slot machine",
+   "desc": "High stakes, high rewards.",
+   "icon": "icons/obj/economy.dmi",
+   "iconState": "slots1",
+   "anchored": true,
+   "density": true,
+   "winProb": 5
+  },
+  "parent": "/obj/structure"
+ }
+}

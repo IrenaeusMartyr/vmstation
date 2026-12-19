@@ -1,0 +1,106 @@
+{
+  "name": "ferry_fancy",
+  "size": [13, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "c": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "d": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "e": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/left", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "f": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "g": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "i": [
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "j": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "m": [
+      {"type": "/obj/machinery/computer/shuttle/ferry/request", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "n": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 8, "dwidth": 2, "height": 13, "id": "ferry", "name": "ferry shuttle", "preferredDirection": 4, "width": 5}},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "o": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "pixelY": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "p": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "r": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/pod/light"},
+      {"type": "/area/shuttle/transport"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a b c b b d b b c b",
+      "a e f b b g g h i i g g c",
+      "e j i k l i i i m i i i n",
+      "a e o b b p p i i q p p c",
+      "a a a a b c b b r b b c b"
+    ]
+  ]
+}

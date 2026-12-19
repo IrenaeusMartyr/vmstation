@@ -1,0 +1,47 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "toolbox_red": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toolbox_yellow": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toolbox_blue": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "artistic_toolbox": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toolbox_syndi": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toolbox_gold": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ammobox": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toolbox_default": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

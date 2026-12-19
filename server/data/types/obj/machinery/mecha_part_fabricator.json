@@ -1,0 +1,41 @@
+{
+ "/obj/machinery/mecha_part_fabricator": {
+  "vars": {
+   "icon": "icons/obj/robotics.dmi",
+   "iconState": "fab-idle",
+   "name": "exosuit fabricator",
+   "desc": "Nothing is being built.",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 20,
+   "activePowerUsage": 5000,
+   "reqAccess": [
+    29
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/mechfab"
+   },
+   "timeCoeff": 1,
+   "componentCoeff": 1,
+   "sync": 0,
+   "queue": [],
+   "processingQueue": 0,
+   "screen": "main",
+   "partSets": [
+    "Cyborg",
+    "Ripley",
+    "Firefighter",
+    "Odysseus",
+    "Gygax",
+    "Durand",
+    "H.O.N.K",
+    "Phazon",
+    "Exosuit Equipment",
+    "Exosuit Ammunition",
+    "Cyborg Upgrade Modules",
+    "Misc"
+   ]
+  },
+  "parent": "/obj/machinery"
+ }
+}

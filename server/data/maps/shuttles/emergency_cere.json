@@ -1,0 +1,1273 @@
+{
+  "name": "emergency_cere",
+  "size": [20, 42, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ac": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ad": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/purple"},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "af": [
+      {"type": "/obj/machinery/computer/aifixer"},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/purple"},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ag": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/purple"},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ah": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/computer/card"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aj": [
+      {"type": "/obj/machinery/computer/emergency_shuttle"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ak": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "al": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "am": [
+      {"type": "/obj/machinery/computer/cargo/request"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "an": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/obj/item/storage/firstaid/o2"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ap": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/chair/comfy/beige", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/purple"},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ar": [
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/purple"},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "as": [
+      {"type": "/obj/machinery/computer/station_alert", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "at": [
+      {"type": "/obj/structure/chair/office/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "au": [
+      {"type": "/obj/machinery/computer/communications", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "av": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/chair/comfy/beige", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ax": [
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/book/manual/wiki/security_space_law"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "az": [
+      {"type": "/obj/machinery/computer/med_data", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aA": [
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aC": [
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aE": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/computer/security", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aG": [
+      {"type": "/obj/machinery/computer/crew", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/chair/comfy/beige", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aI": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aJ": [
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/chair/comfy/beige", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aL": [
+      {"type": "/obj/machinery/computer/secure_data", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aM": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-22"}},
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": -29}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aN": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aP": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-22"}},
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": -29}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aR": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Emergency Shuttle Cockpit", "reqAccessTxt": "19"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/obj/structure/reagent_dispensers/peppertank", "vars": {"pixelX": -32}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/book/manual/wiki/security_space_law"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "aZ": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ba": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bb": [
+      {"type": "/obj/machinery/mech_bay_recharge_port", "vars": {"dir": 2}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bc": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "be": [
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/flasher", "vars": {"id": "shuttle_flasher", "pixelX": 24, "pixelY": 6}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bg": [
+      {"type": "/obj/machinery/button/flasher", "vars": {"id": "shuttle_flasher", "pixelX": -24, "pixelY": -6}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bj": [
+      {"type": "/turf/open/floor/mech_bay_recharge_floor"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bn": [
+      {"type": "/obj/machinery/door/airlock/security/glass", "vars": {"name": "Emergency Shuttle Brig", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bo": [
+      {"type": "/obj/machinery/computer/mech_bay_power_console"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/flasher", "vars": {"id": "shuttle_flasher", "pixelX": -24, "pixelY": 6}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bq": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Emergency Shuttle Brig", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bs": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": -28}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bt": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bu": [
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bv": [
+      {"type": "/obj/machinery/door/airlock/shuttle", "vars": {"name": "Emergency Shuttle Airlock", "reqAccessTxt": "2"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "by": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/teargas"},
+      {"type": "/obj/item/storage/box/zipties"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red/brig"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bA": [
+      {"type": "/obj/machinery/door/airlock/shuttle", "vars": {"name": "Emergency Shuttle Cargo"}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bB": [
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bC": [
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bD": [
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bE": [
+      {"type": "/obj/machinery/door/airlock/shuttle", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dwidth": 15, "height": 20, "name": "Cere emergency shuttle", "width": 42}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bG": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/cups"},
+      {"type": "/obj/item/radio/intercom", "vars": {"dir": 4, "name": "Station Intercom (General)", "pixelY": 27}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bH": [
+      {"type": "/obj/structure/reagent_dispensers/water_cooler"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bI": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bJ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/donkpockets"},
+      {"type": "/obj/item/storage/box/donkpockets"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bL": [
+      {"type": "/obj/structure/sign/nanotrasen", "vars": {"pixelX": -32, "pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bM": [
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bN": [
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bO": [
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bP": [
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/obj/structure/closet"},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bQ": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bR": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bS": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bT": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bU": [
+      {"type": "/obj/item/radio/intercom", "vars": {"dir": 4, "name": "Station Intercom (General)", "pixelY": 27}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bV": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bW": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bX": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bY": [
+      {"type": "/obj/machinery/door/airlock/shuttle", "vars": {"name": "Emergency Shuttle Airlock"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "bZ": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": -28}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ca": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-21"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cb": [
+      {"type": "/obj/structure/sign/departments/medbay/alt", "vars": {"pixelX": 32, "pixelY": -32}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cc": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cd": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-21"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ce": [
+      {"type": "/obj/machinery/door/airlock/medical/glass", "vars": {"name": "Emergency Shuttle Medbay"}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cf": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cg": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ch": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/mob/living/simple_animal/bot/medbot", "vars": {"name": "Speedy* Recovery"}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ci": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cj": [
+      {"type": "/obj/machinery/atmospherics/components/unary/portables_connector/visible"},
+      {"type": "/obj/machinery/portable_atmospherics/canister/oxygen"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ck": [
+      {"type": "/obj/machinery/atmospherics/components/unary/cryo_cell"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cl": [
+      {"type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cm": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/reagent_containers/glass/beaker/cryoxadone"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cn": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "co": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cp": [
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cq": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/general/visible", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cr": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/general/visible"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cs": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/general/visible", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ct": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cu": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cv": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cw": [
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cx": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cy": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelX": 2, "pixelY": 3}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cz": [
+      {"type": "/obj/machinery/computer/arcade"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cA": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cB": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cC": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "pixelY": 1}},
+      {"type": "/obj/machinery/iv_drip"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cD": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cE": [
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/reagent_containers/blood"},
+      {"type": "/obj/item/reagent_containers/blood"},
+      {"type": "/obj/item/reagent_containers/blood/AMinus"},
+      {"type": "/obj/item/reagent_containers/blood/BMinus", "vars": {"pixelX": -4, "pixelY": 4}},
+      {"type": "/obj/item/reagent_containers/blood/BPlus", "vars": {"pixelX": 1, "pixelY": 2}},
+      {"type": "/obj/item/reagent_containers/blood/OMinus"},
+      {"type": "/obj/item/reagent_containers/blood/OPlus", "vars": {"pixelX": -2, "pixelY": -1}},
+      {"type": "/obj/item/reagent_containers/blood/random"},
+      {"type": "/obj/item/reagent_containers/blood/random"},
+      {"type": "/obj/item/reagent_containers/blood/APlus"},
+      {"type": "/obj/item/reagent_containers/blood/random"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cF": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/item/circular_saw"},
+      {"type": "/obj/item/scalpel", "vars": {"pixelY": 12}},
+      {"type": "/obj/item/hemostat"},
+      {"type": "/obj/item/surgicaldrill"},
+      {"type": "/obj/item/cautery", "vars": {"pixelX": 4}},
+      {"type": "/obj/item/retractor"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cG": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cH": [
+      {"type": "/obj/machinery/computer/operating", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cI": [
+      {"type": "/obj/structure/table/optable"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cJ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/item/clothing/suit/apron/surgical"},
+      {"type": "/obj/item/clothing/gloves/color/latex"},
+      {"type": "/obj/item/clothing/mask/surgical"},
+      {"type": "/obj/item/surgical_drapes"},
+      {"type": "/obj/item/razor"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/o2"},
+      {"type": "/obj/item/storage/firstaid/toxin"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cL": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cM": [
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": -29}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cN": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cO": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cP": [
+      {"type": "/obj/machinery/door/airlock/engineering/glass", "vars": {"name": "Engine Room", "reqOneAccessTxt": "10;24"}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cQ": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Bathroom"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cR": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cS": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cT": [
+      {"type": "/obj/structure/closet/secure_closet/engineering_personal"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cU": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cV": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/computer/monitor/secret"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cW": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cX": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -28}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cY": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "cZ": [
+      {"type": "/obj/structure/closet/secure_closet/engineering_personal"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "da": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "db": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dc": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/box/metalfoam"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dd": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/metal/fifty"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "de": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stack/sheet/glass/fifty"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "df": [
+      {"type": "/obj/structure/urinal", "vars": {"pixelY": -32}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dg": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/recharge_station"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dh": [
+      {"type": "/obj/structure/reagent_dispensers/watertank/high"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "di": [
+      {"type": "/obj/structure/sign/warning/electricshock", "vars": {"pixelX": 32}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dj": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dk": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dl": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/structure/sign/warning/enginesafety", "vars": {"pixelY": -32}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dm": [
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": -29}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dn": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "do": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dp": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -30}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dq": [
+      {"type": "/obj/machinery/door/airlock/maintenance_hatch"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dr": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "ds": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dt": [
+      {"type": "/obj/machinery/power/terminal", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "du": [
+      {"type": "/obj/machinery/power/smes/engineering"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dv": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dw": [
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dx": [
+      {"type": "/obj/machinery/power/port_gen/pacman"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dy": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dz": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "dA": [
+      {"type": "/obj/machinery/computer/mech_bay_power_console", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa ab aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa",
+      "aa aa aa ab ab aa aa aa aa aa aa aa aa aa aa ab ab aa aa aa",
+      "aa aa ab ab ab ab ac ac ac ac ac ac ac ac ab ab ab ab aa aa",
+      "aa aa ab ab ad ae af ag ah ai aj ak al am an ad ab ab aa aa",
+      "aa aa ab ab ao ap aq ar as at at au av aw ax ay ab ab aa aa",
+      "aa ab ab ab az ap ap aA aB aC aC aD aE ax ax aF ab ab ab aa",
+      "aa ab ab ab aG aH aI aC aC aC aC aC aC aJ aK aL ab ab ab aa",
+      "ab ab ab ab ao aM aN aC aC aC aO aC aC aN aP aQ ab ab ab ab",
+      "ab ab ab ab ab ab ab ab ab ab ab aR aR ab ab ab ab ab ab ab",
+      "ab aS aT aS ab aU aV aT aS aS ab aZ ba ab bb bc bb bc bb ab",
+      "ab bd be bf ab bg be be be be ac aZ ba ab bj bc bj bc bj ab",
+      "ab bd be bk ac be be be be be bn aZ ba ab bo bc bo bc dA ab",
+      "ab bp be be bq be be be be be bn aZ ba ab bs bt bt bt bu ab",
+      "bv be be bk ac bw bw by bw bw ac aZ ba bA bB bc bC bc bD ab",
+      "ab ab ab ab ab ab ac ac ac ab ad aZ ba bA bB bc bC bc bD ab",
+      "bE bc bc ba bF bG bH bI bJ bK aZ bL ba ab bM bN bO bN bP ab",
+      "ab ad bQ bc bR bR bR bR bR bR bc bc bS ad ab ab ab ab ab ab",
+      "aa ac bc bc bT bT bT bT bT bc bc bT bT bT bT bT bU bV ab aa",
+      "aa ac bc ba bW bX bT bW bX aZ ba bW bX bT bW bX aZ bc ac aa",
+      "aa ac bc ba bW bX bT bW bX aZ ba bW bX bT bW bX aZ bc ac aa",
+      "ab ad bQ ba bW bX bT bW bX aZ ba bW bX bT bW bX aZ bc ac aa",
+      "bY bc bc ba bW bX bT bW bX aZ ba bW bX bT bW bX aZ bc ac aa",
+      "ab bZ bc ba bW bX bT bW bX aZ ba bW bX bT bW bX aZ bc ac aa",
+      "bY bc bc ba bW bX bT bW bX aZ ba bW bX bT bW bX aZ bc ac aa",
+      "ab ad bQ ba bW bX bT bW bX aZ ba bW bX bT bW bX aZ bc ac aa",
+      "aa ab ca bc bR bR bR bR bR bc cb bR cc bR bR bR bc cd ab aa",
+      "aa ab ca bc bT bT bT bT bT bc bc ad ab ce ac ab ac ab ab aa",
+      "ab ad cf ba bW bX bT bW bX aZ cg ab ch ci cj ck cl cm ad ab",
+      "ab cn aZ ba bW bX bT bW bX aZ bc ce co cp cq cr cs ct cu ab",
+      "ac cn aZ ba bW bX bT bW bX aZ bc ab cv cw cw cx cp cp cy ac",
+      "ac cz aZ ba bW bX bT bW bX aZ bc ab cA cB cC co cp cp cD ac",
+      "ac cz aZ ba bW bX bT bW bX aZ bc ab cE cB cF co cp cp cG ac",
+      "ac cn aZ ba bW bX bT bW bX aZ bc ab cH cI cJ cK cL cM cN ab",
+      "ac cn aZ bc cc bR bR bR cO bc cg ab ab ab ab ab ab ab ab ab",
+      "ab ab ac ac ab ac cP ac ad ca bc cQ cR cR cR cR cR cQ cS ab",
+      "ab cT cU cU cV cU cU cW ad ab ab ab cX cR cR cR cY ab ab ab",
+      "ab cZ da bc bc bc bc db dc dd de ab cX df df df cR cQ dg ab",
+      "ab ad dh da bc bc bc bc bc bc di ab ab ab ab ab ab ab ab ab",
+      "aa ab ad dj dk dl dm dn dn do dp dq dr dr ds dt du ab ab aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ad dv dw dx dt du ab ab aa",
+      "aa aa ab dy dy dy dy dy dy ad ad dy dy dy dy dy dy ab aa aa",
+      "aa aa ab dz dz dz dz dz dz ad ad dz dz dz dz dz dz ab aa aa"
+    ]
+  ]
+}

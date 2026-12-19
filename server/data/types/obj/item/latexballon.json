@@ -1,0 +1,17 @@
+{
+ "/obj/item/latexballon": {
+  "vars": {
+   "name": "latex glove",
+   "desc": "Sterile and airtight.",
+   "iconState": "latexballon",
+   "itemState": "lgloves",
+   "force": 0,
+   "throwforce": 0,
+   "wClass": 1,
+   "throwSpeed": 1,
+   "throwRange": 7,
+   "airContents": null
+  },
+  "parent": "/obj/item"
+ }
+}

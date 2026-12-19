@@ -1,0 +1,87 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 5,
+ "states": {
+  "large_engine": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "supplypod": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod_falling": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod_door": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod_open": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespacepod": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespacepod_door": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespacepod_falling": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespacepod_open": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "centcompod": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "centcompod_falling": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "centcompod_open": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "centcompod_door": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multiduct": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "multiduct_horizontal": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multiduct_vertical": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

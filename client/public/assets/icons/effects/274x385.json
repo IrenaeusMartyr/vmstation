@@ -1,0 +1,12 @@
+{
+ "width": 274,
+ "height": 385,
+ "columns": 1,
+ "states": {
+  "nzcrentr": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

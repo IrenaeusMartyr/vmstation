@@ -1,0 +1,40 @@
+{
+ "/area/tcommsat": {
+  "vars": {
+   "clockworkWarpAllowed": false,
+   "clockworkWarpFail": "For safety reasons, warping here is disallowed; the radio and bluespace noise could cause catastrophic results.",
+   "ambientsounds": [
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/signal.ogg",
+    "sound/ambience/signal.ogg",
+    "sound/ambience/ambigen10.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg",
+    "sound/ambience/ambimystery.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/tcommsat/computer": {
+  "vars": {
+   "name": "Telecomms Control Room",
+   "iconState": "tcomsatcomp"
+  },
+  "parent": "/area/tcommsat"
+ },
+ "/area/tcommsat/oldaisat": {
+  "vars": {
+   "name": "Abandoned Satellite",
+   "iconState": "tcomsatcham"
+  },
+  "parent": "/area/tcommsat"
+ },
+ "/area/tcommsat/server": {
+  "vars": {
+   "name": "Telecomms Server Room",
+   "iconState": "tcomsatcham"
+  },
+  "parent": "/area/tcommsat"
+ }
+}

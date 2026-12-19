@@ -1,0 +1,13 @@
+{
+ "/obj/structure/displaycase_chassis": {
+  "vars": {
+   "anchored": true,
+   "density": false,
+   "name": "display case chassis",
+   "desc": "The wooden base of a display case.",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "glassbox_chassis"
+  },
+  "parent": "/obj/structure"
+ }
+}

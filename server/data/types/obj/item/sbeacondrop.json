@@ -1,0 +1,44 @@
+{
+ "/obj/item/sbeacondrop": {
+  "vars": {
+   "name": "suspicious beacon",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "beacon",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "desc": "A label on it reads: <i>Warning: Activating this device will send a special beacon to your location</i>.",
+   "wClass": 2,
+   "droptype": {
+    "$type": "/obj/machinery/power/singularity_beacon/syndicate"
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/sbeacondrop/bomb": {
+  "vars": {
+   "desc": "A label on it reads: <i>Warning: Activating this device will send a high-ordinance explosive to your location</i>.",
+   "droptype": {
+    "$type": "/obj/machinery/syndicatebomb"
+   }
+  },
+  "parent": "/obj/item/sbeacondrop"
+ },
+ "/obj/item/sbeacondrop/clownbomb": {
+  "vars": {
+   "desc": "A label on it reads: <i>Warning: Activating this device will send a silly explosive to your location</i>.",
+   "droptype": {
+    "$type": "/obj/machinery/syndicatebomb/badmin/clown"
+   }
+  },
+  "parent": "/obj/item/sbeacondrop"
+ },
+ "/obj/item/sbeacondrop/powersink": {
+  "vars": {
+   "desc": "A label on it reads: <i>Warning: Activating this device will send a power draining device to your location</i>.",
+   "droptype": {
+    "$type": "/obj/item/powersink"
+   }
+  },
+  "parent": "/obj/item/sbeacondrop"
+ }
+}

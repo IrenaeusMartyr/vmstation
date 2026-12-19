@@ -1,0 +1,16 @@
+{
+ "/datum/changelingprofile": {
+  "vars": {
+   "name": "a bug",
+   "protected": 0,
+   "dna": null,
+   "nameList": [],
+   "appearanceList": [],
+   "flagsCoverList": [],
+   "existsList": [],
+   "itemColorList": [],
+   "itemStateList": []
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "/obj/item/roller": {
+  "vars": {
+   "name": "roller bed",
+   "desc": "A collapsed roller bed that can be carried around.",
+   "icon": "icons/obj/rollerbed.dmi",
+   "iconState": "folded",
+   "wClass": 3
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/roller/robo": {
+  "vars": {
+   "name": "roller bed dock",
+   "desc": "A collapsed roller bed that can be ejected for emergency use. Must be collected or replaced after use.",
+   "loaded": null
+  },
+  "parent": "/obj/item/roller"
+ }
+}

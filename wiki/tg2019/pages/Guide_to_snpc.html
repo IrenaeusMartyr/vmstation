@@ -1,0 +1,89 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_snpc (revision 23896 of 2018-11-13, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<table cellpadding="0" cellspacing="0" width="80%" style="border: 1px solid #aaa; margin: 0 auto; display: block;">
+
+<tr>
+<td width="10px" style="background: #F65;">
+</td>
+<td style="padding: 0 0 0 5px;"><a href="/wiki/images/Gavel.png" class="image"><img alt="Gavel.png" src="/wiki/images/Gavel.png" width="64" height="64" /></a>
+</td>
+<td style="padding: 10px 0 10px 5px;"><font size="3"><b>SNPCs have been removed</b></font>
+<p>As of 28-02-18, SNPCs have been removed from /tg/station. This page is maintained as a historical archive.<br />See the Pull Request here: <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/pull/36016">#36016</a>
+</p>
+</td></tr></table>
+<p><br />
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Writing_a_SNPC_module"><span class="tocnumber">1</span> <span class="toctext">Writing a SNPC module</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#Item_Handling"><span class="tocnumber">2</span> <span class="toctext">Item Handling</span></a>
+</li>
+<li class="toclevel-1 tocsection-3"><a href="#Existing_Modules"><span class="tocnumber">3</span> <span class="toctext">Existing Modules</span></a>
+</li>
+<li class="toclevel-1 tocsection-4"><a href="#NPC_traits"><span class="tocnumber">4</span> <span class="toctext">NPC traits</span></a>
+</li>
+<li class="toclevel-1 tocsection-5"><a href="#NPC_base_functions"><span class="tocnumber">5</span> <span class="toctext">NPC base functions</span></a>
+<ul>
+<li class="toclevel-2 tocsection-6"><a href="#Doing_Var"><span class="tocnumber">5.1</span> <span class="toctext">Doing Var</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-7"><a href="#Designing_a_module"><span class="tocnumber">6</span> <span class="toctext">Designing a module</span></a>
+</li>
+<li class="toclevel-1 tocsection-8"><a href="#Misc_variable"><span class="tocnumber">7</span> <span class="toctext">Misc variable</span></a>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="Writing_a_SNPC_module">Writing a SNPC module</span></h2>
+<p>Writing a module for an SNPC is easy, but several things need to be kept in mind for optimum process:
+</p>
+<ul><li>Modules are processed in a linear, but staggered fashion (from left to right in the /list/functions).</li>
+<li>Modules use sleep(1) to run them, and thus they are queued behind each other in the execution time.</li>
+<li>Modules that interrupt normal function, or edit NPC vars, should use isNotFunc() as the first proc, else strange problems will occur.</li></ul>
+<h2><span class="mw-headline" id="Item_Handling">Item Handling</span></h2>
+<p>Item handling (such as keeping hands free, putting in bags etc) should be mostly done by the main loop, so it is safe to just call take_to_slot(/obj/item), and the NPC does the rest.
+</p>
+<h2><span class="mw-headline" id="Existing_Modules">Existing Modules</span></h2>
+<p>It has several pre-made modules, which are as follows:
+</p>
+<ul><li>Nearbyscan: keeps a list of nearby mobs.</li>
+<li>Combat: handles all the default combat actions.</li>
+<li>Doorscan: keeps a list of nearby doors.</li>
+<li>Shitcurity: handles using handcuffs on people.</li>
+<li>Chatter: handles bot responses and random chatter.</li></ul>
+<h2><span class="mw-headline" id="NPC_traits">NPC traits</span></h2>
+<p>NPCs can be "varied" from each other in several ways:
+</p>
+<ul><li>The five "trait" vars, which are set from 1 - 100, used as prob(trait):</li>
+<li>Robustness: Determines how often they should perform a robust action (hit right, break things)</li>
+<li>Smartness: Usually used as a negative (!prob(smartness)), indicates how often they should do "smart" things, like use an object or speak.</li>
+<li>Attitude: Determines how often they will retaliate and/or fight things.</li>
+<li>Slyness: Determines how often they will do "illegal" actions, ie stealing.</li>
+<li>Greytide: A 1/0 bool, Overrides most behaviour and causes the NPC to act like a "greytider", breaking things and hurting people.</li></ul>
+<h2><span class="mw-headline" id="NPC_base_functions">NPC base functions</span></h2>
+<p>Accessing NPC base functions and controlling them:
+</p>
+<ul><li>Overall, the NPC uses the var "interest" to determine how long they have been doing something, if interest peaks under certain amounts, the NPC will shift to doing something else. Interest goes up while the "doing"	var is not equal 0 (has bitflags assigned).</li>
+<li>NPCs keep track of their ID and their PDA using the MYID and MYPDA variables. These are direct references to the items, and can be used to activate, unlock/lock, and do all things both would do in general.</li>
+<li>NPCs also keep track of what is their hands in a "smart" way. The variables "main_hand" and "other_hand" reference the l_hand and r_hand of the NPC, but are shifted (and can be forced using enforce_hands()) when then NPC drops items, changes items etc, to make sure there is always something in the main_hand. The var "update_hands" can be set to 1 to force a recheck of hands (such as when picking items up)</li>
+<li>NPCs have two variables, TARGET and LAST_TARGET, which are used primarly for combat recognition. Setting TARGET to anything other than null will cause the Combat module to attempt to fight that target. LAST_TARGET is the last var TARGET has been set to. Additionally, the var "retal_target" refers to the last person to attack the NPC.</li>
+<li>NPCs have a custom travel proc, tryWalk(var/turf), which will attempt to walk them to the target. In cases where you want to force them to walk (such as sidestepping in combat, dancing etc), use walk2derpless(var/target) directly.</li>
+<li>Most interaction that NPCs do with the world should use target_filter(var/target) and denied_filter(var/denied) to check if they are valid targets.</li></ul>
+<h3><span class="mw-headline" id="Doing_Var">Doing Var</span></h3>
+<ul><li>The "doing" var has three distinct flags that are checked and changed for what the NPC is doing.
+<ul><li>INTERACTING: defines that an NPC is interacting with something.</li>
+<li>FIGHTING: defines that an NPC is in combat.</li>
+<li>TRAVEL: defines that an NPC is moving from one location to another.</li>
+<li>"doing" is a bitflag and can be changed with doing |= flag to add a flag, or doing = ~doing&amp;flag to remove 	one.</li></ul></li></ul>
+<h2><span class="mw-headline" id="Designing_a_module">Designing a module</span></h2>
+<ul><li>Modules should not interrupt the flow of other modules, nor should they try to take precidence. Treat modules 	as an extra "task" for the NPC, Like crafting an item or opening a door.
+<ul><li>Modules handling Inventory items should make use of take_to_slot(var/obj) and insert_into_backpack() to do automated handling of item and hands.</li></ul></li>
+<li>Once a module is created, add it to the var/list/functions and it will be automatically executed.</li></ul>
+<h2><span class="mw-headline" id="Misc_variable">Misc variable</span></h2>
+<ul><li>Several Variables exist for ease of use, these include:
+<ul><li>MAX_RANGE_FIND and MIN_RANGE_FIND are the Max/Min range an NPC searches for things.</li>
+<li>FUZZY_CHANCE_HIGH and FUZZY_CHANCE LOW are the high and low for a lot of NPC probability that isn't trait related roll.</li>
+<li>CHANCE_TALK is the probability the NPC will say things.</li>
+<li>TRAIT_* are bitflags that can be used to give the NPC special checks, such as always	stealing things (TRAIT_THIEVING) or never fighting (TRAIT_FRIENDLY)</li></ul></li></ul>
+<!-- categories: Removed Content -->

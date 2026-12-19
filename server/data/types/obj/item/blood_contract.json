@@ -1,0 +1,13 @@
+{
+ "/obj/item/blood_contract": {
+  "vars": {
+   "name": "blood contract",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "scroll2",
+   "color": "#FF0000",
+   "desc": "Mark your target for death.",
+   "used": false
+  },
+  "parent": "/obj/item"
+ }
+}

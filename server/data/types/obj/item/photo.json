@@ -1,0 +1,17 @@
+{
+ "/obj/item/photo": {
+  "vars": {
+   "name": "photo",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "photo",
+   "itemState": "paper",
+   "wClass": 1,
+   "resistanceFlags": 4,
+   "maxIntegrity": 50,
+   "grindResults": {
+    "/datum/reagent/iodine": 4
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "utility": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "utility_ce": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medical": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "security": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "champion": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "explorer1": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "explorer2": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ebelt": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "soulstonebelt": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "militarywebbing": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "securitywebbing": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "militarybelt": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "janibelt": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bandolier": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "holster": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,1435 @@
+{
+ "/obj/machinery/door": {
+  "vars": {
+   "name": "door",
+   "desc": "It opens and closes.",
+   "icon": "icons/obj/doors/Doorint.dmi",
+   "iconState": "door1",
+   "opacity": 1,
+   "density": true,
+   "moveResist": 2999,
+   "layer": 2.7,
+   "powerChannel": 3,
+   "maxIntegrity": 350,
+   "armor": {
+    "melee": 30,
+    "bullet": 30,
+    "laser": 20,
+    "energy": 20,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 80,
+    "acid": 70
+   },
+   "CanAtmosPass": -2,
+   "flags1": 2048,
+   "damageDeflection": 10,
+   "interactionFlagsAtom": 4,
+   "secondsElectrified": 0,
+   "visible": true,
+   "operating": false,
+   "glass": false,
+   "welded": false,
+   "normalspeed": 1,
+   "heatProof": false,
+   "emergency": false,
+   "subDoor": false,
+   "closingLayer": 3.1,
+   "autoclose": false,
+   "safe": true,
+   "locked": false,
+   "redAlertAccess": false,
+   "poddoor": false,
+   "unresSides": 0
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/door/airlock": {
+  "vars": {
+   "name": "airlock",
+   "icon": "icons/obj/doors/airlocks/station/public.dmi",
+   "iconState": "closed",
+   "maxIntegrity": 300,
+   "normalIntegrity": 300,
+   "integrityFailure": 70,
+   "damageDeflection": 21,
+   "autoclose": true,
+   "secondsElectrified": 0,
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly"
+   },
+   "normalspeed": 1,
+   "explosionBlock": 1,
+   "hudPossible": [
+    "15"
+   ],
+   "interactionFlagsMachine": 61,
+   "securityLevel": 0,
+   "aiControlDisabled": 0,
+   "hackProof": false,
+   "secondsMainPowerLost": 0,
+   "secondsBackupPowerLost": 0,
+   "spawnPowerRestoreRunning": false,
+   "lights": true,
+   "aiDisabledIdScanner": false,
+   "aiHacking": false,
+   "justzap": false,
+   "shockCooldown": false,
+   "detonated": false,
+   "abandoned": false,
+   "doorOpen": "sound/machines/airlock.ogg",
+   "doorClose": "sound/machines/airlockclose.ogg",
+   "doorDeni": "sound/machines/deniedbeep.ogg",
+   "boltUp": "sound/machines/boltsup.ogg",
+   "boltDown": "sound/machines/boltsdown.ogg",
+   "noPower": "sound/machines/doorclick.ogg",
+   "previousAirlock": {
+    "$type": "/obj/structure/door_assembly"
+   },
+   "overlaysFile": "icons/obj/doors/airlocks/station/overlays.dmi",
+   "noteOverlayFile": "icons/obj/doors/airlocks/station/overlays.dmi",
+   "cyclelinkeddir": 0,
+   "shuttledocked": 0,
+   "delayedCloseRequested": false,
+   "airTight": false,
+   "pryingSoHard": false,
+   "radFlags": 3,
+   "radInsulation": 0.7
+  },
+  "parent": "/obj/machinery/door"
+ },
+ "/obj/machinery/door/airlock/abductor": {
+  "vars": {
+   "name": "alien airlock",
+   "desc": "With humanity's current technological level, it could take years to hack this advanced airlock... or maybe we should give a screwdriver a try?",
+   "icon": "icons/obj/doors/airlocks/abductor/abductor_airlock.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/abductor/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_abductor"
+   },
+   "noteOverlayFile": "icons/obj/doors/airlocks/external/overlays.dmi",
+   "damageDeflection": 30,
+   "explosionBlock": 3,
+   "hackProof": true,
+   "aiControlDisabled": 1,
+   "normalIntegrity": 700,
+   "securityLevel": 1
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/alarmlock": {
+  "vars": {
+   "name": "glass alarm airlock",
+   "icon": "icons/obj/doors/airlocks/station2/glass.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/station2/overlays.dmi",
+   "opacity": 0,
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_public"
+   },
+   "glass": true,
+   "airFrequency": 1437,
+   "autoclose": false
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/atmos": {
+  "vars": {
+   "name": "atmospherics airlock",
+   "icon": "icons/obj/doors/airlocks/station/atmos.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_atmo"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/atmos/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/atmos"
+ },
+ "/obj/machinery/door/airlock/atmos/glass/critical": {
+  "vars": {
+   "criticalMachine": true
+  },
+  "parent": "/obj/machinery/door/airlock/atmos/glass"
+ },
+ "/obj/machinery/door/airlock/bananium": {
+  "vars": {
+   "name": "bananium airlock",
+   "desc": "Honkhonkhonk",
+   "icon": "icons/obj/doors/airlocks/station/bananium.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_bananium"
+   },
+   "doorOpen": "sound/items/bikehorn.ogg"
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/bananium/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/bananium"
+ },
+ "/obj/machinery/door/airlock/centcom": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/centcom/centcom.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/centcom/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_centcom"
+   },
+   "normalIntegrity": 1000,
+   "securityLevel": 6,
+   "explosionBlock": 2
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/clockwork": {
+  "vars": {
+   "name": "pinion airlock",
+   "desc": "A massive cogwheel set into two heavy slabs of brass.",
+   "icon": "icons/obj/doors/airlocks/clockwork/pinion_airlock.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/clockwork/overlays.dmi",
+   "hackProof": true,
+   "aiControlDisabled": 1,
+   "reqAccess": [
+    251
+   ],
+   "usePower": false,
+   "resistanceFlags": 34,
+   "damageDeflection": 30,
+   "normalIntegrity": 240
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/clockwork/brass": {
+  "vars": {
+   "glass": true,
+   "opacity": 0
+  },
+  "parent": "/obj/machinery/door/airlock/clockwork"
+ },
+ "/obj/machinery/door/airlock/command": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/station/command.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_com"
+   },
+   "normalIntegrity": 450
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/command/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true,
+   "normalIntegrity": 400
+  },
+  "parent": "/obj/machinery/door/airlock/command"
+ },
+ "/obj/machinery/door/airlock/cult": {
+  "vars": {
+   "name": "cult airlock",
+   "icon": "icons/obj/doors/airlocks/cult/runed/cult.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/cult/runed/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_cult"
+   },
+   "hackProof": true,
+   "aiControlDisabled": 1,
+   "reqAccess": [
+    250
+   ],
+   "damageDeflection": 10,
+   "openingoverlaytype": {
+    "$type": "/obj/effect/temp_visual/cult/door"
+   },
+   "friendly": false,
+   "stealthy": false
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/cult/friendly": {
+  "vars": {
+   "friendly": true
+  },
+  "parent": "/obj/machinery/door/airlock/cult"
+ },
+ "/obj/machinery/door/airlock/cult/glass": {
+  "vars": {
+   "glass": true,
+   "opacity": 0
+  },
+  "parent": "/obj/machinery/door/airlock/cult"
+ },
+ "/obj/machinery/door/airlock/cult/glass/friendly": {
+  "vars": {
+   "friendly": true
+  },
+  "parent": "/obj/machinery/door/airlock/cult/glass"
+ },
+ "/obj/machinery/door/airlock/cult/unruned": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/cult/unruned/cult.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/cult/unruned/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_cult/unruned"
+   },
+   "openingoverlaytype": {
+    "$type": "/obj/effect/temp_visual/cult/door/unruned"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock/cult"
+ },
+ "/obj/machinery/door/airlock/cult/unruned/friendly": {
+  "vars": {
+   "friendly": true
+  },
+  "parent": "/obj/machinery/door/airlock/cult/unruned"
+ },
+ "/obj/machinery/door/airlock/cult/unruned/glass": {
+  "vars": {
+   "glass": true,
+   "opacity": 0
+  },
+  "parent": "/obj/machinery/door/airlock/cult/unruned"
+ },
+ "/obj/machinery/door/airlock/cult/unruned/glass/friendly": {
+  "vars": {
+   "friendly": true
+  },
+  "parent": "/obj/machinery/door/airlock/cult/unruned/glass"
+ },
+ "/obj/machinery/door/airlock/cult/weak": {
+  "vars": {
+   "name": "brittle cult airlock",
+   "desc": "An airlock hastily corrupted by blood magic, it is unusually brittle in this state.",
+   "normalIntegrity": 150,
+   "damageDeflection": 5,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 0,
+    "acid": 0
+   }
+  },
+  "parent": "/obj/machinery/door/airlock/cult"
+ },
+ "/obj/machinery/door/airlock/diamond": {
+  "vars": {
+   "name": "diamond airlock",
+   "icon": "icons/obj/doors/airlocks/station/diamond.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_diamond"
+   },
+   "normalIntegrity": 1000,
+   "explosionBlock": 2
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/diamond/glass": {
+  "vars": {
+   "normalIntegrity": 950,
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/diamond"
+ },
+ "/obj/machinery/door/airlock/engineering": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/station/engineering.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_eng"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/engineering/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/engineering"
+ },
+ "/obj/machinery/door/airlock/engineering/glass/critical": {
+  "vars": {
+   "criticalMachine": true
+  },
+  "parent": "/obj/machinery/door/airlock/engineering/glass"
+ },
+ "/obj/machinery/door/airlock/external": {
+  "vars": {
+   "name": "external airlock",
+   "icon": "icons/obj/doors/airlocks/external/external.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/external/overlays.dmi",
+   "noteOverlayFile": "icons/obj/doors/airlocks/external/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_ext"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/external/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/external"
+ },
+ "/obj/machinery/door/airlock/freezer": {
+  "vars": {
+   "name": "freezer airlock",
+   "icon": "icons/obj/doors/airlocks/station/freezer.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_fre"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/glass/incinerator": {
+  "vars": {
+   "autoclose": false,
+   "frequency": 1449,
+   "heatProof": true,
+   "reqAccess": [
+    150
+   ]
+  },
+  "parent": "/obj/machinery/door/airlock/glass"
+ },
+ "/obj/machinery/door/airlock/glass/incinerator/syndicatelava_exterior": {
+  "vars": {
+   "name": "Turbine Exterior Airlock",
+   "idTag": "syndicatelava_airlock_exterior"
+  },
+  "parent": "/obj/machinery/door/airlock/glass/incinerator"
+ },
+ "/obj/machinery/door/airlock/glass/incinerator/syndicatelava_interior": {
+  "vars": {
+   "name": "Turbine Interior Airlock",
+   "idTag": "syndicatelava_airlock_interior"
+  },
+  "parent": "/obj/machinery/door/airlock/glass/incinerator"
+ },
+ "/obj/machinery/door/airlock/glass_large": {
+  "vars": {
+   "name": "large glass airlock",
+   "icon": "icons/obj/doors/airlocks/glass_large/glass_large.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/glass_large/overlays.dmi",
+   "opacity": 0,
+   "assemblytype": null,
+   "glass": true,
+   "boundWidth": 64
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/gold": {
+  "vars": {
+   "name": "gold airlock",
+   "icon": "icons/obj/doors/airlocks/station/gold.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_gold"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/gold/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/gold"
+ },
+ "/obj/machinery/door/airlock/grunge": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/centcom/centcom.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/centcom/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_grunge"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/hatch": {
+  "vars": {
+   "name": "airtight hatch",
+   "icon": "icons/obj/doors/airlocks/hatch/centcom.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/hatch/overlays.dmi",
+   "noteOverlayFile": "icons/obj/doors/airlocks/hatch/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_hatch"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/highsecurity": {
+  "vars": {
+   "name": "high tech security airlock",
+   "icon": "icons/obj/doors/airlocks/highsec/highsec.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/highsec/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_highsecurity"
+   },
+   "explosionBlock": 2,
+   "normalIntegrity": 500,
+   "securityLevel": 1,
+   "damageDeflection": 30
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/maintenance": {
+  "vars": {
+   "name": "maintenance access",
+   "icon": "icons/obj/doors/airlocks/station/maintenance.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_mai"
+   },
+   "normalIntegrity": 250
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/maintenance/external": {
+  "vars": {
+   "name": "external airlock access",
+   "icon": "icons/obj/doors/airlocks/station/maintenanceexternal.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_extmai"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock/maintenance"
+ },
+ "/obj/machinery/door/airlock/maintenance/external/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true,
+   "normalIntegrity": 200
+  },
+  "parent": "/obj/machinery/door/airlock/maintenance/external"
+ },
+ "/obj/machinery/door/airlock/maintenance/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/maintenance"
+ },
+ "/obj/machinery/door/airlock/maintenance_hatch": {
+  "vars": {
+   "name": "maintenance hatch",
+   "icon": "icons/obj/doors/airlocks/hatch/maintenance.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/hatch/overlays.dmi",
+   "noteOverlayFile": "icons/obj/doors/airlocks/hatch/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_mhatch"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/medical": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/station/medical.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_med"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/medical/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/medical"
+ },
+ "/obj/machinery/door/airlock/mining": {
+  "vars": {
+   "name": "mining airlock",
+   "icon": "icons/obj/doors/airlocks/station/mining.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_min"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/mining/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/mining"
+ },
+ "/obj/machinery/door/airlock/plasma": {
+  "vars": {
+   "name": "plasma airlock",
+   "desc": "No way this can end badly.",
+   "icon": "icons/obj/doors/airlocks/station/plasma.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_plasma"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/plasma/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/plasma"
+ },
+ "/obj/machinery/door/airlock/public": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/station2/glass.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/station2/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_public"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/public/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/public"
+ },
+ "/obj/machinery/door/airlock/public/glass/incinerator": {
+  "vars": {
+   "autoclose": false,
+   "frequency": 1449,
+   "heatProof": true,
+   "reqOneAccess": [
+    24,
+    12
+   ]
+  },
+  "parent": "/obj/machinery/door/airlock/public/glass"
+ },
+ "/obj/machinery/door/airlock/public/glass/incinerator/atmos_exterior": {
+  "vars": {
+   "name": "Turbine Exterior Airlock",
+   "idTag": "atmos_incinerator_airlock_exterior"
+  },
+  "parent": "/obj/machinery/door/airlock/public/glass/incinerator"
+ },
+ "/obj/machinery/door/airlock/public/glass/incinerator/atmos_interior": {
+  "vars": {
+   "name": "Turbine Interior Airlock",
+   "idTag": "atmos_incinerator_airlock_interior"
+  },
+  "parent": "/obj/machinery/door/airlock/public/glass/incinerator"
+ },
+ "/obj/machinery/door/airlock/research": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/station/research.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_research"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/research/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/research"
+ },
+ "/obj/machinery/door/airlock/research/glass/incinerator": {
+  "vars": {
+   "autoclose": false,
+   "frequency": 1449,
+   "heatProof": true,
+   "reqAccess": [
+    7
+   ]
+  },
+  "parent": "/obj/machinery/door/airlock/research/glass"
+ },
+ "/obj/machinery/door/airlock/research/glass/incinerator/toxmix_exterior": {
+  "vars": {
+   "name": "Mixing Room Exterior Airlock",
+   "idTag": "toxmix_airlock_exterior"
+  },
+  "parent": "/obj/machinery/door/airlock/research/glass/incinerator"
+ },
+ "/obj/machinery/door/airlock/research/glass/incinerator/toxmix_interior": {
+  "vars": {
+   "name": "Mixing Room Interior Airlock",
+   "idTag": "toxmix_airlock_interior"
+  },
+  "parent": "/obj/machinery/door/airlock/research/glass/incinerator"
+ },
+ "/obj/machinery/door/airlock/sandstone": {
+  "vars": {
+   "name": "sandstone airlock",
+   "icon": "icons/obj/doors/airlocks/station/sandstone.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_sandstone"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/sandstone/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/sandstone"
+ },
+ "/obj/machinery/door/airlock/science": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/station/science.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_science"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/science/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/science"
+ },
+ "/obj/machinery/door/airlock/security": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/station/security.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_sec"
+   },
+   "normalIntegrity": 450
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/security/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true,
+   "normalIntegrity": 400
+  },
+  "parent": "/obj/machinery/door/airlock/security"
+ },
+ "/obj/machinery/door/airlock/shuttle": {
+  "vars": {
+   "name": "shuttle airlock",
+   "icon": "icons/obj/doors/airlocks/shuttle/shuttle.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/shuttle/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_shuttle"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/shuttle/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/shuttle"
+ },
+ "/obj/machinery/door/airlock/silver": {
+  "vars": {
+   "name": "silver airlock",
+   "icon": "icons/obj/doors/airlocks/station/silver.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_silver"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/silver/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/silver"
+ },
+ "/obj/machinery/door/airlock/survival_pod": {
+  "vars": {
+   "name": "airlock",
+   "icon": "icons/obj/doors/airlocks/survival/survival.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/survival/survival_overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_pod"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/survival_pod/glass": {
+  "vars": {
+   "opacity": false,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/survival_pod"
+ },
+ "/obj/machinery/door/airlock/titanium": {
+  "vars": {
+   "name": "shuttle airlock",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_titanium"
+   },
+   "icon": "icons/obj/doors/airlocks/shuttle/shuttle.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/shuttle/overlays.dmi",
+   "normalIntegrity": 400
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/titanium/glass": {
+  "vars": {
+   "normalIntegrity": 350,
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/titanium"
+ },
+ "/obj/machinery/door/airlock/uranium": {
+  "vars": {
+   "name": "uranium airlock",
+   "icon": "icons/obj/doors/airlocks/station/uranium.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_uranium"
+   },
+   "lastEvent": 0
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/uranium/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/uranium"
+ },
+ "/obj/machinery/door/airlock/vault": {
+  "vars": {
+   "name": "vault door",
+   "icon": "icons/obj/doors/airlocks/vault/vault.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/vault/overlays.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_vault"
+   },
+   "explosionBlock": 2,
+   "normalIntegrity": 400,
+   "securityLevel": 6
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/virology": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/station/virology.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_viro"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/virology/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/virology"
+ },
+ "/obj/machinery/door/airlock/wood": {
+  "vars": {
+   "name": "wooden airlock",
+   "icon": "icons/obj/doors/airlocks/station/wood.dmi",
+   "assemblytype": {
+    "$type": "/obj/structure/door_assembly/door_assembly_wood"
+   }
+  },
+  "parent": "/obj/machinery/door/airlock"
+ },
+ "/obj/machinery/door/airlock/wood/glass": {
+  "vars": {
+   "opacity": 0,
+   "glass": true
+  },
+  "parent": "/obj/machinery/door/airlock/wood"
+ },
+ "/obj/machinery/door/firedoor": {
+  "vars": {
+   "name": "firelock",
+   "desc": "Apply crowbar.",
+   "icon": "icons/obj/doors/Doorfireglass.dmi",
+   "iconState": "door_open",
+   "opacity": false,
+   "density": false,
+   "maxIntegrity": 300,
+   "resistanceFlags": 2,
+   "heatProof": true,
+   "glass": true,
+   "subDoor": true,
+   "explosionBlock": 1,
+   "safe": false,
+   "layer": 2.6,
+   "closingLayer": 3.11,
+   "assemblytype": {
+    "$type": "/obj/structure/firelock_frame"
+   },
+   "armor": {
+    "melee": 30,
+    "bullet": 30,
+    "laser": 20,
+    "energy": 20,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 95,
+    "acid": 70
+   },
+   "interactionFlagsMachine": 61,
+   "nextstate": null,
+   "boltslocked": true
+  },
+  "parent": "/obj/machinery/door"
+ },
+ "/obj/machinery/door/firedoor/border_only": {
+  "vars": {
+   "icon": "icons/obj/doors/edge_Doorfire.dmi",
+   "flags1": 512,
+   "CanAtmosPass": -1
+  },
+  "parent": "/obj/machinery/door/firedoor"
+ },
+ "/obj/machinery/door/firedoor/border_only/closed": {
+  "vars": {
+   "iconState": "door_closed",
+   "opacity": true,
+   "density": true
+  },
+  "parent": "/obj/machinery/door/firedoor/border_only"
+ },
+ "/obj/machinery/door/firedoor/closed": {
+  "vars": {
+   "iconState": "door_closed",
+   "opacity": true,
+   "density": true
+  },
+  "parent": "/obj/machinery/door/firedoor"
+ },
+ "/obj/machinery/door/firedoor/heavy": {
+  "vars": {
+   "name": "heavy firelock",
+   "icon": "icons/obj/doors/Doorfire.dmi",
+   "glass": false,
+   "explosionBlock": 2,
+   "assemblytype": {
+    "$type": "/obj/structure/firelock_frame/heavy"
+   },
+   "maxIntegrity": 550
+  },
+  "parent": "/obj/machinery/door/firedoor"
+ },
+ "/obj/machinery/door/morgue": {
+  "vars": {
+   "icon": "icons/obj/doors/doormorgue.dmi"
+  },
+  "parent": "/obj/machinery/door"
+ },
+ "/obj/machinery/door/password": {
+  "vars": {
+   "name": "door",
+   "desc": "This door only opens when provided a password.",
+   "icon": "icons/obj/doors/blastdoor.dmi",
+   "iconState": "closed",
+   "explosionBlock": 3,
+   "heatProof": true,
+   "maxIntegrity": 600,
+   "armor": {
+    "melee": 100,
+    "bullet": 100,
+    "laser": 100,
+    "energy": 100,
+    "bomb": 100,
+    "bio": 100,
+    "rad": 100,
+    "fire": 100,
+    "acid": 100
+   },
+   "resistanceFlags": 99,
+   "damageDeflection": 70,
+   "password": "Swordfish",
+   "interactionActivated": true,
+   "voiceActivated": false
+  },
+  "parent": "/obj/machinery/door"
+ },
+ "/obj/machinery/door/password/voice": {
+  "vars": {
+   "voiceActivated": true
+  },
+  "parent": "/obj/machinery/door/password"
+ },
+ "/obj/machinery/door/poddoor": {
+  "vars": {
+   "name": "blast door",
+   "desc": "A heavy duty blast door that opens mechanically.",
+   "icon": "icons/obj/doors/blastdoor.dmi",
+   "iconState": "closed",
+   "id": 1,
+   "layer": 2.65,
+   "closingLayer": 3.05,
+   "subDoor": true,
+   "explosionBlock": 3,
+   "heatProof": true,
+   "safe": false,
+   "maxIntegrity": 600,
+   "armor": {
+    "melee": 50,
+    "bullet": 100,
+    "laser": 100,
+    "energy": 100,
+    "bomb": 50,
+    "bio": 100,
+    "rad": 100,
+    "fire": 100,
+    "acid": 70
+   },
+   "resistanceFlags": 2,
+   "damageDeflection": 70,
+   "poddoor": true
+  },
+  "parent": "/obj/machinery/door"
+ },
+ "/obj/machinery/door/poddoor/ert": {
+  "vars": {
+   "name": "hardened blast door",
+   "desc": "A heavy duty blast door that only opens for dire emergencies.",
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/poddoor/incinerator_atmos_aux": {
+  "vars": {
+   "name": "combustion chamber vent",
+   "id": "atmos_incinerator_auxvent"
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/poddoor/incinerator_atmos_main": {
+  "vars": {
+   "name": "turbine vent",
+   "id": "atmos_incinerator_mainvent"
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/poddoor/incinerator_syndicatelava_aux": {
+  "vars": {
+   "name": "combustion chamber vent",
+   "id": "syndicatelava_auxvent"
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/poddoor/incinerator_syndicatelava_main": {
+  "vars": {
+   "name": "turbine vent",
+   "id": "syndicatelava_mainvent"
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/poddoor/incinerator_toxmix": {
+  "vars": {
+   "name": "combustion chamber vent",
+   "id": "toxmix_vent"
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/poddoor/preopen": {
+  "vars": {
+   "iconState": "open",
+   "density": false,
+   "opacity": 0
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/poddoor/shutters": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "shutters",
+   "desc": "Heavy duty metal shutters that open mechanically.",
+   "icon": "icons/obj/doors/shutters.dmi",
+   "layer": 3.12,
+   "closingLayer": 3.12,
+   "damageDeflection": 20
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/poddoor/shutters/indestructible": {
+  "vars": {
+   "name": "hardened shutters",
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/machinery/door/poddoor/shutters"
+ },
+ "/obj/machinery/door/poddoor/shutters/preopen": {
+  "vars": {
+   "iconState": "open",
+   "density": false,
+   "opacity": 0
+  },
+  "parent": "/obj/machinery/door/poddoor/shutters"
+ },
+ "/obj/machinery/door/poddoor/shuttledock": {
+  "vars": {
+   "checkdir": 4,
+   "turftype": {
+    "$type": "/turf/open/space"
+   }
+  },
+  "parent": "/obj/machinery/door/poddoor"
+ },
+ "/obj/machinery/door/unpowered": {
+  "vars": {},
+  "parent": "/obj/machinery/door"
+ },
+ "/obj/machinery/door/unpowered/shuttle": {
+  "vars": {
+   "icon": "icons/turf/shuttle.dmi",
+   "name": "door",
+   "iconState": "door1",
+   "opacity": 1,
+   "density": true,
+   "explosionBlock": 1
+  },
+  "parent": "/obj/machinery/door/unpowered"
+ },
+ "/obj/machinery/door/window": {
+  "vars": {
+   "name": "interior door",
+   "desc": "A strong door.",
+   "icon": "icons/obj/doors/windoor.dmi",
+   "iconState": "left",
+   "layer": 3.3,
+   "closingLayer": 3.3,
+   "resistanceFlags": 32,
+   "baseState": "left",
+   "maxIntegrity": 150,
+   "integrityFailure": 0,
+   "armor": {
+    "melee": 20,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 50,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 70,
+    "acid": 100
+   },
+   "visible": false,
+   "flags1": 512,
+   "opacity": 0,
+   "CanAtmosPass": -1,
+   "interactionFlagsMachine": 61,
+   "electronics": null,
+   "reinf": 0,
+   "shards": 2,
+   "rods": 2,
+   "cable": 1,
+   "debris": []
+  },
+  "parent": "/obj/machinery/door"
+ },
+ "/obj/machinery/door/window/brigdoor": {
+  "vars": {
+   "name": "secure door",
+   "iconState": "leftsecure",
+   "baseState": "leftsecure",
+   "id": null,
+   "maxIntegrity": 300,
+   "reinf": 1,
+   "explosionBlock": 1
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/brigdoor/eastleft": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/brigdoor/eastright": {
+  "vars": {
+   "dir": 4,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/brigdoor/northleft": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/brigdoor/northright": {
+  "vars": {
+   "dir": 1,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/brigdoor/security": {
+  "vars": {},
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell": {
+  "vars": {
+   "name": "cell door",
+   "desc": "For keeping in criminal scum.",
+   "reqAccess": [
+    2
+   ]
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell/eastleft": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/cell"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell/eastright": {
+  "vars": {
+   "dir": 4,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/cell"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell/northleft": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/cell"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell/northright": {
+  "vars": {
+   "dir": 1,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/cell"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell/southleft": {
+  "vars": {
+   "dir": 2
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/cell"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell/southright": {
+  "vars": {
+   "dir": 2,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/cell"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell/westleft": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/cell"
+ },
+ "/obj/machinery/door/window/brigdoor/security/cell/westright": {
+  "vars": {
+   "dir": 8,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/cell"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding": {
+  "vars": {
+   "name": "holding cell door",
+   "reqOneAccess": [
+    63,
+    38
+   ]
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding/eastleft": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/holding"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding/eastright": {
+  "vars": {
+   "dir": 4,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/holding"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding/northleft": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/holding"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding/northright": {
+  "vars": {
+   "dir": 1,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/holding"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding/southleft": {
+  "vars": {
+   "dir": 2
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/holding"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding/southright": {
+  "vars": {
+   "dir": 2,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/holding"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding/westleft": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/holding"
+ },
+ "/obj/machinery/door/window/brigdoor/security/holding/westright": {
+  "vars": {
+   "dir": 8,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor/security/holding"
+ },
+ "/obj/machinery/door/window/brigdoor/southleft": {
+  "vars": {
+   "dir": 2
+  },
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/brigdoor/southright": {
+  "vars": {
+   "dir": 2,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/brigdoor/westleft": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/brigdoor/westright": {
+  "vars": {
+   "dir": 8,
+   "iconState": "rightsecure",
+   "baseState": "rightsecure"
+  },
+  "parent": "/obj/machinery/door/window/brigdoor"
+ },
+ "/obj/machinery/door/window/clockwork": {
+  "vars": {
+   "name": "brass windoor",
+   "desc": "A thin door with translucent brass paneling.",
+   "iconState": "clockwork",
+   "baseState": "clockwork",
+   "shards": 0,
+   "rods": 0,
+   "resistanceFlags": 34,
+   "madeGlow": false
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/eastleft": {
+  "vars": {
+   "dir": 4
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/eastright": {
+  "vars": {
+   "dir": 4,
+   "iconState": "right",
+   "baseState": "right"
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/northleft": {
+  "vars": {
+   "dir": 1
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/northright": {
+  "vars": {
+   "dir": 1,
+   "iconState": "right",
+   "baseState": "right"
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/southleft": {
+  "vars": {
+   "dir": 2
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/southright": {
+  "vars": {
+   "dir": 2,
+   "iconState": "right",
+   "baseState": "right"
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/survival_pod": {
+  "vars": {
+   "icon": "icons/obj/lavaland/survival_pod.dmi",
+   "iconState": "windoor",
+   "baseState": "windoor"
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/westleft": {
+  "vars": {
+   "dir": 8
+  },
+  "parent": "/obj/machinery/door/window"
+ },
+ "/obj/machinery/door/window/westright": {
+  "vars": {
+   "dir": 8,
+   "iconState": "right",
+   "baseState": "right"
+  },
+  "parent": "/obj/machinery/door/window"
+ }
+}

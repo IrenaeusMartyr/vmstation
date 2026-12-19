@@ -1,0 +1,16 @@
+{
+ "/obj/item/paicard": {
+  "vars": {
+   "name": "personal AI device",
+   "icon": "icons/obj/aicards.dmi",
+   "iconState": "pai",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 2,
+   "slotFlags": 512,
+   "resistanceFlags": 98
+  },
+  "parent": "/obj/item"
+ }
+}

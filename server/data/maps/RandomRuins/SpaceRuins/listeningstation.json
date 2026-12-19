@@ -1,0 +1,775 @@
+{
+  "name": "listeningstation",
+  "size": [32, 38, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/mineral/random"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ac": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ad": [
+      {"type": "/obj/machinery/computer/message_monitor"},
+      {"type": "/obj/machinery/airalarm/syndicate", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/paper/monitorkey"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/firealarm", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/computer/bookmanagement"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "af": [
+      {"type": "/obj/structure/rack", "vars": {"dir": 8}},
+      {"type": "/obj/item/clothing/mask/gas", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/obj/item/clothing/mask/gas"},
+      {"type": "/turf/open/floor/mineral/plastitanium/red"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ag": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ah": [
+      {"type": "/obj/machinery/computer/camera_advanced", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/newscaster", "vars": {"pixelY": 32}},
+      {"type": "/obj/item/radio/intercom", "vars": {"freerange": 1, "name": "Syndicate Radio Intercom", "pixelX": -30}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ai": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aj": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ak": [
+      {"type": "/obj/machinery/telecomms/relay/preset/ruskie", "vars": {"usePower": 0}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "al": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/syndicate"},
+      {"type": "/obj/item/flashlight", "vars": {"pixelY": -12}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "am": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "an": [
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"idTag": "syndie_listeningpost_external", "reqAccessTxt": "150"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ao": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/structure/sign/warning/vacuum", "vars": {"pixelY": 32}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ap": [
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"idTag": "syndie_listeningpost_external", "reqAccessTxt": "150"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/curtain"},
+      {"type": "/obj/machinery/shower", "vars": {"pixelY": 14}},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/item/soap"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/structure/toilet", "vars": {"pixelY": 18}},
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 28}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "as": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/computer/med_data/syndie", "vars": {"dir": 4, "reqOneAccess": null}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "at": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "au": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 10, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "av": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": 25}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/reports/november"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/cell_charger"},
+      {"type": "/obj/item/stock_parts/cell/high/plus"},
+      {"type": "/obj/item/stack/cable_coil", "vars": {"pixelX": 3, "pixelY": -7}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/airalarm/syndicate", "vars": {"dir": 4, "pixelX": -24}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ax": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "syndie_listeningpost_external", "name": "External Bolt Control", "normaldoorcontrol": 1, "pixelX": 24, "reqAccessTxt": "150", "specialfunctions": 4}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ay": [
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Toilet"}},
+      {"type": "/turf/open/floor/plasteel/showroomfloor"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "az": [
+      {"type": "/obj/structure/filingcabinet"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/reports/april"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/reports/may"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/reports/june"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/reports/july"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/reports/august"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/reports/september"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/reports/october"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/receipt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/odd_report"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aA": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/rack", "vars": {"dir": 8}},
+      {"type": "/obj/item/multitool"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/rack", "vars": {"dir": 8, "layer": 2.9}},
+      {"type": "/obj/item/mining_scanner"},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/obj/item/storage/box/donkpockets", "vars": {"pixelX": -2, "pixelY": 6}},
+      {"type": "/obj/item/storage/box/donkpockets", "vars": {"pixelY": 3}},
+      {"type": "/obj/item/storage/box/donkpockets", "vars": {"pixelX": 2}},
+      {"type": "/obj/item/reagent_containers/food/snacks/chocolatebar"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/sign/poster/contraband/random", "vars": {"pixelX": -32}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aE": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/structure/tank_dispenser/oxygen", "vars": {"oxygentanks": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aG": [
+      {"type": "/obj/machinery/atmospherics/components/unary/outlet_injector/on", "vars": {"dir": 8, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aH": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": -27, "pixelY": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aI": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aJ": [
+      {"type": "/obj/machinery/washing_machine", "vars": {"pixelX": 4}},
+      {"type": "/obj/structure/window", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aK": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/machinery/door/airlock/hatch", "vars": {"name": "Telecommunications", "reqAccessTxt": "150"}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aL": [
+      {"type": "/obj/item/bombcore/badmin", "vars": {"anchored": 1, "invisibility": 100}},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aM": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/machinery/door/airlock/hatch", "vars": {"name": "E.V.A. Equipment", "reqAccessTxt": "150"}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": -26}},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aO": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/metal/twenty"},
+      {"type": "/obj/item/stack/sheet/glass", "vars": {"amount": 10}},
+      {"type": "/obj/item/stack/rods/ten"},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/storage/box/lights/bulbs"},
+      {"type": "/obj/item/stack/sheet/mineral/plasma", "vars": {"amount": 30}},
+      {"type": "/obj/item/stock_parts/cell/high/plus"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aP": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aQ": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 6, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aR": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Personal Quarters"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aS": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aT": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aU": [
+      {"type": "/obj/machinery/airalarm/syndicate", "vars": {"pixelY": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/baseturf_helper/asteroid/airless"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aV": [
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aW": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/firealarm", "vars": {"pixelY": 24}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 1, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aX": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/supply/hidden", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aY": [
+      {"type": "/obj/machinery/vending/snack/random", "vars": {"extendedInventory": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/sign/poster/contraband/random", "vars": {"pixelX": 32}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/computer/security/telescreen/entertainment", "vars": {"pixelX": -30}},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer", "vars": {"pixelX": -4, "pixelY": 14}},
+      {"type": "/obj/item/reagent_containers/food/drinks/beer", "vars": {"pixelX": 3, "pixelY": 11}},
+      {"type": "/obj/item/storage/fancy/cigarettes/cigpack_syndicate", "vars": {"pixelX": -3}},
+      {"type": "/obj/item/lighter", "vars": {"pixelX": 7, "pixelY": -3}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/chair/stool"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bb": [
+      {"type": "/obj/effect/turf_decal/stripes/red/corner"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/airalarm/syndicate", "vars": {"dir": 8, "pixelX": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bc": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/closet/emcloset/anchored"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bd": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "be": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -29}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bf": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 1, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel/white/corner"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bg": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel/white/side"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bh": [
+      {"type": "/obj/machinery/vending/cola/random", "vars": {"extendedInventory": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/white/corner", "vars": {"dir": 8}},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bi": [
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 5, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bj": [
+      {"type": "/obj/machinery/computer/arcade/orion_trail"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bk": [
+      {"type": "/obj/effect/turf_decal/stripes/red/line", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/caution/red", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bl": [
+      {"type": "/obj/machinery/syndicatebomb/self_destruct", "vars": {"anchored": 1}},
+      {"type": "/obj/machinery/door/window/brigdoor", "vars": {"dir": 8, "reqAccessTxt": "150"}},
+      {"type": "/obj/structure/sign/warning/explosives/alt", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/circuit/red"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bm": [
+      {"type": "/obj/machinery/door/airlock/maintenance"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/sign/departments/medbay/alt"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bo": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/machinery/door/airlock/medical/glass", "vars": {"name": "Medbay"}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bp": [
+      {"type": "/obj/effect/turf_decal/stripes/red/corner", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/door/airlock", "vars": {"name": "Cabin"}},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bq": [
+      {"type": "/obj/machinery/power/smes", "vars": {"charge": 5000000.0}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "br": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/power/apc/syndicate", "vars": {"dir": 4, "name": "Syndicate Listening Post APC", "pixelX": 24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bs": [
+      {"type": "/obj/structure/closet/crate/freezer"},
+      {"type": "/obj/item/reagent_containers/blood/OMinus", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/reagent_containers/blood/OMinus"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 4, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel/white/side", "vars": {"dir": 9}},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bt": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 9, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel/white/side", "vars": {"dir": 5}},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bu": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/closet/secure_closet/medical1", "vars": {"reqAccess": null, "reqAccessTxt": "150"}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bv": [
+      {"type": "/obj/structure/bookcase/random"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bw": [
+      {"type": "/obj/structure/closet", "vars": {"iconDoor": "black", "name": "wardrobe"}},
+      {"type": "/obj/item/clothing/under/color/black", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/clothing/under/color/black", "vars": {"pixelX": 1, "pixelY": -1}},
+      {"type": "/obj/item/clothing/head/soft/black", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/clothing/head/soft/black", "vars": {"pixelX": 1, "pixelY": -1}},
+      {"type": "/obj/item/clothing/gloves/fingerless"},
+      {"type": "/obj/item/clothing/shoes/sneakers/black", "vars": {"pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/item/clothing/shoes/sneakers/black", "vars": {"pixelX": 1, "pixelY": -1}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/storage/photo_album"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bx": [
+      {"type": "/obj/effect/mob_spawn/human/lavaland_syndicate/comms/space", "vars": {"assignedrole": "Space Syndicate", "dir": 8}},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on", "vars": {"dir": 8, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "by": [
+      {"type": "/obj/machinery/power/terminal", "vars": {"dir": 1}},
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/obj/item/clothing/head/welding"},
+      {"type": "/obj/item/weldingtool/largetank"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bz": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bA": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/item/clothing/neck/stethoscope"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/white/side", "vars": {"dir": 10}},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bB": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 4, "pixelX": 11}},
+      {"type": "/obj/machinery/iv_drip"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/machinery/airalarm/syndicate", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/components/unary/vent_pump/on", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/white/side", "vars": {"dir": 6}},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bC": [
+      {"type": "/obj/machinery/power/port_gen/pacman", "vars": {"anchored": 1}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bD": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/ammo_box/magazine/m10mm"},
+      {"type": "/obj/item/paper/fluff/ruins/listeningstation/briefing"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bF": [
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/meter"},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bH": [
+      {"type": "/obj/machinery/atmospherics/components/unary/tank/air", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bI": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
+      {"type": "/obj/machinery/atmospherics/pipe/manifold/scrubbers/hidden", "vars": {"dir": 8, "pipingLayer": 3, "pixelX": 5, "pixelY": 5}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/listeningstation"}
+    ],
+    "bJ": [
+      {"type": "/obj/docking_port/stationary", "vars": {"dir": 4, "dwidth": 6, "height": 7, "id": "caravansyndicate3_listeningpost", "name": "Syndicate Listening Post", "width": 15}},
+      {"type": "/obj/docking_port/stationary", "vars": {"dir": 4, "dwidth": 4, "height": 5, "id": "caravansyndicate1_listeningpost", "name": "Syndicate Listening Post", "width": 9}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab ab aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa",
+      "aa aa aa aa aa aa ab ab ab aa aa aa aa aa aa aa ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa",
+      "aa aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa",
+      "aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ac ab ac ac ac ab aa aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ad ae ac ac ac af ac ag ag aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ac ah ai aj ak ac al am an ao ap bJ",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac aq ar ac as at au av ac aw ax ac ag ag aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ay ac ac az aA aB ac aC bI aE aF aG aa",
+      "aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac aH aI aJ ac ac aK ac aL ac aM ac ag ab aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac aN aP aQ aR aS aT aU aV aW aX aY ac ab aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac aZ ba bb ac ac bc bd be bf bg bh ac ab aa",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac aD bj bk bl ac ac bm ac bn bo ac ac ab aa",
+      "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac bp ac ac bq br ac bs bt bu ac ab aa",
+      "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac bv bi bx ac by bz ac bA bB ac ac ab aa",
+      "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac bw bD ac aO bF ac ac ac ac ab ab aa",
+      "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ac bC bH ac ab ab ab ab ab ab",
+      "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ac ab ab ab ab ab ab",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa",
+      "aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa",
+      "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa",
+      "aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ab ab ab ab ab aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab ab ab ab aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

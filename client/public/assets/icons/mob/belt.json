@@ -1,0 +1,414 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 17,
+ "states": {
+  "template": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gun": {
+   "offset": 1,
+   "dirs": 4,
+   "frames": 1
+  },
+  "handcuff": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "healthanalyzer": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "electronic": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  },
+  "classic_baton": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pen": {
+   "offset": 21,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_1": {
+   "offset": 25,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_2": {
+   "offset": 29,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_3": {
+   "offset": 33,
+   "dirs": 4,
+   "frames": 1
+  },
+  "handcuff_1": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff_5": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff_2": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff_4": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff_3": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_1": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_5": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_2": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_4": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "electronic_3": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_1": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_5": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_2": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_4": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "healthanalyzer_3": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_1": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_5": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_2": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_4": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pen_3": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergency": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emergency_engi": {
+   "offset": 61,
+   "dirs": 4,
+   "frames": 1
+  },
+  "injector": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "suspenders": {
+   "offset": 69,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pickaxe": {
+   "offset": 73,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spickaxe": {
+   "offset": 77,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gpickaxe": {
+   "offset": 81,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dpickaxe": {
+   "offset": 85,
+   "dirs": 4,
+   "frames": 1
+  },
+  "jackhammer": {
+   "offset": 89,
+   "dirs": 4,
+   "frames": 1
+  },
+  "baton": {
+   "offset": 93,
+   "dirs": 4,
+   "frames": 1
+  },
+  "champion": {
+   "offset": 97,
+   "dirs": 4,
+   "frames": 1
+  },
+  "katana": {
+   "offset": 101,
+   "dirs": 4,
+   "frames": 1
+  },
+  "utility": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 1
+  },
+  "soulstonebelt": {
+   "offset": 109,
+   "dirs": 4,
+   "frames": 1
+  },
+  "janibelt": {
+   "offset": 113,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medical": {
+   "offset": 117,
+   "dirs": 4,
+   "frames": 1
+  },
+  "military": {
+   "offset": 121,
+   "dirs": 4,
+   "frames": 1
+  },
+  "security": {
+   "offset": 125,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bandolier": {
+   "offset": 129,
+   "dirs": 4,
+   "frames": 1
+  },
+  "holster": {
+   "offset": 133,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_orange": {
+   "offset": 137,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_black": {
+   "offset": 141,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_red": {
+   "offset": 145,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_purple": {
+   "offset": 149,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_blue": {
+   "offset": 153,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_leather": {
+   "offset": 157,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_white": {
+   "offset": 161,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_green": {
+   "offset": 165,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_pink": {
+   "offset": 169,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_yellow": {
+   "offset": 173,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fannypack_cyan": {
+   "offset": 177,
+   "dirs": 4,
+   "frames": 1
+  },
+  "defibcompact": {
+   "offset": 181,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "ioncarbine": {
+   "offset": 201,
+   "dirs": 4,
+   "frames": 1
+  },
+  "energy_katana": {
+   "offset": 205,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plasmaman_tank_belt": {
+   "offset": 209,
+   "dirs": 4,
+   "frames": 1
+  },
+  "grenadebeltold": {
+   "offset": 213,
+   "dirs": 4,
+   "frames": 1
+  },
+  "assault": {
+   "offset": 217,
+   "dirs": 4,
+   "frames": 1
+  },
+  "grenadebeltnew": {
+   "offset": 221,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ebelt": {
+   "offset": 225,
+   "dirs": 4,
+   "frames": 1
+  },
+  "explorer1": {
+   "offset": 229,
+   "dirs": 4,
+   "frames": 1
+  },
+  "explorer2": {
+   "offset": 233,
+   "dirs": 4,
+   "frames": 1
+  },
+  "militarywebbing": {
+   "offset": 237,
+   "dirs": 4,
+   "frames": 1
+  },
+  "securitywebbing": {
+   "offset": 241,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dread_ipad": {
+   "offset": 245,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheath-sabre": {
+   "offset": 249,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheath": {
+   "offset": 253,
+   "dirs": 4,
+   "frames": 1
+  },
+  "utility_ce": {
+   "offset": 257,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gang": {
+   "offset": 261,
+   "dirs": 4,
+   "frames": 1
+  },
+  "baguette": {
+   "offset": 265,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stinger": {
+   "offset": 269,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

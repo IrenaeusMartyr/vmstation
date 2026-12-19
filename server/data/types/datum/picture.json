@@ -1,0 +1,14 @@
+{
+ "/datum/picture": {
+  "vars": {
+   "pictureName": "picture",
+   "pictureDesc": "This is a picture.",
+   "mobsSeen": [],
+   "deadSeen": [],
+   "psizeX": 96,
+   "psizeY": 96,
+   "hasBlueprints": false
+  },
+  "parent": "/datum"
+ }
+}

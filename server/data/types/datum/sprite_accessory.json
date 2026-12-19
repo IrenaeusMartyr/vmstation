@@ -1,0 +1,3362 @@
+{
+ "/datum/sprite_accessory": {
+  "vars": {
+   "gender": {
+    "$raw": "NEUTER"
+   },
+   "colorSrc": 1,
+   "locked": false,
+   "dimensionX": 32,
+   "dimensionY": 32,
+   "center": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/sprite_accessory/body_markings": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/body_markings/dtiger": {
+  "vars": {
+   "name": "Dark Tiger Body",
+   "iconState": "dtiger",
+   "genderSpecific": 1
+  },
+  "parent": "/datum/sprite_accessory/body_markings"
+ },
+ "/datum/sprite_accessory/body_markings/lbelly": {
+  "vars": {
+   "name": "Light Belly",
+   "iconState": "lbelly",
+   "genderSpecific": 1
+  },
+  "parent": "/datum/sprite_accessory/body_markings"
+ },
+ "/datum/sprite_accessory/body_markings/ltiger": {
+  "vars": {
+   "name": "Light Tiger Body",
+   "iconState": "ltiger",
+   "genderSpecific": 1
+  },
+  "parent": "/datum/sprite_accessory/body_markings"
+ },
+ "/datum/sprite_accessory/body_markings/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/body_markings"
+ },
+ "/datum/sprite_accessory/caps": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi",
+   "colorSrc": 2
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/caps/round": {
+  "vars": {
+   "name": "Round",
+   "iconState": "round"
+  },
+  "parent": "/datum/sprite_accessory/caps"
+ },
+ "/datum/sprite_accessory/ears": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/ears/cat": {
+  "vars": {
+   "name": "Cat",
+   "iconState": "cat",
+   "hasinner": 1,
+   "colorSrc": 2
+  },
+  "parent": "/datum/sprite_accessory/ears"
+ },
+ "/datum/sprite_accessory/ears/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/ears"
+ },
+ "/datum/sprite_accessory/facial_hair": {
+  "vars": {
+   "icon": "icons/mob/human_face.dmi",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/facial_hair/abe": {
+  "vars": {
+   "name": "Beard (Abraham Lincoln)",
+   "iconState": "facial_abe"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/brokenman": {
+  "vars": {
+   "name": "Beard (Broken Man)",
+   "iconState": "facial_brokenman"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/chaplin": {
+  "vars": {
+   "name": "Moustache (Square)",
+   "iconState": "facial_chaplin"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/chinlessbeard": {
+  "vars": {
+   "name": "Beard (Chinless Beard)",
+   "iconState": "facial_chinlessbeard"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/chinstrap": {
+  "vars": {
+   "name": "Beard (Chinstrap)",
+   "iconState": "facial_chin"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/croppedfullbeard": {
+  "vars": {
+   "name": "Beard (Cropped Fullbeard)",
+   "iconState": "facial_croppedfullbeard"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/dwarf": {
+  "vars": {
+   "name": "Beard (Dwarf)",
+   "iconState": "facial_dwarf"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/elvis": {
+  "vars": {
+   "name": "Sideburns (Elvis)",
+   "iconState": "facial_elvis"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/fiveoclock": {
+  "vars": {
+   "name": "Beard (Five o Clock Shadow)",
+   "iconState": "facial_fiveoclock"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/fiveoclockm": {
+  "vars": {
+   "name": "Beard (Five o Clock Moustache)",
+   "iconState": "facial_5oclockmoustache"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/fu": {
+  "vars": {
+   "name": "Moustache (Fu Manchu)",
+   "iconState": "facial_fumanchu"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/fullbeard": {
+  "vars": {
+   "name": "Beard (Full)",
+   "iconState": "facial_fullbeard"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/gt": {
+  "vars": {
+   "name": "Beard (Goatee)",
+   "iconState": "facial_gt"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/hip": {
+  "vars": {
+   "name": "Beard (Hipster)",
+   "iconState": "facial_hip"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/hogan": {
+  "vars": {
+   "name": "Moustache (Hulk Hogan)",
+   "iconState": "facial_hogan"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/jensen": {
+  "vars": {
+   "name": "Beard (Jensen)",
+   "iconState": "facial_jensen"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/longbeard": {
+  "vars": {
+   "name": "Beard (Long)",
+   "iconState": "facial_longbeard"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/martialartist": {
+  "vars": {
+   "name": "Beard (Martial Artist)",
+   "iconState": "facial_martialartist"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/moonshiner": {
+  "vars": {
+   "name": "Beard (Moonshiner)",
+   "iconState": "facial_moonshiner"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/moustache": {
+  "vars": {
+   "name": "Moustache",
+   "iconState": "facial_moustache"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/mutton": {
+  "vars": {
+   "name": "Sideburns (Mutton Chops)",
+   "iconState": "facial_mutton"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/muttonmus": {
+  "vars": {
+   "name": "Beard (Muttonmus)",
+   "iconState": "facial_muttonmus"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/neckbeard": {
+  "vars": {
+   "name": "Beard (Neckbeard)",
+   "iconState": "facial_neckbeard"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/pencilstache": {
+  "vars": {
+   "name": "Moustache (Pencilstache)",
+   "iconState": "facial_pencilstache"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/selleck": {
+  "vars": {
+   "name": "Moustache (Selleck)",
+   "iconState": "facial_selleck"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/sevenoclock": {
+  "vars": {
+   "name": "Beard (Seven o Clock Shadow)",
+   "iconState": "facial_7oclock"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/sevenoclockm": {
+  "vars": {
+   "name": "Beard (Seven o Clock Moustache)",
+   "iconState": "facial_7oclockmoustache"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/shaved": {
+  "vars": {
+   "name": "Shaved",
+   "iconState": null,
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/sideburn": {
+  "vars": {
+   "name": "Sideburns",
+   "iconState": "facial_sideburn"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/smallstache": {
+  "vars": {
+   "name": "Moustache (Smallstache)",
+   "iconState": "facial_smallstache"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/threeoclock": {
+  "vars": {
+   "name": "Beard (Three o Clock Shadow)",
+   "iconState": "facial_3oclock"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/vandyke": {
+  "vars": {
+   "name": "Moustache (Van Dyke)",
+   "iconState": "facial_vandyke"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/vlongbeard": {
+  "vars": {
+   "name": "Beard (Very Long)",
+   "iconState": "facial_wise"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/volaju": {
+  "vars": {
+   "name": "Beard (Volaju)",
+   "iconState": "facial_volaju"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/walrus": {
+  "vars": {
+   "name": "Moustache (Walrus)",
+   "iconState": "facial_walrus"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/facial_hair/watson": {
+  "vars": {
+   "name": "Moustache (Watson)",
+   "iconState": "facial_watson"
+  },
+  "parent": "/datum/sprite_accessory/facial_hair"
+ },
+ "/datum/sprite_accessory/frills": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/frills/aquatic": {
+  "vars": {
+   "name": "Aquatic",
+   "iconState": "aqua"
+  },
+  "parent": "/datum/sprite_accessory/frills"
+ },
+ "/datum/sprite_accessory/frills/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/frills"
+ },
+ "/datum/sprite_accessory/frills/short": {
+  "vars": {
+   "name": "Short",
+   "iconState": "short"
+  },
+  "parent": "/datum/sprite_accessory/frills"
+ },
+ "/datum/sprite_accessory/frills/simple": {
+  "vars": {
+   "name": "Simple",
+   "iconState": "simple"
+  },
+  "parent": "/datum/sprite_accessory/frills"
+ },
+ "/datum/sprite_accessory/hair": {
+  "vars": {
+   "icon": "icons/mob/human_face.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/hair/Joestar": {
+  "vars": {
+   "name": "Joestar",
+   "iconState": "hair_joestar"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/afro": {
+  "vars": {
+   "name": "Afro",
+   "iconState": "hair_afro"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/afro2": {
+  "vars": {
+   "name": "Afro 2",
+   "iconState": "hair_afro2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/afro_large": {
+  "vars": {
+   "name": "Afro (Large)",
+   "iconState": "hair_bigafro"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/antenna": {
+  "vars": {
+   "name": "Ahoge",
+   "iconState": "hair_antenna"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bald": {
+  "vars": {
+   "name": "Bald",
+   "iconState": null
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/baldfade": {
+  "vars": {
+   "name": "Fade (Bald)",
+   "iconState": "hair_baldfade"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/balding": {
+  "vars": {
+   "name": "Balding Hair",
+   "iconState": "hair_e"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bedhead": {
+  "vars": {
+   "name": "Bedhead",
+   "iconState": "hair_bedhead"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bedhead2": {
+  "vars": {
+   "name": "Bedhead 2",
+   "iconState": "hair_bedheadv2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bedhead3": {
+  "vars": {
+   "name": "Bedhead 3",
+   "iconState": "hair_bedheadv3"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bedheadfloorlength": {
+  "vars": {
+   "name": "Floorlength Bedhead",
+   "iconState": "hair_floorlength_bedhead"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bedheadlong": {
+  "vars": {
+   "name": "Long Bedhead",
+   "iconState": "hair_long_bedhead"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/beehive": {
+  "vars": {
+   "name": "Beehive",
+   "iconState": "hair_beehive"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/beehive2": {
+  "vars": {
+   "name": "Beehive 2",
+   "iconState": "hair_beehivev2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bigflattop": {
+  "vars": {
+   "name": "Flat Top (Big)",
+   "iconState": "hair_bigflattop"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bigpompadour": {
+  "vars": {
+   "name": "Pompadour (Big)",
+   "iconState": "hair_bigpompadour"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bob": {
+  "vars": {
+   "name": "Bob Hair",
+   "iconState": "hair_bob"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bob2": {
+  "vars": {
+   "name": "Bob Hair 2",
+   "iconState": "hair_bob2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bob3": {
+  "vars": {
+   "name": "Bob Hair 3",
+   "iconState": "hair_bobcut"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bob4": {
+  "vars": {
+   "name": "Bob Hair 4",
+   "iconState": "hair_bob4"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bobcurl": {
+  "vars": {
+   "name": "Bobcurl",
+   "iconState": "hair_bobcurl"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/boddicker": {
+  "vars": {
+   "name": "Boddicker",
+   "iconState": "hair_boddicker"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bowlcut": {
+  "vars": {
+   "name": "Bowlcut",
+   "iconState": "hair_bowlcut"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bowlcut2": {
+  "vars": {
+   "name": "Bowlcut 2",
+   "iconState": "hair_bowlcut2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/braid": {
+  "vars": {
+   "name": "Braid (Floorlength)",
+   "iconState": "hair_braid"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/braided": {
+  "vars": {
+   "name": "Braided",
+   "iconState": "hair_braided"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/braidtail": {
+  "vars": {
+   "name": "Braided Tail",
+   "iconState": "hair_braidtail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bun": {
+  "vars": {
+   "name": "Bun Head",
+   "iconState": "hair_bun"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bun2": {
+  "vars": {
+   "name": "Bun Head 2",
+   "iconState": "hair_bunhead2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/bun3": {
+  "vars": {
+   "name": "Bun Head 3",
+   "iconState": "hair_bun3"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/business": {
+  "vars": {
+   "name": "Business Hair",
+   "iconState": "hair_business"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/business2": {
+  "vars": {
+   "name": "Business Hair 2",
+   "iconState": "hair_business2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/business3": {
+  "vars": {
+   "name": "Business Hair 3",
+   "iconState": "hair_business3"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/business4": {
+  "vars": {
+   "name": "Business Hair 4",
+   "iconState": "hair_business4"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/buzz": {
+  "vars": {
+   "name": "Buzzcut",
+   "iconState": "hair_buzzcut"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/cia": {
+  "vars": {
+   "name": "CIA",
+   "iconState": "hair_cia"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/coffeehouse": {
+  "vars": {
+   "name": "Coffee House",
+   "iconState": "hair_coffeehouse"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/combover": {
+  "vars": {
+   "name": "Combover",
+   "iconState": "hair_combover"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/cornrowbraid": {
+  "vars": {
+   "name": "Cornrow Braid",
+   "iconState": "hair_cornrowbraid"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/cornrowbun": {
+  "vars": {
+   "name": "Cornrow Bun",
+   "iconState": "hair_cornrowbun"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/cornrowdualtail": {
+  "vars": {
+   "name": "Cornrow Tail",
+   "iconState": "hair_cornrowtail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/cornrows1": {
+  "vars": {
+   "name": "Cornrows",
+   "iconState": "hair_cornrows"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/cornrows2": {
+  "vars": {
+   "name": "Cornrows 2",
+   "iconState": "hair_cornrows2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/countryponytail": {
+  "vars": {
+   "name": "Ponytail (Country)",
+   "iconState": "hair_country"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/crew": {
+  "vars": {
+   "name": "Crewcut",
+   "iconState": "hair_crewcut"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/curls": {
+  "vars": {
+   "name": "Curls",
+   "iconState": "hair_curls"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/cut": {
+  "vars": {
+   "name": "Cut Hair",
+   "iconState": "hair_c"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/dandpompadour": {
+  "vars": {
+   "name": "Dandy Pompadour",
+   "iconState": "hair_dandypompadour"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/devillock": {
+  "vars": {
+   "name": "Devil Lock",
+   "iconState": "hair_devilock"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/doublebun": {
+  "vars": {
+   "name": "Double Bun",
+   "iconState": "hair_doublebun"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/dreadlocks": {
+  "vars": {
+   "name": "Dreadlocks",
+   "iconState": "hair_dreads"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/drillhair": {
+  "vars": {
+   "name": "Drillruru",
+   "iconState": "hair_drillruru"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/drillhairextended": {
+  "vars": {
+   "name": "Drill Hair (Extended)",
+   "iconState": "hair_drillhairextended"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/emo": {
+  "vars": {
+   "name": "Emo",
+   "iconState": "hair_emo"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/emofrine": {
+  "vars": {
+   "name": "Emo Fringe",
+   "iconState": "hair_emofringe"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/fag": {
+  "vars": {
+   "name": "Flow Hair",
+   "iconState": "hair_f"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/father": {
+  "vars": {
+   "name": "Father",
+   "iconState": "hair_father"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/feather": {
+  "vars": {
+   "name": "Feather",
+   "iconState": "hair_feather"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/flair": {
+  "vars": {
+   "name": "Flair",
+   "iconState": "hair_flair"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/fringetail": {
+  "vars": {
+   "name": "Ponytail (Fringe)",
+   "iconState": "hair_fringetail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/front_braid": {
+  "vars": {
+   "name": "Braided Front",
+   "iconState": "hair_braidfront"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/gelled": {
+  "vars": {
+   "name": "Gelled Back",
+   "iconState": "hair_gelled"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/gentle": {
+  "vars": {
+   "name": "Gentle",
+   "iconState": "hair_gentle"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/halfbang": {
+  "vars": {
+   "name": "Half-banged Hair",
+   "iconState": "hair_halfbang"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/halfbang2": {
+  "vars": {
+   "name": "Half-banged Hair 2",
+   "iconState": "hair_halfbang2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/halfshaved": {
+  "vars": {
+   "name": "Half-shaved",
+   "iconState": "hair_halfshaved"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/hedgehog": {
+  "vars": {
+   "name": "Hedgehog Hair",
+   "iconState": "hair_hedgehog"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/highfade": {
+  "vars": {
+   "name": "Fade (High)",
+   "iconState": "hair_highfade"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/highponytail": {
+  "vars": {
+   "name": "Ponytail (High)",
+   "iconState": "hair_highponytail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/himecut": {
+  "vars": {
+   "name": "Hime Cut",
+   "iconState": "hair_himecut"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/himecut2": {
+  "vars": {
+   "name": "Hime Cut 2",
+   "iconState": "hair_himecut2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/himeup": {
+  "vars": {
+   "name": "Hime Updo",
+   "iconState": "hair_himeup"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/hitop": {
+  "vars": {
+   "name": "Hitop",
+   "iconState": "hair_hitop"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/jade": {
+  "vars": {
+   "name": "Jade",
+   "iconState": "hair_jade"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/jensen": {
+  "vars": {
+   "name": "Jensen Hair",
+   "iconState": "hair_jensen"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/kagami": {
+  "vars": {
+   "name": "Pigtails",
+   "iconState": "hair_kagami"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/keanu": {
+  "vars": {
+   "name": "Keanu Hair",
+   "iconState": "hair_keanu"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/kusangi": {
+  "vars": {
+   "name": "Kusanagi Hair",
+   "iconState": "hair_kusanagi"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/largebun": {
+  "vars": {
+   "name": "Bun (Large)",
+   "iconState": "hair_largebun"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/long": {
+  "vars": {
+   "name": "Long Hair 1",
+   "iconState": "hair_long"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/long2": {
+  "vars": {
+   "name": "Long Hair 2",
+   "iconState": "hair_long2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/long3": {
+  "vars": {
+   "name": "Long Hair 3",
+   "iconState": "hair_long3"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/long_over_eye": {
+  "vars": {
+   "name": "Long Over Eye",
+   "iconState": "hair_longovereye"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/longbangs": {
+  "vars": {
+   "name": "Long Bangs",
+   "iconState": "hair_lbangs"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/longemo": {
+  "vars": {
+   "name": "Long Emo",
+   "iconState": "hair_longemo"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/longer": {
+  "vars": {
+   "name": "Very Long Hair",
+   "iconState": "hair_vlong"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/longest": {
+  "vars": {
+   "name": "Very Long Hair 2",
+   "iconState": "hair_longest"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/longest2": {
+  "vars": {
+   "name": "Very Long Over Eye",
+   "iconState": "hair_longest2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/longestalt": {
+  "vars": {
+   "name": "Very Long with Fringe",
+   "iconState": "hair_vlongfringe"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/longfringe": {
+  "vars": {
+   "name": "Long Fringe",
+   "iconState": "hair_longfringe"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/longponytail": {
+  "vars": {
+   "name": "Ponytail (Long)",
+   "iconState": "hair_longstraightponytail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/lowbraid": {
+  "vars": {
+   "name": "Braid (Low)",
+   "iconState": "hair_hbraid"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/lowfade": {
+  "vars": {
+   "name": "Fade (Low)",
+   "iconState": "hair_lowfade"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/manbun": {
+  "vars": {
+   "name": "Bun (Manbun)",
+   "iconState": "hair_manbun"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/medfade": {
+  "vars": {
+   "name": "Fade (Medium)",
+   "iconState": "hair_medfade"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/megaeyebrows": {
+  "vars": {
+   "name": "Mega Eyebrows",
+   "iconState": "hair_megaeyebrows"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/messy": {
+  "vars": {
+   "name": "Messy",
+   "iconState": "hair_messy"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/modern": {
+  "vars": {
+   "name": "Modern",
+   "iconState": "hair_modern"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/mohawk": {
+  "vars": {
+   "name": "Mohawk",
+   "iconState": "hair_d"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/mulder": {
+  "vars": {
+   "name": "Mulder",
+   "iconState": "hair_mulder"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/nitori": {
+  "vars": {
+   "name": "Nitori",
+   "iconState": "hair_nitori"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/nofade": {
+  "vars": {
+   "name": "Fade (None)",
+   "iconState": "hair_nofade"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/not_floorlength_braid": {
+  "vars": {
+   "name": "Braid (High)",
+   "iconState": "hair_braid2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/odango": {
+  "vars": {
+   "name": "Odango",
+   "iconState": "hair_odango"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ombre": {
+  "vars": {
+   "name": "Ombre",
+   "iconState": "hair_ombre"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/oneshoulder": {
+  "vars": {
+   "name": "One Shoulder",
+   "iconState": "hair_oneshoulder"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/over_eye": {
+  "vars": {
+   "name": "Over Eye",
+   "iconState": "hair_shortovereye"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/oxton": {
+  "vars": {
+   "name": "Oxton",
+   "iconState": "hair_oxton"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/parted": {
+  "vars": {
+   "name": "Parted",
+   "iconState": "hair_parted"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/partedside": {
+  "vars": {
+   "name": "Parted (Side)",
+   "iconState": "hair_part"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/pigtail": {
+  "vars": {
+   "name": "Pigtails 2",
+   "iconState": "hair_pigtails"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/pigtail2": {
+  "vars": {
+   "name": "Pigtails 3",
+   "iconState": "hair_pigtails2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/pixie": {
+  "vars": {
+   "name": "Pixie Cut",
+   "iconState": "hair_pixie"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/pompadour": {
+  "vars": {
+   "name": "Pompadour",
+   "iconState": "hair_pompadour"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ponytail1": {
+  "vars": {
+   "name": "Ponytail",
+   "iconState": "hair_ponytail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ponytail2": {
+  "vars": {
+   "name": "Ponytail 2",
+   "iconState": "hair_ponytail2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ponytail3": {
+  "vars": {
+   "name": "Ponytail 3",
+   "iconState": "hair_ponytail3"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ponytail4": {
+  "vars": {
+   "name": "Ponytail 4",
+   "iconState": "hair_ponytail4"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ponytail5": {
+  "vars": {
+   "name": "Ponytail 5",
+   "iconState": "hair_ponytail5"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ponytail6": {
+  "vars": {
+   "name": "Ponytail 6",
+   "iconState": "hair_ponytail6"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ponytail7": {
+  "vars": {
+   "name": "Ponytail 7",
+   "iconState": "hair_ponytail7"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/poofy": {
+  "vars": {
+   "name": "Poofy",
+   "iconState": "hair_poofy"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/protagonist": {
+  "vars": {
+   "name": "Slightly Long Hair",
+   "iconState": "hair_protagonist"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/quiff": {
+  "vars": {
+   "name": "Quiff",
+   "iconState": "hair_quiff"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/reversemohawk": {
+  "vars": {
+   "name": "Mohawk (Reverse)",
+   "iconState": "hair_reversemohawk"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/ronin": {
+  "vars": {
+   "name": "Ronin",
+   "iconState": "hair_ronin"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/rosa": {
+  "vars": {
+   "name": "Short Hair Rosa",
+   "iconState": "hair_rosa"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/sargeant": {
+  "vars": {
+   "name": "Flat Top",
+   "iconState": "hair_sargeant"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shaved": {
+  "vars": {
+   "name": "Shaved",
+   "iconState": "hair_shaved"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shavedmohawk": {
+  "vars": {
+   "name": "Mohawk (Unshaven)",
+   "iconState": "hair_unshaven_mohawk"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shavedpart": {
+  "vars": {
+   "name": "Shaved Part",
+   "iconState": "hair_shavedpart"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/short": {
+  "vars": {
+   "name": "Short Hair",
+   "iconState": "hair_a"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shortbangs": {
+  "vars": {
+   "name": "Short Bangs",
+   "iconState": "hair_shortbangs"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shortbraid": {
+  "vars": {
+   "name": "Braid (Short)",
+   "iconState": "hair_shortbraid"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shorthair2": {
+  "vars": {
+   "name": "Short Hair 2",
+   "iconState": "hair_shorthair2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shorthair3": {
+  "vars": {
+   "name": "Short Hair 3",
+   "iconState": "hair_shorthair3"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shorthair4": {
+  "vars": {
+   "name": "Short Hair 4",
+   "iconState": "hair_d"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shorthair5": {
+  "vars": {
+   "name": "Short Hair 5",
+   "iconState": "hair_e"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shorthair6": {
+  "vars": {
+   "name": "Short Hair 6",
+   "iconState": "hair_f"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shorthair7": {
+  "vars": {
+   "name": "Short Hair 7",
+   "iconState": "hair_shorthairg"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shorthaireighties": {
+  "vars": {
+   "name": "Short Hair 80s",
+   "iconState": "hair_80s"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shorthime": {
+  "vars": {
+   "name": "Hime Cut (Short)",
+   "iconState": "hair_shorthime"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/shoulderlength": {
+  "vars": {
+   "name": "Shoulder-length Hair",
+   "iconState": "hair_b"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/sidecut": {
+  "vars": {
+   "name": "Sidecut",
+   "iconState": "hair_sidecut"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/sidepartlongalt": {
+  "vars": {
+   "name": "Long Side Part",
+   "iconState": "hair_longsidepart"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/sidetail": {
+  "vars": {
+   "name": "Ponytail (Side)",
+   "iconState": "hair_sidetail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/sidetail2": {
+  "vars": {
+   "name": "Ponytail (Side) 2",
+   "iconState": "hair_sidetail2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/sidetail3": {
+  "vars": {
+   "name": "Ponytail (Side) 3",
+   "iconState": "hair_sidetail3"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/sidetail4": {
+  "vars": {
+   "name": "Ponytail (Side) 4",
+   "iconState": "hair_sidetail4"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/skinhead": {
+  "vars": {
+   "name": "Skinhead",
+   "iconState": "hair_skinhead"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/spiky": {
+  "vars": {
+   "name": "Spiky",
+   "iconState": "hair_spikey"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/spiky2": {
+  "vars": {
+   "name": "Spiky 2",
+   "iconState": "hair_spiky"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/spiky3": {
+  "vars": {
+   "name": "Spiky 3",
+   "iconState": "hair_spiky2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/spikyponytail": {
+  "vars": {
+   "name": "Ponytail (Spiky)",
+   "iconState": "hair_spikyponytail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/stail": {
+  "vars": {
+   "name": "Ponytail (Short)",
+   "iconState": "hair_stail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/swept": {
+  "vars": {
+   "name": "Swept Back Hair",
+   "iconState": "hair_swept"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/swept2": {
+  "vars": {
+   "name": "Swept Back Hair 2",
+   "iconState": "hair_swept2"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/thinning": {
+  "vars": {
+   "name": "Thinning",
+   "iconState": "hair_thinning"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/thinningfront": {
+  "vars": {
+   "name": "Thinning (Front)",
+   "iconState": "hair_thinningfront"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/thinningrear": {
+  "vars": {
+   "name": "Thinning (Rear)",
+   "iconState": "hair_thinningrear"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/tightbun": {
+  "vars": {
+   "name": "Bun (Tight)",
+   "iconState": "hair_tightbun"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/topknot": {
+  "vars": {
+   "name": "Topknot",
+   "iconState": "hair_topknot"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/tressshoulder": {
+  "vars": {
+   "name": "Tress Shoulder",
+   "iconState": "hair_tressshoulder"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/trimflat": {
+  "vars": {
+   "name": "Trim Flat",
+   "iconState": "hair_trimflat"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/trimmed": {
+  "vars": {
+   "name": "Trimmed",
+   "iconState": "hair_trimmed"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/twintails": {
+  "vars": {
+   "name": "Twintails",
+   "iconState": "hair_twintail"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/undercut": {
+  "vars": {
+   "name": "Undercut",
+   "iconState": "hair_undercut"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/undercutleft": {
+  "vars": {
+   "name": "Undercut Left",
+   "iconState": "hair_undercutleft"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/undercutright": {
+  "vars": {
+   "name": "Undercut Right",
+   "iconState": "hair_undercutright"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/unkept": {
+  "vars": {
+   "name": "Unkept",
+   "iconState": "hair_unkept"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/updo": {
+  "vars": {
+   "name": "Updo",
+   "iconState": "hair_updo"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/veryshortovereye": {
+  "vars": {
+   "name": "Very Short Over Eye",
+   "iconState": "hair_veryshortovereyealternate"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/volaju": {
+  "vars": {
+   "name": "Volaju",
+   "iconState": "hair_volaju"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/hair/wisp": {
+  "vars": {
+   "name": "Wisp",
+   "iconState": "hair_wisp"
+  },
+  "parent": "/datum/sprite_accessory/hair"
+ },
+ "/datum/sprite_accessory/horns": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/horns/angler": {
+  "vars": {
+   "name": "Angeler",
+   "iconState": "angler"
+  },
+  "parent": "/datum/sprite_accessory/horns"
+ },
+ "/datum/sprite_accessory/horns/curled": {
+  "vars": {
+   "name": "Curled",
+   "iconState": "curled"
+  },
+  "parent": "/datum/sprite_accessory/horns"
+ },
+ "/datum/sprite_accessory/horns/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/horns"
+ },
+ "/datum/sprite_accessory/horns/ram": {
+  "vars": {
+   "name": "Ram",
+   "iconState": "ram"
+  },
+  "parent": "/datum/sprite_accessory/horns"
+ },
+ "/datum/sprite_accessory/horns/short": {
+  "vars": {
+   "name": "Short",
+   "iconState": "short"
+  },
+  "parent": "/datum/sprite_accessory/horns"
+ },
+ "/datum/sprite_accessory/horns/simple": {
+  "vars": {
+   "name": "Simple",
+   "iconState": "simple"
+  },
+  "parent": "/datum/sprite_accessory/horns"
+ },
+ "/datum/sprite_accessory/legs": {
+  "vars": {
+   "icon": null
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/legs/digitigrade_lizard": {
+  "vars": {
+   "name": "Digitigrade Legs"
+  },
+  "parent": "/datum/sprite_accessory/legs"
+ },
+ "/datum/sprite_accessory/legs/none": {
+  "vars": {
+   "name": "Normal Legs"
+  },
+  "parent": "/datum/sprite_accessory/legs"
+ },
+ "/datum/sprite_accessory/moth_markings": {
+  "vars": {
+   "icon": "icons/mob/moth_markings.dmi",
+   "colorSrc": null
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/moth_markings/deathhead": {
+  "vars": {
+   "name": "Deathshead",
+   "iconState": "deathhead"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/firewatch": {
+  "vars": {
+   "name": "Firewatch",
+   "iconState": "firewatch"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/gothic": {
+  "vars": {
+   "name": "Gothic",
+   "iconState": "gothic"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/lovers": {
+  "vars": {
+   "name": "Lovers",
+   "iconState": "lovers"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/moonfly": {
+  "vars": {
+   "name": "Moon Fly",
+   "iconState": "moonfly"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/poison": {
+  "vars": {
+   "name": "Poison",
+   "iconState": "poison"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/punished": {
+  "vars": {
+   "name": "Punished",
+   "iconState": "punished"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/ragged": {
+  "vars": {
+   "name": "Ragged",
+   "iconState": "ragged"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/reddish": {
+  "vars": {
+   "name": "Reddish",
+   "iconState": "reddish"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/royal": {
+  "vars": {
+   "name": "Royal",
+   "iconState": "royal"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_markings/whitefly": {
+  "vars": {
+   "name": "White Fly",
+   "iconState": "whitefly"
+  },
+  "parent": "/datum/sprite_accessory/moth_markings"
+ },
+ "/datum/sprite_accessory/moth_wings": {
+  "vars": {
+   "icon": "icons/mob/wings.dmi",
+   "colorSrc": null
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/moth_wings/atlas": {
+  "vars": {
+   "name": "Atlas",
+   "iconState": "atlas"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/deathhead": {
+  "vars": {
+   "name": "Deathshead",
+   "iconState": "deathhead"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/firewatch": {
+  "vars": {
+   "name": "Firewatch",
+   "iconState": "firewatch"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/gothic": {
+  "vars": {
+   "name": "Gothic",
+   "iconState": "gothic"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/lovers": {
+  "vars": {
+   "name": "Lovers",
+   "iconState": "lovers"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/luna": {
+  "vars": {
+   "name": "Luna",
+   "iconState": "luna"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/monarch": {
+  "vars": {
+   "name": "Monarch",
+   "iconState": "monarch"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/moonfly": {
+  "vars": {
+   "name": "Moon Fly",
+   "iconState": "moonfly"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/plain": {
+  "vars": {
+   "name": "Plain",
+   "iconState": "plain"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/poison": {
+  "vars": {
+   "name": "Poison",
+   "iconState": "poison"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/punished": {
+  "vars": {
+   "name": "Burnt Off",
+   "iconState": "punished",
+   "locked": true
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/ragged": {
+  "vars": {
+   "name": "Ragged",
+   "iconState": "ragged"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/reddish": {
+  "vars": {
+   "name": "Reddish",
+   "iconState": "redish"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/royal": {
+  "vars": {
+   "name": "Royal",
+   "iconState": "royal"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/snow": {
+  "vars": {
+   "name": "Snow",
+   "iconState": "snow"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/moth_wings/whitefly": {
+  "vars": {
+   "name": "White Fly",
+   "iconState": "whitefly"
+  },
+  "parent": "/datum/sprite_accessory/moth_wings"
+ },
+ "/datum/sprite_accessory/snouts": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/snouts/round": {
+  "vars": {
+   "name": "Round",
+   "iconState": "round"
+  },
+  "parent": "/datum/sprite_accessory/snouts"
+ },
+ "/datum/sprite_accessory/snouts/roundlight": {
+  "vars": {
+   "name": "Round + Light",
+   "iconState": "roundlight"
+  },
+  "parent": "/datum/sprite_accessory/snouts"
+ },
+ "/datum/sprite_accessory/snouts/sharp": {
+  "vars": {
+   "name": "Sharp",
+   "iconState": "sharp"
+  },
+  "parent": "/datum/sprite_accessory/snouts"
+ },
+ "/datum/sprite_accessory/snouts/sharplight": {
+  "vars": {
+   "name": "Sharp + Light",
+   "iconState": "sharplight"
+  },
+  "parent": "/datum/sprite_accessory/snouts"
+ },
+ "/datum/sprite_accessory/socks": {
+  "vars": {
+   "icon": "icons/mob/underwear.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/socks/bee_knee": {
+  "vars": {
+   "name": "Knee-high (Bee)",
+   "iconState": "bee_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/bee_thigh": {
+  "vars": {
+   "name": "Thigh-high (Bee)",
+   "iconState": "bee_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/black_knee": {
+  "vars": {
+   "name": "Knee-high (Black)",
+   "iconState": "black_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/black_norm": {
+  "vars": {
+   "name": "Normal (Black)",
+   "iconState": "black_norm"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/black_short": {
+  "vars": {
+   "name": "Short (Black)",
+   "iconState": "black_short"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/black_thigh": {
+  "vars": {
+   "name": "Thigh-high (Black)",
+   "iconState": "black_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/commie_knee": {
+  "vars": {
+   "name": "Knee-High (Commie)",
+   "iconState": "commie_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/commie_thigh": {
+  "vars": {
+   "name": "Thigh-high (Commie)",
+   "iconState": "commie_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/nude": {
+  "vars": {
+   "name": "Nude",
+   "iconState": null
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/pantyhose": {
+  "vars": {
+   "name": "Pantyhose",
+   "iconState": "pantyhose"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/rainbow_knee": {
+  "vars": {
+   "name": "Knee-high (Rainbow)",
+   "iconState": "rainbow_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/rainbow_thigh": {
+  "vars": {
+   "name": "Thigh-high (Rainbow)",
+   "iconState": "rainbow_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/stockings_blue": {
+  "vars": {
+   "name": "Stockings (Blue)",
+   "iconState": "stockings_blue"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/stockings_cyan": {
+  "vars": {
+   "name": "Stockings (Cyan)",
+   "iconState": "stockings_cyan"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/stockings_dpink": {
+  "vars": {
+   "name": "Stockings (Dark Pink)",
+   "iconState": "stockings_dpink"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/stockings_green": {
+  "vars": {
+   "name": "Stockings (Green)",
+   "iconState": "stockings_black"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/stockings_orange": {
+  "vars": {
+   "name": "Stockings (Orange)",
+   "iconState": "stockings_orange"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/stockings_programmer": {
+  "vars": {
+   "name": "Stockings (Programmer)",
+   "iconState": "stockings_lpink"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/stockings_purple": {
+  "vars": {
+   "name": "Stockings (Purple)",
+   "iconState": "stockings_purple"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/stockings_yellow": {
+  "vars": {
+   "name": "Stockings (Yellow)",
+   "iconState": "stockings_yellow"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/striped_knee": {
+  "vars": {
+   "name": "Knee-high (Striped)",
+   "iconState": "striped_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/striped_thigh": {
+  "vars": {
+   "name": "Thigh-high (Striped)",
+   "iconState": "striped_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/thin_knee": {
+  "vars": {
+   "name": "Knee-high (Thin)",
+   "iconState": "thin_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/thin_thigh": {
+  "vars": {
+   "name": "Thigh-high (Thin)",
+   "iconState": "thin_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/uk_knee": {
+  "vars": {
+   "name": "Knee-High (UK)",
+   "iconState": "uk_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/uk_thigh": {
+  "vars": {
+   "name": "Thigh-high (UK)",
+   "iconState": "uk_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/usa_knee": {
+  "vars": {
+   "name": "Knee-High (Freedom)",
+   "iconState": "assblastusa_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/usa_thigh": {
+  "vars": {
+   "name": "Thigh-high (Freedom)",
+   "iconState": "assblastusa_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/white_knee": {
+  "vars": {
+   "name": "Knee-high (White)",
+   "iconState": "white_knee"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/white_norm": {
+  "vars": {
+   "name": "Normal (White)",
+   "iconState": "white_norm"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/white_short": {
+  "vars": {
+   "name": "Short (White)",
+   "iconState": "white_short"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/socks/white_thigh": {
+  "vars": {
+   "name": "Thigh-high (White)",
+   "iconState": "white_thigh"
+  },
+  "parent": "/datum/sprite_accessory/socks"
+ },
+ "/datum/sprite_accessory/spines": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/spines/aqautic": {
+  "vars": {
+   "name": "Aquatic",
+   "iconState": "aqua"
+  },
+  "parent": "/datum/sprite_accessory/spines"
+ },
+ "/datum/sprite_accessory/spines/long": {
+  "vars": {
+   "name": "Long",
+   "iconState": "long"
+  },
+  "parent": "/datum/sprite_accessory/spines"
+ },
+ "/datum/sprite_accessory/spines/longmeme": {
+  "vars": {
+   "name": "Long + Membrane",
+   "iconState": "longmeme"
+  },
+  "parent": "/datum/sprite_accessory/spines"
+ },
+ "/datum/sprite_accessory/spines/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/spines"
+ },
+ "/datum/sprite_accessory/spines/short": {
+  "vars": {
+   "name": "Short",
+   "iconState": "short"
+  },
+  "parent": "/datum/sprite_accessory/spines"
+ },
+ "/datum/sprite_accessory/spines/shortmeme": {
+  "vars": {
+   "name": "Short + Membrane",
+   "iconState": "shortmeme"
+  },
+  "parent": "/datum/sprite_accessory/spines"
+ },
+ "/datum/sprite_accessory/spines_animated": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/spines_animated/aqautic": {
+  "vars": {
+   "name": "Aquatic",
+   "iconState": "aqua"
+  },
+  "parent": "/datum/sprite_accessory/spines_animated"
+ },
+ "/datum/sprite_accessory/spines_animated/long": {
+  "vars": {
+   "name": "Long",
+   "iconState": "long"
+  },
+  "parent": "/datum/sprite_accessory/spines_animated"
+ },
+ "/datum/sprite_accessory/spines_animated/longmeme": {
+  "vars": {
+   "name": "Long + Membrane",
+   "iconState": "longmeme"
+  },
+  "parent": "/datum/sprite_accessory/spines_animated"
+ },
+ "/datum/sprite_accessory/spines_animated/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/spines_animated"
+ },
+ "/datum/sprite_accessory/spines_animated/short": {
+  "vars": {
+   "name": "Short",
+   "iconState": "short"
+  },
+  "parent": "/datum/sprite_accessory/spines_animated"
+ },
+ "/datum/sprite_accessory/spines_animated/shortmeme": {
+  "vars": {
+   "name": "Short + Membrane",
+   "iconState": "shortmeme"
+  },
+  "parent": "/datum/sprite_accessory/spines_animated"
+ },
+ "/datum/sprite_accessory/tails": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/tails/human": {
+  "vars": {},
+  "parent": "/datum/sprite_accessory/tails"
+ },
+ "/datum/sprite_accessory/tails/human/cat": {
+  "vars": {
+   "name": "Cat",
+   "iconState": "cat",
+   "colorSrc": 2
+  },
+  "parent": "/datum/sprite_accessory/tails/human"
+ },
+ "/datum/sprite_accessory/tails/human/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/tails/human"
+ },
+ "/datum/sprite_accessory/tails/lizard": {
+  "vars": {},
+  "parent": "/datum/sprite_accessory/tails"
+ },
+ "/datum/sprite_accessory/tails/lizard/dtiger": {
+  "vars": {
+   "name": "Dark Tiger",
+   "iconState": "dtiger"
+  },
+  "parent": "/datum/sprite_accessory/tails/lizard"
+ },
+ "/datum/sprite_accessory/tails/lizard/ltiger": {
+  "vars": {
+   "name": "Light Tiger",
+   "iconState": "ltiger"
+  },
+  "parent": "/datum/sprite_accessory/tails/lizard"
+ },
+ "/datum/sprite_accessory/tails/lizard/smooth": {
+  "vars": {
+   "name": "Smooth",
+   "iconState": "smooth"
+  },
+  "parent": "/datum/sprite_accessory/tails/lizard"
+ },
+ "/datum/sprite_accessory/tails/lizard/spikes": {
+  "vars": {
+   "name": "Spikes",
+   "iconState": "spikes"
+  },
+  "parent": "/datum/sprite_accessory/tails/lizard"
+ },
+ "/datum/sprite_accessory/tails_animated": {
+  "vars": {
+   "icon": "icons/mob/mutant_bodyparts.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/tails_animated/human": {
+  "vars": {},
+  "parent": "/datum/sprite_accessory/tails_animated"
+ },
+ "/datum/sprite_accessory/tails_animated/human/cat": {
+  "vars": {
+   "name": "Cat",
+   "iconState": "cat",
+   "colorSrc": 2
+  },
+  "parent": "/datum/sprite_accessory/tails_animated/human"
+ },
+ "/datum/sprite_accessory/tails_animated/human/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/tails_animated/human"
+ },
+ "/datum/sprite_accessory/tails_animated/lizard": {
+  "vars": {},
+  "parent": "/datum/sprite_accessory/tails_animated"
+ },
+ "/datum/sprite_accessory/tails_animated/lizard/dtiger": {
+  "vars": {
+   "name": "Dark Tiger",
+   "iconState": "dtiger"
+  },
+  "parent": "/datum/sprite_accessory/tails_animated/lizard"
+ },
+ "/datum/sprite_accessory/tails_animated/lizard/ltiger": {
+  "vars": {
+   "name": "Light Tiger",
+   "iconState": "ltiger"
+  },
+  "parent": "/datum/sprite_accessory/tails_animated/lizard"
+ },
+ "/datum/sprite_accessory/tails_animated/lizard/smooth": {
+  "vars": {
+   "name": "Smooth",
+   "iconState": "smooth"
+  },
+  "parent": "/datum/sprite_accessory/tails_animated/lizard"
+ },
+ "/datum/sprite_accessory/tails_animated/lizard/spikes": {
+  "vars": {
+   "name": "Spikes",
+   "iconState": "spikes"
+  },
+  "parent": "/datum/sprite_accessory/tails_animated/lizard"
+ },
+ "/datum/sprite_accessory/undershirt": {
+  "vars": {
+   "icon": "icons/mob/underwear.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/undershirt/alienshirt": {
+  "vars": {
+   "name": "Shirt (Alien)",
+   "iconState": "shirt_alien",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/blackshortsleeve": {
+  "vars": {
+   "name": "Short-sleeved Shirt (Black)",
+   "iconState": "blackshortsleeve",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/bluejersey": {
+  "vars": {
+   "name": "Jersey (Blue)",
+   "iconState": "shirt_bluejersey",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/bluepolo": {
+  "vars": {
+   "name": "Polo Shirt (Blue)",
+   "iconState": "bluepolo",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/blueshirt": {
+  "vars": {
+   "name": "Shirt (Blue)",
+   "iconState": "shirt_blue",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/blueshirtsport": {
+  "vars": {
+   "name": "Sports Shirt (Blue)",
+   "iconState": "blueshirtsport",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/blueshortsleeve": {
+  "vars": {
+   "name": "Short-sleeved Shirt (Blue)",
+   "iconState": "blueshortsleeve",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/clownshirt": {
+  "vars": {
+   "name": "Shirt (Clown)",
+   "iconState": "shirt_clown",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/commie": {
+  "vars": {
+   "name": "Shirt (Commie)",
+   "iconState": "shirt_commie",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/female_midriff": {
+  "vars": {
+   "name": "Tank Top (Midriff)",
+   "iconState": "tank_midriff",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/grayyellowpolo": {
+  "vars": {
+   "name": "Polo Shirt (Gray-Yellow)",
+   "iconState": "grayyellowpolo",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/greenshirt": {
+  "vars": {
+   "name": "Shirt (Green)",
+   "iconState": "shirt_green",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/greenshirtsport": {
+  "vars": {
+   "name": "Sports Shirt (Green)",
+   "iconState": "greenshirtsport",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/greenshortsleeve": {
+  "vars": {
+   "name": "Short-sleeved Shirt (Green)",
+   "iconState": "greenshortsleeve",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/ian": {
+  "vars": {
+   "name": "Shirt (Ian)",
+   "iconState": "ian",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/ilovent": {
+  "vars": {
+   "name": "Shirt (I Love NT)",
+   "iconState": "ilovent",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/lover": {
+  "vars": {
+   "name": "Shirt (Lover)",
+   "iconState": "lover",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/matroska": {
+  "vars": {
+   "name": "Shirt (Matroska)",
+   "iconState": "matroska",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/meat": {
+  "vars": {
+   "name": "Shirt (Meat)",
+   "iconState": "shirt_meat",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/mondmondjaja": {
+  "vars": {
+   "name": "Shirt (Band)",
+   "iconState": "band",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/nano": {
+  "vars": {
+   "name": "Shirt (Nanotrasen)",
+   "iconState": "shirt_nano",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/nude": {
+  "vars": {
+   "name": "Nude",
+   "iconState": null,
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/pacman": {
+  "vars": {
+   "name": "Shirt (Pogoman)",
+   "iconState": "pogoman",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/peace": {
+  "vars": {
+   "name": "Shirt (Peace)",
+   "iconState": "peace",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/purpleshortsleeve": {
+  "vars": {
+   "name": "Short-sleeved Shirt (Purple)",
+   "iconState": "purpleshortsleeve",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/question": {
+  "vars": {
+   "name": "Shirt (Question)",
+   "iconState": "shirt_question",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/redjersey": {
+  "vars": {
+   "name": "Jersey (Red)",
+   "iconState": "shirt_redjersey",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/redpolo": {
+  "vars": {
+   "name": "Polo Shirt (Red)",
+   "iconState": "redpolo",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/redshirt": {
+  "vars": {
+   "name": "Shirt (Red)",
+   "iconState": "shirt_red",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/redshirtsport": {
+  "vars": {
+   "name": "Sports Shirt (Red)",
+   "iconState": "redshirtsport",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/redtop": {
+  "vars": {
+   "name": "Top (Red)",
+   "iconState": "redtop",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/shirt_black": {
+  "vars": {
+   "name": "Shirt (Black)",
+   "iconState": "shirt_black",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/shirt_grey": {
+  "vars": {
+   "name": "Shirt (Grey)",
+   "iconState": "shirt_grey",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/shirt_white": {
+  "vars": {
+   "name": "Shirt (White)",
+   "iconState": "shirt_white",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/skull": {
+  "vars": {
+   "name": "Shirt (Skull)",
+   "iconState": "shirt_skull",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/sports_bra": {
+  "vars": {
+   "name": "Sports Bra",
+   "iconState": "sports_bra",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/sports_bra2": {
+  "vars": {
+   "name": "Sports Bra (Alt)",
+   "iconState": "sports_bra_alt",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/ss13": {
+  "vars": {
+   "name": "Shirt (SS13)",
+   "iconState": "shirt_ss13",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/stripe": {
+  "vars": {
+   "name": "Shirt (Striped)",
+   "iconState": "shirt_stripes",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tank_black": {
+  "vars": {
+   "name": "Tank Top (Black)",
+   "iconState": "tank_black",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tank_grey": {
+  "vars": {
+   "name": "Tank Top (Grey)",
+   "iconState": "tank_grey",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tank_red": {
+  "vars": {
+   "name": "Tank Top (Red)",
+   "iconState": "tank_red",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tank_white": {
+  "vars": {
+   "name": "Tank Top (White)",
+   "iconState": "tank_white",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tankfire": {
+  "vars": {
+   "name": "Tank Top (Fire)",
+   "iconState": "tank_fire",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tankstripe": {
+  "vars": {
+   "name": "Tank Top (Striped)",
+   "iconState": "tank_stripes",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tiedye": {
+  "vars": {
+   "name": "Shirt (Tie-dye)",
+   "iconState": "shirt_tiedye",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tshirt_blue": {
+  "vars": {
+   "name": "T-Shirt (Blue)",
+   "iconState": "blueshirt",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tshirt_green": {
+  "vars": {
+   "name": "T-Shirt (Green)",
+   "iconState": "greenshirt",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/tshirt_red": {
+  "vars": {
+   "name": "T-Shirt (Red)",
+   "iconState": "redshirt",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/uk": {
+  "vars": {
+   "name": "Shirt (UK)",
+   "iconState": "uk",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/usa": {
+  "vars": {
+   "name": "Shirt (USA)",
+   "iconState": "shirt_assblastusa",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/whitepolo": {
+  "vars": {
+   "name": "Polo Shirt (White)",
+   "iconState": "whitepolo",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/whiteshortsleeve": {
+  "vars": {
+   "name": "Short-sleeved Shirt (White)",
+   "iconState": "whiteshortsleeve",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/whitetop": {
+  "vars": {
+   "name": "Top (White)",
+   "iconState": "whitetop",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/undershirt/yellowshirt": {
+  "vars": {
+   "name": "T-Shirt (Yellow)",
+   "iconState": "yellowshirt",
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/undershirt"
+ },
+ "/datum/sprite_accessory/underwear": {
+  "vars": {
+   "icon": "icons/mob/underwear.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/underwear/female_babyblue": {
+  "vars": {
+   "name": "Ladies' Baby-Blue",
+   "iconState": "female_babyblue",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_babydoll": {
+  "vars": {
+   "name": "Babydoll",
+   "iconState": "female_babydoll",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_black": {
+  "vars": {
+   "name": "Ladies' Black",
+   "iconState": "female_black",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_black_neko": {
+  "vars": {
+   "name": "Ladies' Black Neko",
+   "iconState": "female_neko_black",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_blackalt": {
+  "vars": {
+   "name": "Ladies' Black Sport",
+   "iconState": "female_blackalt",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_blue": {
+  "vars": {
+   "name": "Ladies' Blue",
+   "iconState": "female_blue",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_commie": {
+  "vars": {
+   "name": "Ladies' Commie",
+   "iconState": "female_commie",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_green": {
+  "vars": {
+   "name": "Ladies' Green",
+   "iconState": "female_green",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_kinky": {
+  "vars": {
+   "name": "Ladies' Kinky",
+   "iconState": "female_kinky",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_pink": {
+  "vars": {
+   "name": "Ladies' Pink",
+   "iconState": "female_pink",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_red": {
+  "vars": {
+   "name": "Ladies' Red",
+   "iconState": "female_red",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_thong": {
+  "vars": {
+   "name": "Ladies' Thong",
+   "iconState": "female_thong",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_uk": {
+  "vars": {
+   "name": "Ladies' UK",
+   "iconState": "female_uk",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_usastripe": {
+  "vars": {
+   "name": "Ladies' Freedom",
+   "iconState": "female_assblastusa",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_white": {
+  "vars": {
+   "name": "Ladies' White",
+   "iconState": "female_white",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_white_neko": {
+  "vars": {
+   "name": "Ladies' White Neko",
+   "iconState": "female_neko_white",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_whitealt": {
+  "vars": {
+   "name": "Ladies' White Sport",
+   "iconState": "female_whitealt",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/female_yellow": {
+  "vars": {
+   "name": "Ladies' Yellow",
+   "iconState": "female_yellow",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_black": {
+  "vars": {
+   "name": "Men's Black",
+   "iconState": "male_black",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_blackalt": {
+  "vars": {
+   "name": "Men's Black Boxer",
+   "iconState": "male_blackalt",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_blue": {
+  "vars": {
+   "name": "Men's Blue",
+   "iconState": "male_blue",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_commie": {
+  "vars": {
+   "name": "Men's Striped Commie Boxer",
+   "iconState": "male_commie",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_green": {
+  "vars": {
+   "name": "Men's Green",
+   "iconState": "male_green",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_grey": {
+  "vars": {
+   "name": "Men's Grey",
+   "iconState": "male_grey",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_greyalt": {
+  "vars": {
+   "name": "Men's Grey Boxer",
+   "iconState": "male_greyalt",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_hearts": {
+  "vars": {
+   "name": "Men's Hearts Boxer",
+   "iconState": "male_hearts",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_kinky": {
+  "vars": {
+   "name": "Men's Kinky",
+   "iconState": "male_kinky",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_mankini": {
+  "vars": {
+   "name": "Mankini",
+   "iconState": "male_mankini",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_red": {
+  "vars": {
+   "name": "Men's Red",
+   "iconState": "male_red",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_stripe": {
+  "vars": {
+   "name": "Men's Striped Boxer",
+   "iconState": "male_stripe",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_uk": {
+  "vars": {
+   "name": "Men's Striped UK Boxer",
+   "iconState": "male_uk",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_usastripe": {
+  "vars": {
+   "name": "Men's Striped Freedom Boxer",
+   "iconState": "male_assblastusa",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/male_white": {
+  "vars": {
+   "name": "Men's White",
+   "iconState": "male_white",
+   "gender": {
+    "$raw": "MALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/nude": {
+  "vars": {
+   "name": "Nude",
+   "iconState": null,
+   "gender": {
+    "$raw": "NEUTER"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/swimsuit": {
+  "vars": {
+   "name": "Ladies' Swimsuit (Black)",
+   "iconState": "swim_black",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/swimsuit_blue": {
+  "vars": {
+   "name": "Ladies' Swimsuit (Blue)",
+   "iconState": "swim_blue",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/swimsuit_green": {
+  "vars": {
+   "name": "Ladies' Swimsuit (Green)",
+   "iconState": "swim_green",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/swimsuit_purple": {
+  "vars": {
+   "name": "Ladies' Swimsuit (Purple)",
+   "iconState": "swim_purple",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/underwear/swimsuit_red": {
+  "vars": {
+   "name": "Ladies' Swimsuit (Red)",
+   "iconState": "swim_red",
+   "gender": {
+    "$raw": "FEMALE"
+   }
+  },
+  "parent": "/datum/sprite_accessory/underwear"
+ },
+ "/datum/sprite_accessory/wings": {
+  "vars": {
+   "icon": "icons/mob/wings.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/wings/angel": {
+  "vars": {
+   "name": "Angel",
+   "iconState": "angel",
+   "colorSrc": 0,
+   "dimensionX": 46,
+   "center": true,
+   "dimensionY": 34,
+   "locked": true
+  },
+  "parent": "/datum/sprite_accessory/wings"
+ },
+ "/datum/sprite_accessory/wings/none": {
+  "vars": {
+   "name": "None",
+   "iconState": "none"
+  },
+  "parent": "/datum/sprite_accessory/wings"
+ },
+ "/datum/sprite_accessory/wings_open": {
+  "vars": {
+   "icon": "icons/mob/wings.dmi"
+  },
+  "parent": "/datum/sprite_accessory"
+ },
+ "/datum/sprite_accessory/wings_open/angel": {
+  "vars": {
+   "name": "Angel",
+   "iconState": "angel",
+   "colorSrc": 0,
+   "dimensionX": 46,
+   "center": true,
+   "dimensionY": 34
+  },
+  "parent": "/datum/sprite_accessory/wings_open"
+ }
+}

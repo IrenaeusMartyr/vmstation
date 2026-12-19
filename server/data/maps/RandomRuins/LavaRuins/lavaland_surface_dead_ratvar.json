@@ -1,0 +1,195 @@
+{
+  "name": "lavaland_surface_dead_ratvar",
+  "size": [32, 24, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "c": [
+      {"type": "/obj/item/clockwork/alloy_shards/small"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "d": [
+      {"type": "/obj/structure/destructible/clockwork/wall_gear"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "e": [
+      {"type": "/obj/item/stack/tile/brass"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "f": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "g": [
+      {"type": "/obj/item/clockwork/alloy_shards/medium/gear_bit"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "i": [
+      {"type": "/obj/structure/grille/ratvar/broken"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "j": [
+      {"type": "/turf/closed/wall/clockwork"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "k": [
+      {"type": "/obj/item/clockwork/alloy_shards/small"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "l": [
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "m": [
+      {"type": "/obj/item/clockwork/alloy_shards/medium"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "n": [
+      {"type": "/obj/item/clockwork/component/belligerent_eye/blind_eye"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "o": [
+      {"type": "/obj/item/clockwork/alloy_shards/large"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "p": [
+      {"type": "/obj/item/clockwork/alloy_shards/medium"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "q": [
+      {"type": "/obj/structure/lattice/catwalk/clockwork"},
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "r": [
+      {"type": "/obj/structure/lattice/clockwork"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "s": [
+      {"type": "/obj/item/clockwork/alloy_shards/large"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "t": [
+      {"type": "/obj/item/stack/tile/brass"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "u": [
+      {"type": "/obj/structure/grille/ratvar"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "v": [
+      {"type": "/obj/item/clockwork/alloy_shards/medium"},
+      {"type": "/obj/structure/lattice/clockwork"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "w": [
+      {"type": "/obj/structure/grille/ratvar/broken"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "x": [
+      {"type": "/obj/structure/destructible/clockwork/wall_gear"},
+      {"type": "/obj/item/stack/tile/brass"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "y": [
+      {"type": "/obj/item/clockwork/component/geis_capacitor/fallen_armor"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "z": [
+      {"type": "/obj/structure/destructible/clockwork/wall_gear"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "A": [
+      {"type": "/obj/item/clockwork/alloy_shards/clockgolem_remains"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "B": [
+      {"type": "/obj/item/clockwork/weapon/ratvarian_spear"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "C": [
+      {"type": "/obj/item/clockwork/alloy_shards/medium/gear_bit"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "D": [
+      {"type": "/obj/structure/grille/ratvar"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "E": [
+      {"type": "/obj/item/clockwork/alloy_shards/clockgolem_remains"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "F": [
+      {"type": "/obj/structure/dead_ratvar"},
+      {"type": "/turf/open/floor/clockwork", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ],
+    "G": [
+      {"type": "/obj/item/stack/tile/brass/fifty"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/unexplored"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a b c d e b b f b b b b g c b a a a a a a a a a",
+      "a a a a a a a h b h i j k b b l b h b l b c h a a a a a a a a a",
+      "a a a a a a b h c l j j b b b l b l l l l b m b a a a a a a a a",
+      "a a a a a h b g b l j j l m l l l l l l l l n b l c b a a a a a",
+      "a a a a a c b c b l l h l l l l l l l l l l b l l b h c b a a a",
+      "a a a a b h l b l l l l l l l l l b l b l b h l l l b b b g a a",
+      "a a f f l m l l l l l l b l l l b b h b l h l l l l l l f c a a",
+      "a o b l l l l l l l l b p b h q l h b p r h o j j l l b c b b a",
+      "a b l l p l l l l b l l s h h b q b h h h t j j l l l l b l l a",
+      "a a b r h c h l t b b q r h h h r h h c r b u q l l l l l l b a",
+      "a h v b c l b n h p h r h k h h h h h h h h r p b l l l c b a a",
+      "a b b b l l l h b r k h h h h h h h h k h h p h h g l l l m b a",
+      "a r p l l l l r h F h h h h h h h h h h h h h m r q l l l l l a",
+      "b c w j l l l l w b h h h h h h h h h h h h r e x b l l l b c a",
+      "s j j j j w l l p h h c h h k h h r h o y h h z h h l l l l f c",
+      "h x j j l l l b b A r q h h B s b k r b l m b j l l l l c f f a",
+      "b b c p b l l l g b l l h c h b s b j l l b l j l l l b o b a a",
+      "a b l l l l l l l l l b l b l l r C h l l l l l l l l l l a a a",
+      "a g b b l m l l l l l l l l l l l r c l l l l l l c l f b a a a",
+      "a a b h D c c l b l l l l l l l r h h b l l b c l m b a a a a a",
+      "a a a c h h f f b m l b l b l l l b r E l h b l l b a a a a a a",
+      "a a a r r f f b b l l h b b b f l b h r j j w l a a a a a a a a",
+      "a a a a a a b a b l b o b h b f b m b G j j r b a a a a a a a a",
+      "a a a a a a a a a a a a a b a a a b b o r j b a a a a a a a a a"
+    ]
+  ]
+}

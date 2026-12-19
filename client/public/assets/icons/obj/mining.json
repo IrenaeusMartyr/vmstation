@@ -1,0 +1,468 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 14,
+ "states": {
+  "satchel": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orebox": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bin": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bin_partial": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bin_full": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deploycrate": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail": {
+   "offset": 6,
+   "dirs": 8,
+   "frames": 1
+  },
+  "rail_intersection": {
+   "offset": 14,
+   "dirs": 8,
+   "frames": 1
+  },
+  "rail_intersection_NSE": {
+   "offset": 22,
+   "dirs": 8,
+   "frames": 1
+  },
+  "rail_intersection_SEW": {
+   "offset": 30,
+   "dirs": 8,
+   "frames": 1
+  },
+  "rail_intersection_NSW": {
+   "offset": 38,
+   "dirs": 8,
+   "frames": 1
+  },
+  "rail_intersection_NEW": {
+   "offset": 46,
+   "dirs": 8,
+   "frames": 1
+  },
+  "gigadrill_mov": {
+   "offset": 54,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "gigadrill": {
+   "offset": 70,
+   "dirs": 4,
+   "frames": 1
+  },
+  "": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Adamantine ore": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Bananium ore": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Diamond ore": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Glass ore": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Gold ore": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Iron ore": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ore": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Plasma ore": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Silver ore": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slag": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Uranium ore": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Green lump": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Phazon": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sheetsnatcher": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Gibtonite ore": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Gibtonite active": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Gibtonite ore 2": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Gibtonite ore 3": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    20.0,
+    1.0,
+    5.0,
+    1.0
+   ]
+  },
+  "Gibtonite_igniter": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xeno_warning": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "satchel_bspace": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "pickaxe": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spickaxe": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dpickaxe": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gpickaxe": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "upickaxe": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ppickaxe": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jackhammer": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handdrill": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "diamonddrill": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Jaunter": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    30.0,
+    1.0,
+    30.0,
+    1.0
+   ]
+  },
+  "resonator": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "resonator_u": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining_voucher": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath_hide": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath_hide_2": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath_hide_3": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shovel": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spade": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bar-gibtonite": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bar-igniter": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bar-wire": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "capsule": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "volcanic_sand": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sinew": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bone": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bone_2": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bone_3": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sinewcuff": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skull": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dragon_hide": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dragon_hide_2": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dragon_hide_3": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Titanium ore": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "minipick": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath_saddle": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "construction_drone_off": {
+   "offset": 150,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "construction_drone": {
+   "offset": 158,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "construction_drone:move": {
+   "offset": 166,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ]
+  },
+  "silo": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silo_active": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "crusher": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusher_lit": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusher_uncharged": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  }
+ }
+}

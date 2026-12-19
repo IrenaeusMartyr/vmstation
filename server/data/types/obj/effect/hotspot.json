@@ -1,0 +1,20 @@
+{
+ "/obj/effect/hotspot": {
+  "vars": {
+   "anchored": true,
+   "mouseOpacity": 0,
+   "icon": "icons/effects/fire.dmi",
+   "iconState": "1",
+   "layer": 5.05,
+   "lightRange": 3,
+   "lightColor": "#FAA019",
+   "blendMode": 2,
+   "volume": 125,
+   "temperature": 373.15,
+   "justSpawned": true,
+   "bypassing": false,
+   "visualUpdateTick": 0
+  },
+  "parent": "/obj/effect"
+ }
+}

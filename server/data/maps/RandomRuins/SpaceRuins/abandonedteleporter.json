@@ -1,0 +1,170 @@
+{
+  "name": "abandonedteleporter",
+  "size": [13, 12, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "c": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "d": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/teleport/station"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/teleport/hub"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "g": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "i": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/gloves/color/yellow"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "j": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "k": [
+      {"type": "/obj/effect/spawner/structure/window/hollow/reinforced/end", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "l": [
+      {"type": "/obj/item/stock_parts/cell"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "m": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "n": [
+      {"type": "/obj/effect/decal/cleanable/robot_debris/old"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "o": [
+      {"type": "/obj/effect/spawner/lootdrop/crate_spawner"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "q": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/flashlight"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "r": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/beacon"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "s": [
+      {"type": "/obj/machinery/portable_atmospherics/canister/air"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "u": [
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "v": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "w": [
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/item/electronics/apc"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "x": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "y": [
+      {"type": "/obj/item/storage/toolbox/electrical", "vars": {"pixelX": 1, "pixelY": -1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "z": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/aicard"},
+      {"type": "/obj/item/multitool"},
+      {"type": "/obj/item/weldingtool"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/obj/item/circuitboard/computer/teleporter"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "A": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "B": [
+      {"type": "/obj/structure/girder"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ],
+    "O": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/abandoned_tele"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a b b b b b c a",
+      "a a a c c b b d e f b b a",
+      "a c c c b b g h h h i b b",
+      "a a j k b h l m h n m o b",
+      "c c p h O h q n r h h s b",
+      "a a j k b s u h v h w x b",
+      "a c c c b b h h m h y b b",
+      "a a a c c b b z h A b b a",
+      "a a a a a a b b c h B c a",
+      "a a a a a a c c c a c a a",
+      "a a a a a a a c a a a a a",
+      "a a a a a a a a c c a a a"
+    ]
+  ]
+}

@@ -1,0 +1,840 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "russianrevolver": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goldrevolver": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "revolver": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mateba": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nagant": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nagant_suppressor": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective_fitz": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective_police": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective_blued": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective_stainless": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective_gold": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective_leopard": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective_panther": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective_peacemaker": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotgun": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shotgun_toy": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cshotgun": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cshotgunc": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "riotshotgun": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "riotshotgun_sawn": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_sawn": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_d": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_d_sawn": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_f": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_f_sawn": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_g": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_g_sawn": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_l": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_l_sawn": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_p": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dshotgun_p_sawn": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ishotgun": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ishotgunsling": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ishotgun_sawn": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hookshotgun": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cycler": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulldog": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulldog_empty": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    3.0
+   ]
+  },
+  "bulldog_mag_m12gb": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulldog_mag_empty": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulldog_mag_m12gs": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulldog_mag_m12gbc": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulldog_mag_m12gt": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bulldog_mag_m12gf": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saber": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saber_toy": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saber_mag": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saber_empty": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    3.0
+   ]
+  },
+  "saber_suppressor": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saber_semi": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saber_burst": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wt550": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wt550_empty": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    3.0
+   ]
+  },
+  "wt550_mag": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wt550_mag_100": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wt550_mag_80": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wt550_mag_60": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wt550_mag_40": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wt550_mag_20": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_toy": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_burst": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_semi": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_empty": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "c20r_mag": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_mag_100": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_mag_80": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_mag_60": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_mag_40": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_mag_20": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "c20r_suppressor": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tommygun": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tommygun_empty": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tommygun_mag": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tommygun_semi": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tommygun_burst": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m90": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m90_empty": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "m90_mag": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m90_burst": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m90_semi": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m90_gren": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "miniuzi": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "miniuzi_empty": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "miniuzi_mag": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "miniuzi_suppressor": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pistol": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pistol_toy": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pistol_bolt": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pistol_bolt_locked": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pistol_suppressor": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aps": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aps_bolt": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aps_bolt_locked": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m1911": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m1911_bolt": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m1911_bolt_locked": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secpistol": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deagle": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deagle_mag": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deagle_bolt": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deagle_bolt_locked": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deagleg": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deagleg_mag": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deagleg_bolt_locked": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deagleg_bolt": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gyropistol": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gyropistol_mag": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flatgun": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_cyborg": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_toy": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_door_closed": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_door_open": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_mag": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_mag_100": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_mag_80": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_mag_60": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_mag_40": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l6_mag_20": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moistnugget": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moistnugget_bolt": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moistnugget_bolt_locked": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arg": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arg_mag": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oldrifle": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    3.0
+   ]
+  },
+  "oldrifle_empty": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    3.0
+   ]
+  },
+  "oldrifle_mag": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sniper": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surplus": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surplus_mag": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sniper_mag": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bow_unloaded": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bow_loaded": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bow_firing": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bow_hardlight_unloaded": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bow_hardlight_loaded": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bow_hardlight_firing": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arcane_barrage": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deaglecamo": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deaglecamo-e": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "empty_blastcannon": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "loaded_blastcannon": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemgun": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemsprayer": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chemsprayer_janitor": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "riotgun": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syringe_pistol": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syringegun": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rapidsyringegun": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "speargun": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rocketlauncher": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rocketlauncher_empty": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suppressor": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blowgun": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moistnugget_sawn": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moistnugget_sawn_bolt": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moistnugget_sawn_bolt_locked": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ishotgunpistol": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "/obj/effect/dummy": {
+  "vars": {},
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/dummy/chameleon": {
+  "vars": {
+   "name": "",
+   "desc": "",
+   "density": false,
+   "canMove": 0,
+   "master": null
+  },
+  "parent": "/obj/effect/dummy"
+ },
+ "/obj/effect/dummy/lighting_obj": {
+  "vars": {
+   "name": "lighting fx obj",
+   "desc": "Tell a coder if you're seeing this.",
+   "iconState": "nothing",
+   "lightColor": "#FFFFFF",
+   "lightRange": 1.4,
+   "mouseOpacity": 0
+  },
+  "parent": "/obj/effect/dummy"
+ },
+ "/obj/effect/dummy/lighting_obj/moblight": {
+  "vars": {
+   "name": "mob lighting fx"
+  },
+  "parent": "/obj/effect/dummy/lighting_obj"
+ },
+ "/obj/effect/dummy/lighting_obj/moblight/fire": {
+  "vars": {
+   "name": "fire",
+   "lightColor": "#FAA019",
+   "lightRange": 3
+  },
+  "parent": "/obj/effect/dummy/lighting_obj/moblight"
+ },
+ "/obj/effect/dummy/luminescent_glow": {
+  "vars": {
+   "name": "luminescent glow",
+   "desc": "Tell a coder if you're seeing this.",
+   "iconState": "nothing",
+   "lightColor": "#FFFFFF",
+   "lightRange": 2
+  },
+  "parent": "/obj/effect/dummy"
+ },
+ "/obj/effect/dummy/phased_mob": {
+  "vars": {},
+  "parent": "/obj/effect/dummy"
+ },
+ "/obj/effect/dummy/phased_mob/shadow": {
+  "vars": {
+   "name": "darkness",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "nothing",
+   "canmove": true,
+   "density": false,
+   "anchored": true,
+   "invisibility": 60,
+   "resistanceFlags": 51
+  },
+  "parent": "/obj/effect/dummy/phased_mob"
+ },
+ "/obj/effect/dummy/phased_mob/slaughter": {
+  "vars": {
+   "name": "water",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "nothing",
+   "canmove": 1,
+   "density": false,
+   "anchored": true,
+   "invisibility": 60,
+   "resistanceFlags": 51
+  },
+  "parent": "/obj/effect/dummy/phased_mob"
+ },
+ "/obj/effect/dummy/phased_mob/spell_jaunt": {
+  "vars": {
+   "name": "water",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "nothing",
+   "reappearing": false,
+   "movedelay": 0,
+   "movespeed": 2,
+   "density": false,
+   "anchored": true,
+   "invisibility": 60,
+   "resistanceFlags": 51
+  },
+  "parent": "/obj/effect/dummy/phased_mob"
+ }
+}

@@ -1,0 +1,266 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "staffofchange": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ],
+   "rewind": 1
+  },
+  "staffofanimation": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "staffofhealing": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0
+   ]
+  },
+  "staffofnothing": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "staffofchaos": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "staffofdoor": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "rewind": 1
+  },
+  "honker": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "staffofstorms": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    12.0
+   ]
+  },
+  "revivewand": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "nothingwand": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathwand": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "polywand": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "telewand": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "doorwand": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firewand": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "revivewand-drained": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathwand-drained": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "polywand-drained": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "telewand-drained": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doorwand-drained": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firewand-drained": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nothingwand-drained": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hook": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spellblade": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    8.0,
+    1.0,
+    1.0,
+    5.0,
+    1.0,
+    1.0,
+    4.0
+   ]
+  },
+  "pharoah_sceptre": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locker": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locker-drained": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "staffofflight": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "staffofnecropotence": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    35.0,
+    3.0
+   ]
+  },
+  "staffofsapping": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "staffofwipe": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

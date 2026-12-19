@@ -1,0 +1,15 @@
+{
+ "/obj/machinery/shuttle_scrambler": {
+  "vars": {
+   "name": "Data Siphon",
+   "desc": "This heap of machinery steals credits and data from unprotected systems and locks down cargo shuttles.",
+   "icon": "icons/obj/machines/dominator.dmi",
+   "iconState": "dominator",
+   "density": true,
+   "active": false,
+   "creditsStored": 0,
+   "siphonPerTick": 5
+  },
+  "parent": "/obj/machinery"
+ }
+}

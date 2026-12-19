@@ -1,0 +1,153 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "sheetwhite": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetgrey": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetred": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetorange": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetyellow": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetgreen": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetblue": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetpurple": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetbrown": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetblack": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetrainbow": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetmime": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetmedical": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetrd": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcmo": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheethos": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetce": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheethop": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcaptain": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetian": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetNT": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcentcom": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetsyndie": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcult": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetwiz": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetqm": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetUSA": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcosmos": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

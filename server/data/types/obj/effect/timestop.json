@@ -1,0 +1,29 @@
+{
+ "/obj/effect/timestop": {
+  "vars": {
+   "anchored": true,
+   "name": "chronofield",
+   "desc": "ZA WARUDO",
+   "icon": "icons/effects/160x160.dmi",
+   "iconState": "time",
+   "layer": 5,
+   "pixelX": -64,
+   "pixelY": -64,
+   "mouseOpacity": 0,
+   "immune": [],
+   "freezerange": 2,
+   "duration": 140,
+   "alpha": 125,
+   "checkAntiMagic": false,
+   "checkHoly": false
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/timestop/wizard": {
+  "vars": {
+   "checkAntiMagic": true,
+   "duration": 100
+  },
+  "parent": "/obj/effect/timestop"
+ }
+}

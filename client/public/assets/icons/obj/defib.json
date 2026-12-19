@@ -1,0 +1,157 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "defibpaddles0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibpaddles0_cooldown": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "defibpaddles1": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibpaddles1_cooldown": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "defibunit": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibunit-paddles": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibunit-nocell": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibunit-powered": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "defibunit-emagged": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "defibunit-charge100": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibunit-charge75": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibunit-charge50": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibunit-charge25": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibcompact": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibcompact-paddles": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibcompact-nocell": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibcompact-powered": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    6.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "defibcompact-emagged": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "defibcompact-charge100": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibcompact-charge75": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibcompact-charge50": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defibcompact-charge25": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

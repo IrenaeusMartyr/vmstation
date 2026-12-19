@@ -1,0 +1,85 @@
+{
+  "name": "escape_pod_large",
+  "size": [5, 6, 1],
+  "keys": {
+    "h": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/item/storage/pod", "vars": {"pixelX": -24}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "r": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "u": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "A": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/obj/item/radio/intercom", "vars": {"pixelX": 30}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "B": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "C": [
+      {"type": "/obj/machinery/computer/shuttle/monastery_shuttle"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "H": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "J": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/status_display/evac", "vars": {"pixelX": -32}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "L": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "M": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/status_display/evac", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "O": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile/pod", "vars": {"dwidth": 2, "height": 6, "portDirection": 2, "width": 5}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/pod_1"}
+    ],
+    "W": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "Z": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/pod_1"}
+    ]
+  },
+  "levels": [
+    [
+      "W B u B W",
+      "B B C B B",
+      "B J r M B",
+      "u L r H u",
+      "B h r A B",
+      "Z Z O Z Z"
+    ]
+  ]
+}

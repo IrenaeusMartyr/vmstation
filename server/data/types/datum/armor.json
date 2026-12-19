@@ -1,0 +1,8 @@
+{
+ "/datum/armor": {
+  "vars": {
+   "datumFlags": 1
+  },
+  "parent": "/datum"
+ }
+}

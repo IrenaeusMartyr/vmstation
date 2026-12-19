@@ -1,0 +1,30 @@
+{
+  "name": "small_asteroid_1",
+  "size": [7, 8, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/space"}
+    ],
+    "c": [
+      {"type": "/turf/closed/mineral/random/low_chance"},
+      {"type": "/area/space"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b b a a a",
+      "a b b b c a a",
+      "b b c c c c a",
+      "c c c c c b b",
+      "b c c c c c b",
+      "b c c c c b b",
+      "b c b c b b a",
+      "a a b b a a a"
+    ]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "/obj/item/skub": {
+  "vars": {
+   "desc": "It's skub.",
+   "name": "skub",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "skub",
+   "wClass": 4,
+   "attackVerb": [
+    "skubbed"
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "lay_web": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wrap_0": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wrap_1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lay_eggs": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "directive": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "command": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "expand": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "god_transmit": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "god_transport": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coffer": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "riot": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

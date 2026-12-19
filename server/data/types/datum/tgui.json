@@ -1,0 +1,27 @@
+{
+ "/datum/tgui": {
+  "vars": {
+   "width": 0,
+   "height": 0,
+   "windowOptions": {
+    "focus": false,
+    "titlebar": true,
+    "can_resize": true,
+    "can_minimize": true,
+    "can_maximize": false,
+    "can_close": true,
+    "auto_format": false
+   },
+   "style": "nanotrasen",
+   "autoupdate": true,
+   "initialized": false,
+   "status": 2,
+   "state": null,
+   "children": [],
+   "titlebar": true,
+   "customBrowserId": false,
+   "uiScreen": "home"
+  },
+  "parent": "/datum"
+ }
+}

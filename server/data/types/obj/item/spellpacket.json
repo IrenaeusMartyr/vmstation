@@ -1,0 +1,16 @@
+{
+ "/obj/item/spellpacket": {
+  "vars": {},
+  "parent": "/obj/item"
+ },
+ "/obj/item/spellpacket/lightningbolt": {
+  "vars": {
+   "name": " Lightning bolt Spell Packet",
+   "desc": "Some birdseed wrapped in cloth that crackles with electricity.",
+   "icon": "icons/obj/toy.dmi",
+   "iconState": "snappop",
+   "wClass": 1
+  },
+  "parent": "/obj/item/spellpacket"
+ }
+}

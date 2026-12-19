@@ -1,0 +1,14 @@
+{
+ "/obj/structure/kitchenspike_frame": {
+  "vars": {
+   "name": "meatspike frame",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "spikeframe",
+   "desc": "The frame of a meat spike.",
+   "density": true,
+   "anchored": false,
+   "maxIntegrity": 200
+  },
+  "parent": "/obj/structure"
+ }
+}

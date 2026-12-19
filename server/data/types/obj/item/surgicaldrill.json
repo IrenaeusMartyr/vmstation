@@ -1,0 +1,66 @@
+{
+ "/obj/item/surgicaldrill": {
+  "vars": {
+   "name": "surgical drill",
+   "desc": "You can drill using this item. You dig?",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "drill",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "hitsound": "sound/weapons/circsawhit.ogg",
+   "materials": {
+    "/datum/material/iron": 10000,
+    "/datum/material/glass": 6000
+   },
+   "flags1": 32,
+   "itemFlags": 4096,
+   "force": 15,
+   "wClass": 3,
+   "attackVerb": [
+    "drilled"
+   ]
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/surgicaldrill/advanced": {
+  "vars": {
+   "name": "searing tool",
+   "desc": "It projects a high power laser used for medical application. It's set to drilling mode.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "surgicaldrill_a",
+   "hitsound": "sound/items/welder.ogg",
+   "toolspeed": 0.7,
+   "lightColor": "#FA8282"
+  },
+  "parent": "/obj/item/surgicaldrill"
+ },
+ "/obj/item/surgicaldrill/alien": {
+  "vars": {
+   "name": "alien drill",
+   "desc": "Maybe alien surgeons have finally found a use for the drill.",
+   "icon": "icons/obj/abductor.dmi",
+   "toolspeed": 0.25
+  },
+  "parent": "/obj/item/surgicaldrill"
+ },
+ "/obj/item/surgicaldrill/augment": {
+  "vars": {
+   "name": "surgical drill",
+   "desc": "Effectively a small power drill contained within your arm, edges dulled to prevent tissue damage. May or may not pierce the heavens.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "drill",
+   "hitsound": "sound/weapons/circsawhit.ogg",
+   "materials": {
+    "/datum/material/iron": 10000,
+    "/datum/material/glass": 6000
+   },
+   "force": 10,
+   "wClass": 2,
+   "toolspeed": 0.5,
+   "attackVerb": [
+    "drilled"
+   ]
+  },
+  "parent": "/obj/item/surgicaldrill"
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "/obj/item/fakeartefact": {
+  "vars": {
+   "name": "expensive forgery",
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "x2",
+   "possible": [
+    {
+     "$type": "/obj/item/ship_in_a_bottle"
+    },
+    {
+     "$type": "/obj/item/gun/energy/pulse"
+    },
+    {
+     "$type": "/obj/item/book/granter/martial/carp"
+    },
+    {
+     "$type": "/obj/item/melee/supermatter_sword"
+    },
+    {
+     "$type": "/obj/item/shield/changeling"
+    },
+    {
+     "$type": "/obj/item/lava_staff"
+    },
+    {
+     "$type": "/obj/item/energy_katana"
+    },
+    {
+     "$type": "/obj/item/hierophant_club"
+    },
+    {
+     "$type": "/obj/item/his_grace"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/minigun"
+    },
+    {
+     "$type": "/obj/item/gun/ballistic/automatic/l6_saw"
+    },
+    {
+     "$type": "/obj/item/gun/magic/staff/chaos"
+    },
+    {
+     "$type": "/obj/item/gun/magic/staff/spellblade"
+    },
+    {
+     "$type": "/obj/item/gun/magic/wand/death"
+    },
+    {
+     "$type": "/obj/item/gun/magic/wand/fireball"
+    },
+    {
+     "$type": "/obj/item/stack/telecrystal/twenty"
+    },
+    {
+     "$type": "/obj/item/nuke_core"
+    },
+    {
+     "$type": "/obj/item/phylactery"
+    },
+    {
+     "$type": "/obj/item/banhammer"
+    }
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

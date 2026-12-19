@@ -1,0 +1,42 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "r_nightvision": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_transmit": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defile": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "overload_lights": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "malfunction": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blight": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "discordant_whisper": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

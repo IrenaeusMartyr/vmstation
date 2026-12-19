@@ -1,0 +1,11 @@
+{
+ "/obj/item/janiupgrade": {
+  "vars": {
+   "name": "floor buffer upgrade",
+   "desc": "An upgrade for mobile janicarts.",
+   "icon": "icons/obj/vehicles.dmi",
+   "iconState": "upgrade"
+  },
+  "parent": "/obj/item"
+ }
+}

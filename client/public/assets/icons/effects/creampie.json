@@ -1,0 +1,92 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "creampie_human": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_lizard": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_monkey": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_corgi": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_xenomorph": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_drone": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_ai": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "creampie_standborg": {
+   "offset": 25,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_secborg": {
+   "offset": 29,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_engborg": {
+   "offset": 33,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_medborg": {
+   "offset": 37,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_janborg": {
+   "offset": 41,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_helmet": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_hardsuit": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_xeno_sleep": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 1
+  },
+  "creampie_xeno_dead": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "creampie_xeno_crit": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

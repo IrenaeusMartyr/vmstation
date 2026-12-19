@@ -1,0 +1,162 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "firstaid": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firstaid-ointment": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firstaid-toxin": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firstaid-o2": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firstaid-brute": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firstaid-rad": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "healthanalyzer": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ointment": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "brutepack": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pill": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syringe_0": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syringe_1": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syringe_5": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syringe_10": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syringe_15": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syringe_kit": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "scalpel": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hypo": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medipen": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "defibunit": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "defibpaddles0": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "defibpaddles1": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "saw": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dnainjector": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "implantcase": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "contsolid": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "contvapour": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sprayer_sus": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sprayer_med_red": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sprayer_med_yellow": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sprayer_med_blue": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "/obj/machinery/nanite_chamber": {
+  "vars": {
+   "name": "nanite chamber",
+   "desc": "A device that can scan, reprogram, and inject nanites.",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/nanite_chamber"
+   },
+   "icon": "icons/obj/machines/nanite_chamber.dmi",
+   "iconState": "nanite_chamber",
+   "layer": 3.3,
+   "usePower": 1,
+   "anchored": true,
+   "density": true,
+   "idlePowerUsage": 50,
+   "activePowerUsage": 300,
+   "locked": false,
+   "breakoutTime": 1200,
+   "busy": false,
+   "messageCooldown": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

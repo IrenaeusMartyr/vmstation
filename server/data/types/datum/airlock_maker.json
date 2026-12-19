@@ -1,0 +1,13 @@
+{
+ "/datum/airlock_maker": {
+  "vars": {
+   "linked": null,
+   "accessUsed": null,
+   "requireAll": 1,
+   "paintjob": "none",
+   "glassdoor": 0,
+   "doorname": "airlock"
+  },
+  "parent": "/datum"
+ }
+}

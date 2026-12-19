@@ -1,0 +1,32 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "plantbgone": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spraycan": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cultivator": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spade": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hatchet": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

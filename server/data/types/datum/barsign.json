@@ -1,0 +1,260 @@
+{
+ "/datum/barsign": {
+  "vars": {
+   "name": "Name",
+   "icon": "Icon",
+   "desc": "desc",
+   "hidden": false,
+   "renameArea": true
+  },
+  "parent": "/datum"
+ },
+ "/datum/barsign/combocafe": {
+  "vars": {
+   "name": "The Combo Cafe",
+   "icon": "combocafe",
+   "desc": "Renowned system-wide for their utterly uncreative drink combinations."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/emergencyrumparty": {
+  "vars": {
+   "name": "The Emergency Rum Party",
+   "icon": "emergencyrumparty",
+   "desc": "Recently relicensed after a long closure."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/harmbaton": {
+  "vars": {
+   "name": "The Harmbaton",
+   "icon": "theharmbaton",
+   "desc": "A great dining experience for both security members and assistants."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/hiddensigns": {
+  "vars": {
+   "hidden": true
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/hiddensigns/empbarsign": {
+  "vars": {
+   "name": null,
+   "icon": "empbarsign",
+   "desc": "Something has gone very wrong.",
+   "renameArea": false
+  },
+  "parent": "/datum/barsign/hiddensigns"
+ },
+ "/datum/barsign/hiddensigns/signoff": {
+  "vars": {
+   "name": null,
+   "icon": "empty",
+   "desc": "This sign doesn't seem to be on.",
+   "renameArea": false
+  },
+  "parent": "/datum/barsign/hiddensigns"
+ },
+ "/datum/barsign/hiddensigns/syndibarsign": {
+  "vars": {
+   "name": "Syndi Cat",
+   "icon": "syndibarsign",
+   "desc": "Syndicate or die."
+  },
+  "parent": "/datum/barsign/hiddensigns"
+ },
+ "/datum/barsign/honkednloaded": {
+  "vars": {
+   "name": "Honked 'n' Loaded",
+   "icon": "honkednloaded",
+   "desc": "Honk."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/maidcafe": {
+  "vars": {
+   "name": "Maid Cafe",
+   "icon": "maidcafe",
+   "desc": "Welcome back, master!"
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/maltesefalcon": {
+  "vars": {
+   "name": "Maltese Falcon",
+   "icon": "maltesefalcon",
+   "desc": "The Maltese Falcon, Space Bar and Grill."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/officerbeersky": {
+  "vars": {
+   "name": "Officer Beersky's",
+   "icon": "officerbeersky",
+   "desc": "Man eat a dong, these drinks are great."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/oldcockinn": {
+  "vars": {
+   "name": "The Old Cock Inn",
+   "icon": "oldcockinn",
+   "desc": "Something about this sign fills you with despair."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/robustacafe": {
+  "vars": {
+   "name": "The Robusta Cafe",
+   "icon": "robustacafe",
+   "desc": "Holder of the 'Most Lethal Barfights' record 5 years uncontested."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/scotchservinwill": {
+  "vars": {
+   "name": "Scotch Servin Willy's",
+   "icon": "scotchservinwill",
+   "desc": "Willy sure moved up in the world from clown to bartender."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/slipperyshots": {
+  "vars": {
+   "name": "Slippery Shots",
+   "icon": "slipperyshots",
+   "desc": "Slippery slope to drunkeness with our shots!"
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/the_lightbulb": {
+  "vars": {
+   "name": "The Lightbulb",
+   "icon": "the_lightbulb",
+   "desc": "A cafe popular among moths and moffs. Once shut down for a week after the bartender used mothballs to protect her spare uniforms."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/theadminbus": {
+  "vars": {
+   "name": "The Adminbus",
+   "icon": "theadminbus",
+   "desc": "An establishment visited mainly by space-judges. It isn't bombed nearly as much as court hearings."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thealenath": {
+  "vars": {
+   "name": "The Ale' Nath",
+   "icon": "thealenath",
+   "desc": "All right, buddy. I think you've had EI NATH. Time to get a cab."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thealohasnackbar": {
+  "vars": {
+   "name": "The Aloha Snackbar",
+   "icon": "alohasnackbar",
+   "desc": "A tasteful, inoffensive tiki bar sign."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thebark": {
+  "vars": {
+   "name": "The Bark",
+   "icon": "thebark",
+   "desc": "Ian's bar of choice."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thecavern": {
+  "vars": {
+   "name": "The Cavern",
+   "icon": "thecavern",
+   "desc": "Fine drinks while listening to some fine tunes."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thecoderbus": {
+  "vars": {
+   "name": "The Coderbus",
+   "icon": "thecoderbus",
+   "desc": "A very controversial bar known for its wide variety of constantly-changing drinks."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thedrunkcarp": {
+  "vars": {
+   "name": "The Drunk Carp",
+   "icon": "thedrunkcarp",
+   "desc": "Don't drink and swim."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thegreytide": {
+  "vars": {
+   "name": "The Grey Tide",
+   "icon": "thegreytide",
+   "desc": "Abandon your toolboxing ways and enjoy a lazy beer!"
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thenest": {
+  "vars": {
+   "name": "The Nest",
+   "icon": "thenest",
+   "desc": "A good place to retire for a drink after a long night of crime fighting."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thenet": {
+  "vars": {
+   "name": "The Net",
+   "icon": "thenet",
+   "desc": "You just seem to get caught up in it for hours."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/theouterspess": {
+  "vars": {
+   "name": "The Outer Spess",
+   "icon": "theouterspess",
+   "desc": "This bar isn't actually located in outer space."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/theshaken": {
+  "vars": {
+   "name": "The Shaken",
+   "icon": "theshaken",
+   "desc": "This establishment does not serve stirred drinks."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thesingulo": {
+  "vars": {
+   "name": "The Singulo",
+   "icon": "thesingulo",
+   "desc": "Where people go that'd rather not be called by their name."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/thewretchedhive": {
+  "vars": {
+   "name": "The Wretched Hive",
+   "icon": "thewretchedhive",
+   "desc": "Legally obligated to instruct you to check your drinks for acid before consumption."
+  },
+  "parent": "/datum/barsign"
+ },
+ "/datum/barsign/vladssaladbar": {
+  "vars": {
+   "name": "Vlad's Salad Bar",
+   "icon": "vladssaladbar",
+   "desc": "Under new management. Vlad was always a bit too trigger happy with that shotgun."
+  },
+  "parent": "/datum/barsign"
+ }
+}

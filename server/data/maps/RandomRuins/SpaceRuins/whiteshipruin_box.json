@@ -1,0 +1,312 @@
+{
+  "name": "whiteshipruin_box",
+  "size": [35, 21, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "d": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/left", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/radio/off"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/screwdriver"},
+      {"type": "/obj/structure/light_construct", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/computer/pod", "vars": {"dir": 8, "id": "oldship_ruin_gun"}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "h": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "i": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "j": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "k": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/suit/space/hardsuit/medical"},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "m": [
+      {"type": "/obj/item/stock_parts/cell", "vars": {"charge": 100, "maxcharge": 15000}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "n": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "o": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/mass_driver", "vars": {"dir": 4, "id": "oldship_ruin_gun"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "oldship_ruin_gun", "name": "pod bay door"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "r": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/right", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "s": [
+      {"type": "/obj/structure/light_construct/small"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "u": [
+      {"type": "/obj/structure/frame/computer", "vars": {"anchored": 1}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "v": [
+      {"type": "/obj/machinery/computer", "vars": {"desc": "A computer long since rendered non-functional due to lack of maintenance. Spitting out error messages.", "name": "Broken Computer"}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "x": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "y": [
+      {"type": "/obj/item/shard", "vars": {"iconState": "medium"}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "z": [
+      {"type": "/obj/structure/light_construct"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "A": [
+      {"type": "/obj/structure/light_construct", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "B": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "C": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "D": [
+      {"type": "/obj/machinery/door/window"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "E": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet"},
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "F": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/gun/energy/laser/retro"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "G": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "H": [
+      {"type": "/obj/structure/light_construct", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "I": [
+      {"type": "/obj/structure/light_construct/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "J": [
+      {"type": "/obj/structure/light_construct", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "K": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "L": [
+      {"type": "/obj/machinery/computer", "vars": {"desc": "A computer long since rendered non-functional due to lack of maintenance. Spitting out error messages.", "dir": 8, "name": "Broken Computer"}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "M": [
+      {"type": "/obj/machinery/portable_atmospherics/canister/oxygen"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "N": [
+      {"type": "/obj/structure/light_construct/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "O": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/tank/internals/oxygen"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "P": [
+      {"type": "/obj/machinery/portable_atmospherics/scrubber"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "Q": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "R": [
+      {"type": "/obj/machinery/door/window/northright"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/mineral/titanium/purple"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "S": [
+      {"type": "/obj/item/multitool"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "T": [
+      {"type": "/obj/structure/light_construct/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "U": [
+      {"type": "/obj/structure/chair"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "V": [
+      {"type": "/obj/structure/frame/computer", "vars": {"anchored": 1, "dir": 1}},
+      {"type": "/obj/structure/light_construct"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "W": [
+      {"type": "/obj/item/scalpel"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "X": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelX": 6, "pixelY": -5}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "Y": [
+      {"type": "/obj/structure/frame/computer", "vars": {"anchored": 1, "dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ],
+    "Z": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/structure/light_construct"},
+      {"type": "/turf/open/floor/mineral/titanium/white"},
+      {"type": "/area/ruin/space/has_grav/whiteship/box"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a b b a a a a a a b t b b b b b b t b a a a",
+      "a a a a a a a a a a a a a a d b b a a a a b b c c e f c c c c b a a a",
+      "a a a a a a a a a a a a a a h i j b a a b b b c c c c c c c g b b b a",
+      "a a a a a a a a a a a a a a h i l j b b b j b k c c c c c c c o p q a",
+      "a a a a a a a a a a a a a a h i l l b b j c b k c c c c c j b b b b b",
+      "a a a a a a a a a a a a a a r b j s t c m c b j n c c c j b j u v j b",
+      "a a a a a a a a a a a a a a a b b b b c c c j b b b w b b j c x x y b",
+      "a a a a a a a a a a a a a b b b j c b c c c c z c c c j b c c c c c B",
+      "b b b b b b b b b b b a b b j A c c b c c b b b w b c c b c c c c c B",
+      "b j c c c c c c c j b b b j c c c c B c c b D E c b c c B c c c C F B",
+      "t c c c c c c c c c w c w c c c c c G c H b c c I b J c G c c c K L B",
+      "b j c c c z c c M j b b b j c c c c B c c b N O c b c c B c c c C C B",
+      "b b b b b b b b b b b a b b j z c c b c c b c Q R b c c b c c c c c B",
+      "a a a a a a a a a a a a a b b b j P b c c b w b b b c c b C c c c c B",
+      "a a a a a a a a a a a a a a a b b b b c c c c A c c c c b C c c c c b",
+      "a a a a a a a a a a a a a a d b j T t c c c c c c m c S b C c U c j b",
+      "a a a a a a a a a a a a a a h i l l b b b b w b b B B B b b j V j b b",
+      "a a a a a a a a a a a a a a h i l j b b b b c c c W c c c c j b b b a",
+      "a a a a a a a a a a a a a a h i j b a a b b j X c c c c c c Y b b a a",
+      "a a a a a a a a a a a a a a r b b a a a a b b b j c Z c c j b b a a a",
+      "a a a a a a a a a a a a a a b b a a a a a a a b b b b b b b a a a a a"
+    ]
+  ]
+}

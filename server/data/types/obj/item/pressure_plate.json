@@ -1,0 +1,27 @@
+{
+ "/obj/item/pressure_plate": {
+  "vars": {
+   "name": "pressure plate",
+   "desc": "An electronic device that triggers when stepped on.",
+   "icon": "icons/obj/device.dmi",
+   "itemState": "flash",
+   "iconState": "pressureplate",
+   "level": 1,
+   "triggerMob": true,
+   "triggerItem": false,
+   "triggerSilent": false,
+   "triggerSound": "sound/effects/pressureplate.ogg",
+   "sigdev": null,
+   "roundstartSignaller": false,
+   "roundstartSignallerFreq": 1447,
+   "roundstartSignallerCode": 30,
+   "roundstartHide": false,
+   "removableSignaller": true,
+   "active": false,
+   "tileOverlay": null,
+   "canTrigger": true,
+   "triggerDelay": 10
+  },
+  "parent": "/obj/item"
+ }
+}

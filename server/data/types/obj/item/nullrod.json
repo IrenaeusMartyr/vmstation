@@ -1,0 +1,571 @@
+{
+ "/obj/item/nullrod": {
+  "vars": {
+   "name": "null rod",
+   "desc": "A rod of pure obsidian; its very presence disrupts and dampens the powers of Nar'Sie and Ratvar's followers.",
+   "iconState": "nullrod",
+   "itemState": "nullrod",
+   "lefthandFile": "icons/mob/inhands/weapons/melee_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/melee_righthand.dmi",
+   "force": 18,
+   "throwSpeed": 3,
+   "throwRange": 4,
+   "throwforce": 10,
+   "wClass": 1,
+   "objFlags": 64,
+   "reskinned": false,
+   "chaplainSpawnable": true
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/nullrod/Hypertool": {
+  "vars": {
+   "icon": "icons/obj/device.dmi",
+   "iconState": "hypertool",
+   "itemState": "hypertool",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "slotFlags": 512,
+   "name": "hypertool",
+   "desc": "A tool so powerful even you cannot perfectly use it.",
+   "armourPenetration": 35,
+   "damtype": "brain",
+   "attackVerb": [
+    "pulsed",
+    "mended",
+    "cut"
+   ],
+   "hitsound": "sound/effects/sparks4.ogg"
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/armblade": {
+  "vars": {
+   "name": "dark blessing",
+   "desc": "Particularly twisted deities grant gifts of dubious value.",
+   "icon": "icons/obj/changeling_items.dmi",
+   "iconState": "arm_blade",
+   "itemState": "arm_blade",
+   "lefthandFile": "icons/mob/inhands/antag/changeling_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/antag/changeling_righthand.dmi",
+   "itemFlags": 512,
+   "wClass": 5,
+   "sharpness": 1
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/armblade/tentacle": {
+  "vars": {
+   "name": "unholy blessing",
+   "iconState": "tentacle",
+   "itemState": "tentacle"
+  },
+  "parent": "/obj/item/nullrod/armblade"
+ },
+ "/obj/item/nullrod/carp": {
+  "vars": {
+   "name": "carp-sie plushie",
+   "desc": "An adorable stuffed toy that resembles the god of all carp. The teeth look pretty sharp. Activate it to receive the blessing of Carp-Sie.",
+   "icon": "icons/obj/plushes.dmi",
+   "iconState": "carpplush",
+   "itemState": "carp_plushie",
+   "lefthandFile": "icons/mob/inhands/items_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/items_righthand.dmi",
+   "force": 15,
+   "attackVerb": [
+    "bitten",
+    "eaten",
+    "fin slapped"
+   ],
+   "hitsound": "sound/weapons/bite.ogg",
+   "usedBlessing": false
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/chainsaw": {
+  "vars": {
+   "name": "chainsaw hand",
+   "desc": "Good? Bad? You're the guy with the chainsaw hand.",
+   "iconState": "chainsaw_on",
+   "itemState": "mounted_chainsaw",
+   "lefthandFile": "icons/mob/inhands/weapons/chainsaw_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/chainsaw_righthand.dmi",
+   "wClass": 5,
+   "itemFlags": 512,
+   "sharpness": 1,
+   "attackVerb": [
+    "sawed",
+    "torn",
+    "cut",
+    "chopped",
+    "diced"
+   ],
+   "hitsound": "sound/weapons/chainsawhit.ogg"
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/claymore": {
+  "vars": {
+   "iconState": "claymore",
+   "itemState": "claymore",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "name": "holy claymore",
+   "desc": "A weapon fit for a crusade!",
+   "wClass": 5,
+   "slotFlags": 1536,
+   "blockChance": 30,
+   "sharpness": 1,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ]
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/claymore/bostaff": {
+  "vars": {
+   "name": "monk's staff",
+   "desc": "A long, tall staff made of polished wood. Traditionally used in ancient old-Earth martial arts, it is now used to harass the clown.",
+   "wClass": 4,
+   "force": 15,
+   "blockChance": 40,
+   "slotFlags": 1024,
+   "sharpness": 0,
+   "hitsound": "swing_hit",
+   "attackVerb": [
+    "smashed",
+    "slammed",
+    "whacked",
+    "thwacked"
+   ],
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "bostaff0",
+   "itemState": "bostaff0",
+   "lefthandFile": "icons/mob/inhands/weapons/staves_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi"
+  },
+  "parent": "/obj/item/nullrod/claymore"
+ },
+ "/obj/item/nullrod/claymore/chainsaw_sword": {
+  "vars": {
+   "iconState": "chainswordon",
+   "itemState": "chainswordon",
+   "name": "sacred chainsaw sword",
+   "desc": "Suffer not a heretic to live.",
+   "slotFlags": 512,
+   "attackVerb": [
+    "sawed",
+    "torn",
+    "cut",
+    "chopped",
+    "diced"
+   ],
+   "hitsound": "sound/weapons/chainsawhit.ogg"
+  },
+  "parent": "/obj/item/nullrod/claymore"
+ },
+ "/obj/item/nullrod/claymore/darkblade": {
+  "vars": {
+   "iconState": "cultblade",
+   "itemState": "cultblade",
+   "lefthandFile": "icons/mob/inhands/64x64_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/64x64_righthand.dmi",
+   "inhandXDimension": 64,
+   "inhandYDimension": 64,
+   "name": "dark blade",
+   "desc": "Spread the glory of the dark gods!",
+   "slotFlags": 512,
+   "hitsound": "sound/hallucinations/growl1.ogg"
+  },
+  "parent": "/obj/item/nullrod/claymore"
+ },
+ "/obj/item/nullrod/claymore/glowing": {
+  "vars": {
+   "iconState": "swordon",
+   "itemState": "swordon",
+   "name": "force weapon",
+   "desc": "The blade glows with the power of faith. Or possibly a battery.",
+   "slotFlags": 512
+  },
+  "parent": "/obj/item/nullrod/claymore"
+ },
+ "/obj/item/nullrod/claymore/katana": {
+  "vars": {
+   "name": " Hanzo steel",
+   "desc": "Capable of cutting clean through a holy claymore.",
+   "iconState": "katana",
+   "itemState": "katana",
+   "slotFlags": 1536
+  },
+  "parent": "/obj/item/nullrod/claymore"
+ },
+ "/obj/item/nullrod/claymore/multiverse": {
+  "vars": {
+   "name": "extradimensional blade",
+   "desc": "Once the harbinger of an interdimensional war, its sharpness fluctuates wildly.",
+   "iconState": "multiverse",
+   "itemState": "multiverse",
+   "slotFlags": 512
+  },
+  "parent": "/obj/item/nullrod/claymore"
+ },
+ "/obj/item/nullrod/claymore/saber": {
+  "vars": {
+   "name": "light energy sword",
+   "hitsound": "sound/weapons/blade1.ogg",
+   "icon": "icons/obj/transforming_energy.dmi",
+   "iconState": "swordblue",
+   "itemState": "swordblue",
+   "desc": "If you strike me down, I shall become more robust than you can possibly imagine.",
+   "slotFlags": 512
+  },
+  "parent": "/obj/item/nullrod/claymore"
+ },
+ "/obj/item/nullrod/claymore/saber/pirate": {
+  "vars": {
+   "name": "nautical energy sword",
+   "iconState": "cutlass1",
+   "itemState": "cutlass1",
+   "desc": "Convincing HR that your religion involved piracy was no mean feat."
+  },
+  "parent": "/obj/item/nullrod/claymore/saber"
+ },
+ "/obj/item/nullrod/claymore/saber/red": {
+  "vars": {
+   "name": "dark energy sword",
+   "iconState": "swordred",
+   "itemState": "swordred",
+   "desc": "Woefully ineffective when used on steep terrain."
+  },
+  "parent": "/obj/item/nullrod/claymore/saber"
+ },
+ "/obj/item/nullrod/clown": {
+  "vars": {
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "clownrender",
+   "itemState": "render",
+   "name": "clown dagger",
+   "desc": "Used for absolutely hilarious sacrifices.",
+   "hitsound": "sound/items/bikehorn.ogg",
+   "sharpness": 1,
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ]
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/egyptian": {
+  "vars": {
+   "name": "egyptian staff",
+   "desc": "A tutorial in mummification is carved into the staff. You could probably craft the wraps if you had some cloth.",
+   "icon": "icons/obj/guns/magic.dmi",
+   "iconState": "pharoah_sceptre",
+   "itemState": "pharoah_sceptre",
+   "lefthandFile": "icons/mob/inhands/weapons/staves_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi",
+   "wClass": 3,
+   "attackVerb": [
+    "bashes",
+    "smacks",
+    "whacks"
+   ]
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/fedora": {
+  "vars": {
+   "name": "atheist's fedora",
+   "desc": "The brim of the hat is as sharp as your wit. The edge would hurt almost as much as disproving the existence of God.",
+   "iconState": "fedora",
+   "itemState": "fedora",
+   "slotFlags": 64,
+   "icon": "icons/obj/clothing/hats.dmi",
+   "force": 0,
+   "throwSpeed": 4,
+   "throwRange": 7,
+   "throwforce": 30,
+   "sharpness": 1,
+   "attackVerb": [
+    "enlightened",
+    "redpilled"
+   ]
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/godhand": {
+  "vars": {
+   "iconState": "disintegrate",
+   "itemState": "disintegrate",
+   "lefthandFile": "icons/mob/inhands/misc/touchspell_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/touchspell_righthand.dmi",
+   "name": "god hand",
+   "desc": "This hand of yours glows with an awesome power!",
+   "itemFlags": 576,
+   "wClass": 5,
+   "hitsound": "sound/weapons/sear.ogg",
+   "damtype": "fire",
+   "attackVerb": [
+    "punched",
+    "cross countered",
+    "pummeled"
+   ]
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/hammmer": {
+  "vars": {
+   "iconState": "hammeron",
+   "itemState": "hammeron",
+   "lefthandFile": "icons/mob/inhands/weapons/hammers_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/hammers_righthand.dmi",
+   "name": "relic war hammer",
+   "desc": "This war hammer cost the chaplain forty thousand space dollars.",
+   "slotFlags": 512,
+   "wClass": 5,
+   "attackVerb": [
+    "smashed",
+    "bashed",
+    "hammered",
+    "crunched"
+   ]
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/pitchfork": {
+  "vars": {
+   "iconState": "pitchfork0",
+   "lefthandFile": "icons/mob/inhands/weapons/polearms_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/polearms_righthand.dmi",
+   "name": "unholy pitchfork",
+   "wClass": 3,
+   "desc": "Holding this makes you look absolutely devilish.",
+   "attackVerb": [
+    "poked",
+    "impaled",
+    "pierced",
+    "jabbed"
+   ],
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "sharpness": 1
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/pride_hammer": {
+  "vars": {
+   "iconState": "pride",
+   "name": "Pride-struck Hammer",
+   "desc": "It resonates an aura of Pride.",
+   "force": 16,
+   "throwforce": 15,
+   "wClass": 4,
+   "slotFlags": 1024,
+   "attackVerb": [
+    "attacked",
+    "smashed",
+    "crushed",
+    "splattered",
+    "cracked"
+   ],
+   "hitsound": "sound/weapons/blade1.ogg"
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/scythe": {
+  "vars": {
+   "iconState": "scythe1",
+   "itemState": "scythe1",
+   "lefthandFile": "icons/mob/inhands/weapons/polearms_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/polearms_righthand.dmi",
+   "name": "reaper scythe",
+   "desc": "Ask not for whom the bell tolls...",
+   "wClass": 4,
+   "armourPenetration": 35,
+   "slotFlags": 1024,
+   "sharpness": 1,
+   "attackVerb": [
+    "chopped",
+    "sliced",
+    "cut",
+    "reaped"
+   ]
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/scythe/spellblade": {
+  "vars": {
+   "iconState": "spellblade",
+   "itemState": "spellblade",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "icon": "icons/obj/guns/magic.dmi",
+   "name": "dormant spellblade",
+   "desc": "The blade grants the wielder nearly limitless power...if they can figure out how to turn it on, that is.",
+   "hitsound": "sound/weapons/rapierhit.ogg"
+  },
+  "parent": "/obj/item/nullrod/scythe"
+ },
+ "/obj/item/nullrod/scythe/talking": {
+  "vars": {
+   "iconState": "talking_sword",
+   "itemState": "talking_sword",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "name": "possessed blade",
+   "desc": "When the station falls into chaos, it's nice to have a friend by your side.",
+   "attackVerb": [
+    "chopped",
+    "sliced",
+    "cut"
+   ],
+   "hitsound": "sound/weapons/rapierhit.ogg",
+   "possessed": false
+  },
+  "parent": "/obj/item/nullrod/scythe"
+ },
+ "/obj/item/nullrod/scythe/talking/chainsword": {
+  "vars": {
+   "iconState": "chainswordon",
+   "itemState": "chainswordon",
+   "name": "possessed chainsaw sword",
+   "desc": "Suffer not a heretic to live.",
+   "chaplainSpawnable": false,
+   "force": 30,
+   "slotFlags": 512,
+   "attackVerb": [
+    "sawed",
+    "torn",
+    "cut",
+    "chopped",
+    "diced"
+   ],
+   "hitsound": "sound/weapons/chainsawhit.ogg"
+  },
+  "parent": "/obj/item/nullrod/scythe/talking"
+ },
+ "/obj/item/nullrod/scythe/vibro": {
+  "vars": {
+   "iconState": "hfrequency0",
+   "itemState": "hfrequency1",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "name": "high frequency blade",
+   "desc": "Bad references are the DNA of the soul.",
+   "attackVerb": [
+    "chopped",
+    "sliced",
+    "cut",
+    "zandatsu'd"
+   ],
+   "hitsound": "sound/weapons/rapierhit.ogg"
+  },
+  "parent": "/obj/item/nullrod/scythe"
+ },
+ "/obj/item/nullrod/sord": {
+  "vars": {
+   "name": " UNREAL SORD",
+   "desc": "This thing is so unspeakably HOLY you are having a hard time even holding it.",
+   "iconState": "sord",
+   "itemState": "sord",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "slotFlags": 512,
+   "force": 4.13,
+   "throwforce": 1,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ]
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/staff": {
+  "vars": {
+   "iconState": "godstaff-red",
+   "itemState": "godstaff-red",
+   "lefthandFile": "icons/mob/inhands/weapons/staves_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi",
+   "name": "red holy staff",
+   "desc": "It has a mysterious, protective aura.",
+   "wClass": 5,
+   "force": 5,
+   "slotFlags": 1024,
+   "blockChance": 50,
+   "shieldIcon": "shield-red"
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/staff/blue": {
+  "vars": {
+   "name": "blue holy staff",
+   "iconState": "godstaff-blue",
+   "itemState": "godstaff-blue",
+   "shieldIcon": "shield-old"
+  },
+  "parent": "/obj/item/nullrod/staff"
+ },
+ "/obj/item/nullrod/tribal_knife": {
+  "vars": {
+   "iconState": "crysknife",
+   "itemState": "crysknife",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "name": "arrhythmic knife",
+   "wClass": 5,
+   "desc": "They say fear is the true mind killer, but stabbing them in the head works too. Honour compels you to not sheathe it once drawn.",
+   "sharpness": 1,
+   "slotFlags": null,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "attackVerb": [
+    "attacked",
+    "slashed",
+    "stabbed",
+    "sliced",
+    "torn",
+    "ripped",
+    "diced",
+    "cut"
+   ],
+   "itemFlags": 16
+  },
+  "parent": "/obj/item/nullrod"
+ },
+ "/obj/item/nullrod/whip": {
+  "vars": {
+   "name": "holy whip",
+   "desc": "What a terrible night to be on Space Station 13.",
+   "iconState": "chain",
+   "itemState": "chain",
+   "lefthandFile": "icons/mob/inhands/weapons/melee_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/melee_righthand.dmi",
+   "slotFlags": 512,
+   "attackVerb": [
+    "whipped",
+    "lashed"
+   ],
+   "hitsound": "sound/weapons/chainhit.ogg"
+  },
+  "parent": "/obj/item/nullrod"
+ }
+}

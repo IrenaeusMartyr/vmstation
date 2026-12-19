@@ -1,0 +1,1488 @@
+{
+  "name": "bigderelict1",
+  "size": [40, 34, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ac": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "bigderelictshipdock"}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ad": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "ae": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "af": [
+      {"type": "/obj/structure/sign/warning/vacuum", "vars": {"pixelY": 32}},
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ag": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "bigderelictshipdock"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ah": [
+      {"type": "/obj/structure/sign/warning/vacuum", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ai": [
+      {"type": "/obj/structure/reagent_dispensers/fueltank"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "aj": [
+      {"type": "/obj/machinery/button/door", "vars": {"name": "tradepost entry doors", "pixelY": 24}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ak": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "al": [
+      {"type": "/obj/structure/reagent_dispensers/watertank"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "am": [
+      {"type": "/turf/open/floor/engine"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "an": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ao": [
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 4, "name": "Cargo Bay APC", "pixelX": 24, "startCharge": 0}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "aq": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/right", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "as": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/left", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "at": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "av": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "az": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/clothing/head/soft"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "aA": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "aB": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "aC": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "aD": [
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "bigderelictship"}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/o2"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/brute"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/closet/crate/engineering"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/closet/crate/engineering/electrical"},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/item/stock_parts/cell/hyper"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/clothing/gloves/fingerless"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "aK": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "aL": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "aM": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/closet/crate/secure/loot"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/closet/crate/internals"},
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen/engi"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen/engi"},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/closet/crate/radiation"},
+      {"type": "/obj/item/clothing/head/radiation"},
+      {"type": "/obj/item/clothing/suit/radiation"},
+      {"type": "/obj/item/geiger_counter"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aR": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "aS": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": -24}},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/closet/crate/critter", "vars": {"name": "critter crate - mr.tiggles", "opened": 1}},
+      {"type": "/obj/item/paper/crumpled/ruins/bigderelict1/manifest"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/closet/crate/engineering"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/closet/crate/engineering/electrical"},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/item/stock_parts/cell/hyper"},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "aX": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "aZ": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "ba": [
+      {"type": "/obj/item/clothing/head/helmet"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "bb": [
+      {"type": "/obj/machinery/power/smes"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/stock_parts/cell/hyper"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "be": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bf": [
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bh": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "bigderelictship", "name": "shuttle cargo doors", "pixelX": 24}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bi": [
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bj": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/sign/warning/vacuum", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bl": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 9, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bo": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/obj/structure/sign/warning/vacuum", "vars": {"pixelY": 32}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bp": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 5, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bq": [
+      {"type": "/obj/effect/mob_spawn/human/corpse/nanotrasensoldier", "vars": {"head": null, "idJob": "Tradepost Officer", "name": "Tradeport Officer", "random": 1}},
+      {"type": "/obj/item/paper/crumpled/ruins/bigderelict1/coward"},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"name": "dried blood splatter", "pixelX": -29}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "br": [
+      {"type": "/obj/machinery/power/terminal", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "bs": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "bt": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bu": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bv": [
+      {"type": "/obj/item/chair"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bw": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 5, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bx": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "by": [
+      {"type": "/obj/machinery/door/airlock/security/glass", "vars": {"idTag": "innerbrig", "name": "Security Checkpoint", "reqAccessTxt": "63"}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bz": [
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bA": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bB": [
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/recharger"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bC": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bD": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bE": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bF": [
+      {"type": "/obj/structure/alien/resin/wall", "vars": {"color": "#8EC127", "desc": "Thick material shaped into a wall. Eugh.", "name": "gelatinous wall"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bG": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 1, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bH": [
+      {"type": "/obj/item/ammo_casing/c45", "vars": {"caliber": null, "desc": "A .45 bullet casing. This one is spent.", "name": "spent bullet casing"}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "bI": [
+      {"type": "/obj/item/gun/ballistic/automatic/pistol/m1911", "vars": {"spawnwithmagazine": 0}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "bJ": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "bK": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "bL": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bM": [
+      {"type": "/obj/machinery/computer", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bN": [
+      {"type": "/obj/structure/table_frame"},
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bO": [
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "bP": [
+      {"type": "/obj/effect/gibspawner/human"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "bQ": [
+      {"type": "/obj/structure/filingcabinet"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bR": [
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bS": [
+      {"type": "/obj/item/chair"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bT": [
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "bigderelictcheckpoint", "name": "security checkpoint control", "pixelY": -24}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bU": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating", "vars": {"iconState": "wall_thermite", "name": "melted wall"}},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bV": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bW": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 6, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bX": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 1, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "bY": [
+      {"type": "/obj/item/gps", "vars": {"gpstag": "Distress Signal"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "ca": [
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 4, "name": "Power Storage APC", "pixelX": 24, "pixelY": 2, "startCharge": 0}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "cb": [
+      {"type": "/obj/structure/closet/wardrobe/cargotech"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cc": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "cd": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/dockedship"}
+    ],
+    "ce": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cf": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cg": [
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/item/stack/cable_coil", "vars": {"amount": 2, "iconState": "coil_red2", "itemState": "coil_red"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/table_frame"},
+      {"type": "/obj/item/stack/sheet/metal"},
+      {"type": "/obj/item/stack/sheet/plasteel"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "ch": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": -24}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "ci": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cj": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "ck": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Tradepost APC", "pixelY": -23, "startCharge": 0}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cl": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 1, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cm": [
+      {"type": "/obj/structure/alien/resin/wall", "vars": {"color": "#8EC127", "desc": "Thick material shaped into a wall. Eugh.", "name": "gelatinous wall"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cn": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/item/stack/cable_coil"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "co": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "cq": [
+      {"type": "/obj/structure/barricade/wooden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "cr": [
+      {"type": "/obj/machinery/door/airlock/engineering", "vars": {"name": "Power Storage", "reqAccessTxt": "10"}},
+      {"type": "/obj/structure/barricade/wooden"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "cu": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cv": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cy": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "bigderelictcheckpoint", "name": "checkpoint security doors"}},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cA": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cC": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/mob/living/simple_animal/hostile/netherworld", "vars": {"desc": "Awh its so sm-OH GOD WHAT THE FUCK.", "health": 25, "maxHealth": 25, "name": "hatchling", "resize": 0.85}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cD": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 10, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/mob/living/simple_animal/hostile/netherworld", "vars": {"desc": "Awh its so sm-OH GOD WHAT THE FUCK.", "health": 25, "maxHealth": 25, "name": "hatchling", "resize": 0.85}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cE": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cF": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 5, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cG": [
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 8, "pixelX": -24}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cH": [
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cI": [
+      {"type": "/obj/structure/janitorialcart"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cJ": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/item/mop"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cK": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 10, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cL": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 5, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cM": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cO": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cP": [
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cQ": [
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 4, "pixelX": 24}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cR": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cS": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 1, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cT": [
+      {"type": "/obj/item/ammo_casing/c45", "vars": {"caliber": null, "desc": "A .45 bullet casing. This one is spent.", "name": "spent bullet casing"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cU": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cV": [
+      {"type": "/obj/effect/decal/cleanable/xenoblood/xsplatter"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cW": [
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cX": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 1, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "cY": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "cZ": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 1, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "da": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "db": [
+      {"type": "/obj/item/ammo_casing/c45", "vars": {"caliber": null, "desc": "A .45 bullet casing. This one is spent.", "name": "spent bullet casing"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dc": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dd": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 10, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "de": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "df": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dg": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dh": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/door_assembly/door_assembly_mai", "vars": {"density": 0, "desc": "A pried-open airlock. Scratch marks mark the sidings of the door.", "name": "pried-open airlock"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "di": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 5, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dj": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/item/shard"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dk": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dl": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/mob/living/simple_animal/hostile/netherworld", "vars": {"name": "Miss Tiggles"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dm": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/structure/alien/gelpod"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dn": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 8, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "do": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 6, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dp": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dq": [
+      {"type": "/obj/effect/decal/cleanable/xenoblood/xsplatter"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dr": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "ds": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dt": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "du": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/item/gun/ballistic/automatic/pistol/m1911", "vars": {"spawnwithmagazine": 0}},
+      {"type": "/obj/item/ammo_box/magazine/m45"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dv": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 9, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dw": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dx": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dy": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dz": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 5, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dA": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dB": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 6, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dC": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dD": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dE": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dF": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 10, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dG": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 8, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dH": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 6, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dI": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dJ": [
+      {"type": "/obj/item/gun/ballistic/automatic/pistol/m1911", "vars": {"spawnwithmagazine": 0}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dK": [
+      {"type": "/obj/item/ammo_casing/c45", "vars": {"caliber": null, "desc": "A .45 bullet casing. This one is spent.", "name": "spent bullet casing"}},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 5, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dL": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "dM": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 9, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dN": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 8, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating", "vars": {"iconState": "wall_thermite", "name": "melted wall"}},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dO": [
+      {"type": "/obj/structure/alien/resin/membrane", "vars": {"color": "#4BAE56", "desc": "A strange combination of thin, gelatinous material.", "name": "gelatinous membrane"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 8, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plating", "vars": {"iconState": "wall_thermite", "name": "melted wall"}},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dP": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 8, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dQ": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 6, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dR": [
+      {"type": "/obj/structure/alien/resin/membrane", "vars": {"color": "#4BAE56", "desc": "A strange combination of thin, gelatinous material.", "name": "gelatinous membrane"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "dS": [
+      {"type": "/obj/item/ammo_box/magazine/m45"},
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "dT": [
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "dU": [
+      {"type": "/obj/machinery/suit_storage_unit/standard_unit"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "dV": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/glass/fifty"},
+      {"type": "/obj/item/stack/sheet/glass/fifty"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "dW": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "dX": [
+      {"type": "/obj/structure/closet/crate/secure/loot"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "dY": [
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/item/stack/sheet/plasteel/twenty"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "dZ": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ea": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/storage/pill_bottle/stimulant"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eb": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/target/syndicate"},
+      {"type": "/obj/item/target/clown"},
+      {"type": "/obj/item/target/clown"},
+      {"type": "/obj/item/target/alien"},
+      {"type": "/obj/item/target"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ec": [
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"empty": 1, "name": "First-Aid (empty)"}},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ed": [
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"empty": 1, "name": "First-Aid (empty)"}},
+      {"type": "/obj/item/storage/firstaid/o2"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ee": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "ef": [
+      {"type": "/obj/structure/alien/resin/membrane", "vars": {"color": "#4BAE56", "desc": "A strange combination of thin, gelatinous material.", "name": "gelatinous membrane"}},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "eg": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/mob/living/simple_animal/hostile/netherworld", "vars": {"desc": "Awh its so sm-OH GOD WHAT THE FUCK.", "health": 25, "maxHealth": 25, "name": "hatchling", "resize": 0.85}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "eh": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "ei": [
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ej": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/cloth/ten"},
+      {"type": "/obj/item/stack/sheet/cloth/ten"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ek": [
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/item/stack/sheet/cardboard/fifty"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "el": [
+      {"type": "/obj/machinery/power/apc", "vars": {"dir": 4, "name": "Cargo Storage APC", "pixelX": 24, "startCharge": 0}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "em": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "en": [
+      {"type": "/obj/structure/alien/resin/wall", "vars": {"color": "#8EC127", "desc": "Thick material shaped into a wall. Eugh.", "name": "gelatinous wall"}},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "eo": [
+      {"type": "/obj/structure/closet/crate/internals"},
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ep": [
+      {"type": "/obj/structure/closet/crate/engineering/electrical"},
+      {"type": "/obj/item/storage/toolbox/electrical"},
+      {"type": "/obj/item/stack/cable_coil"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eq": [
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "er": [
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "es": [
+      {"type": "/obj/structure/closet/crate/engineering"},
+      {"type": "/obj/item/storage/toolbox/mechanical"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "et": [
+      {"type": "/obj/structure/closet/crate/medical"},
+      {"type": "/obj/item/storage/firstaid/brute"},
+      {"type": "/obj/item/storage/firstaid/fire"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eu": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ev": [
+      {"type": "/obj/structure/alien/weeds", "vars": {"color": "#4BAE56", "desc": "A thick gelatinous surface covers the floor.  Someone get the golashes.", "name": "gelatinous floor"}},
+      {"type": "/obj/structure/alien/gelpod"},
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "ew": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 8, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/machinery/door/firedoor"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ex": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 8, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ey": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 8, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "ez": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 5, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eA": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/stack/sheet/metal/fifty"},
+      {"type": "/obj/item/stack/sheet/metal/fifty"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eB": [
+      {"type": "/obj/structure/closet/crate", "vars": {"iconState": "crateopen"}},
+      {"type": "/obj/item/paicard"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eC": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/item/pda/clear"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eD": [
+      {"type": "/obj/machinery/firealarm", "vars": {"dir": 1, "pixelY": -24}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eE": [
+      {"type": "/obj/structure/closet/crate/internals"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen/engi"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen/engi"},
+      {"type": "/obj/item/storage/firstaid/toxin"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eF": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eG": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eH": [
+      {"type": "/obj/structure/closet/crate/engineering"},
+      {"type": "/obj/item/multitool"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eI": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 10, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eJ": [
+      {"type": "/obj/structure/door_assembly/door_assembly_mai", "vars": {"density": 0, "desc": "A pried-open airlock. Scratch marks mark the sidings of the door.", "name": "pried-open airlock"}},
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 4, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargostorage"}
+    ],
+    "eK": [
+      {"type": "/obj/effect/decal/cleanable/blood/old", "vars": {"dir": 6, "iconState": "trails_1", "name": "dried blood trail"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ],
+    "eL": [
+      {"type": "/obj/machinery/door/airlock/maintenance"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/cargobay"}
+    ],
+    "uV": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost/powerstorage"}
+    ],
+    "LB": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/derelictoutpost"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa ab ac ac ac ac ac ac ac ac ac ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ad ab ab ab ae ae ae ae ae ae ae ae ae ab ab ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa ad ab af ab ag ag ag ag ag ag ag ag ag ab ah ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa ad ad ab ai aj ae ae ae ae ae ae ae ae ae aj ak ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa ad ad ab al ak ae am am am am am am am ae an ao ab aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa ad ad ab ap ak ae aq ar as at ar as aq ae an av ab ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa ad ad ab aw ak ae at ax ay at ax ay at ae an az ab ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aA aB aA aC aC ab aw ak ae aD aE aF aG aH aI aD ae an aJ ab ad ad aa aa aa aa aa aK aL aK ad ad ad aK aL aK aa aa aa",
+      "aa aA aM aA aC aC ab aN ak ae aD aO aP aQ aH aI aD ae an aN ab ad aa aa aa aa aa ad aK aR aK ad ad ad aK aR aK ad ad aa",
+      "aa aA uV aA aA aA aS aT ak ae aD aO aP aU aV aW aD ae an aX ab ad aY aY aY aY aY aZ aZ LB aZ aZ aZ aZ aZ LB aZ aZ ad ad",
+      "aa aA ba bb bc bb aS aJ ak ae at be bf be bg bh at ae an av ab aZ aK aK aK aK aZ aZ bi bj bk bl bm bn bo bn bp aZ aC ad",
+      "aa aA bq br bs br aS az ak ae bt bu be bv bw be bt ae an bx bx by bz bz bA bB bC bD bj bl bl bl bE bF bF bF bG aZ aC ad",
+      "aa aA bH bI bs bJ aS bK ak ae at be bL bM bN bO at ae an bP bx bC bQ bR bS bT bU bn bn bn bn bV bW aZ bl bl bX aZ aC aC",
+      "aa aA bJ bY bs ca aS cb ak ae aq at cc cc cd at aq ae ce bx ak bC bC cf cg bC bC ch bj ci cj ck bj bF bF bF cl aZ cm cm",
+      "aa aA cn co bJ cq cr an an ae ae ae ae ae cu cv ae cv ce ce an cy cj cj cA cj cy cA cj cA cj aZ bF bF cC bF cD cE cF cm",
+      "aa aA aA aS aS aS aS cG cH an cI cJ ce ce cK cL cM ce ce ak ak bC cO cP bl cQ bC bF bF bF bF bF bF bl bl bF cR cR cS cm",
+      "aa ad ad ab cT cT cU ak cV bx bx bx aX cW cW cX bx bx ce ak ab aZ aZ aK cY aK aZ bl ci bl bl bF ci bl bF bF cm cm cZ cm",
+      "ad ad aC ab ak bx da db dc bx cV ak cW aN cW dd de de df dg dh di aZ cR dj cR aZ dk bl bl dl bF bl dk bF ci dm dn do cm",
+      "ad aC aC ab dp dq ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab dr aZ ds dt cR aZ bl dm bF bF bF bF cC bF bF cm du cR cm",
+      "ad ad aC ab cT bx ab dv dw dx dy dz ds ds dv dx dA dA dA dx bU dB aZ cR cR ds aZ bl dC bF bl cC bF bl bl bl dD cR cm cm",
+      "ad aC aC ab bx bx ab dm dE cm ds dF dG dG dH ds ds cm cR cR aZ dI aZ cR cR ds aZ bl dC bF ci bl bF bF bF bF cm dt cm aa",
+      "aa ad aC ab dJ dK dL dL dL dL dL dL dL dL dL dL dL dL dL dL dL dM dN dn dn dn dO dP dQ bF bl cC bl bl dk bl cm cR dR ad",
+      "aa ad aC ab bx dS dL dT dU dV dW dX dX dY dZ ea dW eb ec ed dL ee aZ ef ef ef aZ cR eg cR cR dD cR bl cR cm cm cR dR ad",
+      "aa ad aC ab bx eh ei dW dW ej dW dW dW dW dW ek dW dW dW el dL ee em aC aC ad en cR cR cR dD cm cm cm cm cm cR cR dR aa",
+      "aa ad ad ab dp eh ei dW dW eo dW dW ep eq dW er dW es et eu dL ee em aC aC ad en cR cR ev bl cm cR dt cR eg bl ev cm aa",
+      "aa ad ad ab ak dd ew ex ex ex ex ex ey ex ex ex ex ex ey ez dL ee em aC aC ad en cm cR dD cR cm cR cm cm dR dR cm cm aa",
+      "aa ad ad ab ak ak dL eA eB eC dW eD eE dW dX dX eF eG eH eI eJ eK em aC aC ad ad cm cm cR eg cm cR cm aa aa aa aa aa aa",
+      "aa ad ad ab eL ab dL dL dL dL dL dL dL dL dL dL dL dL dL dL dL aR em ad ad ad ad aa cm cR cR cR cR cm aa aa aa aa aa aa",
+      "aa ad ad aZ aR aR aR aR aR aR aR aR aR aR aR aR aR aR aR aR aR aR em ad ad aa aa aa cm cm dR dR cm cm aa aa aa aa aa aa",
+      "aa aa ad aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ aZ em ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa ad ad ad ad ad ad ad ad aC aC aC aC aC aC aC aC aC aC aC aC ad ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa ad ad aa aa ad ad ad ad ad aC aC aC aC aC aC aC ad ad ad ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa ad ad ad ad ad ad ad ad ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ad ad ad ad ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

@@ -1,0 +1,250 @@
+{
+ "/obj/item/cartridge": {
+  "vars": {
+   "name": "generic cartridge",
+   "desc": "A data cartridge for portable microcomputers.",
+   "icon": "icons/obj/pda.dmi",
+   "iconState": "cart",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 1,
+   "radio": null,
+   "access": 0,
+   "remoteDoorId": "",
+   "botAccessFlags": 0,
+   "spamEnabled": 0,
+   "hostPda": null,
+   "active1": null,
+   "active2": null,
+   "active3": null,
+   "powmonitor": null,
+   "powermonitors": [],
+   "storedData": [],
+   "botlist": []
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/cartridge/atmos": {
+  "vars": {
+   "name": " BreatheDeep cartridge",
+   "iconState": "cart-a",
+   "access": 16388,
+   "botAccessFlags": 68
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/captain": {
+  "vars": {
+   "name": " Value-PAK cartridge",
+   "desc": "Now with 350% more value!",
+   "iconState": "cart-c",
+   "access": -1121,
+   "botAccessFlags": 95,
+   "spamEnabled": 1
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/ce": {
+  "vars": {
+   "name": " Power-On DELUXE cartridge",
+   "iconState": "cart-ce",
+   "access": 18454,
+   "botAccessFlags": 68
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/chemistry": {
+  "vars": {
+   "name": " ChemWhiz cartridge",
+   "iconState": "cart-chem",
+   "access": 256,
+   "botAccessFlags": 16
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/cmo": {
+  "vars": {
+   "name": " Med-U DELUXE cartridge",
+   "iconState": "cart-cmo",
+   "access": 2328,
+   "botAccessFlags": 16
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/curator": {
+  "vars": {
+   "name": " Lib-Tweet cartridge",
+   "iconState": "cart-s",
+   "access": 512
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/detective": {
+  "vars": {
+   "name": " D.E.T.E.C.T. cartridge",
+   "iconState": "cart-s",
+   "access": 25,
+   "botAccessFlags": 1
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/engineering": {
+  "vars": {
+   "name": " Power-ON cartridge",
+   "iconState": "cart-e",
+   "access": 16386,
+   "botAccessFlags": 4
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/head": {
+  "vars": {
+   "name": " Easy-Record DELUXE cartridge",
+   "iconState": "cart-h",
+   "access": 2064
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/hop": {
+  "vars": {
+   "name": " HumanResources9001 cartridge",
+   "iconState": "cart-h",
+   "access": 23185,
+   "botAccessFlags": 10
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/hos": {
+  "vars": {
+   "name": " R.O.B.U.S.T. DELUXE cartridge",
+   "iconState": "cart-hos",
+   "access": 2065,
+   "botAccessFlags": 1
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/janitor": {
+  "vars": {
+   "name": " CustodiPRO cartridge",
+   "desc": "The ultimate in clean-room design.",
+   "iconState": "cart-j",
+   "access": 16512,
+   "botAccessFlags": 8
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/lawyer": {
+  "vars": {
+   "name": " P.R.O.V.E. cartridge",
+   "iconState": "cart-s",
+   "access": 1,
+   "spamEnabled": 1
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/medical": {
+  "vars": {
+   "name": " Med-U cartridge",
+   "iconState": "cart-m",
+   "access": 8,
+   "botAccessFlags": 16
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/quartermaster": {
+  "vars": {
+   "name": "space parts & space vendors cartridge",
+   "desc": "Perfect for the Quartermaster on the go!",
+   "iconState": "cart-q",
+   "access": 4096,
+   "botAccessFlags": 2
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/rd": {
+  "vars": {
+   "name": " Signal Ace DELUXE cartridge",
+   "iconState": "cart-rd",
+   "access": 18708,
+   "botAccessFlags": 92
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/roboticist": {
+  "vars": {
+   "name": " B.O.O.P. Remote Control cartridge",
+   "desc": "Packed with heavy duty quad-bot interlink!",
+   "botAccessFlags": 92,
+   "access": 16384
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/security": {
+  "vars": {
+   "name": " R.O.B.U.S.T. cartridge",
+   "iconState": "cart-s",
+   "access": 1,
+   "botAccessFlags": 1
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/signal": {
+  "vars": {
+   "name": "generic signaler cartridge",
+   "desc": "A data cartridge with an integrated radio signaler module."
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/signal/toxins": {
+  "vars": {
+   "name": " Signal Ace 2 cartridge",
+   "desc": "Complete with integrated radio signaler!",
+   "iconState": "cart-tox",
+   "access": 260
+  },
+  "parent": "/obj/item/cartridge/signal"
+ },
+ "/obj/item/cartridge/virus": {
+  "vars": {
+   "name": "Generic Virus PDA cart",
+   "charges": 5
+  },
+  "parent": "/obj/item/cartridge"
+ },
+ "/obj/item/cartridge/virus/clown": {
+  "vars": {
+   "name": " Honkworks 5.0 cartridge",
+   "iconState": "cart-clown",
+   "desc": "A data cartridge for portable microcomputers. It smells vaguely of bananas.",
+   "access": 32
+  },
+  "parent": "/obj/item/cartridge/virus"
+ },
+ "/obj/item/cartridge/virus/frame": {
+  "vars": {
+   "name": " F.R.A.M.E. cartridge",
+   "iconState": "cart",
+   "telecrystals": 0
+  },
+  "parent": "/obj/item/cartridge/virus"
+ },
+ "/obj/item/cartridge/virus/mime": {
+  "vars": {
+   "name": " Gestur-O 1000 cartridge",
+   "iconState": "cart-mi",
+   "access": 64
+  },
+  "parent": "/obj/item/cartridge/virus"
+ },
+ "/obj/item/cartridge/virus/syndicate": {
+  "vars": {
+   "name": " Detomatix cartridge",
+   "iconState": "cart",
+   "access": 1024,
+   "remoteDoorId": "smindicate",
+   "charges": 4
+  },
+  "parent": "/obj/item/cartridge/virus"
+ }
+}

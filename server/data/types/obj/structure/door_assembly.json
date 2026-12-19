@@ -1,0 +1,524 @@
+{
+ "/obj/structure/door_assembly": {
+  "vars": {
+   "maker": null,
+   "name": "airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/public.dmi",
+   "iconState": "construction",
+   "overlaysFile": "icons/obj/doors/airlocks/station/overlays.dmi",
+   "anchored": false,
+   "density": true,
+   "maxIntegrity": 200,
+   "state": 0,
+   "baseName": "airlock",
+   "mineral": null,
+   "electronics": null,
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock"
+   },
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/glass"
+   },
+   "glass": 0,
+   "createdName": null,
+   "heatProofFinished": 0,
+   "previousAssembly": {
+    "$type": "/obj/structure/door_assembly"
+   },
+   "noglass": false,
+   "materialType": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "materialAmt": 4
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/door_assembly/door_assembly_abductor": {
+  "vars": {
+   "name": "alien airlock assembly",
+   "icon": "icons/obj/doors/airlocks/abductor/abductor_airlock.dmi",
+   "baseName": "alien airlock",
+   "overlaysFile": "icons/obj/doors/airlocks/abductor/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/abductor"
+   },
+   "materialType": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   },
+   "noglass": true
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_atmo": {
+  "vars": {
+   "name": "atmospherics airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/atmos.dmi",
+   "baseName": "atmospherics airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/atmos/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/atmos"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_bananium": {
+  "vars": {
+   "name": "bananium airlock assembly",
+   "desc": "Honk.",
+   "icon": "icons/obj/doors/airlocks/station/bananium.dmi",
+   "baseName": "bananium airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/bananium"
+   },
+   "mineral": "bananium",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/bananium/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_centcom": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/centcom/centcom.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/centcom/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/centcom"
+   },
+   "noglass": true
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_com": {
+  "vars": {
+   "name": "command airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/command.dmi",
+   "baseName": "command airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/command/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/command"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_cult": {
+  "vars": {
+   "name": "cult airlock assembly",
+   "icon": "icons/obj/doors/airlocks/cult/runed/cult.dmi",
+   "baseName": "cult airlock",
+   "overlaysFile": "icons/obj/doors/airlocks/cult/runed/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/cult"
+   },
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/cult/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_cult/unruned": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/cult/unruned/cult.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/cult/unruned/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/cult/unruned"
+   },
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/cult/unruned/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly/door_assembly_cult"
+ },
+ "/obj/structure/door_assembly/door_assembly_diamond": {
+  "vars": {
+   "name": "diamond airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/diamond.dmi",
+   "baseName": "diamond airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/diamond"
+   },
+   "mineral": "diamond",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/diamond/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_eng": {
+  "vars": {
+   "name": "engineering airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/engineering.dmi",
+   "baseName": "engineering airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/engineering/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/engineering"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_ext": {
+  "vars": {
+   "name": "external airlock assembly",
+   "icon": "icons/obj/doors/airlocks/external/external.dmi",
+   "baseName": "external airlock",
+   "overlaysFile": "icons/obj/doors/airlocks/external/overlays.dmi",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/external/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/external"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_extmai": {
+  "vars": {
+   "name": "external maintenance airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/maintenanceexternal.dmi",
+   "baseName": "external maintenance airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/maintenance/external/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/maintenance/external"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_fre": {
+  "vars": {
+   "name": "freezer airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/freezer.dmi",
+   "baseName": "freezer airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/freezer"
+   },
+   "noglass": true
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_gold": {
+  "vars": {
+   "name": "gold airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/gold.dmi",
+   "baseName": "gold airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/gold"
+   },
+   "mineral": "gold",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/gold/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_grunge": {
+  "vars": {
+   "icon": "icons/obj/doors/airlocks/centcom/centcom.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/centcom/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/grunge"
+   },
+   "noglass": true
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_hatch": {
+  "vars": {
+   "name": "airtight hatch assembly",
+   "icon": "icons/obj/doors/airlocks/hatch/centcom.dmi",
+   "baseName": "airtight hatch",
+   "overlaysFile": "icons/obj/doors/airlocks/hatch/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/hatch"
+   },
+   "noglass": true
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_highsecurity": {
+  "vars": {
+   "name": "high security airlock assembly",
+   "icon": "icons/obj/doors/airlocks/highsec/highsec.dmi",
+   "baseName": "high security airlock",
+   "overlaysFile": "icons/obj/doors/airlocks/highsec/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/highsecurity"
+   },
+   "noglass": true,
+   "materialType": {
+    "$type": "/obj/item/stack/sheet/plasteel"
+   },
+   "materialAmt": 4
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_mai": {
+  "vars": {
+   "name": "maintenance airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/maintenance.dmi",
+   "baseName": "maintenance airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/maintenance/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/maintenance"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_med": {
+  "vars": {
+   "name": "medical airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/medical.dmi",
+   "baseName": "medical airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/medical/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/medical"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_mhatch": {
+  "vars": {
+   "name": "maintenance hatch assembly",
+   "icon": "icons/obj/doors/airlocks/hatch/maintenance.dmi",
+   "baseName": "maintenance hatch",
+   "overlaysFile": "icons/obj/doors/airlocks/hatch/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/maintenance_hatch"
+   },
+   "noglass": true
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_min": {
+  "vars": {
+   "name": "mining airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/mining.dmi",
+   "baseName": "mining airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/mining/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/mining"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_plasma": {
+  "vars": {
+   "name": "plasma airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/plasma.dmi",
+   "baseName": "plasma airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/plasma"
+   },
+   "mineral": "plasma",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/plasma/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_pod": {
+  "vars": {
+   "name": "pod airlock assembly",
+   "icon": "icons/obj/doors/airlocks/survival/survival.dmi",
+   "baseName": "pod airlock",
+   "overlaysFile": "icons/obj/doors/airlocks/survival/survival_overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/survival_pod"
+   },
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/survival_pod/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_public": {
+  "vars": {
+   "name": "public airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station2/glass.dmi",
+   "overlaysFile": "icons/obj/doors/airlocks/station2/overlays.dmi",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/public/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/public"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_research": {
+  "vars": {
+   "name": "research airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/research.dmi",
+   "baseName": "research airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/research/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/research"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_sandstone": {
+  "vars": {
+   "name": "sandstone airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/sandstone.dmi",
+   "baseName": "sandstone airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/sandstone"
+   },
+   "mineral": "sandstone",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/sandstone/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_science": {
+  "vars": {
+   "name": "science airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/science.dmi",
+   "baseName": "science airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/science/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/science"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_sec": {
+  "vars": {
+   "name": "security airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/security.dmi",
+   "baseName": "security airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/security/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/security"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_shuttle": {
+  "vars": {
+   "name": "shuttle airlock assembly",
+   "icon": "icons/obj/doors/airlocks/shuttle/shuttle.dmi",
+   "baseName": "shuttle airlock",
+   "overlaysFile": "icons/obj/doors/airlocks/shuttle/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/shuttle"
+   },
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/shuttle/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_silver": {
+  "vars": {
+   "name": "silver airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/silver.dmi",
+   "baseName": "silver airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/silver"
+   },
+   "mineral": "silver",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/silver/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_titanium": {
+  "vars": {
+   "name": "titanium airlock assembly",
+   "icon": "icons/obj/doors/airlocks/shuttle/shuttle.dmi",
+   "baseName": "shuttle airlock",
+   "overlaysFile": "icons/obj/doors/airlocks/shuttle/overlays.dmi",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/titanium/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/titanium"
+   },
+   "mineral": "titanium"
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_uranium": {
+  "vars": {
+   "name": "uranium airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/uranium.dmi",
+   "baseName": "uranium airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/uranium"
+   },
+   "mineral": "uranium",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/uranium/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_vault": {
+  "vars": {
+   "name": "vault door assembly",
+   "icon": "icons/obj/doors/airlocks/vault/vault.dmi",
+   "baseName": "vault door",
+   "overlaysFile": "icons/obj/doors/airlocks/vault/overlays.dmi",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/vault"
+   },
+   "noglass": true,
+   "materialType": {
+    "$type": "/obj/item/stack/sheet/plasteel"
+   },
+   "materialAmt": 6
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_viro": {
+  "vars": {
+   "name": "virology airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/virology.dmi",
+   "baseName": "virology airlock",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/virology/glass"
+   },
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/virology"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ },
+ "/obj/structure/door_assembly/door_assembly_wood": {
+  "vars": {
+   "name": "wooden airlock assembly",
+   "icon": "icons/obj/doors/airlocks/station/wood.dmi",
+   "baseName": "wooden airlock",
+   "airlockType": {
+    "$type": "/obj/machinery/door/airlock/wood"
+   },
+   "mineral": "wood",
+   "glassType": {
+    "$type": "/obj/machinery/door/airlock/wood/glass"
+   }
+  },
+  "parent": "/obj/structure/door_assembly"
+ }
+}

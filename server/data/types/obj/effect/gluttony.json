@@ -1,0 +1,14 @@
+{
+ "/obj/effect/gluttony": {
+  "vars": {
+   "name": "gluttony's wall",
+   "desc": "Only those who truly indulge may pass.",
+   "anchored": true,
+   "density": true,
+   "iconState": "blob",
+   "icon": "icons/mob/blob.dmi",
+   "color": "#919600"
+  },
+  "parent": "/obj/effect"
+ }
+}

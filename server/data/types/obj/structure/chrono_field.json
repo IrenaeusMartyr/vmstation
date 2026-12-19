@@ -1,0 +1,21 @@
+{
+ "/obj/structure/chrono_field": {
+  "vars": {
+   "name": "eradication field",
+   "desc": "An aura of time-bluespace energy.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "chronofield",
+   "density": false,
+   "anchored": true,
+   "resistanceFlags": 243,
+   "moveResist": 1e+31,
+   "interactionFlagsAtom": 0,
+   "captured": null,
+   "gun": null,
+   "tickstokill": 15,
+   "preloaded": 0,
+   "RPpos": null
+  },
+  "parent": "/obj/structure"
+ }
+}

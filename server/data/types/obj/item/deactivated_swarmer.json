@@ -1,0 +1,15 @@
+{
+ "/obj/item/deactivated_swarmer": {
+  "vars": {
+   "name": "deactivated swarmer",
+   "desc": "A shell of swarmer that was completely powered down. It can no longer activate itself.",
+   "icon": "icons/mob/swarmer.dmi",
+   "iconState": "swarmer_unactivated",
+   "materials": {
+    "/datum/material/iron": 10000,
+    "/datum/material/glass": 4000
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

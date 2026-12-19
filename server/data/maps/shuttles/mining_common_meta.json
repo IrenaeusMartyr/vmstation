@@ -1,0 +1,84 @@
+{
+  "name": "mining_common_meta",
+  "size": [5, 7, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "b": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "c": [
+      {"type": "/obj/structure/table"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "d": [
+      {"type": "/obj/machinery/computer/shuttle/mining/common"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "e": [
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "f": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Lavaland Shuttle Airlock"}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 8, "dwidth": 3, "height": 5, "id": "mining_common", "name": "lavaland shuttle", "portDirection": 4, "width": 7}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "i": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "j": [
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "k": [
+      {"type": "/obj/structure/ore_box"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "l": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "Q": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/mining"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b a a",
+      "a c d c a",
+      "b e Q e b",
+      "a g e e h",
+      "b f f f b",
+      "a i j k a",
+      "a a l a a"
+    ]
+  ]
+}

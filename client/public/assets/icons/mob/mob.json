@@ -1,0 +1,1120 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 32,
+ "states": {
+  "h2monkey": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 22,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "monkey2h": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 22,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "blank": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "handcuff1": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "legcuff1": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1,
+   "loop": 1
+  },
+  "card-id": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m-none": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "liquify": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 13,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "liquifybckup": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "reappear": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "cloak": {
+   "offset": 89,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "uncloak": {
+   "offset": 121,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "shadow": {
+   "offset": 153,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "phaseout": {
+   "offset": 185,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "phasein": {
+   "offset": 217,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "blspell": {
+   "offset": 249,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "empty": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult_s": {
+   "offset": 256,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    2.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "ghost": {
+   "offset": 268,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ghostian": {
+   "offset": 272,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghostian2": {
+   "offset": 273,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghostking": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 1
+  },
+  "baby roro": {
+   "offset": 275,
+   "dirs": 4,
+   "frames": 1
+  },
+  "baby roro eat": {
+   "offset": 279,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    10.0
+   ],
+   "rewind": 1
+  },
+  "baby roro dead": {
+   "offset": 281,
+   "dirs": 1,
+   "frames": 1
+  },
+  "baby roro dead-nocore": {
+   "offset": 282,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adult roro": {
+   "offset": 283,
+   "dirs": 4,
+   "frames": 1
+  },
+  "adult roro eat": {
+   "offset": 287,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    10.0
+   ]
+  },
+  "gibbed-h": {
+   "offset": 289,
+   "dirs": 1,
+   "frames": 14,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "gibbed-m": {
+   "offset": 303,
+   "dirs": 1,
+   "frames": 13,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "gibbed-r": {
+   "offset": 316,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "gibbed-a": {
+   "offset": 328,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "dust-a": {
+   "offset": 340,
+   "dirs": 1,
+   "frames": 13,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "dust-h": {
+   "offset": 353,
+   "dirs": 1,
+   "frames": 13,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "dust-m": {
+   "offset": 366,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "dust-r": {
+   "offset": 377,
+   "dirs": 1,
+   "frames": 13,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "s-ninja": {
+   "offset": 390,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s-ninjaf": {
+   "offset": 394,
+   "dirs": 4,
+   "frames": 1
+  },
+  "horror": {
+   "offset": 398,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nim": {
+   "offset": 402,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    3.0,
+    5.0,
+    1.0
+   ]
+  },
+  "god": {
+   "offset": 418,
+   "dirs": 4,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "shade": {
+   "offset": 458,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shade_dead": {
+   "offset": 462,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armour": {
+   "offset": 463,
+   "dirs": 4,
+   "frames": 1
+  },
+  "phase_shift": {
+   "offset": 467,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "phase_shift2": {
+   "offset": 515,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ghost2": {
+   "offset": 563,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    5.0,
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "ghost1": {
+   "offset": 566,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roro egg-growing": {
+   "offset": 567,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roro egg-grown": {
+   "offset": 568,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_red": {
+   "offset": 569,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_black": {
+   "offset": 570,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_blue": {
+   "offset": 571,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_yellow": {
+   "offset": 572,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_green": {
+   "offset": 573,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_pink": {
+   "offset": 574,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_cyan": {
+   "offset": 575,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_dblue": {
+   "offset": 576,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_dred": {
+   "offset": 577,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_dgreen": {
+   "offset": 578,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_dcyan": {
+   "offset": 579,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_grey": {
+   "offset": 580,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_dyellow": {
+   "offset": 581,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_dpink": {
+   "offset": 582,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chronophase": {
+   "offset": 583,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "chronounphase": {
+   "offset": 590,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "chronostuck": {
+   "offset": 597,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "skeleghost": {
+   "offset": 601,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shadowling_ascended": {
+   "offset": 605,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "jaunt": {
+   "offset": 613,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    2.0,
+    1.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "daemon": {
+   "offset": 637,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bowmon": {
+   "offset": 641,
+   "dirs": 4,
+   "frames": 1
+  },
+  "honkmon": {
+   "offset": 645,
+   "dirs": 4,
+   "frames": 1
+  },
+  "imp": {
+   "offset": 649,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stand": {
+   "offset": 653,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "parasiteorange": {
+   "offset": 661,
+   "dirs": 4,
+   "frames": 1
+  },
+  "parasiteneon": {
+   "offset": 665,
+   "dirs": 4,
+   "frames": 1
+  },
+  "parasitepink": {
+   "offset": 669,
+   "dirs": 4,
+   "frames": 1
+  },
+  "parasitered": {
+   "offset": 673,
+   "dirs": 4,
+   "frames": 1
+  },
+  "parasiteblue": {
+   "offset": 677,
+   "dirs": 4,
+   "frames": 1
+  },
+  "parasitegreen": {
+   "offset": 681,
+   "dirs": 4,
+   "frames": 1
+  },
+  "parasite_forming": {
+   "offset": 685,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0
+   ]
+  },
+  "googly_eyes": {
+   "offset": 691,
+   "dirs": 8,
+   "frames": 1
+  },
+  "ghost_purpleswirl": {
+   "offset": 699,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_rainbow": {
+   "offset": 700,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_fire": {
+   "offset": 701,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_funkypurp": {
+   "offset": 702,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_pinksherbert": {
+   "offset": 703,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_blazeit": {
+   "offset": 704,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_mellow": {
+   "offset": 705,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost_camo": {
+   "offset": 706,
+   "dirs": 1,
+   "frames": 1
+  },
+  "marker": {
+   "offset": 707,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "marker-red": {
+   "offset": 711,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "marker-blue": {
+   "offset": 715,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "ghost_nodir": {
+   "offset": 719,
+   "dirs": 1,
+   "frames": 1
+  },
+  "catghost": {
+   "offset": 720,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gibbed-l": {
+   "offset": 721,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "dust-l": {
+   "offset": 733,
+   "dirs": 1,
+   "frames": 13,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "mummy_revive": {
+   "offset": 746,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "floating": {
+   "offset": 756,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "floating_angelic": {
+   "offset": 780,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "artificer": {
+   "offset": 804,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "artificer_angelic": {
+   "offset": 828,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "harvester": {
+   "offset": 852,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    7.0,
+    7.0
+   ]
+  },
+  "behemoth": {
+   "offset": 860,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "behemoth_angelic": {
+   "offset": 868,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "chosen": {
+   "offset": 876,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    7.0,
+    7.0
+   ]
+  },
+  "cultist": {
+   "offset": 884,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "revenant_idle": {
+   "offset": 892,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    6.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "revenant_draining": {
+   "offset": 908,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "revenant_stun": {
+   "offset": 956,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "revenant_revealed": {
+   "offset": 976,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  }
+ }
+}

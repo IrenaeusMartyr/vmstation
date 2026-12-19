@@ -1,0 +1,120 @@
+<!-- imported from https://tgstation13.org/wiki/Getting_Your_Pull_Accepted (revision 19333 of 2017-07-30, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>So you've made a change to the code/sprites and want to make a Pull Request so it can be added to the game!
+</p><p>Before you do this, though, there are have some requirements so your code doesn't make SS13's infamous spaghetti code problems even worse.  Make sure your code fits these requirements or your pull will not be accepted.  You may also want to read through the suggestions section.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Pull_Request_Requirements"><span class="tocnumber">1</span> <span class="toctext">Pull Request Requirements</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#1._You_must_follow_the_coding_standards"><span class="tocnumber">1.1</span> <span class="toctext">1. You must follow the coding standards</span></a>
+</li>
+<li class="toclevel-2 tocsection-3"><a href="#2._Your_code_must_compile."><span class="tocnumber">1.2</span> <span class="toctext">2. Your code must compile.</span></a>
+</li>
+<li class="toclevel-2 tocsection-4"><a href="#3._Do_not_automatically_add_FILE_DIR."><span class="tocnumber">1.3</span> <span class="toctext">3. Do not automatically add FILE_DIR.</span></a>
+</li>
+<li class="toclevel-2 tocsection-5"><a href="#4._Pull_requests_must_be_atomic"><span class="tocnumber">1.4</span> <span class="toctext">4. Pull requests must be atomic</span></a>
+</li>
+<li class="toclevel-2 tocsection-6"><a href="#5._Make_explicit_commit_logs"><span class="tocnumber">1.5</span> <span class="toctext">5. Make explicit commit logs</span></a>
+</li>
+<li class="toclevel-2 tocsection-7"><a href="#6._Clearly_state_what_your_pull_request_does"><span class="tocnumber">1.6</span> <span class="toctext">6. Clearly state what your pull request does</span></a>
+</li>
+<li class="toclevel-2 tocsection-8"><a href="#How_to_Deal_with_Merge_Conflicts"><span class="tocnumber">1.7</span> <span class="toctext">How to Deal with Merge Conflicts</span></a>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+<h1><span class="mw-headline" id="Pull_Request_Requirements">Pull Request Requirements</span></h1>
+<h3><span class="mw-headline" id="1._You_must_follow_the_coding_standards">1. You must follow the coding standards</span></h3>
+<p>Please read through these <a href="/wiki/edit/Coding_Standards?redlink=1" class="new" title="Coding Standards (page does not exist)">Coding Standards</a>. The standards will change over time. Hopefully you already read through and made sure your code adhered to them before opening your pull request!
+</p>
+<h3><span class="mw-headline" id="2._Your_code_must_compile.">2. Your code must compile.</span></h3>
+<p>This is a given.  While your pull request will not be closed over this, it will not be accepted until it does compile cleanly.  The <a rel="nofollow" class="external text" href="https://travis-ci.org/tgstation/-tg-station">Travis</a> bot will check for this automatically, but you should check before you even commit. Warnings should also be cleared.
+</p><p>Sometimes Travis is a silly bot and something unrelated to your code causes his compile to fail. If this happens you can force a rebuild by closing and reopening your pull request. Alternatively, you can ask a maintainer to force a rebuild from the Travis page (must be logged in).
+</p><p>If you change an object's path, you must update any maps that have that item placed on it. Travis checks all maps, including Ministation and Metastation. If Travis is failing you after a path change and you don't know why, check the other maps!
+</p>
+<h3><span class="mw-headline" id="3._Do_not_automatically_add_FILE_DIR.">3. Do not automatically add FILE_DIR.</span></h3>
+<p>A recurring problem is people adding commits that needlessly spam changes to the DME due to having "Automatically add FILE_DIR" set in their project settings.  You'll know if you have this problem if you see this in your commit (as seen through github):
+</p>
+<div class="center"><div class="floatnone"><a href="/wiki/images/Fucking_FILE_DIR.png" class="image"><img alt="Fucking FILE DIR.png" src="/wiki/images/600px-Fucking_FILE_DIR.png" width="600" height="511" /></a></div></div>
+<p>PRs that add things to FILE_DIR will be rejected.
+</p><p>To fix this problem:
+</p>
+<ol><li>Open up DreamMaker</li>
+<li>Build &gt; Preferences for tgstation.dme...</li>
+<li><b>Uncheck</b> "Automatically set FILE_DIR for sub-directories"</li>
+<li>Check compile.</li>
+<li>Close DreamMaker and commit again.</li></ol>
+<h3><span class="mw-headline" id="4._Pull_requests_must_be_atomic">4. Pull requests must be atomic</span></h3>
+<p>Pull requests must add, remove, or change only ONE feature or related group of features.  Do not "bundle" together a bunch of things, as each change may be controversial and hold up everything else.  In addition, it's simply neater.
+</p><p>Bugfix-only PRs are granted some leniency, however not all bugfixes are made equal. It's possible to have a change that technically fixes a bug, but does so in a way that's hacky or otherwise undesirable.
+</p>
+<h3><span class="mw-headline" id="5._Make_explicit_commit_logs">5. Make explicit commit logs</span></h3>
+<p>Be clear in exactly what each of your commits do. Esoteric or jokey commit logs are hard for future coders to interpret which makes tracing changes harder. Don't make it too long however since an actual description of your changes goes into your pull request's comment. Ideally the first line should be a short summary, then you have a more fleshed out commentary below that.
+</p><p>Make sure you also add a changelog entry if you're making a big player facing change.
+The guide to adding changelogs can be found in the <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide_to_Changelogs</a>
+</p>
+<h3><span class="mw-headline" id="6._Clearly_state_what_your_pull_request_does">6. Clearly state what your pull request does</span></h3>
+<p>Don't withhold information about your pull request. This will get your pull request delayed, and if it happens too often your pull request will be closed.
+</p><p>Suppose you fixed bug #1234 and changed the name and description of an item as a gag.
+</p><p><b>Bad:</b>
+</p>
+<pre>In this PR I fixed bug #1234.
+</pre>
+<p><b>Acceptable:</b>
+</p>
+<pre>In this PR I fixed bug #1234 and also modified the baton's name and description.
+</pre>
+<h2><span class="mw-headline" id="How_to_Deal_with_Merge_Conflicts">How to Deal with Merge Conflicts</span></h2>
+<p>Most of the time, Git is pretty smart about merging code files. However, if one PR is merged before yours that edits the same file, your PR will be in a state of conflict and will not be able to be automatically merged via GREEN BUTTON. Because there are more contributors than there are maintainers, most of the time resolving these conflicts falls to the maker of the PR.
+</p><p>An easy way to fix merge conflicts is to make a new branch (you should especially do this if your PR is just a small one):
+</p>
+<ol><li>Switch to your master branch: Right-click your working folder, go <b>TortoiseGit</b> --&gt; <b>Git Switch/Checkout...</b></li>
+<li>Look at the <b>Branch</b>-list and select <b>master</b></li>
+<li>Close the window that pops up (assuming it changed successfully)</li>
+<li>Right-click your working folder, go <b>TortoiseGit</b> --&gt; <b>Git Pull...</b></li>
+<li>On the top, from the <b>Remote</b>-list, select <b>upstream</b> and from the <b>Remote Branch</b> -list select <b>master</b>.</li>
+<li>Close the window that pops up (assuming it updated successfully)</li>
+<li>Make the same exact changes to the code which you have on your PR</li>
+<li>Commit and MAKE A NEW BRANCH</li>
+<li>Push your new branch to your PR branch, and tick <b>Force: unknown changes</b></li></ol>
+<p><br />
+If it's a map file that's conflicted, remember to start the <a href="/wiki/Map_Merger" title="Map Merger">Map Merger</a> before you pull from upstream.
+</p><p><br />
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b><a href="/wiki/Category:Contribution_guides" title="Category:Contribution guides">Contribution guides</a></b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Hosting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a> • <a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a> • <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Working with /tg/station as an upstream repository</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Contributing</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a> • <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a> • <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a> • <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a> • <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Changelogs</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a> • <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a> • <a rel="nofollow" class="external text" href="https://codedocs.tgstation13.org/">Code docs</a> • <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/blob/master/.github/CONTRIBUTING.md">Coding standards</a> • <a class="mw-selflink selflink">Getting Your Pull Accepted</a> • <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a> • <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a> • <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a> • <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a> • <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+<!-- categories: Contribution guides|Game Resources|Guides -->

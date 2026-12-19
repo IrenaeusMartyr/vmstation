@@ -1,0 +1,190 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "ca": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ca_on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "ca_active": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ca_deactive": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ptank": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu 1 on": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu 2 on": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu 3 on": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu 4 on": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu n error": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu on": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu sing": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cu conterr": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "TheSingGen": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Contain_F": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "singularity_s1": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "beacon0": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beacon1": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "beaconsynd0": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beaconsynd1": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "emitter": {
+   "offset": 102,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_open": {
+   "offset": 106,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_+a": {
+   "offset": 110,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_+u": {
+   "offset": 114,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

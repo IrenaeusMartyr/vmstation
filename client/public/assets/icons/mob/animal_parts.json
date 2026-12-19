@@ -1,0 +1,147 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "monkey_chest": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_head": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_r_arm": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_l_arm": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_r_leg": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_l_leg": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alien_chest": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alien_head": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "larva_chest": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "larva_head": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alien_r_arm": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alien_l_arm": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alien_l_leg": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alien_r_leg": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "debrained_alien": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "debrained_larva": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "default_monkey_head": {
+   "offset": 58,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_monkey_r_arm": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_monkey_l_arm": {
+   "offset": 66,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_monkey_l_leg": {
+   "offset": 70,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_monkey_r_leg": {
+   "offset": 74,
+   "dirs": 4,
+   "frames": 1
+  },
+  "default_monkey_chest": {
+   "offset": 78,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_husk_chest": {
+   "offset": 82,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_husk_head": {
+   "offset": 86,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_husk_r_arm": {
+   "offset": 90,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_husk_l_arm": {
+   "offset": 94,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_husk_r_leg": {
+   "offset": 98,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey_husk_l_leg": {
+   "offset": 102,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

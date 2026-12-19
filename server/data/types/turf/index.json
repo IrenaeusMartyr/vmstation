@@ -1,0 +1,38 @@
+{
+ "/turf": {
+  "vars": {
+   "layer": 2,
+   "fixedUnderlay": null,
+   "icon": "icons/turf/floors.dmi",
+   "level": 1,
+   "intact": 1,
+   "baseturfs": {
+    "$type": "/turf/baseturf_bottom"
+   },
+   "temperature": 293.15,
+   "toBeDestroyed": 0,
+   "maxFireTemperatureSustained": 0,
+   "blocksAir": false,
+   "flags1": 4,
+   "explosionLevel": 0,
+   "explosionId": 0,
+   "changingTurf": false,
+   "bulletBounceSound": "sound/weapons/bulletremove.ogg",
+   "bulletSizzle": false,
+   "tiledDirt": false,
+   "CanAtmosPass": 0,
+   "CanAtmosPassVertical": 0,
+   "thermalConductivity": 0.05,
+   "heatCapacity": 1,
+   "atmosSupeconductivity": 0,
+   "archivedCycle": 0,
+   "currentCycle": 0,
+   "initialGasMix": "o2=22;n2=82;TEMP=293.15",
+   "dynamicLighting": true,
+   "luminosity": 1,
+   "lightingCornersInitialised": false,
+   "hasOpaqueAtom": false
+  },
+  "parent": "/atom"
+ }
+}

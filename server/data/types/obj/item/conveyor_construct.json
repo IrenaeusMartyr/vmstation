@@ -1,0 +1,13 @@
+{
+ "/obj/item/conveyor_construct": {
+  "vars": {
+   "icon": "icons/obj/recycling.dmi",
+   "iconState": "conveyor_construct",
+   "name": "conveyor belt assembly",
+   "desc": "A conveyor belt assembly.",
+   "wClass": 4,
+   "id": ""
+  },
+  "parent": "/obj/item"
+ }
+}

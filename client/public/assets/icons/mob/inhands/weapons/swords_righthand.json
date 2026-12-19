@@ -1,0 +1,325 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 20,
+ "states": {
+  "sword0": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swordblue": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "swordred": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "swordgreen": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "swordpurple": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "swordrainbow": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    1.5,
+    1.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    1.5
+   ]
+  },
+  "blade": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cutlass0": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cutlass1": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "swordchain": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sord": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "claymore": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "katana": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dualsaber0": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dualsaberblue1": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dualsaberred1": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dualsabergreen1": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dualsaberpurple1": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dualsaberrainbow1": {
+   "offset": 164,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    1.5,
+    1.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    1.5
+   ]
+  },
+  "energy_katana": {
+   "offset": 212,
+   "dirs": 4,
+   "frames": 1
+  },
+  "switchblade_ext": {
+   "offset": 216,
+   "dirs": 4,
+   "frames": 1
+  },
+  "edagger": {
+   "offset": 220,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "supermatter_sword": {
+   "offset": 228,
+   "dirs": 4,
+   "frames": 1
+  },
+  "carrotshiv": {
+   "offset": 232,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chainswordoff": {
+   "offset": 236,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chainswordon": {
+   "offset": 240,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "swordoff": {
+   "offset": 248,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swordon": {
+   "offset": 252,
+   "dirs": 4,
+   "frames": 1
+  },
+  "crysknife": {
+   "offset": 256,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hfrequency0": {
+   "offset": 260,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hfrequency1": {
+   "offset": 264,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bone_dagger": {
+   "offset": 280,
+   "dirs": 4,
+   "frames": 1
+  },
+  "multiverse": {
+   "offset": 284,
+   "dirs": 4,
+   "frames": 1
+  },
+  "talking_sword": {
+   "offset": 288,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spectral": {
+   "offset": 292,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "sabre": {
+   "offset": 300,
+   "dirs": 4,
+   "frames": 1
+  },
+  "spellblade": {
+   "offset": 304,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    8.0,
+    1.0,
+    1.0,
+    5.0,
+    1.0,
+    1.0,
+    4.0
+   ]
+  },
+  "lightblade": {
+   "offset": 332,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "cultblade": {
+   "offset": 340,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    10.0,
+    0.6,
+    0.6,
+    0.6,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "cultdagger": {
+   "offset": 360,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swordyellow": {
+   "offset": 364,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  }
+ }
+}

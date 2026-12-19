@@ -1,0 +1,592 @@
+{
+ "/datum/mutation": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/mutation/human": {
+  "vars": {
+   "name": "mutation",
+   "desc": "A mutation.",
+   "getChance": 100,
+   "lowestValue": 2048,
+   "textGainIndication": "",
+   "textLoseIndication": "",
+   "layerUsed": 28,
+   "speciesAllowed": [],
+   "timeCoeff": 1,
+   "instability": 0,
+   "blocks": 4,
+   "difficulty": 8,
+   "timed": false,
+   "scrambled": false,
+   "canChromosome": 1,
+   "modified": false,
+   "mutadoneProof": false,
+   "stabilizerCoeff": 1,
+   "synchronizerCoeff": -1,
+   "powerCoeff": -1,
+   "energyCoeff": -1
+  },
+  "parent": "/datum/mutation"
+ },
+ "/datum/mutation/human/acidflesh": {
+  "vars": {
+   "name": "Acidic Flesh",
+   "desc": "Subject has acidic chemicals building up underneath the skin. This is often lethal.",
+   "quality": 2,
+   "textGainIndication": "<span class='userdanger'>A horrible burning sensation envelops you as your flesh turns to acid!</span>",
+   "textLoseIndication": "<span class'notice'>A feeling of relief fills you as your flesh goes back to normal.</span>",
+   "difficulty": 18,
+   "msgcooldown": 0
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/antenna": {
+  "vars": {
+   "name": "Antenna",
+   "desc": "The affected person sprouts an antenna. This is known to allow them to access common radio channels passively.",
+   "quality": 1,
+   "textGainIndication": "<span class='notice'>You feel an antenna sprout from your forehead.</span>",
+   "textLoseIndication": "<span class='notice'>Your antenna shrinks back down.</span>",
+   "instability": 5,
+   "difficulty": 8
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/bad_dna": {
+  "vars": {
+   "name": "Unstable DNA",
+   "desc": "Strange mutation that causes the holder to randomly mutate.",
+   "quality": 2,
+   "textGainIndication": "<span class='danger'>You feel strange.</span>",
+   "locked": true
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/badblink": {
+  "vars": {
+   "name": "Spatial Instability",
+   "desc": "The victim of the mutation has a very weak link to spatial reality, and may be displaced. Often causes extreme nausea.",
+   "quality": 2,
+   "textGainIndication": "<span class='warning'>The space around you twists sickeningly.</span>",
+   "textLoseIndication": "<span class'notice'>The space around you settles back to normal.</span>",
+   "difficulty": 18,
+   "instability": 10,
+   "synchronizerCoeff": 1,
+   "energyCoeff": 1,
+   "powerCoeff": 1,
+   "warpchance": 0
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/blind": {
+  "vars": {
+   "name": "Blindness",
+   "desc": "Renders the subject completely blind.",
+   "quality": 2,
+   "textGainIndication": "<span class='danger'>You can't seem to see anything.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/chameleon": {
+  "vars": {
+   "name": "Chameleon",
+   "desc": "A genome that causes the holder's skin to become transparent over time.",
+   "quality": 1,
+   "difficulty": 16,
+   "textGainIndication": "<span class='notice'>You feel one with your surroundings.</span>",
+   "textLoseIndication": "<span class='notice'>You feel oddly exposed.</span>",
+   "timeCoeff": 5,
+   "instability": 25
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/chav": {
+  "vars": {
+   "name": "Chav",
+   "desc": "Unknown",
+   "quality": 4,
+   "textGainIndication": "<span class='notice'>Ye feel like a reet prat like, innit?</span>",
+   "textLoseIndication": "<span class='notice'>You no longer feel like being rude and sassy.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/clumsy": {
+  "vars": {
+   "name": "Clumsiness",
+   "desc": "A genome that inhibits certain brain functions, causing the holder to appear clumsy. Honk!",
+   "quality": 4,
+   "textGainIndication": "<span class='danger'>You feel lightheaded.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/cough": {
+  "vars": {
+   "name": "Cough",
+   "desc": "A chronic cough.",
+   "quality": 4,
+   "textGainIndication": "<span class='danger'>You start coughing.</span>",
+   "synchronizerCoeff": 1,
+   "powerCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/cryokinesis": {
+  "vars": {
+   "name": "Cryokinesis",
+   "desc": "Draws negative energy from the sub-zero void to freeze surrounding temperatures at subject's will.",
+   "quality": 1,
+   "textGainIndication": "<span class='notice'>Your hand feels cold.</span>",
+   "instability": 20,
+   "difficulty": 12,
+   "synchronizerCoeff": 1,
+   "power": {
+    "$type": "/obj/effect/proc_holder/spell/aimed/cryo"
+   }
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/deaf": {
+  "vars": {
+   "name": "Deafness",
+   "desc": "The holder of this genome is completely deaf.",
+   "quality": 2,
+   "textGainIndication": "<span class='danger'>You can't seem to hear anything.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/dwarfism": {
+  "vars": {
+   "name": "Dwarfism",
+   "desc": "A mutation believed to be the cause of dwarfism.",
+   "quality": 1,
+   "difficulty": 16,
+   "instability": 5,
+   "conflicts": [
+    {
+     "$type": "/datum/mutation/human/gigantism"
+    }
+   ],
+   "locked": true
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/elvis": {
+  "vars": {
+   "name": "Elvis",
+   "desc": "A terrifying mutation named after its 'patient-zero'.",
+   "quality": 4,
+   "locked": true,
+   "textGainIndication": "<span class='notice'>You feel pretty good, honeydoll.</span>",
+   "textLoseIndication": "<span class='notice'>You feel a little less conversation would be great.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/epilepsy": {
+  "vars": {
+   "name": "Epilepsy",
+   "desc": "A genetic defect that sporadically causes seizures.",
+   "quality": 2,
+   "textGainIndication": "<span class='danger'>You get a headache.</span>",
+   "synchronizerCoeff": 1,
+   "powerCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/extrastun": {
+  "vars": {
+   "name": "Two Left Feet",
+   "desc": "A mutation that replaces the right foot with another left foot. It makes standing up after getting knocked down very difficult.",
+   "quality": 2,
+   "textGainIndication": "<span class='warning'>Your right foot feels... left.</span>",
+   "textLoseIndication": "<span class'notice'>Your right foot feels alright.</span>",
+   "difficulty": 16,
+   "stunCooldown": 0
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/fire": {
+  "vars": {
+   "name": "Fiery Sweat",
+   "desc": "The user's skin will randomly combust, but is generally a lot more resilient to burning.",
+   "quality": 2,
+   "textGainIndication": "<span class='warning'>You feel hot.</span>",
+   "textLoseIndication": "<span class'notice'>You feel a lot cooler.</span>",
+   "difficulty": 14,
+   "synchronizerCoeff": 1,
+   "powerCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/firebreath": {
+  "vars": {
+   "name": "Fire Breath",
+   "desc": "An ancient mutation that gives lizards breath of fire.",
+   "quality": 1,
+   "difficulty": 12,
+   "locked": true,
+   "textGainIndication": "<span class='notice'>Your throat is burning!</span>",
+   "textLoseIndication": "<span class='notice'>Your throat is cooling down.</span>",
+   "power": {
+    "$type": "/obj/effect/proc_holder/spell/aimed/firebreath"
+   },
+   "instability": 30,
+   "energyCoeff": 1,
+   "powerCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/geladikinesis": {
+  "vars": {
+   "name": "Geladikinesis",
+   "desc": "Allows the user to concentrate moisture and sub-zero forces into snow.",
+   "quality": 1,
+   "textGainIndication": "<span class='notice'>Your hand feels cold.</span>",
+   "instability": 10,
+   "difficulty": 10,
+   "synchronizerCoeff": 1,
+   "power": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/conjure_item/snow"
+   }
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/gigantism": {
+  "vars": {
+   "name": "Gigantism",
+   "desc": "The cells within the subject spread out to cover more area, making the subject appear larger.",
+   "quality": 4,
+   "difficulty": 12,
+   "conflicts": [
+    {
+     "$type": "/datum/mutation/human/dwarfism"
+    }
+   ]
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/glow": {
+  "vars": {
+   "name": "Glowy",
+   "desc": "You permanently emit a light with a random color and intensity.",
+   "quality": 1,
+   "textGainIndication": "<span class='notice'>Your skin begins to glow softly.</span>",
+   "instability": 5,
+   "glow": 1.5,
+   "powerCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/hulk": {
+  "vars": {
+   "name": "Hulk",
+   "desc": "A poorly understood genome that causes the holder's muscles to expand, inhibit speech and gives the person a bad skin condition.",
+   "quality": 1,
+   "locked": true,
+   "difficulty": 16,
+   "textGainIndication": "<span class='notice'>Your muscles hurt!</span>",
+   "speciesAllowed": [
+    "human"
+   ],
+   "healthReq": 25,
+   "instability": 40
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/insulated": {
+  "vars": {
+   "name": "Insulated",
+   "desc": "The affected person does not conduct electricity.",
+   "quality": 1,
+   "textGainIndication": "<span class='notice'>Your fingertips go numb.</span>",
+   "textLoseIndication": "<span class='notice'>Your fingertips regain feeling.</span>",
+   "difficulty": 16,
+   "instability": 25
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/laser_eyes": {
+  "vars": {
+   "name": "Laser Eyes",
+   "desc": "Reflects concentrated light back from the eyes.",
+   "quality": 1,
+   "locked": true,
+   "difficulty": 16,
+   "textGainIndication": "<span class='notice'>You feel pressure building up behind your eyes.</span>",
+   "layerUsed": 23,
+   "limbReq": "head"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/mindreader": {
+  "vars": {
+   "name": "Mind Reader",
+   "desc": "The affected person can look into the recent memories of others.",
+   "quality": 1,
+   "textGainIndication": "<span class='notice'>You hear distant voices at the corners of your mind.</span>",
+   "textLoseIndication": "<span class='notice'>The distant voices fade.</span>",
+   "power": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/mindread"
+   },
+   "instability": 40,
+   "difficulty": 8,
+   "locked": true
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/mute": {
+  "vars": {
+   "name": "Mute",
+   "desc": "Completely inhibits the vocal section of the brain.",
+   "quality": 2,
+   "textGainIndication": "<span class='danger'>You feel unable to express yourself at all.</span>",
+   "textLoseIndication": "<span class='danger'>You feel able to speak freely again.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/nearsight": {
+  "vars": {
+   "name": "Near Sightness",
+   "desc": "The holder of this mutation has poor eyesight.",
+   "quality": 4,
+   "textGainIndication": "<span class='danger'>You can't see very well.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/nervousness": {
+  "vars": {
+   "name": "Nervousness",
+   "desc": "Causes the holder to stutter.",
+   "quality": 4,
+   "textGainIndication": "<span class='danger'>You feel nervous.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/olfaction": {
+  "vars": {
+   "name": "Transcendent Olfaction",
+   "desc": "Your sense of smell is comparable to that of a canine.",
+   "quality": 1,
+   "difficulty": 12,
+   "textGainIndication": "<span class='notice'>Smells begin to make more sense...</span>",
+   "textLoseIndication": "<span class='notice'>Your sense of smell goes back to normal.</span>",
+   "power": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/olfaction"
+   },
+   "instability": 30,
+   "synchronizerCoeff": 1,
+   "reek": 200
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/paranoia": {
+  "vars": {
+   "name": "Paranoia",
+   "desc": "Subject is easily terrified, and may suffer from hallucinations.",
+   "quality": 2,
+   "textGainIndication": "<span class='danger'>You feel screams echo through your mind...</span>",
+   "textLoseIndication": "<span class'notice'>The screaming in your mind fades.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/race": {
+  "vars": {
+   "name": "Monkified",
+   "desc": "A strange genome, believing to be what differentiates monkeys from humans.",
+   "quality": 2,
+   "timeCoeff": 2,
+   "locked": true
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/radioactive": {
+  "vars": {
+   "name": "Radioactivity",
+   "desc": "A volatile mutation that causes the host to sent out deadly beta radiation. This affects both the hosts and their surroundings.",
+   "quality": 2,
+   "textGainIndication": "<span class='warning'>You can feel it in your bones!</span>",
+   "timeCoeff": 5,
+   "instability": 5,
+   "difficulty": 8,
+   "powerCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/shock": {
+  "vars": {
+   "name": "Shock Touch",
+   "desc": "The affected can channel excess electricity through their hands without shocking themselves, allowing them to shock others.",
+   "quality": 1,
+   "locked": true,
+   "difficulty": 16,
+   "textGainIndication": "<span class='notice'>You feel power flow through your hands.</span>",
+   "textLoseIndication": "<span class='notice'>The energy in your hands subsides.</span>",
+   "power": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/touch/shock"
+   },
+   "instability": 30
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/smile": {
+  "vars": {
+   "name": "Smile",
+   "desc": "Causes the user to be in constant mania.",
+   "quality": 4,
+   "textGainIndication": "<span class='notice'>You feel so happy. Nothing can be wrong with anything. :)</span>",
+   "textLoseIndication": "<span class='notice'>Everything is terrible again. :(</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/space_adaptation": {
+  "vars": {
+   "name": "Space Adaptation",
+   "desc": "A strange mutation that renders the host immune to the vacuum of space. Will still need an oxygen supply.",
+   "quality": 1,
+   "difficulty": 16,
+   "textGainIndication": "<span class='notice'>Your body feels warm!</span>",
+   "timeCoeff": 5,
+   "instability": 30
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/spastic": {
+  "vars": {
+   "name": "Spastic",
+   "desc": "Subject suffers from muscle spasms.",
+   "quality": 2,
+   "textGainIndication": "<span class='warning'>You flinch.</span>",
+   "textLoseIndication": "<span class'notice'>Your flinching subsides.</span>",
+   "difficulty": 16
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/stoner": {
+  "vars": {
+   "name": "Stoner",
+   "desc": "A common mutation that severely decreases intelligence.",
+   "quality": 2,
+   "locked": true,
+   "textGainIndication": "<span class='notice'>You feel...totally chill, man!</span>",
+   "textLoseIndication": "<span class='notice'>You feel like you have a better sense of time.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/strong": {
+  "vars": {
+   "name": "Strength",
+   "desc": "The user's muscles slightly expand.",
+   "quality": 1,
+   "textGainIndication": "<span class='notice'>You feel strong.</span>",
+   "difficulty": 16
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/swedish": {
+  "vars": {
+   "name": "Swedish",
+   "desc": "A horrible mutation originating from the distant past. Thought to be eradicated after the incident in 2037.",
+   "quality": 4,
+   "textGainIndication": "<span class='notice'>You feel Swedish, however that works.</span>",
+   "textLoseIndication": "<span class='notice'>The feeling of Swedishness passes.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/telekinesis": {
+  "vars": {
+   "name": "Telekinesis",
+   "desc": "A strange mutation that allows the holder to interact with objects through thought.",
+   "quality": 1,
+   "difficulty": 18,
+   "textGainIndication": "<span class='notice'>You feel smarter!</span>",
+   "limbReq": "head",
+   "instability": 30
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/telepathy": {
+  "vars": {
+   "name": "Telepathy",
+   "desc": "A rare mutation that allows the user to telepathically communicate to others.",
+   "quality": 1,
+   "textGainIndication": "<span class='notice'>You can hear your own voice echoing in your mind!</span>",
+   "textLoseIndication": "<span class='notice'>You don't hear your mind echo anymore.</span>",
+   "difficulty": 12,
+   "power": {
+    "$type": "/obj/effect/proc_holder/spell/targeted/telepathy"
+   },
+   "instability": 10,
+   "energyCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/thermal": {
+  "vars": {
+   "name": "Thermal Vision",
+   "desc": "The user of this genome can visually percieve the unique human thermal signature.",
+   "quality": 1,
+   "difficulty": 18,
+   "textGainIndication": "<span class='notice'>You can see the heat rising off of your skin...</span>",
+   "timeCoeff": 2,
+   "instability": 25,
+   "visionflag": "thermal_vision"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/thermal/x_ray": {
+  "vars": {
+   "name": "X Ray Vision",
+   "desc": "A strange genome that allows the user to see between the spaces of walls.",
+   "textGainIndication": "<span class='notice'>The walls suddenly disappear!</span>",
+   "instability": 35,
+   "locked": true,
+   "visionflag": "xray_vision"
+  },
+  "parent": "/datum/mutation/human/thermal"
+ },
+ "/datum/mutation/human/tourettes": {
+  "vars": {
+   "name": "Tourette's Syndrome",
+   "desc": "A chronic twitch that forces the user to scream bad words.",
+   "quality": 2,
+   "textGainIndication": "<span class='danger'>You twitch.</span>",
+   "synchronizerCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/unintelligible": {
+  "vars": {
+   "name": "Unintelligible",
+   "desc": "Partially inhibits the vocal center of the brain, severely distorting speech.",
+   "quality": 2,
+   "textGainIndication": "<span class='danger'>You can't seem to form any coherent thoughts!</span>",
+   "textLoseIndication": "<span class='danger'>Your mind feels more clear.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/void": {
+  "vars": {
+   "name": "Void Magnet",
+   "desc": "A rare genome that attracts odd forces not usually observed.",
+   "quality": 4,
+   "textGainIndication": "<span class='notice'>You feel a heavy, dull force just beyond the walls watching you.</span>",
+   "instability": 30,
+   "power": {
+    "$type": "/obj/effect/proc_holder/spell/self/void"
+   },
+   "energyCoeff": 1,
+   "synchronizerCoeff": 1
+  },
+  "parent": "/datum/mutation/human"
+ },
+ "/datum/mutation/human/wacky": {
+  "vars": {
+   "name": "Wacky",
+   "desc": "<span class='sans'>Unknown.</span>",
+   "quality": 4,
+   "textGainIndication": "<span class='sans'>You feel an off sensation in your voicebox.</span>",
+   "textLoseIndication": "<span class='notice'>The off sensation passes.</span>"
+  },
+  "parent": "/datum/mutation/human"
+ }
+}

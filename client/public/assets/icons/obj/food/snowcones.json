@@ -1,0 +1,92 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "flaverless_sc": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapple_sc": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grape_sc": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lime_sc": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red_sc": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue_sc": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lemon_sc": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berry_sc": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kiwi_sc": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clown_sc": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mime_sc": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainbow_sc": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fruitsalad_sc": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soda_sc": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pwergamer_sc": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honey_sc": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange_sc": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

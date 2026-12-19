@@ -1,0 +1,255 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "suit": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pocket": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hand_r": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hand_l": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hand_active": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pull": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_resist": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_drop": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_throw_off": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_throw_on": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swap_1": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swap_2": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harm": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "help": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disarm": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grab": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "walking": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "running": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "zone_sel": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leap_off": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leap_on": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template_frame": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health0": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health1": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health2": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health3": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health4": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health5": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health6": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "health7": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health8": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chest": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "groin": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_arm": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_arm": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "r_leg": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "l_leg": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eyes": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mouth": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nightvision0": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nightvision1": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "queen_finder": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "finder_med": {
+   "offset": 45,
+   "dirs": 8,
+   "frames": 1
+  },
+  "finder_near": {
+   "offset": 53,
+   "dirs": 8,
+   "frames": 1
+  },
+  "finder_center": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "finder_far": {
+   "offset": 63,
+   "dirs": 8,
+   "frames": 1
+  }
+ }
+}

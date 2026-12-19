@@ -1,0 +1,953 @@
+{
+ "/obj/item/dnainjector": {
+  "vars": {
+   "name": " DNA injector",
+   "desc": "This injects the person with DNA.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "dnainjector",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "throwSpeed": 3,
+   "throwRange": 5,
+   "wClass": 1,
+   "damageCoeff": 1,
+   "addMutations": [],
+   "removeMutations": [],
+   "used": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/dnainjector/acidflesh": {
+  "vars": {
+   "name": " DNA injector (Acid Flesh)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/acidflesh"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/activator": {
+  "vars": {
+   "name": " DNA activator",
+   "desc": "Activates the current mutation on injection, if the subject has it.",
+   "doitanyway": false,
+   "research": false,
+   "filled": false
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antenna": {
+  "vars": {
+   "name": " DNA injector (Antenna)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/antenna"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiacidflesh": {
+  "vars": {
+   "name": " DNA injector (Acid Flesh)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/acidflesh"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiantenna": {
+  "vars": {
+   "name": " DNA injector (Anti-Antenna)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/antenna"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiblind": {
+  "vars": {
+   "name": " DNA injector (Anti-Blind)",
+   "desc": "IT'S A MIRACLE!!!",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/blind"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antichameleon": {
+  "vars": {
+   "name": " DNA injector (Anti-Chameleon)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/chameleon"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antichav": {
+  "vars": {
+   "name": " DNA injector (Anti-Chav)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/chav"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/anticlumsy": {
+  "vars": {
+   "name": " DNA injector (Anti-Clumsy)",
+   "desc": "Apply this for Security Clown.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/clumsy"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/anticough": {
+  "vars": {
+   "name": " DNA injector (Anti-Cough)",
+   "desc": "Will stop that awful noise.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/cough"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/anticryokinesis": {
+  "vars": {
+   "name": " DNA injector (Anti-Cryokinesis)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/cryokinesis"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antideaf": {
+  "vars": {
+   "name": " DNA injector (Anti-Deaf)",
+   "desc": "Will make you hear once more.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/deaf"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antidwarf": {
+  "vars": {
+   "name": " DNA injector (Anti-Dwarfism)",
+   "desc": "Helps you grow big and strong.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/dwarfism"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antielvis": {
+  "vars": {
+   "name": " DNA injector (Anti-Elvis)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/elvis"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiepi": {
+  "vars": {
+   "name": " DNA injector (Anti-Epi.)",
+   "desc": "Will fix you up from shaking the room.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/epilepsy"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antifire": {
+  "vars": {
+   "name": " DNA injector (Anti-Fire)",
+   "desc": "Cures fire.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/space_adaptation"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antigeladikinesis": {
+  "vars": {
+   "name": " DNA injector (Anti-Geladikinesis)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/geladikinesis"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antigigantism": {
+  "vars": {
+   "name": " DNA injector (Anti-Gigantism)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/gigantism"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiglasses": {
+  "vars": {
+   "name": " DNA injector (Anti-Glasses)",
+   "desc": "Toss away those glasses!",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/nearsight"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antihulk": {
+  "vars": {
+   "name": " DNA injector (Anti-Hulk)",
+   "desc": "Cures green skin.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/hulk"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiinsulated": {
+  "vars": {
+   "name": " DNA injector (Anti-Insulated)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/insulated"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antilasereyes": {
+  "vars": {
+   "name": " DNA injector (Anti-Laser Eyes)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/laser_eyes"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antimindread": {
+  "vars": {
+   "name": " DNA injector (Anti-Mindread)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/mindreader"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antimute": {
+  "vars": {
+   "name": " DNA injector (Anti-Mute)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/mute"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiolfaction": {
+  "vars": {
+   "name": " DNA injector (Anti-Olfaction)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/olfaction"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiparanoia": {
+  "vars": {
+   "name": " DNA injector (Anti-Paranoia)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/paranoia"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiradioactive": {
+  "vars": {
+   "name": " DNA injector (Anti-Radioactive)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/radioactive"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antishock": {
+  "vars": {
+   "name": " DNA injector (Anti-Shock Touch)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/shock"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antismile": {
+  "vars": {
+   "name": " DNA injector (Anti-Smile)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/smile"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antispacialinstability": {
+  "vars": {
+   "name": " DNA injector (Anti-Spacial Instability)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/badblink"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antispastic": {
+  "vars": {
+   "name": " DNA injector (Anti-Spastic)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/spastic"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antistutt": {
+  "vars": {
+   "name": " DNA injector (Anti-Stutt.)",
+   "desc": "Fixes that speaking impairment.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/nervousness"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiswedish": {
+  "vars": {
+   "name": " DNA injector (Anti-Swedish)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/swedish"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antitele": {
+  "vars": {
+   "name": " DNA injector (Anti-Tele.)",
+   "desc": "Will make you not able to control your mind.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/telekinesis"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antithermal": {
+  "vars": {
+   "name": " DNA injector (Anti-Thermal Vision)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/thermal"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antitour": {
+  "vars": {
+   "name": " DNA injector (Anti-Tour.)",
+   "desc": "Will cure Tourette's.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/tourettes"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antitwoleftfeet": {
+  "vars": {
+   "name": " DNA injector (Anti-Two Left Feet)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/extrastun"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiunintelligible": {
+  "vars": {
+   "name": " DNA injector (Anti-Unintelligible)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/unintelligible"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antivoid": {
+  "vars": {
+   "name": " DNA injector (Anti-Void)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/void"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antiwacky": {
+  "vars": {
+   "name": " DNA injector (Anti-Wacky)",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/wacky"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/antixray": {
+  "vars": {
+   "name": " DNA injector (Anti-X-ray)",
+   "desc": "It will make you see harder.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/thermal/x_ray"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/blindmut": {
+  "vars": {
+   "name": " DNA injector (Blind)",
+   "desc": "Makes you not see anything.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/blind"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/chameleonmut": {
+  "vars": {
+   "name": " DNA injector (Chameleon)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/chameleon"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/chavmut": {
+  "vars": {
+   "name": " DNA injector (Chav)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/chav"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/clumsymut": {
+  "vars": {
+   "name": " DNA injector (Clumsy)",
+   "desc": "Makes clown minions.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/clumsy"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/coughmut": {
+  "vars": {
+   "name": " DNA injector (Cough)",
+   "desc": "Will bring forth a sound of horror from your throat.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/cough"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/cryokinesis": {
+  "vars": {
+   "name": " DNA injector (Cryokinesis)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/cryokinesis"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/deafmut": {
+  "vars": {
+   "name": " DNA injector (Deaf)",
+   "desc": "Sorry, what did you say?",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/deaf"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/dwarf": {
+  "vars": {
+   "name": " DNA injector (Dwarfism)",
+   "desc": "It's a small world after all.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/dwarfism"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/elvismut": {
+  "vars": {
+   "name": " DNA injector (Elvis)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/elvis"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/epimut": {
+  "vars": {
+   "name": " DNA injector (Epi.)",
+   "desc": "Shake shake shake the room!",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/epilepsy"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/firemut": {
+  "vars": {
+   "name": " DNA injector (Fire)",
+   "desc": "Gives you fire.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/space_adaptation"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/geladikinesis": {
+  "vars": {
+   "name": " DNA injector (Geladikinesis)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/geladikinesis"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/gigantism": {
+  "vars": {
+   "name": " DNA injector (Gigantism)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/gigantism"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/glassesmut": {
+  "vars": {
+   "name": " DNA injector (Glasses)",
+   "desc": "Will make you need dorkish glasses.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/nearsight"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/h2m": {
+  "vars": {
+   "name": " DNA injector (Human > Monkey)",
+   "desc": "Will make you a flea bag.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/race"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/hulkmut": {
+  "vars": {
+   "name": " DNA injector (Hulk)",
+   "desc": "This will make you big and strong, but give you a bad skin condition.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/hulk"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/insulated": {
+  "vars": {
+   "name": " DNA injector (Insulated)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/insulated"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/lasereyesmut": {
+  "vars": {
+   "name": " DNA injector (Laser Eyes)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/laser_eyes"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/m2h": {
+  "vars": {
+   "name": " DNA injector (Monkey > Human)",
+   "desc": "Will make you...less hairy.",
+   "removeMutations": [
+    {
+     "$type": "/datum/mutation/human/race"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/mindread": {
+  "vars": {
+   "name": " DNA injector (Mindread)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/mindreader"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/mutemut": {
+  "vars": {
+   "name": " DNA injector (Mute)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/mute"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/olfaction": {
+  "vars": {
+   "name": " DNA injector (Olfaction)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/olfaction"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/paranoia": {
+  "vars": {
+   "name": " DNA injector (Paranoia)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/paranoia"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/radioactive": {
+  "vars": {
+   "name": " DNA injector (Radioactive)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/radioactive"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/shock": {
+  "vars": {
+   "name": " DNA injector (Shock Touch)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/shock"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/smilemut": {
+  "vars": {
+   "name": " DNA injector (Smile)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/smile"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/spacialinstability": {
+  "vars": {
+   "name": " DNA injector (Spacial Instability)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/badblink"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/spastic": {
+  "vars": {
+   "name": " DNA injector (Spastic)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/spastic"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/stuttmut": {
+  "vars": {
+   "name": " DNA injector (Stutt.)",
+   "desc": "Makes you s-s-stuttterrr.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/nervousness"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/swedishmut": {
+  "vars": {
+   "name": " DNA injector (Swedish)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/swedish"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/telemut": {
+  "vars": {
+   "name": " DNA injector (Tele.)",
+   "desc": "Super brain man!",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/telekinesis"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/telemut/darkbundle": {
+  "vars": {
+   "name": " DNA injector",
+   "desc": "Good. Let the hate flow through you."
+  },
+  "parent": "/obj/item/dnainjector/telemut"
+ },
+ "/obj/item/dnainjector/thermal": {
+  "vars": {
+   "name": " DNA injector (Thermal Vision)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/thermal"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/timed": {
+  "vars": {
+   "duration": 600
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/timed/h2m": {
+  "vars": {
+   "name": " DNA injector (Human > Monkey)",
+   "desc": "Will make you a flea bag.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/race"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector/timed"
+ },
+ "/obj/item/dnainjector/timed/hulk": {
+  "vars": {
+   "name": " DNA injector (Hulk)",
+   "desc": "This will make you big and strong, but give you a bad skin condition.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/hulk"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector/timed"
+ },
+ "/obj/item/dnainjector/tourmut": {
+  "vars": {
+   "name": " DNA injector (Tour.)",
+   "desc": "Gives you a nasty case of Tourette's.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/tourettes"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/twoleftfeet": {
+  "vars": {
+   "name": " DNA injector (Two Left Feet)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/extrastun"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/unintelligiblemut": {
+  "vars": {
+   "name": " DNA injector (Unintelligible)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/unintelligible"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/void": {
+  "vars": {
+   "name": " DNA injector (Void)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/void"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/wackymut": {
+  "vars": {
+   "name": " DNA injector (Wacky)",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/wacky"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ },
+ "/obj/item/dnainjector/xraymut": {
+  "vars": {
+   "name": " DNA injector (X-ray)",
+   "desc": "Finally you can see what the Captain does.",
+   "addMutations": [
+    {
+     "$type": "/datum/mutation/human/thermal/x_ray"
+    }
+   ]
+  },
+  "parent": "/obj/item/dnainjector"
+ }
+}

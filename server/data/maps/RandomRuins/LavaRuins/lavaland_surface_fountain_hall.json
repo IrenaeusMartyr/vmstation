@@ -1,0 +1,63 @@
+{
+  "name": "lavaland_surface_fountain_hall",
+  "size": [7, 16, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/cult"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "c": [
+      {"type": "/obj/structure/healingfountain"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "d": [
+      {"type": "/obj/structure/fluff/divine/conduit"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/obj/structure/sacrificealtar"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "g": [
+      {"type": "/mob/living/simple_animal/butterfly"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "h": [
+      {"type": "/obj/structure/fans/tiny/invisible"},
+      {"type": "/turf/open/floor/engine/cult"},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b b b a a",
+      "b b b c b b b",
+      "b d e f e d b",
+      "b f g f f g b",
+      "b f f f f f b",
+      "b d f f f d b",
+      "b f g f f f b",
+      "b f f f g f b",
+      "b d f f f d b",
+      "b f f f f f b",
+      "b f f f f f b",
+      "b d g f f d b",
+      "b f f f f f b",
+      "b f g f f g b",
+      "b d f f f d b",
+      "b b b h b b b"
+    ]
+  ]
+}

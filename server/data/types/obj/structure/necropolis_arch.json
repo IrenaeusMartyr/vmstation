@@ -1,0 +1,18 @@
+{
+ "/obj/structure/necropolis_arch": {
+  "vars": {
+   "name": "necropolis arch",
+   "desc": "A massive arch over the necropolis gate, set into a massive tower of stone.",
+   "icon": "icons/effects/160x160.dmi",
+   "iconState": "arch_full",
+   "appearanceFlags": 0,
+   "layer": 2.8,
+   "anchored": true,
+   "pixelX": -64,
+   "pixelY": -40,
+   "resistanceFlags": 115,
+   "open": false
+  },
+  "parent": "/obj/structure"
+ }
+}

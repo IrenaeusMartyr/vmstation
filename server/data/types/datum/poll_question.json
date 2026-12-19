@@ -1,0 +1,9 @@
+{
+ "/datum/poll_question": {
+  "vars": {
+   "options": [],
+   "editReady": false
+  },
+  "parent": "/datum"
+ }
+}

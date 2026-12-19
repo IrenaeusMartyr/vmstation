@@ -1,0 +1,182 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "adrenaline": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fake_death": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fleshmend": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lesser_form": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "human_form": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "revive": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "digital_camo": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hivemind_channel": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimic_voice": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panacea": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "resonant_shriek": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "transform": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dissonant_shriek": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "last_resort": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armblade": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tentacle": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "organic_shield": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chameleon_skin": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "regenerate": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "augmented_eyesight": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_blind": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_cryo": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_lsd": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_extract": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hive_absorb": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_transform": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_mute": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "absorb_dna": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chitinous_armor": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "organic_suit": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sting_armblade": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "strained_muscles": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spread_infestation": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "biodegrade": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hivemind_link": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

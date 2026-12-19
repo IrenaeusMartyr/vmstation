@@ -1,0 +1,20 @@
+{
+ "/obj/effect/beam": {
+  "vars": {
+   "name": "beam",
+   "passFlags": 1
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/beam/i_beam": {
+  "vars": {
+   "name": "infrared beam",
+   "icon": "icons/obj/projectiles.dmi",
+   "iconState": "ibeam",
+   "anchored": true,
+   "density": false,
+   "passFlags": 71
+  },
+  "parent": "/obj/effect/beam"
+ }
+}

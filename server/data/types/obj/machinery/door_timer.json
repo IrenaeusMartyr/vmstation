@@ -1,0 +1,23 @@
+{
+ "/obj/machinery/door_timer": {
+  "vars": {
+   "name": "door timer",
+   "icon": "icons/obj/status_display.dmi",
+   "iconState": "frame",
+   "desc": "A remote control for a door.",
+   "reqAccess": [
+    1
+   ],
+   "density": false,
+   "id": null,
+   "activationTime": 0,
+   "timerDuration": 0,
+   "timing": false,
+   "targets": [],
+   "maptextHeight": 26,
+   "maptextWidth": 32,
+   "maptextY": -1
+  },
+  "parent": "/obj/machinery"
+ }
+}

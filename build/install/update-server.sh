@@ -1,0 +1,275 @@
+#!/usr/bin/env bash
+# Updates a server that build/install/installation-wizard.sh set up, without cutting a round short:
+#
+#   sudo ~vmserver/vmstation/build/install/update-server.sh            download the newest version and install it at the round's end
+#   sudo ~vmserver/vmstation/build/install/update-server.sh --now      install it at once, which ends the round
+#   sudo ~vmserver/vmstation/build/install/update-server.sh --cancel   call off an update that is waiting
+#
+# The version is the newest build of VMSTATION_BUILD_BRANCH that the repository VMSTATION_GIT_REPO publishes (.env, or
+# .env.local), which .github/workflows/build.yml makes for every push: a version that doesn't build is never published,
+# and nothing is built on this machine. It is downloaded into the checkout's place, the build before it kept as
+# vmstation.previous, and installed from there. The players are told
+# through the server's console (`vmstation announceupdate`). The wait for the round's end is a systemd unit of its own,
+# so this window can be closed. If the new version doesn't start, the one before it is put back.
+#
+# It expects the wizard's places (the checkout in /home/vmserver/vmstation, the game in /opt/vmstation, the vmstation
+# service) and says what is missing, and which of the wizard's steps puts it there.
+set -Eeuo pipefail
+
+SELF="$(readlink -f "$0")"
+WIZARD="$(dirname "$SELF")/installation-wizard.sh"
+if [ ! -f "$WIZARD" ]; then
+  echo "installation-wizard.sh isn't beside this script: the checkout isn't whole. Download the game again with the wizard." >&2
+  exit 1
+fi
+# The places, and the tools to work with them: setting(), download_build(), put_build(), install_game() and the rest
+# shellcheck source=installation-wizard.sh
+source "$WIZARD"
+
+UNIT="$UPDATE_UNIT"
+# There while files are being replaced: the update can't be called off then
+INSTALLING="$UPDATE_INSTALLING"
+# How often the server is looked at, and how long nobody may be on before a round counts as over, in seconds
+LOOK_EVERY="${LOOK_EVERY:-2}"
+EMPTY_FOR="${EMPTY_FOR:-300}"
+
+PROBLEMS=()
+REPAIRS=""
+# problem "what is wrong" [the wizard's step that puts it right]
+problem() {
+  PROBLEMS+=("$1")
+  if [ -n "${2:-}" ] && [[ ",$REPAIRS," != *",$2,"* ]]; then REPAIRS+="${REPAIRS:+,}$2"; fi
+}
+report_problems() {
+  [ ${#PROBLEMS[@]} -gt 0 ] || return 0
+  warn "This server isn't set up the way the installation wizard leaves it, so the update wasn't started."
+  printf '  - %s\n' "${PROBLEMS[@]}" >&2
+  if [ -n "$REPAIRS" ]; then
+    printf "The wizard's part in putting that right:\\n  sudo bash %s --steps %s\\n" "$WIZARD" "$REPAIRS" >&2
+  fi
+  exit 1
+}
+
+check_server() {
+  local command
+  id "$ADMIN_USER" >/dev/null 2>&1 || problem "There is no $ADMIN_USER account." user
+  id vmstation >/dev/null 2>&1 || problem "There is no vmstation account, which the game runs as." service
+  for command in python3 rsync curl tar sha256sum sudo runuser pgrep systemctl systemd-run journalctl; do
+    command -v "$command" >/dev/null || problem "The command '$command' is missing." system
+  done
+  if ! command -v npm >/dev/null || [ "$(node_major)" -lt "$NODE_OLDEST" ]; then
+    problem "Node.js $NODE_OLDEST or newer, with npm, isn't installed (found: $(node -v 2>/dev/null || echo none))." node
+  fi
+  if [ -d "$CHECKOUT/.git" ]; then
+    problem "$CHECKOUT is a git checkout from before the game came as builds. The wizard's 'code' step replaces it with the newest build, keeping the settings." code
+  elif [ ! -f "$CHECKOUT/BUILD" ] || [ ! -f "$CHECKOUT/build/install/install-service.sh" ] || [ ! -f "$CHECKOUT/package.json" ]; then
+    problem "There is no whole build of the game in $CHECKOUT." code
+  elif [ "$(stat -c %U "$CHECKOUT")" != "$ADMIN_USER" ]; then
+    problem "$CHECKOUT belongs to $(stat -c %U "$CHECKOUT") and not to $ADMIN_USER: sudo chown -R $ADMIN_USER:$ADMIN_USER $CHECKOUT"
+  fi
+  [ -f "$INSTALLED/build/run.sh" ] || problem "The game isn't installed in $INSTALLED." service
+  [ -f "$SERVICE_FILE" ] || problem "There is no vmstation service ($SERVICE_FILE)." service
+  command -v vmstation >/dev/null || problem "The 'vmstation' command is missing." service
+  # What follows reads the checkout
+  report_problems
+
+  settings_from_service
+  [ "$(setting SESSION_SECRET | wc -c)" -gt 32 ] || problem "There are no settings: .env.local has no session secret." settings
+  [ -n "$(setting GIT_REPO)" ] || problem "VMSTATION_GIT_REPO is empty: there is nowhere to update from." code
+  [ -n "$(setting BUILD_BRANCH)" ] || problem "VMSTATION_BUILD_BRANCH is empty, so there is no telling which branch's builds to follow." code
+  case "$(setting DB_ENABLED) $(setting DB_HOST)" in
+    "true 127.0.0.1"|"true localhost")
+      mariadb "$(setting DB_NAME)" -e 'SELECT 1' >/dev/null 2>&1 || problem "The settings use a database on this machine, and it doesn't answer." database
+      ;;
+  esac
+  local free
+  # They may be on different disks
+  free="$(df --output=avail -BM "$INSTALLED" "$CHECKOUT" | tail -n 2 | tr -d ' M' | sort -n | head -n 1)"
+  [ "$free" -ge 1500 ] || problem "Only $free MB is free on the disk, and an update needs about 1500."
+  if systemctl is-active --quiet vmstation && ! console_answers; then
+    problem "The game is running, but its console doesn't answer. See 'sudo vmstation logs'."
+  fi
+  report_problems
+}
+
+# One command on the running server's console
+console() { timeout 15 vmstation "$@" 2>/dev/null; }
+# Between two rounds the server is loading the station, and answers when it is done
+console_answers() {
+  local tries
+  for tries in {1..40}; do
+    if console status >/dev/null; then return 0; fi
+    [ "$tries" -ne 1 ] || say "The server is starting. Waiting for it..."
+    sleep 3
+  done
+  return 1
+}
+tell_players() {
+  local said
+  said="$(console announceupdate || true)"
+  case "$said" in
+    "told the players"*) ;;
+    # A version from before that command
+    *) console say "The server will be updated when this round ends. It will be down for a few minutes." >/dev/null || warn "The players couldn't be told." ;;
+  esac
+}
+# The running server. A round's end ends it, and build/run.sh starts another
+game_process() { pgrep -o -u vmstation -f 'server/src/index\.ts' || true; }
+
+# Returns when the round is over: the server restarted or stopped, no round had begun, or nobody has been on for a while
+wait_for_round_end() {
+  local before status looked=0 empty=0
+  before="$(game_process)"
+  while [ -n "$before" ] && [ "$(game_process)" = "$before" ]; do
+    if [ $((looked % 30)) -lt "$LOOK_EVERY" ]; then
+      status="$(console status || true)"
+      if [[ "$status" =~ ^round\ [0-9]+\ \(lobby\) ]]; then
+        say "No round has begun."
+        # Time to read the notice
+        sleep 10
+        return
+      fi
+      if [[ "$status" =~ \(0\ connected\) ]]; then
+        if [ "$empty" -ge "$EMPTY_FOR" ]; then
+          say "Nobody has been on for $((EMPTY_FOR / 60)) minutes."
+          return
+        fi
+        empty=$((empty + 30))
+      else
+        empty=0
+      fi
+    fi
+    sleep "$LOOK_EVERY"
+    looked=$((looked + LOOK_EVERY))
+  done
+  say "The round is over."
+}
+
+# The second half, in the background. $1 is the commit that was installed, $2 "now" to not wait
+apply() {
+  local before="$1"
+  rm -f "$INSTALLING"
+  if [ "${2:-}" = now ]; then
+    console say "The server is being updated now. It will be down for a few minutes." >/dev/null || true
+    sleep 5
+  else
+    trap 'console announceupdate cancel >/dev/null || true; say "Called off."; exit 0' TERM INT
+    tell_players
+    say "The players have been told. Waiting for the round to end."
+    wait_for_round_end
+  fi
+  trap '' TERM INT
+  trap 'rm -f "$INSTALLING"' EXIT
+  touch "$INSTALLING"
+  # They may have been changed during the wait
+  settings_from_service
+  if install_game; then
+    good "The update is installed and the game is up: $(build_info "$CHECKOUT" commit | cut -c1-7), built $(build_info "$CHECKOUT" built)."
+    return
+  fi
+  [ -d "$CHECKOUT.previous" ] || die "The new version didn't start, and there is no build from before it to put back. See 'sudo vmstation logs'."
+  warn "The new version didn't start. Putting ${before:0:7} back."
+  # With the settings as they are now
+  if [ -f "$CHECKOUT/.env.local" ]; then install -m 0600 -o "$ADMIN_USER" -g "$ADMIN_USER" "$CHECKOUT/.env.local" "$CHECKOUT.previous/.env.local"; fi
+  rm -rf "$CHECKOUT.failed"
+  mv "$CHECKOUT" "$CHECKOUT.failed"
+  mv "$CHECKOUT.previous" "$CHECKOUT"
+  note "The build that didn't start is kept as $CHECKOUT.failed."
+  if install_game; then
+    warn "The version from before the update is running again. The update wasn't installed."
+    exit 1
+  fi
+  die "That one didn't start either. See 'sudo vmstation logs'."
+}
+
+# The commit that is installed, found by fetch()
+OLD=""
+# Downloads the newest build into the checkout's place, where the running server isn't touched
+fetch() {
+  local branch repo new
+  branch="$(setting BUILD_BRANCH)"
+  repo="$(setting GIT_REPO)"
+  say "Looking for a new build of $branch in $repo"
+  download_build "$repo" "$branch" || die "There is no build of '$branch' to download from $repo. Is VMSTATION_GIT_REPO right, and is the repository public? To choose another: sudo bash $WIZARD --steps code"
+  # What is installed, as install-service.sh said
+  OLD="$(cat "$INSTALLED/VERSION" 2>/dev/null || true)"
+  new="$(build_info "$DOWNLOADED/vmstation" commit)"
+  if [ -n "$OLD" ] && [ "$OLD" = "$new" ]; then
+    rm -rf "$DOWNLOADED"
+    good "The server has the newest version already."
+    exit 0
+  fi
+  say "New:"
+  whats_new "$OLD" "$DOWNLOADED/vmstation"
+  # A build that was downloaded and never installed (an update called off) isn't one to go back to
+  if [ -n "$OLD" ] && [ "$(cat "$CHECKOUT/VERSION" 2>/dev/null)" != "$OLD" ]; then
+    put_build discard
+    return
+  fi
+  put_build
+}
+
+# Shows what the second half says, until it ends. $1 is the commit that should be installed then
+follow() {
+  local log
+  journalctl --unit="$UNIT" --since=-5s --no-tail --follow --output=cat &
+  log=$!
+  trap 'kill "$log" 2>/dev/null; say; say "The update goes on without this window. Look at it with: journalctl -fu $UNIT"; exit 0' INT
+  while systemctl is-active --quiet "$UNIT"; do sleep 2; done
+  sleep 1
+  kill "$log" 2>/dev/null || true
+  [ "$(cat "$INSTALLED/VERSION" 2>/dev/null)" = "$1" ] || exit 1
+}
+
+update() {
+  local when="${1:-}"
+  if systemctl is-active --quiet "$UNIT"; then
+    say "An update is waiting or being installed already. Look at it with: journalctl -fu $UNIT"
+    say "To call it off: sudo $SELF --cancel"
+    exit 1
+  fi
+  check_server
+  fetch
+  if ! systemctl is-active --quiet vmstation; then
+    say "The game isn't running, so there is no round to wait for."
+    when=now
+  elif [ "$when" != now ]; then
+    say "It will be installed when the round ends."
+    say "You can close this window, or press Ctrl+C. To call the update off: sudo $SELF --cancel"
+  fi
+  local new
+  new="$(build_info "$CHECKOUT" commit)"
+  # Called off, the script alone gets the signal, and has time to tell the players
+  systemd-run --quiet --unit="$UNIT" --collect --property=KillMode=mixed --description="/vm/station update" --setenv=VMSTATION_PREFIX="$INSTALLED" --setenv=LOOK_EVERY="$LOOK_EVERY" --setenv=EMPTY_FOR="$EMPTY_FOR" \
+    /bin/bash "$CHECKOUT/build/install/update-server.sh" --apply "$OLD" "$when"
+  follow "$new"
+}
+
+cancel() {
+  systemctl is-active --quiet "$UNIT" || { say "No update is waiting."; exit 0; }
+  [ ! -e "$INSTALLING" ] || { warn "The update is being installed. It is too late to call it off."; exit 1; }
+  systemctl stop "$UNIT"
+  good "Called off. The version that was downloaded is installed the next time this is run."
+}
+
+case "${1:-}" in
+  -h|--help)
+    sed -n '2,/^set /{/^set /d;s/^# \{0,1\}//;p}' "$SELF"
+    exit
+    ;;
+esac
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Run this as root: sudo $SELF" >&2
+  exit 1
+fi
+# sudo may leave out the folders of the system's tools, and the caller's folder may be closed to vmserver
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+cd /
+case "${1:-}" in
+  "") update ;;
+  --now) update now ;;
+  --cancel) cancel ;;
+  --apply) apply "$2" "${3:-}" ;;
+  *) echo "usage: update-server.sh [--now | --cancel]" >&2; exit 2 ;;
+esac
+exit

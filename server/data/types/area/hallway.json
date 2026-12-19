@@ -1,0 +1,91 @@
+{
+ "/area/hallway": {
+  "vars": {},
+  "parent": "/area"
+ },
+ "/area/hallway/primary": {
+  "vars": {},
+  "parent": "/area/hallway"
+ },
+ "/area/hallway/primary/aft": {
+  "vars": {
+   "name": "Aft Primary Hallway",
+   "iconState": "hallA"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/primary/central": {
+  "vars": {
+   "name": "Central Primary Hallway",
+   "iconState": "hallC"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/primary/fore": {
+  "vars": {
+   "name": "Fore Primary Hallway",
+   "iconState": "hallF"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/primary/port": {
+  "vars": {
+   "name": "Port Primary Hallway",
+   "iconState": "hallP"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/primary/starboard": {
+  "vars": {
+   "name": "Starboard Primary Hallway",
+   "iconState": "hallS"
+  },
+  "parent": "/area/hallway/primary"
+ },
+ "/area/hallway/secondary": {
+  "vars": {},
+  "parent": "/area/hallway"
+ },
+ "/area/hallway/secondary/command": {
+  "vars": {
+   "name": "Command Hallway",
+   "iconState": "bridge_hallway"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hallway/secondary/construction": {
+  "vars": {
+   "name": "Construction Area",
+   "iconState": "construction"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hallway/secondary/entry": {
+  "vars": {
+   "name": "Arrival Shuttle Hallway",
+   "iconState": "entry"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hallway/secondary/exit": {
+  "vars": {
+   "name": "Escape Shuttle Hallway",
+   "iconState": "escape"
+  },
+  "parent": "/area/hallway/secondary"
+ },
+ "/area/hallway/secondary/exit/departure_lounge": {
+  "vars": {
+   "name": "Departure Lounge",
+   "iconState": "escape_lounge"
+  },
+  "parent": "/area/hallway/secondary/exit"
+ },
+ "/area/hallway/secondary/service": {
+  "vars": {
+   "name": "Service Hallway",
+   "iconState": "hall_service"
+  },
+  "parent": "/area/hallway/secondary"
+ }
+}

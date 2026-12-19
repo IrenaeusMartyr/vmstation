@@ -1,0 +1,270 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "base": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "symbiont": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "reproductive": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "burning": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "regenerative": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "stabilized": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "industrial": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "industrial_still": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "selfsustaining": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "chilling": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "consuming": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    50.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    6.0
+   ],
+   "rewind": 1
+  },
+  "warping": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "lengthened": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "sanguine": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mutative": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    3.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "gentle": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detonating": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "recurring": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "prismatic": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adamshield": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainbowknife": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "charged": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "barriercube": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimebarrier": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimebarrier_thick": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frozen": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismglasses": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lightprism": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prismcolor": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodgun": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "capturedevice": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peaceflower": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainbowbarrier": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

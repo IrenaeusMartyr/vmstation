@@ -1,0 +1,11 @@
+{
+ "/datum/netdata": {
+  "vars": {
+   "autopasskey": true,
+   "recipientIds": [],
+   "broadcast": false,
+   "data": []
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "minigun_spin": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "holstered": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "notholstered": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

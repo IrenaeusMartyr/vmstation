@@ -1,0 +1,841 @@
+{
+  "name": "lavaland_biodome_clown_planet",
+  "size": [31, 32, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "am": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 6}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "an": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 6}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/disposalpipe/trunk"},
+      {"type": "/obj/structure/disposaloutlet", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "as": [
+      {"type": "/obj/effect/mob_spawn/human/corpse/damaged"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "at": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 6}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "au": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "av": [
+      {"type": "/obj/structure/disposalpipe/sorting/mail/flip", "vars": {"dir": 1, "sortType": 3}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aw": [
+      {"type": "/obj/structure/window/reinforced"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ax": [
+      {"type": "/obj/effect/decal/cleanable/food/pie_smudge"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 5}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "az": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 9}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aC": [
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aD": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aE": [
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 5}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 9}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 5}},
+      {"type": "/obj/item/bikehorn"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 5}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/effect/decal/cleanable/food/pie_smudge"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aO": [
+      {"type": "/obj/item/bikehorn"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 9}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aT": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aU": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aW": [
+      {"type": "/obj/item/bikehorn"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aX": [
+      {"type": "/obj/structure/disposalpipe/trunk", "vars": {"dir": 4}},
+      {"type": "/obj/structure/disposaloutlet", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aY": [
+      {"type": "/obj/item/bikehorn"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ba": [
+      {"type": "/obj/effect/decal/cleanable/food/pie_smudge"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 6}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper/crumpled/bloody/ruins/lavaland/clown_planet/escape"},
+      {"type": "/obj/item/pen/fourcolor"},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "be": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/flashlight/lamp/bananalamp"},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/obj/effect/decal/cleanable/food/pie_smudge"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bh": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 6}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bi": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "light_on"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bk": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bl": [
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "light_on"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bm": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 5}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bn": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 9}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bp": [
+      {"type": "/turf/closed/mineral/bananium"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bq": [
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "br": [
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bs": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 6}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bt": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 5}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bu": [
+      {"type": "/obj/item/bikehorn"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bx": [
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "by": [
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bz": [
+      {"type": "/obj/machinery/disposal/deliveryChute", "vars": {"dir": 1}},
+      {"type": "/obj/structure/disposalpipe/trunk"},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bA": [
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bB": [
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bC": [
+      {"type": "/obj/structure/disposalpipe/junction/yjunction", "vars": {"dir": 1, "invisibility": 101}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bD": [
+      {"type": "/obj/structure/mecha_wreckage/honker"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bE": [
+      {"type": "/obj/effect/decal/cleanable/oil"},
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bF": [
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bH": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bI": [
+      {"type": "/obj/effect/mob_spawn/human/corpse/damaged"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bK": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 9}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bL": [
+      {"type": "/obj/item/reagent_containers/food/drinks/trophy/gold_cup"},
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bM": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bN": [
+      {"type": "/obj/machinery/disposal/deliveryChute"},
+      {"type": "/obj/structure/disposalpipe/trunk", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bO": [
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bP": [
+      {"type": "/obj/structure/statue/bananium/clown"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bQ": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/grown/bananapeel/bluespace"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bR": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/clothing/shoes/clown_shoes/banana_shoes"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bS": [
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bT": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/reagent_containers/spray/waterflower/superlube"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bU": [
+      {"type": "/obj/item/bikehorn/airhorn"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bV": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/gun/magic/staff/honk"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bW": [
+      {"type": "/obj/item/bikehorn"},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bY": [
+      {"type": "/obj/effect/mob_spawn/human/corpse/damaged"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "bZ": [
+      {"type": "/obj/machinery/door/airlock/bananium"},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ca": [
+      {"type": "/obj/item/bikehorn"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "cc": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ch": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "cu": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dB": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"invisibility": 101}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dC": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dD": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dE": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 10}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dF": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dG": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 4, "invisibility": 101}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dH": [
+      {"type": "/obj/structure/disposalpipe/segment", "vars": {"dir": 9}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "white"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dI": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dK": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dL": [
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/obj/item/coin/bananium"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dM": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "dO": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/indestructible/sound", "vars": {"iconState": "bananium", "name": "bananium floor", "sound": "sound/effects/clownstep1.ogg", "wet": 16}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "eX": [
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/noslip", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "gX": [
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/chasm/lavaland"},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "hY": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "pv": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "ye": [
+      {"type": "/turf/open/lava/smooth"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "CB": [
+      {"type": "/obj/item/paper/crumpled/bloody/ruins/lavaland/clown_planet/hope"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/noslip", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "Hj": [
+      {"type": "/obj/effect/decal/cleanable/food/pie_smudge"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/turf/open/indestructible", "vars": {"iconState": "darkfull", "wet": 8}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "KX": [
+      {"type": "/obj/item/grown/bananapeel", "vars": {"color": "#2F3000", "name": "stealth banana peel"}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "LH": [
+      {"type": "/obj/machinery/disposal/deliveryChute", "vars": {"desc": "The following is engraved upon the chute: A FATE WORSE THAN DEATH LIES WITHIN", "dir": 1, "name": "THE TRIAL OF HONKITUDE"}},
+      {"type": "/obj/structure/disposalpipe/trunk"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/noslip", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "Mv": [
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/mob/living/simple_animal/hostile/retaliate/clown"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "MR": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "TD": [
+      {"type": "/obj/structure/disposalpipe/trunk"},
+      {"type": "/obj/structure/disposaloutlet", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/noslip", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "Xm": [
+      {"type": "/obj/item/clothing/head/cone"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/noslip", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "XO": [
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors/explored"}
+    ],
+    "Yf": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ],
+    "YI": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/mapping_helpers/no_lava"},
+      {"type": "/turf/open/floor/noslip", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered/clownplanet"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa XO XO eX eX eX XO XO aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa Mv hY Mv Mv Xm eX CB eX eX Mv Mv hY Mv aa aa aa aa aa aa aa aa aa",
+      "aa aa aa aa aa aa cc cc cc cc cc cc cc cc LH YI TD cc cc cc cc cc cc cc cc cc aa aa aa aa aa",
+      "aa aa aa aa cc cc cc ye ye ye ye ye ye cc ch cc ch cc ye ye ye ye ye ye ye cc cc aa aa aa aa",
+      "aa aa aa cc cc ye ye ye am an ao ap cc ye ch ye ch ye ye cc cc aq cc cc ye ye cc cc aa aa aa",
+      "aa aa cc cc ye ye am ap ar as ch ar at an au ao av cc cc cc cc aw cc cc cc cc ye cc cc aa aa",
+      "aa aa cc ye ye cc ax ar ar ar dB ar ar ar ar ar ay az az aA dC aB aC aD aE cc ye ye cc aa aa",
+      "aa cc cc ye am aF aB aG aH aG aH aI aB ar ch aJ aA az az aA aK aL aA aA aA aM cc ye cc cc aa",
+      "aa cc ye ye au at az az aA aL az az aM ar ar at aA az aO aA aL aP aA aL aA aB cu ye ye cc aa",
+      "aa cc ye ao aS ar at aL aA az az an ax ar aT aG aL aA aA az az az aO aA aA dD cc aU ye cc aa",
+      "aa cc ye aJ dE aW ar aX aL aL aL aB ar aY ch at aA aA aA aA aL aL aZ aL aM ar ba aU ye cc aa",
+      "aa cc ye ao aH ar aJ aL bb bb bb aL aB ar ax ar bc aA aL aL bd be bb aL aB ar aC aU ye cc aa",
+      "aa cc ye aJ bf aG aL bb bb bb bg bb aL aH ar ar ar aC cc bh bb bb bi bh aL aS cu cc ye cc aa",
+      "aa cc cc ye aJ aL aL dF bb bj bj dG aL aA aH au aG aM cc bk bl bl bm dH cc cc cc ye cc cc aa",
+      "aa pv cc cc ye ye cc bp bq bl bl br bs aV aD bt bu aG aZ bn bl bl br bp cc ye ye cc cc MR aa",
+      "XO XO gX cc cc cc bx cc bp br bp cc ch ay aA aM by Hj cc cc bp bz bp cc bA cc cc cc gX XO XO",
+      "XO gX gX gX cc bB bA dI cc bA cc cc aJ az aM aG bC aL bD bE cc ch cc dI bA bF cc gX gX XO gX",
+      "XO XO KX gX cc bH bB bA cc bA bA bA cc cc aG aV aD bI cc aJ aZ bK bA bA bB bB cc gX KX XO XO",
+      "XO XO gX gX cc bB bH bB bA bA bA bB cc cc cc ch cc cc bB bB bA cc bA bB bB bB cc gX gX XO XO",
+      "XO gX gX cc cc cc bH cc bB bB bB bB cc bL dK bN bM bL cc bB bB bB bB bB bB cc cc cc gX gX XO",
+      "aa pv cc cc bO bB bB cc bB cc bB cc bP bM bQ bM bR bM bP cc bB bB bB bB bH bB bB cc cc MR aa",
+      "aa cc cc ye bB bH bH bH bH bB cc cc bS bM bT bU bV bM dL cc cc bH bH bB bW bB bB ye cc cc aa",
+      "aa cc ye ye aU bY bB cc bB bB bB bB cc bM bM bM bM bM cc bY bB bH bH bB bB cc bB ye ye cc aa",
+      "aa cc ye aU ye bB bB bB bB bH bB bB dM cc cc bZ cc cc dM bB bH bH bB cc bB bB ye cu ye cc aa",
+      "aa cc ye cu ye aU bB bB ca bH bB cc bB bB cc bB bB bB bB bB bB bB bB bB bB bB ye aU ye cc aa",
+      "aa cc cc ye ye ye cc bB bH bB bB bB bH bH bH bH bB bB bH bH bB bW cc bB cc ye ye ye cc cc aa",
+      "aa aa cc ye ye aU ye aU dO bB bH bH ca bH bB bB bB bB bH bB bB dO cc ye ye cu ye ye cc aa aa",
+      "aa aa cc cc ye ye cu ye cc ye ye ye bB bB bB cc bB bB bB ye ye cc ye cu aU ye ye cc cc aa aa",
+      "aa aa aa cc cc ye ye ye ye aU aU cu ye ye ye ye ye ye ye aU aU aU cu ye ye ye cc cc aa aa aa",
+      "aa aa aa aa cc cc cc ye ye ye ye aU aU aU aU aU aU aU aU cu ye ye ye ye cc cc cc aa aa aa aa",
+      "aa aa aa aa aa Yf cc cc cc cc ye ye ye ye ye ye ye ye ye ye ye cc cc cc cc Yf aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa cc cc cc cc cc cc cc cc cc cc cc cc cc aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

@@ -1,0 +1,487 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 20,
+ "states": {
+  "hair_b+generic": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_c+generic": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_d+generic": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bedhead+generic": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_vlong+generic": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_jensen+generic": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_kusanagi+generic": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail2+generic": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail5+generic": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bedheadv2+generic": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longfringe+generic": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_curls+generic": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_himecut+generic": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_himecut2+generic": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_himeup+generic": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bedheadv3+generic": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_vlongfringe+generic": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longest+generic": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longest2+generic": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_spikey+generic": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bigafro+generic": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_afro+generic": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_braid+generic": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_braid2+generic": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_gelled+generic": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sargeant+generic": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_kagami+generic": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_afro2+generic": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_beehive+generic": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bobcurl+generic": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bobcut+generic": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bowlcut+generic": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_combover+generic": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_crewcut+generic": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_devilock+generic": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_emo+generic": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_feather+generic": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_hitop+generic": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_odango+generic": {
+   "offset": 152,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ombre+generic": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_parted+generic": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_pompadour+generic": {
+   "offset": 164,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_quiff+generic": {
+   "offset": 168,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_updo+generic": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_part+generic": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bun+generic": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidetail+generic": {
+   "offset": 184,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidetail2+generic": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_antenna+generic": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_protagonist+generic": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_pigtails+generic": {
+   "offset": 200,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidetail3+generic": {
+   "offset": 204,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_hbraid+generic": {
+   "offset": 208,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_gentle+generic": {
+   "offset": 212,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_oneshoulder+generic": {
+   "offset": 216,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_tressshoulder+generic": {
+   "offset": 220,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_messy+generic": {
+   "offset": 224,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shorthair2+generic": {
+   "offset": 228,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_braidtail+generic": {
+   "offset": 232,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail3+generic": {
+   "offset": 236,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longovereye+generic": {
+   "offset": 240,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_keanu+generic": {
+   "offset": 244,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_swept+generic": {
+   "offset": 248,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_business2+generic": {
+   "offset": 252,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_hedgehog+generic": {
+   "offset": 256,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_business+generic": {
+   "offset": 260,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shorthair3+generic": {
+   "offset": 264,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bob+generic": {
+   "offset": 268,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bunhead2+generic": {
+   "offset": 272,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail4+generic": {
+   "offset": 276,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_long+generic": {
+   "offset": 280,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_long2+generic": {
+   "offset": 284,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bigflattop+generic": {
+   "offset": 288,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_drillhair+generic": {
+   "offset": 292,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bigpompadour+generic": {
+   "offset": 296,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_spiky+generic": {
+   "offset": 304,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_spiky2+generic": {
+   "offset": 308,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_business3+generic": {
+   "offset": 312,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_business4+generic": {
+   "offset": 316,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bob2+generic": {
+   "offset": 320,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_pigtails2+generic": {
+   "offset": 324,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_swept2+generic": {
+   "offset": 328,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_pixie+generic": {
+   "offset": 332,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidetail4+generic": {
+   "offset": 336,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_beehivev2+generic": {
+   "offset": 340,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_largebun+generic": {
+   "offset": 344,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shortbraid+generic": {
+   "offset": 348,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_megaeyebrows+generic": {
+   "offset": 352,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longemo+generic": {
+   "offset": 356,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shortovereye+generic": {
+   "offset": 360,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longsidepart+generic": {
+   "offset": 364,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longstraightponytail+generic": {
+   "offset": 368,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_highponytail+generic": {
+   "offset": 372,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidecut+generic": {
+   "offset": 376,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_drillhairextended+generic": {
+   "offset": 380,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_long3+generic": {
+   "offset": 384,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

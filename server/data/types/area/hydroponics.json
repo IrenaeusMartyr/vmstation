@@ -1,0 +1,30 @@
+{
+ "/area/hydroponics": {
+  "vars": {
+   "name": "Hydroponics",
+   "iconState": "hydro"
+  },
+  "parent": "/area"
+ },
+ "/area/hydroponics/garden": {
+  "vars": {
+   "name": "Garden",
+   "iconState": "garden"
+  },
+  "parent": "/area/hydroponics"
+ },
+ "/area/hydroponics/garden/abandoned": {
+  "vars": {
+   "name": "Abandoned Garden",
+   "iconState": "abandoned_garden"
+  },
+  "parent": "/area/hydroponics/garden"
+ },
+ "/area/hydroponics/garden/monastery": {
+  "vars": {
+   "name": "Monastery Garden",
+   "iconState": "hydro"
+  },
+  "parent": "/area/hydroponics/garden"
+ }
+}

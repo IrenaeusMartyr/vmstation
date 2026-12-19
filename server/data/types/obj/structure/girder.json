@@ -1,0 +1,59 @@
+{
+ "/obj/structure/girder": {
+  "vars": {
+   "name": "girder",
+   "iconState": "girder",
+   "desc": "A large structural assembly made out of metal; It requires a layer of metal before it can be considered a wall.",
+   "anchored": true,
+   "density": true,
+   "state": 0,
+   "girderpasschance": 20,
+   "canDisplace": true,
+   "maxIntegrity": 200,
+   "radFlags": 3,
+   "radInsulation": 0.9
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/girder/bronze": {
+  "vars": {
+   "name": "wall gear",
+   "desc": "A girder made out of sturdy bronze, made to resemble a gear.",
+   "icon": "icons/obj/clockwork_objects.dmi",
+   "iconState": "wall_gear",
+   "canDisplace": false
+  },
+  "parent": "/obj/structure/girder"
+ },
+ "/obj/structure/girder/cult": {
+  "vars": {
+   "name": "runed girder",
+   "desc": "Framework made of a strange and shockingly cold metal. It doesn't seem to have any bolts.",
+   "icon": "icons/obj/cult.dmi",
+   "iconState": "cultgirder",
+   "canDisplace": false
+  },
+  "parent": "/obj/structure/girder"
+ },
+ "/obj/structure/girder/displaced": {
+  "vars": {
+   "name": "displaced girder",
+   "iconState": "displaced",
+   "anchored": false,
+   "state": 3,
+   "girderpasschance": 25,
+   "maxIntegrity": 120
+  },
+  "parent": "/obj/structure/girder"
+ },
+ "/obj/structure/girder/reinforced": {
+  "vars": {
+   "name": "reinforced girder",
+   "iconState": "reinforced",
+   "state": 2,
+   "girderpasschance": 0,
+   "maxIntegrity": 350
+  },
+  "parent": "/obj/structure/girder"
+ }
+}

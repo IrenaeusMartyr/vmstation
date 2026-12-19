@@ -1,0 +1,173 @@
+{
+  "name": "medium_shuttle3",
+  "size": [22, 22, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 1}},
+      {"type": "/turf/open/space"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/mineral/plastitanium"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "d": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "h": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/door/airlock/external/glass"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/power/smes/magical"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "l": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "m": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "n": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/open/space"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "o": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "q": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "r": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/turf/open/space"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "t": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "v": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "w": [
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "x": [
+      {"type": "/obj/structure/chair/comfy", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/yellow"},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/sleeper"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "A": [
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "C": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "D": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "E": [
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "F": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/space"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ],
+    "G": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/ruin/powered/shuttle/medium_3"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a b a a a a b a a a a a a a a",
+      "a a a a a a b c d a a a a d c b a a a a a a",
+      "a a a a a c d c c c a a c c c d c a a a a a",
+      "a a a a c c c c c c a a c c c c c c a a a a",
+      "a a a c c h h c c c j j c c c h h c c a a a",
+      "a a c c h k l G h G m m G h G l k h c c a a",
+      "a n o c h l l l l p l l p l l l l h c q r a",
+      "a c c c c G l l l G t t G l l l G c c c c a",
+      "n o c c c h l l G v w x w G l l h c c c q r",
+      "a a c c c G p G z G w w G A G p G c c c a a",
+      "a a a a j m l t C C l l A A t l m j a a a a",
+      "a a a a j m l t C C l l A A t l m j a a a a",
+      "a a c c c G p G D G A A G A G p G c c c a a",
+      "n o c c c h l l G A A A A G l l h c c c q r",
+      "a c c c c G l l l G t t G l l l G c c c c a",
+      "a n o c h l l l l p l l p l l l l h c q r a",
+      "a a c c h k l G h G m m G h G l k h c c a a",
+      "a a a c c h h c c c j j c c c h h c c a a a",
+      "a a a a c c c c c c a a c c c c c c a a a a",
+      "a a a a a c E c c c a a c c c E c a a a a a",
+      "a a a a a a F c E a a a a E c F a a a a a a",
+      "a a a a a a a a F a a a a F a a a a a a a a"
+    ]
+  ]
+}

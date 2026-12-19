@@ -1,0 +1,13 @@
+{
+ "/obj/effect/nettingportal": {
+  "vars": {
+   "name": "DRAGnet teleportation field",
+   "desc": "A field of bluespace energy, locking on to teleport a target.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "dragnetfield",
+   "lightRange": 3,
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ }
+}

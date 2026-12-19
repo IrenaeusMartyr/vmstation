@@ -1,0 +1,28 @@
+{
+ "/datum/computer": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/computer/file": {
+  "vars": {},
+  "parent": "/datum/computer"
+ },
+ "/datum/computer/file/embedded_program": {
+  "vars": {
+   "memory": []
+  },
+  "parent": "/datum/computer/file"
+ },
+ "/datum/computer/file/embedded_program/airlock_controller": {
+  "vars": {
+   "state": 0,
+   "targetState": 0,
+   "sensorPressure": null
+  },
+  "parent": "/datum/computer/file/embedded_program"
+ },
+ "/datum/computer/file/embedded_program/simple_vent_controller": {
+  "vars": {},
+  "parent": "/datum/computer/file/embedded_program"
+ }
+}

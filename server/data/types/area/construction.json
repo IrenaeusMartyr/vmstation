@@ -1,0 +1,38 @@
+{
+ "/area/construction": {
+  "vars": {
+   "name": "Construction Area",
+   "iconState": "yellow",
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg",
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/ambisin3.ogg",
+    "sound/ambience/ambisin4.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/construction/mining": {
+  "vars": {},
+  "parent": "/area/construction"
+ },
+ "/area/construction/mining/aux_base": {
+  "vars": {
+   "name": "Auxiliary Base Construction",
+   "iconState": "aux_base_construction"
+  },
+  "parent": "/area/construction/mining"
+ },
+ "/area/construction/storage_wing": {
+  "vars": {
+   "name": "Storage Wing",
+   "iconState": "storage_wing"
+  },
+  "parent": "/area/construction"
+ }
+}

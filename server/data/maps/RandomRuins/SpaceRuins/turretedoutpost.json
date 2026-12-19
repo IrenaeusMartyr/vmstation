@@ -1,0 +1,369 @@
+{
+  "name": "turretedoutpost",
+  "size": [22, 18, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ad": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/stock_parts/cell/hyper"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "af": [
+      {"type": "/obj/structure/frame/computer"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ag": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ah": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aj": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ak": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "al": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "am": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/folder"},
+      {"type": "/obj/item/radio"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "an": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ao": [
+      {"type": "/obj/machinery/porta_turret"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/filingcabinet"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aq": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ar": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "as": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "at": [
+      {"type": "/obj/item/rack_parts"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "au": [
+      {"type": "/obj/item/rack_parts"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "av": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/firing_pin"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aw": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ax": [
+      {"type": "/obj/machinery/door/airlock"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ay": [
+      {"type": "/obj/item/rack_parts"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "az": [
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/tank_dispenser/oxygen"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/clothing/head/ushanka"},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/structure/reagent_dispensers/peppertank", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/clipboard"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/item/radio"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aE": [
+      {"type": "/obj/machinery/vending/clothing"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/ammo_box/c9mm"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aI": [
+      {"type": "/obj/machinery/door/airlock/public/glass"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/orange"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/head/helmet/swat"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aM": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/crowbar/red"},
+      {"type": "/obj/item/paper/crumpled"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/chair/office"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/chair/comfy/beige", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/orange"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/grenade/chem_grenade/teargas"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/paper/crumpled"},
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/item/camera_bug"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/pen/blue"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/vodka", "vars": {"pixelX": -4, "pixelY": 4}},
+      {"type": "/obj/item/reagent_containers/food/drinks/bottle/vodka/badminka", "vars": {"pixelX": 3}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aX": [
+      {"type": "/obj/item/rack_parts"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/belt/military"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/head/helmet/riot"},
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/reagent_containers/food/snacks/breadslice/meat"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "tK": [
+      {"type": "/obj/effect/turf_decal/tile/red"},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/red", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ],
+    "Nu": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/has_grav/turretedoutpost"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab ab aa ab",
+      "aa aa aa aa aa ab aa aa ab ab aa aa aa aa aa ab aa ab aa ab ab ab",
+      "aa aa aa aa aa ab aa ab ab aa ac ac ac ac ac ac ac ac ac ac ac ac",
+      "aa aa aa aa aa ab ab ab ab ab ac ad ad ad ad ad ad ad ad ad ad ad",
+      "aa aa aa aa aa ab aa aa aa aa ac ad ae af af af ag ah ai aj ak Nu",
+      "aa aa aa al al al al al al al ac ad am an ag ag ag ag ai ak ak Nu",
+      "aa aa al ao ad ad ad ad ad ad ac ad ap aq ag ag ag ar ad ad ad ad",
+      "aa aa al ad ad as at au av ad ad ad ad ad aw ad ax ad ad al al ac",
+      "aa aa al ad ay az az az az aA ad aB aC aD ag ad ag aE ad ad ad ac",
+      "aa aa al ad aF az aG aH az az aI tK ag ag ag ad ag ag ag aK ad ac",
+      "ab ab al ad aL az aG aM az az aI tK ag aN ag ad aO ag ag aP ad ac",
+      "aa ab al ad aF az az az az aQ ad aR aS aT aU ad aV ag ag aP ad ac",
+      "aa ab al ad ad aW aX aY aZ ad ad ad ad ad ad ad ba ag ag aP ad ac",
+      "aa aa al ao ad ad ad ad ad ad ao al al al ac ad ad ad ad ad ad ac",
+      "aa ab ab al al al al al al al al ab ab aa ac ac ac ac ac ac ac ac",
+      "aa aa ab ab ab ab ab aa ab ab ab ab aa aa ab ab ab aa aa aa ab aa",
+      "aa aa aa ab aa aa ab aa aa aa aa ab aa aa ab aa ab aa aa aa ab ab",
+      "aa aa aa aa aa aa aa aa aa aa aa aa aa aa ab aa aa aa aa aa aa aa"
+    ]
+  ]
+}

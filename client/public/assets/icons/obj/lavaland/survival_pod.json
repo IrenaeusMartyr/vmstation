@@ -1,0 +1,129 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "sleeper_cover": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fans": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "bed": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "table": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tubes": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fan_tiny": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "sleeper": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.5,
+    1.0,
+    1.0,
+    1.0,
+    1.5,
+    1.5
+   ]
+  },
+  "pwindow": {
+   "offset": 18,
+   "dirs": 8,
+   "frames": 1
+  },
+  "windoor": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "windooropening": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "windoorclosing": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "windoordeny": {
+   "offset": 94,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    2.0,
+    1.0
+   ]
+  },
+  "windoorsparks": {
+   "offset": 106,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "windooropen": {
+   "offset": 126,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

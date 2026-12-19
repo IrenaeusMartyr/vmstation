@@ -1,0 +1,98 @@
+{
+  "name": "asteroid4",
+  "size": [17, 18, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "c": [
+      {"type": "/turf/closed/mineral/random/high_chance"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "d": [
+      {"type": "/turf/closed/mineral"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered/no_grav"}
+    ],
+    "f": [
+      {"type": "/turf/closed/mineral/random/high_chance"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "g": [
+      {"type": "/turf/closed/mineral/bananium"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "i": [
+      {"type": "/turf/open/floor/plating/asteroid"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "j": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "k": [
+      {"type": "/obj/item/stack/sheet/mineral/bananium", "vars": {"amount": 15}},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "m": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/item/shard"},
+      {"type": "/obj/effect/mob_spawn/human/clown", "vars": {"bruteDamage": 120, "oxyDamage": 75}},
+      {"type": "/obj/item/paper/fluff/ruins/asteroid4/extraction"},
+      {"type": "/obj/item/stack/sheet/mineral/bananium", "vars": {"amount": 15}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "n": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/item/storage/pod", "vars": {"pixelX": -26}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "o": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst"},
+      {"type": "/turf/closed/wall/mineral/titanium/overspace"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "p": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Escape Pod Airlock"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/unpowered"}
+    ]
+  },
+  "levels": [
+    [
+      "a b b b a a a a a a a a a a a a a",
+      "c c c b b b b a a a a a a a a a a",
+      "c c c b b c b b b a a a a a a d a",
+      "b b b b b b b b b b a a a a d d a",
+      "b e e b b b b b b c a a a a d d d",
+      "a e e e b b b b b c a a a a d d a",
+      "a a e e e e e b a a a a a d d d a",
+      "a a a a e e e b a a a a a d d a a",
+      "a a a a a a a a a a a a a d d a a",
+      "a a a a a a a a a a a f f d d a a",
+      "a a b a a a a a a d d f f d a a a",
+      "a a b a a a a a d d d g d d a a a",
+      "a b b b a a a h d d g g i d f a a",
+      "a b b b a a a h h d j k j d f a a",
+      "b b b b a a a h h d j m j d d a a",
+      "b b a a a a a a a d j n j d a a a",
+      "a a a a b a a a a a o p o a a a a",
+      "a a b a a a a a a a a a a a a a a"
+    ]
+  ]
+}

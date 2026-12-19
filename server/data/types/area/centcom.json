@@ -1,0 +1,110 @@
+{
+ "/area/centcom": {
+  "vars": {
+   "name": "CentCom",
+   "iconState": "centcom",
+   "dynamicLighting": 2,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "noteleport": true,
+   "blobAllowed": false,
+   "flags1": 0
+  },
+  "parent": "/area"
+ },
+ "/area/centcom/control": {
+  "vars": {
+   "name": "CentCom Docks"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/evac": {
+  "vars": {
+   "name": "CentCom Recovery Ship"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/ferry": {
+  "vars": {
+   "name": "CentCom Transport Shuttle Dock"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/holding": {
+  "vars": {
+   "name": "Holding Facility"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/prison": {
+  "vars": {
+   "name": "Admin Prison"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/supply": {
+  "vars": {
+   "name": "CentCom Supply Shuttle Dock"
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/supplypod": {
+  "vars": {
+   "name": "Supplypod Facility",
+   "iconState": "supplypod",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/centcom"
+ },
+ "/area/centcom/supplypod/flyMeToTheMoon": {
+  "vars": {
+   "name": "Supplypod Shipping lane",
+   "iconState": "supplypod_flight"
+  },
+  "parent": "/area/centcom/supplypod"
+ },
+ "/area/centcom/supplypod/loading": {
+  "vars": {
+   "name": "Supplypod Loading Facility",
+   "iconState": "supplypod_loading"
+  },
+  "parent": "/area/centcom/supplypod"
+ },
+ "/area/centcom/supplypod/loading/ert": {
+  "vars": {
+   "name": "ERT Bay"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/loading/four": {
+  "vars": {
+   "name": "Bay #4"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/loading/one": {
+  "vars": {
+   "name": "Bay #1"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/loading/three": {
+  "vars": {
+   "name": "Bay #3"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/loading/two": {
+  "vars": {
+   "name": "Bay #2"
+  },
+  "parent": "/area/centcom/supplypod/loading"
+ },
+ "/area/centcom/supplypod/podStorage": {
+  "vars": {
+   "name": "Supplypod Storage",
+   "iconState": "supplypod_holding"
+  },
+  "parent": "/area/centcom/supplypod"
+ }
+}

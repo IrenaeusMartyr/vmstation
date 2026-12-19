@@ -1,0 +1,37 @@
+{
+ "/obj/effect/fun_balloon": {
+  "vars": {
+   "name": "fun balloon",
+   "desc": "This is going to be a laugh riot.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "syndballoon",
+   "anchored": true,
+   "popped": false
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/fun_balloon/scatter": {
+  "vars": {
+   "name": "scatter fun balloon",
+   "desc": "When this pops, you're not going to be around here anymore.",
+   "effectRange": 5
+  },
+  "parent": "/obj/effect/fun_balloon"
+ },
+ "/obj/effect/fun_balloon/sentience": {
+  "vars": {
+   "name": "sentience fun balloon",
+   "desc": "When this pops, things are gonna get more aware around here.",
+   "effectRange": 3,
+   "groupName": "a bunch of giant spiders"
+  },
+  "parent": "/obj/effect/fun_balloon"
+ },
+ "/obj/effect/fun_balloon/sentience/emergency_shuttle": {
+  "vars": {
+   "name": "shuttle sentience fun balloon",
+   "triggerTime": 60
+  },
+  "parent": "/obj/effect/fun_balloon/sentience"
+ }
+}

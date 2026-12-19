@@ -1,0 +1,72 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "small": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "large": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flaming": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glowing": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sharp": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meateor": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dust": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "small1": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "large1": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "/obj/item/swapper": {
+  "vars": {
+   "name": "quantum spin inverter",
+   "desc": "An experimental device that is able to swap the locations of two entities by switching their particles' spin values. Must be linked to another device to function.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "swapper",
+   "itemState": "electronic",
+   "wClass": 2,
+   "itemFlags": 128,
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "cooldown": 300,
+   "nextUse": 0
+  },
+  "parent": "/obj/item"
+ }
+}

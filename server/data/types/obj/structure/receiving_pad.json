@@ -1,0 +1,15 @@
+{
+ "/obj/structure/receiving_pad": {
+  "vars": {
+   "name": "bluespace receiving pad",
+   "icon": "icons/turf/floors.dmi",
+   "desc": "A receiving zone for bluespace teleportations.",
+   "iconState": "light_on-w",
+   "lightRange": 1.4,
+   "density": false,
+   "anchored": true,
+   "layer": 2.04
+  },
+  "parent": "/obj/structure"
+ }
+}

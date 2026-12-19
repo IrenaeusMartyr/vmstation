@@ -1,0 +1,18 @@
+# Dependabot: a weekly look at the npm packages (one lockfile at the root covers shared, server and client) and at
+# the actions the workflows use. Security updates open their own pull requests as advisories are published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      colyseus:
+        patterns:
+          - "colyseus"
+          - "@colyseus/*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

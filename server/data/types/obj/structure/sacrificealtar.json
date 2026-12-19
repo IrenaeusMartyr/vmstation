@@ -1,0 +1,14 @@
+{
+ "/obj/structure/sacrificealtar": {
+  "vars": {
+   "name": "sacrificial altar",
+   "desc": "An altar designed to perform blood sacrifice for a deity.",
+   "icon": "icons/obj/hand_of_god_structures.dmi",
+   "iconState": "sacrificealtar",
+   "anchored": true,
+   "density": false,
+   "canBuckle": 1
+  },
+  "parent": "/obj/structure"
+ }
+}

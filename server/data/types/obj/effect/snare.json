@@ -1,0 +1,10 @@
+{
+ "/obj/effect/snare": {
+  "vars": {
+   "name": "snare",
+   "desc": "You shouldn't be seeing this!",
+   "invisibility": 101
+  },
+  "parent": "/obj/effect"
+ }
+}

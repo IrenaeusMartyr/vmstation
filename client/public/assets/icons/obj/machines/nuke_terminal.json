@@ -1,0 +1,98 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "nuclearbomb_safetyoff": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb_timing": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "nuclearbomb_exploding": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "panel-unscrewed": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel-removed": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plate-welded": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plate-removed-static": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plate-removed": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "core-removed": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb_base": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights-safety": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights-timing": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "lights-exploding": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

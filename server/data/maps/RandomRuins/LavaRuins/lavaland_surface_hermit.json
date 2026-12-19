@@ -1,0 +1,227 @@
+{
+  "name": "lavaland_surface_hermit",
+  "size": [16, 16, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/mineral/iron"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "e": [
+      {"type": "/obj/item/clothing/suit/space/orange"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "g": [
+      {"type": "/turf/open/floor/plating/asteroid", "vars": {"name": "dirt"}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "h": [
+      {"type": "/obj/item/shovel"},
+      {"type": "/turf/open/floor/plating/asteroid", "vars": {"name": "dirt"}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "i": [
+      {"type": "/obj/item/reagent_containers/glass/bucket"},
+      {"type": "/turf/open/floor/plating/asteroid", "vars": {"name": "dirt"}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "j": [
+      {"type": "/obj/structure/sink/puddle"},
+      {"type": "/turf/open/floor/plating/asteroid", "vars": {"name": "dirt"}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "k": [
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/turf/open/floor/plating/asteroid", "vars": {"name": "dirt"}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "l": [
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/turf/open/floor/plating/asteroid", "vars": {"name": "dirt"}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "m": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/seeds/reishi"},
+      {"type": "/obj/item/seeds/plump"},
+      {"type": "/obj/item/seeds/plump"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom"},
+      {"type": "/obj/item/seeds/tower"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "n": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "o": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "p": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/storage/bag/plants/portaseeder"},
+      {"type": "/obj/item/storage/bag/ore"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "q": [
+      {"type": "/obj/structure/glowshroom/single"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "r": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/pickaxe/emergency"},
+      {"type": "/obj/item/tank/internals/oxygen"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "s": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "t": [
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "u": [
+      {"type": "/obj/structure/bed/pod"},
+      {"type": "/obj/item/bedsheet/black"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "v": [
+      {"type": "/obj/structure/fans"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/smartfridge/survival_pod"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "x": [
+      {"type": "/obj/effect/mob_spawn/human/hermit"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "y": [
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/obj/structure/tubes"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "A": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/kitchen/knife/combat/survival"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "B": [
+      {"type": "/obj/structure/table/survival_pod"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "C": [
+      {"type": "/obj/structure/tubes"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "D": [
+      {"type": "/obj/effect/decal/cleanable/blood/footprints", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/door/airlock/survival_pod/glass"},
+      {"type": "/obj/structure/fans/tiny"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "E": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "F": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "G": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "H": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Escape Pod Airlock"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "I": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "J": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating", "vars": {"initialGasMix": "LAVALAND_ATMOS"}},
+      {"type": "/area/ruin/powered"}
+    ],
+    "L": [
+      {"type": "/obj/machinery/hydroponics/soil"},
+      {"type": "/obj/item/cultivator"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "M": [
+      {"type": "/obj/machinery/portable_atmospherics/canister/oxygen"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "P": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "S": [
+      {"type": "/obj/item/clothing/head/helmet/space/orange"},
+      {"type": "/turf/open/floor/plating/asteroid", "vars": {"name": "dirt"}},
+      {"type": "/area/ruin/powered"}
+    ]
+  },
+  "levels": [
+    [
+      "P P P P P P a a a a a a a a P P",
+      "P P P P P a a b b b c b a a P P",
+      "P P P P a a a b f S e b b a a P",
+      "P P P a a a a b i j h k b a a P",
+      "P P P a a b b c g g l M b a P P",
+      "P P a a b b m f f g c b b a P P",
+      "P P a a c L o o f f p b a a P P",
+      "P P a a b n o q o f r b a a P P",
+      "P P a a t t t o o u c b a a P P",
+      "P P a a t v w o o o c a a P P P",
+      "P P s a t x y z t A c a P P P P",
+      "P s s s t B y C t b b P P P P P",
+      "P s s s t t D t t P P P P P P P",
+      "P s s s s s s s s s P E F F G P",
+      "P P s s s s s s s s s H I I J P",
+      "P P P P s s s s s s s E F F G P"
+    ]
+  ]
+}

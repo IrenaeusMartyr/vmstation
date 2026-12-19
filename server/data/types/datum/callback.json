@@ -1,0 +1,8 @@
+{
+ "/datum/callback": {
+  "vars": {
+   "object": "some_magic_bullshit"
+  },
+  "parent": "/datum"
+ }
+}

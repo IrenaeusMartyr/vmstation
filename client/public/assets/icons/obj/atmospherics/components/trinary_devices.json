@@ -1,0 +1,156 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "mixer_off_map-1": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_off_map-3": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_off": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_off_f_map-1": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_off_f_map-3": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_off_f": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_on_map-1": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_on_map-3": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_on": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mixer_on_f_map-1": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_on_f_map-2": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mixer_on_f": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "filter_off_map-1": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_off_map-3": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_off": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_off_f_map-1": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_off_f_map-3": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_off_f": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_on_map-1": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_on_map-3": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_on": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "filter_on_f_map-1": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_on_f_map-3": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "filter_on_f": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "cap": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "/datum/uplink_purchase_entry": {
+  "vars": {
+   "amountPurchased": 0
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "/obj/item/abductor_machine_beacon": {
+  "vars": {
+   "name": "machine beacon",
+   "desc": "A beacon designed to instantly tele-construct abductor machinery.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "beacon",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/abductor_machine_beacon/chem_dispenser": {
+  "vars": {
+   "name": "beacon - Reagent Synthesizer",
+   "spawnedMachine": {
+    "$type": "/obj/machinery/chem_dispenser/abductor"
+   }
+  },
+  "parent": "/obj/item/abductor_machine_beacon"
+ }
+}

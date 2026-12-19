@@ -1,0 +1,28 @@
+{
+ "/obj/structure/curtain": {
+  "vars": {
+   "name": "curtain",
+   "desc": "Contains less than 1% mercury.",
+   "icon": "icons/obj/watercloset.dmi",
+   "iconState": "bathroom-open",
+   "iconType": "bathroom",
+   "color": "#ACD1E9",
+   "alpha": 200,
+   "layer": 3.4,
+   "anchored": true,
+   "opacity": 0,
+   "density": false,
+   "open": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/curtain/bounty": {
+  "vars": {
+   "iconType": "bounty",
+   "iconState": "bounty-open",
+   "color": null,
+   "alpha": 255
+  },
+  "parent": "/obj/structure/curtain"
+ }
+}

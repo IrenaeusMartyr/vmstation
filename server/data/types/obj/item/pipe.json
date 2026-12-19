@@ -1,0 +1,54 @@
+{
+ "/obj/item/pipe": {
+  "vars": {
+   "name": "pipe",
+   "desc": "A pipe.",
+   "force": 7,
+   "throwforce": 7,
+   "icon": "icons/obj/atmospherics/pipes/pipe_item.dmi",
+   "iconState": "simple",
+   "itemState": "buildpipe",
+   "wClass": 3,
+   "level": 2,
+   "pipingLayer": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/pipe/binary": {
+  "vars": {
+   "RPDType": 0
+  },
+  "parent": "/obj/item/pipe"
+ },
+ "/obj/item/pipe/binary/bendable": {
+  "vars": {
+   "RPDType": 1
+  },
+  "parent": "/obj/item/pipe/binary"
+ },
+ "/obj/item/pipe/directional": {
+  "vars": {
+   "RPDType": 4
+  },
+  "parent": "/obj/item/pipe"
+ },
+ "/obj/item/pipe/quaternary": {
+  "vars": {
+   "RPDType": 5
+  },
+  "parent": "/obj/item/pipe"
+ },
+ "/obj/item/pipe/trinary": {
+  "vars": {
+   "RPDType": 2
+  },
+  "parent": "/obj/item/pipe"
+ },
+ "/obj/item/pipe/trinary/flippable": {
+  "vars": {
+   "RPDType": 3,
+   "flipped": false
+  },
+  "parent": "/obj/item/pipe/trinary"
+ }
+}

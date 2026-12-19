@@ -1,0 +1,61 @@
+{
+ "/obj/machinery/hydroponics": {
+  "vars": {
+   "name": "hydroponics tray",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "hydrotray",
+   "density": true,
+   "pixelZ": 8,
+   "objFlags": 68,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/hydroponics"
+   },
+   "waterlevel": 100,
+   "maxwater": 100,
+   "nutrilevel": 10,
+   "maxnutri": 10,
+   "pestlevel": 0,
+   "weedlevel": 0,
+   "yieldmod": 1,
+   "mutmod": 1,
+   "toxic": 0,
+   "age": 0,
+   "dead": 0,
+   "lastproduce": 0,
+   "lastcycle": 0,
+   "cycledelay": 200,
+   "harvest": 0,
+   "myseed": null,
+   "rating": 1,
+   "unwrenchable": 1,
+   "recentBeeVisit": false,
+   "usingIrrigation": false,
+   "selfSufficiencyReq": 20,
+   "selfSufficiencyProgress": 0,
+   "selfSustaining": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/hydroponics/constructable": {
+  "vars": {
+   "name": "hydroponics tray",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "hydrotray3"
+  },
+  "parent": "/obj/machinery/hydroponics"
+ },
+ "/obj/machinery/hydroponics/soil": {
+  "vars": {
+   "name": "soil",
+   "desc": "A patch of dirt.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "soil",
+   "circuit": null,
+   "density": false,
+   "usePower": 0,
+   "flags1": 128,
+   "unwrenchable": false
+  },
+  "parent": "/obj/machinery/hydroponics"
+ }
+}

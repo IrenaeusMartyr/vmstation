@@ -1,0 +1,12 @@
+{
+ "/datum/boss_active_timed_battle": {
+  "vars": {
+   "pointRegenDelay": 5,
+   "points": 50,
+   "nextPointTime": 0,
+   "chanceToHoldOntoPoints": 50,
+   "highestCost": 0
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,359 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "wallglow": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "floorglow": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "loop": 1
+  },
+  "doorglow": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "unruneddoorglow": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "cultshield": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    10.0
+   ],
+   "loop": 1
+  },
+  "sacconsume": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "ghostalertsie": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shield-cult": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bloodsparkles": {
+   "offset": 66,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cultout": {
+   "offset": 90,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "cultin": {
+   "offset": 122,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "bloodout": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "bloodin": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "runeouter": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune1inner": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune1words": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune1center": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune2inner": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune2words": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune2center": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune3inner": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune3words": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune3center": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune4inner": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune4words": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune4center": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune5inner": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune5words": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune5center": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune6inner": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune6words": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune6center": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune7inner": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune7words": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rune7center": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pulse": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0
+   ]
+  },
+  "lava": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0
+   ]
+  }
+ }
+}

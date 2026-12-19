@@ -1,0 +1,8 @@
+{
+ "/datum/nanite_cloud_backup": {
+  "vars": {
+   "cloudId": 0
+  },
+  "parent": "/datum"
+ }
+}

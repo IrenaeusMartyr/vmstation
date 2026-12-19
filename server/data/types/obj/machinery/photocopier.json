@@ -1,0 +1,26 @@
+{
+ "/obj/machinery/photocopier": {
+  "vars": {
+   "name": "photocopier",
+   "desc": "Used to copy important documents and anatomy studies.",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "photocopier",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 30,
+   "activePowerUsage": 200,
+   "powerChannel": 1,
+   "maxIntegrity": 300,
+   "integrityFailure": 100,
+   "copy": null,
+   "photocopy": null,
+   "doccopy": null,
+   "copies": 1,
+   "toner": 40,
+   "maxcopies": 10,
+   "greytoggle": "Greyscale",
+   "busy": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "/datum/forced_movement": {
+  "vars": {
+   "movedAtAll": false
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 3,
+ "states": {
+  "vault": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

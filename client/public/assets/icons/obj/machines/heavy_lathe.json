@@ -1,0 +1,56 @@
+{
+ "width": 64,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "h_lathe": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "h_lathe_load": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0
+   ]
+  },
+  "h_lathe_leave": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "h_lathe_wloop": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    2.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0
+   ]
+  },
+  "h_lathe_t": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

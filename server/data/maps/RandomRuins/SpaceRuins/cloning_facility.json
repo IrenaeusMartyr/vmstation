@@ -1,0 +1,308 @@
+{
+  "name": "cloning_facility",
+  "size": [23, 9, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "c": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/structure/window/reinforced/fulltile"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/r_wall/rust"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/defibrillator_mount/loaded"},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "f": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/structure/window/reinforced/fulltile"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/flashlight/lamp"},
+      {"type": "/obj/effect/decal/cleanable/cobweb"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "h": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/pen"},
+      {"type": "/obj/item/paper/fluff/ruins/exp_cloning/log"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/dna_scannernew"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/computer/prototype_cloning"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/item/paper/fluff/ruins/exp_cloning/manual"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/clonepod/experimental"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "l": [
+      {"type": "/obj/effect/decal/cleanable/vomit/old"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "m": [
+      {"type": "/obj/effect/decal/cleanable/cobweb/cobweb2"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "n": [
+      {"type": "/obj/structure/sign/nanotrasen"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "o": [
+      {"type": "/obj/machinery/vending/snack/teal"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "p": [
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "q": [
+      {"type": "/obj/structure/sign/directions/science", "vars": {"dir": 8}},
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "r": [
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/obj/effect/decal/cleanable/blood/old"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "s": [
+      {"type": "/obj/machinery/iv_drip"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/medical"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "u": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "v": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "w": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "x": [
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "y": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/blue"},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "z": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "A": [
+      {"type": "/obj/structure/sign/departments/science"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "B": [
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "C": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "D": [
+      {"type": "/obj/structure/chair/comfy", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "E": [
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "F": [
+      {"type": "/obj/machinery/door/airlock/research/glass"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "G": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "H": [
+      {"type": "/obj/machinery/door/airlock/research/glass"},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "I": [
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "J": [
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "K": [
+      {"type": "/obj/machinery/door/airlock/research/glass"},
+      {"type": "/turf/open/floor/plasteel/airless"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "L": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg1"}},
+      {"type": "/area/space/nearstation"}
+    ],
+    "M": [
+      {"type": "/obj/structure/fluff/broken_flooring", "vars": {"dir": 8, "iconState": "plating", "name": "broken plating"}},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "N": [
+      {"type": "/obj/item/book/random/triple"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "O": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/structure/bookcase/random/fiction"},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "P": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/structure/bedsheetbin"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "Q": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "R": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/obj/item/healthanalyzer", "vars": {"desc": "A prototype hand-held body scanner able to distinguish vital signs of the subject.", "name": "prototype health analyzer"}},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "S": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/obj/item/storage/box/syringes"},
+      {"type": "/turf/open/floor/plasteel/white"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "T": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/has_grav/powered/ancient_shuttle"}
+    ],
+    "U": [
+      {"type": "/turf/open/floor/plating/airless", "vars": {"iconState": "platingdmg2"}},
+      {"type": "/area/space/nearstation"}
+    ],
+    "V": [
+      {"type": "/turf/closed/wall/r_wall/rust"},
+      {"type": "/area/space/nearstation"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a b c c d b b e d d f f d a a",
+      "a a c c c d d a d b g h i j k l m n o p q b a",
+      "a a c r s t b b d u v w x y x x z A B p C f a",
+      "a a c D E E F G H I J J J J J J J K p C L M a",
+      "a a c N E O d b b I J J P Q R S J T C U M a a",
+      "a a c c c d d a b c c d b c c d d b V M a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

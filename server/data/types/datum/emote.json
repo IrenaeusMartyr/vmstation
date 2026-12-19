@@ -1,0 +1,1195 @@
+{
+ "/datum/emote": {
+  "vars": {
+   "key": "",
+   "keyThirdPerson": "",
+   "message": "",
+   "messageMime": "",
+   "messageAlien": "",
+   "messageLarva": "",
+   "messageRobot": "",
+   "messageAI": "",
+   "messageMonkey": "",
+   "messageSimple": "",
+   "messageParam": "",
+   "emoteType": 1,
+   "restraintCheck": false,
+   "muzzleIgnore": false,
+   "mobTypeAllowedTypecache": {
+    "$type": "/mob"
+   },
+   "statAllowed": 0,
+   "vary": false,
+   "onlyForcedAudio": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/emote/beep": {
+  "vars": {
+   "key": "beep",
+   "keyThirdPerson": "beeps",
+   "message": "beeps.",
+   "messageParam": "beeps at %t.",
+   "sound": "sound/machines/twobeep.ogg",
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/brain"
+    },
+    {
+     "$type": "/mob/living/silicon"
+    }
+   ]
+  },
+  "parent": "/datum/emote"
+ },
+ "/datum/emote/brain": {
+  "vars": {
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/brain"
+    }
+   ],
+   "mobTypeBlacklistTypecache": []
+  },
+  "parent": "/datum/emote"
+ },
+ "/datum/emote/brain/alarm": {
+  "vars": {
+   "key": "alarm",
+   "message": "sounds an alarm.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/brain"
+ },
+ "/datum/emote/brain/alert": {
+  "vars": {
+   "key": "alert",
+   "message": "lets out a distressed noise.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/brain"
+ },
+ "/datum/emote/brain/flash": {
+  "vars": {
+   "key": "flash",
+   "message": "blinks their lights."
+  },
+  "parent": "/datum/emote/brain"
+ },
+ "/datum/emote/brain/notice": {
+  "vars": {
+   "key": "notice",
+   "message": "plays a loud tone.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/brain"
+ },
+ "/datum/emote/brain/whistle": {
+  "vars": {
+   "key": "whistle",
+   "keyThirdPerson": "whistles",
+   "message": "whistles.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/brain"
+ },
+ "/datum/emote/flip": {
+  "vars": {
+   "key": "flip",
+   "keyThirdPerson": "flips",
+   "restraintCheck": true,
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living"
+    },
+    {
+     "$type": "/mob/dead/observer"
+    }
+   ],
+   "mobTypeIgnoreStatTypecache": [
+    {
+     "$type": "/mob/dead/observer"
+    }
+   ]
+  },
+  "parent": "/datum/emote"
+ },
+ "/datum/emote/gorilla": {
+  "vars": {
+   "mobTypeAllowedTypecache": {
+    "$type": "/mob/living/simple_animal/hostile/gorilla"
+   },
+   "mobTypeBlacklistTypecache": []
+  },
+  "parent": "/datum/emote"
+ },
+ "/datum/emote/gorilla/ooga": {
+  "vars": {
+   "key": "ooga",
+   "keyThirdPerson": "oogas",
+   "message": "oogas.",
+   "messageParam": "oogas at %t.",
+   "sound": "sound/creatures/gorilla.ogg"
+  },
+  "parent": "/datum/emote/gorilla"
+ },
+ "/datum/emote/living": {
+  "vars": {
+   "mobTypeAllowedTypecache": {
+    "$type": "/mob/living"
+   },
+   "mobTypeBlacklistTypecache": [
+    {
+     "$type": "/mob/living/simple_animal/slime"
+    },
+    {
+     "$type": "/mob/living/brain"
+    }
+   ]
+  },
+  "parent": "/datum/emote"
+ },
+ "/datum/emote/living/alien": {
+  "vars": {
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/alien"
+    }
+   ]
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/alien/gnarl": {
+  "vars": {
+   "key": "gnarl",
+   "keyThirdPerson": "gnarls",
+   "message": "gnarls and shows its teeth..."
+  },
+  "parent": "/datum/emote/living/alien"
+ },
+ "/datum/emote/living/alien/hiss": {
+  "vars": {
+   "key": "hiss",
+   "keyThirdPerson": "hisses",
+   "messageAlien": "hisses.",
+   "messageLarva": "hisses softly."
+  },
+  "parent": "/datum/emote/living/alien"
+ },
+ "/datum/emote/living/alien/roar": {
+  "vars": {
+   "key": "roar",
+   "keyThirdPerson": "roars",
+   "messageAlien": "roars.",
+   "messageLarva": "softly roars.",
+   "emoteType": 2,
+   "vary": true
+  },
+  "parent": "/datum/emote/living/alien"
+ },
+ "/datum/emote/living/blush": {
+  "vars": {
+   "key": "blush",
+   "keyThirdPerson": "blushes",
+   "message": "blushes."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/bow": {
+  "vars": {
+   "key": "bow",
+   "keyThirdPerson": "bows",
+   "message": "bows.",
+   "messageParam": "bows to %t.",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/burp": {
+  "vars": {
+   "key": "burp",
+   "keyThirdPerson": "burps",
+   "message": "burps.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/carbon": {
+  "vars": {
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon"
+    }
+   ]
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/carbon/airguitar": {
+  "vars": {
+   "key": "airguitar",
+   "message": "is strumming the air and headbanging like a safari chimp.",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/blink": {
+  "vars": {
+   "key": "blink",
+   "keyThirdPerson": "blinks",
+   "message": "blinks."
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/blink_r": {
+  "vars": {
+   "key": "blink_r",
+   "message": "blinks rapidly."
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/clap": {
+  "vars": {
+   "key": "clap",
+   "keyThirdPerson": "claps",
+   "message": "claps.",
+   "muzzleIgnore": true,
+   "restraintCheck": true,
+   "emoteType": 2,
+   "vary": true
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/gnarl": {
+  "vars": {
+   "key": "gnarl",
+   "keyThirdPerson": "gnarls",
+   "message": "gnarls and shows its teeth...",
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ]
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/human": {
+  "vars": {
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ]
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/human/cry": {
+  "vars": {
+   "key": "cry",
+   "keyThirdPerson": "cries",
+   "message": "cries.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/dap": {
+  "vars": {
+   "key": "dap",
+   "keyThirdPerson": "daps",
+   "message": "sadly can't find anybody to give daps to, and daps themself. Shameful.",
+   "messageParam": "give daps to %t.",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/eyebrow": {
+  "vars": {
+   "key": "eyebrow",
+   "message": "raises an eyebrow."
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/grumble": {
+  "vars": {
+   "key": "grumble",
+   "keyThirdPerson": "grumbles",
+   "message": "grumbles!",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/handshake": {
+  "vars": {
+   "key": "handshake",
+   "message": "shakes their own hands.",
+   "messageParam": "shakes hands with %t.",
+   "restraintCheck": true,
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/hug": {
+  "vars": {
+   "key": "hug",
+   "keyThirdPerson": "hugs",
+   "message": "hugs themself.",
+   "messageParam": "hugs %t.",
+   "restraintCheck": true,
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/mumble": {
+  "vars": {
+   "key": "mumble",
+   "keyThirdPerson": "mumbles",
+   "message": "mumbles!",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/pale": {
+  "vars": {
+   "key": "pale",
+   "message": "goes pale for a second."
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/raise": {
+  "vars": {
+   "key": "raise",
+   "keyThirdPerson": "raises",
+   "message": "raises a hand.",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/salute": {
+  "vars": {
+   "key": "salute",
+   "keyThirdPerson": "salutes",
+   "message": "salutes.",
+   "messageParam": "salutes to %t.",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/scream": {
+  "vars": {
+   "key": "scream",
+   "keyThirdPerson": "screams",
+   "message": "screams!",
+   "emoteType": 2,
+   "onlyForcedAudio": true,
+   "vary": true
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/shrug": {
+  "vars": {
+   "key": "shrug",
+   "keyThirdPerson": "shrugs",
+   "message": "shrugs."
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/wag": {
+  "vars": {
+   "key": "wag",
+   "keyThirdPerson": "wags",
+   "message": "wags their tail."
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/human/wing": {
+  "vars": {
+   "key": "wing",
+   "keyThirdPerson": "wings",
+   "message": "their wings."
+  },
+  "parent": "/datum/emote/living/carbon/human"
+ },
+ "/datum/emote/living/carbon/moan": {
+  "vars": {
+   "key": "moan",
+   "keyThirdPerson": "moans",
+   "message": "moans!",
+   "messageMime": "appears to moan!",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/roll": {
+  "vars": {
+   "key": "roll",
+   "keyThirdPerson": "rolls",
+   "message": "rolls.",
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/monkey"
+    },
+    {
+     "$type": "/mob/living/carbon/alien"
+    }
+   ],
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/scratch": {
+  "vars": {
+   "key": "scratch",
+   "keyThirdPerson": "scratches",
+   "message": "scratches.",
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/monkey"
+    },
+    {
+     "$type": "/mob/living/carbon/alien"
+    }
+   ],
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/screech": {
+  "vars": {
+   "key": "screech",
+   "keyThirdPerson": "screeches",
+   "message": "screeches.",
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/monkey"
+    },
+    {
+     "$type": "/mob/living/carbon/alien"
+    }
+   ]
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/sign": {
+  "vars": {
+   "key": "sign",
+   "keyThirdPerson": "signs",
+   "messageParam": "signs the number %t.",
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/monkey"
+    },
+    {
+     "$type": "/mob/living/carbon/alien"
+    }
+   ],
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/sign/signal": {
+  "vars": {
+   "key": "signal",
+   "keyThirdPerson": "signals",
+   "messageParam": "raises %t fingers.",
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ],
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living/carbon/sign"
+ },
+ "/datum/emote/living/carbon/tail": {
+  "vars": {
+   "key": "tail",
+   "message": "waves their tail.",
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/carbon/monkey"
+    },
+    {
+     "$type": "/mob/living/carbon/alien"
+    }
+   ]
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/carbon/wink": {
+  "vars": {
+   "key": "wink",
+   "keyThirdPerson": "winks",
+   "message": "winks."
+  },
+  "parent": "/datum/emote/living/carbon"
+ },
+ "/datum/emote/living/choke": {
+  "vars": {
+   "key": "choke",
+   "keyThirdPerson": "chokes",
+   "message": "chokes!",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/chuckle": {
+  "vars": {
+   "key": "chuckle",
+   "keyThirdPerson": "chuckles",
+   "message": "chuckles.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/circle": {
+  "vars": {
+   "key": "circle",
+   "keyThirdPerson": "circles",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/collapse": {
+  "vars": {
+   "key": "collapse",
+   "keyThirdPerson": "collapses",
+   "message": "collapses!",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/cough": {
+  "vars": {
+   "key": "cough",
+   "keyThirdPerson": "coughs",
+   "message": "coughs!",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/cross": {
+  "vars": {
+   "key": "cross",
+   "keyThirdPerson": "crosses",
+   "message": "crosses their arms.",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/custom": {
+  "vars": {
+   "key": "me",
+   "keyThirdPerson": "custom",
+   "message": null
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/dance": {
+  "vars": {
+   "key": "dance",
+   "keyThirdPerson": "dances",
+   "message": "dances around happily.",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/deathgasp": {
+  "vars": {
+   "key": "deathgasp",
+   "keyThirdPerson": "deathgasps",
+   "message": "seizes up and falls limp, their eyes dead and lifeless...",
+   "messageRobot": "shudders violently for a moment before falling still, its eyes slowly darkening.",
+   "messageAI": "lets out a flurry of sparks, its screen flickering as its systems slowly halt.",
+   "messageAlien": "lets out a waning guttural screech, green blood bubbling from its maw...",
+   "messageLarva": "lets out a sickly hiss of air and falls limply to the floor...",
+   "messageMonkey": "lets out a faint chimper as it collapses and stops moving...",
+   "messageSimple": "stops moving...",
+   "statAllowed": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/drool": {
+  "vars": {
+   "key": "drool",
+   "keyThirdPerson": "drools",
+   "message": "drools."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/faint": {
+  "vars": {
+   "key": "faint",
+   "keyThirdPerson": "faints",
+   "message": "faints."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/flap": {
+  "vars": {
+   "key": "flap",
+   "keyThirdPerson": "flaps",
+   "message": "flaps their wings.",
+   "restraintCheck": true,
+   "wingTime": 20
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/flap/aflap": {
+  "vars": {
+   "key": "aflap",
+   "keyThirdPerson": "aflaps",
+   "message": "flaps their wings ANGRILY!",
+   "restraintCheck": true,
+   "wingTime": 10
+  },
+  "parent": "/datum/emote/living/flap"
+ },
+ "/datum/emote/living/frown": {
+  "vars": {
+   "key": "frown",
+   "keyThirdPerson": "frowns",
+   "message": "frowns."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/gag": {
+  "vars": {
+   "key": "gag",
+   "keyThirdPerson": "gags",
+   "message": "gags.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/gasp": {
+  "vars": {
+   "key": "gasp",
+   "keyThirdPerson": "gasps",
+   "message": "gasps!",
+   "emoteType": 2,
+   "statAllowed": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/giggle": {
+  "vars": {
+   "key": "giggle",
+   "keyThirdPerson": "giggles",
+   "message": "giggles.",
+   "messageMime": "giggles silently!",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/glare": {
+  "vars": {
+   "key": "glare",
+   "keyThirdPerson": "glares",
+   "message": "glares.",
+   "messageParam": "glares at %t.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/grimace": {
+  "vars": {
+   "key": "grimace",
+   "keyThirdPerson": "grimaces",
+   "message": "grimaces."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/grin": {
+  "vars": {
+   "key": "grin",
+   "keyThirdPerson": "grins",
+   "message": "grins."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/groan": {
+  "vars": {
+   "key": "groan",
+   "keyThirdPerson": "groans",
+   "message": "groans!",
+   "messageMime": "appears to groan!"
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/help": {
+  "vars": {
+   "key": "help"
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/jump": {
+  "vars": {
+   "key": "jump",
+   "keyThirdPerson": "jumps",
+   "message": "jumps!",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/kiss": {
+  "vars": {
+   "key": "kiss",
+   "keyThirdPerson": "kisses",
+   "message": "blows a kiss.",
+   "messageParam": "blows a kiss to %t.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/laugh": {
+  "vars": {
+   "key": "laugh",
+   "keyThirdPerson": "laughs",
+   "message": "laughs.",
+   "messageMime": "laughs silently!",
+   "emoteType": 2,
+   "vary": true
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/look": {
+  "vars": {
+   "key": "look",
+   "keyThirdPerson": "looks",
+   "message": "looks.",
+   "messageParam": "looks at %t."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/nod": {
+  "vars": {
+   "key": "nod",
+   "keyThirdPerson": "nods",
+   "message": "nods.",
+   "messageParam": "nods at %t."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/point": {
+  "vars": {
+   "key": "point",
+   "keyThirdPerson": "points",
+   "message": "points.",
+   "messageParam": "points at %t.",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/pout": {
+  "vars": {
+   "key": "pout",
+   "keyThirdPerson": "pouts",
+   "message": "pouts.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/scowl": {
+  "vars": {
+   "key": "scowl",
+   "keyThirdPerson": "scowls",
+   "message": "scowls.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/scream": {
+  "vars": {
+   "key": "scream",
+   "keyThirdPerson": "screams",
+   "message": "screams.",
+   "messageMime": "acts out a scream!",
+   "emoteType": 2,
+   "mobTypeBlacklistTypecache": [
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ]
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/shake": {
+  "vars": {
+   "key": "shake",
+   "keyThirdPerson": "shakes",
+   "message": "shakes their head.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/shiver": {
+  "vars": {
+   "key": "shiver",
+   "keyThirdPerson": "shiver",
+   "message": "shivers.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/sigh": {
+  "vars": {
+   "key": "sigh",
+   "keyThirdPerson": "sighs",
+   "message": "sighs.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/sit": {
+  "vars": {
+   "key": "sit",
+   "keyThirdPerson": "sits",
+   "message": "sits down."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/slap": {
+  "vars": {
+   "key": "slap",
+   "keyThirdPerson": "slaps",
+   "restraintCheck": true
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/smile": {
+  "vars": {
+   "key": "smile",
+   "keyThirdPerson": "smiles",
+   "message": "smiles."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/smug": {
+  "vars": {
+   "key": "smug",
+   "keyThirdPerson": "smugs",
+   "message": "grins smugly."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/sneeze": {
+  "vars": {
+   "key": "sneeze",
+   "keyThirdPerson": "sneezes",
+   "message": "sneezes.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/sniff": {
+  "vars": {
+   "key": "sniff",
+   "keyThirdPerson": "sniffs",
+   "message": "sniffs.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/snore": {
+  "vars": {
+   "key": "snore",
+   "keyThirdPerson": "snores",
+   "message": "snores.",
+   "messageMime": "sleeps soundly.",
+   "emoteType": 2,
+   "statAllowed": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/stare": {
+  "vars": {
+   "key": "stare",
+   "keyThirdPerson": "stares",
+   "message": "stares.",
+   "messageParam": "stares at %t."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/strech": {
+  "vars": {
+   "key": "stretch",
+   "keyThirdPerson": "stretches",
+   "message": "stretches their arms."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/sulk": {
+  "vars": {
+   "key": "sulk",
+   "keyThirdPerson": "sulks",
+   "message": "sulks down sadly."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/surrender": {
+  "vars": {
+   "key": "surrender",
+   "keyThirdPerson": "surrenders",
+   "message": "puts their hands on their head and falls to the ground, they surrender!",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/sway": {
+  "vars": {
+   "key": "sway",
+   "keyThirdPerson": "sways",
+   "message": "sways around dizzily."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/tremble": {
+  "vars": {
+   "key": "tremble",
+   "keyThirdPerson": "trembles",
+   "message": "trembles in fear!"
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/twitch": {
+  "vars": {
+   "key": "twitch",
+   "keyThirdPerson": "twitches",
+   "message": "twitches violently."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/twitch_s": {
+  "vars": {
+   "key": "twitch_s",
+   "message": "twitches."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/wave": {
+  "vars": {
+   "key": "wave",
+   "keyThirdPerson": "waves",
+   "message": "waves."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/whimper": {
+  "vars": {
+   "key": "whimper",
+   "keyThirdPerson": "whimpers",
+   "message": "whimpers.",
+   "messageMime": "appears hurt."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/wsmile": {
+  "vars": {
+   "key": "wsmile",
+   "keyThirdPerson": "wsmiles",
+   "message": "smiles weakly."
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/living/yawn": {
+  "vars": {
+   "key": "yawn",
+   "keyThirdPerson": "yawns",
+   "message": "yawns.",
+   "emoteType": 2
+  },
+  "parent": "/datum/emote/living"
+ },
+ "/datum/emote/silicon": {
+  "vars": {
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living/silicon"
+    }
+   ],
+   "emoteType": 2
+  },
+  "parent": "/datum/emote"
+ },
+ "/datum/emote/silicon/boop": {
+  "vars": {
+   "key": "boop",
+   "keyThirdPerson": "boops",
+   "message": "boops."
+  },
+  "parent": "/datum/emote/silicon"
+ },
+ "/datum/emote/silicon/buzz": {
+  "vars": {
+   "key": "buzz",
+   "keyThirdPerson": "buzzes",
+   "message": "buzzes.",
+   "messageParam": "buzzes at %t.",
+   "sound": "sound/machines/buzz-sigh.ogg"
+  },
+  "parent": "/datum/emote/silicon"
+ },
+ "/datum/emote/silicon/buzz2": {
+  "vars": {
+   "key": "buzz2",
+   "message": "buzzes twice.",
+   "sound": "sound/machines/buzz-two.ogg"
+  },
+  "parent": "/datum/emote/silicon"
+ },
+ "/datum/emote/silicon/chime": {
+  "vars": {
+   "key": "chime",
+   "keyThirdPerson": "chimes",
+   "message": "chimes.",
+   "sound": "sound/machines/chime.ogg"
+  },
+  "parent": "/datum/emote/silicon"
+ },
+ "/datum/emote/silicon/honk": {
+  "vars": {
+   "key": "honk",
+   "keyThirdPerson": "honks",
+   "message": "honks.",
+   "vary": true,
+   "sound": "sound/items/bikehorn.ogg"
+  },
+  "parent": "/datum/emote/silicon"
+ },
+ "/datum/emote/silicon/ping": {
+  "vars": {
+   "key": "ping",
+   "keyThirdPerson": "pings",
+   "message": "pings.",
+   "messageParam": "pings at %t.",
+   "sound": "sound/machines/ping.ogg"
+  },
+  "parent": "/datum/emote/silicon"
+ },
+ "/datum/emote/silicon/sad": {
+  "vars": {
+   "key": "sad",
+   "message": "plays a sad trombone...",
+   "sound": "sound/misc/sadtrombone.ogg"
+  },
+  "parent": "/datum/emote/silicon"
+ },
+ "/datum/emote/silicon/warn": {
+  "vars": {
+   "key": "warn",
+   "message": "blares an alarm!",
+   "sound": "sound/machines/warning-buzzer.ogg"
+  },
+  "parent": "/datum/emote/silicon"
+ },
+ "/datum/emote/slime": {
+  "vars": {
+   "mobTypeAllowedTypecache": {
+    "$type": "/mob/living/simple_animal/slime"
+   },
+   "mobTypeBlacklistTypecache": []
+  },
+  "parent": "/datum/emote"
+ },
+ "/datum/emote/slime/bounce": {
+  "vars": {
+   "key": "bounce",
+   "keyThirdPerson": "bounces",
+   "message": "bounces in place."
+  },
+  "parent": "/datum/emote/slime"
+ },
+ "/datum/emote/slime/jiggle": {
+  "vars": {
+   "key": "jiggle",
+   "keyThirdPerson": "jiggles",
+   "message": "jiggles!"
+  },
+  "parent": "/datum/emote/slime"
+ },
+ "/datum/emote/slime/light": {
+  "vars": {
+   "key": "light",
+   "keyThirdPerson": "lights",
+   "message": "lights up for a bit, then stops."
+  },
+  "parent": "/datum/emote/slime"
+ },
+ "/datum/emote/slime/mood": {
+  "vars": {
+   "key": "moodnone",
+   "mood": null
+  },
+  "parent": "/datum/emote/slime"
+ },
+ "/datum/emote/slime/mood/angry": {
+  "vars": {
+   "key": "moodangry",
+   "mood": "angry"
+  },
+  "parent": "/datum/emote/slime/mood"
+ },
+ "/datum/emote/slime/mood/cat": {
+  "vars": {
+   "key": "moodcat",
+   "mood": ":33"
+  },
+  "parent": "/datum/emote/slime/mood"
+ },
+ "/datum/emote/slime/mood/pout": {
+  "vars": {
+   "key": "moodpout",
+   "mood": "pout"
+  },
+  "parent": "/datum/emote/slime/mood"
+ },
+ "/datum/emote/slime/mood/sad": {
+  "vars": {
+   "key": "moodsad",
+   "mood": "sad"
+  },
+  "parent": "/datum/emote/slime/mood"
+ },
+ "/datum/emote/slime/mood/smile": {
+  "vars": {
+   "key": "moodsmile",
+   "mood": ":3"
+  },
+  "parent": "/datum/emote/slime/mood"
+ },
+ "/datum/emote/slime/mood/sneaky": {
+  "vars": {
+   "key": "moodsneaky",
+   "mood": "mischievous"
+  },
+  "parent": "/datum/emote/slime/mood"
+ },
+ "/datum/emote/slime/vibrate": {
+  "vars": {
+   "key": "vibrate",
+   "keyThirdPerson": "vibrates",
+   "message": "vibrates!"
+  },
+  "parent": "/datum/emote/slime"
+ },
+ "/datum/emote/spin": {
+  "vars": {
+   "key": "spin",
+   "keyThirdPerson": "spins",
+   "restraintCheck": true,
+   "mobTypeAllowedTypecache": [
+    {
+     "$type": "/mob/living"
+    },
+    {
+     "$type": "/mob/dead/observer"
+    }
+   ],
+   "mobTypeIgnoreStatTypecache": [
+    {
+     "$type": "/mob/dead/observer"
+    }
+   ]
+  },
+  "parent": "/datum/emote"
+ }
+}

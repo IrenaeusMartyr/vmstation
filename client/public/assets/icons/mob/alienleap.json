@@ -1,0 +1,22 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 4,
+ "states": {
+  "alienh_leap": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aliend_leap": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aliens_leap": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

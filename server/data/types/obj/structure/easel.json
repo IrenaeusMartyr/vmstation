@@ -1,0 +1,15 @@
+{
+ "/obj/structure/easel": {
+  "vars": {
+   "name": "easel",
+   "desc": "Only for the finest of art!",
+   "icon": "icons/obj/artstuff.dmi",
+   "iconState": "easel",
+   "density": true,
+   "resistanceFlags": 4,
+   "maxIntegrity": 60,
+   "painting": null
+  },
+  "parent": "/obj/structure"
+ }
+}

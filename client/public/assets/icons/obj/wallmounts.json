@@ -1,0 +1,77 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "extinguisher_full": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "extinguisher_mini": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "extinguisher_closed": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "extinguisher_empty": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fireaxe": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "axe": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "unlocked": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locked": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_raised": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass1": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass2": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass3": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass4": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "width": 32,
+ "height": 128,
+ "columns": 7,
+ "states": {
+  "pdoor1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pdoorc0": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "pdoor0": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pdoorc1": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  }
+ }
+}

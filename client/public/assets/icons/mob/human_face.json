@@ -1,0 +1,1116 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 30,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eyes": {
+   "offset": 1,
+   "dirs": 4,
+   "frames": 1
+  },
+  "jelleyes": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "debrained": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lips_lipstick": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_watson": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_brokenman": {
+   "offset": 21,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_chaplin": {
+   "offset": 25,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_fullbeard": {
+   "offset": 29,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_fumanchu": {
+   "offset": 33,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_elvis": {
+   "offset": 37,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_abe": {
+   "offset": 41,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_chin": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_gt": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_hip": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_hogan": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_selleck": {
+   "offset": 61,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_neckbeard": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_longbeard": {
+   "offset": 69,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_longbeard_l": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "facial_wise": {
+   "offset": 74,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_dwarf": {
+   "offset": 78,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_jensen": {
+   "offset": 82,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_fiveoclock": {
+   "offset": 86,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bald": {
+   "offset": 90,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_a": {
+   "offset": 94,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_b": {
+   "offset": 98,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_c": {
+   "offset": 102,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_d": {
+   "offset": 106,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_e": {
+   "offset": 110,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_f": {
+   "offset": 114,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bedhead": {
+   "offset": 118,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_dreads": {
+   "offset": 122,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_vlong": {
+   "offset": 126,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_jensen": {
+   "offset": 130,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_skinhead": {
+   "offset": 134,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_halfbang": {
+   "offset": 138,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_kusanagi": {
+   "offset": 142,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail": {
+   "offset": 146,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail2": {
+   "offset": 150,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail5": {
+   "offset": 154,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_halfbang2": {
+   "offset": 158,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bedheadv2": {
+   "offset": 162,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longfringe": {
+   "offset": 166,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_curls": {
+   "offset": 170,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_himecut": {
+   "offset": 174,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_himecut2": {
+   "offset": 178,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_himeup": {
+   "offset": 182,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bedheadv3": {
+   "offset": 186,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_vlongfringe": {
+   "offset": 190,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longest": {
+   "offset": 194,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longest2": {
+   "offset": 198,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_spikey": {
+   "offset": 202,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bigafro": {
+   "offset": 206,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_afro": {
+   "offset": 210,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_braid": {
+   "offset": 214,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_braid2": {
+   "offset": 218,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_gelled": {
+   "offset": 222,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sargeant": {
+   "offset": 226,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_kagami": {
+   "offset": 230,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_afro2": {
+   "offset": 234,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_beehive": {
+   "offset": 238,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bobcurl": {
+   "offset": 242,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bobcut": {
+   "offset": 246,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bowlcut": {
+   "offset": 250,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_buzzcut": {
+   "offset": 254,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_combover": {
+   "offset": 258,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_crewcut": {
+   "offset": 262,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_devilock": {
+   "offset": 266,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_emo": {
+   "offset": 270,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_feather": {
+   "offset": 274,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_hitop": {
+   "offset": 278,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_odango": {
+   "offset": 282,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ombre": {
+   "offset": 286,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_parted": {
+   "offset": 290,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_pompadour": {
+   "offset": 294,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_quiff": {
+   "offset": 298,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_updo": {
+   "offset": 302,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_vandyke": {
+   "offset": 306,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_lbangs": {
+   "offset": 310,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_part": {
+   "offset": 314,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_braided": {
+   "offset": 318,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bun": {
+   "offset": 322,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidetail": {
+   "offset": 326,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidetail2": {
+   "offset": 330,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_braidfront": {
+   "offset": 334,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_antenna": {
+   "offset": 338,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_protagonist": {
+   "offset": 342,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_pigtails": {
+   "offset": 346,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidetail3": {
+   "offset": 350,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_hbraid": {
+   "offset": 354,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_gentle": {
+   "offset": 358,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_oneshoulder": {
+   "offset": 362,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_tressshoulder": {
+   "offset": 366,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_messy": {
+   "offset": 370,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shorthair2": {
+   "offset": 374,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_braidtail": {
+   "offset": 378,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail3": {
+   "offset": 382,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longovereye": {
+   "offset": 386,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_keanu": {
+   "offset": 390,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_swept": {
+   "offset": 394,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_business2": {
+   "offset": 398,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_hedgehog": {
+   "offset": 402,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_business": {
+   "offset": 406,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shorthair3": {
+   "offset": 410,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bob": {
+   "offset": 414,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bunhead2": {
+   "offset": 418,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail4": {
+   "offset": 422,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_long": {
+   "offset": 426,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_long2": {
+   "offset": 430,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bigflattop": {
+   "offset": 434,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_drillhair": {
+   "offset": 438,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bigpompadour": {
+   "offset": 442,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_spiky": {
+   "offset": 450,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_spiky2": {
+   "offset": 454,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_business3": {
+   "offset": 458,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_business4": {
+   "offset": 462,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bob2": {
+   "offset": 466,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_pigtails2": {
+   "offset": 470,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_swept2": {
+   "offset": 474,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_pixie": {
+   "offset": 478,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidetail4": {
+   "offset": 482,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_beehivev2": {
+   "offset": 486,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_largebun": {
+   "offset": 490,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shortbraid": {
+   "offset": 494,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_reversemohawk": {
+   "offset": 498,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_megaeyebrows": {
+   "offset": 502,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longemo": {
+   "offset": 506,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shortovereye": {
+   "offset": 510,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longsidepart": {
+   "offset": 514,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_longstraightponytail": {
+   "offset": 518,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_highponytail": {
+   "offset": 522,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lips_spray_face": {
+   "offset": 526,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_boddicker": {
+   "offset": 530,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_sidecut": {
+   "offset": 534,
+   "dirs": 4,
+   "frames": 1
+  },
+  "eyes_missing": {
+   "offset": 538,
+   "dirs": 4,
+   "frames": 1
+  },
+  "eyes_glow_gs": {
+   "offset": 542,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    10.0,
+    1.0
+   ]
+  },
+  "hair_drillhairextended": {
+   "offset": 550,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_long3": {
+   "offset": 554,
+   "dirs": 4,
+   "frames": 1
+  },
+  "snail_eyes": {
+   "offset": 558,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_sideburn": {
+   "offset": 562,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_mutton": {
+   "offset": 566,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_moustache": {
+   "offset": 570,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_pencilstache": {
+   "offset": 574,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_smallstache": {
+   "offset": 578,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_volaju": {
+   "offset": 582,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_3oclock": {
+   "offset": 586,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_5oclockmoustache": {
+   "offset": 590,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_7oclock": {
+   "offset": 594,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_7oclockmoustache": {
+   "offset": 598,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_walrus": {
+   "offset": 602,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_muttonmus": {
+   "offset": 606,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_martialartist": {
+   "offset": 610,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_dorsalfnil": {
+   "offset": 614,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_croppedfullbeard": {
+   "offset": 618,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_chinlessbeard": {
+   "offset": 622,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facial_moonshiner": {
+   "offset": 626,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_rosa": {
+   "offset": 630,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_80s": {
+   "offset": 634,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_floorlength_bedhead": {
+   "offset": 638,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_country": {
+   "offset": 642,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail7": {
+   "offset": 646,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ponytail6": {
+   "offset": 650,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_emofringe": {
+   "offset": 654,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_unshaven_mohawk": {
+   "offset": 658,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_long_bedhead": {
+   "offset": 662,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_manbun": {
+   "offset": 666,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_veryshortovereyealternate": {
+   "offset": 670,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shorthime": {
+   "offset": 674,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_thinningfront": {
+   "offset": 678,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_stail": {
+   "offset": 682,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_cia": {
+   "offset": 686,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_mulder": {
+   "offset": 690,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_nitori": {
+   "offset": 694,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_joestar": {
+   "offset": 698,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shortbangs": {
+   "offset": 702,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_halfshaved": {
+   "offset": 706,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_undercutleft": {
+   "offset": 710,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_oxton": {
+   "offset": 714,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_fringetail": {
+   "offset": 718,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bun3": {
+   "offset": 722,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_wisp": {
+   "offset": 726,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_undercutright": {
+   "offset": 730,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_spikyponytail": {
+   "offset": 734,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_cornrowbun": {
+   "offset": 738,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_cornrowtail": {
+   "offset": 742,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_cornrowbraid": {
+   "offset": 746,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shavedmohawk": {
+   "offset": 750,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_topknot": {
+   "offset": 754,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_ronin": {
+   "offset": 758,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bowlcut2": {
+   "offset": 762,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_thinningrear": {
+   "offset": 766,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_thinning": {
+   "offset": 770,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_jade": {
+   "offset": 774,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_flair": {
+   "offset": 778,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_father": {
+   "offset": 782,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_doublebun": {
+   "offset": 786,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_twintail": {
+   "offset": 790,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_emo2": {
+   "offset": 794,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_lowfade": {
+   "offset": 798,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_medfade": {
+   "offset": 802,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_highfade": {
+   "offset": 806,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_baldfade": {
+   "offset": 810,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_nofade": {
+   "offset": 814,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_trimflat": {
+   "offset": 818,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shaved": {
+   "offset": 822,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_trimmed": {
+   "offset": 826,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_tightbun": {
+   "offset": 830,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_volaju": {
+   "offset": 846,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_cornrows": {
+   "offset": 850,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_cornrows2": {
+   "offset": 854,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_dandypompadour": {
+   "offset": 858,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_poofy": {
+   "offset": 862,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_drillruru": {
+   "offset": 866,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_coffeehouse": {
+   "offset": 870,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shavedpart": {
+   "offset": 874,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_modern": {
+   "offset": 878,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_unkept": {
+   "offset": 882,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_undercut": {
+   "offset": 886,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_shorthairg": {
+   "offset": 890,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hair_bob4": {
+   "offset": 894,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

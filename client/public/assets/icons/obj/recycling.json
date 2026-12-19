@@ -1,0 +1,229 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "conveyor0": {
+   "offset": 0,
+   "dirs": 8,
+   "frames": 1
+  },
+  "conveyor_map": {
+   "offset": 8,
+   "dirs": 8,
+   "frames": 1
+  },
+  "conveyor_map_inverted": {
+   "offset": 16,
+   "dirs": 8,
+   "frames": 1
+  },
+  "conveyor1": {
+   "offset": 24,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "conveyor-1": {
+   "offset": 56,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "conveyor-broken": {
+   "offset": 88,
+   "dirs": 8,
+   "frames": 1
+  },
+  "diverter0": {
+   "offset": 96,
+   "dirs": 8,
+   "frames": 1
+  },
+  "diverter1": {
+   "offset": 104,
+   "dirs": 8,
+   "frames": 1
+  },
+  "diverter10": {
+   "offset": 112,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "diverter01": {
+   "offset": 144,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "switch-off": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "conveyor_switch_oneway": {
+   "offset": 177,
+   "dirs": 4,
+   "frames": 1
+  },
+  "switch-rev": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "switch-fwd": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grinder-a0": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grinder-a1": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "grinder-b0": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grinder-o0": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grinder-o0bld": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grinder-o1": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "grinder-o1bld": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "grinder-b1": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "separator-AO0": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "separator-AO1": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "separator-A0": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 1
+  },
+  "separator-A1": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "separator-B0": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "separator-BO0": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "separator-0": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 1
+  },
+  "separator-": {
+   "offset": 217,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grinder-oOpen": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 1
+  },
+  "conveyor_construct": {
+   "offset": 219,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "/datum/map_config": {
+  "vars": {
+   "configFilename": "_maps/boxstation.json",
+   "defaulted": true,
+   "configMaxUsers": 0,
+   "configMinUsers": 0,
+   "voteweight": 1,
+   "votable": false,
+   "mapName": "Box Station",
+   "mapPath": "map_files/BoxStation",
+   "mapFile": "BoxStation.dmm",
+   "traits": null,
+   "spaceRuinLevels": 7,
+   "spaceEmptyLevels": 1,
+   "minetype": "lavaland",
+   "allowCustomShuttles": true,
+   "shuttles": {
+    "cargo": "cargo_box",
+    "ferry": "ferry_fancy",
+    "whiteship": "whiteship_box",
+    "emergency": "emergency_box"
+   }
+  },
+  "parent": "/datum"
+ }
+}

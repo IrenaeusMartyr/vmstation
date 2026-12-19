@@ -1,0 +1,66 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "defibrillator_mount": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clamps": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "defib": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "online": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emagged": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "charge25": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charge50": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charge75": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charge100": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

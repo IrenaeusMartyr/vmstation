@@ -1,0 +1,633 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "scalpel": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cautery": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "retractor": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hemostat": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bone setter": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saw": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "esaw_0": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "esaw_1": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "drill": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bone-gel": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgical_drapes": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "optable": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brain": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brain-x": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brain-x-d": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart-off": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart-on": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    6.0,
+    1.0,
+    1.0
+   ]
+  },
+  "demon_heart-on": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "demon_heart-off": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart-x": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart-c": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart-c-on": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    2.0,
+    4.0,
+    2.0
+   ]
+  },
+  "liver": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "liver-x": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "liver-p": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stomach-p": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "liver-c": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "liver-c-u": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kidneys": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kidneys-x": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kidneys-c": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stomach": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stomach-x": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lungs": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lungs-x": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lungs-c": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lungs-c-u": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "appendix": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "appendixinflamed": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roro core": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roro core 2": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "innards": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brain-old": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blacktumor": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toolkit_implant": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eye_implant": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eye_implant_overlay": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brain_implant": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brain_implant_overlay": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chest_implant": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chest_implant_overlay": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fugu_gland": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pheropod": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma_tiny": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma_small": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasma_large": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "neurotox": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "acid": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hivenode": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggsac": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ling_eyeshield": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ling_thermal": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "severedtail": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arm_laser": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "arm_taser": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implant_mask": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "imp_jetpack": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "imp_jetpack-on": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    5.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "implant-toolkit": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implant-power": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implant-nanites": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implant-filter": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implant-reinforcers": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "implant-reinforcers2": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cursedheart-off": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cursedheart-on": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    6.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tonguenormal": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tonguelizard": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tonguefly": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tonguezombie": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tongueayylmao": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tonguexeno": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tonguebone": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tonguerobot": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "legion_soul": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    4.0
+   ]
+  },
+  "legion_soul_crackle": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    20.0,
+    1.0,
+    1.0,
+    5.0,
+    1.0,
+    1.0,
+    20.0,
+    1.0,
+    1.0,
+    5.0,
+    1.0,
+    1.0,
+    10.0
+   ]
+  },
+  "legion_soul_inert": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "voice_of_god": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eyeballs": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cybernetic_eyeballs": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snail_eyeballs": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ears": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lungs-plasma": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tongueplasma": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adamantine_resonator": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adamantine_cords": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burning_eyes": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery_head": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery_eyes": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery_mouth": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery_chest": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery_arms": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery_legs": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery_limbs": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery_any": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "saw_a": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scalpel_a": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cautery_a": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgicaldrill_a": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "retractor_a": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hemostat_a": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart-c-u": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heart-c-u-on": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

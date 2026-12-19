@@ -1,0 +1,12 @@
+{
+ "/datum/ipintel": {
+  "vars": {
+   "intel": 0,
+   "cache": false,
+   "cacheminutesago": 0,
+   "cachedate": "",
+   "cacherealtime": 0
+  },
+  "parent": "/datum"
+ }
+}

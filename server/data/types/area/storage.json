@@ -1,0 +1,68 @@
+{
+ "/area/storage": {
+  "vars": {},
+  "parent": "/area"
+ },
+ "/area/storage/art": {
+  "vars": {
+   "name": "Art Supply Storage",
+   "iconState": "storage"
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/emergency": {
+  "vars": {},
+  "parent": "/area/storage"
+ },
+ "/area/storage/emergency/port": {
+  "vars": {
+   "name": "Port Emergency Storage",
+   "iconState": "emergencystorage"
+  },
+  "parent": "/area/storage/emergency"
+ },
+ "/area/storage/emergency/starboard": {
+  "vars": {
+   "name": "Starboard Emergency Storage",
+   "iconState": "emergencystorage"
+  },
+  "parent": "/area/storage/emergency"
+ },
+ "/area/storage/eva": {
+  "vars": {
+   "name": "EVA Storage",
+   "iconState": "eva",
+   "clockworkWarpAllowed": false
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/primary": {
+  "vars": {
+   "name": "Primary Tool Storage",
+   "iconState": "primarystorage"
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/tcom": {
+  "vars": {
+   "name": "Telecomms Storage",
+   "iconState": "green",
+   "validTerritory": false
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/tech": {
+  "vars": {
+   "name": "Technical Storage",
+   "iconState": "auxstorage"
+  },
+  "parent": "/area/storage"
+ },
+ "/area/storage/tools": {
+  "vars": {
+   "name": "Auxiliary Tool Storage",
+   "iconState": "storage"
+  },
+  "parent": "/area/storage"
+ }
+}

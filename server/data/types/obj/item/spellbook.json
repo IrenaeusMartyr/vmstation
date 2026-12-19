@@ -1,0 +1,19 @@
+{
+ "/obj/item/spellbook": {
+  "vars": {
+   "name": "spell book",
+   "desc": "An unearthly tome that glows with power.",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "book",
+   "throwSpeed": 2,
+   "throwRange": 5,
+   "wClass": 1,
+   "uses": 10,
+   "temp": null,
+   "tab": null,
+   "entries": [],
+   "categories": []
+  },
+  "parent": "/obj/item"
+ }
+}

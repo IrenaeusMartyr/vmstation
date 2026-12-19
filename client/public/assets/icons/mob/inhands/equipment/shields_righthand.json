@@ -1,0 +1,78 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "riot": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "roman_shield": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "eshield0": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "eshield1": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "teleriot0": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "teleriot1": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flashshield": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flashshield_flash": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    3.0
+   ]
+  },
+  "buckler": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mirror_shield": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    0.5,
+    1.0,
+    1.0
+   ]
+  },
+  "bananaeshield0": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bananaeshield1": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

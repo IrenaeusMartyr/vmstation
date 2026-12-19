@@ -1,0 +1,6 @@
+{
+ "/datum/callback_select": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

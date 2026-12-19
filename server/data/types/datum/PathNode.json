@@ -1,0 +1,6 @@
+{
+ "/datum/PathNode": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

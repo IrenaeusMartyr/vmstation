@@ -1,0 +1,901 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 19,
+ "states": {
+  "cleanbot0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bucket_proxy": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cleanbot1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cleanbot-c": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibot0": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medibot1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medibots0": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibots1": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibot2": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medibot_spark": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "medibots_dna": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibotd": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibota": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medibotb": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "mediboto": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibotpb": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibotp_red": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibotp_blue": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibotp_orange": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibotp_green": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "medibotp_redblue": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "honkbuddy0": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkbuddy1_honk": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    1.0
+   ]
+  },
+  "honkbuddyhack": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    1.0
+   ]
+  },
+  "secbot": {
+   "offset": 41,
+   "dirs": 4,
+   "frames": 1
+  },
+  "secbot0": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "secbot1": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "secbot-c": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "helmet_signaler": {
+   "offset": 61,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hs_hole": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hs_eye": {
+   "offset": 69,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hs_arm": {
+   "offset": 73,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firstaid_arm": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "na_scanner": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medskin_tox": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medskin_ointment": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medskin_brute": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kit_skin_ointment": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kit_skin_tox": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kit_skin_brute": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medskin_bezerk": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mulebot0": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mulebot1": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "mulebot-hatch": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mulebot-emagged": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "water_arm": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "farmbot1": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "farmbot0": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "farmbot_water": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "farmbot_hoe": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "farmbot_fertile": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "farmbot_broke": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "farmbot_hatch": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed209_frame": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed209_hat": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed209_leg": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed209_legs": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed209_prox": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed209_shell": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed209_taser": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed2090": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ed209-c": {
+   "offset": 122,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ed2091": {
+   "offset": 126,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medskin_o2": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kit_skin_o2": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkbuddy1": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "servoskull": {
+   "offset": 133,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fetchbot0": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fetchbot1": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "box_proxy": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fetchbot-c": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "red209_shell": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red209_hat": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red209_prox": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red209_taser": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red2090": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red209-c": {
+   "offset": 163,
+   "dirs": 4,
+   "frames": 1
+  },
+  "red2091": {
+   "offset": 167,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bed209_shell": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bed209_hat": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bed209_prox": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bed209_taser": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bed2090": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bed209-c": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bed2091": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mining_drone": {
+   "offset": 184,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mining_drone_offense": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "honkbot": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkbot-e": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "honkbot-c": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkbot0": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkbot1": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkbot_arm": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkbot_proxy": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "path_indicator": {
+   "offset": 204,
+   "dirs": 8,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "grievous": {
+   "offset": 236,
+   "dirs": 4,
+   "frames": 1
+  },
+  "grievous0": {
+   "offset": 240,
+   "dirs": 4,
+   "frames": 1
+  },
+  "grievous1": {
+   "offset": 244,
+   "dirs": 4,
+   "frames": 1
+  },
+  "grievous-c": {
+   "offset": 248,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ],
+   "rewind": 1
+  },
+  "grievous_assembly": {
+   "offset": 284,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firebot_arm": {
+   "offset": 285,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firebot_helmet": {
+   "offset": 286,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firebot1": {
+   "offset": 287,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firebot1_use": {
+   "offset": 288,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "firebot0": {
+   "offset": 294,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firebots1": {
+   "offset": 295,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firebots_use": {
+   "offset": 296,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "toolbox_tiles": {
+   "offset": 304,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toolbox_tiles_sensor": {
+   "offset": 305,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floorbot0": {
+   "offset": 306,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floorbot0e": {
+   "offset": 307,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floorbot1": {
+   "offset": 308,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floorbot1e": {
+   "offset": 309,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floorbot-c": {
+   "offset": 310,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "rtoolbox_tiles": {
+   "offset": 312,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rtoolbox_tiles_sensor": {
+   "offset": 313,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rfloorbot0": {
+   "offset": 314,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rfloorbot0e": {
+   "offset": 315,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rfloorbot1": {
+   "offset": 316,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rfloorbot1e": {
+   "offset": 317,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rfloorbot-c": {
+   "offset": 318,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "ytoolbox_tiles": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ytoolbox_tiles_sensor": {
+   "offset": 321,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yfloorbot0": {
+   "offset": 322,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yfloorbot0e": {
+   "offset": 323,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yfloorbot1": {
+   "offset": 324,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yfloorbot1e": {
+   "offset": 325,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yfloorbot-c": {
+   "offset": 326,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "gtoolbox_tiles": {
+   "offset": 328,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gtoolbox_tiles_sensor": {
+   "offset": 329,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gfloorbot0": {
+   "offset": 330,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gfloorbot0e": {
+   "offset": 331,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gfloorbot1": {
+   "offset": 332,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gfloorbot1e": {
+   "offset": 333,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gfloorbot-c": {
+   "offset": 334,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "stoolbox_tiles": {
+   "offset": 336,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stoolbox_tiles_sensor": {
+   "offset": 337,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sfloorbot0": {
+   "offset": 338,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sfloorbot0e": {
+   "offset": 339,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sfloorbot1": {
+   "offset": 340,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sfloorbot1e": {
+   "offset": 341,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sfloorbot-c": {
+   "offset": 342,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

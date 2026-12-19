@@ -1,0 +1,24 @@
+{
+ "/obj/structure/lavaland": {
+  "vars": {},
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/lavaland/ash_walker": {
+  "vars": {
+   "name": "necropolis tendril nest",
+   "desc": "A vile tendril of corruption. It's surrounded by a nest of rapidly growing eggs...",
+   "icon": "icons/mob/nest.dmi",
+   "iconState": "ash_walker_nest",
+   "moveResist": 1e+31,
+   "anchored": true,
+   "density": true,
+   "resistanceFlags": 3,
+   "maxIntegrity": 200,
+   "faction": [
+    "ashwalker"
+   ],
+   "meatCounter": 6
+  },
+  "parent": "/obj/structure/lavaland"
+ }
+}

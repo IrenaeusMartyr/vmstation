@@ -1,0 +1,54 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "closed": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "open": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "opening": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "closing": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "construction": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

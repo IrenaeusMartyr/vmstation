@@ -1,0 +1,12 @@
+{
+ "/obj/effect/fullbright": {
+  "vars": {
+   "icon": "icons/effects/alphacolors.dmi",
+   "iconState": "white",
+   "plane": 15,
+   "layer": 15,
+   "blendMode": 2
+  },
+  "parent": "/obj/effect"
+ }
+}

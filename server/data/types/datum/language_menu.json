@@ -1,0 +1,6 @@
+{
+ "/datum/language_menu": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

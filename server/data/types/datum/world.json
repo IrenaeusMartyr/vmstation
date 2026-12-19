@@ -1,0 +1,22 @@
+{
+ "/world": {
+  "vars": {
+   "mob": {
+    "$type": "/mob/dead/new_player"
+   },
+   "turf": {
+    "$type": "/turf/open/space/basic"
+   },
+   "area": {
+    "$type": "/area/space"
+   },
+   "view": "15x15",
+   "hub": "Exadv1.spacestation13",
+   "hubPassword": "kMZy3U5jJHSiBQjr",
+   "name": "/vm/ Station 13",
+   "fps": 20,
+   "loopChecks": false
+  },
+  "parent": null
+ }
+}

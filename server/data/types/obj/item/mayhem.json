@@ -1,0 +1,11 @@
+{
+ "/obj/item/mayhem": {
+  "vars": {
+   "name": "mayhem in a bottle",
+   "desc": "A magically infused bottle of blood, the scent of which will drive anyone nearby into a murderous frenzy.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "vial"
+  },
+  "parent": "/obj/item"
+ }
+}

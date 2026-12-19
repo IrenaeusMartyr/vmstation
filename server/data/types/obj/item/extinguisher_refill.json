@@ -1,0 +1,11 @@
+{
+ "/obj/item/extinguisher_refill": {
+  "vars": {
+   "name": "envirosuit extinguisher cartridge",
+   "desc": "A cartridge loaded with a compressed extinguisher mix, used to refill the automatic extinguisher on plasma envirosuits.",
+   "iconState": "plasmarefill",
+   "icon": "icons/obj/device.dmi"
+  },
+  "parent": "/obj/item"
+ }
+}

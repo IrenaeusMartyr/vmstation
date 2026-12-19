@@ -1,0 +1,259 @@
+{
+ "/obj/item/grown": {
+  "vars": {
+   "name": "grown_weapon",
+   "icon": "icons/obj/hydroponics/harvest.dmi",
+   "resistanceFlags": 4,
+   "seed": null
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/grown/bananapeel": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/banana"
+   },
+   "name": "banana peel",
+   "desc": "A peel from a banana.",
+   "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
+   "iconState": "banana_peel",
+   "itemState": "banana_peel",
+   "wClass": 1,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7
+  },
+  "parent": "/obj/item/grown"
+ },
+ "/obj/item/grown/bananapeel/bluespace": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/banana/bluespace"
+   },
+   "name": "bluespace banana peel",
+   "desc": "A peel from a bluespace banana.",
+   "iconState": "banana_peel_blue"
+  },
+  "parent": "/obj/item/grown/bananapeel"
+ },
+ "/obj/item/grown/bananapeel/bombanana": {
+  "vars": {
+   "desc": "A peel from a banana. Why is it beeping?",
+   "seed": null,
+   "detTime": 50
+  },
+  "parent": "/obj/item/grown/bananapeel"
+ },
+ "/obj/item/grown/bananapeel/mimanapeel": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/banana/mime"
+   },
+   "name": "mimana peel",
+   "desc": "A mimana peel.",
+   "iconState": "mimana_peel",
+   "itemState": "mimana_peel"
+  },
+  "parent": "/obj/item/grown/bananapeel"
+ },
+ "/obj/item/grown/bananapeel/specialpeel": {
+  "vars": {
+   "name": "synthesized banana peel",
+   "desc": "A synthetic banana peel."
+  },
+  "parent": "/obj/item/grown/bananapeel"
+ },
+ "/obj/item/grown/corncob": {
+  "vars": {
+   "name": "corn cob",
+   "desc": "A reminder of meals gone by.",
+   "iconState": "corncob",
+   "itemState": "corncob",
+   "wClass": 1,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7
+  },
+  "parent": "/obj/item/grown"
+ },
+ "/obj/item/grown/cotton": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/cotton"
+   },
+   "name": "cotton bundle",
+   "desc": "A fluffy bundle of cotton.",
+   "iconState": "cotton",
+   "force": 0,
+   "throwforce": 0,
+   "wClass": 1,
+   "throwSpeed": 2,
+   "throwRange": 3,
+   "attackVerb": [
+    "pomfed"
+   ],
+   "cottonType": {
+    "$type": "/obj/item/stack/sheet/cotton"
+   },
+   "cottonName": "raw cotton"
+  },
+  "parent": "/obj/item/grown"
+ },
+ "/obj/item/grown/cotton/durathread": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/cotton/durathread"
+   },
+   "name": "durathread bundle",
+   "desc": "A tough bundle of durathread, good luck unraveling this.",
+   "iconState": "durathread",
+   "force": 5,
+   "throwforce": 5,
+   "wClass": 3,
+   "throwSpeed": 2,
+   "throwRange": 3,
+   "attackVerb": [
+    "bashed",
+    "battered",
+    "bludgeoned",
+    "whacked"
+   ],
+   "cottonType": {
+    "$type": "/obj/item/stack/sheet/cotton/durathread"
+   },
+   "cottonName": "raw durathread"
+  },
+  "parent": "/obj/item/grown/cotton"
+ },
+ "/obj/item/grown/log": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/tower"
+   },
+   "name": "tower-cap log",
+   "desc": "It's better than bad, it's good!",
+   "iconState": "logs",
+   "force": 5,
+   "throwforce": 5,
+   "wClass": 3,
+   "throwSpeed": 2,
+   "throwRange": 3,
+   "attackVerb": [
+    "bashed",
+    "battered",
+    "bludgeoned",
+    "whacked"
+   ],
+   "plankType": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "plankName": "wooden planks"
+  },
+  "parent": "/obj/item/grown"
+ },
+ "/obj/item/grown/log/bamboo": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/bamboo"
+   },
+   "name": "bamboo log",
+   "desc": "An long and resistant bamboo log.",
+   "iconState": "bamboo",
+   "plankType": {
+    "$type": "/obj/item/stack/sheet/mineral/bamboo"
+   },
+   "plankName": "bamboo sticks"
+  },
+  "parent": "/obj/item/grown/log"
+ },
+ "/obj/item/grown/log/steel": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/tower/steel"
+   },
+   "name": "steel-cap log",
+   "desc": "It's made of metal.",
+   "iconState": "steellogs",
+   "plankType": {
+    "$type": "/obj/item/stack/rods"
+   },
+   "plankName": "rods"
+  },
+  "parent": "/obj/item/grown/log"
+ },
+ "/obj/item/grown/log/tree": {
+  "vars": {
+   "seed": null,
+   "name": "wood log",
+   "desc": "TIMMMMM-BERRRRRRRRRRR!"
+  },
+  "parent": "/obj/item/grown/log"
+ },
+ "/obj/item/grown/novaflower": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/sunflower/novaflower"
+   },
+   "name": "novaflower",
+   "desc": "These beautiful flowers have a crisp smokey scent, like a summer bonfire.",
+   "iconState": "novaflower",
+   "lefthandFile": "icons/mob/inhands/weapons/plants_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/plants_righthand.dmi",
+   "damtype": "fire",
+   "force": 0,
+   "slotFlags": 64,
+   "throwforce": 0,
+   "wClass": 1,
+   "throwSpeed": 1,
+   "throwRange": 3,
+   "attackVerb": [
+    "roasted",
+    "scorched",
+    "burned"
+   ],
+   "grindResults": {
+    "/datum/reagent/consumable/capsaicin": 0,
+    "/datum/reagent/consumable/condensedcapsaicin": 0
+   }
+  },
+  "parent": "/obj/item/grown"
+ },
+ "/obj/item/grown/snapcorn": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/corn/snapcorn"
+   },
+   "name": "snap corn",
+   "desc": "A cob with snap pops.",
+   "iconState": "snapcorn",
+   "itemState": "corncob",
+   "wClass": 1,
+   "throwforce": 0,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "snapPops": 1
+  },
+  "parent": "/obj/item/grown"
+ },
+ "/obj/item/grown/sunflower": {
+  "vars": {
+   "seed": {
+    "$type": "/obj/item/seeds/sunflower"
+   },
+   "name": "sunflower",
+   "desc": "It's beautiful! A certain person might beat you to death if you trample these.",
+   "iconState": "sunflower",
+   "lefthandFile": "icons/mob/inhands/weapons/plants_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/plants_righthand.dmi",
+   "damtype": "fire",
+   "force": 0,
+   "slotFlags": 64,
+   "throwforce": 0,
+   "wClass": 1,
+   "throwSpeed": 1,
+   "throwRange": 3
+  },
+  "parent": "/obj/item/grown"
+ }
+}

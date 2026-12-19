@@ -1,0 +1,43 @@
+{
+ "/obj/structure/guncase": {
+  "vars": {
+   "name": "gun locker",
+   "desc": "A locker that holds guns.",
+   "icon": "icons/obj/closet.dmi",
+   "iconState": "shotguncase",
+   "anchored": false,
+   "density": true,
+   "opacity": 0,
+   "caseType": "",
+   "gunCategory": {
+    "$type": "/obj/item/gun"
+   },
+   "open": true,
+   "capacity": 4
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/guncase/ecase": {
+  "vars": {
+   "name": "energy gun locker",
+   "desc": "A locker that holds energy guns.",
+   "iconState": "ecase",
+   "caseType": "egun",
+   "gunCategory": {
+    "$type": "/obj/item/gun/energy/e_gun"
+   }
+  },
+  "parent": "/obj/structure/guncase"
+ },
+ "/obj/structure/guncase/shotgun": {
+  "vars": {
+   "name": "shotgun locker",
+   "desc": "A locker that holds shotguns.",
+   "caseType": "shotgun",
+   "gunCategory": {
+    "$type": "/obj/item/gun/ballistic/shotgun"
+   }
+  },
+  "parent": "/obj/structure/guncase"
+ }
+}

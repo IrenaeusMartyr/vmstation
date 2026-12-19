@@ -1,0 +1,148 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 11,
+ "states": {
+  "alienq": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alienq_running": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alienq_sleep": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienq_unconscious": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienq_dead": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienq_husked": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienp": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alienp_running": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alienp_sleep": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienp_unconscious": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienp_dead": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienp_husked": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "facehuggerq_r": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facehuggerq_l": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facehuggerp_r": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facehuggerp_l": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facehugger_inactiveq_r": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facehugger_inactiveq_l": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facehugger_inactivep_r": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "facehugger_inactivep_l": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "alienqmaid_husked": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienspit_p": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "alienspit_q": {
+   "offset": 81,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "aliencuff_p": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aliencuff_q": {
+   "offset": 109,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

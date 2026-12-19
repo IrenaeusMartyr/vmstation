@@ -1,0 +1,72 @@
+{
+ "/obj/structure/displaycase": {
+  "vars": {
+   "name": "display case",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "glassbox0",
+   "desc": "A display case for prized possessions.",
+   "density": true,
+   "anchored": true,
+   "resistanceFlags": 32,
+   "armor": {
+    "melee": 30,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 10,
+    "bio": 0,
+    "rad": 0,
+    "fire": 70,
+    "acid": 100
+   },
+   "maxIntegrity": 200,
+   "integrityFailure": 50,
+   "showpiece": null,
+   "alert": true,
+   "open": false,
+   "openable": true,
+   "startShowpieceType": null,
+   "startShowpieces": [],
+   "trophyMessage": ""
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/displaycase/captain": {
+  "vars": {
+   "alert": true,
+   "startShowpieceType": {
+    "$type": "/obj/item/gun/energy/laser/captain"
+   },
+   "reqAccess": [
+    103
+   ]
+  },
+  "parent": "/obj/structure/displaycase"
+ },
+ "/obj/structure/displaycase/labcage": {
+  "vars": {
+   "name": "lab cage",
+   "desc": "A glass lab container for storing interesting creatures.",
+   "startShowpieceType": {
+    "$type": "/obj/item/clothing/mask/facehugger/lamarr"
+   },
+   "reqAccess": [
+    30
+   ]
+  },
+  "parent": "/obj/structure/displaycase"
+ },
+ "/obj/structure/displaycase/trophy": {
+  "vars": {
+   "name": "trophy display case",
+   "desc": "Store your trophies of accomplishment in here, and they will stay forever.",
+   "placerKey": "",
+   "addedRoundstart": true,
+   "isLocked": true,
+   "alert": true,
+   "integrityFailure": 0,
+   "openable": false
+  },
+  "parent": "/obj/structure/displaycase"
+ }
+}

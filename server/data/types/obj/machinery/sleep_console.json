@@ -1,0 +1,11 @@
+{
+ "/obj/machinery/sleep_console": {
+  "vars": {
+   "name": "sleeper console",
+   "icon": "icons/obj/machines/sleeper.dmi",
+   "iconState": "console",
+   "density": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "Hvy1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "Hvy2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "Hvy3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "Med1": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "Med2": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "Med3": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "Light1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "Light2": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "Light3": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "vine": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flower_bud": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  }
+ }
+}

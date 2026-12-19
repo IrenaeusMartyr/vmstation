@@ -1,0 +1,28 @@
+{
+  "name": "lavaland_surface_puzzle",
+  "size": [5, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/obj/effect/sliding_puzzle/lavaland"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a",
+      "a c c c a",
+      "a c b c a",
+      "a c c c a",
+      "a a a a a"
+    ]
+  ]
+}

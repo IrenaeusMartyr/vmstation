@@ -1,0 +1,132 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "basket": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basket-grass": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basket-egg1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basket-egg2": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basket-egg3": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basket-egg4": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basket-egg5": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rabbit_white": {
+   "offset": 7,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rabbit_brown": {
+   "offset": 11,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rabbit_black": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rabbit_white_dead": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rabbit_brown_dead": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rabbit_black_dead": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "b_rabbit_white": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_rabbit_brown": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_rabbit_black": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "b_rabbit_white_dead": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "b_rabbit_brown_dead": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "b_rabbit_black_dead": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s_rabbit_white": {
+   "offset": 37,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_rabbit_brown": {
+   "offset": 41,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_rabbit_black": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "s_rabbit_white_dead": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s_rabbit_brown_dead": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s_rabbit_black_dead": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

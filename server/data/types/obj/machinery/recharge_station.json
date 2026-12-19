@@ -1,0 +1,30 @@
+{
+ "/obj/machinery/recharge_station": {
+  "vars": {
+   "name": "cyborg recharging station",
+   "desc": "This device recharges cyborgs and resupplies them with materials.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "borgcharger0",
+   "density": false,
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "activePowerUsage": 1000,
+   "reqAccess": [
+    29
+   ],
+   "stateOpen": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/cyborgrecharger"
+   },
+   "occupantTypecache": [
+    {
+     "$type": "/mob/living/silicon/robot"
+    },
+    {
+     "$type": "/mob/living/carbon/human"
+    }
+   ]
+  },
+  "parent": "/obj/machinery"
+ }
+}

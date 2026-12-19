@@ -1,0 +1,49 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "all": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "over": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drag": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drop": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glow": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  }
+ }
+}

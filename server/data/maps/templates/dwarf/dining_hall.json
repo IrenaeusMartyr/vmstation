@@ -1,0 +1,56 @@
+{
+  "name": "dining_hall",
+  "size": [10, 8, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/awaymission"}
+    ],
+    "b": [
+      {"type": "/obj/structure/mineral_door/iron"},
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ],
+    "d": [
+      {"type": "/obj/structure/chair/wood"},
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ],
+    "e": [
+      {"type": "/obj/structure/chair/wood", "vars": {"tag": "icon-wooden_chair (EAST)", "iconState": "wooden_chair", "dir": 4}},
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ],
+    "g": [
+      {"type": "/obj/structure/chair/wood", "vars": {"tag": "icon-wooden_chair (WEST)", "iconState": "wooden_chair", "dir": 8}},
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ],
+    "h": [
+      {"type": "/obj/structure/chair/wood", "vars": {"tag": "icon-wooden_chair (NORTH)", "iconState": "wooden_chair", "dir": 1}},
+      {"type": "/turf/open/floor/wood/airless"},
+      {"type": "/area/awaymission"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a b b a a a a",
+      "a c c c c c c c c a",
+      "a c d d d d d d c a",
+      "a e f f f f f f g a",
+      "a e f f f f f f g a",
+      "a c h h h h h h c a",
+      "a c c c c c c c c a",
+      "a a a a a a a a a a"
+    ]
+  ]
+}

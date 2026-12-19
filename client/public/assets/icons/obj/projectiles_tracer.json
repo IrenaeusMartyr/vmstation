@@ -1,0 +1,103 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "bolt": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tracer_beam": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "pixelbeam_greyscale": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "beam": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xray": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beam_blue": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beam_omni": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emitter": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beam_heavy": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "u_laser": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eye": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "solar": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bfg": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cult": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hcult": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmacutter": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stun": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wormhole_g": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

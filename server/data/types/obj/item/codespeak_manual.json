@@ -1,0 +1,19 @@
+{
+ "/obj/item/codespeak_manual": {
+  "vars": {
+   "name": "codespeak manual",
+   "desc": "The book's cover reads: \"Codespeak(tm) - Secure your communication with metaphors so elaborate, they seem randomly generated!\"",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "book2",
+   "charges": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/codespeak_manual/unlimited": {
+  "vars": {
+   "name": "deluxe codespeak manual",
+   "charges": 1e+31
+  },
+  "parent": "/obj/item/codespeak_manual"
+ }
+}

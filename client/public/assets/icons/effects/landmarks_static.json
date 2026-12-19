@@ -1,0 +1,142 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "x": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "x2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "x3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "x4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "generic_event": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abductor_agent": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abductor": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ert_spawn": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snukeop_leader_spawn": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snukeop_spawn": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wiznerd_spawn": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "city_of_cogs": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "error_room": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holding_facility": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prisonwarp": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tdome_admin": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tdome_observer": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tdome_t1": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tdome_t2": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secequipment": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "random_loot": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "observer_start": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_orange": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carp_spawn": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blob_start": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_spawn": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xeno_spawn": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

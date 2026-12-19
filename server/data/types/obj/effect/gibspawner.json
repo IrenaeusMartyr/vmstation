@@ -1,0 +1,277 @@
+{
+ "/obj/effect/gibspawner": {
+  "vars": {
+   "sparks": 0,
+   "virusProb": 20,
+   "soundToPlay": "sound/effects/blobattack.ogg",
+   "soundVol": 60,
+   "gibtypes": [],
+   "gibamounts": [],
+   "gibdirections": []
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/gibspawner/generic": {
+  "vars": {
+   "gibtypes": [
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/core"
+    }
+   ],
+   "gibamounts": [
+    2,
+    2,
+    1
+   ],
+   "soundVol": 40
+  },
+  "parent": "/obj/effect/gibspawner"
+ },
+ "/obj/effect/gibspawner/generic/animal": {
+  "vars": {
+   "gibMobType": {
+    "$type": "/mob/living/simple_animal/pet"
+   }
+  },
+  "parent": "/obj/effect/gibspawner/generic"
+ },
+ "/obj/effect/gibspawner/human": {
+  "vars": {
+   "gibtypes": [
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/up"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/down"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/body"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/limb"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/core"
+    }
+   ],
+   "gibamounts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "gibMobType": {
+    "$type": "/mob/living/carbon/human"
+   },
+   "soundVol": 50
+  },
+  "parent": "/obj/effect/gibspawner"
+ },
+ "/obj/effect/gibspawner/human/bodypartless": {
+  "vars": {
+   "gibtypes": [
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/core"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/core"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/blood/gibs/torso"
+    }
+   ],
+   "gibamounts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "parent": "/obj/effect/gibspawner/human"
+ },
+ "/obj/effect/gibspawner/larva": {
+  "vars": {
+   "gibtypes": [
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/larva"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/larva"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/larva/body"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/larva/body"
+    }
+   ],
+   "gibamounts": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "gibMobType": {
+    "$type": "/mob/living/carbon/alien/larva"
+   }
+  },
+  "parent": "/obj/effect/gibspawner"
+ },
+ "/obj/effect/gibspawner/larva/bodypartless": {
+  "vars": {
+   "gibtypes": [
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/larva"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/larva"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/larva"
+    }
+   ],
+   "gibamounts": [
+    1,
+    1,
+    1
+   ]
+  },
+  "parent": "/obj/effect/gibspawner/larva"
+ },
+ "/obj/effect/gibspawner/robot": {
+  "vars": {
+   "sparks": 1,
+   "gibtypes": [
+    {
+     "$type": "/obj/effect/decal/cleanable/robot_debris/up"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/robot_debris/down"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/robot_debris"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/robot_debris"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/robot_debris"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/robot_debris/limb"
+    }
+   ],
+   "gibamounts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "gibMobType": {
+    "$type": "/mob/living/silicon"
+   }
+  },
+  "parent": "/obj/effect/gibspawner"
+ },
+ "/obj/effect/gibspawner/xeno": {
+  "vars": {
+   "gibtypes": [
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/up"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/down"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/body"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/limb"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/core"
+    }
+   ],
+   "gibamounts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "gibMobType": {
+    "$type": "/mob/living/carbon/alien"
+   }
+  },
+  "parent": "/obj/effect/gibspawner"
+ },
+ "/obj/effect/gibspawner/xeno/bodypartless": {
+  "vars": {
+   "gibtypes": [
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/core"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/core"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs"
+    },
+    {
+     "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs/torso"
+    }
+   ],
+   "gibamounts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "parent": "/obj/effect/gibspawner/xeno"
+ }
+}

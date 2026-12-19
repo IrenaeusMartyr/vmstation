@@ -1,0 +1,38 @@
+{
+ "/obj/structure/emergency_shield": {
+  "vars": {
+   "name": "emergency energy shield",
+   "desc": "An energy shield used to contain hull breaches.",
+   "icon": "icons/effects/effects.dmi",
+   "iconState": "shield-old",
+   "density": true,
+   "moveResist": 1e+31,
+   "opacity": 0,
+   "anchored": true,
+   "resistanceFlags": 51,
+   "maxIntegrity": 200,
+   "CanAtmosPass": -2
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/emergency_shield/invoker": {
+  "vars": {
+   "name": "Invoker's Shield",
+   "desc": "A weak shield summoned by cultists to protect them while they carry out delicate rituals.",
+   "color": "#FF0000",
+   "maxIntegrity": 20,
+   "mouseOpacity": 0,
+   "layer": 4.1
+  },
+  "parent": "/obj/structure/emergency_shield"
+ },
+ "/obj/structure/emergency_shield/sanguine": {
+  "vars": {
+   "name": "sanguine barrier",
+   "desc": "A potent shield summoned by cultists to defend their rites.",
+   "iconState": "shield-red",
+   "maxIntegrity": 60
+  },
+  "parent": "/obj/structure/emergency_shield"
+ }
+}

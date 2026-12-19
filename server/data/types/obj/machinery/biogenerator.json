@@ -1,0 +1,33 @@
+{
+ "/obj/machinery/biogenerator": {
+  "vars": {
+   "name": "biogenerator",
+   "desc": "Converts plants into biomass, which can be used to construct useful items.",
+   "icon": "icons/obj/machines/biogenerator.dmi",
+   "iconState": "biogen-empty",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 40,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/biogenerator"
+   },
+   "processing": false,
+   "beaker": null,
+   "points": 0,
+   "menustat": "menu",
+   "efficiency": 0,
+   "productivity": 0,
+   "maxItems": 40,
+   "showCategories": [
+    "Food",
+    "Botany Chemicals",
+    "Organic Materials"
+   ],
+   "timesFiveCategories": [
+    "Food",
+    "Botany Chemicals"
+   ]
+  },
+  "parent": "/obj/machinery"
+ }
+}

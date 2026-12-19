@@ -1,0 +1,136 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "backpack": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "securitypack": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "captainpack": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medicalpack": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "engiepack": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clownpack": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "giftbag": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel-syndiemed": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel-captain": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel-sec": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel-eng": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel-clown": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel-med": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel-syndieammo": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "duffel-drone": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "holdingpack": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "explorerpack": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mimepack": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "botpack": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chempack": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "genepack": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "toxpack": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "viropack": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

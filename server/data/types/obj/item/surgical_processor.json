@@ -1,0 +1,13 @@
+{
+ "/obj/item/surgical_processor": {
+  "vars": {
+   "name": " Surgical Processor",
+   "desc": "A device for scanning and initiating surgeries from a disk or operating computer.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "spectrometer",
+   "itemFlags": 128,
+   "advancedSurgeries": []
+  },
+  "parent": "/obj/item"
+ }
+}

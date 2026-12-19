@@ -1,0 +1,213 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "mecha_equip": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_mousetrapmrtr": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_bananamrtr": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_honker": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_mime": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_scatter": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_carbine": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_disabler": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_grenadelnchr": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_uac2": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_taser": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_pulse": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_laser": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_missilerack": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_teleport": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_exting": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_drill": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_diamond_drill": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_plasmacutter": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_clamp": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_wire": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_wholegen": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mecha_rcd": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "repair_droid_a": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 21,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "repair_droid": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_abooster_ccw": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_abooster_proj": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tesla": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_ion": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_analyzer": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_medigun": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_punching_glove": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mecha_weapon_bay": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripleyupgrade": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "mecha_missilerack_six": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

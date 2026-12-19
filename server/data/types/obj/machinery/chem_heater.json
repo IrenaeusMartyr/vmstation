@@ -1,0 +1,21 @@
+{
+ "/obj/machinery/chem_heater": {
+  "vars": {
+   "name": "chemical heater",
+   "density": true,
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "mixer0b",
+   "usePower": 1,
+   "idlePowerUsage": 40,
+   "resistanceFlags": 34,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/chem_heater"
+   },
+   "beaker": null,
+   "targetTemperature": 300,
+   "heaterCoefficient": 0.1,
+   "on": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

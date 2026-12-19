@@ -1,0 +1,149 @@
+{
+ "/obj/structure/barricade": {
+  "vars": {
+   "name": "chest high wall",
+   "desc": "Looks like this would make good cover.",
+   "anchored": true,
+   "density": true,
+   "maxIntegrity": 100,
+   "projPassRate": 50,
+   "barMaterial": 1
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/barricade/sandbags": {
+  "vars": {
+   "name": "sandbags",
+   "desc": "Bags of sand. Self explanatory.",
+   "icon": "icons/obj/smooth_structures/sandbags.dmi",
+   "iconState": "sandbags",
+   "maxIntegrity": 280,
+   "projPassRate": 20,
+   "passFlags": 64,
+   "barMaterial": 3,
+   "climbable": true,
+   "smooth": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/barricade/sandbags"
+    },
+    {
+     "$type": "/turf/closed/wall"
+    },
+    {
+     "$type": "/turf/closed/wall/r_wall"
+    },
+    {
+     "$type": "/obj/structure/falsewall"
+    },
+    {
+     "$type": "/obj/structure/falsewall/reinforced"
+    },
+    {
+     "$type": "/turf/closed/wall/rust"
+    },
+    {
+     "$type": "/turf/closed/wall/r_wall/rust"
+    },
+    {
+     "$type": "/obj/structure/barricade/security"
+    }
+   ]
+  },
+  "parent": "/obj/structure/barricade"
+ },
+ "/obj/structure/barricade/security": {
+  "vars": {
+   "name": "security barrier",
+   "desc": "A deployable barrier. Provides good cover in fire fights.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "barrier0",
+   "density": false,
+   "anchored": false,
+   "maxIntegrity": 180,
+   "projPassRate": 20,
+   "armor": {
+    "melee": 10,
+    "bullet": 50,
+    "laser": 50,
+    "energy": 50,
+    "bomb": 10,
+    "bio": 100,
+    "rad": 100,
+    "fire": 10,
+    "acid": 0
+   },
+   "deployTime": 40,
+   "deployMessage": true
+  },
+  "parent": "/obj/structure/barricade"
+ },
+ "/obj/structure/barricade/security/ctf": {
+  "vars": {
+   "name": "barrier",
+   "desc": "A barrier. Provides cover in fire fights.",
+   "deployTime": 0,
+   "deployMessage": 0
+  },
+  "parent": "/obj/structure/barricade/security"
+ },
+ "/obj/structure/barricade/security/murderdome": {
+  "vars": {
+   "name": "respawnable barrier",
+   "desc": "A barrier. Provides cover in firefights.",
+   "deployTime": 0,
+   "deployMessage": 0
+  },
+  "parent": "/obj/structure/barricade/security"
+ },
+ "/obj/structure/barricade/slime": {
+  "vars": {
+   "name": "gelatinous barrier",
+   "desc": "A huge chunk of grey slime. Bullets might get stuck in it.",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "slimebarrier",
+   "projPassRate": 40,
+   "maxIntegrity": 60
+  },
+  "parent": "/obj/structure/barricade"
+ },
+ "/obj/structure/barricade/wooden": {
+  "vars": {
+   "name": "wooden barricade",
+   "desc": "This space is blocked off by a wooden barricade.",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "woodenbarricade",
+   "barMaterial": 2,
+   "dropAmount": 3
+  },
+  "parent": "/obj/structure/barricade"
+ },
+ "/obj/structure/barricade/wooden/crude": {
+  "vars": {
+   "name": "crude plank barricade",
+   "desc": "This space is blocked off by a crude assortment of planks.",
+   "iconState": "woodenbarricade-old",
+   "dropAmount": 1,
+   "maxIntegrity": 50,
+   "projPassRate": 65
+  },
+  "parent": "/obj/structure/barricade/wooden"
+ },
+ "/obj/structure/barricade/wooden/crude/snow": {
+  "vars": {
+   "desc": "This space is blocked off by a crude assortment of planks. It seems to be covered in a layer of snow.",
+   "iconState": "woodenbarricade-snow-old",
+   "maxIntegrity": 75
+  },
+  "parent": "/obj/structure/barricade/wooden/crude"
+ },
+ "/obj/structure/barricade/wooden/snowed": {
+  "vars": {
+   "name": "crude plank barricade",
+   "desc": "This space is blocked off by a wooden barricade. It seems to be covered in a layer of snow.",
+   "iconState": "woodenbarricade-snow",
+   "maxIntegrity": 125
+  },
+  "parent": "/obj/structure/barricade/wooden"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "/obj/machinery/porta_turret_construct": {
+  "vars": {
+   "name": "turret frame",
+   "icon": "icons/obj/turrets.dmi",
+   "iconState": "turret_frame",
+   "desc": "An unfinished covered turret frame.",
+   "anchored": false,
+   "density": true,
+   "buildStep": 0,
+   "finishName": "turret",
+   "installedGun": null
+  },
+  "parent": "/obj/machinery"
+ }
+}

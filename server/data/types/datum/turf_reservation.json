@@ -1,0 +1,22 @@
+{
+ "/datum/turf_reservation": {
+  "vars": {
+   "reservedTurfs": [],
+   "width": 0,
+   "height": 0,
+   "wipeReservationOnRelease": true,
+   "turfType": {
+    "$type": "/turf/open/space"
+   }
+  },
+  "parent": "/datum"
+ },
+ "/datum/turf_reservation/transit": {
+  "vars": {
+   "turfType": {
+    "$type": "/turf/open/space/transit"
+   }
+  },
+  "parent": "/datum/turf_reservation"
+ }
+}

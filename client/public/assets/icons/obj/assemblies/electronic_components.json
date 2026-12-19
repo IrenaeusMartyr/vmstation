@@ -1,0 +1,787 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "template": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "addition": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "subtraction": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "multiplication": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "division": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "exponent": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "modulo": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "square_root": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sine": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cosine": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tangent": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cosecant": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cotangent": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secant": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "round": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "absolute": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "average": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pi": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "random": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "memory": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "memory4": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "memory8": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "memory16": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "equal": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "not_equal": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "less_than": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greater_than": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "less_than_or_equal": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "greater_than_or_equal": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "not": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "and": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "or": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sr_nor": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jklatch": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gated_d": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "button": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toggle_button": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "numberpad": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "textpad": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "colorpad": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "listpad": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "card_reader": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "led": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screen": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screen_medium": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screen_large": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "internalbm": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gps": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "recorder": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "medscan": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medscan_adv": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    1.0
+   ]
+  },
+  "signal": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "speaker": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locomotion": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "locomotion_simple": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "video_camera": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mux2": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mux4": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mux8": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mux16": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dmux2": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dmux4": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dmux8": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dmux16": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "split": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "join": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "constr": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "constr8": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deconstr": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deconstr8": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tick-f": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "tick-m": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "tick-s": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "clock": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    15.0,
+    15.0,
+    15.0,
+    15.0
+   ]
+  },
+  "delay": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "delay-50": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    8.3,
+    8.3,
+    8.3,
+    8.3,
+    8.3,
+    8.3
+   ]
+  },
+  "delay-20": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3
+   ]
+  },
+  "delay-10": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.6,
+    1.6,
+    1.6,
+    1.6,
+    1.6,
+    1.6
+   ]
+  },
+  "delay-5": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    0.83,
+    0.83,
+    0.83,
+    0.83,
+    0.83,
+    0.83
+   ]
+  },
+  "delay-1": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    0.16,
+    0.16,
+    0.16,
+    0.16,
+    0.16,
+    0.16
+   ]
+  },
+  "tile": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "uppercase": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lowercase": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "num-string": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "string-num": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hsv-hex": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rgb-hex": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ref-string": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ascii-string": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "string-ascii": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "light": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "light_adv": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent_pump": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent_filter": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "injector": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent_storage": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent_storage_big": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reagent_storage_cryo": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "reagent_scan": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smoke": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "chemical_cell": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "solar_cell": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "power_transmitter": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "power_relay": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_mob": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_humanoid": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_obj": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_item": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_machinery": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_structure": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "filter_custom": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sensor_accelerometer": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sensor_ir": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sensor_proxy": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grenade": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespace": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "pressure_plate": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "externalbm": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shocker": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grabber": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manipulator": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plant_m": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "manip_base": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heater": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pull_claw": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "signalsc": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "blender": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wire_node": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

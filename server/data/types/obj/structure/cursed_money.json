@@ -1,0 +1,13 @@
+{
+ "/obj/structure/cursed_money": {
+  "vars": {
+   "name": "bag of money",
+   "desc": "RICH! YES! YOU KNEW IT WAS WORTH IT! YOU'RE RICH! RICH! RICH!",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "moneybag",
+   "anchored": false,
+   "density": true
+  },
+  "parent": "/obj/structure"
+ }
+}

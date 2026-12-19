@@ -1,0 +1,18 @@
+{
+ "/obj/machinery/spaceship_navigation_beacon": {
+  "vars": {
+   "name": "Bluespace Navigation Gigabeacon",
+   "desc": "A device that creates a bluespace anchor that allow ships jump near to it.",
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "core",
+   "usePower": 1,
+   "idlePowerUsage": 0,
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/spaceship_navigation_beacon"
+   },
+   "locked": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

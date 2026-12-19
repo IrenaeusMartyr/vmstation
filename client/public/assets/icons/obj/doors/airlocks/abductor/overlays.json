@@ -1,0 +1,100 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "welded": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_opening": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_closing": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_bolts": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_denied": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closed": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_open": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_opening": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_closing": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c1": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c2": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c3": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sparks_damaged": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    17.0
+   ]
+  },
+  "sparks_open": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

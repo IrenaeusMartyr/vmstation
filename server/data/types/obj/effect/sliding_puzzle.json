@@ -1,0 +1,46 @@
+{
+ "/obj/effect/sliding_puzzle": {
+  "vars": {
+   "name": "Sliding puzzle generator",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "syndballoon",
+   "invisibility": 101,
+   "anchored": true,
+   "floorType": {
+    "$type": "/turf/open/floor/vault"
+   },
+   "finished": false,
+   "rewardType": {
+    "$type": "/obj/item/reagent_containers/food/snacks/cookie"
+   },
+   "elementType": {
+    "$type": "/obj/structure/puzzle_element"
+   },
+   "autoSetup": true
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/sliding_puzzle/admin": {
+  "vars": {
+   "autoSetup": false
+  },
+  "parent": "/obj/effect/sliding_puzzle"
+ },
+ "/obj/effect/sliding_puzzle/lavaland": {
+  "vars": {
+   "rewardType": {
+    "$type": "/obj/structure/closet/crate/necropolis/puzzle"
+   }
+  },
+  "parent": "/obj/effect/sliding_puzzle"
+ },
+ "/obj/effect/sliding_puzzle/prison": {
+  "vars": {
+   "autoSetup": false,
+   "elementType": {
+    "$type": "/obj/structure/puzzle_element/prison"
+   }
+  },
+  "parent": "/obj/effect/sliding_puzzle"
+ }
+}

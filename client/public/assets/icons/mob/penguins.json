@@ -1,0 +1,52 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "penguin": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "penguin_shamebrero": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "penguin_dead": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "penguin_dead_blood": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "penguin_baby": {
+   "offset": 10,
+   "dirs": 4,
+   "frames": 1
+  },
+  "penguin_baby_dead": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "penguin_baby_dead_blood": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "penguin_egg": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "penguin_egg_broken": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

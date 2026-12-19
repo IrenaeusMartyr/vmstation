@@ -1,0 +1,235 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 18,
+ "states": {
+  "engineering_pod": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    25.0,
+    2.0
+   ]
+  },
+  "key": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pussywagon": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pussywagon:move": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "keyjanitor": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pussywagon_destroyed": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "upgrade": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart_buffer": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cart_garbage": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "keysec": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "secway": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "secway:move": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "atv": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "atv:move": {
+   "offset": 69,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    1.0
+   ]
+  },
+  "atvcover": {
+   "offset": 85,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skateboard:move": {
+   "offset": 89,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "skateboard": {
+   "offset": 97,
+   "dirs": 4,
+   "frames": 1
+  },
+  "scooter_frame": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scooter:move": {
+   "offset": 102,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "scooter": {
+   "offset": 110,
+   "dirs": 4,
+   "frames": 1
+  },
+  "oar": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bicycle": {
+   "offset": 115,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clowncar": {
+   "offset": 119,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clowncar:move": {
+   "offset": 123,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "clowncar_fire": {
+   "offset": 131,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clowncar_recoil": {
+   "offset": 135,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clowncar_tofire": {
+   "offset": 139,
+   "dirs": 4,
+   "frames": 18,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "clowncar_fromfire": {
+   "offset": 211,
+   "dirs": 4,
+   "frames": 18,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "wheelchair": {
+   "offset": 283,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wheelchair_overlay": {
+   "offset": 287,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

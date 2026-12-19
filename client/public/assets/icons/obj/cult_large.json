@@ -1,0 +1,45 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 4,
+ "states": {
+  "shell_narsie_black": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shell_narsie_grey": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shell_narsie_activation": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "shell_narsie_active": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "/obj/machinery/launchpad": {
+  "vars": {
+   "name": "bluespace launchpad",
+   "desc": "A bluespace pad able to thrust matter through bluespace, teleporting it to or from nearby locations.",
+   "icon": "icons/obj/telescience.dmi",
+   "iconState": "lpad-idle",
+   "usePower": true,
+   "idlePowerUsage": 200,
+   "activePowerUsage": 2500,
+   "hudPossible": [
+    "22"
+   ],
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/launchpad"
+   },
+   "iconTeleport": "lpad-beam",
+   "stationary": true,
+   "displayName": "Launchpad",
+   "teleportSpeed": 35,
+   "range": 15,
+   "teleporting": false,
+   "powerEfficiency": 1,
+   "xOffset": 0,
+   "yOffset": 0,
+   "indicatorIcon": "launchpad_target"
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/launchpad/briefcase": {
+  "vars": {
+   "name": "briefcase launchpad",
+   "desc": "A portable bluespace pad able to thrust matter through bluespace, teleporting it to or from nearby locations. Controlled via remote.",
+   "iconState": "blpad-idle",
+   "iconTeleport": "blpad-beam",
+   "anchored": false,
+   "usePower": false,
+   "idlePowerUsage": 0,
+   "activePowerUsage": 0,
+   "teleportSpeed": 20,
+   "range": 8,
+   "stationary": false,
+   "closed": true
+  },
+  "parent": "/obj/machinery/launchpad"
+ }
+}

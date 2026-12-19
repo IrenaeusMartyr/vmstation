@@ -1,0 +1,29 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 4,
+ "states": {
+  "beam_splash_e": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "beam_splash_w": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

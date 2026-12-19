@@ -1,0 +1,77 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "backwall": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frontwalltop": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frontwallbottom": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frontwallbottomrear": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reartire": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "topdoor": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bottomdoor": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fronttire": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hoodbottom": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hoodtop": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wheredahoodat": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "backseat": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "driverseat": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

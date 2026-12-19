@@ -1,0 +1,15 @@
+{
+ "/obj/structure/opacity_blocker": {
+  "vars": {
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "gate_blocker",
+   "layer": 4.3,
+   "pixelX": -32,
+   "pixelY": -32,
+   "mouseOpacity": 0,
+   "opacity": true,
+   "anchored": true
+  },
+  "parent": "/obj/structure"
+ }
+}

@@ -1,0 +1,99 @@
+{
+  "name": "cargo_box",
+  "size": [7, 12, 1],
+  "keys": {
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "e": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "f": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 4, "id": "QMLoad2"}},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "QMLoaddoor2", "name": "supply dock loading door"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Supply Shuttle Airlock", "reqAccessTxt": "31"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "h": [
+      {"type": "/obj/machinery/button/door", "vars": {"id": "QMLoaddoor2", "name": "Loading Doors", "pixelX": 24, "pixelY": 8}},
+      {"type": "/obj/machinery/button/door", "vars": {"id": "QMLoaddoor", "name": "Loading Doors", "pixelX": 24, "pixelY": -8}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "i": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Supply Shuttle Airlock", "reqAccessTxt": "31"}},
+      {"type": "/obj/docking_port/mobile/supply"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 8, "id": "QMLoad"}},
+      {"type": "/obj/machinery/door/poddoor", "vars": {"id": "QMLoaddoor", "name": "supply dock loading door"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "l": [
+      {"type": "/turf/closed/wall/mineral/titanium/interior"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "q": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "s": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "t": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/left"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "u": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "v": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/right"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "w": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/supply"}
+    ],
+    "x": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/supply"}
+    ]
+  },
+  "levels": [
+    [
+      "b b b b b b b",
+      "b e e w e e b",
+      "b e e e e e b",
+      "b e e e e e f",
+      "b e e e e e g",
+      "b x e e e h b",
+      "b e e e e e i",
+      "b e e e e e j",
+      "b e e e e e b",
+      "b l e e e l b",
+      "b b q q q b b",
+      "s t u u u v s"
+    ]
+  ]
+}

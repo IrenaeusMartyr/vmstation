@@ -1,0 +1,377 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 21,
+ "states": {
+  "glasses_thin": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sun_thin": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "meson": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "thermal": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "material": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blindfold": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blindfoldwhite": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monocle_old": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "eyepatch": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "thermoncle": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "laforge": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gglasses_thin": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "night": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "sun": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "healthhud": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "securityhud": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monocle": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sunhudsec": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "purple": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "thermalimplants": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "jensenshades": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bigsunglasses": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "welding-g": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "welding-gup": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "healthhudnight": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "securityhudnight": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "hudpatch": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nvgmeson": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cold": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "heat": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "garb": {
+   "offset": 152,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gars": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 1
+  },
+  "supergarb": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 1
+  },
+  "supergars": {
+   "offset": 164,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gar": {
+   "offset": 168,
+   "dirs": 4,
+   "frames": 1
+  },
+  "garm": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 1
+  },
+  "supergar": {
+   "offset": 176,
+   "dirs": 4,
+   "frames": 1
+  },
+  "diagnostichudnight": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "diagnostichud": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wraith_specs": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wraith_specsup": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "judicial_visor_0": {
+   "offset": 200,
+   "dirs": 4,
+   "frames": 1
+  },
+  "judicial_visor_1": {
+   "offset": 204,
+   "dirs": 4,
+   "frames": 1
+  },
+  "godeye": {
+   "offset": 208,
+   "dirs": 4,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "doublegodeye": {
+   "offset": 272,
+   "dirs": 4,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "orangeglasses": {
+   "offset": 336,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glasses": {
+   "offset": 340,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hipster_glasses": {
+   "offset": 344,
+   "dirs": 4,
+   "frames": 1
+  },
+  "medsechud": {
+   "offset": 348,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    4.0,
+    0.5
+   ]
+  },
+  "redglasses": {
+   "offset": 356,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "jamjar_glasses": {
+   "offset": 372,
+   "dirs": 4,
+   "frames": 1
+  },
+  "circle_glasses": {
+   "offset": 376,
+   "dirs": 4,
+   "frames": 1
+  },
+  "trayson-": {
+   "offset": 380,
+   "dirs": 4,
+   "frames": 1
+  },
+  "trayson-meson": {
+   "offset": 384,
+   "dirs": 4,
+   "frames": 1
+  },
+  "trayson-t-ray": {
+   "offset": 388,
+   "dirs": 4,
+   "frames": 1
+  },
+  "trayson-radiation": {
+   "offset": 392,
+   "dirs": 4,
+   "frames": 1
+  },
+  "trayson-shuttle": {
+   "offset": 396,
+   "dirs": 4,
+   "frames": 1
+  },
+  "prismglasses": {
+   "offset": 400,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sunhuddiag": {
+   "offset": 404,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sunhudmed": {
+   "offset": 408,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "/datum/datacore": {
+  "vars": {
+   "medicalPrintCount": 0,
+   "securityPrintCount": 0,
+   "securityCrimeCounter": 0
+  },
+  "parent": "/datum"
+ }
+}

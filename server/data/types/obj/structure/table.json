@@ -1,0 +1,332 @@
+{
+ "/obj/structure/table": {
+  "vars": {
+   "name": "table",
+   "desc": "A square piece of metal standing on four metal legs. It can not move.",
+   "icon": "icons/obj/smooth_structures/table.dmi",
+   "iconState": "table",
+   "density": true,
+   "anchored": true,
+   "layer": 2.8,
+   "climbable": true,
+   "passFlags": 64,
+   "frame": {
+    "$type": "/obj/structure/table_frame"
+   },
+   "framestack": {
+    "$type": "/obj/item/stack/rods"
+   },
+   "buildstack": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "busy": false,
+   "buildstackamount": 1,
+   "framestackamount": 2,
+   "deconstructionReady": 1,
+   "maxIntegrity": 100,
+   "integrityFailure": 30,
+   "smooth": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/table"
+    },
+    {
+     "$type": "/obj/structure/table/reinforced"
+    }
+   ]
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/table/abductor": {
+  "vars": {
+   "name": "alien table",
+   "desc": "Advanced flat surface technology at work!",
+   "icon": "icons/obj/smooth_structures/alien_table.dmi",
+   "iconState": "alien_table",
+   "buildstack": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   },
+   "framestack": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   },
+   "buildstackamount": 1,
+   "framestackamount": 1,
+   "canSmoothWith": null,
+   "frame": {
+    "$type": "/obj/structure/table_frame/abductor"
+   }
+  },
+  "parent": "/obj/structure/table"
+ },
+ "/obj/structure/table/abductor/wabbajack": {
+  "vars": {
+   "name": "wabbajack altar",
+   "desc": "Whether you're sleeping or waking, it's going to be quite chaotic.",
+   "maxIntegrity": 1000,
+   "verbSay": "chants",
+   "sleepers": [],
+   "neverSpoken": true,
+   "flags1": 128
+  },
+  "parent": "/obj/structure/table/abductor"
+ },
+ "/obj/structure/table/abductor/wabbajack/left": {
+  "vars": {
+   "desc": "You sleep so it may wake."
+  },
+  "parent": "/obj/structure/table/abductor/wabbajack"
+ },
+ "/obj/structure/table/abductor/wabbajack/right": {
+  "vars": {
+   "desc": "It wakes so you may sleep."
+  },
+  "parent": "/obj/structure/table/abductor/wabbajack"
+ },
+ "/obj/structure/table/bronze": {
+  "vars": {
+   "name": "bronze table",
+   "desc": "A solid table made out of bronze.",
+   "icon": "icons/obj/smooth_structures/brass_table.dmi",
+   "iconState": "brass_table",
+   "resistanceFlags": 34,
+   "buildstack": {
+    "$type": "/obj/item/stack/tile/bronze"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/table/reinforced/brass"
+    },
+    {
+     "$type": "/obj/structure/table/bronze"
+    }
+   ]
+  },
+  "parent": "/obj/structure/table"
+ },
+ "/obj/structure/table/glass": {
+  "vars": {
+   "name": "glass table",
+   "desc": "What did I say about leaning on the glass tables? Now you need surgery.",
+   "icon": "icons/obj/smooth_structures/glass_table.dmi",
+   "iconState": "glass_table",
+   "buildstack": {
+    "$type": "/obj/item/stack/sheet/glass"
+   },
+   "canSmoothWith": null,
+   "maxIntegrity": 70,
+   "resistanceFlags": 32,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 100
+   },
+   "debris": []
+  },
+  "parent": "/obj/structure/table"
+ },
+ "/obj/structure/table/optable": {
+  "vars": {
+   "name": "operating table",
+   "desc": "Used for advanced medical procedures.",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "optable",
+   "buildstack": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   },
+   "smooth": 0,
+   "canBuckle": 1,
+   "buckleLying": -1,
+   "buckleRequiresRestraints": 1,
+   "patient": null,
+   "computer": null
+  },
+  "parent": "/obj/structure/table"
+ },
+ "/obj/structure/table/optable/abductor": {
+  "vars": {
+   "name": "alien operating table",
+   "desc": "Used for alien medical procedures. The surface is covered in tiny spines.",
+   "frame": {
+    "$type": "/obj/structure/table_frame/abductor"
+   },
+   "buildstack": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   },
+   "framestack": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   },
+   "buildstackamount": 1,
+   "framestackamount": 1,
+   "icon": "icons/obj/abductor.dmi",
+   "iconState": "bed",
+   "canBuckle": 1
+  },
+  "parent": "/obj/structure/table/optable"
+ },
+ "/obj/structure/table/reinforced": {
+  "vars": {
+   "name": "reinforced table",
+   "desc": "A reinforced version of the four legged table.",
+   "icon": "icons/obj/smooth_structures/reinforced_table.dmi",
+   "iconState": "r_table",
+   "deconstructionReady": 0,
+   "buildstack": {
+    "$type": "/obj/item/stack/sheet/plasteel"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/table/reinforced"
+    },
+    {
+     "$type": "/obj/structure/table"
+    }
+   ],
+   "maxIntegrity": 200,
+   "integrityFailure": 50,
+   "armor": {
+    "melee": 10,
+    "bullet": 30,
+    "laser": 30,
+    "energy": 100,
+    "bomb": 20,
+    "bio": 0,
+    "rad": 0,
+    "fire": 80,
+    "acid": 70
+   }
+  },
+  "parent": "/obj/structure/table"
+ },
+ "/obj/structure/table/reinforced/brass": {
+  "vars": {
+   "name": "brass table",
+   "desc": "A solid, slightly beveled brass table.",
+   "icon": "icons/obj/smooth_structures/brass_table.dmi",
+   "iconState": "brass_table",
+   "resistanceFlags": 34,
+   "frame": {
+    "$type": "/obj/structure/table_frame/brass"
+   },
+   "framestack": {
+    "$type": "/obj/item/stack/tile/brass"
+   },
+   "buildstack": {
+    "$type": "/obj/item/stack/tile/brass"
+   },
+   "framestackamount": 1,
+   "buildstackamount": 1,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/table/reinforced/brass"
+    },
+    {
+     "$type": "/obj/structure/table/bronze"
+    }
+   ]
+  },
+  "parent": "/obj/structure/table/reinforced"
+ },
+ "/obj/structure/table/survival_pod": {
+  "vars": {
+   "icon": "icons/obj/lavaland/survival_pod.dmi",
+   "iconState": "table",
+   "smooth": 0
+  },
+  "parent": "/obj/structure/table"
+ },
+ "/obj/structure/table/wood": {
+  "vars": {
+   "name": "wooden table",
+   "desc": "Do not apply fire to this. Rumour says it burns easily.",
+   "icon": "icons/obj/smooth_structures/wood_table.dmi",
+   "iconState": "wood_table",
+   "frame": {
+    "$type": "/obj/structure/table_frame/wood"
+   },
+   "framestack": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "buildstack": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "resistanceFlags": 4,
+   "maxIntegrity": 70,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/table/wood"
+    },
+    {
+     "$type": "/obj/structure/table/wood/poker"
+    },
+    {
+     "$type": "/obj/structure/table/wood/bar"
+    }
+   ]
+  },
+  "parent": "/obj/structure/table"
+ },
+ "/obj/structure/table/wood/bar": {
+  "vars": {
+   "resistanceFlags": 35,
+   "flags1": 128,
+   "maxIntegrity": 1000,
+   "bootDir": 1
+  },
+  "parent": "/obj/structure/table/wood"
+ },
+ "/obj/structure/table/wood/fancy": {
+  "vars": {
+   "name": "fancy table",
+   "desc": "A standard metal table frame covered with an amazingly fancy, patterned cloth.",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "fancy_table",
+   "frame": {
+    "$type": "/obj/structure/table_frame"
+   },
+   "framestack": {
+    "$type": "/obj/item/stack/rods"
+   },
+   "buildstack": {
+    "$type": "/obj/item/stack/tile/carpet"
+   },
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/table/wood/fancy"
+    },
+    {
+     "$type": "/obj/structure/table/wood/fancy/black"
+    }
+   ],
+   "smoothIcon": "icons/obj/smooth_structures/fancy_table.dmi"
+  },
+  "parent": "/obj/structure/table/wood"
+ },
+ "/obj/structure/table/wood/fancy/black": {
+  "vars": {
+   "iconState": "fancy_table_black",
+   "buildstack": {
+    "$type": "/obj/item/stack/tile/carpet/black"
+   },
+   "smoothIcon": "icons/obj/smooth_structures/fancy_table_black.dmi"
+  },
+  "parent": "/obj/structure/table/wood/fancy"
+ },
+ "/obj/structure/table/wood/poker": {
+  "vars": {
+   "name": "gambling table",
+   "desc": "A seedy table for seedy dealings in seedy places.",
+   "icon": "icons/obj/smooth_structures/poker_table.dmi",
+   "iconState": "poker_table",
+   "buildstack": {
+    "$type": "/obj/item/stack/tile/carpet"
+   }
+  },
+  "parent": "/obj/structure/table/wood"
+ }
+}

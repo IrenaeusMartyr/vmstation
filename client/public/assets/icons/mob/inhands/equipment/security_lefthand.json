@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "flashtool": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flashbang": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "handcuff": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "baton": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "classic_baton": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "jackboots": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "seclite": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cuff_white": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pepperspray": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emp": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "smoke": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

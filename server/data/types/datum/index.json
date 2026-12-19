@@ -1,0 +1,10 @@
+{
+ "/datum": {
+  "vars": {
+   "signalEnabled": false,
+   "datumFlags": 0,
+   "lastFindReferences": 0
+  },
+  "parent": null
+ }
+}

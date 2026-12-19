@@ -1,0 +1,180 @@
+<!-- imported from https://tgstation13.org/wiki/Mood (revision 21765 of 2018-03-21, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Moodlets"><span class="tocnumber">1</span> <span class="toctext">Moodlets</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#Mood_Thresholds"><span class="tocnumber">2</span> <span class="toctext">Mood Thresholds</span></a>
+</li>
+<li class="toclevel-1 tocsection-3"><a href="#Sanity_Thresholds"><span class="tocnumber">3</span> <span class="toctext">Sanity Thresholds</span></a>
+</li>
+<li class="toclevel-1 tocsection-4"><a href="#Sanity_Effects"><span class="tocnumber">4</span> <span class="toctext">Sanity Effects</span></a>
+</li>
+</ul>
+</div>
+
+<h2><span id="Mood_.26_Sanity"></span><span class="mw-headline" id="Mood_&amp;_Sanity">Mood &amp; Sanity</span></h2>
+<p><b>Mood</b> reflects how happy your character is in Space Station 13, and changes dynamically based on things that happen to or around you that would realistically impact it. Mood has significant effects on gameplay; as bad mood will decrease, and good mood will increase your sanity. <b>Sanity</b> has various effects depending on its state. Good sanity has effects such as making you hungry less fast, and allowing you to perform certain actions faster. However, if your sanity is low, you might have trouble focusing, perform actions more slowly, and even walk at a shuffle.
+</p><p>You can see the current status of your character by clicking on the HUD icon on your screen which resembles a face.
+</p><p><a href="/wiki/images/MoodExplained.png" class="image"><img alt="MoodExplained.png" src="/wiki/images/MoodExplained.png" width="897" height="560" /></a>
+</p>
+<h2><span class="mw-headline" id="Moodlets">Moodlets</span></h2>
+<p>A mood event is called a <i>moodlet</i>. In simple terms, your overall mood is directly related to the moodlets you have. Each moodlet has a modifier and sometimes a time; modifiers are the amount of mood that the event will add or remove, and it will do these for as long as its time has not expired, or the event hasn't ended. For instance, if a moodlet has a modifier of +1 for 3 minutes, you will have that slight boost to your mood for three minutes, but once this time has ended, you will not, or if you enter an ugly room, you will gain a bad moodlet until you leave the room.
+</p><p>Many actions and factors play into different moodlets, from something as simple as petting a corgi to something more complex like how filthy your surroundings are. As a rule of thumb, taking care of yourself and treating your body well will make you happier, while neglecting needs such as hunger and getting very hurt will make you sad.
+</p><p>Some traits also modify moods in some way. Jolly and Depressed will make you randomly happier or sadder with no prompting, and Apathetic will reduce all mood impacts by 20%.
+</p>
+<h2><span class="mw-headline" id="Mood_Thresholds">Mood Thresholds</span></h2>
+<p>There are nine different mood thresholds that allow you to see your general morale state as an icon on your HUD:
+</p>
+<table class="wikitable" border="3" cellspacing="0" cellpadding="5">
+<tr>
+<th style="background-color:#DDDDDD;" width="32px">Icon
+</th>
+<th style="background-color:#DDDDDD;" width="80px">Name
+</th>
+<th style="background-color:#DDDDDD;" width="140px">Threshold
+</th>
+<th style="background-color:#DDDDDD;" width="100px">Sanity Change / tick
+</th></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodDepressed.png" class="image"><img alt="MoodDepressed.png" src="/wiki/images/MoodDepressed.png" width="32" height="32" /></a>
+</th>
+<td>Depressed
+</td>
+<td>&lt;=-20
+</td>
+<td>-0.4
+</td></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodVerySad.png" class="image"><img alt="MoodVerySad.png" src="/wiki/images/MoodVerySad.png" width="32" height="32" /></a>
+</th>
+<td>Very Sad
+</td>
+<td>-20 to -15
+</td>
+<td>-0.25
+</td></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodSad.png" class="image"><img alt="MoodSad.png" src="/wiki/images/MoodSad.png" width="32" height="32" /></a>
+</th>
+<td>Sad
+</td>
+<td>-15 to -10
+</td>
+<td>-0.15
+</td></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodMeh.png" class="image"><img alt="MoodMeh.png" src="/wiki/images/MoodMeh.png" width="32" height="32" /></a>
+</th>
+<td>Down
+</td>
+<td>-10 to -3
+</td>
+<td>-0.05
+</td></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodNeutral.png" class="image"><img alt="MoodNeutral.png" src="/wiki/images/MoodNeutral.png" width="32" height="32" /></a>
+</th>
+<td>Neutral
+</td>
+<td>-3 to 2
+</td>
+<td>0.1
+</td></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodHappy.png" class="image"><img alt="MoodHappy.png" src="/wiki/images/MoodHappy.png" width="32" height="32" /></a>
+</th>
+<td>Content
+</td>
+<td>2 to 6
+</td>
+<td>0.15
+</td></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodPleased.png" class="image"><img alt="MoodPleased.png" src="/wiki/images/MoodPleased.png" width="32" height="32" /></a>
+</th>
+<td>Happy
+</td>
+<td>6 to 10
+</td>
+<td>0.2
+</td></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodVeryHappy.png" class="image"><img alt="MoodVeryHappy.png" src="/wiki/images/MoodVeryHappy.png" width="32" height="32" /></a>
+</th>
+<td>Very Happy
+</td>
+<td>10 to 15
+</td>
+<td>0.25
+</td></tr>
+<tr style="text-align: center;">
+<th><a href="/wiki/images/MoodEcstatic.png" class="image"><img alt="MoodEcstatic.png" src="/wiki/images/MoodEcstatic.png" width="32" height="32" /></a>
+</th>
+<td>Ecstatic
+</td>
+<td>&gt;=15
+</td>
+<td>0.4
+</td></tr>
+</table>
+<h2><span class="mw-headline" id="Sanity_Thresholds">Sanity Thresholds</span></h2>
+<p>Similar to mood, Sanity has 6 thresholds which can be reached.
+</p>
+<table class="wikitable" border="3" cellspacing="0" cellpadding="5">
+<tr>
+<th style="background-color:#DDDDDD;" width="40x">Name
+</th>
+<th style="background-color:#DDDDDD;" width="80px">Threshold
+</th>
+<th style="background-color:#DDDDDD;" width="140px">Description Ingame
+</th></tr>
+<tr style="text-align: center;">
+<td>Insane
+</td>
+<td>&lt;25
+</td>
+<td>AHAHAHAHAHAHAHAHAHAH!!
+</td></tr>
+<tr style="text-align: center;">
+<td>Crazy
+</td>
+<td>25 to 50
+</td>
+<td>I'm freaking out!!
+</td></tr>
+<tr style="text-align: center;">
+<td>Unstable
+</td>
+<td>50 to 75
+</td>
+<td>I'm feeling a little bit unhinged...
+</td></tr>
+<tr style="text-align: center;">
+<td>Disturbed
+</td>
+<td>75 to 100
+</td>
+<td>I have felt quite decent lately.
+</td></tr>
+<tr style="text-align: center;">
+<td>Neutral
+</td>
+<td>100 to 125
+</td>
+<td>I have been feeling great lately!
+</td></tr>
+<tr style="text-align: center;">
+<td>Great
+</td>
+<td>125&lt;
+</td>
+<td>My mind feels like a temple!
+</td></tr>
+</table>
+<h2><span class="mw-headline" id="Sanity_Effects">Sanity Effects</span></h2>
+<p>Sanity has notable effects on your character:
+</p>
+<ul><li>Very sad characters will move more slowly.</li>
+<li>The screen will become progressively more blurred as you become more sad, to represent inability to focus.</li>
+<li>Action speeds vary with mood, up to a maximum of -25% speed for the severely depressed and +10% speed for the very happy.</li>
+<li>Hunger rate is proportional to mood. Depression will spurn you to eat more, while contentedness will make you eat less.</li></ul>

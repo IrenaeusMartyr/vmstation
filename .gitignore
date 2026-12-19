@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+server/data/runtime/
+logs/
+.env.local
+.env.local.bak
+.env.*.local
+.DS_Store
+*.tsbuildinfo
+wiki/pages/Changelog.md
+.wiki-import-cache/
+__pycache__/
+*.pyc
+tools/map-editor/code_types.json
+build/out/

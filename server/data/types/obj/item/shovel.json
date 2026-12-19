@@ -1,0 +1,46 @@
+{
+ "/obj/item/shovel": {
+  "vars": {
+   "name": "shovel",
+   "desc": "A large tool for digging and moving dirt.",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "shovel",
+   "lefthandFile": "icons/mob/inhands/equipment/mining_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/mining_righthand.dmi",
+   "flags1": 32,
+   "slotFlags": 512,
+   "force": 8,
+   "toolBehaviour": "shovel",
+   "toolspeed": 1,
+   "usesound": "sound/effects/shovel_dig.ogg",
+   "throwforce": 4,
+   "itemState": "shovel",
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 50
+   },
+   "attackVerb": [
+    "bashed",
+    "bludgeoned",
+    "thrashed",
+    "whacked"
+   ],
+   "sharpness": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/shovel/spade": {
+  "vars": {
+   "name": "spade",
+   "desc": "A small tool for digging and moving dirt.",
+   "iconState": "spade",
+   "itemState": "spade",
+   "lefthandFile": "icons/mob/inhands/equipment/hydroponics_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/hydroponics_righthand.dmi",
+   "force": 5,
+   "throwforce": 7,
+   "wClass": 2
+  },
+  "parent": "/obj/item/shovel"
+ }
+}

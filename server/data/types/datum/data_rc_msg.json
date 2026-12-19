@@ -1,0 +1,13 @@
+{
+ "/datum/data_rc_msg": {
+  "vars": {
+   "recDpt": "Unspecified",
+   "sendDpt": "Unspecified",
+   "message": "Blank",
+   "stamp": "Unstamped",
+   "idAuth": "Unauthenticated",
+   "priority": "Normal"
+  },
+  "parent": "/datum"
+ }
+}

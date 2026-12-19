@@ -1,0 +1,20 @@
+{
+ "/obj/machinery/recharger": {
+  "vars": {
+   "name": "recharger",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "recharger0",
+   "desc": "A charging dock for energy based weaponry.",
+   "usePower": 1,
+   "idlePowerUsage": 4,
+   "activePowerUsage": 250,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/recharger"
+   },
+   "passFlags": 1,
+   "charging": null,
+   "rechargeCoeff": 1
+  },
+  "parent": "/obj/machinery"
+ }
+}

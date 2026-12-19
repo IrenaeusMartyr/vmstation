@@ -1,0 +1,1232 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 19,
+ "states": {
+  "blue slime extract": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue adult slime": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "blue adult slime eat": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "blue baby slime": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "blue baby slime eat": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "blue baby slime dead": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue baby slime dead-nocore": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aslime-pout": {
+   "offset": 11,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aslime-sad": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aslime-angry": {
+   "offset": 19,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aslime-mischevous": {
+   "offset": 23,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aslime-:3": {
+   "offset": 27,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aslime-:33": {
+   "offset": 31,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dark blue slime extract": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark blue adult slime": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "dark blue adult slime eat": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dark blue baby slime": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "dark blue baby slime eat": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dark blue baby slime dead": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark blue baby slime dead-nocore": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "green slime extract": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "green adult slime": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "green adult slime eat": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "green baby slime": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "green baby slime eat": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "green baby slime dead": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "green baby slime dead-nocore": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grey slime extract": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grey adult slime": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "grey adult slime eat": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "grey baby slime": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "grey baby slime eat": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "grey baby slime dead": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grey baby slime dead-nocore": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purple slime extract": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purple adult slime": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "purple adult slime eat": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "purple baby slime": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "purple baby slime eat": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "purple baby slime dead": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purple baby slime dead-nocore": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange slime extract": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange adult slime": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "orange adult slime eat": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "orange baby slime": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "orange baby slime eat": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "orange baby slime dead": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange baby slime dead-nocore": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pink slime extract": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pink adult slime": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pink adult slime eat": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pink baby slime": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pink baby slime eat": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pink baby slime dead": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pink baby slime dead-nocore": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark purple slime extract": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark purple adult slime": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "dark purple adult slime eat": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dark purple baby slime": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "dark purple baby slime eat": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "dark purple baby slime dead": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark purple baby slime dead-nocore": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red slime extract": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red adult slime": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "red adult slime eat": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "red baby slime": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "red baby slime eat": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "red baby slime dead": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red baby slime dead-nocore": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yellow slime extract": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yellow adult slime": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "yellow adult slime eat": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "yellow baby slime": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "yellow baby slime eat": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "yellow baby slime dead": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yellow baby slime dead-nocore": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gold slime extract": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gold adult slime": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "gold adult slime eat": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "gold baby slime": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "gold baby slime eat": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "gold baby slime dead": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gold baby slime dead-nocore": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "metal slime extract": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "metal adult slime": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "metal adult slime eat": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "metal baby slime": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "metal baby slime eat": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "metal baby slime dead": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "metal baby slime dead-nocore": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silver slime extract": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silver adult slime": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "silver adult slime eat": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "silver baby slime": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "silver baby slime eat": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "silver baby slime dead": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "silver baby slime dead-nocore": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "light pink adult slime": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "light pink adult slime eat": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "light pink baby slime": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "light pink baby slime eat": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "light pink baby slime dead": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "light pink baby slime dead-nocore": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "light pink slime extract": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "black adult slime": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "black adult slime eat": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "black baby slime": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "black baby slime eat": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "black baby slime dead": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "black baby slime dead-nocore": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "black slime extract": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainbow adult slime": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "rainbow adult slime eat": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    0.66,
+    0.66,
+    0.66,
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  "rainbow baby slime": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "rainbow baby slime eat": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "rainbow baby slime dead": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainbow baby slime dead-nocore": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainbow slime extract": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adamantine adult slime": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "adamantine adult slime eat": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "adamantine baby slime": {
+   "offset": 220,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "adamantine baby slime eat": {
+   "offset": 222,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "adamantine baby slime dead": {
+   "offset": 224,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adamantine baby slime dead-nocore": {
+   "offset": 225,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adamantine slime extract": {
+   "offset": 226,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oil adult slime": {
+   "offset": 227,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "oil adult slime eat": {
+   "offset": 229,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "oil baby slime": {
+   "offset": 231,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "oil baby slime eat": {
+   "offset": 233,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "oil baby slime dead": {
+   "offset": 235,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oil baby slime dead-nocore": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oil slime extract": {
+   "offset": 237,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespace slime extract": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespace adult slime": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0
+   ]
+  },
+  "bluespace adult slime eat": {
+   "offset": 267,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "bluespace baby slime": {
+   "offset": 269,
+   "dirs": 1,
+   "frames": 28,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    3.0
+   ]
+  },
+  "bluespace baby slime eat": {
+   "offset": 297,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "bluespace baby slime dead": {
+   "offset": 299,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespace baby slime dead-nocore": {
+   "offset": 300,
+   "dirs": 1,
+   "frames": 1
+  },
+  "platinum slime extract": {
+   "offset": 301,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pyrite slime extract": {
+   "offset": 302,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pyrite adult slime": {
+   "offset": 303,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pyrite adult slime eat": {
+   "offset": 305,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "pyrite baby slime": {
+   "offset": 307,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pyrite baby slime eat": {
+   "offset": 309,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "pyrite baby slime dead": {
+   "offset": 311,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pyrite baby slime dead-nocore": {
+   "offset": 312,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sepia slime extract": {
+   "offset": 313,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sepia adult slime": {
+   "offset": 314,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "sepia adult slime eat": {
+   "offset": 316,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "sepia baby slime": {
+   "offset": 318,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "sepia baby slime eat": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "sepia baby slime dead": {
+   "offset": 322,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sepia baby slime dead-nocore": {
+   "offset": 323,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cerulean slime extract": {
+   "offset": 324,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cerulean adult slime": {
+   "offset": 325,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "cerulean adult slime eat": {
+   "offset": 327,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "cerulean baby slime": {
+   "offset": 329,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "cerulean baby slime eat": {
+   "offset": 331,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "cerulean baby slime dead": {
+   "offset": 333,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cerulean baby slime dead-nocore": {
+   "offset": 334,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

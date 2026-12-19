@@ -1,0 +1,157 @@
+{
+ "/area/holodeck": {
+  "vars": {
+   "name": "Holodeck",
+   "iconState": "Holodeck",
+   "dynamicLighting": 0,
+   "flags1": 0,
+   "hidden": true,
+   "restricted": 0
+  },
+  "parent": "/area"
+ },
+ "/area/holodeck/rec_center": {
+  "vars": {
+   "name": " Recreational Holodeck"
+  },
+  "parent": "/area/holodeck"
+ },
+ "/area/holodeck/rec_center/anthophila": {
+  "vars": {
+   "name": "Holodeck - Anthophila",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/basketball": {
+  "vars": {
+   "name": "Holodeck - Basketball Court"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/beach": {
+  "vars": {
+   "name": "Holodeck - Beach"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/bunker": {
+  "vars": {
+   "name": "Holodeck - Holdout Bunker",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/burn": {
+  "vars": {
+   "name": "Holodeck - Atmospheric Burn Test",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/chapelcourt": {
+  "vars": {
+   "name": "Holodeck - Chapel Courtroom"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/court": {
+  "vars": {
+   "name": "Holodeck - Empty Court"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/dodgeball": {
+  "vars": {
+   "name": "Holodeck - Dodgeball Court"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/firingrange": {
+  "vars": {
+   "name": "Holodeck - Firing Range"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/kobayashi": {
+  "vars": {
+   "name": "Holodeck - Kobayashi Maru"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/lounge": {
+  "vars": {
+   "name": "Holodeck - Lounge"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/medical": {
+  "vars": {
+   "name": "Holodeck - Emergency Medical"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/offline": {
+  "vars": {
+   "name": "Holodeck - Offline"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/pet_lounge": {
+  "vars": {
+   "name": "Holodeck - Pet Park"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/photobooth": {
+  "vars": {
+   "name": "Holodeck - Photobooth"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/refuel": {
+  "vars": {
+   "name": "Holodeck - Refueling Station",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/school": {
+  "vars": {
+   "name": "Holodeck - Anime School"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/spacechess": {
+  "vars": {
+   "name": "Holodeck - Space Chess"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/thunderdome": {
+  "vars": {
+   "name": "Holodeck - Thunderdome Arena"
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/thunderdome1218": {
+  "vars": {
+   "name": "Holodeck - 1218 AD",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/wildlife": {
+  "vars": {
+   "name": "Holodeck - Wildlife Simulation",
+   "restricted": 1
+  },
+  "parent": "/area/holodeck/rec_center"
+ },
+ "/area/holodeck/rec_center/winterwonderland": {
+  "vars": {
+   "name": "Holodeck - Winter Wonderland"
+  },
+  "parent": "/area/holodeck/rec_center"
+ }
+}

@@ -1,0 +1,329 @@
+{
+ "/area/maintenance": {
+  "vars": {
+   "ambientsounds": [
+    "sound/ambience/ambimaint1.ogg",
+    "sound/ambience/ambimaint2.ogg",
+    "sound/ambience/ambimaint3.ogg",
+    "sound/ambience/ambimaint4.ogg",
+    "sound/ambience/ambimaint5.ogg",
+    "sound/voice/lowHiss2.ogg",
+    "sound/voice/lowHiss3.ogg",
+    "sound/voice/lowHiss4.ogg",
+    "sound/ambience/ambitech2.ogg"
+   ],
+   "validTerritory": false
+  },
+  "parent": "/area"
+ },
+ "/area/maintenance/aft": {
+  "vars": {
+   "name": "Aft Maintenance",
+   "iconState": "amaint"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/aft/secondary": {
+  "vars": {
+   "name": "Aft Maintenance",
+   "iconState": "amaint_2"
+  },
+  "parent": "/area/maintenance/aft"
+ },
+ "/area/maintenance/central": {
+  "vars": {
+   "name": "Central Maintenance",
+   "iconState": "maintcentral"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/central/secondary": {
+  "vars": {
+   "name": "Central Maintenance",
+   "iconState": "maintcentral"
+  },
+  "parent": "/area/maintenance/central"
+ },
+ "/area/maintenance/department": {
+  "vars": {},
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/department/bridge": {
+  "vars": {
+   "name": "Bridge Maintenance",
+   "iconState": "maint_bridge"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/cargo": {
+  "vars": {
+   "name": "Cargo Maintenance",
+   "iconState": "maint_cargo"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/chapel": {
+  "vars": {
+   "name": "Chapel Maintenance",
+   "iconState": "maint_chapel"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/chapel/monastery": {
+  "vars": {
+   "name": "Monastery Maintenance",
+   "iconState": "maint_monastery"
+  },
+  "parent": "/area/maintenance/department/chapel"
+ },
+ "/area/maintenance/department/crew_quarters": {
+  "vars": {},
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/crew_quarters/bar": {
+  "vars": {
+   "name": "Bar Maintenance",
+   "iconState": "maint_bar"
+  },
+  "parent": "/area/maintenance/department/crew_quarters"
+ },
+ "/area/maintenance/department/crew_quarters/dorms": {
+  "vars": {
+   "name": "Dormitory Maintenance",
+   "iconState": "maint_dorms"
+  },
+  "parent": "/area/maintenance/department/crew_quarters"
+ },
+ "/area/maintenance/department/electrical": {
+  "vars": {
+   "name": "Electrical Maintenance",
+   "iconState": "maint_electrical"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/engine": {
+  "vars": {
+   "name": "Engineering Maintenance",
+   "iconState": "maint_engi"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/engine/atmos": {
+  "vars": {
+   "name": "Atmospherics Maintenance",
+   "iconState": "maint_atmos"
+  },
+  "parent": "/area/maintenance/department/engine"
+ },
+ "/area/maintenance/department/eva": {
+  "vars": {
+   "name": "EVA Maintenance",
+   "iconState": "maint_eva"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/medical": {
+  "vars": {
+   "name": "Medbay Maintenance",
+   "iconState": "medbay_maint"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/medical/central": {
+  "vars": {
+   "name": "Central Medbay Maintenance",
+   "iconState": "medbay_maint_central"
+  },
+  "parent": "/area/maintenance/department/medical"
+ },
+ "/area/maintenance/department/medical/morgue": {
+  "vars": {
+   "name": "Morgue Maintenance",
+   "iconState": "morgue_maint"
+  },
+  "parent": "/area/maintenance/department/medical"
+ },
+ "/area/maintenance/department/science": {
+  "vars": {
+   "name": "Science Maintenance",
+   "iconState": "maint_sci"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/science/central": {
+  "vars": {
+   "name": "Central Science Maintenance",
+   "iconState": "maint_sci_central"
+  },
+  "parent": "/area/maintenance/department/science"
+ },
+ "/area/maintenance/department/science/xenobiology": {
+  "vars": {
+   "name": "Xenobiology Maintenance",
+   "iconState": "xenomaint",
+   "xenobiologyCompatible": true
+  },
+  "parent": "/area/maintenance/department/science"
+ },
+ "/area/maintenance/department/security": {
+  "vars": {
+   "name": "Security Maintenance",
+   "iconState": "maint_sec"
+  },
+  "parent": "/area/maintenance/department"
+ },
+ "/area/maintenance/department/security/brig": {
+  "vars": {
+   "name": "Brig Maintenance",
+   "iconState": "maint_brig"
+  },
+  "parent": "/area/maintenance/department/security"
+ },
+ "/area/maintenance/disposal": {
+  "vars": {
+   "name": "Waste Disposal",
+   "iconState": "disposal"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/disposal/incinerator": {
+  "vars": {
+   "name": "Incinerator",
+   "iconState": "disposal"
+  },
+  "parent": "/area/maintenance/disposal"
+ },
+ "/area/maintenance/fore": {
+  "vars": {
+   "name": "Fore Maintenance",
+   "iconState": "fmaint"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/fore/secondary": {
+  "vars": {
+   "name": "Fore Maintenance",
+   "iconState": "fmaint_2"
+  },
+  "parent": "/area/maintenance/fore"
+ },
+ "/area/maintenance/port": {
+  "vars": {
+   "name": "Port Maintenance",
+   "iconState": "pmaint"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/port/aft": {
+  "vars": {
+   "name": "Port Quarter Maintenance",
+   "iconState": "apmaint"
+  },
+  "parent": "/area/maintenance/port"
+ },
+ "/area/maintenance/port/central": {
+  "vars": {
+   "name": "Central Port Maintenance",
+   "iconState": "maintcentral"
+  },
+  "parent": "/area/maintenance/port"
+ },
+ "/area/maintenance/port/fore": {
+  "vars": {
+   "name": "Port Bow Maintenance",
+   "iconState": "fpmaint"
+  },
+  "parent": "/area/maintenance/port"
+ },
+ "/area/maintenance/solars": {
+  "vars": {
+   "name": "Solar Maintenance",
+   "iconState": "yellow"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/solars/port": {
+  "vars": {
+   "name": "Port Solar Maintenance",
+   "iconState": "SolarcontrolP"
+  },
+  "parent": "/area/maintenance/solars"
+ },
+ "/area/maintenance/solars/port/aft": {
+  "vars": {
+   "name": "Port Quarter Solar Maintenance",
+   "iconState": "SolarcontrolAP"
+  },
+  "parent": "/area/maintenance/solars/port"
+ },
+ "/area/maintenance/solars/port/fore": {
+  "vars": {
+   "name": "Port Bow Solar Maintenance",
+   "iconState": "SolarcontrolFP"
+  },
+  "parent": "/area/maintenance/solars/port"
+ },
+ "/area/maintenance/solars/starboard": {
+  "vars": {
+   "name": "Starboard Solar Maintenance",
+   "iconState": "SolarcontrolS"
+  },
+  "parent": "/area/maintenance/solars"
+ },
+ "/area/maintenance/solars/starboard/aft": {
+  "vars": {
+   "name": "Starboard Quarter Solar Maintenance",
+   "iconState": "SolarcontrolAS"
+  },
+  "parent": "/area/maintenance/solars/starboard"
+ },
+ "/area/maintenance/solars/starboard/fore": {
+  "vars": {
+   "name": "Starboard Bow Solar Maintenance",
+   "iconState": "SolarcontrolFS"
+  },
+  "parent": "/area/maintenance/solars/starboard"
+ },
+ "/area/maintenance/starboard": {
+  "vars": {
+   "name": "Starboard Maintenance",
+   "iconState": "smaint"
+  },
+  "parent": "/area/maintenance"
+ },
+ "/area/maintenance/starboard/aft": {
+  "vars": {
+   "name": "Starboard Quarter Maintenance",
+   "iconState": "asmaint"
+  },
+  "parent": "/area/maintenance/starboard"
+ },
+ "/area/maintenance/starboard/aft/secondary": {
+  "vars": {
+   "name": "Secondary Starboard Quarter Maintenance",
+   "iconState": "asmaint_2"
+  },
+  "parent": "/area/maintenance/starboard/aft"
+ },
+ "/area/maintenance/starboard/central": {
+  "vars": {
+   "name": "Central Starboard Maintenance",
+   "iconState": "smaint"
+  },
+  "parent": "/area/maintenance/starboard"
+ },
+ "/area/maintenance/starboard/fore": {
+  "vars": {
+   "name": "Starboard Bow Maintenance",
+   "iconState": "fsmaint"
+  },
+  "parent": "/area/maintenance/starboard"
+ },
+ "/area/maintenance/starboard/secondary": {
+  "vars": {
+   "name": "Secondary Starboard Maintenance",
+   "iconState": "smaint_2"
+  },
+  "parent": "/area/maintenance/starboard"
+ }
+}

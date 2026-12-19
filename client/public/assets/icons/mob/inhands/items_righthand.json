@@ -1,0 +1,319 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 18,
+ "states": {
+  "nothing": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "atoxinbottle": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "c_tube": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "clipboard": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dropper": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fire_extinguisher": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lamp": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lampgreen": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gift": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "headset": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "paintcan": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "paper": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pen": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rack_parts": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rejuvbottle": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wrap_paper": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "carp_plushie": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "beaker": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "buildpipe": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rods": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "brain2": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zippoon": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "zippo": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stamp": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cigpacket": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mousetrap": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lipstick": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lipstickopen": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blueprints": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  },
+  "latexballon": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "beachball": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "balloon": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "balloon-empty": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "miniFE": {
+   "offset": 152,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rubberducky": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 1
+  },
+  "basketball": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "dodgeball": {
+   "offset": 180,
+   "dirs": 4,
+   "frames": 1
+  },
+  "razor": {
+   "offset": 184,
+   "dirs": 4,
+   "frames": 1
+  },
+  "camera_bug": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wand": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 1
+  },
+  "Gibtonite ore": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flare": {
+   "offset": 200,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flare-on": {
+   "offset": 204,
+   "dirs": 4,
+   "frames": 1
+  },
+  "picket": {
+   "offset": 208,
+   "dirs": 4,
+   "frames": 1
+  },
+  "plutoniumcore": {
+   "offset": 212,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "skateboard": {
+   "offset": 228,
+   "dirs": 4,
+   "frames": 1
+  },
+  "arrow": {
+   "offset": 232,
+   "dirs": 4,
+   "frames": 1
+  },
+  "doll": {
+   "offset": 236,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sky_bulge0": {
+   "offset": 240,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sky_bulge1": {
+   "offset": 244,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pet_carrier": {
+   "offset": 252,
+   "dirs": 4,
+   "frames": 1
+  },
+  "adamshield": {
+   "offset": 256,
+   "dirs": 4,
+   "frames": 1
+  },
+  "torch-on": {
+   "offset": 260,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "torch": {
+   "offset": 276,
+   "dirs": 4,
+   "frames": 1
+  },
+  "binoculars": {
+   "offset": 280,
+   "dirs": 4,
+   "frames": 1
+  },
+  "binoculars_wielded": {
+   "offset": 284,
+   "dirs": 4,
+   "frames": 1
+  },
+  "deliverypackage": {
+   "offset": 288,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

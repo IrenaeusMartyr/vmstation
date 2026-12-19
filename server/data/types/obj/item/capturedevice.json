@@ -1,0 +1,12 @@
+{
+ "/obj/item/capturedevice": {
+  "vars": {
+   "name": "gold capture device",
+   "desc": "Bluespace technology packed into a roughly egg-shaped device, used to store nonhuman creatures. Can't catch them all, though - it only fits one.",
+   "wClass": 2,
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "capturedevice"
+  },
+  "parent": "/obj/item"
+ }
+}

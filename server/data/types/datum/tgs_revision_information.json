@@ -1,0 +1,10 @@
+{
+ "/datum/tgs_revision_information": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/tgs_revision_information/test_merge": {
+  "vars": {},
+  "parent": "/datum/tgs_revision_information"
+ }
+}

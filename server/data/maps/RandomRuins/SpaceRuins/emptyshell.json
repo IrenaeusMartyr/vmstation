@@ -1,0 +1,91 @@
+{
+  "name": "emptyshell",
+  "size": [17, 15, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "c": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "e": [
+      {"type": "/obj/effect/spawner/lootdrop/crate_spawner"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "f": [
+      {"type": "/obj/item/ammo_box/magazine/sniper_rounds"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "g": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "h": [
+      {"type": "/obj/item/stack/rods"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "i": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/door/airlock"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "k": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 2, "name": "2maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "l": [
+      {"type": "/obj/item/stack/cable_coil"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "m": [
+      {"type": "/obj/effect/spawner/lootdrop/maintenance", "vars": {"lootcount": 4, "name": "4maintenance loot spawner"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/unpowered"}
+    ],
+    "Q": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a b a a a a a a a",
+      "a a a Q Q a a a Q a Q a a Q a a a",
+      "a a a Q c c c c c c c c c c a Q a",
+      "a a Q c c c c c c c c c c c c a a",
+      "a Q a c c c d e d d f d c c c Q a",
+      "a Q a c c d d d d d d g d c c Q Q",
+      "Q Q Q i c d h d d d d d d c c Q Q",
+      "a a i i j d d h d g d d d c c a a",
+      "a a i i j d d k d d d d d c c Q Q",
+      "a Q Q i c d d d d d d h d c c Q Q",
+      "a a a c c l d e d d m d d c c Q Q",
+      "a a a c c c d d d d d e c c c a a",
+      "a a a c c c c c c c c c c c c Q a",
+      "a a Q a c c c c c c c c c c a a a",
+      "a a a a Q Q a a a a a a a a a a a"
+    ]
+  ]
+}

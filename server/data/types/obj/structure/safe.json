@@ -1,0 +1,30 @@
+{
+ "/obj/structure/safe": {
+  "vars": {
+   "name": "safe",
+   "desc": "A huge chunk of metal with a dial embedded in it. Fine print on the dial reads \"Scarborough Arms - 2 tumbler safe, guaranteed thermite resistant, explosion resistant, and assistant resistant.\"",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "safe",
+   "anchored": true,
+   "density": true,
+   "resistanceFlags": 99,
+   "interactionFlagsAtom": 6,
+   "open": false,
+   "dial": 0,
+   "space": 0,
+   "maxspace": 24,
+   "explosionCount": 0
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/safe/floor": {
+  "vars": {
+   "name": "floor safe",
+   "iconState": "floorsafe",
+   "density": false,
+   "level": 1,
+   "layer": 2.5
+  },
+  "parent": "/obj/structure/safe"
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "/obj/structure/mecha_wreckage": {
+  "vars": {
+   "name": "exosuit wreckage",
+   "desc": "Remains of some unfortunate mecha. Completely irreparable, but perhaps something can be salvaged.",
+   "icon": "icons/mecha/mecha.dmi",
+   "density": true,
+   "anchored": false,
+   "opacity": 0,
+   "welderSalvage": [
+    {
+     "$type": "/obj/item/stack/sheet/plasteel"
+    },
+    {
+     "$type": "/obj/item/stack/sheet/metal"
+    },
+    {
+     "$type": "/obj/item/stack/rods"
+    }
+   ],
+   "wirecuttersSalvage": [
+    {
+     "$type": "/obj/item/stack/cable_coil"
+    }
+   ],
+   "crowbarSalvage": [],
+   "salvageNum": 5
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/mecha_wreckage/durand": {
+  "vars": {
+   "name": " Durand wreckage",
+   "iconState": "durand-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/gygax": {
+  "vars": {
+   "name": " Gygax wreckage",
+   "iconState": "gygax-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/gygax/dark": {
+  "vars": {
+   "name": " Dark Gygax wreckage",
+   "iconState": "darkgygax-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage/gygax"
+ },
+ "/obj/structure/mecha_wreckage/honker": {
+  "vars": {
+   "name": " H.O.N.K wreckage",
+   "iconState": "honker-broken",
+   "desc": "All is right in the universe."
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/honker/dark": {
+  "vars": {
+   "name": " Dark H.O.N.K wreckage",
+   "iconState": "darkhonker-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage/honker"
+ },
+ "/obj/structure/mecha_wreckage/marauder": {
+  "vars": {
+   "name": " Marauder wreckage",
+   "iconState": "marauder-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/mauler": {
+  "vars": {
+   "name": " Mauler wreckage",
+   "iconState": "mauler-broken",
+   "desc": "The syndicate won't be very happy about this..."
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/odysseus": {
+  "vars": {
+   "name": " Odysseus wreckage",
+   "iconState": "odysseus-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/phazon": {
+  "vars": {
+   "name": " Phazon wreckage",
+   "iconState": "phazon-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/reticence": {
+  "vars": {
+   "name": " Reticence wreckage",
+   "iconState": "reticence-broken",
+   "color": "#87878715",
+   "desc": "..."
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/ripley": {
+  "vars": {
+   "name": " Ripley wreckage",
+   "iconState": "ripley-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ },
+ "/obj/structure/mecha_wreckage/ripley/deathripley": {
+  "vars": {
+   "name": " Death-Ripley wreckage",
+   "iconState": "deathripley-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage/ripley"
+ },
+ "/obj/structure/mecha_wreckage/ripley/firefighter": {
+  "vars": {
+   "name": " Firefighter wreckage",
+   "iconState": "firefighter-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage/ripley"
+ },
+ "/obj/structure/mecha_wreckage/ripley/mkii": {
+  "vars": {
+   "name": " Ripley MK-II wreckage",
+   "iconState": "ripleymkii-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage/ripley"
+ },
+ "/obj/structure/mecha_wreckage/seraph": {
+  "vars": {
+   "name": " Seraph wreckage",
+   "iconState": "seraph-broken"
+  },
+  "parent": "/obj/structure/mecha_wreckage"
+ }
+}

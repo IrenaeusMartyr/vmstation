@@ -1,0 +1,59 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "fat": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fat_door_off": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fat_door_on": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fat_green": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fat_yellow": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fat_red": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fat_stack": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fat_smoke": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    4.0
+   ]
+  },
+  "fat_panel": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

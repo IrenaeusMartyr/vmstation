@@ -1,0 +1,523 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 29,
+ "states": {
+  "m_tail_smooth_BEHIND": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_tail_smooth_FRONT": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_tail_dtiger_BEHIND": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_tail_dtiger_FRONT": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_tail_ltiger_BEHIND": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_tail_ltiger_FRONT": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_tail_spikes_BEHIND": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_tail_spikes_FRONT": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "breaker": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "m_snout_sharp_ADJ": {
+   "offset": 33,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_snout_round_ADJ": {
+   "offset": 37,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_snout_sharplight_FRONT": {
+   "offset": 41,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_snout_sharplight_ADJ": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_snout_roundlight_FRONT": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_snout_roundlight_ADJ": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_horns_short_ADJ": {
+   "offset": 58,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_horns_simple_ADJ": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_horns_curled_ADJ": {
+   "offset": 66,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_horns_ram_ADJ": {
+   "offset": 70,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_horns_angler_ADJ": {
+   "offset": 74,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_frills_simple_ADJ": {
+   "offset": 79,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_frills_short_ADJ": {
+   "offset": 83,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_frills_aqua_ADJ": {
+   "offset": 87,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_short_ADJ": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_shortmeme_BEHIND": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_shortmeme_ADJ": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_long_BEHIND": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_long_ADJ": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_longmeme_BEHIND": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_longmeme_ADJ": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_aqua_BEHIND": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_spines_aqua_ADJ": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_body_markings_dtiger_ADJ": {
+   "offset": 129,
+   "dirs": 4,
+   "frames": 1
+  },
+  "f_body_markings_dtiger_ADJ": {
+   "offset": 133,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_body_markings_ltiger_ADJ": {
+   "offset": 137,
+   "dirs": 4,
+   "frames": 1
+  },
+  "f_body_markings_ltiger_ADJ": {
+   "offset": 141,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_body_markings_lbelly_ADJ": {
+   "offset": 145,
+   "dirs": 4,
+   "frames": 1
+  },
+  "f_body_markings_lbelly_ADJ": {
+   "offset": 149,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_waggingtail_smooth_BEHIND": {
+   "offset": 154,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingtail_smooth_FRONT": {
+   "offset": 190,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingtail_dtiger_BEHIND": {
+   "offset": 226,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingtail_dtiger_FRONT": {
+   "offset": 262,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingtail_ltiger_BEHIND": {
+   "offset": 298,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingtail_ltiger_FRONT": {
+   "offset": 334,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingtail_spikes_BEHIND": {
+   "offset": 370,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingtail_spikes_FRONT": {
+   "offset": 406,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_short_ADJ": {
+   "offset": 443,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_shortmeme_BEHIND": {
+   "offset": 479,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_shortmeme_ADJ": {
+   "offset": 515,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_long_BEHIND": {
+   "offset": 551,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_long_ADJ": {
+   "offset": 587,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_longmeme_BEHIND": {
+   "offset": 623,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_longmeme_ADJ": {
+   "offset": 659,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_aqua_BEHIND": {
+   "offset": 695,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_waggingspines_aqua_ADJ": {
+   "offset": 731,
+   "dirs": 4,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "m_ears_cat_FRONT": {
+   "offset": 768,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_ears_cat_BEHIND": {
+   "offset": 772,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_tail_cat_FRONT": {
+   "offset": 776,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_earsinner_cat_FRONT": {
+   "offset": 780,
+   "dirs": 4,
+   "frames": 1
+  },
+  "m_waggingtail_cat_FRONT": {
+   "offset": 784,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "m_caps_round_ADJ": {
+   "offset": 805,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

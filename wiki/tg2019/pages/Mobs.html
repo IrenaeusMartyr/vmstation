@@ -1,0 +1,186 @@
+<!-- imported from https://tgstation13.org/wiki/Mobs (revision 20591 of 2018-01-24, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>Mobs are, generally speaking, moving entities. In SS13 they can be separated in various categories of complexity, each of which has it subcategories. The categories are named as they are in the game code.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Non-Interactive_Mobs"><span class="tocnumber">1</span> <span class="toctext">Non-Interactive Mobs</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#Ghosts"><span class="tocnumber">1.1</span> <span class="toctext">Ghosts</span></a>
+<ul>
+<li class="toclevel-3 tocsection-3"><a href="#Communication"><span class="tocnumber">1.1.1</span> <span class="toctext">Communication</span></a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-4"><a href="#Living_Mobs"><span class="tocnumber">2</span> <span class="toctext">Living Mobs</span></a>
+<ul>
+<li class="toclevel-2 tocsection-5"><a href="#Health"><span class="tocnumber">2.1</span> <span class="toctext">Health</span></a>
+</li>
+<li class="toclevel-2 tocsection-6"><a href="#Interaction"><span class="tocnumber">2.2</span> <span class="toctext">Interaction</span></a>
+</li>
+<li class="toclevel-2 tocsection-7"><a href="#Simple_Animals"><span class="tocnumber">2.3</span> <span class="toctext">Simple Animals</span></a>
+<ul>
+<li class="toclevel-3 tocsection-8"><a href="#AI"><span class="tocnumber">2.3.1</span> <span class="toctext">AI</span></a>
+</li>
+<li class="toclevel-3 tocsection-9"><a href="#Bots"><span class="tocnumber">2.3.2</span> <span class="toctext">Bots</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-10"><a href="#Drones"><span class="tocnumber">2.4</span> <span class="toctext">Drones</span></a>
+</li>
+<li class="toclevel-2 tocsection-11"><a href="#Other"><span class="tocnumber">2.5</span> <span class="toctext">Other</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-12"><a href="#Carbons"><span class="tocnumber">3</span> <span class="toctext">Carbons</span></a>
+<ul>
+<li class="toclevel-2 tocsection-13"><a href="#Health_2"><span class="tocnumber">3.1</span> <span class="toctext">Health</span></a>
+</li>
+<li class="toclevel-2 tocsection-14"><a href="#Status_Effects"><span class="tocnumber">3.2</span> <span class="toctext">Status Effects</span></a>
+</li>
+<li class="toclevel-2 tocsection-15"><a href="#Intents"><span class="tocnumber">3.3</span> <span class="toctext">Intents</span></a>
+</li>
+<li class="toclevel-2 tocsection-16"><a href="#Reagents"><span class="tocnumber">3.4</span> <span class="toctext">Reagents</span></a>
+</li>
+<li class="toclevel-2 tocsection-17"><a href="#Interaction_2"><span class="tocnumber">3.5</span> <span class="toctext">Interaction</span></a>
+</li>
+<li class="toclevel-2 tocsection-18"><a href="#Monkeys"><span class="tocnumber">3.6</span> <span class="toctext">Monkeys</span></a>
+<ul>
+<li class="toclevel-3 tocsection-19"><a href="#DNA"><span class="tocnumber">3.6.1</span> <span class="toctext">DNA</span></a>
+</li>
+<li class="toclevel-3 tocsection-20"><a href="#Inventory"><span class="tocnumber">3.6.2</span> <span class="toctext">Inventory</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-21"><a href="#Xenomorphs"><span class="tocnumber">3.7</span> <span class="toctext">Xenomorphs</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-22"><a href="#Silicons"><span class="tocnumber">4</span> <span class="toctext">Silicons</span></a>
+<ul>
+<li class="toclevel-2 tocsection-23"><a href="#Health_3"><span class="tocnumber">4.1</span> <span class="toctext">Health</span></a>
+</li>
+<li class="toclevel-2 tocsection-24"><a href="#Status_Effects_2"><span class="tocnumber">4.2</span> <span class="toctext">Status Effects</span></a>
+</li>
+<li class="toclevel-2 tocsection-25"><a href="#Interaction_3"><span class="tocnumber">4.3</span> <span class="toctext">Interaction</span></a>
+</li>
+<li class="toclevel-2 tocsection-26"><a href="#Batteries"><span class="tocnumber">4.4</span> <span class="toctext">Batteries</span></a>
+</li>
+<li class="toclevel-2 tocsection-27"><a href="#Laws"><span class="tocnumber">4.5</span> <span class="toctext">Laws</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-28"><a href="#Humans"><span class="tocnumber">5</span> <span class="toctext">Humans</span></a>
+<ul>
+<li class="toclevel-2 tocsection-29"><a href="#DNA_2"><span class="tocnumber">5.1</span> <span class="toctext">DNA</span></a>
+</li>
+<li class="toclevel-2 tocsection-30"><a href="#Species"><span class="tocnumber">5.2</span> <span class="toctext">Species</span></a>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+<h1><span class="mw-headline" id="Non-Interactive_Mobs">Non-Interactive Mobs</span></h1>
+<p>The most basic form of mob, it's generally unable to interact with other elements of the game, unless they have specific skills that allow them to do so.
+</p>
+<h2><span class="mw-headline" id="Ghosts"><a href="/wiki/Ghost" title="Ghost">Ghosts</a></span></h2>
+<p><a href="/wiki/Ghost" title="Ghost">Ghosts</a>, or observers, are what a player controls while dead or observing. They have unlimited movement, cannot be damaged or destroyed, and are unable to influence the round in any way (with rare exceptions, such as <a href="/wiki/Wizard" title="Wizard">wizard</a> events, ouija boards, and so on).
+</p>
+<h4><span class="mw-headline" id="Communication">Communication</span></h4>
+<p>Ghosts can hear and understand everything, but can only be heard by other ghosts or by using arcane means of contacting the dead.
+</p>
+<h1><span class="mw-headline" id="Living_Mobs">Living Mobs</span></h1>
+<p>Living mobs are the simplest form of "actual" mob.
+</p>
+<h4><span class="mw-headline" id="Health"><a href="/wiki/Health" title="Health">Health</a></span></h4>
+<p>Living mobs usually have a single pool of health; any kind of damage taken will impact that pool, and when it runs out the Living Mob dies. While playing a Living mob the health amount can usually be seen in the Status tab on the right as a percent value.
+Losing health has no negative effect by itself; it only matters if it runs out.
+Their health can be seen by using <a href="/wiki/Medical_items" title="Medical items">Medical scanners or HUDs</a>, and replenished with <a href="/wiki/Bruise_Pack" class="mw-redirect" title="Bruise Pack">Bruise Packs</a>.
+They are also usually immune to all status effects, (with few exceptions, like <a href="/wiki/Drone" title="Drone">drones</a>).
+</p>
+<h4><span class="mw-headline" id="Interaction">Interaction</span></h4>
+<p>Living mobs are locked into a single <a href="/wiki/Intent" title="Intent">intent</a>. They can usually only do a single action (most often attacking) through clicking. A few mobs have a ranged attack which can be activated by clicking at a non-adjacent tile from the mob. They are generally able to speak normally, and can use devices like intercoms with the .i prefix.
+</p>
+<h3><span class="mw-headline" id="Simple_Animals">Simple Animals</span></h3>
+<p>Simple animals are the most common Living mob type. Animals have simple AI behaviour if not controlled by a player; depending on the animal, it can be aggressive or passive (sometimes passive-aggressive in the case of <a href="/wiki/edit/Poly?redlink=1" class="new" title="Poly (page does not exist)">Poly</a>).
+</p><p><b>Notable Simple Animals:</b>
+</p>
+<ul><li><a href="/wiki/Slime" class="mw-redirect" title="Slime">Slimes</a></li>
+<li>Pets</li>
+<li>Space Carps</li>
+<li>Giant <a href="/wiki/Spider" title="Spider">Spiders</a></li>
+<li>Lavaland Mobs, and <a href="/wiki/Megafauna" title="Megafauna">Megafauna</a></li></ul>
+<h4><span class="mw-headline" id="AI">AI</span></h4>
+<p>What separates Animals from basic Living mobs is their ability to act on their own. Usually, however, this is limited to chasing and attacking their prey.
+</p>
+<h4><span class="mw-headline" id="Bots"><a href="/wiki/Guide_to_robotics#Bots" title="Guide to robotics">Bots</a></span></h4>
+<p>Bots are a special kind of Simple Animal that acts following a specific AI, related to its task. Officer Beepsky, Cleanbots, MULEbots, and so on are classified as bots. Their actions can be altered slightly via an interface that can be accessed by players. They can also be hacked or <a href="/wiki/Emag" title="Emag">emagged</a>.
+</p>
+<h2><span class="mw-headline" id="Drones"><a href="/wiki/Drone" title="Drone">Drones</a></span></h2>
+<p>Always player-controlled, drones have a few features from more complex mobs: hands and inventory. They can pick up, drop, and use items, wear hats and backpacks, and are pretty much humans-lite. However, their laws prevent them from meaningfully impacting other members of the station.
+</p>
+<h2><span id="Brains.2FMMIs"></span><span class="mw-headline" id="Brains/MMIs">Brains/MMIs</span></h2>
+<p>Brains are an odd mob/object combination. While they work as object in almost every aspect, they hold a "mob" inside, that can be revived or made able to communicate by using an <a href="/wiki/MMI" class="mw-redirect" title="MMI">MMI</a>. Attacking the brain will damage and eventually kill it.
+</p>
+<h2><span class="mw-headline" id="Other">Other</span></h2>
+<p>Many unique creatures are also classified as Living. <a href="/wiki/Construct" title="Construct">Constructs</a> and <a href="/wiki/Shade" title="Shade">shades</a>, for example, are Living, as well as <a href="/wiki/Blob" title="Blob">Blobbernauts and blob zombies</a>, bees, and so on. You can generally recognize a Living mob by the single-type health pool and their immunity to stuns and chemicals.
+</p>
+<h1><span class="mw-headline" id="Carbons">Carbons</span></h1>
+<p>Carbons are mobs that approach human-grade mechanics, but not quite. It's a mob type used for complex living entities.
+</p>
+<h4><span class="mw-headline" id="Health_2"><a href="/wiki/Health" title="Health">Health</a></span></h4>
+<p>Carbons can take several types of damage, the same way humans can. To heal damage they need to heal the particular type of damage that was taken. Losing enough health incurs a speed penalty.
+</p>
+<h4><span class="mw-headline" id="Status_Effects"><a href="/wiki/Status_Effects" title="Status Effects">Status Effects</a></span></h4>
+<p>Carbons are generally vulnerable to most status effects.
+</p>
+<h4><span class="mw-headline" id="Intents">Intents</span></h4>
+<p>Carbons are able to pick their <a href="/wiki/Intent" title="Intent">intent</a> to change their interaction type.
+</p>
+<h4><span class="mw-headline" id="Reagents">Reagents</span></h4>
+<p>Carbons interact with chemicals and is affected by most of them.
+</p>
+<h4><span class="mw-headline" id="Interaction_2">Interaction</span></h4>
+<p>Carbons usually have hands, which means they can pick up and use items.
+</p>
+<h2><span class="mw-headline" id="Monkeys"><a href="/wiki/Monkey" class="mw-redirect" title="Monkey">Monkeys</a></span></h2>
+<p>Monkeys are commonly used as test subjects or pets on the station. Because of this, they are even closer to humans in regards to mechanics.
+</p>
+<h4><span class="mw-headline" id="DNA">DNA</span></h4>
+<p>Monkeys have DNA and relative mutations, which can be changed with <a href="/wiki/Genetics" title="Genetics">Genetics</a>.
+</p>
+<h4><span class="mw-headline" id="Inventory">Inventory</span></h4>
+<p>Monkeys have a limited inventory, and can equip backpacks and a few clothing items.
+</p>
+<h2><span class="mw-headline" id="Xenomorphs"><a href="/wiki/Xenomorph" class="mw-redirect" title="Xenomorph">Xenomorphs</a></span></h2>
+<p>Xenomorphs are defined as carbons and share the common characteristics. While they do have hands, they can only use them to pick up facehuggers.
+</p>
+<h1><span class="mw-headline" id="Silicons">Silicons</span></h1>
+<p>Branching out from Living mobs there are also Silicons. This category is composed of <a href="/wiki/Cyborg" title="Cyborg">Cyborgs</a> and the <a href="/wiki/AI" title="AI">AI</a>, each of which has their own special mechanics.
+</p>
+<h4><span class="mw-headline" id="Health_3"><a href="/wiki/Health" title="Health">Health</a></span></h4>
+<p>Silicons only take Brute and Burn damage, and are immune to other types. The AI can also take pseudo-oxygen damage when losing power. Losing health does not slow them down, but it will lock <a href="/wiki/Cyborg" title="Cyborg">Cyborg</a> modules.
+</p>
+<h4><span class="mw-headline" id="Status_Effects_2"><a href="/wiki/Status_Effects" title="Status Effects">Status Effects</a></span></h4>
+<p>Silicons are immune to most status effects; they can be <a href="/wiki/Stun" class="mw-redirect" title="Stun">stunned</a> through <a href="/wiki/EMP" class="mw-redirect" title="EMP">EMPs</a> or flashes, and cyborgs can be locked down to prevent them from acting.
+</p>
+<h4><span class="mw-headline" id="Interaction_3">Interaction</span></h4>
+<p>Silicons do not have hands. Cyborgs have a set of tools that can be used to interact with other things, but generally cannot pick up items. AIs can interact with electronics but has no physical power otherwise.
+</p>
+<h4><span class="mw-headline" id="Batteries">Batteries</span></h4>
+<p>Silicons have limited energy, and are powerless when out of energy. <a href="/wiki/edit/Cyborgs?redlink=1" class="new" title="Cyborgs (page does not exist)">Cyborgs</a> must recharge every once in a while, and <a href="/wiki/AI" title="AI">AIs</a> will die slowly if left in an unpowered room.
+</p>
+<h4><span class="mw-headline" id="Laws">Laws</span></h4>
+<p>Silicons are bound by laws, which they must follow with descending priority.
+</p>
+<h1><span class="mw-headline" id="Humans">Humans</span></h1>
+<p>The main characters of the game. Despite the name, this category includes all humanoids.
+</p>
+<h4><span class="mw-headline" id="DNA_2">DNA</span></h4>
+<p>Humans are defined in appearance by their DNA. Bleeding or touching objects can leave DNA traces reconducible to whoever left them. Additionally, the DNA can be modified through <a href="/wiki/Genetics" title="Genetics">Genetics</a> to alter the human's appearance or to induce mutations.
+</p>
+<h4><span class="mw-headline" id="Species"><a href="/wiki/Guide_to_races" title="Guide to races">Species</a></span></h4>
+<p>Humans can be of different <a href="/wiki/Guide_to_races" title="Guide to races">species</a>, each with its own traits. Only a few can be chosen at roundstart, but there are more, obtainable in various ways during the game.
+</p>

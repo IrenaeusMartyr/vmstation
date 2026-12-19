@@ -1,0 +1,37 @@
+{
+ "/obj/effect/accelerated_particle": {
+  "vars": {
+   "name": "Accelerated Particles",
+   "desc": "Small things moving very fast.",
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "iconState": "particle",
+   "anchored": true,
+   "density": false,
+   "movementRange": 10,
+   "energy": 10,
+   "speed": 1
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/accelerated_particle/powerful": {
+  "vars": {
+   "movementRange": 20,
+   "energy": 50
+  },
+  "parent": "/obj/effect/accelerated_particle"
+ },
+ "/obj/effect/accelerated_particle/strong": {
+  "vars": {
+   "movementRange": 15,
+   "energy": 15
+  },
+  "parent": "/obj/effect/accelerated_particle"
+ },
+ "/obj/effect/accelerated_particle/weak": {
+  "vars": {
+   "movementRange": 8,
+   "energy": 5
+  },
+  "parent": "/obj/effect/accelerated_particle"
+ }
+}

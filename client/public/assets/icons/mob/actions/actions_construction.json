@@ -1,0 +1,43 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "airlock_select": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window_select": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "build_fan": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "build_turret": {
+   "offset": 6,
+   "dirs": 8,
+   "frames": 1
+  },
+  "builder_mode": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "build": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

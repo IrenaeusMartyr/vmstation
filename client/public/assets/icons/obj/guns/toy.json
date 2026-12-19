@@ -1,0 +1,47 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "foamdart_proj": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foamdart_riot_proj": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foamdart_empty_proj": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foambox": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foambox_riot": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "foamdart": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "foamdart_riot": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "foamdart_empty": {
+   "offset": 13,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "/datum/SDQL_parser": {
+  "vars": {
+   "error": 0,
+   "booleanOperators": [
+    "and",
+    "or",
+    "&&",
+    "||"
+   ],
+   "unaryOperators": [
+    "!",
+    "-",
+    "~"
+   ],
+   "binaryOperators": [
+    "+",
+    "-",
+    "/",
+    "*",
+    "&",
+    "|",
+    "^",
+    "%"
+   ],
+   "comparitors": [
+    "=",
+    "==",
+    "!=",
+    "<>",
+    "<",
+    "<=",
+    ">",
+    ">="
+   ]
+  },
+  "parent": "/datum"
+ }
+}

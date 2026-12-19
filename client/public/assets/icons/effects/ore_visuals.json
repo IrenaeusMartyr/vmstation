@@ -1,0 +1,72 @@
+{
+ "width": 480,
+ "height": 480,
+ "columns": 4,
+ "states": {
+  "rock_Uranium": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_Gold": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_Diamond": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_Silver": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_Plasma": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_BScrystal": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_Gibtonite": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_Titanium": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rock_Coal": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_Bananium": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "rock_Iron": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  }
+ }
+}

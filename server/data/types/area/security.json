@@ -1,0 +1,179 @@
+{
+ "/area/security": {
+  "vars": {
+   "name": "Security",
+   "iconState": "security",
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/security/brig": {
+  "vars": {
+   "name": "Brig",
+   "iconState": "brig"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/checkpoint": {
+  "vars": {
+   "name": "Security Checkpoint",
+   "iconState": "checkpoint1"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/checkpoint/auxiliary": {
+  "vars": {
+   "iconState": "checkpoint_aux"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/customs": {
+  "vars": {
+   "name": "Customs",
+   "iconState": "customs_point"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/customs/auxiliary": {
+  "vars": {
+   "iconState": "customs_point_aux"
+  },
+  "parent": "/area/security/checkpoint/customs"
+ },
+ "/area/security/checkpoint/engineering": {
+  "vars": {
+   "name": "Security Post - Engineering",
+   "iconState": "checkpoint_engi"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/escape": {
+  "vars": {
+   "iconState": "checkpoint_esc"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/medical": {
+  "vars": {
+   "name": "Security Post - Medbay",
+   "iconState": "checkpoint_med"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/science": {
+  "vars": {
+   "name": "Security Post - Science",
+   "iconState": "checkpoint_sci"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/checkpoint/science/research": {
+  "vars": {
+   "name": "Security Post - Research Division",
+   "iconState": "checkpoint_res"
+  },
+  "parent": "/area/security/checkpoint/science"
+ },
+ "/area/security/checkpoint/supply": {
+  "vars": {
+   "name": "Security Post - Cargo Bay",
+   "iconState": "checkpoint_supp"
+  },
+  "parent": "/area/security/checkpoint"
+ },
+ "/area/security/courtroom": {
+  "vars": {
+   "name": "Courtroom",
+   "iconState": "courtroom"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/detectives_office": {
+  "vars": {
+   "name": "Detective's Office",
+   "iconState": "detective",
+   "ambientsounds": [
+    "sound/ambience/ambidet1.ogg",
+    "sound/ambience/ambidet2.ogg"
+   ]
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/detectives_office/private_investigators_office": {
+  "vars": {
+   "name": "Private Investigator's Office",
+   "iconState": "detective"
+  },
+  "parent": "/area/security/detectives_office"
+ },
+ "/area/security/execution": {
+  "vars": {
+   "iconState": "execution_room"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/execution/education": {
+  "vars": {
+   "name": "Prisoner Education Chamber"
+  },
+  "parent": "/area/security/execution"
+ },
+ "/area/security/execution/transfer": {
+  "vars": {
+   "name": "Transfer Centre"
+  },
+  "parent": "/area/security/execution"
+ },
+ "/area/security/main": {
+  "vars": {
+   "name": "Security Office",
+   "iconState": "security"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/nuke_storage": {
+  "vars": {
+   "name": "Vault",
+   "iconState": "nuke_storage"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/prison": {
+  "vars": {
+   "name": "Prison Wing",
+   "iconState": "sec_prison"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/processing": {
+  "vars": {
+   "name": "Labor Shuttle Dock",
+   "iconState": "sec_prison"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/processing/cremation": {
+  "vars": {
+   "name": "Security Crematorium",
+   "iconState": "sec_prison"
+  },
+  "parent": "/area/security/processing"
+ },
+ "/area/security/range": {
+  "vars": {
+   "name": "Firing Range",
+   "iconState": "firingrange"
+  },
+  "parent": "/area/security"
+ },
+ "/area/security/warden": {
+  "vars": {
+   "name": "Brig Control",
+   "iconState": "Warden"
+  },
+  "parent": "/area/security"
+ }
+}

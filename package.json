@@ -1,0 +1,29 @@
+{
+  "name": "vmstation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "/vm/station - Space Station 13",
+  "license": "AGPL-3.0-only",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "build": "npm run build -w client && npm run build -w server",
+    "dev": "bash build/dev.sh",
+    "start": "bash build/run.sh",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w client",
+    "test": "npm test -w server"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@colyseus/sdk": "^0.18.10"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
+  }
+}

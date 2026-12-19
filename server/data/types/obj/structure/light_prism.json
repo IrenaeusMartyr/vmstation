@@ -1,0 +1,14 @@
+{
+ "/obj/structure/light_prism": {
+  "vars": {
+   "name": "light prism",
+   "desc": "A shining crystal of semi-solid light. Looks fragile.",
+   "icon": "icons/obj/slimecrossing.dmi",
+   "iconState": "lightprism",
+   "density": false,
+   "anchored": true,
+   "maxIntegrity": 10
+  },
+  "parent": "/obj/structure"
+ }
+}

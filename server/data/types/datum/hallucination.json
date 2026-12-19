@@ -1,0 +1,113 @@
+{
+ "/datum/hallucination": {
+  "vars": {
+   "natural": true
+  },
+  "parent": "/datum"
+ },
+ "/datum/hallucination/battle": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/bolts": {
+  "vars": {
+   "locks": []
+  },
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/chat": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/dangerflash": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/death": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/delusion": {
+  "vars": {
+   "delusions": []
+  },
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/fake_alert": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/fake_flood": {
+  "vars": {
+   "floodImages": [],
+   "floodTurfs": [],
+   "imageIcon": "icons/effects/atmospherics.dmi",
+   "imageState": "plasma",
+   "radius": 0,
+   "nextExpand": 0
+  },
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/fire": {
+  "vars": {
+   "active": true,
+   "stage": 0
+  },
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/hudscrew": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/husks": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/items": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/items_other": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/message": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/oh_yeah": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/self_delusion": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/shock": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/sounds": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/stationmessage": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/stray_bullet": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/weird_sounds": {
+  "vars": {},
+  "parent": "/datum/hallucination"
+ },
+ "/datum/hallucination/xeno_attack": {
+  "vars": {
+   "pump": null,
+   "xeno": null
+  },
+  "parent": "/datum/hallucination"
+ }
+}

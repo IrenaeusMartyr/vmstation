@@ -1,0 +1,16 @@
+{
+ "/datum/qdel_item": {
+  "vars": {
+   "name": "",
+   "qdels": 0,
+   "destroyTime": 0,
+   "failures": 0,
+   "hardDeletes": 0,
+   "hardDeleteTime": 0,
+   "noRespectForce": 0,
+   "noHint": 0,
+   "sleptDestroy": 0
+  },
+  "parent": "/datum"
+ }
+}

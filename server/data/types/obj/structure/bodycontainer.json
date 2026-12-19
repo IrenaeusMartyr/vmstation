@@ -1,0 +1,45 @@
+{
+ "/obj/structure/bodycontainer": {
+  "vars": {
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "morgue1",
+   "density": true,
+   "anchored": true,
+   "maxIntegrity": 400,
+   "connected": null,
+   "locked": false,
+   "dir": 2,
+   "breakoutTime": 600
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/bodycontainer/crematorium": {
+  "vars": {
+   "name": "crematorium",
+   "desc": "A human incinerator. Works well on barbecue nights.",
+   "iconState": "crema1",
+   "dir": 2,
+   "id": 1
+  },
+  "parent": "/obj/structure/bodycontainer"
+ },
+ "/obj/structure/bodycontainer/crematorium/creamatorium": {
+  "vars": {
+   "name": "creamatorium",
+   "desc": "A human incinerator. Works well during ice cream socials."
+  },
+  "parent": "/obj/structure/bodycontainer/crematorium"
+ },
+ "/obj/structure/bodycontainer/morgue": {
+  "vars": {
+   "name": "morgue",
+   "desc": "Used to keep bodies in until someone fetches them. Now includes a high-tech alert system.",
+   "iconState": "morgue1",
+   "dir": 4,
+   "beeper": true,
+   "beepCooldown": 50,
+   "nextBeep": 0
+  },
+  "parent": "/obj/structure/bodycontainer"
+ }
+}

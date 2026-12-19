@@ -1,0 +1,11 @@
+{
+ "/datum/space_level": {
+  "vars": {
+   "name": "NAME MISSING",
+   "neigbours": [],
+   "zValue": 1,
+   "linkage": "Self"
+  },
+  "parent": "/datum"
+ }
+}

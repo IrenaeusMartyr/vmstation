@@ -1,0 +1,43 @@
+{
+ "/obj/item/choice_beacon": {
+  "vars": {
+   "name": "choice beacon",
+   "desc": "Hey, why are you viewing this?!! Please let Centcom know about this odd occurance.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "gangtool-blue",
+   "itemState": "radio",
+   "uses": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/choice_beacon/augments": {
+  "vars": {
+   "name": "augment beacon",
+   "desc": "Summons augmentations. Can be used 3 times!",
+   "uses": 3
+  },
+  "parent": "/obj/item/choice_beacon"
+ },
+ "/obj/item/choice_beacon/hero": {
+  "vars": {
+   "name": "heroic beacon",
+   "desc": "To summon heroes from the past to protect the future."
+  },
+  "parent": "/obj/item/choice_beacon"
+ },
+ "/obj/item/choice_beacon/holy": {
+  "vars": {
+   "name": "armaments beacon",
+   "desc": "Contains a set of armaments for the chaplain."
+  },
+  "parent": "/obj/item/choice_beacon"
+ },
+ "/obj/item/choice_beacon/music": {
+  "vars": {
+   "name": "instrument delivery beacon",
+   "desc": "Summon your tool of art.",
+   "iconState": "gangtool-red"
+  },
+  "parent": "/obj/item/choice_beacon"
+ }
+}

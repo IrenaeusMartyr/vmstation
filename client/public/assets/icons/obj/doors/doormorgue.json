@@ -1,0 +1,71 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 136,
+ "states": {
+  "door1": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "doorc0": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "doorc1": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "door0": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "door_deny": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "door_spark": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

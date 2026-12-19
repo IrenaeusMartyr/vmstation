@@ -1,0 +1,235 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blankscroll": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scroll": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scroll2": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "magicm": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "fireball": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "arrow": {
+   "offset": 17,
+   "dirs": 8,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "magicmd": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "staff": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soulstone": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purified_soulstone": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soulstone2": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "purified_soulstone2": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ectoplasm": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "angelplasm": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "construct": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "render": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "broom": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clownrender": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "voodoo": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vial": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    8.0,
+    1.0,
+    3.0,
+    1.0
+   ]
+  },
+  "necrostone": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "greentext": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "construct-cult": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "lovestone": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "dark_seed": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "dark_seed_inert": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "revenantEctoplasm": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tornado": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "whistle": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

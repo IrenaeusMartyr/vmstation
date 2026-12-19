@@ -1,0 +1,22 @@
+{
+ "/obj/machinery/shieldgen": {
+  "vars": {
+   "name": "anti-breach shielding projector",
+   "desc": "Used to seal minor hull breaches.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "shieldoff",
+   "density": true,
+   "opacity": 0,
+   "anchored": false,
+   "pressureResistance": 202.65,
+   "reqAccess": [
+    10
+   ],
+   "maxIntegrity": 100,
+   "active": false,
+   "locked": false,
+   "shieldRange": 4
+  },
+  "parent": "/obj/machinery"
+ }
+}

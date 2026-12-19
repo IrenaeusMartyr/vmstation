@@ -1,0 +1,354 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "micro_mani": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nano_mani": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pico_mani": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "0": {
+   "offset": 3,
+   "dirs": 4,
+   "frames": 1
+  },
+  "1": {
+   "offset": 7,
+   "dirs": 4,
+   "frames": 1
+  },
+  "2": {
+   "offset": 11,
+   "dirs": 4,
+   "frames": 1
+  },
+  "3": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 1
+  },
+  "4": {
+   "offset": 19,
+   "dirs": 4,
+   "frames": 1
+  },
+  "micro_laser": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "high_micro_laser": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ultra_high_micro_laser": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "matter_bin": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "advanced_matter_bin": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "super_matter_bin": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "subspace_ansible": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hyperwave_filter": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "subspace_amplifier": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    4.0,
+    2.0,
+    4.0
+   ]
+  },
+  "treatment_disk": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wavelength_analyzer": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ansible_crystal": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "subspace_transmitter": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "datadisk0": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "datadisk1": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "datadisk2": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "datadisk3": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "datadisk4": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "datadisk5": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "datadisk6": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "rom1": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rom2": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "romos1": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "romos2": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hdd1": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hdd2": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluespace_matter_bin": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "femto_mani": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "quadratic_capacitor": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "triphasic_scan_module": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "quadultra_micro_laser": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "capacitor": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "adv_capacitor": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "super_capacitor": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scan_module": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "adv_scan_module": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "super_scan_module": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "box_0": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "box_1": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "box_2": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vbox_0": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vbox_1": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vbox_2": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vbox_3": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

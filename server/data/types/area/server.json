@@ -1,0 +1,9 @@
+{
+ "/area/server": {
+  "vars": {
+   "name": "Messaging Server Room",
+   "iconState": "server"
+  },
+  "parent": "/area"
+ }
+}

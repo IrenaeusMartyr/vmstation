@@ -1,0 +1,12 @@
+{
+ "/datum/holorecord": {
+  "vars": {
+   "callerName": "Unknown",
+   "entries": [],
+   "language": {
+    "$type": "/datum/language/common"
+   }
+  },
+  "parent": "/datum"
+ }
+}

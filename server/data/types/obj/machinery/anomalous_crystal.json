@@ -1,0 +1,100 @@
+{
+ "/obj/machinery/anomalous_crystal": {
+  "vars": {
+   "name": "anomalous crystal",
+   "desc": "A strange chunk of crystal, being in the presence of it fills you with equal parts excitement and dread.",
+   "observerDesc": "Anomalous crystals have descriptions that only observers can see. But this one hasn't been changed from the default.",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "iconState": "anomaly_crystal",
+   "lightRange": 8,
+   "resistanceFlags": 99,
+   "usePower": 0,
+   "anchored": false,
+   "density": true,
+   "flags1": 8,
+   "possibleMethods": [
+    "touch",
+    "speech",
+    "heat",
+    "bullet",
+    "energy",
+    "bomb",
+    "bumping",
+    "weapon",
+    "magic"
+   ],
+   "activationDamageType": null,
+   "lastUseTimer": 0,
+   "cooldownAdd": 30,
+   "affectedTargets": [],
+   "activationSound": "sound/effects/break_stone.ogg"
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/anomalous_crystal/dark_reprise": {
+  "vars": {
+   "observerDesc": "When activated, this crystal revives anyone nearby, but turns them into Shadowpeople and makes them unclonable, making the crystal their only hope of getting up again.",
+   "activationMethod": "touch",
+   "activationSound": "sound/hallucinations/growl1.ogg"
+  },
+  "parent": "/obj/machinery/anomalous_crystal"
+ },
+ "/obj/machinery/anomalous_crystal/emitter": {
+  "vars": {
+   "observerDesc": "This crystal generates a projectile when activated.",
+   "activationMethod": "touch",
+   "cooldownAdd": 50,
+   "generatedProjectile": {
+    "$type": "/obj/item/projectile/beam/emitter"
+   }
+  },
+  "parent": "/obj/machinery/anomalous_crystal"
+ },
+ "/obj/machinery/anomalous_crystal/helpers": {
+  "vars": {
+   "observerDesc": "This crystal allows ghosts to turn into a fragile creature that can heal people.",
+   "activationMethod": "touch",
+   "activationSound": "sound/effects/ghost2.ogg",
+   "readyToDeploy": false
+  },
+  "parent": "/obj/machinery/anomalous_crystal"
+ },
+ "/obj/machinery/anomalous_crystal/honk": {
+  "vars": {
+   "observerDesc": "This crystal strips and equips its targets as clowns.",
+   "possibleMethods": [
+    "bumping",
+    "speech"
+   ],
+   "activationSound": "sound/items/bikehorn.ogg"
+  },
+  "parent": "/obj/machinery/anomalous_crystal"
+ },
+ "/obj/machinery/anomalous_crystal/possessor": {
+  "vars": {
+   "observerDesc": "When activated, this crystal allows you to take over small animals, and then exit them at the possessors leisure. Exiting the animal kills it, and if you die while possessing the animal, you die as well.",
+   "activationMethod": "touch"
+  },
+  "parent": "/obj/machinery/anomalous_crystal"
+ },
+ "/obj/machinery/anomalous_crystal/refresher": {
+  "vars": {
+   "observerDesc": "This crystal \"refreshes\" items that it affects, rendering them as new.",
+   "activationMethod": "touch",
+   "cooldownAdd": 50,
+   "activationSound": "sound/magic/timeparadox2.ogg"
+  },
+  "parent": "/obj/machinery/anomalous_crystal"
+ },
+ "/obj/machinery/anomalous_crystal/theme_warp": {
+  "vars": {
+   "observerDesc": "This crystal warps the area around it to a theme.",
+   "activationMethod": "touch",
+   "cooldownAdd": 200,
+   "terrainTheme": "winter",
+   "NewFlora": [],
+   "florachance": 8
+  },
+  "parent": "/obj/machinery/anomalous_crystal"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "/area/space": {
+  "vars": {
+   "iconState": "space",
+   "requiresPower": true,
+   "alwaysUnpowered": true,
+   "dynamicLighting": 0,
+   "powerLight": false,
+   "powerEquip": false,
+   "powerEnviron": false,
+   "validTerritory": false,
+   "outdoors": true,
+   "ambientsounds": [
+    "sound/ambience/ambispace.ogg",
+    "sound/ambience/ambispace2.ogg",
+    "sound/ambience/title2.ogg",
+    "sound/ambience/ambiatmos.ogg"
+   ],
+   "blobAllowed": false
+  },
+  "parent": "/area"
+ },
+ "/area/space/nearstation": {
+  "vars": {
+   "iconState": "space_near",
+   "dynamicLighting": 3
+  },
+  "parent": "/area/space"
+ }
+}

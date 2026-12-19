@@ -1,0 +1,226 @@
+{
+ "/obj/item/slimepotion": {
+  "vars": {
+   "name": "slime potion",
+   "desc": "A hard yet gelatinous capsule excreted by a slime, containing mysterious substances.",
+   "wClass": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/slimepotion/enhancer": {
+  "vars": {
+   "name": "extract enhancer",
+   "desc": "A potent chemical mix that will give a slime extract an additional use.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potpurple"
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/enhancer/max": {
+  "vars": {
+   "name": "extract maximizer",
+   "desc": "An extremely potent chemical mix that will maximize a slime extract's uses.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potpurple"
+  },
+  "parent": "/obj/item/slimepotion/enhancer"
+ },
+ "/obj/item/slimepotion/extract_cloner": {
+  "vars": {
+   "name": "extract cloning potion",
+   "desc": "An more powerful version of the extract enhancer potion, capable of cloning regular slime extracts.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potpurple"
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/fireproof": {
+  "vars": {
+   "name": "slime chill potion",
+   "desc": "A potent chemical mix that will fireproof any article of clothing. Has three uses.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potblue",
+   "resistanceFlags": 2,
+   "uses": 3
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/genderchange": {
+  "vars": {
+   "name": "gender change potion",
+   "desc": "An interesting chemical mix that changes the biological gender of what its applied to. Cannot be used on things that lack gender entirely.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potlightpink"
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/lavaproof": {
+  "vars": {
+   "name": "slime lavaproofing potion",
+   "desc": "A strange, reddish goo said to repel lava as if it were water, without reducing flammability. Has two uses.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potred",
+   "resistanceFlags": 3,
+   "uses": 2
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/lovepotion": {
+  "vars": {
+   "name": "love potion",
+   "desc": "A pink chemical mix thought to inspire feelings of love.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potpink"
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/peacepotion": {
+  "vars": {
+   "name": "pacification potion",
+   "desc": "A light pink solution of chemicals, smelling like liquid peace. And mercury salts.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potlightpink"
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/slime": {
+  "vars": {},
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/slime/chargedstabilizer": {
+  "vars": {
+   "name": "slime omnistabilizer",
+   "desc": "An extremely potent chemical mix that will stop a slime from mutating completely.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potcyan"
+  },
+  "parent": "/obj/item/slimepotion/slime"
+ },
+ "/obj/item/slimepotion/slime/docility": {
+  "vars": {
+   "name": "docility potion",
+   "desc": "A potent chemical mix that nullifies a slime's hunger, causing it to become docile and tame.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potsilver"
+  },
+  "parent": "/obj/item/slimepotion/slime"
+ },
+ "/obj/item/slimepotion/slime/mutator": {
+  "vars": {
+   "name": "slime mutator",
+   "desc": "A potent chemical mix that will increase the chance of a slime mutating.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potgreen"
+  },
+  "parent": "/obj/item/slimepotion/slime"
+ },
+ "/obj/item/slimepotion/slime/renaming": {
+  "vars": {
+   "name": "renaming potion",
+   "desc": "A potion that allows a self-aware being to change what name it subconciously presents to the world.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potgreen",
+   "beingUsed": false
+  },
+  "parent": "/obj/item/slimepotion/slime"
+ },
+ "/obj/item/slimepotion/slime/sentience": {
+  "vars": {
+   "name": "intelligence potion",
+   "desc": "A miraculous chemical mix that grants human like intelligence to living beings.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potpink",
+   "notInterested": [],
+   "beingUsed": false,
+   "sentienceType": 1
+  },
+  "parent": "/obj/item/slimepotion/slime"
+ },
+ "/obj/item/slimepotion/slime/sentience/mining": {
+  "vars": {
+   "name": "minebot AI upgrade",
+   "desc": "Can be used to grant sentience to minebots. It's incompatible with minebot armor and melee upgrades, and will override them.",
+   "iconState": "door_electronics",
+   "icon": "icons/obj/module.dmi",
+   "sentienceType": 4,
+   "baseHealthAdd": 5,
+   "baseDamageAdd": 1,
+   "baseSpeedAdd": 1,
+   "baseCooldownAdd": 10
+  },
+  "parent": "/obj/item/slimepotion/slime/sentience"
+ },
+ "/obj/item/slimepotion/slime/sentience/nuclear": {
+  "vars": {
+   "name": "syndicate intelligence potion",
+   "desc": "A miraculous chemical mix that grants human like intelligence to living beings. It has been modified with Syndicate technology to also grant an internal radio implant to the target and authenticate with identification systems."
+  },
+  "parent": "/obj/item/slimepotion/slime/sentience"
+ },
+ "/obj/item/slimepotion/slime/slimeradio": {
+  "vars": {
+   "name": "bluespace radio potion",
+   "desc": "A strange chemical that grants those who ingest it the ability to broadcast and receive subscape radio waves.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potgrey"
+  },
+  "parent": "/obj/item/slimepotion/slime"
+ },
+ "/obj/item/slimepotion/slime/stabilizer": {
+  "vars": {
+   "name": "slime stabilizer",
+   "desc": "A potent chemical mix that will reduce the chance of a slime mutating.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potcyan"
+  },
+  "parent": "/obj/item/slimepotion/slime"
+ },
+ "/obj/item/slimepotion/slime/steroid": {
+  "vars": {
+   "name": "slime steroid",
+   "desc": "A potent chemical mix that will cause a baby slime to generate more extract.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potred"
+  },
+  "parent": "/obj/item/slimepotion/slime"
+ },
+ "/obj/item/slimepotion/slime_reviver": {
+  "vars": {
+   "name": "slime revival potion",
+   "desc": "Infused with plasma and compressed gel, this brings dead slimes back to life.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potsilver"
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/spaceproof": {
+  "vars": {
+   "name": "slime pressurization potion",
+   "desc": "A potent chemical sealant that will render any article of clothing airtight. Has two uses.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potblue",
+   "uses": 2
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/speed": {
+  "vars": {
+   "name": "slime speed potion",
+   "desc": "A potent chemical mix that will remove the slowdown from any item.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potyellow"
+  },
+  "parent": "/obj/item/slimepotion"
+ },
+ "/obj/item/slimepotion/transference": {
+  "vars": {
+   "name": "consciousness transference potion",
+   "desc": "A strange slime-based chemical that, when used, allows the user to transfer their consciousness to a lesser being.",
+   "icon": "icons/obj/chemical.dmi",
+   "iconState": "potorange",
+   "prompted": 0,
+   "animalType": 1
+  },
+  "parent": "/obj/item/slimepotion"
+ }
+}

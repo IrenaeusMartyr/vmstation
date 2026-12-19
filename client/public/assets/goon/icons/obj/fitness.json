@@ -1,0 +1,69 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "punchingbag": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "punchingbag2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 11,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fitnesslifter": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fitnesslifter2": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "fitnessweight": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fitnessweight-w": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "fitnessweight-c": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

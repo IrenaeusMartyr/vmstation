@@ -1,0 +1,11 @@
+{
+ "/obj/structure/filler": {
+  "vars": {
+   "name": "big machinery part",
+   "density": true,
+   "anchored": true,
+   "invisibility": 101
+  },
+  "parent": "/obj/structure"
+ }
+}

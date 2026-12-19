@@ -1,0 +1,107 @@
+{
+ "/obj/structure/bookcase": {
+  "vars": {
+   "name": "bookcase",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "bookempty",
+   "desc": "A great place for storing knowledge.",
+   "anchored": false,
+   "density": true,
+   "opacity": 0,
+   "resistanceFlags": 4,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 0
+   },
+   "state": 0,
+   "allowedBooks": [
+    {
+     "$type": "/obj/item/book"
+    },
+    {
+     "$type": "/obj/item/spellbook"
+    },
+    {
+     "$type": "/obj/item/storage/book"
+    }
+   ]
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/bookcase/manuals": {
+  "vars": {},
+  "parent": "/obj/structure/bookcase"
+ },
+ "/obj/structure/bookcase/manuals/engineering": {
+  "vars": {
+   "name": "engineering manuals bookcase"
+  },
+  "parent": "/obj/structure/bookcase/manuals"
+ },
+ "/obj/structure/bookcase/manuals/medical": {
+  "vars": {
+   "name": "medical manuals bookcase"
+  },
+  "parent": "/obj/structure/bookcase/manuals"
+ },
+ "/obj/structure/bookcase/manuals/research_and_development": {
+  "vars": {
+   "name": " R&D manuals bookcase"
+  },
+  "parent": "/obj/structure/bookcase/manuals"
+ },
+ "/obj/structure/bookcase/random": {
+  "vars": {
+   "category": null,
+   "bookCount": 2,
+   "iconState": "random_bookcase",
+   "anchored": true,
+   "state": 2
+  },
+  "parent": "/obj/structure/bookcase"
+ },
+ "/obj/structure/bookcase/random/adult": {
+  "vars": {
+   "name": "bookcase (Adult)",
+   "category": "Adult"
+  },
+  "parent": "/obj/structure/bookcase/random"
+ },
+ "/obj/structure/bookcase/random/fiction": {
+  "vars": {
+   "name": "bookcase (Fiction)",
+   "category": "Fiction"
+  },
+  "parent": "/obj/structure/bookcase/random"
+ },
+ "/obj/structure/bookcase/random/nonfiction": {
+  "vars": {
+   "name": "bookcase (Non-Fiction)",
+   "category": "Non-fiction"
+  },
+  "parent": "/obj/structure/bookcase/random"
+ },
+ "/obj/structure/bookcase/random/reference": {
+  "vars": {
+   "name": "bookcase (Reference)",
+   "category": "Reference",
+   "refBookProb": 20
+  },
+  "parent": "/obj/structure/bookcase/random"
+ },
+ "/obj/structure/bookcase/random/religion": {
+  "vars": {
+   "name": "bookcase (Religion)",
+   "category": "Religion"
+  },
+  "parent": "/obj/structure/bookcase/random"
+ }
+}

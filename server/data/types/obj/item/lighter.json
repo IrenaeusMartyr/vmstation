@@ -1,0 +1,80 @@
+{
+ "/obj/item/lighter": {
+  "vars": {
+   "name": " Zippo lighter",
+   "desc": "The zippo.",
+   "icon": "icons/obj/cigarettes.dmi",
+   "iconState": "zippo",
+   "itemState": "zippo",
+   "wClass": 1,
+   "flags1": 32,
+   "slotFlags": 512,
+   "lit": 0,
+   "fancy": true,
+   "overlayList": [
+    "plain",
+    "dame",
+    "thirteen",
+    "snake"
+   ],
+   "heat": 1500,
+   "resistanceFlags": 2,
+   "lightColor": "#FAA019",
+   "grindResults": {
+    "/datum/reagent/iron": 1,
+    "/datum/reagent/fuel": 5,
+    "/datum/reagent/oil": 5
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/lighter/greyscale": {
+  "vars": {
+   "name": "cheap lighter",
+   "desc": "A cheap lighter.",
+   "iconState": "lighter",
+   "fancy": false,
+   "overlayList": [
+    "transp",
+    "tall",
+    "matte",
+    "zoppo"
+   ],
+   "colorList": [
+    "#545454",
+    "#8D8B8B",
+    "#9497AB",
+    "#E2E2E2",
+    "#CC4242",
+    "#E39751",
+    "#AF9366",
+    "#97670E",
+    "#AA9100",
+    "#CECA2B",
+    "#999875",
+    "#789876",
+    "#44843C",
+    "#5D99BE",
+    "#38559E",
+    "#6F6192"
+   ]
+  },
+  "parent": "/obj/item/lighter"
+ },
+ "/obj/item/lighter/slime": {
+  "vars": {
+   "name": "slime zippo",
+   "desc": "A specialty zippo made from slimes and industry. Has a much hotter flame than normal.",
+   "iconState": "slighter",
+   "heat": 3000,
+   "lightColor": "#7DE1E1",
+   "overlayState": "slime",
+   "grindResults": {
+    "/datum/reagent/iron": 1,
+    "/datum/reagent/fuel": 5,
+    "/datum/reagent/medicine/pyroxadone": 5
+   }
+  },
+  "parent": "/obj/item/lighter"
+ }
+}

@@ -1,0 +1,348 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 19,
+ "states": {
+  "tank_holder": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "particle": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "emitter_right": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_center": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_left": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_box": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fuel_chamber": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "control_box": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "end_cap": {
+   "offset": 33,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_rightw": {
+   "offset": 37,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_centerw": {
+   "offset": 41,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_leftw": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_boxw": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fuel_chamberw": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 1
+  },
+  "control_boxw": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "end_capw": {
+   "offset": 58,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_rightc": {
+   "offset": 62,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_centerc": {
+   "offset": 66,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_leftc": {
+   "offset": 70,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_boxc": {
+   "offset": 74,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fuel_chamberc": {
+   "offset": 78,
+   "dirs": 4,
+   "frames": 1
+  },
+  "control_boxc": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "end_capc": {
+   "offset": 83,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_rightp0": {
+   "offset": 87,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_centerp0": {
+   "offset": 91,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_leftp0": {
+   "offset": 95,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_boxp0": {
+   "offset": 99,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fuel_chamberp0": {
+   "offset": 103,
+   "dirs": 4,
+   "frames": 1
+  },
+  "control_boxp0": {
+   "offset": 107,
+   "dirs": 4,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    0.4,
+    0.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "end_capp0": {
+   "offset": 139,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_rightp1": {
+   "offset": 143,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_centerp1": {
+   "offset": 147,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_leftp1": {
+   "offset": 151,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_boxp1": {
+   "offset": 155,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fuel_chamberp1": {
+   "offset": 159,
+   "dirs": 4,
+   "frames": 1
+  },
+  "control_boxp1": {
+   "offset": 163,
+   "dirs": 4,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "end_capp1": {
+   "offset": 203,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_rightp2": {
+   "offset": 207,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_centerp2": {
+   "offset": 211,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_leftp2": {
+   "offset": 215,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_boxp2": {
+   "offset": 219,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fuel_chamberp2": {
+   "offset": 223,
+   "dirs": 4,
+   "frames": 1
+  },
+  "control_boxp2": {
+   "offset": 227,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "end_capp2": {
+   "offset": 275,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_rightp3": {
+   "offset": 279,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_centerp3": {
+   "offset": 283,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_leftp3": {
+   "offset": 287,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_boxp3": {
+   "offset": 291,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fuel_chamberp3": {
+   "offset": 295,
+   "dirs": 4,
+   "frames": 1
+  },
+  "control_boxp3": {
+   "offset": 299,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "end_capp3": {
+   "offset": 315,
+   "dirs": 4,
+   "frames": 1
+  },
+  "control_boxp": {
+   "offset": 319,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ucontrol_boxp": {
+   "offset": 323,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emitter_rightp": {
+   "offset": 324,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_centerp": {
+   "offset": 328,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emitter_leftp": {
+   "offset": 332,
+   "dirs": 4,
+   "frames": 1
+  },
+  "power_boxp": {
+   "offset": 336,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fuel_chamberp": {
+   "offset": 340,
+   "dirs": 4,
+   "frames": 1
+  },
+  "end_capp": {
+   "offset": 344,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

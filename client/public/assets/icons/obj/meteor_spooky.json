@@ -1,0 +1,12 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 2,
+ "states": {
+  "pumpkin": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

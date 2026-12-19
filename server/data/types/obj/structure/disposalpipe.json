@@ -1,0 +1,129 @@
+{
+ "/obj/structure/disposalpipe": {
+  "vars": {
+   "name": "disposal pipe",
+   "desc": "An underfloor disposal pipe.",
+   "icon": "icons/obj/atmospherics/pipes/disposal.dmi",
+   "anchored": true,
+   "density": false,
+   "objFlags": 36,
+   "level": 1,
+   "dir": 0,
+   "maxIntegrity": 200,
+   "armor": {
+    "melee": 25,
+    "bullet": 10,
+    "laser": 10,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 100,
+    "rad": 100,
+    "fire": 90,
+    "acid": 30
+   },
+   "layer": 2.3,
+   "radFlags": 3,
+   "dpdir": 0,
+   "initializeDirs": 0
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/disposalpipe/broken": {
+  "vars": {
+   "desc": "A broken piece of disposal pipe.",
+   "iconState": "pipe-b",
+   "initializeDirs": 8
+  },
+  "parent": "/obj/structure/disposalpipe"
+ },
+ "/obj/structure/disposalpipe/junction": {
+  "vars": {
+   "iconState": "pipe-j1",
+   "initializeDirs": 6,
+   "flipType": {
+    "$type": "/obj/structure/disposalpipe/junction/flip"
+   }
+  },
+  "parent": "/obj/structure/disposalpipe"
+ },
+ "/obj/structure/disposalpipe/junction/flip": {
+  "vars": {
+   "iconState": "pipe-j2",
+   "initializeDirs": 5,
+   "flipType": {
+    "$type": "/obj/structure/disposalpipe/junction"
+   }
+  },
+  "parent": "/obj/structure/disposalpipe/junction"
+ },
+ "/obj/structure/disposalpipe/junction/yjunction": {
+  "vars": {
+   "iconState": "pipe-y",
+   "initializeDirs": 3,
+   "flipType": null
+  },
+  "parent": "/obj/structure/disposalpipe/junction"
+ },
+ "/obj/structure/disposalpipe/segment": {
+  "vars": {
+   "iconState": "pipe",
+   "initializeDirs": 4
+  },
+  "parent": "/obj/structure/disposalpipe"
+ },
+ "/obj/structure/disposalpipe/sorting": {
+  "vars": {
+   "name": "sorting disposal pipe",
+   "desc": "An underfloor disposal pipe with a sorting mechanism.",
+   "iconState": "pipe-j1s",
+   "initializeDirs": 6
+  },
+  "parent": "/obj/structure/disposalpipe"
+ },
+ "/obj/structure/disposalpipe/sorting/mail": {
+  "vars": {
+   "flipType": {
+    "$type": "/obj/structure/disposalpipe/sorting/mail/flip"
+   },
+   "sortType": 0,
+   "sortTypes": []
+  },
+  "parent": "/obj/structure/disposalpipe/sorting"
+ },
+ "/obj/structure/disposalpipe/sorting/mail/flip": {
+  "vars": {
+   "flipType": {
+    "$type": "/obj/structure/disposalpipe/sorting/mail"
+   },
+   "iconState": "pipe-j2s",
+   "initializeDirs": 5
+  },
+  "parent": "/obj/structure/disposalpipe/sorting/mail"
+ },
+ "/obj/structure/disposalpipe/sorting/wrap": {
+  "vars": {
+   "desc": "An underfloor disposal pipe which sorts wrapped and unwrapped objects.",
+   "flipType": {
+    "$type": "/obj/structure/disposalpipe/sorting/wrap/flip"
+   },
+   "initializeDirs": 6
+  },
+  "parent": "/obj/structure/disposalpipe/sorting"
+ },
+ "/obj/structure/disposalpipe/sorting/wrap/flip": {
+  "vars": {
+   "iconState": "pipe-j2s",
+   "flipType": {
+    "$type": "/obj/structure/disposalpipe/sorting/wrap"
+   },
+   "initializeDirs": 5
+  },
+  "parent": "/obj/structure/disposalpipe/sorting/wrap"
+ },
+ "/obj/structure/disposalpipe/trunk": {
+  "vars": {
+   "iconState": "pipe-t"
+  },
+  "parent": "/obj/structure/disposalpipe"
+ }
+}

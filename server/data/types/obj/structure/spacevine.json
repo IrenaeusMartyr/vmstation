@@ -1,0 +1,20 @@
+{
+ "/obj/structure/spacevine": {
+  "vars": {
+   "name": "space vines",
+   "desc": "An extremely expansionistic species of vine.",
+   "icon": "icons/effects/spacevines.dmi",
+   "iconState": "Light1",
+   "anchored": true,
+   "density": false,
+   "layer": 4.8,
+   "mouseOpacity": 2,
+   "passFlags": 5,
+   "maxIntegrity": 50,
+   "energy": 0,
+   "master": null,
+   "mutations": []
+  },
+  "parent": "/obj/structure"
+ }
+}

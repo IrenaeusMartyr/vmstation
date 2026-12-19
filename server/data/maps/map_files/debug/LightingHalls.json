@@ -1,0 +1,298 @@
+{
+ "name": "LightingHalls",
+ "size": [
+  60,
+  46,
+  1
+ ],
+ "keys": {
+  "aa": [
+   {
+    "type": "/turf/open/space"
+   },
+   {
+    "type": "/area/space"
+   }
+  ],
+  "ab": [
+   {
+    "type": "/turf/closed/wall"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   }
+  ],
+  "ac": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   }
+  ],
+  "ad": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 1
+    }
+   }
+  ],
+  "ae": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 2
+    }
+   }
+  ],
+  "af": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 8
+    }
+   }
+  ],
+  "ag": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 4
+    }
+   }
+  ],
+  "ah": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Bulb Room"
+    }
+   }
+  ],
+  "ai": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Bulb Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light/small",
+    "vars": {
+     "dir": 1
+    }
+   }
+  ],
+  "aj": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Unlit Room"
+    }
+   }
+  ],
+  "ak": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   },
+   {
+    "type": "/obj/machinery/door/airlock"
+   }
+  ],
+  "al": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   },
+   {
+    "type": "/obj/effect/landmark/start/assistant"
+   }
+  ],
+  "am": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   },
+   {
+    "type": "/obj/effect/landmark/latejoin"
+   }
+  ],
+  "an": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Halls"
+    }
+   },
+   {
+    "type": "/obj/effect/landmark/observer_start"
+   }
+  ],
+  "ao": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Tube Room"
+    }
+   }
+  ],
+  "ap": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Tube Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 1
+    }
+   }
+  ],
+  "aq": [
+   {
+    "type": "/turf/open/floor/plasteel"
+   },
+   {
+    "type": "/area/testroom",
+    "vars": {
+     "name": "Tube Room"
+    }
+   },
+   {
+    "type": "/obj/machinery/light",
+    "vars": {
+     "dir": 2
+    }
+   }
+  ]
+ },
+ "levels": [
+  [
+   "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+   "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+   "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+   "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+   "aa aa ab ab ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab af ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab af ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab af ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ag ab ab ab ah ah ah ah ah ai ah ah ah ah ah ab ab ab ab ab ab ab ac ac ag ab ab ab ab ab aj aj aj aj aj aj aj aj aj aj aj ab ab ab ab ab ab ac ac ag ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ah ah ah ah ah ah ah ah ah ah ah ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab aj aj aj aj aj aj aj aj aj aj aj ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ah ah ah ah ah ah ah ah ah ah ah ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab aj aj aj aj aj aj aj aj aj aj aj ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab af ac ac ab ab ab ah ah ah ah ah ah ah ah ah ah ah ab ab ab ab ab ab ab af ac ac ab ab ab ab ab aj aj aj aj aj aj aj aj aj aj aj ab ab ab ab ab ab af ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ah ah ah ah ah ah ah ah ah ah ah ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab aj aj aj aj aj aj aj aj aj aj aj ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ag ab ab ab ah ah ah ah ah ah ah ah ah ah ah ab ab ab ab ab ab ab ac ac ag ab ab ab ab ab aj aj aj aj aj aj aj aj aj aj aj ab ab ab ab ab ab ac ac ag ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ah ah ah ah ah ah ah ah ah ah ah ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab aj aj aj aj aj aj aj aj aj aj aj ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ah ah ah ah ah ah ah ah ah ah ah ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab aj aj aj aj aj aj aj aj aj aj aj ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab af ac ac ab ab ab ab ab ab ab ab ak ab ab ab ab ab ab ab ab ab ab ab ab af ac ac ab ab ab ab ab ab ab ab ab ab ak ab ab ab ab ab ab ab ab ab ab ab af ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ab ab ab ab ab ac ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ac ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ag ab ab ab ab ab ab ab ab ac ab ab ab ab ab ab ab ab ab ab ab ab ac ac ag ab ab ab ab ab ab ab ab ab ab ac ab ab ab ab ab ab ab ab ab ab ab ac ac ag ab ab aa aa",
+   "aa aa ab ab ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac al al al al al am an ac ac ac ac ac ac ac ac ac ab ab aa aa",
+   "aa aa ab ab af ac ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac af ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac af ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ab ab ab ab ab ac ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ag ab ab ab ab ab ab ab ab ac ab ab ab ab ab ab ab ab ab ab ab ab ac ac ag ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ag ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ab ab ab ab ab ac ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ab ab ab ab ab ak ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab af ac ac ab ab ab ao ao ap ao ao ao ao ao ao ao ao ab ab ab ab ab ab ab af ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab af ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ao ao ao ao ao ao ao ao ao ao ao ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ag ab ab ab ao ao ao ao ao ao ao ao ao ao ao ab ab ab ab ab ab ab ac ac ag ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ag ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ao ao ao ao ao ao ao ao ao ao ao ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ao ao ao ao ao ao ao ao ao ao ao ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab af ac ac ab ab ab ao ao ao ao ao ao ao ao ao ao ao ab ab ab ab ab ab ab af ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab af ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ao ao ao ao ao ao ao ao ao ao ao ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ag ab ab ab ao ao ao ao ao ao ao ao aq ao ao ab ab ab ab ab ab ab ac ac ag ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ag ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ac ac ac ab ab aa aa",
+   "aa aa ab ab af ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab af ac ac ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab af ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ad ac ac ac ac ac ac ac ab ab aa aa",
+   "aa aa ab ab ac ac ag ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ag ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ac ag ab ab aa aa",
+   "aa aa ab ab ac ac ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ae ac ac ac ac ac ab ab aa aa",
+   "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+   "aa aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab aa aa",
+   "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+   "aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+  ]
+ ]
+}

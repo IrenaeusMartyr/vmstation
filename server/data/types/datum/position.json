@@ -1,0 +1,12 @@
+{
+ "/datum/position": {
+  "vars": {
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "pixelX": 0,
+   "pixelY": 0
+  },
+  "parent": "/datum"
+ }
+}

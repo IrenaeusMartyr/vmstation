@@ -1,0 +1,12 @@
+{
+ "/datum/buildmode": {
+  "vars": {
+   "buildDir": 2,
+   "switchState": 0,
+   "switchWidth": 5,
+   "modeswitchButtons": [],
+   "dirswitchButtons": []
+  },
+  "parent": "/datum"
+ }
+}

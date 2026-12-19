@@ -1,0 +1,362 @@
+{
+ "/obj/machinery/rnd": {
+  "vars": {
+   "name": "R&D Device",
+   "icon": "icons/obj/machines/research.dmi",
+   "density": true,
+   "usePower": 1,
+   "busy": false,
+   "hacked": false,
+   "consoleLink": true,
+   "requiresConsole": true,
+   "disabled": false,
+   "loadedItem": null
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/rnd/destructive_analyzer": {
+  "vars": {
+   "name": "destructive analyzer",
+   "desc": "Learn science by destroying things!",
+   "iconState": "d_analyzer",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/destructive_analyzer"
+   },
+   "deconMod": 0
+  },
+  "parent": "/obj/machinery/rnd"
+ },
+ "/obj/machinery/rnd/experimentor": {
+  "vars": {
+   "name": " E.X.P.E.R.I-MENTOR",
+   "desc": "A \"replacement\" for the destructive analyzer with a slight tendency to catastrophically fail.",
+   "icon": "icons/obj/machines/heavy_lathe.dmi",
+   "iconState": "h_lathe",
+   "density": true,
+   "usePower": 1,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/experimentor"
+   },
+   "recentlyExperimented": 0,
+   "badThingCoeff": 0,
+   "resetTime": 15,
+   "cloneMode": false,
+   "itemReactions": [],
+   "validItems": []
+  },
+  "parent": "/obj/machinery/rnd"
+ },
+ "/obj/machinery/rnd/production": {
+  "vars": {
+   "name": "technology fabricator",
+   "desc": "Makes researched and prototype items with materials and energy.",
+   "layer": 2.9,
+   "consolelessInterface": false,
+   "efficiencyCoeff": 1,
+   "categories": [],
+   "allowedDepartmentFlags": -1,
+   "allowedBuildtypes": 0,
+   "departmentTag": "Unidentified",
+   "screen": 1
+  },
+  "parent": "/obj/machinery/rnd"
+ },
+ "/obj/machinery/rnd/production/circuit_imprinter": {
+  "vars": {
+   "name": "circuit imprinter",
+   "desc": "Manufactures circuit boards for the construction of machines.",
+   "iconState": "circuit_imprinter",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/circuit_imprinter"
+   },
+   "categories": [
+    "AI Modules",
+    "Computer Boards",
+    "Teleportation Machinery",
+    "Medical Machinery",
+    "Engineering Machinery",
+    "Exosuit Modules",
+    "Hydroponics Machinery",
+    "Subspace Telecomms",
+    "Research Machinery",
+    "Misc. Machinery",
+    "Computer Parts"
+   ],
+   "productionAnimation": "circuit_imprinter_ani",
+   "allowedBuildtypes": 1
+  },
+  "parent": "/obj/machinery/rnd/production"
+ },
+ "/obj/machinery/rnd/production/circuit_imprinter/department": {
+  "vars": {
+   "name": "department circuit imprinter",
+   "desc": "A special circuit imprinter with a built in interface meant for departmental usage, with built in ExoSync receivers allowing it to print designs researched that match its ROM-encoded department type.",
+   "iconState": "circuit_imprinter",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/circuit_imprinter/department"
+   },
+   "requiresConsole": false,
+   "consolelessInterface": true
+  },
+  "parent": "/obj/machinery/rnd/production/circuit_imprinter"
+ },
+ "/obj/machinery/rnd/production/circuit_imprinter/department/science": {
+  "vars": {
+   "name": "department circuit imprinter (Science)",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/circuit_imprinter/department/science"
+   },
+   "allowedDepartmentFlags": 72,
+   "departmentTag": "Science"
+  },
+  "parent": "/obj/machinery/rnd/production/circuit_imprinter/department"
+ },
+ "/obj/machinery/rnd/production/protolathe": {
+  "vars": {
+   "name": "protolathe",
+   "desc": "Converts raw materials into useful objects.",
+   "iconState": "protolathe",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/protolathe"
+   },
+   "categories": [
+    "Power Designs",
+    "Medical Designs",
+    "Bluespace Designs",
+    "Stock Parts",
+    "Equipment",
+    "Tool Designs",
+    "Mining Designs",
+    "Electronics",
+    "Weapons",
+    "Ammo",
+    "Firing Pins",
+    "Computer Parts"
+   ],
+   "productionAnimation": "protolathe_n",
+   "allowedBuildtypes": 2
+  },
+  "parent": "/obj/machinery/rnd/production"
+ },
+ "/obj/machinery/rnd/production/protolathe/department": {
+  "vars": {
+   "name": "department protolathe",
+   "desc": "A special protolathe with a built in interface meant for departmental usage, with built in ExoSync receivers allowing it to print designs researched that match its ROM-encoded department type.",
+   "iconState": "protolathe",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/protolathe/department"
+   },
+   "requiresConsole": false,
+   "consolelessInterface": true
+  },
+  "parent": "/obj/machinery/rnd/production/protolathe"
+ },
+ "/obj/machinery/rnd/production/protolathe/department/cargo": {
+  "vars": {
+   "name": "department protolathe (Cargo)",
+   "allowedDepartmentFlags": 68,
+   "departmentTag": "Cargo",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/protolathe/department/cargo"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/protolathe/department"
+ },
+ "/obj/machinery/rnd/production/protolathe/department/engineering": {
+  "vars": {
+   "name": "department protolathe (Engineering)",
+   "allowedDepartmentFlags": 80,
+   "departmentTag": "Engineering",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/protolathe/department/engineering"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/protolathe/department"
+ },
+ "/obj/machinery/rnd/production/protolathe/department/medical": {
+  "vars": {
+   "name": "department protolathe (Medical)",
+   "allowedDepartmentFlags": 66,
+   "departmentTag": "Medical",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/protolathe/department/medical"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/protolathe/department"
+ },
+ "/obj/machinery/rnd/production/protolathe/department/science": {
+  "vars": {
+   "name": "department protolathe (Science)",
+   "allowedDepartmentFlags": 72,
+   "departmentTag": "Science",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/protolathe/department/science"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/protolathe/department"
+ },
+ "/obj/machinery/rnd/production/protolathe/department/security": {
+  "vars": {
+   "name": "department protolathe (Security)",
+   "allowedDepartmentFlags": 65,
+   "departmentTag": "Security",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/protolathe/department/security"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/protolathe/department"
+ },
+ "/obj/machinery/rnd/production/protolathe/department/service": {
+  "vars": {
+   "name": "department protolathe (Service)",
+   "allowedDepartmentFlags": 96,
+   "departmentTag": "Service",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/protolathe/department/service"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/protolathe/department"
+ },
+ "/obj/machinery/rnd/production/techfab": {
+  "vars": {
+   "name": "technology fabricator",
+   "desc": "Produces researched prototypes with raw materials and energy.",
+   "iconState": "protolathe",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/techfab"
+   },
+   "categories": [
+    "Power Designs",
+    "Medical Designs",
+    "Bluespace Designs",
+    "Stock Parts",
+    "Equipment",
+    "Tool Designs",
+    "Mining Designs",
+    "Electronics",
+    "Weapons",
+    "Ammo",
+    "Firing Pins",
+    "Computer Parts",
+    "AI Modules",
+    "Computer Boards",
+    "Teleportation Machinery",
+    "Medical Machinery",
+    "Engineering Machinery",
+    "Exosuit Modules",
+    "Hydroponics Machinery",
+    "Subspace Telecomms",
+    "Research Machinery",
+    "Misc. Machinery",
+    "Computer Parts"
+   ],
+   "consoleLink": false,
+   "productionAnimation": "protolathe_n",
+   "requiresConsole": false,
+   "consolelessInterface": true,
+   "allowedBuildtypes": 3
+  },
+  "parent": "/obj/machinery/rnd/production"
+ },
+ "/obj/machinery/rnd/production/techfab/department": {
+  "vars": {
+   "name": "department techfab",
+   "desc": "An advanced fabricator designed to print out the latest prototypes and circuits researched from Science. Contains hardware to sync to research networks. This one is department-locked and only possesses a limited set of decryption keys.",
+   "iconState": "protolathe",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/techfab/department"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/techfab"
+ },
+ "/obj/machinery/rnd/production/techfab/department/cargo": {
+  "vars": {
+   "name": "department techfab (Cargo)",
+   "allowedDepartmentFlags": 68,
+   "departmentTag": "Cargo",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/techfab/department/cargo"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/techfab/department"
+ },
+ "/obj/machinery/rnd/production/techfab/department/engineering": {
+  "vars": {
+   "name": "department techfab (Engineering)",
+   "allowedDepartmentFlags": 80,
+   "departmentTag": "Engineering",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/techfab/department/engineering"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/techfab/department"
+ },
+ "/obj/machinery/rnd/production/techfab/department/medical": {
+  "vars": {
+   "name": "department techfab (Medical)",
+   "allowedDepartmentFlags": 66,
+   "departmentTag": "Medical",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/techfab/department/medical"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/techfab/department"
+ },
+ "/obj/machinery/rnd/production/techfab/department/science": {
+  "vars": {
+   "name": "department techfab (Science)",
+   "allowedDepartmentFlags": 72,
+   "departmentTag": "Science",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/techfab/department/science"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/techfab/department"
+ },
+ "/obj/machinery/rnd/production/techfab/department/security": {
+  "vars": {
+   "name": "department techfab (Security)",
+   "allowedDepartmentFlags": 65,
+   "departmentTag": "Security",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/techfab/department/security"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/techfab/department"
+ },
+ "/obj/machinery/rnd/production/techfab/department/service": {
+  "vars": {
+   "name": "department techfab (Service)",
+   "allowedDepartmentFlags": 96,
+   "departmentTag": "Service",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/techfab/department/service"
+   }
+  },
+  "parent": "/obj/machinery/rnd/production/techfab/department"
+ },
+ "/obj/machinery/rnd/server": {
+  "vars": {
+   "name": " R&D Server",
+   "desc": "A computer system running a deep neural network that processes arbitrary information to produce data useable in the development of new technologies. In layman's terms, it makes research points.",
+   "icon": "icons/obj/machines/research.dmi",
+   "iconState": "RD-server-on",
+   "heatHealth": 100,
+   "working": true,
+   "researchDisabled": false,
+   "serverId": 0,
+   "baseMiningIncome": 2,
+   "currentTemp": 0,
+   "heatGen": 100,
+   "heatingPower": 40000,
+   "delay": 5,
+   "tempToleranceLow": 0,
+   "tempToleranceHigh": 293.15,
+   "tempPenaltyCoefficient": 0.5,
+   "reqAccess": [
+    30
+   ]
+  },
+  "parent": "/obj/machinery/rnd"
+ }
+}

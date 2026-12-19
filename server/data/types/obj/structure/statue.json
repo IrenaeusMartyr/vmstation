@@ -1,0 +1,274 @@
+{
+ "/obj/structure/statue": {
+  "vars": {
+   "name": "statue",
+   "desc": "Placeholder. Yell at Firecage if you SOMEHOW see this.",
+   "icon": "icons/obj/statue.dmi",
+   "iconState": "",
+   "density": true,
+   "anchored": false,
+   "maxIntegrity": 100,
+   "oreAmount": 5,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/metal"
+   },
+   "impressiveness": 15,
+   "CanAtmosPass": -2
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/statue/bananium": {
+  "vars": {
+   "maxIntegrity": 300,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/mineral/bananium"
+   },
+   "impressiveness": 50,
+   "desc": "A bananium statue with a small engraving:'HOOOOOOONK'.",
+   "spamFlag": 0
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/bananium/clown": {
+  "vars": {
+   "name": "statue of a clown",
+   "iconState": "clown"
+  },
+  "parent": "/obj/structure/statue/bananium"
+ },
+ "/obj/structure/statue/diamond": {
+  "vars": {
+   "maxIntegrity": 1000,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/mineral/diamond"
+   },
+   "impressiveness": 50,
+   "desc": "This is a very expensive diamond statue."
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/diamond/ai1": {
+  "vars": {
+   "name": "statue of the AI hologram.",
+   "iconState": "ai1"
+  },
+  "parent": "/obj/structure/statue/diamond"
+ },
+ "/obj/structure/statue/diamond/ai2": {
+  "vars": {
+   "name": "statue of the AI core.",
+   "iconState": "ai2"
+  },
+  "parent": "/obj/structure/statue/diamond"
+ },
+ "/obj/structure/statue/diamond/captain": {
+  "vars": {
+   "name": "statue of THE captain.",
+   "iconState": "cap"
+  },
+  "parent": "/obj/structure/statue/diamond"
+ },
+ "/obj/structure/statue/gold": {
+  "vars": {
+   "maxIntegrity": 300,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/mineral/gold"
+   },
+   "impressiveness": 25,
+   "desc": "This is a highly valuable statue made from gold."
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/gold/ce": {
+  "vars": {
+   "name": "statue of the chief engineer",
+   "iconState": "ce"
+  },
+  "parent": "/obj/structure/statue/gold"
+ },
+ "/obj/structure/statue/gold/cmo": {
+  "vars": {
+   "name": "statue of the chief medical officer",
+   "iconState": "cmo"
+  },
+  "parent": "/obj/structure/statue/gold"
+ },
+ "/obj/structure/statue/gold/hop": {
+  "vars": {
+   "name": "statue of the head of personnel",
+   "iconState": "hop"
+  },
+  "parent": "/obj/structure/statue/gold"
+ },
+ "/obj/structure/statue/gold/hos": {
+  "vars": {
+   "name": "statue of the head of security",
+   "iconState": "hos"
+  },
+  "parent": "/obj/structure/statue/gold"
+ },
+ "/obj/structure/statue/gold/rd": {
+  "vars": {
+   "name": "statue of the research director",
+   "iconState": "rd"
+  },
+  "parent": "/obj/structure/statue/gold"
+ },
+ "/obj/structure/statue/petrified": {
+  "vars": {
+   "name": "statue",
+   "desc": "An incredibly lifelike marble carving.",
+   "iconState": "human_male",
+   "density": true,
+   "anchored": true,
+   "maxIntegrity": 200,
+   "timer": 240
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/plasma": {
+  "vars": {
+   "maxIntegrity": 200,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/mineral/plasma"
+   },
+   "impressiveness": 20,
+   "desc": "This statue is suitably made from plasma."
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/plasma/scientist": {
+  "vars": {
+   "name": "statue of a scientist",
+   "iconState": "sci"
+  },
+  "parent": "/obj/structure/statue/plasma"
+ },
+ "/obj/structure/statue/sandstone": {
+  "vars": {
+   "maxIntegrity": 50,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/mineral/sandstone"
+   },
+   "impressiveness": 15
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/sandstone/assistant": {
+  "vars": {
+   "name": "statue of an assistant",
+   "desc": "A cheap statue of sandstone for a greyshirt.",
+   "iconState": "assist"
+  },
+  "parent": "/obj/structure/statue/sandstone"
+ },
+ "/obj/structure/statue/sandstone/venus": {
+  "vars": {
+   "name": "statue of a pure maiden",
+   "desc": "An ancient marble statue. The subject is depicted with a floor-length braid and is wielding a toolbox. By Jove, it's easily the most gorgeous depiction of a woman you've ever seen. The artist must truly be a master of his craft. Shame about the broken arm, though.",
+   "icon": "icons/obj/statuelarge.dmi",
+   "iconState": "venus"
+  },
+  "parent": "/obj/structure/statue/sandstone"
+ },
+ "/obj/structure/statue/silver": {
+  "vars": {
+   "maxIntegrity": 300,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/mineral/silver"
+   },
+   "impressiveness": 25,
+   "desc": "This is a valuable statue made from silver."
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/silver/janitor": {
+  "vars": {
+   "name": "statue of a janitor",
+   "iconState": "jani"
+  },
+  "parent": "/obj/structure/statue/silver"
+ },
+ "/obj/structure/statue/silver/md": {
+  "vars": {
+   "name": "statue of a medical officer",
+   "iconState": "md"
+  },
+  "parent": "/obj/structure/statue/silver"
+ },
+ "/obj/structure/statue/silver/medborg": {
+  "vars": {
+   "name": "statue of a medical cyborg",
+   "iconState": "medborg"
+  },
+  "parent": "/obj/structure/statue/silver"
+ },
+ "/obj/structure/statue/silver/sec": {
+  "vars": {
+   "name": "statue of a security officer",
+   "iconState": "sec"
+  },
+  "parent": "/obj/structure/statue/silver"
+ },
+ "/obj/structure/statue/silver/secborg": {
+  "vars": {
+   "name": "statue of a security cyborg",
+   "iconState": "secborg"
+  },
+  "parent": "/obj/structure/statue/silver"
+ },
+ "/obj/structure/statue/snow": {
+  "vars": {
+   "maxIntegrity": 50,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/mineral/snow"
+   }
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/snow/snowlegion": {
+  "vars": {
+   "name": "snowlegion",
+   "desc": "Looks like that weird kid with the tiger plushie has been round here again.",
+   "iconState": "snowlegion"
+  },
+  "parent": "/obj/structure/statue/snow"
+ },
+ "/obj/structure/statue/snow/snowman": {
+  "vars": {
+   "name": "snowman",
+   "desc": "Several lumps of snow put together to form a snowman.",
+   "iconState": "snowman"
+  },
+  "parent": "/obj/structure/statue/snow"
+ },
+ "/obj/structure/statue/uranium": {
+  "vars": {
+   "maxIntegrity": 300,
+   "lightRange": 2,
+   "materialDropType": {
+    "$type": "/obj/item/stack/sheet/mineral/uranium"
+   },
+   "lastEvent": 0,
+   "active": null,
+   "impressiveness": 25
+  },
+  "parent": "/obj/structure/statue"
+ },
+ "/obj/structure/statue/uranium/eng": {
+  "vars": {
+   "name": "Statue of an engineer",
+   "desc": "This statue has a sickening green colour.",
+   "iconState": "eng"
+  },
+  "parent": "/obj/structure/statue/uranium"
+ },
+ "/obj/structure/statue/uranium/nuke": {
+  "vars": {
+   "name": "statue of a nuclear fission explosive",
+   "desc": "This is a grand statue of a Nuclear Explosive. It has a sickening green colour.",
+   "iconState": "nuke"
+  },
+  "parent": "/obj/structure/statue/uranium"
+ }
+}

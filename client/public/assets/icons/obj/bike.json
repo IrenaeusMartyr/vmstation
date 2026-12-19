@@ -1,0 +1,37 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 5,
+ "states": {
+  "speedbike_blue": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "speedbike_red": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cover_blue": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cover_red": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "speedwagon": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "speedwagon_cover": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

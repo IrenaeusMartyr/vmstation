@@ -1,0 +1,136 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "pitchfork": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "moneybag": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "golden_violin": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "funk": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "beam_down": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beam_up": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vest_mode": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vest_disguise": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "set_drop": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bloodcrawl": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mimic_summon": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "art_summon": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ninja_cloak": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1,
+   "rewind": 1
+  },
+  "ninja_phase": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "chrono_phase": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disease_menu": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cough": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sneeze": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "infect": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "separate": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hide": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "unhide": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "join": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

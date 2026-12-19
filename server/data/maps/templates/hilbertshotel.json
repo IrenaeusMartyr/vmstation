@@ -1,0 +1,284 @@
+{
+  "name": "hilbertshotel",
+  "size": [16, 15, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/open/space/bluespace"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "b": [
+      {"type": "/turf/closed/indestructible/hotelwall"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/jukebox", "vars": {"reqAccess": null}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "d": [
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/showcase/machinery/tv"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "g": [
+      {"type": "/obj/structure/dresser"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "h": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "i": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/structure/mirror", "vars": {"pixelY": 24}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "j": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/flashlight/lamp/green"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "k": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "l": [
+      {"type": "/obj/structure/table/wood/poker"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "m": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "n": [
+      {"type": "/obj/effect/spawner/xmastree"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "o": [
+      {"type": "/obj/structure/chair/comfy/brown", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "p": [
+      {"type": "/obj/structure/mineral_door/wood"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "q": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/random"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "r": [
+      {"type": "/obj/structure/closet/cabinet", "vars": {"anchored": 1}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "s": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grown/poppy"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "t": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "u": [
+      {"type": "/obj/structure/mineral_door/paperframe"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "v": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "w": [
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "x": [
+      {"type": "/obj/structure/curtain"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "y": [
+      {"type": "/obj/machinery/door/window/northleft"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "z": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "A": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -32}},
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "B": [
+      {"type": "/obj/structure/chair/stool/bar"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "C": [
+      {"type": "/obj/machinery/shower", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "D": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "E": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/soap/deluxe"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "F": [
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "G": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelX": -32}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "H": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/microwave"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "I": [
+      {"type": "/turf/closed/indestructible/hoteldoor"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "J": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "K": [
+      {"type": "/obj/structure/closet/crate/bin"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "L": [
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "M": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "N": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/soap/deluxe"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "O": [
+      {"type": "/obj/item/bikehorn/rubberducky"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "P": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "Q": [
+      {"type": "/obj/machinery/smartfridge/food"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "R": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 1}},
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "S": [
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 8}},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "T": [
+      {"type": "/obj/structure/window/reinforced/tinted", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced/tinted"},
+      {"type": "/turf/open/indestructible/hoteltile"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "U": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/structure/sink/kitchen"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ],
+    "V": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/effect/spawner/lootdrop/three_course_meal"},
+      {"type": "/turf/open/indestructible/hotelwood"},
+      {"type": "/area/hilbertshotel"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a",
+      "a b b b b b b b b b b b b b b a",
+      "a b d e f e c b g h i h d d b a",
+      "a b d d d d d b d d d d d j b a",
+      "a b k l l l m b t d n d d q b a",
+      "a b d o o o d p d d d d d q b a",
+      "a I d d d d D b G d J r d s b a",
+      "a b t d d d K b u b b b b b b a",
+      "a b d B B B v b w w L x w w b a",
+      "a b y z V z z b A w w F w C b a",
+      "a b t d d d M b N w R S w O b a",
+      "a b H d d d Q b A w w T w C b a",
+      "a b z z U z z b E w P x w w b a",
+      "a b b b b b b b b b b b b b b a",
+      "a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

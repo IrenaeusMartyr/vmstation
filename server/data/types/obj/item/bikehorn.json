@@ -1,0 +1,51 @@
+{
+ "/obj/item/bikehorn": {
+  "vars": {
+   "name": "bike horn",
+   "desc": "A horn off of a bicycle.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "bike_horn",
+   "itemState": "bike_horn",
+   "lefthandFile": "icons/mob/inhands/equipment/horns_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/horns_righthand.dmi",
+   "throwforce": 0,
+   "hitsound": null,
+   "wClass": 1,
+   "slotFlags": 1536,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "attackVerb": [
+    "HONKED"
+   ]
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/bikehorn/airhorn": {
+  "vars": {
+   "name": "air horn",
+   "desc": "Damn son, where'd you find this?",
+   "iconState": "air_horn"
+  },
+  "parent": "/obj/item/bikehorn"
+ },
+ "/obj/item/bikehorn/golden": {
+  "vars": {
+   "name": "golden bike horn",
+   "desc": "Golden? Clearly, it's made with bananium! Honk!",
+   "iconState": "gold_horn",
+   "itemState": "gold_horn",
+   "flipCooldown": 0
+  },
+  "parent": "/obj/item/bikehorn"
+ },
+ "/obj/item/bikehorn/rubberducky": {
+  "vars": {
+   "name": "rubber ducky",
+   "desc": "Rubber ducky you're so fine, you make bathtime lots of fuuun. Rubber ducky I'm awfully fooooond of yooooouuuu~",
+   "icon": "icons/obj/watercloset.dmi",
+   "iconState": "rubberducky",
+   "itemState": "rubberducky"
+  },
+  "parent": "/obj/item/bikehorn"
+ }
+}

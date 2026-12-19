@@ -1,0 +1,1636 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 19,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bridge": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meeting": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bridge_hallway": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "unknown": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "SolarcontrolFP": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "SolarcontrolAS": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "SolarcontrolAP": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelsFS": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelsFP": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelsAS": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelsAP": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "SolarcontrolFS": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prototype_engine": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine_control": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine_monitoring": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "teleporter": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gateway": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chapel": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chapeloffice": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine_storage": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine_hallway": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yellow": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ass_line": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "green": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "security": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sec_prison": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sec_hos": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "security_sub": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toxlab": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toxstorage": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toxtest": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toxmisc": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chem": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "decontamination": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crew_quarters": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medresearch": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mechbay": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "morgue": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "storage": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "storage_wing": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shuttle": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "exit": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "start": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dk_yellow": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purple": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bar": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cafeteria": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "conference": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "restrooms": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "observatory": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "atmos": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shuttle2": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shuttle3": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brig": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "armory": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "captain": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "courtroom": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_upload": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_foyer": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_chamber": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "detective": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint1": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint_aux": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint_tert": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint_engi": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint_med": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint_res": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint_sci": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint_supp": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "checkpoint_esc": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "customs_point": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "customs_point_aux": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eva": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kitchen": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medbay": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medbay2": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medbay3": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "primarystorage": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelsS": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelsP": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "SolarcontrolS": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "SolarcontrolP": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "construction": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "auxstorage": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emergencystorage": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "locker": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fitness": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head_quarters": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maintcentral": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fsmaint": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fmaint": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fmaint_2": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fpmaint": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pmaint": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apmaint": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smaint": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smaint_2": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "amaint": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "amaint_2": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "asmaint": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "asmaint_2": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "morgue_maint": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medbay_maint": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "medbay_maint_central": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_sci": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_sci_central": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_locker": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_eva": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_engi": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_electrical": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_dorms": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_cargo": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_brig": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_bridge": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_bar": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_atmos": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_sec": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_chapel": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maint_monastery": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abandoned_g_den": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abandoned_g_den_2": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallC": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallF": {
+   "offset": 124,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallS": {
+   "offset": 125,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallA": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallP": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallFP": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallAS": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallAP": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hallFS": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "escape": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "entry": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "escape_lounge": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hall_service": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quart": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quartoffice": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quartstorage": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cargo_bay": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cargo_delivery": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cargo_warehouse": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "janitor": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disposal": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining_production": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining_eva": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mining_living": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "explored": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "unexplored": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "danger": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cave": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hydro": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "library": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "law": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toxmix": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shuttlegrn": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shuttlegrn2": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shuttlered": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shuttlered2": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuke_storage": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "virology": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "CMO": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Warden": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelsA": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Sleep": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "SolarcontrolA": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toilet": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "DJ": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "showroom": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Theatre": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "exam_room": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "surgery": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "genetics": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloning": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "server": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine_smes": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thunder": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "centcom": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cryo": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "patients": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie-ship": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie-control": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndie-elite": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firingrange": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcomsatcham": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcomsatentrance": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcomsatlob": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcomsatstore": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcomsateast": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcomsatwest": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcomsatcomp": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tcomsatlounge": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Holodeck": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 1
+  },
+  "away": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "away1": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "away2": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "away3": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "away4": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red2": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue2": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue-red2": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue-red-d": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue-red": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "invi": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blueold": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "red": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "dark": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark160": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dark128": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "party": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "blue": {
+   "offset": 224,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "bluenew": {
+   "offset": 228,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "north": {
+   "offset": 230,
+   "dirs": 1,
+   "frames": 1
+  },
+  "northeast": {
+   "offset": 231,
+   "dirs": 1,
+   "frames": 1
+  },
+  "northwest": {
+   "offset": 232,
+   "dirs": 1,
+   "frames": 1
+  },
+  "south": {
+   "offset": 233,
+   "dirs": 1,
+   "frames": 1
+  },
+  "southeast": {
+   "offset": 234,
+   "dirs": 1,
+   "frames": 1
+  },
+  "southwest": {
+   "offset": 235,
+   "dirs": 1,
+   "frames": 1
+  },
+  "east": {
+   "offset": 236,
+   "dirs": 1,
+   "frames": 1
+  },
+  "west": {
+   "offset": 237,
+   "dirs": 1,
+   "frames": 1
+  },
+  "telesci": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space": {
+   "offset": 239,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space_near": {
+   "offset": 240,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent1": {
+   "offset": 241,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent2": {
+   "offset": 242,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent3": {
+   "offset": 243,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent4": {
+   "offset": 244,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent5": {
+   "offset": 245,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent6": {
+   "offset": 246,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent7": {
+   "offset": 247,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent8": {
+   "offset": 248,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent9": {
+   "offset": 249,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent10": {
+   "offset": 250,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent11": {
+   "offset": 251,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent12": {
+   "offset": 252,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent13": {
+   "offset": 253,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent14": {
+   "offset": 254,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent15": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent16": {
+   "offset": 256,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent17": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent18": {
+   "offset": 258,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent19": {
+   "offset": 259,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent20": {
+   "offset": 260,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent21": {
+   "offset": 261,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent22": {
+   "offset": 262,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent23": {
+   "offset": 263,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent24": {
+   "offset": 264,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent25": {
+   "offset": 265,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent26": {
+   "offset": 266,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent27": {
+   "offset": 267,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent28": {
+   "offset": 268,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent29": {
+   "offset": 269,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacecontent30": {
+   "offset": 270,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent1": {
+   "offset": 271,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent2": {
+   "offset": 272,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent3": {
+   "offset": 273,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent4": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent5": {
+   "offset": 275,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent6": {
+   "offset": 276,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent7": {
+   "offset": 277,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent8": {
+   "offset": 278,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent9": {
+   "offset": 279,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent10": {
+   "offset": 280,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent11": {
+   "offset": 281,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent12": {
+   "offset": 282,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent13": {
+   "offset": 283,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent14": {
+   "offset": 284,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent15": {
+   "offset": 285,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent16": {
+   "offset": 286,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent17": {
+   "offset": 287,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent18": {
+   "offset": 288,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent19": {
+   "offset": 289,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent20": {
+   "offset": 290,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent21": {
+   "offset": 291,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent22": {
+   "offset": 292,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent23": {
+   "offset": 293,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent24": {
+   "offset": 294,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent25": {
+   "offset": 295,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent26": {
+   "offset": 296,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent27": {
+   "offset": 297,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent28": {
+   "offset": 298,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent29": {
+   "offset": 299,
+   "dirs": 1,
+   "frames": 1
+  },
+  "awaycontent30": {
+   "offset": 300,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine_sm": {
+   "offset": 314,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xenomaint": {
+   "offset": 315,
+   "dirs": 1,
+   "frames": 1
+  },
+  "execution_room": {
+   "offset": 316,
+   "dirs": 1,
+   "frames": 1
+  },
+  "garden": {
+   "offset": 317,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ce_office": {
+   "offset": 318,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ce_private": {
+   "offset": 319,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cmo_office": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cmo_private": {
+   "offset": 321,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hop_office": {
+   "offset": 322,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hop_private": {
+   "offset": 323,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hos_office": {
+   "offset": 324,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hos_private": {
+   "offset": 325,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rd_office": {
+   "offset": 326,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rd_private": {
+   "offset": 327,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grav_gen": {
+   "offset": 328,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engi_storage": {
+   "offset": 329,
+   "dirs": 1,
+   "frames": 1
+  },
+  "transit_tube": {
+   "offset": 330,
+   "dirs": 1,
+   "frames": 1
+  },
+  "engine_foyer": {
+   "offset": 331,
+   "dirs": 1,
+   "frames": 1
+  },
+  "atmos_engine": {
+   "offset": 332,
+   "dirs": 1,
+   "frames": 1
+  },
+  "abandoned_garden": {
+   "offset": 333,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cir_lab": {
+   "offset": 334,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ai_camera_room": {
+   "offset": 335,
+   "dirs": 1,
+   "frames": 1
+  },
+  "asteroid": {
+   "offset": 336,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod_loading": {
+   "offset": 337,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod": {
+   "offset": 338,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod_holding": {
+   "offset": 339,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hilbertshotel": {
+   "offset": 340,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vacant_commissary": {
+   "offset": 341,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aux_base_construction2": {
+   "offset": 342,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aux_base_construction": {
+   "offset": 343,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vacant_office": {
+   "offset": 344,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vacant_room": {
+   "offset": 345,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kitchen_cold": {
+   "offset": 346,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supplypod_flight": {
+   "offset": 347,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "/obj/machinery/nanite_program_hub": {
+  "vars": {
+   "name": "nanite program hub",
+   "desc": "Compiles nanite programs from the techweb servers and downloads them into disks.",
+   "icon": "icons/obj/machines/research.dmi",
+   "iconState": "nanite_program_hub",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/nanite_program_hub"
+   },
+   "usePower": 1,
+   "anchored": true,
+   "density": true,
+   "currentCategory": "Main",
+   "detailView": false,
+   "categories": [
+    {
+     "name": "Utility Nanites"
+    },
+    {
+     "name": "Medical Nanites"
+    },
+    {
+     "name": "Sensor Nanites"
+    },
+    {
+     "name": "Augmentation Nanites"
+    },
+    {
+     "name": "Suppression Nanites"
+    },
+    {
+     "name": "Weaponized Nanites"
+    }
+   ]
+  },
+  "parent": "/obj/machinery"
+ }
+}

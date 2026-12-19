@@ -1,0 +1,11 @@
+{
+ "/datum/chatOutput": {
+  "vars": {
+   "loaded": false,
+   "cookieSent": false,
+   "broken": false,
+   "adminMusicVolume": 25
+  },
+  "parent": "/datum"
+ }
+}

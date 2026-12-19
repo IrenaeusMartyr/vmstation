@@ -1,0 +1,359 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 16,
+ "states": {
+  "honker": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "honker-open": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker-broken": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reticence": {
+   "offset": 10,
+   "dirs": 4,
+   "frames": 1
+  },
+  "reticence-open": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reticence-broken": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ripley-empty": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ripley-open": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley-broken": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "marauder": {
+   "offset": 26,
+   "dirs": 4,
+   "frames": 1
+  },
+  "marauder-open": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    5.0,
+    1.0,
+    2.0
+   ]
+  },
+  "marauder-broken": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seraph": {
+   "offset": 34,
+   "dirs": 4,
+   "frames": 1
+  },
+  "seraph-open": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    5.0,
+    1.0,
+    2.0
+   ]
+  },
+  "seraph-broken": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon": {
+   "offset": 42,
+   "dirs": 4,
+   "frames": 1
+  },
+  "phazon-open": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon-phase": {
+   "offset": 47,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "phazon-broken": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley-old": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ripley-broken-old": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mauler": {
+   "offset": 73,
+   "dirs": 4,
+   "frames": 16,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "mauler-open": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    5.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "mauler-broken": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus": {
+   "offset": 145,
+   "dirs": 4,
+   "frames": 1
+  },
+  "odysseus-open": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus-broken": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firefighter": {
+   "offset": 151,
+   "dirs": 4,
+   "frames": 1
+  },
+  "firefighter-open": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firefighter-broken": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathripley": {
+   "offset": 157,
+   "dirs": 4,
+   "frames": 1
+  },
+  "deathripley-open": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deathripley-broken": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkgygax": {
+   "offset": 163,
+   "dirs": 4,
+   "frames": 1
+  },
+  "darkgygax-open": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkgygax-broken": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand": {
+   "offset": 169,
+   "dirs": 4,
+   "frames": 1
+  },
+  "durand-open": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    10.0,
+    1.0,
+    1.0,
+    5.0,
+    1.0,
+    1.0
+   ]
+  },
+  "durand-broken": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    10.0,
+    5.0,
+    10.0
+   ]
+  },
+  "gygax": {
+   "offset": 183,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gygax-open": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0
+   ]
+  },
+  "gygax-broken": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    50.0,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    5.0,
+    1.0
+   ]
+  },
+  "ripley-g": {
+   "offset": 204,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ripley-g-open": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley-g-full": {
+   "offset": 209,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ripley-g-full-open": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkhonker": {
+   "offset": 214,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "darkhonker-open": {
+   "offset": 222,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkhonker-broken": {
+   "offset": 223,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripleymkii": {
+   "offset": 224,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ripleymkii-open": {
+   "offset": 228,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripleymkii-broken": {
+   "offset": 229,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

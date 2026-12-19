@@ -1,0 +1,11 @@
+{
+ "/obj/item/weed_extract": {
+  "vars": {
+   "name": "weed extract",
+   "desc": "A piece of slimy, purplish weed.",
+   "icon": "icons/mob/alien.dmi",
+   "iconState": "weed_extract"
+  },
+  "parent": "/obj/item"
+ }
+}

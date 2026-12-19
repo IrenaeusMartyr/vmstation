@@ -1,0 +1,45 @@
+{
+ "/datum/data": {
+  "vars": {
+   "name": "data"
+  },
+  "parent": "/datum"
+ },
+ "/datum/data/crime": {
+  "vars": {
+   "name": "crime",
+   "crimeName": "",
+   "crimeDetails": "",
+   "author": "",
+   "time": "",
+   "fine": 0,
+   "paid": 0,
+   "dataId": 0
+  },
+  "parent": "/datum/data"
+ },
+ "/datum/data/mining_equipment": {
+  "vars": {
+   "equipmentName": "generic",
+   "equipmentPath": null,
+   "cost": 0
+  },
+  "parent": "/datum/data"
+ },
+ "/datum/data/record": {
+  "vars": {
+   "name": "record",
+   "fields": []
+  },
+  "parent": "/datum/data"
+ },
+ "/datum/data/vending_product": {
+  "vars": {
+   "name": "generic",
+   "productPath": null,
+   "amount": 0,
+   "maxAmount": 0
+  },
+  "parent": "/datum/data"
+ }
+}

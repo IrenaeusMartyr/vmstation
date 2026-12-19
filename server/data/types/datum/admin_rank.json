@@ -1,0 +1,12 @@
+{
+ "/datum/admin_rank": {
+  "vars": {
+   "name": "NoRank",
+   "rights": 8192,
+   "excludeRights": 0,
+   "includeRights": 0,
+   "canEditRights": 0
+  },
+  "parent": "/datum"
+ }
+}

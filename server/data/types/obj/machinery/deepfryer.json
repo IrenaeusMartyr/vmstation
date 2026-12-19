@@ -1,0 +1,18 @@
+{
+ "/obj/machinery/deepfryer": {
+  "vars": {
+   "name": "deep fryer",
+   "desc": "Deep fried <i>everything</i>.",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "fryer_off",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 5,
+   "layer": 2.9,
+   "cookTime": 0,
+   "oilUse": 0.05,
+   "frySpeed": 1
+  },
+  "parent": "/obj/machinery"
+ }
+}

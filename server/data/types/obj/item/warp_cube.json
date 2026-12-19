@@ -1,0 +1,22 @@
+{
+ "/obj/item/warp_cube": {
+  "vars": {
+   "name": "blue cube",
+   "desc": "A mysterious blue cube.",
+   "icon": "icons/obj/lavaland/artefacts.dmi",
+   "iconState": "blue_cube",
+   "teleportColor": "#3FBAFD",
+   "teleporting": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/warp_cube/red": {
+  "vars": {
+   "name": "red cube",
+   "desc": "A mysterious red cube.",
+   "iconState": "red_cube",
+   "teleportColor": "#FD3F48"
+  },
+  "parent": "/obj/item/warp_cube"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "/obj/item/suspiciousphone": {
+  "vars": {
+   "name": "suspicious phone",
+   "desc": "This device raises pink levels to unknown highs.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "suspiciousphone",
+   "wClass": 2,
+   "attackVerb": [
+    "dumped"
+   ],
+   "dumped": false
+  },
+  "parent": "/obj/item"
+ }
+}

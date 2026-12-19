@@ -1,0 +1,13 @@
+{
+ "/obj/structure/gulag_beacon": {
+  "vars": {
+   "name": "labor camp bluespace beacon",
+   "desc": "A receiving beacon for bluespace teleportations.",
+   "icon": "icons/turf/floors.dmi",
+   "iconState": "light_on-w",
+   "resistanceFlags": 64,
+   "anchored": true
+  },
+  "parent": "/obj/structure"
+ }
+}

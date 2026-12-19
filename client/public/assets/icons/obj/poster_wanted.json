@@ -1,0 +1,22 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 2,
+ "states": {
+  "wanted_background": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wanted_foreground": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "missing_foreground": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

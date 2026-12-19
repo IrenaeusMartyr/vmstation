@@ -1,0 +1,27 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "chair": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stool": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "woodenchair": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stool_bar": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

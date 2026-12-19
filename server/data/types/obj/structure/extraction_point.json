@@ -1,0 +1,14 @@
+{
+ "/obj/structure/extraction_point": {
+  "vars": {
+   "name": "fulton recovery beacon",
+   "desc": "A beacon for the fulton recovery system. Activate a pack in your hand to link it to a beacon.",
+   "icon": "icons/obj/fulton.dmi",
+   "iconState": "extraction_point",
+   "anchored": true,
+   "density": false,
+   "beaconNetwork": "station"
+  },
+  "parent": "/obj/structure"
+ }
+}

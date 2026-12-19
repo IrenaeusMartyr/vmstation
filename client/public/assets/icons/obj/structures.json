@@ -1,0 +1,994 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 21,
+ "states": {
+  "girder": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "displaced": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reinforced": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "melted": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grille": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brokengrille": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "latticefull": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "catwalkfull": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window": {
+   "offset": 9,
+   "dirs": 8,
+   "frames": 1
+  },
+  "rwindow": {
+   "offset": 17,
+   "dirs": 8,
+   "frames": 1
+  },
+  "twindow": {
+   "offset": 25,
+   "dirs": 8,
+   "frames": 1
+  },
+  "twindowold": {
+   "offset": 33,
+   "dirs": 8,
+   "frames": 1
+  },
+  "fwindow": {
+   "offset": 41,
+   "dirs": 8,
+   "frames": 1
+  },
+  "unwall": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ungirder": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "unr_girder": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "r_girder": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "table_dir": {
+   "offset": 61,
+   "dirs": 8,
+   "frames": 1
+  },
+  "table": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "table_1tilethick": {
+   "offset": 70,
+   "dirs": 8,
+   "frames": 1
+  },
+  "table_1tileendtable": {
+   "offset": 78,
+   "dirs": 4,
+   "frames": 1
+  },
+  "table_middle": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "table_dir2": {
+   "offset": 83,
+   "dirs": 4,
+   "frames": 1
+  },
+  "table_dir3": {
+   "offset": 87,
+   "dirs": 8,
+   "frames": 1
+  },
+  "woodenbarricade": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reinftable": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reinftable_dir": {
+   "offset": 97,
+   "dirs": 8,
+   "frames": 1
+  },
+  "reinftable_1tilethick": {
+   "offset": 105,
+   "dirs": 8,
+   "frames": 1
+  },
+  "reinftable_1tileendtable": {
+   "offset": 113,
+   "dirs": 4,
+   "frames": 1
+  },
+  "reinftable_middle": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reinftable_dir2": {
+   "offset": 118,
+   "dirs": 4,
+   "frames": 1
+  },
+  "reinftable_dir3": {
+   "offset": 122,
+   "dirs": 8,
+   "frames": 1
+  },
+  "table_horizontal": {
+   "offset": 130,
+   "dirs": 4,
+   "frames": 1
+  },
+  "table_vertical": {
+   "offset": 134,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ladder00": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ladder10": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ladder01": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ladder11": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodtable": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodtable_dir": {
+   "offset": 143,
+   "dirs": 8,
+   "frames": 1
+  },
+  "woodtable_1tilethick": {
+   "offset": 151,
+   "dirs": 8,
+   "frames": 1
+  },
+  "woodtable_1tileendtable": {
+   "offset": 159,
+   "dirs": 4,
+   "frames": 1
+  },
+  "woodtable_middle": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodtable_dir2": {
+   "offset": 164,
+   "dirs": 4,
+   "frames": 1
+  },
+  "woodtable_dir3": {
+   "offset": 168,
+   "dirs": 8,
+   "frames": 1
+  },
+  "safe": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "safe-open": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floorsafe": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floorsafe-open": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "linenbin-full": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "linenbin-half": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "linenbin-empty": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pokertable": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pokertable_dir": {
+   "offset": 184,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pokertable_1tilethick": {
+   "offset": 192,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pokertable_1tileendtable": {
+   "offset": 200,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pokertable_middle": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pokertable_dir2": {
+   "offset": 205,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pokertable_dir3": {
+   "offset": 209,
+   "dirs": 8,
+   "frames": 1
+  },
+  "glass_table_dir": {
+   "offset": 217,
+   "dirs": 8,
+   "frames": 1
+  },
+  "glass_table": {
+   "offset": 225,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_table_1tilethick": {
+   "offset": 226,
+   "dirs": 8,
+   "frames": 1
+  },
+  "glass_table_1tileendtable": {
+   "offset": 234,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glass_table_middle": {
+   "offset": 238,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glass_table_dir2": {
+   "offset": 239,
+   "dirs": 4,
+   "frames": 1
+  },
+  "glass_table_dir3": {
+   "offset": 243,
+   "dirs": 8,
+   "frames": 1
+  },
+  "table_frame": {
+   "offset": 251,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wood_frame": {
+   "offset": 252,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alien_frame": {
+   "offset": 253,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brass_frame": {
+   "offset": 254,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow1": {
+   "offset": 255,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow2": {
+   "offset": 256,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow3": {
+   "offset": 257,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow4": {
+   "offset": 258,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow5": {
+   "offset": 259,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow6": {
+   "offset": 260,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow7": {
+   "offset": 261,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow8": {
+   "offset": 262,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow9": {
+   "offset": 263,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow10": {
+   "offset": 264,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow11": {
+   "offset": 265,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow12": {
+   "offset": 266,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow13": {
+   "offset": 267,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow14": {
+   "offset": 268,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow15": {
+   "offset": 269,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow0": {
+   "offset": 270,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swindow": {
+   "offset": 271,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window0": {
+   "offset": 272,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window1": {
+   "offset": 273,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window2": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window3": {
+   "offset": 275,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window4": {
+   "offset": 276,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window5": {
+   "offset": 277,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window6": {
+   "offset": 278,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window7": {
+   "offset": 279,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window8": {
+   "offset": 280,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window9": {
+   "offset": 281,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window10": {
+   "offset": 282,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window11": {
+   "offset": 283,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window12": {
+   "offset": 284,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window13": {
+   "offset": 285,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window14": {
+   "offset": 286,
+   "dirs": 1,
+   "frames": 1
+  },
+  "window15": {
+   "offset": 287,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow0": {
+   "offset": 288,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow1": {
+   "offset": 289,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow2": {
+   "offset": 290,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow3": {
+   "offset": 291,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow4": {
+   "offset": 292,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow5": {
+   "offset": 293,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow6": {
+   "offset": 294,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow7": {
+   "offset": 295,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow8": {
+   "offset": 296,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow9": {
+   "offset": 297,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow10": {
+   "offset": 298,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow11": {
+   "offset": 299,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow12": {
+   "offset": 300,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow13": {
+   "offset": 301,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow14": {
+   "offset": 302,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rwindow15": {
+   "offset": 303,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow0": {
+   "offset": 304,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow1": {
+   "offset": 305,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow2": {
+   "offset": 306,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow3": {
+   "offset": 307,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow4": {
+   "offset": 308,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow5": {
+   "offset": 309,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow6": {
+   "offset": 310,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow7": {
+   "offset": 311,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow8": {
+   "offset": 312,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow9": {
+   "offset": 313,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow10": {
+   "offset": 314,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow11": {
+   "offset": 315,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow12": {
+   "offset": 316,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow13": {
+   "offset": 317,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow14": {
+   "offset": 318,
+   "dirs": 1,
+   "frames": 1
+  },
+  "twindow15": {
+   "offset": 319,
+   "dirs": 1,
+   "frames": 1
+  },
+  "damage25": {
+   "offset": 320,
+   "dirs": 1,
+   "frames": 1
+  },
+  "damage50": {
+   "offset": 321,
+   "dirs": 1,
+   "frames": 1
+  },
+  "damage75": {
+   "offset": 322,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alientable": {
+   "offset": 323,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alientable_1tileendtable": {
+   "offset": 324,
+   "dirs": 4,
+   "frames": 1
+  },
+  "reflector_base": {
+   "offset": 328,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reflector_map": {
+   "offset": 329,
+   "dirs": 8,
+   "frames": 1
+  },
+  "reflector": {
+   "offset": 337,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reflector_double": {
+   "offset": 338,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reflector_box": {
+   "offset": 339,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratvargrille": {
+   "offset": 340,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brokenratvargrille": {
+   "offset": 341,
+   "dirs": 1,
+   "frames": 1
+  },
+  "speaking_tile": {
+   "offset": 342,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fancy_table": {
+   "offset": 343,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow0": {
+   "offset": 344,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow1": {
+   "offset": 345,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow2": {
+   "offset": 346,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow3": {
+   "offset": 347,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow4": {
+   "offset": 348,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow5": {
+   "offset": 349,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow6": {
+   "offset": 350,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow7": {
+   "offset": 351,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow8": {
+   "offset": 352,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow9": {
+   "offset": 353,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow10": {
+   "offset": 354,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow11": {
+   "offset": 355,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow12": {
+   "offset": 356,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow13": {
+   "offset": 357,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow14": {
+   "offset": 358,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow15": {
+   "offset": 359,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow0": {
+   "offset": 360,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow1": {
+   "offset": 361,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow2": {
+   "offset": 362,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow3": {
+   "offset": 363,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow4": {
+   "offset": 364,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow5": {
+   "offset": 365,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow6": {
+   "offset": 366,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow7": {
+   "offset": 367,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow8": {
+   "offset": 368,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow9": {
+   "offset": 369,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow10": {
+   "offset": 370,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow11": {
+   "offset": 371,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow12": {
+   "offset": 372,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow13": {
+   "offset": 373,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow14": {
+   "offset": 374,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmarwindow15": {
+   "offset": 375,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plasmawindow": {
+   "offset": 376,
+   "dirs": 8,
+   "frames": 1
+  },
+  "plasmarwindow": {
+   "offset": 384,
+   "dirs": 8,
+   "frames": 1
+  },
+  "grille50_0": {
+   "offset": 392,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grille50_1": {
+   "offset": 393,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grille50_2": {
+   "offset": 394,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grille50_3": {
+   "offset": 395,
+   "dirs": 1,
+   "frames": 1
+  },
+  "headpike": {
+   "offset": 396,
+   "dirs": 1,
+   "frames": 1
+  },
+  "headpike-bone": {
+   "offset": 397,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodenbarricade-snow": {
+   "offset": 398,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodenbarricade-snow-old": {
+   "offset": 399,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodenbarricade-old": {
+   "offset": 400,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fancy_table_black": {
+   "offset": 401,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

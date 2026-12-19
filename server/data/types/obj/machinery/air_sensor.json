@@ -1,0 +1,80 @@
+{
+ "/obj/machinery/air_sensor": {
+  "vars": {
+   "name": "gas sensor",
+   "icon": "icons/obj/stationobjs.dmi",
+   "iconState": "gsensor1",
+   "resistanceFlags": 2,
+   "on": true,
+   "frequency": 1441
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/air_sensor/atmos": {
+  "vars": {},
+  "parent": "/obj/machinery/air_sensor"
+ },
+ "/obj/machinery/air_sensor/atmos/air_tank": {
+  "vars": {
+   "name": "air mix tank gas sensor",
+   "idTag": "air_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ },
+ "/obj/machinery/air_sensor/atmos/carbon_tank": {
+  "vars": {
+   "name": "carbon dioxide tank gas sensor",
+   "idTag": "co2_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ },
+ "/obj/machinery/air_sensor/atmos/incinerator_tank": {
+  "vars": {
+   "name": "incinerator chamber gas sensor",
+   "idTag": "incinerator_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ },
+ "/obj/machinery/air_sensor/atmos/mix_tank": {
+  "vars": {
+   "name": "mix tank gas sensor",
+   "idTag": "mix_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ },
+ "/obj/machinery/air_sensor/atmos/nitrogen_tank": {
+  "vars": {
+   "name": "nitrogen tank gas sensor",
+   "idTag": "n2_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ },
+ "/obj/machinery/air_sensor/atmos/nitrous_tank": {
+  "vars": {
+   "name": "nitrous oxide tank gas sensor",
+   "idTag": "n2o_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ },
+ "/obj/machinery/air_sensor/atmos/oxygen_tank": {
+  "vars": {
+   "name": "oxygen tank gas sensor",
+   "idTag": "o2_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ },
+ "/obj/machinery/air_sensor/atmos/toxin_tank": {
+  "vars": {
+   "name": "plasma tank gas sensor",
+   "idTag": "tox_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ },
+ "/obj/machinery/air_sensor/atmos/toxins_mixing_tank": {
+  "vars": {
+   "name": "toxins mixing gas sensor",
+   "idTag": "toxinslab_sensor"
+  },
+  "parent": "/obj/machinery/air_sensor/atmos"
+ }
+}

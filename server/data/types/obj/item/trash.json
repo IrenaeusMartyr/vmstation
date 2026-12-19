@@ -1,0 +1,137 @@
+{
+ "/obj/item/trash": {
+  "vars": {
+   "icon": "icons/obj/janitor.dmi",
+   "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
+   "desc": "This is rubbish.",
+   "wClass": 1,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/trash/can": {
+  "vars": {
+   "name": "crushed can",
+   "iconState": "cola",
+   "resistanceFlags": 0,
+   "grindResults": {
+    "/datum/reagent/aluminium": 10
+   }
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/candle": {
+  "vars": {
+   "name": "candle",
+   "icon": "icons/obj/candle.dmi",
+   "iconState": "candle4"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/candy": {
+  "vars": {
+   "name": "candy",
+   "iconState": "candy"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/cheesie": {
+  "vars": {
+   "name": "cheesie honkers",
+   "iconState": "cheesie_honkers"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/chips": {
+  "vars": {
+   "name": "chips",
+   "iconState": "chips"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/coal": {
+  "vars": {
+   "name": "lump of coal",
+   "icon": "icons/obj/mining.dmi",
+   "iconState": "slag",
+   "desc": "Someone's gotten on the naughty list.",
+   "grindResults": {
+    "/datum/reagent/carbon": 20
+   }
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/energybar": {
+  "vars": {
+   "name": "energybar wrapper",
+   "iconState": "energybar"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/pistachios": {
+  "vars": {
+   "name": "pistachios pack",
+   "iconState": "pistachios_pack"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/plate": {
+  "vars": {
+   "name": "plate",
+   "iconState": "plate",
+   "resistanceFlags": 0
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/popcorn": {
+  "vars": {
+   "name": "popcorn",
+   "iconState": "popcorn"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/raisins": {
+  "vars": {
+   "name": " 4no raisins",
+   "iconState": "4no_raisins"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/semki": {
+  "vars": {
+   "name": "semki pack",
+   "iconState": "semki_pack"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/sosjerky": {
+  "vars": {
+   "name": " Scaredy's Private Reserve Beef Jerky",
+   "iconState": "sosjerky"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/syndi_cakes": {
+  "vars": {
+   "name": "syndi-cakes",
+   "iconState": "syndi_cakes"
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/tray": {
+  "vars": {
+   "name": "tray",
+   "iconState": "tray",
+   "resistanceFlags": 0
+  },
+  "parent": "/obj/item/trash"
+ },
+ "/obj/item/trash/waffles": {
+  "vars": {
+   "name": "waffles tray",
+   "iconState": "waffles"
+  },
+  "parent": "/obj/item/trash"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "/obj/item/cardboard_cutout": {
+  "vars": {
+   "name": "cardboard cutout",
+   "desc": "A vaguely humanoid cardboard cutout. It's completely blank.",
+   "icon": "icons/obj/cardboard_cutout.dmi",
+   "iconState": "cutout_basic",
+   "wClass": 4,
+   "resistanceFlags": 4,
+   "possibleAppearances": [
+    "Assistant",
+    "Clown",
+    "Mime",
+    "Traitor",
+    "Nuke Op",
+    "Cultist",
+    "Clockwork Cultist",
+    "Revolutionary",
+    "Wizard",
+    "Shadowling",
+    "Xenomorph",
+    "Xenomorph Maid",
+    "Swarmer",
+    "Ash Walker",
+    "Deathsquad Officer",
+    "Ian",
+    "Slaughter Demon",
+    "Laughter Demon",
+    "Private Security Officer"
+   ],
+   "pushedOver": false,
+   "deceptive": false,
+   "lastattacker": null
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/cardboard_cutout/adaptive": {
+  "vars": {
+   "deceptive": true
+  },
+  "parent": "/obj/item/cardboard_cutout"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "/obj/item/book_of_babel": {
+  "vars": {
+   "name": "Book of Babel",
+   "desc": "An ancient tome written in countless tongues.",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "book1",
+   "wClass": 2
+  },
+  "parent": "/obj/item"
+ }
+}

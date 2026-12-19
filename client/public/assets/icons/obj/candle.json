@@ -1,0 +1,89 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "candlebox1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candlebox2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candlebox3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candlebox4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candlebox5": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candlebox0": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candle1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candle1_lit": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "candle2": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candle2_lit": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "candle3": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candle3_lit": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "candle4": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candle": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

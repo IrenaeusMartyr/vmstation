@@ -1,0 +1,22 @@
+{
+ "/obj/item/survivalcapsule": {
+  "vars": {
+   "name": "bluespace shelter capsule",
+   "desc": "An emergency shelter stored within a pocket of bluespace.",
+   "iconState": "capsule",
+   "icon": "icons/obj/mining.dmi",
+   "wClass": 1,
+   "templateId": "shelter_alpha",
+   "used": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/survivalcapsule/luxury": {
+  "vars": {
+   "name": "luxury bluespace shelter capsule",
+   "desc": "An exorbitantly expensive luxury suite stored within a pocket of bluespace.",
+   "templateId": "shelter_beta"
+  },
+  "parent": "/obj/item/survivalcapsule"
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "/obj/item/doorCharge": {
+  "vars": {
+   "name": "airlock charge",
+   "desc": null,
+   "icon": "icons/obj/device.dmi",
+   "itemState": "electronic",
+   "iconState": "doorCharge",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 2,
+   "throwRange": 4,
+   "throwSpeed": 1,
+   "itemFlags": 128,
+   "force": 3,
+   "attackVerb": [
+    "blown up",
+    "exploded",
+    "detonated"
+   ],
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 30
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,552 @@
+{
+ "/obj/effect/landmark": {
+  "vars": {
+   "name": "landmark",
+   "icon": "icons/effects/landmarks_static.dmi",
+   "iconState": "x2",
+   "anchored": true,
+   "layer": 9.1,
+   "invisibility": 101,
+   "resistanceFlags": 115
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/landmark/abductor": {
+  "vars": {
+   "teamNumber": 1
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/abductor/agent": {
+  "vars": {
+   "iconState": "abductor_agent"
+  },
+  "parent": "/obj/effect/landmark/abductor"
+ },
+ "/obj/effect/landmark/abductor/scientist": {
+  "vars": {
+   "iconState": "abductor"
+  },
+  "parent": "/obj/effect/landmark/abductor"
+ },
+ "/obj/effect/landmark/ai_multicam_room": {
+  "vars": {
+   "name": "ai camera room",
+   "icon": "icons/mob/landmarks.dmi",
+   "iconState": "x"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/awaystart": {
+  "vars": {
+   "name": "away mission spawn",
+   "desc": "Randomly picked away mission spawn points."
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/blobstart": {
+  "vars": {
+   "name": "blobstart",
+   "iconState": "blob_start"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/carpspawn": {
+  "vars": {
+   "name": "carpspawn",
+   "iconState": "carp_spawn"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/city_of_cogs": {
+  "vars": {
+   "name": "city of cogs entrance",
+   "iconState": "city_of_cogs"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/error": {
+  "vars": {
+   "name": "error",
+   "iconState": "error_room"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/ert_spawn": {
+  "vars": {
+   "name": "Emergencyresponseteam",
+   "iconState": "ert_spawn"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/event_spawn": {
+  "vars": {
+   "name": "generic event spawn",
+   "iconState": "generic_event",
+   "layer": 9.2
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/holding_facility": {
+  "vars": {
+   "name": "Holding Facility",
+   "iconState": "holding_facility"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/latejoin": {
+  "vars": {
+   "name": "JoinLate"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/mapGenerator": {
+  "vars": {
+   "startTurfX": 0,
+   "startTurfY": 0,
+   "startTurfZ": -1,
+   "endTurfX": 0,
+   "endTurfY": 0,
+   "endTurfZ": -1,
+   "mapGeneratorType": {
+    "$type": "/datum/mapGenerator/nature"
+   }
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/mapGenerator/snowy": {
+  "vars": {
+   "mapGeneratorType": {
+    "$type": "/datum/mapGenerator/snowy"
+   },
+   "endTurfX": 159,
+   "endTurfY": 157,
+   "startTurfX": 37,
+   "startTurfY": 35
+  },
+  "parent": "/obj/effect/landmark/mapGenerator"
+ },
+ "/obj/effect/landmark/observer_start": {
+  "vars": {
+   "name": "Observer-Start",
+   "iconState": "observer_start"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/prisonwarp": {
+  "vars": {
+   "name": "prisonwarp",
+   "iconState": "prisonwarp"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/river_waypoint": {
+  "vars": {
+   "name": "river waypoint",
+   "connected": 0,
+   "invisibility": 101
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/ruin": {
+  "vars": {},
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/sc_bible_spawner": {
+  "vars": {
+   "name": "Safecode hint spawner"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/secequipment": {
+  "vars": {
+   "name": "secequipment",
+   "iconState": "secequipment"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/servant_of_ratvar": {
+  "vars": {
+   "name": "servant of ratvar spawn",
+   "iconState": "clockwork_orange",
+   "layer": 4
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/shuttle_arena_entrance": {
+  "vars": {
+   "name": "the arena",
+   "desc": "A lava filled battlefield."
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/shuttle_arena_safe": {
+  "vars": {
+   "name": "hall of champions",
+   "desc": "For the winners."
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/shuttle_import": {
+  "vars": {
+   "name": "Shuttle Import"
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/start": {
+  "vars": {
+   "name": "start",
+   "icon": "icons/mob/landmarks.dmi",
+   "iconState": "x",
+   "anchored": true,
+   "layer": 4,
+   "jobspawnOverride": false,
+   "deleteAfterRoundstart": true,
+   "used": false
+  },
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/start/ai": {
+  "vars": {
+   "name": "AI",
+   "iconState": "AI",
+   "deleteAfterRoundstart": false,
+   "primaryAi": true,
+   "latejoinActive": true
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/ai/secondary": {
+  "vars": {
+   "icon": "icons/effects/landmarks_static.dmi",
+   "iconState": "ai_spawn",
+   "primaryAi": false,
+   "latejoinActive": false
+  },
+  "parent": "/obj/effect/landmark/start/ai"
+ },
+ "/obj/effect/landmark/start/assistant": {
+  "vars": {
+   "name": "Assistant",
+   "iconState": "Assistant"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/assistant/override": {
+  "vars": {
+   "jobspawnOverride": true,
+   "deleteAfterRoundstart": false
+  },
+  "parent": "/obj/effect/landmark/start/assistant"
+ },
+ "/obj/effect/landmark/start/atmospheric_technician": {
+  "vars": {
+   "name": "Atmospheric Technician",
+   "iconState": "Atmospheric Technician"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/bartender": {
+  "vars": {
+   "name": "Bartender",
+   "iconState": "Bartender"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/botanist": {
+  "vars": {
+   "name": "Botanist",
+   "iconState": "Botanist"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/captain": {
+  "vars": {
+   "name": "Captain",
+   "iconState": "Captain"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/cargo_technician": {
+  "vars": {
+   "name": "Cargo Technician",
+   "iconState": "Cargo Technician"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/chaplain": {
+  "vars": {
+   "name": "Chaplain",
+   "iconState": "Chaplain"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/chemist": {
+  "vars": {
+   "name": "Chemist",
+   "iconState": "Chemist"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/chief_engineer": {
+  "vars": {
+   "name": "Chief Engineer",
+   "iconState": "Chief Engineer"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/chief_medical_officer": {
+  "vars": {
+   "name": "Chief Medical Officer",
+   "iconState": "Chief Medical Officer"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/clown": {
+  "vars": {
+   "name": "Clown",
+   "iconState": "Clown"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/cook": {
+  "vars": {
+   "name": "Cook",
+   "iconState": "Cook"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/cyborg": {
+  "vars": {
+   "name": "Cyborg",
+   "iconState": "Cyborg"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/depsec": {
+  "vars": {
+   "name": "department_sec",
+   "iconState": "Security Officer"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/depsec/engineering": {
+  "vars": {
+   "name": "engineering_sec"
+  },
+  "parent": "/obj/effect/landmark/start/depsec"
+ },
+ "/obj/effect/landmark/start/depsec/medical": {
+  "vars": {
+   "name": "medical_sec"
+  },
+  "parent": "/obj/effect/landmark/start/depsec"
+ },
+ "/obj/effect/landmark/start/depsec/science": {
+  "vars": {
+   "name": "science_sec"
+  },
+  "parent": "/obj/effect/landmark/start/depsec"
+ },
+ "/obj/effect/landmark/start/depsec/supply": {
+  "vars": {
+   "name": "supply_sec"
+  },
+  "parent": "/obj/effect/landmark/start/depsec"
+ },
+ "/obj/effect/landmark/start/detective": {
+  "vars": {
+   "name": "Detective",
+   "iconState": "Detective"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/geneticist": {
+  "vars": {
+   "name": "Geneticist",
+   "iconState": "Geneticist"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/head_of_personnel": {
+  "vars": {
+   "name": "Head of Personnel",
+   "iconState": "Head of Personnel"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/head_of_security": {
+  "vars": {
+   "name": "Head of Security",
+   "iconState": "Head of Security"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/janitor": {
+  "vars": {
+   "name": "Janitor",
+   "iconState": "Janitor"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/lawyer": {
+  "vars": {
+   "name": "Lawyer",
+   "iconState": "Lawyer"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/librarian": {
+  "vars": {
+   "name": "Curator",
+   "iconState": "Curator"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/medical_doctor": {
+  "vars": {
+   "name": "Medical Doctor",
+   "iconState": "Medical Doctor"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/mime": {
+  "vars": {
+   "name": "Mime",
+   "iconState": "Mime"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/new_player": {
+  "vars": {
+   "name": "New Player"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/nukeop": {
+  "vars": {
+   "name": "nukeop",
+   "icon": "icons/effects/landmarks_static.dmi",
+   "iconState": "snukeop_spawn"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/nukeop_leader": {
+  "vars": {
+   "name": "nukeop leader",
+   "icon": "icons/effects/landmarks_static.dmi",
+   "iconState": "snukeop_leader_spawn"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/quartermaster": {
+  "vars": {
+   "name": "Quartermaster",
+   "iconState": "Quartermaster"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/research_director": {
+  "vars": {
+   "name": "Research Director",
+   "iconState": "Research Director"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/roboticist": {
+  "vars": {
+   "name": "Roboticist",
+   "iconState": "Roboticist"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/scientist": {
+  "vars": {
+   "name": "Scientist",
+   "iconState": "Scientist"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/security_officer": {
+  "vars": {
+   "name": "Security Officer",
+   "iconState": "Security Officer"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/shaft_miner": {
+  "vars": {
+   "name": "Shaft Miner",
+   "iconState": "Shaft Miner"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/station_engineer": {
+  "vars": {
+   "name": "Station Engineer",
+   "iconState": "Station Engineer"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/virologist": {
+  "vars": {
+   "name": "Virologist",
+   "iconState": "Virologist"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/warden": {
+  "vars": {
+   "name": "Warden",
+   "iconState": "Warden"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/start/wizard": {
+  "vars": {
+   "name": "wizard",
+   "icon": "icons/effects/landmarks_static.dmi",
+   "iconState": "wiznerd_spawn"
+  },
+  "parent": "/obj/effect/landmark/start"
+ },
+ "/obj/effect/landmark/thunderdome": {
+  "vars": {},
+  "parent": "/obj/effect/landmark"
+ },
+ "/obj/effect/landmark/thunderdome/admin": {
+  "vars": {
+   "name": "tdomeadmin",
+   "iconState": "tdome_admin"
+  },
+  "parent": "/obj/effect/landmark/thunderdome"
+ },
+ "/obj/effect/landmark/thunderdome/observe": {
+  "vars": {
+   "name": "tdomeobserve",
+   "iconState": "tdome_observer"
+  },
+  "parent": "/obj/effect/landmark/thunderdome"
+ },
+ "/obj/effect/landmark/thunderdome/one": {
+  "vars": {
+   "name": "tdome1",
+   "iconState": "tdome_t1"
+  },
+  "parent": "/obj/effect/landmark/thunderdome"
+ },
+ "/obj/effect/landmark/thunderdome/two": {
+  "vars": {
+   "name": "tdome2",
+   "iconState": "tdome_t2"
+  },
+  "parent": "/obj/effect/landmark/thunderdome"
+ },
+ "/obj/effect/landmark/xeno_spawn": {
+  "vars": {
+   "name": "xeno_spawn",
+   "iconState": "xeno_spawn"
+  },
+  "parent": "/obj/effect/landmark"
+ }
+}

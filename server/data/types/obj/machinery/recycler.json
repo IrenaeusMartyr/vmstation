@@ -1,0 +1,42 @@
+{
+ "/obj/machinery/recycler": {
+  "vars": {
+   "name": "recycler",
+   "desc": "A large crushing machine used to recycle small items inefficiently. There are lights on the side.",
+   "icon": "icons/obj/recycling.dmi",
+   "iconState": "grinder-o0",
+   "layer": 4.5,
+   "density": true,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/recycler"
+   },
+   "safetyMode": false,
+   "iconName": "grinder-o",
+   "blood": 0,
+   "eatDir": 8,
+   "amountProduced": 50,
+   "crushDamage": 1000,
+   "eatVictimItems": true,
+   "itemRecycleSound": "sound/items/welder.ogg"
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/recycler/deathtrap": {
+  "vars": {
+   "name": "dangerous old crusher",
+   "objFlags": 5,
+   "crushDamage": 120,
+   "flags1": 128
+  },
+  "parent": "/obj/machinery/recycler"
+ },
+ "/obj/machinery/recycler/lumbermill": {
+  "vars": {
+   "name": "lumbermill saw",
+   "desc": "Faster then the cartoons!",
+   "objFlags": 5,
+   "itemRecycleSound": "sound/weapons/chainsawhit.ogg"
+  },
+  "parent": "/obj/machinery/recycler"
+ }
+}

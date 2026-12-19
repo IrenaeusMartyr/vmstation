@@ -1,0 +1,50 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "rolling_pin": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fork": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "knife": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rainbowknife": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "spoon": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "butch": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "carton": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

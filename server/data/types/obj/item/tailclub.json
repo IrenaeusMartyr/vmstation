@@ -1,0 +1,18 @@
+{
+ "/obj/item/tailclub": {
+  "vars": {
+   "name": "tail club",
+   "desc": "For the beating to death of lizards with their own tails.",
+   "iconState": "tailclub",
+   "force": 14,
+   "throwforce": 1,
+   "throwSpeed": 1,
+   "throwRange": 1,
+   "attackVerb": [
+    "clubbed",
+    "bludgeoned"
+   ]
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 2,
+ "states": {
+  "flight": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flight_on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

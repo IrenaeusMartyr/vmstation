@@ -1,0 +1,217 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "uniform": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suit": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "back": {
+   "offset": 2,
+   "dirs": 4,
+   "frames": 1
+  },
+  "id": {
+   "offset": 6,
+   "dirs": 4,
+   "frames": 1
+  },
+  "belt": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mask": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "glasses": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ears": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "head": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "suit_storage": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pocket": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gloves": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shoes": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hand_r": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hand_l": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hand_active": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toggle": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pull": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_resist": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_drop": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_throw_off": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_throw_on": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_rest": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_rest0": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "act_equip": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swap_1": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swap_2": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swap_1_m": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "harm": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "help": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disarm": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grab": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "walking": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "running": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "zone_sel": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "neck": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "craft": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "area_edit": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talk_wheel": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template_active": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "template_small": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

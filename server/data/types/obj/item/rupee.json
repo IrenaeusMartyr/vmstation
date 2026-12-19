@@ -1,0 +1,15 @@
+{
+ "/obj/item/rupee": {
+  "vars": {
+   "name": "weird crystal",
+   "desc": "Your excitement boils away as you realize it's just colored glass. Why would someone hoard these things?",
+   "icon": "icons/obj/economy.dmi",
+   "iconState": "rupee",
+   "wClass": 2,
+   "materials": {
+    "/datum/material/glass": 500
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

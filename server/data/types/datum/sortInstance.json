@@ -1,0 +1,14 @@
+{
+ "/datum/sortInstance": {
+  "vars": {
+   "cmp": {
+    "$type": "/proc/cmp_numeric_asc"
+   },
+   "associative": 0,
+   "minGallop": 7,
+   "runBases": [],
+   "runLens": []
+  },
+  "parent": "/datum"
+ }
+}

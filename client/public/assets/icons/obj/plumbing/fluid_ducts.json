@@ -1,0 +1,102 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "nduct": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_n": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_s": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_e": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_w": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_n_s": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_e_w": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_n_e": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_s_w": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_s_e": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_n_w": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_n_s_w": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_n_s_e": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_s_e_w": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_n_e_w": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nduct_n_s_e_w": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lduct": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lduct_vertical": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lduct_horizontal": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

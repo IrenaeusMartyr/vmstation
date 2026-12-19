@@ -1,0 +1,259 @@
+{
+ "/obj/item/dice": {
+  "vars": {
+   "name": "die",
+   "desc": "A die with six sides. Basic and serviceable.",
+   "icon": "icons/obj/dice.dmi",
+   "iconState": "d6",
+   "wClass": 1,
+   "sides": 6,
+   "result": null,
+   "specialFaces": [],
+   "microwaveRiggable": true,
+   "rigged": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/dice/d00": {
+  "vars": {
+   "name": "d00",
+   "desc": "A die with ten sides. Works better for d100 rolls than a golf ball.",
+   "iconState": "d00",
+   "sides": 10
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d1": {
+  "vars": {
+   "name": "d1",
+   "desc": "A die with only one side. Deterministic!",
+   "iconState": "d1",
+   "sides": 1
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d10": {
+  "vars": {
+   "name": "d10",
+   "desc": "A die with ten sides. Useful for percentages.",
+   "iconState": "d10",
+   "sides": 10
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d100": {
+  "vars": {
+   "name": "d100",
+   "desc": "A die with one hundred sides! Probably not fairly weighted...",
+   "iconState": "d100",
+   "wClass": 2,
+   "sides": 100
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d12": {
+  "vars": {
+   "name": "d12",
+   "desc": "A die with twelve sides. There's an air of neglect about it.",
+   "iconState": "d12",
+   "sides": 12
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d2": {
+  "vars": {
+   "name": "d2",
+   "desc": "A die with two sides. Coins are undignified!",
+   "iconState": "d2",
+   "sides": 2
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d20": {
+  "vars": {
+   "name": "d20",
+   "desc": "A die with twenty sides. The preferred die to throw at the GM.",
+   "iconState": "d20",
+   "sides": 20
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d20/fate": {
+  "vars": {
+   "name": " Die of Fate",
+   "desc": "A die with twenty sides. You can feel unearthly energies radiating from it. Using this might be VERY risky.",
+   "iconState": "d20",
+   "sides": 20,
+   "microwaveRiggable": false,
+   "reusable": true,
+   "used": false
+  },
+  "parent": "/obj/item/dice/d20"
+ },
+ "/obj/item/dice/d20/fate/cursed": {
+  "vars": {
+   "name": "cursed Die of Fate",
+   "desc": "A die with twenty sides. You feel that rolling this is a REALLY bad idea.",
+   "color": "#00BB00",
+   "rigged": 3,
+   "riggedValue": 1
+  },
+  "parent": "/obj/item/dice/d20/fate"
+ },
+ "/obj/item/dice/d20/fate/one_use": {
+  "vars": {
+   "reusable": false
+  },
+  "parent": "/obj/item/dice/d20/fate"
+ },
+ "/obj/item/dice/d20/fate/one_use/stealth": {
+  "vars": {
+   "name": "d20",
+   "desc": "A die with twenty sides. The preferred die to throw at the GM."
+  },
+  "parent": "/obj/item/dice/d20/fate/one_use"
+ },
+ "/obj/item/dice/d20/fate/stealth": {
+  "vars": {
+   "name": "d20",
+   "desc": "A die with twenty sides. The preferred die to throw at the GM."
+  },
+  "parent": "/obj/item/dice/d20/fate"
+ },
+ "/obj/item/dice/d4": {
+  "vars": {
+   "name": "d4",
+   "desc": "A die with four sides. The nerd's caltrop.",
+   "iconState": "d4",
+   "sides": 4
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d6": {
+  "vars": {
+   "name": "d6"
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/d6/space": {
+  "vars": {
+   "name": "space cube",
+   "desc": "A die with six sides. 6 TIMES 255 TIMES 255 TILE TOTAL EXISTENCE, SQUARE YOUR MIND OF EDUCATED STUPID: 2 DOES NOT EXIST.",
+   "iconState": "spaced6"
+  },
+  "parent": "/obj/item/dice/d6"
+ },
+ "/obj/item/dice/d8": {
+  "vars": {
+   "name": "d8",
+   "desc": "A die with eight sides. It feels... lucky.",
+   "iconState": "d8",
+   "sides": 8
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/eightbd20": {
+  "vars": {
+   "name": "strange d20",
+   "desc": "A weird die with raised text printed on the faces. Everything's white on white so reading it is a struggle. What poor design!",
+   "iconState": "8bd20",
+   "sides": 20,
+   "specialFaces": [
+    "It is certain",
+    "It is decidedly so",
+    "Without a doubt",
+    "Yes, definitely",
+    "You may rely on it",
+    "As I see it, yes",
+    "Most likely",
+    "Outlook good",
+    "Yes",
+    "Signs point to yes",
+    "Reply hazy try again",
+    "Ask again later",
+    "Better not tell you now",
+    "Cannot predict now",
+    "Concentrate and ask again",
+    "Don't count on it",
+    "My reply is no",
+    "My sources say no",
+    "Outlook not so good",
+    "Very doubtful"
+   ]
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/fourdd6": {
+  "vars": {
+   "name": "4d d6",
+   "desc": "A die that exists in four dimensional space. Properly interpreting them can only be done with the help of a mathematician, a physicist, and a priest.",
+   "iconState": "4dd6",
+   "sides": 48,
+   "specialFaces": [
+    "Cube-Side: 1-1",
+    "Cube-Side: 1-2",
+    "Cube-Side: 1-3",
+    "Cube-Side: 1-4",
+    "Cube-Side: 1-5",
+    "Cube-Side: 1-6",
+    "Cube-Side: 2-1",
+    "Cube-Side: 2-2",
+    "Cube-Side: 2-3",
+    "Cube-Side: 2-4",
+    "Cube-Side: 2-5",
+    "Cube-Side: 2-6",
+    "Cube-Side: 3-1",
+    "Cube-Side: 3-2",
+    "Cube-Side: 3-3",
+    "Cube-Side: 3-4",
+    "Cube-Side: 3-5",
+    "Cube-Side: 3-6",
+    "Cube-Side: 4-1",
+    "Cube-Side: 4-2",
+    "Cube-Side: 4-3",
+    "Cube-Side: 4-4",
+    "Cube-Side: 4-5",
+    "Cube-Side: 4-6",
+    "Cube-Side: 5-1",
+    "Cube-Side: 5-2",
+    "Cube-Side: 5-3",
+    "Cube-Side: 5-4",
+    "Cube-Side: 5-5",
+    "Cube-Side: 5-6",
+    "Cube-Side: 6-1",
+    "Cube-Side: 6-2",
+    "Cube-Side: 6-3",
+    "Cube-Side: 6-4",
+    "Cube-Side: 6-5",
+    "Cube-Side: 6-6",
+    "Cube-Side: 7-1",
+    "Cube-Side: 7-2",
+    "Cube-Side: 7-3",
+    "Cube-Side: 7-4",
+    "Cube-Side: 7-5",
+    "Cube-Side: 7-6",
+    "Cube-Side: 8-1",
+    "Cube-Side: 8-2",
+    "Cube-Side: 8-3",
+    "Cube-Side: 8-4",
+    "Cube-Side: 8-5",
+    "Cube-Side: 8-6"
+   ]
+  },
+  "parent": "/obj/item/dice"
+ },
+ "/obj/item/dice/fudge": {
+  "vars": {
+   "name": "fudge die",
+   "desc": "A die with six sides but only three results. Is this a plus or a minus? Your mind is drawing a blank...",
+   "sides": 3,
+   "iconState": "fudge",
+   "specialFaces": [
+    "minus",
+    "blank",
+    "plus"
+   ]
+  },
+  "parent": "/obj/item/dice"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "/obj/machinery/light_switch": {
+  "vars": {
+   "name": "light switch",
+   "icon": "icons/obj/power.dmi",
+   "iconState": "light1",
+   "desc": "Make dark.",
+   "area": null
+  },
+  "parent": "/obj/machinery"
+ }
+}

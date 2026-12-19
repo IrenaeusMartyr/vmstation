@@ -1,0 +1,27 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 2,
+ "states": {
+  "off": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "make": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "recharge": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

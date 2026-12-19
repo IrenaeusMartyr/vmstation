@@ -1,0 +1,32 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "repairbot": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cat": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mouse": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "monkey": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rabbit": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

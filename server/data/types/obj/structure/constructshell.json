@@ -1,0 +1,11 @@
+{
+ "/obj/structure/constructshell": {
+  "vars": {
+   "name": "empty shell",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "construct-cult",
+   "desc": "A wicked machine used by those skilled in magical arts. It is inactive."
+  },
+  "parent": "/obj/structure"
+ }
+}

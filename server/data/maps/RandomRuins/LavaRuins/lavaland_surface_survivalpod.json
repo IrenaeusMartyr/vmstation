@@ -1,0 +1,171 @@
+{
+  "name": "lavaland_surface_survivalpod",
+  "size": [10, 11, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"pixelY": -32}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "d": [
+      {"type": "/turf/closed/wall/mineral/titanium/survival/pod"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "e": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"dir": 4, "pixelX": 32}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "f": [
+      {"type": "/obj/structure/fans"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/smartfridge/survival_pod/empty"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "h": [
+      {"type": "/obj/item/gps/computer"},
+      {"type": "/obj/structure/tubes"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "i": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"dir": 8, "pixelX": -32}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "j": [
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/sleeper/survival_pod"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "l": [
+      {"type": "/obj/item/pickaxe"},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "m": [
+      {"type": "/obj/structure/bed/pod"},
+      {"type": "/obj/item/bedsheet/black"},
+      {"type": "/obj/structure/tubes"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "n": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "o": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/mob/living/simple_animal/hostile/asteroid/goliath/beast", "vars": {"health": 0}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "p": [
+      {"type": "/obj/structure/table/survival_pod"},
+      {"type": "/obj/item/kitchen/knife/combat/survival"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "q": [
+      {"type": "/obj/effect/mob_spawn/human/miner/explorer", "vars": {"bruteDamage": 150, "oxyDamage": 50}},
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/obj/effect/decal/cleanable/blood/footprints", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "r": [
+      {"type": "/obj/structure/tubes"},
+      {"type": "/obj/item/crowbar"},
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "s": [
+      {"type": "/obj/effect/decal/cleanable/blood/footprints"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "t": [
+      {"type": "/obj/effect/decal/cleanable/blood/footprints", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/door/airlock/survival_pod/glass"},
+      {"type": "/turf/open/floor/pod/dark"},
+      {"type": "/area/ruin/powered"}
+    ],
+    "u": [
+      {"type": "/obj/effect/decal/cleanable/blood/footprints", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "v": [
+      {"type": "/obj/effect/decal/cleanable/blood/footprints", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/blood/footprints"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "w": [
+      {"type": "/obj/structure/sign/mining/survival", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "x": [
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/obj/effect/decal/cleanable/blood/footprints", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "y": [
+      {"type": "/obj/structure/sign/mining", "vars": {"pixelY": 32}},
+      {"type": "/obj/effect/decal/cleanable/blood/footprints", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "z": [
+      {"type": "/obj/effect/decal/cleanable/blood/footprints", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "A": [
+      {"type": "/obj/effect/decal/cleanable/blood/footprints"},
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a b a a a a",
+      "a a a b b b b a a a",
+      "a b b c b c b b b a",
+      "b b d d d d d b b a",
+      "b e d f g h d i j a",
+      "b b d k l m d b n o",
+      "b e d p q r d i s j",
+      "b b d d t d d u v b",
+      "a b b w x y z A a a",
+      "a a a b b b j b a a",
+      "a a a b b b j b a a"
+    ]
+  ]
+}

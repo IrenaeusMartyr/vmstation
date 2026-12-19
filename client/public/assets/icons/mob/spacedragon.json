@@ -1,0 +1,21 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 9,
+ "states": {
+  "spacedragon": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "spacedragon_dead": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

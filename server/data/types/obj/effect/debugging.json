@@ -1,0 +1,22 @@
+{
+ "/obj/effect/debugging": {
+  "vars": {},
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/debugging/mapfix_marker": {
+  "vars": {
+   "name": "map fix marker",
+   "icon": "icons/mob/screen_gen.dmi",
+   "iconState": "mapfixmarker",
+   "desc": "I am a mappers mistake."
+  },
+  "parent": "/obj/effect/debugging"
+ },
+ "/obj/effect/debugging/marker": {
+  "vars": {
+   "icon": "icons/turf/areas.dmi",
+   "iconState": "yellow"
+  },
+  "parent": "/obj/effect/debugging"
+ }
+}

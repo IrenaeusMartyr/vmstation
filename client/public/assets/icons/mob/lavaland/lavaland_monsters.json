@@ -1,0 +1,294 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "goliath": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "goliath2": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "legion": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "legion_head": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "goliath_dead": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "large_egg": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Basilisk": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "Basilisk_dead": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Basilisk_alert": {
+   "offset": 35,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "Goldgrub": {
+   "offset": 51,
+   "dirs": 4,
+   "frames": 1
+  },
+  "Goldgrub_dead": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Goldgrub_alert": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    2.0,
+    1.0
+   ]
+  },
+  "Hivelord": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "Hivelord_dead": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Hivelord_alert": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "Hivelordbrood": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "bloodbrood": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "Goliath": {
+   "offset": 85,
+   "dirs": 4,
+   "frames": 1
+  },
+  "Goliath_alert": {
+   "offset": 89,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    10.0,
+    2.0,
+    10.0,
+    5.0
+   ]
+  },
+  "Goliath_preattack": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "Goliath_dead": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Goliath_tentacle_spawn": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "Goliath_tentacle_wiggle": {
+   "offset": 126,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "Goliath_tentacle_retract": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "loop": 1
+  },
+  "gutlunch": {
+   "offset": 134,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gl_full": {
+   "offset": 138,
+   "dirs": 4,
+   "frames": 1
+  },
+  "goliath_baby": {
+   "offset": 142,
+   "dirs": 4,
+   "frames": 1
+  },
+  "goliath_baby_dead": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath_baby_cry": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliath_saddled": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gutshank": {
+   "offset": 152,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dwarf_legion": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ash_whelp": {
+   "offset": 160,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dragon_humanoid": {
+   "offset": 164,
+   "dirs": 4,
+   "frames": 1
+  },
+  "curseblob": {
+   "offset": 168,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "legion_turret": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "mega_legion": {
+   "offset": 219,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "/datum/song": {
+  "vars": {
+   "name": "Untitled",
+   "lines": {
+    "$raw": "new()"
+   },
+   "tempo": 5,
+   "playing": 0,
+   "help": 0,
+   "edit": 1,
+   "repeat": 0,
+   "maxRepeats": 10,
+   "instrumentDir": "piano",
+   "instrumentExt": "ogg",
+   "instrumentObj": null,
+   "lastHearcheck": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/song/handheld": {
+  "vars": {},
+  "parent": "/datum/song"
+ }
+}

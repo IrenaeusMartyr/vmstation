@@ -1,0 +1,375 @@
+{
+  "name": "DJstation",
+  "size": [18, 23, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/djstation/solars"}
+    ],
+    "ac": [
+      {"type": "/obj/machinery/power/solar/fake"},
+      {"type": "/turf/open/floor/plasteel/airless/solarpanel"},
+      {"type": "/area/ruin/space/djstation/solars"}
+    ],
+    "ad": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/ruin/space/djstation/solars"}
+    ],
+    "ae": [
+      {"type": "/obj/structure/lattice"},
+      {"type": "/turf/template_noop"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "af": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "ag": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "ah": [
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/telecomms/relay/preset/ruskie"},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aj": [
+      {"type": "/obj/machinery/power/terminal"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "ak": [
+      {"type": "/obj/item/multitool"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "al": [
+      {"type": "/obj/item/storage/toolbox/mechanical", "vars": {"pixelX": -2, "pixelY": -1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "am": [
+      {"type": "/obj/item/extinguisher"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "an": [
+      {"type": "/obj/machinery/power/smes/magical", "vars": {"desc": "A high-capacity superconducting magnetic energy storage (SMES) unit.", "name": "power storage unit"}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "ap": [
+      {"type": "/obj/machinery/power/apc", "vars": {"name": "Worn-out APC", "pixelY": -24}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aq": [
+      {"type": "/obj/item/storage/box/lights/mixed"},
+      {"type": "/obj/structure/sign/warning/electricshock", "vars": {"pixelY": -32}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "as": [
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/suit/space/syndicate/orange"},
+      {"type": "/obj/item/clothing/head/helmet/space/syndicate/orange"},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "at": [
+      {"type": "/obj/machinery/door/airlock/maintenance_hatch"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "au": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "av": [
+      {"type": "/obj/machinery/vending/snack"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aw": [
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "ax": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelY": 28}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "ay": [
+      {"type": "/obj/machinery/newscaster", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "az": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/cell_charger"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aA": [
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aB": [
+      {"type": "/obj/effect/spawner/lootdrop/crate_spawner"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aC": [
+      {"type": "/obj/machinery/light_switch", "vars": {"pixelY": 28}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/flashlight/lamp"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/machinery/microwave", "vars": {"pixelY": 8}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aG": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Kitchen"}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/radio/intercom", "vars": {"dir": 8, "freerange": 1, "name": "Pirate Radio Listening Channel"}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/chair/office/light"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aJ": [
+      {"type": "/obj/machinery/door/airlock/public/glass", "vars": {"name": "Rest Room"}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aK": [
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aL": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aM": [
+      {"type": "/obj/machinery/disposal/bin"},
+      {"type": "/obj/structure/disposalpipe/trunk"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aN": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/effect/spawner/lootdrop/maintenance"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/radio/intercom", "vars": {"broadcasting": 1, "dir": 8, "freerange": 1, "listening": 0, "name": "Pirate Radio Broadcast Channel"}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper/fluff/ruins/djstation"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/frame/computer", "vars": {"anchored": 1}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aU": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/closet"},
+      {"type": "/turf/open/floor/plasteel/grimy"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aX": [
+      {"type": "/obj/machinery/door/airlock/hatch", "vars": {"name": "Washroom"}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aY": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/disposalpipe/segment"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "ba": [
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/chair", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/space_heater"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1}},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/clothing/under/costume/soviet"},
+      {"type": "/obj/item/clothing/head/ushanka"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "be": [
+      {"type": "/obj/structure/sink", "vars": {"dir": 8, "pixelX": -12, "pixelY": 2}},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "bf": [
+      {"type": "/obj/structure/toilet", "vars": {"pixelY": 8}},
+      {"type": "/turf/open/floor/plasteel/freezer"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "bg": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/paper_bin", "vars": {"pixelX": 1, "pixelY": 9}},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "bh": [
+      {"type": "/obj/structure/sign/warning/vacuum/external", "vars": {"pixelY": -32}},
+      {"type": "/turf/open/floor/plasteel/cafeteria"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "bi": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Ruskie DJ Station"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/disposalpipe/trunk", "vars": {"dir": 1}},
+      {"type": "/obj/structure/disposaloutlet"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/space/nearstation"}
+    ],
+    "Co": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Ruskie DJ Station"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/ruin/space/djstation"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa aa aa aa ab ab ab ab ab ab ab aa aa aa aa aa aa",
+      "aa aa aa aa aa ab ac ad ac ad ac ab aa aa aa aa aa aa",
+      "aa aa aa aa aa ab ac ad ac ad ac ab ae aa aa aa aa aa",
+      "aa aa aa aa ae ab ac ad ac ad ac ab ae aa aa aa aa aa",
+      "aa aa aa ae ae ab ac ad ac ad ac ab ae ae ae aa aa aa",
+      "ab ab ab ab ab af ag ag af ag ag af ab ab ab ab ab aa",
+      "ab ac ac ac ac ag ah ah ai ah ah ag ac ac ac ac ab aa",
+      "ab ad ad ad ad ag ah ah ah ah ah ag ad ad ad ad ab aa",
+      "ab ac ac ac ac af ah ah aj ak al af ac ac ac ac ab aa",
+      "ab ad ad ad ad ag am ah an ah ah ag ad ad ad ad ab aa",
+      "ab ac ac ac ac ag ah ah ao ah ah ag ac ac ac ac ab ae",
+      "ab ab ab ab ab af ap aq ao ah as af ab ab ab ab ab ae",
+      "aa aa aa aa aa af af af at af af af aa aa aa aa aa aa",
+      "af af af af af af au av aw ax ay af af af af af af ae",
+      "ag az aA aA aA ag aw aw aw aw aw ag aB aC aD aE ag aa",
+      "ag aF aA aA aA aG aw aH aI aH aw aJ aK aK aK aL ag aa",
+      "ag aM aN aO aA ag aw aP aQ aR aw ag aS aT aU aV ag ae",
+      "af aW af af aX af aw aw aw aw aY af af af af af af aa",
+      "aa aZ ae af ba af af bb aw bc bd af aa aa ae aa aa aa",
+      "ae aZ ae af be bf af bg aw bh aw af aa aa ae aa aa aa",
+      "aa aZ aa af af af af af af af bi af aa aa aa aa aa aa",
+      "aa bj aa aa aa aa aa aa aa af ah af aa aa aa aa aa aa",
+      "aa aa aa aa aa aa aa aa aa af Co af aa aa aa aa aa aa"
+    ]
+  ]
+}

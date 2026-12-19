@@ -1,0 +1,18 @@
+{
+ "/obj/item/papercutter": {
+  "vars": {
+   "name": "paper cutter",
+   "desc": "Standard office equipment. Precisely cuts paper using a large blade.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "papercutter",
+   "force": 5,
+   "throwforce": 5,
+   "wClass": 3,
+   "storedpaper": null,
+   "storedcutter": null,
+   "cuttersecured": true,
+   "passFlags": 1
+  },
+  "parent": "/obj/item"
+ }
+}

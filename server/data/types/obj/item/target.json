@@ -1,0 +1,43 @@
+{
+ "/obj/item/target": {
+  "vars": {
+   "name": "shooting target",
+   "desc": "A shooting target.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "target_h",
+   "density": false,
+   "hp": 1800
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/target/alien": {
+  "vars": {
+   "iconState": "target_q",
+   "desc": "A shooting target that looks like a xenomorphic alien.",
+   "hp": 2350
+  },
+  "parent": "/obj/item/target"
+ },
+ "/obj/item/target/alien/anchored": {
+  "vars": {
+   "anchored": true
+  },
+  "parent": "/obj/item/target/alien"
+ },
+ "/obj/item/target/clown": {
+  "vars": {
+   "iconState": "target_c",
+   "desc": "A shooting target that looks like a useless clown.",
+   "hp": 2000
+  },
+  "parent": "/obj/item/target"
+ },
+ "/obj/item/target/syndicate": {
+  "vars": {
+   "iconState": "target_s",
+   "desc": "A shooting target that looks like syndicate scum.",
+   "hp": 2600
+  },
+  "parent": "/obj/item/target"
+ }
+}

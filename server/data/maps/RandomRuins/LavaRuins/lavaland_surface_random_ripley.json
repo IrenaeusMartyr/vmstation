@@ -1,0 +1,39 @@
+{
+  "name": "lavaland_surface_random_ripley",
+  "size": [5, 5, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "d": [
+      {"type": "/obj/mecha/working/ripley/mining", "vars": {"ruinMecha": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "e": [
+      {"type": "/obj/item/clothing/shoes/workboots/mining"},
+      {"type": "/obj/item/clothing/under/rank/cargo/miner/lavaland"},
+      {"type": "/obj/effect/decal/remains/human"},
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ]
+  },
+  "levels": [
+    [
+      "a b b b b",
+      "b c c c b",
+      "b b d c b",
+      "b c e b b",
+      "a b b b a"
+    ]
+  ]
+}

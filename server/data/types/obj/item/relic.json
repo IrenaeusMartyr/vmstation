@@ -1,0 +1,13 @@
+{
+ "/obj/item/relic": {
+  "vars": {
+   "name": "strange object",
+   "desc": "What mysteries could this hold?",
+   "icon": "icons/obj/assemblies.dmi",
+   "realName": "defined object",
+   "revealed": false,
+   "cooldownMax": 60
+  },
+  "parent": "/obj/item"
+ }
+}

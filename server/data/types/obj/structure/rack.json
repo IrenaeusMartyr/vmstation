@@ -1,0 +1,16 @@
+{
+ "/obj/structure/rack": {
+  "vars": {
+   "name": "rack",
+   "desc": "Different from the Middle Ages version.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "rack",
+   "layer": 2.8,
+   "density": true,
+   "anchored": true,
+   "passFlags": 64,
+   "maxIntegrity": 20
+  },
+  "parent": "/obj/structure"
+ }
+}

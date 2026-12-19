@@ -1,0 +1,96 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "airlock_sensor_off": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlock_sensor_standby": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlock_sensor_cycle": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "airlock_sensor_alert": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "airlock_control_off": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlock_control_standby": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "airlock_control_process": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  },
+  "access_button_standby": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "access_button_off": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "access_button_cycle": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  },
+  "access_control_off": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "access_control_standby": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "access_control_process": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    3.0,
+    3.0
+   ]
+  }
+ }
+}

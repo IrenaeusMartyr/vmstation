@@ -1,0 +1,54 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    2.0,
+    2.0,
+    1.0
+   ]
+  },
+  "green": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blurry": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    2.0,
+    2.0,
+    1.0
+   ]
+  },
+  "dither50": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "transparent": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

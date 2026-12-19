@@ -1,0 +1,31 @@
+{
+ "/obj/item/geiger_counter": {
+  "vars": {
+   "name": " Geiger counter",
+   "desc": "A handheld device used for detecting and measuring radiation pulses.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "geiger_off",
+   "itemState": "multitool",
+   "lefthandFile": "icons/mob/inhands/equipment/tools_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/tools_righthand.dmi",
+   "wClass": 2,
+   "slotFlags": 512,
+   "materials": {
+    "/datum/material/iron": 150,
+    "/datum/material/glass": 150
+   },
+   "grace": 2,
+   "scanning": false,
+   "radiationCount": 0,
+   "currentTickAmount": 0,
+   "lastTickAmount": 0,
+   "failToReceive": 0,
+   "currentWarning": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/geiger_counter/cyborg": {
+  "vars": {},
+  "parent": "/obj/item/geiger_counter"
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "/obj/item/nuke_core_container": {
+  "vars": {
+   "name": "nuke core container",
+   "desc": "Solid container for radioactive objects.",
+   "icon": "icons/obj/nuke_tools.dmi",
+   "iconState": "core_container_empty",
+   "itemState": "tile",
+   "lefthandFile": "icons/mob/inhands/misc/tiles_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/tiles_righthand.dmi"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/nuke_core_container/supermatter": {
+  "vars": {
+   "name": "supermatter bin",
+   "desc": "A tiny receptacle that releases an inert hyper-noblium mix upon sealing, allowing a sliver of a supermatter crystal to be safely stored."
+  },
+  "parent": "/obj/item/nuke_core_container"
+ }
+}

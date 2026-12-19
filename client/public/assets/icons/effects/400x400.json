@@ -1,0 +1,36 @@
+{
+ "width": 400,
+ "height": 400,
+ "columns": 4,
+ "states": {
+  "ratvar": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvar_spawn_anim": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

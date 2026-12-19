@@ -1,0 +1,105 @@
+{
+ "/obj/structure/spider": {
+  "vars": {
+   "name": "web",
+   "icon": "icons/effects/effects.dmi",
+   "desc": "It's stringy and sticky.",
+   "anchored": true,
+   "density": false,
+   "maxIntegrity": 15
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/spider/cocoon": {
+  "vars": {
+   "name": "cocoon",
+   "desc": "Something wrapped in silky spider web.",
+   "iconState": "cocoon1",
+   "maxIntegrity": 60
+  },
+  "parent": "/obj/structure/spider"
+ },
+ "/obj/structure/spider/eggcluster": {
+  "vars": {
+   "name": "egg cluster",
+   "desc": "They seem to pulse slightly with an inner life.",
+   "iconState": "eggs",
+   "amountGrown": 0,
+   "playerSpiders": 0,
+   "directive": "",
+   "poisonType": {
+    "$type": "/datum/reagent/toxin"
+   },
+   "poisonPerBite": 5,
+   "faction": [
+    "spiders"
+   ]
+  },
+  "parent": "/obj/structure/spider"
+ },
+ "/obj/structure/spider/spiderling": {
+  "vars": {
+   "name": "spiderling",
+   "desc": "It never stays still for long.",
+   "iconState": "spiderling",
+   "anchored": false,
+   "layer": 2.75,
+   "maxIntegrity": 3,
+   "amountGrown": 0,
+   "growAs": null,
+   "travellingInVent": 0,
+   "playerSpiders": 0,
+   "directive": "",
+   "faction": [
+    "spiders"
+   ]
+  },
+  "parent": "/obj/structure/spider"
+ },
+ "/obj/structure/spider/spiderling/hunter": {
+  "vars": {
+   "growAs": {
+    "$type": "/mob/living/simple_animal/hostile/poison/giant_spider/hunter"
+   }
+  },
+  "parent": "/obj/structure/spider/spiderling"
+ },
+ "/obj/structure/spider/spiderling/midwife": {
+  "vars": {
+   "growAs": {
+    "$type": "/mob/living/simple_animal/hostile/poison/giant_spider/nurse/midwife"
+   }
+  },
+  "parent": "/obj/structure/spider/spiderling"
+ },
+ "/obj/structure/spider/spiderling/nurse": {
+  "vars": {
+   "growAs": {
+    "$type": "/mob/living/simple_animal/hostile/poison/giant_spider/nurse"
+   }
+  },
+  "parent": "/obj/structure/spider/spiderling"
+ },
+ "/obj/structure/spider/spiderling/tarantula": {
+  "vars": {
+   "growAs": {
+    "$type": "/mob/living/simple_animal/hostile/poison/giant_spider/tarantula"
+   }
+  },
+  "parent": "/obj/structure/spider/spiderling"
+ },
+ "/obj/structure/spider/spiderling/viper": {
+  "vars": {
+   "growAs": {
+    "$type": "/mob/living/simple_animal/hostile/poison/giant_spider/hunter/viper"
+   }
+  },
+  "parent": "/obj/structure/spider/spiderling"
+ },
+ "/obj/structure/spider/stickyweb": {
+  "vars": {
+   "iconState": "stickyweb1"
+  },
+  "parent": "/obj/structure/spider"
+ }
+}

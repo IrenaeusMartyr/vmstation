@@ -1,0 +1,32 @@
+{
+ "/obj/item/cigbutt": {
+  "vars": {
+   "name": "cigarette butt",
+   "desc": "A manky old cigarette butt.",
+   "icon": "icons/obj/clothing/masks.dmi",
+   "iconState": "cigbutt",
+   "wClass": 1,
+   "throwforce": 0,
+   "grindResults": {
+    "/datum/reagent/carbon": 2
+   }
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/cigbutt/cigarbutt": {
+  "vars": {
+   "name": "cigar butt",
+   "desc": "A manky old cigar butt.",
+   "iconState": "cigarbutt"
+  },
+  "parent": "/obj/item/cigbutt"
+ },
+ "/obj/item/cigbutt/roach": {
+  "vars": {
+   "name": "roach",
+   "desc": "A manky old roach, or for non-stoners, a used rollup.",
+   "iconState": "roach"
+  },
+  "parent": "/obj/item/cigbutt"
+ }
+}

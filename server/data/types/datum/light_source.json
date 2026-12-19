@@ -1,0 +1,9 @@
+{
+ "/datum/light_source": {
+  "vars": {
+   "applied": false,
+   "needsUpdate": 0
+  },
+  "parent": "/datum"
+ }
+}

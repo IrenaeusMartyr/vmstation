@@ -1,0 +1,31 @@
+{
+ "/obj/machinery/limbgrower": {
+  "vars": {
+   "name": "limb grower",
+   "desc": "It grows new limbs using Synthflesh.",
+   "icon": "icons/obj/machines/limbgrower.dmi",
+   "iconState": "limbgrower_idleoff",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 10,
+   "activePowerUsage": 100,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/limbgrower"
+   },
+   "operating": false,
+   "disabled": false,
+   "busy": false,
+   "prodCoeff": 1,
+   "screen": 1,
+   "categories": [
+    "human",
+    "lizard",
+    "fly",
+    "moth",
+    "plasmaman",
+    "other"
+   ]
+  },
+  "parent": "/obj/machinery"
+ }
+}

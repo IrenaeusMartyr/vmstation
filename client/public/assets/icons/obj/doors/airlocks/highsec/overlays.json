@@ -1,0 +1,222 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "lights_opening": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lights_closing": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lights_bolts": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights_denied": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "sparks": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "lights_emergency": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "panel_closed": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_closed_protected": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_open": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_open_protected": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_opening": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closing": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_closing_protected": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "panel_c1": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c2": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel_c3": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "welded": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sparks_damaged": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    17.0
+   ]
+  },
+  "sparks_open": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "sparks_broken": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "panel_opening_protected": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  }
+ }
+}

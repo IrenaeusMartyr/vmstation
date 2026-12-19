@@ -1,0 +1,549 @@
+{
+ "/datum/mapGenerator": {
+  "vars": {
+   "map": [],
+   "modules": [],
+   "buildmodeName": "Undocumented"
+  },
+  "parent": "/datum"
+ },
+ "/datum/mapGenerator/asteroid": {
+  "vars": {},
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/asteroid/filled": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/asteroidWalls"
+    }
+   ],
+   "buildmodeName": "Block: Asteroid Walls"
+  },
+  "parent": "/datum/mapGenerator/asteroid"
+ },
+ "/datum/mapGenerator/asteroid/hollow": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/asteroidTurfs"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/asteroidWalls"
+    }
+   ],
+   "buildmodeName": "Pattern: Asteroid Room \\[AIRLESS!\\]"
+  },
+  "parent": "/datum/mapGenerator/asteroid"
+ },
+ "/datum/mapGenerator/asteroid/hollow/random": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/asteroidTurfs"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/asteroidWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/splatterLayer/asteroidWalls"
+    }
+   ],
+   "buildmodeName": "Pattern: Asteroid Room: Splatter Walls \\[AIRLESS!\\]"
+  },
+  "parent": "/datum/mapGenerator/asteroid/hollow"
+ },
+ "/datum/mapGenerator/asteroid/hollow/random/monsters": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/asteroidTurfs"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/asteroidWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/splatterLayer/asteroidWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/splatterLayer/asteroidMonsters"
+    }
+   ],
+   "buildmodeName": "Pattern: Asteroid Room: Splatter Walls + Monsters \\[AIRLESS!\\]"
+  },
+  "parent": "/datum/mapGenerator/asteroid/hollow/random"
+ },
+ "/datum/mapGenerator/ca": {
+  "vars": {
+   "bRule": [],
+   "sRule": [],
+   "iterations": 1,
+   "loopEdges": 0,
+   "edgeValue": 1,
+   "width": 10,
+   "height": 10,
+   "typeMap": [
+    {
+     "$type": "/turf/open/floor/plating"
+    },
+    {
+     "$type": "/turf/closed/wall"
+    }
+   ],
+   "start": null
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/ca/caves": {
+  "vars": {
+   "bRule": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "sRule": [
+    4
+   ],
+   "typeMap": [
+    {
+     "$type": "/turf/open/floor/plating/asteroid/basalt"
+    },
+    {
+     "$type": "/turf/closed/mineral/volcanic"
+    }
+   ],
+   "iterations": 5
+  },
+  "parent": "/datum/mapGenerator/ca"
+ },
+ "/datum/mapGenerator/ca/maze": {
+  "vars": {
+   "bRule": [
+    3
+   ],
+   "sRule": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "iterations": 20,
+   "edgeValue": 0
+  },
+  "parent": "/datum/mapGenerator/ca"
+ },
+ "/datum/mapGenerator/clock": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/clockFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/clockWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Pattern: Clockwork Room"
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/clock/floor": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/clockFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Block: Clockwork Floor"
+  },
+  "parent": "/datum/mapGenerator/clock"
+ },
+ "/datum/mapGenerator/cult": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/cultFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/cultWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Pattern: Cult Room"
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/cult/floor": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/cultFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Block: Cult Floor"
+  },
+  "parent": "/datum/mapGenerator/cult"
+ },
+ "/datum/mapGenerator/lavaland": {
+  "vars": {
+   "minX": 0,
+   "minY": 0,
+   "maxX": 0,
+   "maxY": 0,
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/river"
+    }
+   ],
+   "buildmodeName": "Pattern: Lava Rivers"
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/lavaland/dense_ores": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/lavaland_mineral/dense"
+    }
+   ],
+   "buildmodeName": "Block: Lavaland Ores: Dense"
+  },
+  "parent": "/datum/mapGenerator/lavaland"
+ },
+ "/datum/mapGenerator/lavaland/ground_only": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/lavaland_default"
+    }
+   ],
+   "buildmodeName": "Block: Lavaland Floor"
+  },
+  "parent": "/datum/mapGenerator/lavaland"
+ },
+ "/datum/mapGenerator/lavaland/normal_ores": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/lavaland_mineral"
+    }
+   ],
+   "buildmodeName": "Block: Lavaland Ores"
+  },
+  "parent": "/datum/mapGenerator/lavaland"
+ },
+ "/datum/mapGenerator/massdelete": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/massdelete"
+    }
+   ],
+   "buildmodeName": "Block: Full Mass Deletion"
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/massdelete/nomob": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/massdelete/no_delete_mobs"
+    }
+   ],
+   "buildmodeName": "Block: Mass Deletion - Leave Mobs"
+  },
+  "parent": "/datum/mapGenerator/massdelete"
+ },
+ "/datum/mapGenerator/massdelete/noturf": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/massdelete/leave_turfs"
+    }
+   ],
+   "buildmodeName": "Block: Mass Deletion - Leave Turfs"
+  },
+  "parent": "/datum/mapGenerator/massdelete"
+ },
+ "/datum/mapGenerator/massdelete/regen": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/massdelete/regeneration_delete"
+    }
+   ],
+   "buildmodeName": "Block: Mass Deletion - Leave Mobs and Turfs"
+  },
+  "parent": "/datum/mapGenerator/massdelete"
+ },
+ "/datum/mapGenerator/nature": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/grassTurfs"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/pineTrees"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/deadTrees"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/randBushes"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/randRocks"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/denseLayer/grassTufts"
+    }
+   ],
+   "buildmodeName": "Pattern: Nature"
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/repair": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repairFloorPlasteel"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Repair: Floor"
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/repair/delete_walls": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repairFloorPlasteel/flatten"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Repair: Floor: Flatten Walls"
+  },
+  "parent": "/datum/mapGenerator/repair"
+ },
+ "/datum/mapGenerator/repair/enclose_room": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repairFloorPlasteel/flatten"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/normalWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Repair: Generate Aired Room"
+  },
+  "parent": "/datum/mapGenerator/repair"
+ },
+ "/datum/mapGenerator/repair/reload_station_map": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/massdelete/no_delete_mobs"
+    }
+   ],
+   "xLow": 0,
+   "xHigh": 0,
+   "yLow": 0,
+   "yHigh": 0,
+   "z": 0,
+   "cleanload": false,
+   "buildmodeName": "Repair: Reload Block \\[DO NOT USE\\]"
+  },
+  "parent": "/datum/mapGenerator/repair"
+ },
+ "/datum/mapGenerator/repair/reload_station_map/clean": {
+  "vars": {
+   "buildmodeName": "Repair: Reload Block - Mass Delete",
+   "cleanload": true
+  },
+  "parent": "/datum/mapGenerator/repair/reload_station_map"
+ },
+ "/datum/mapGenerator/repair/reload_station_map/clean/in_place": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/massdelete/regeneration_delete"
+    }
+   ],
+   "buildmodeName": "Repair: Reload Block - Mass Delete - In Place"
+  },
+  "parent": "/datum/mapGenerator/repair/reload_station_map/clean"
+ },
+ "/datum/mapGenerator/repressurize": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Block: Restore Roundstart Air Contents"
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/shuttle": {
+  "vars": {},
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/shuttle/floor": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/shuttleFloor"
+    }
+   ],
+   "buildmodeName": "Block: Shuttle Floor"
+  },
+  "parent": "/datum/mapGenerator/shuttle"
+ },
+ "/datum/mapGenerator/shuttle/full": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/shuttleFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/shuttleWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Pattern: Shuttle Room"
+  },
+  "parent": "/datum/mapGenerator/shuttle"
+ },
+ "/datum/mapGenerator/snowy": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomlayer/snow"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/snow/pineTrees"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/snow/deadTrees"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/snow/randBushes"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/snow/randIceRocks"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/snow/bunnies"
+    }
+   ]
+  },
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/syndicate": {
+  "vars": {},
+  "parent": "/datum/mapGenerator"
+ },
+ "/datum/mapGenerator/syndicate/empty": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/syndieFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/syndieWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Pattern: Shuttle Room: Syndicate"
+  },
+  "parent": "/datum/mapGenerator/syndicate"
+ },
+ "/datum/mapGenerator/syndicate/full": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/syndieFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/syndieWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/syndieFurniture"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/splatterLayer/syndieMobs"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Pattern: Shuttle Room: Syndicate: All"
+  },
+  "parent": "/datum/mapGenerator/syndicate"
+ },
+ "/datum/mapGenerator/syndicate/furniture": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/syndieFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/syndieWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/syndieFurniture"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Pattern: Shuttle Room: Syndicate: Furniture"
+  },
+  "parent": "/datum/mapGenerator/syndicate"
+ },
+ "/datum/mapGenerator/syndicate/mobsonly": {
+  "vars": {
+   "modules": [
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/syndieFloor"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/border/syndieWalls"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/splatterLayer/syndieMobs"
+    },
+    {
+     "$type": "/datum/mapGeneratorModule/bottomLayer/repressurize"
+    }
+   ],
+   "buildmodeName": "Pattern: Shuttle Room: Syndicate: Mobs"
+  },
+  "parent": "/datum/mapGenerator/syndicate"
+ }
+}

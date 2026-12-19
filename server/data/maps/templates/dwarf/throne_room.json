@@ -1,0 +1,62 @@
+{
+  "name": "throne_room",
+  "size": [5, 10, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall/mineral/gold"},
+      {"type": "/area/awaymission"}
+    ],
+    "b": [
+      {"type": "/obj/structure/bonfire"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "c": [
+      {"type": "/obj/item/bedsheet/rd/royal_cape", "vars": {"name": "Dwarven Leader's Cloak"}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "d": [
+      {"type": "/obj/structure/chair/wood/wings"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "e": [
+      {"type": "/obj/item/clothing/head/crown/fancy"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/awaymission"}
+    ],
+    "g": [
+      {"type": "/obj/item/holosign_creator/mandate"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ],
+    "i": [
+      {"type": "/obj/structure/mineral_door/gold"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/awaymission"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a",
+      "a b a b a",
+      "a c d e a",
+      "a f g f a",
+      "a h h h a",
+      "a f h f a",
+      "a h h h a",
+      "a f h f a",
+      "a h h h a",
+      "a a i a a"
+    ]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "/obj/structure/hivebot_beacon": {
+  "vars": {
+   "name": "beacon",
+   "desc": "Some odd beacon thing.",
+   "icon": "icons/mob/hivebot.dmi",
+   "iconState": "def_radar-off",
+   "anchored": true,
+   "density": true,
+   "botType": "norm",
+   "botAmt": 10
+  },
+  "parent": "/obj/structure"
+ }
+}

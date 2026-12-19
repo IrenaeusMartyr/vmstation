@@ -1,0 +1,13 @@
+{
+ "/obj/item/integrated_signaler": {
+  "vars": {
+   "name": " PDA radio module",
+   "desc": "An electronic radio system of Nanotrasen origin.",
+   "icon": "icons/obj/module.dmi",
+   "iconState": "power_mod",
+   "frequency": 1457,
+   "code": 30
+  },
+  "parent": "/obj/item"
+ }
+}

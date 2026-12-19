@@ -1,0 +1,308 @@
+{
+  "name": "ferry_lighthouse",
+  "size": [27, 16, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/left", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ac": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ad": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "af": [
+      {"type": "/turf/closed/wall/r_wall"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ag": [
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ai": [
+      {"type": "/obj/machinery/vending/liberationstation"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aj": [
+      {"type": "/obj/machinery/door/airlock/vault"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ak": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "al": [
+      {"type": "/obj/machinery/computer/shuttle/ferry/request", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "am": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "an": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/vending/autodrobe"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ao": [
+      {"type": "/obj/structure/mirror/magic/badmin", "vars": {"pixelX": 30}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ap": [
+      {"type": "/turf/closed/wall"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aq": [
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/vending/clothing"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "as": [
+      {"type": "/obj/structure/emergency_shield"},
+      {"type": "/turf/open/floor/mineral/titanium/blue/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "at": [
+      {"type": "/obj/machinery/door/airlock"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "au": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "av": [
+      {"type": "/obj/machinery/door/airlock/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aw": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "az": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/grille/broken"},
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aD": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aE": [
+      {"type": "/turf/open/floor/bluespace"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aF": [
+      {"type": "/obj/machinery/vending/sovietsoda"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aG": [
+      {"type": "/obj/machinery/vending/snack"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aH": [
+      {"type": "/obj/machinery/newscaster", "vars": {"pixelY": 30}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/wiz"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/chair/comfy/shuttle"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/flashlight/lamp/green"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aL": [
+      {"type": "/turf/closed/wall/rust"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aM": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aN": [
+      {"type": "/obj/machinery/power/grounding_rod", "vars": {"anchored": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aO": [
+      {"type": "/obj/machinery/door/airlock/titanium"},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 8, "dwidth": 8, "height": 27, "id": "ferry", "name": "The Lighthouse", "portDirection": 2, "width": 16}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aP": [
+      {"type": "/obj/machinery/vending/magivend"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aQ": [
+      {"type": "/obj/effect/spawner/structure/window"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/chair/office", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/toy/crayon/spraycan"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/centcom"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/rainbow"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/closet/crate"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aX": [
+      {"type": "/obj/structure/window/fulltile"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "aY": [
+      {"type": "/obj/effect/spawner/structure/window/reinforced"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "ba": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 1, "id": "garbage"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "bb": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 1, "id": "garbage", "layer": 2.5}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "bc": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/obj/item/vending_refill/snack"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "bd": [
+      {"type": "/obj/item/twohanded/required/kirbyplants/dead", "vars": {"desc": "It doesn't look very healthy...", "name": "potted plant"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "be": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 4, "id": "garbage"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "bf": [
+      {"type": "/obj/machinery/conveyor", "vars": {"dir": 4, "id": "garbage"}},
+      {"type": "/obj/structure/plasticflaps"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "bg": [
+      {"type": "/obj/machinery/conveyor/inverted", "vars": {"dir": 10, "id": "garbage"}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "bh": [
+      {"type": "/obj/structure/foamedmetal"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "bi": [
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ],
+    "bj": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/right"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/transport"}
+    ]
+  },
+  "levels": [
+    [
+      "aa aa ab ac ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "af af af af aM ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa af ag bh ai aM ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "ag aj ag bh ak al ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa af am an ao ap aM ad ap aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa af af aq ak ap ar ar ap ap ap aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "ag aa aa as ak at au au av au ap ap ap aw aw ad ad ad ad az ad ad ad az ad ad ad",
+      "ag ag ag aB ak ap au au aC aD aD aD aE aE aE ak aF aG aH aI ak aJ aJ aJ aJ aK az",
+      "aa aa aa as ak aL au au aC aD aD aD aN aN aE aE aE aE aE aE aE aE aE aE aE aE aO",
+      "aa aa ag as aP aQ au aR aS aD aD aD aE aE aE ak aT aU aV aW aW aW aW aW aW aW az",
+      "aa ab ac aX aX ap au au aC aD aD aD aM ad ad aY aw ad ad az ad ad ad az ad ad ad",
+      "aa aa ag bh ba aL aL bb bc bd aM ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa bh be be bf bg aM ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa ag bh bh bh aM ad ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "ab ac ag bi bi aM ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa",
+      "aa aa aa bj bj ad aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa aa"
+    ]
+  ]
+}

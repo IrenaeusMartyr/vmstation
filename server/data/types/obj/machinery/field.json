@@ -1,0 +1,57 @@
+{
+ "/obj/machinery/field": {
+  "vars": {
+   "hasShocked": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/field/containment": {
+  "vars": {
+   "name": "containment field",
+   "desc": "An energy field.",
+   "icon": "icons/obj/singularity.dmi",
+   "iconState": "Contain_F",
+   "density": false,
+   "moveResist": 1e+31,
+   "resistanceFlags": 115,
+   "usePower": 0,
+   "interactionFlagsAtom": 0,
+   "interactionFlagsMachine": 0,
+   "lightRange": 4,
+   "layer": 3.2,
+   "FG1": null,
+   "FG2": null
+  },
+  "parent": "/obj/machinery/field"
+ },
+ "/obj/machinery/field/generator": {
+  "vars": {
+   "name": "field generator",
+   "desc": "A large thermal battery that projects a high amount of energy when powered.",
+   "icon": "icons/obj/machines/field_generator.dmi",
+   "iconState": "Field_Gen",
+   "anchored": false,
+   "density": true,
+   "usePower": 0,
+   "maxIntegrity": 500,
+   "armor": {
+    "melee": 25,
+    "bullet": 10,
+    "laser": 100,
+    "energy": 100,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 50,
+    "acid": 70
+   },
+   "powerLevel": 0,
+   "active": 0,
+   "power": 20,
+   "state": 0,
+   "warmingUp": 0,
+   "cleanUp": 0
+  },
+  "parent": "/obj/machinery/field"
+ }
+}

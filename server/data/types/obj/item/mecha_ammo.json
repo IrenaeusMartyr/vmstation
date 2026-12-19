@@ -1,0 +1,96 @@
+{
+ "/obj/item/mecha_ammo": {
+  "vars": {
+   "name": "generic ammo box",
+   "desc": "A box of ammo for an unknown weapon.",
+   "wClass": 4,
+   "icon": "icons/mecha/mecha_ammo.dmi",
+   "iconState": "empty",
+   "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
+   "rounds": 0,
+   "roundTerm": "round",
+   "loadAudio": "sound/weapons/gun_magazine_insert_empty_1.ogg"
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/mecha_ammo/clusterbang": {
+  "vars": {
+   "name": "launchable flashbang clusters",
+   "desc": "A box of clustered flashbangs, for use with a specialized exosuit cluster launcher. Cannot be primed by hand.",
+   "iconState": "clusterbang",
+   "rounds": 3,
+   "roundTerm": "cluster",
+   "directLoad": true,
+   "ammoType": "clusterbang"
+  },
+  "parent": "/obj/item/mecha_ammo"
+ },
+ "/obj/item/mecha_ammo/flashbang": {
+  "vars": {
+   "name": "launchable flashbangs",
+   "desc": "A box of smooth flashbangs, for use with a large exosuit launcher. Cannot be primed by hand.",
+   "iconState": "flashbang",
+   "rounds": 6,
+   "roundTerm": "grenade",
+   "ammoType": "flashbang"
+  },
+  "parent": "/obj/item/mecha_ammo"
+ },
+ "/obj/item/mecha_ammo/incendiary": {
+  "vars": {
+   "name": "incendiary ammo",
+   "desc": "A box of incendiary ammunition for use with exosuit weapons.",
+   "iconState": "incendiary",
+   "rounds": 24,
+   "ammoType": "incendiary"
+  },
+  "parent": "/obj/item/mecha_ammo"
+ },
+ "/obj/item/mecha_ammo/lmg": {
+  "vars": {
+   "name": "machine gun ammo",
+   "desc": "A box of linked ammunition, designed for the Ultra AC 2 exosuit weapon.",
+   "iconState": "lmg",
+   "rounds": 300,
+   "ammoType": "lmg"
+  },
+  "parent": "/obj/item/mecha_ammo"
+ },
+ "/obj/item/mecha_ammo/missiles_br": {
+  "vars": {
+   "name": "breaching missiles",
+   "desc": "A box of large missiles, ready for loading into a BRM-6 exosuit missile rack.",
+   "iconState": "missile_br",
+   "rounds": 6,
+   "roundTerm": "missile",
+   "directLoad": true,
+   "loadAudio": "sound/weapons/bulletinsert.ogg",
+   "ammoType": "missiles_br"
+  },
+  "parent": "/obj/item/mecha_ammo"
+ },
+ "/obj/item/mecha_ammo/missiles_he": {
+  "vars": {
+   "name": "anti-armor missiles",
+   "desc": "A box of large missiles, ready for loading into an SRM-8 exosuit missile rack.",
+   "iconState": "missile_he",
+   "rounds": 8,
+   "roundTerm": "missile",
+   "directLoad": true,
+   "loadAudio": "sound/weapons/bulletinsert.ogg",
+   "ammoType": "missiles_he"
+  },
+  "parent": "/obj/item/mecha_ammo"
+ },
+ "/obj/item/mecha_ammo/scattershot": {
+  "vars": {
+   "name": "scattershot ammo",
+   "desc": "A box of scaled-up buckshot, for use in exosuit shotguns.",
+   "iconState": "scattershot",
+   "rounds": 40,
+   "ammoType": "scattershot"
+  },
+  "parent": "/obj/item/mecha_ammo"
+ }
+}

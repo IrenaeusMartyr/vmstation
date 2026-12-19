@@ -1,0 +1,67 @@
+{
+ "/obj/item/veilrender": {
+  "vars": {
+   "name": "veil render",
+   "desc": "A wicked curved blade of alien origin, recovered from the ruins of a vast city.",
+   "icon": "icons/obj/wizard.dmi",
+   "iconState": "render",
+   "itemState": "knife",
+   "lefthandFile": "icons/mob/inhands/equipment/kitchen_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/kitchen_righthand.dmi",
+   "force": 15,
+   "throwforce": 10,
+   "wClass": 3,
+   "hitsound": "sound/weapons/bladeslice.ogg",
+   "charges": 1,
+   "spawnType": {
+    "$type": "/obj/singularity/wizard"
+   },
+   "spawnAmt": 1,
+   "activateDescriptor": "reality",
+   "rendDesc": "You should run now.",
+   "spawnFast": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/veilrender/honkrender": {
+  "vars": {
+   "name": "honk render",
+   "desc": "A wicked curved blade of alien origin, recovered from the ruins of a vast circus.",
+   "spawnType": {
+    "$type": "/mob/living/simple_animal/hostile/retaliate/clown"
+   },
+   "spawnAmt": 10,
+   "activateDescriptor": "depression",
+   "rendDesc": "Gently wafting with the sounds of endless laughter.",
+   "iconState": "clownrender"
+  },
+  "parent": "/obj/item/veilrender"
+ },
+ "/obj/item/veilrender/honkrender/honkhulkrender": {
+  "vars": {
+   "name": "superior honk render",
+   "desc": "A wicked curved blade of alien origin, recovered from the ruins of a vast circus. This one gleams with a special light.",
+   "spawnType": {
+    "$type": "/mob/living/simple_animal/hostile/retaliate/clown/clownhulk"
+   },
+   "spawnAmt": 5,
+   "activateDescriptor": "depression",
+   "rendDesc": "Gently wafting with the sounds of mirthful grunting.",
+   "iconState": "clownrender"
+  },
+  "parent": "/obj/item/veilrender/honkrender"
+ },
+ "/obj/item/veilrender/vealrender": {
+  "vars": {
+   "name": "veal render",
+   "desc": "A wicked curved blade of alien origin, recovered from the ruins of a vast farm.",
+   "spawnType": {
+    "$type": "/mob/living/simple_animal/cow"
+   },
+   "spawnAmt": 20,
+   "activateDescriptor": "hunger",
+   "rendDesc": "Reverberates with the sound of ten thousand moos."
+  },
+  "parent": "/obj/item/veilrender"
+ }
+}

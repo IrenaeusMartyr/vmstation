@@ -1,0 +1,536 @@
+{
+ "/datum/disease_ability": {
+  "vars": {
+   "cost": 0,
+   "requiredTotalPoints": 0,
+   "startWith": false,
+   "shortDesc": "",
+   "longDesc": "",
+   "statBlock": "",
+   "thresholdBlock": "",
+   "category": ""
+  },
+  "parent": "/datum"
+ },
+ "/datum/disease_ability/action": {
+  "vars": {
+   "category": "Active"
+  },
+  "parent": "/datum/disease_ability"
+ },
+ "/datum/disease_ability/action/cough": {
+  "vars": {
+   "name": "Voluntary Coughing",
+   "actions": [
+    {
+     "$type": "/datum/action/cooldown/disease_cough"
+    }
+   ],
+   "cost": 0,
+   "requiredTotalPoints": 0,
+   "startWith": true,
+   "shortDesc": "Force the host you are following to cough, spreading your infection to those nearby.",
+   "longDesc": "Force the host you are following to cough with extra force, spreading your infection to those within two meters of your host even if your transmissibility is low.<br>Cooldown: 10 seconds"
+  },
+  "parent": "/datum/disease_ability/action"
+ },
+ "/datum/disease_ability/action/infect": {
+  "vars": {
+   "name": "Secrete Infection",
+   "actions": [
+    {
+     "$type": "/datum/action/cooldown/disease_infect"
+    }
+   ],
+   "cost": 2,
+   "requiredTotalPoints": 3,
+   "shortDesc": "Cause all objects your host is touching to become infectious for a limited time, spreading your infection to anyone who touches them.",
+   "longDesc": "Cause the host you are following to excrete an infective substance from their pores, causing all objects touching their skin to transmit your infection to anyone who touches them for the next 30 seconds. This includes the floor, if they are not wearing shoes, and any items they are holding, if they are not wearing gloves.<br>Cooldown: 40 seconds"
+  },
+  "parent": "/datum/disease_ability/action"
+ },
+ "/datum/disease_ability/action/sneeze": {
+  "vars": {
+   "name": "Voluntary Sneezing",
+   "actions": [
+    {
+     "$type": "/datum/action/cooldown/disease_sneeze"
+    }
+   ],
+   "cost": 2,
+   "requiredTotalPoints": 3,
+   "shortDesc": "Force the host you are following to sneeze, spreading your infection to those in front of them.",
+   "longDesc": "Force the host you are following to sneeze with extra force, spreading your infection to any victims in a 4 meter cone in front of your host.<br>Cooldown: 20 seconds"
+  },
+  "parent": "/datum/disease_ability/action"
+ },
+ "/datum/disease_ability/symptom": {
+  "vars": {
+   "category": "Symptom"
+  },
+  "parent": "/datum/disease_ability"
+ },
+ "/datum/disease_ability/symptom/medium": {
+  "vars": {
+   "cost": 4,
+   "requiredTotalPoints": 8,
+   "category": "Symptom"
+  },
+  "parent": "/datum/disease_ability/symptom"
+ },
+ "/datum/disease_ability/symptom/medium/beard": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/beard"
+    }
+   ],
+   "shortDesc": "Cause all victims to grow a luscious beard.",
+   "longDesc": "Cause all victims to grow a luscious beard. Ineffective against Santa Claus."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/choking": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/choking"
+    }
+   ],
+   "shortDesc": "Cause victims to choke.",
+   "longDesc": "Cause victims to choke, threatening asphyxiation. Decreases stats, especially transmissibility."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/confusion": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/confusion"
+    }
+   ],
+   "shortDesc": "Cause victims to become confused.",
+   "longDesc": "Cause victims to become confused intermittently."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/deafness": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/deafness"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/disfiguration": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/disfiguration"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/fever": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/fever"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/hallucigen": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/hallucigen"
+    }
+   ],
+   "shortDesc": "Cause victims to hallucinate.",
+   "longDesc": "Cause victims to hallucinate. Decreases stats, especially resistance."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/headache": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/headache"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/heal": {
+  "vars": {
+   "cost": 5,
+   "category": "Symptom (+)"
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/heal/mind_restoration": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/mind_restoration"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium/heal"
+ },
+ "/datum/disease_ability/symptom/medium/heal/sensory_restoration": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/sensory_restoration"
+    }
+   ],
+   "shortDesc": "Regenerate eye and ear damage of victims.",
+   "longDesc": "Regenerate eye and ear damage of victims."
+  },
+  "parent": "/datum/disease_ability/symptom/medium/heal"
+ },
+ "/datum/disease_ability/symptom/medium/heal/weight_loss": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/weight_loss"
+    }
+   ],
+   "shortDesc": "Cause victims to lose weight.",
+   "longDesc": "Cause victims to lose weight, and make it almost impossible for them to gain nutrition from food. Reduced nutrition allows your infection to spread more easily from hosts, especially by sneezing."
+  },
+  "parent": "/datum/disease_ability/symptom/medium/heal"
+ },
+ "/datum/disease_ability/symptom/medium/itching": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/itching"
+    }
+   ],
+   "shortDesc": "Cause victims to itch.",
+   "longDesc": "Cause victims to itch, increasing all stats except stealth."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/nano_boost": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/nano_boost"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/nano_destroy": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/nano_destroy"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/polyvitiligo": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/polyvitiligo"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/shedding": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/shedding"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/shivering": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/shivering"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/viraladaptation": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/viraladaptation"
+    }
+   ],
+   "shortDesc": "Cause your infection to become more resistant to detection and eradication.",
+   "longDesc": "Cause your infection to mimic the function of normal body cells, becoming much harder to spot and to eradicate, but reducing its speed."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/viralevolution": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/viralevolution"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/visionloss": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/visionloss"
+    }
+   ],
+   "shortDesc": "Damage the eyes of victims, eventually causing blindness.",
+   "longDesc": "Damage the eyes of victims, eventually causing blindness. Decreases all stats."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/voice_change": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/voice_change"
+    }
+   ],
+   "shortDesc": "Change the voice of victims.",
+   "longDesc": "Change the voice of victims, causing confusion in communications."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/medium/vomit": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/vomit"
+    }
+   ],
+   "shortDesc": "Cause victims to vomit.",
+   "longDesc": "Cause victims to vomit. Slightly increases transmissibility. Vomiting also also causes the victims to lose nutrition and removes some toxin damage."
+  },
+  "parent": "/datum/disease_ability/symptom/medium"
+ },
+ "/datum/disease_ability/symptom/mild": {
+  "vars": {
+   "cost": 2,
+   "requiredTotalPoints": 4,
+   "category": "Symptom (Weak)"
+  },
+  "parent": "/datum/disease_ability/symptom"
+ },
+ "/datum/disease_ability/symptom/mild/cough": {
+  "vars": {
+   "name": "Involuntary Coughing",
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/cough"
+    }
+   ],
+   "shortDesc": "Cause victims to cough intermittently.",
+   "longDesc": "Cause victims to cough intermittently, spreading your infection if your transmissibility is high."
+  },
+  "parent": "/datum/disease_ability/symptom/mild"
+ },
+ "/datum/disease_ability/symptom/mild/sneeze": {
+  "vars": {
+   "name": "Involuntary Sneezing",
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/sneeze"
+    }
+   ],
+   "shortDesc": "Cause victims to sneeze intermittently.",
+   "longDesc": "Cause victims to sneeze intermittently, spreading your infection and also increasing transmissibility and resistance, at the cost of stealth."
+  },
+  "parent": "/datum/disease_ability/symptom/mild"
+ },
+ "/datum/disease_ability/symptom/powerful": {
+  "vars": {
+   "cost": 4,
+   "requiredTotalPoints": 16,
+   "category": "Symptom (Strong)"
+  },
+  "parent": "/datum/disease_ability/symptom"
+ },
+ "/datum/disease_ability/symptom/powerful/fire": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/fire"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful"
+ },
+ "/datum/disease_ability/symptom/powerful/flesh_eating": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/flesh_eating"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful"
+ },
+ "/datum/disease_ability/symptom/powerful/genetic_mutation": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/genetic_mutation"
+    }
+   ],
+   "cost": 8
+  },
+  "parent": "/datum/disease_ability/symptom/powerful"
+ },
+ "/datum/disease_ability/symptom/powerful/heal": {
+  "vars": {
+   "cost": 8,
+   "category": "Symptom (Strong+)"
+  },
+  "parent": "/datum/disease_ability/symptom/powerful"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/chem": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/heal/chem"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/coma": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/heal/coma"
+    }
+   ],
+   "shortDesc": "Cause victims to fall into a healing coma when hurt.",
+   "longDesc": "Cause victims to fall into a healing coma when hurt."
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/dark": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/heal/darkness"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/metabolism": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/heal/metabolism"
+    }
+   ],
+   "shortDesc": "Increase the metabolism of victims, causing them to process chemicals and grow hungry faster.",
+   "longDesc": "Increase the metabolism of victims, causing them to process chemicals twice as fast and grow hungry more quickly."
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/oxygen": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/oxygen"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/plasma": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/heal/plasma"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/radiation": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/heal/radiation"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/starlight": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/heal/starlight"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/heal/water": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/heal/water"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful/heal"
+ },
+ "/datum/disease_ability/symptom/powerful/inorganic_adaptation": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/inorganic_adaptation"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful"
+ },
+ "/datum/disease_ability/symptom/powerful/narcolepsy": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/narcolepsy"
+    }
+   ]
+  },
+  "parent": "/datum/disease_ability/symptom/powerful"
+ },
+ "/datum/disease_ability/symptom/powerful/youth": {
+  "vars": {
+   "symptoms": [
+    {
+     "$type": "/datum/symptom/youth"
+    }
+   ],
+   "shortDesc": "Cause victims to become eternally young.",
+   "longDesc": "Cause victims to become eternally young. Provides boosts to all stats except transmissibility."
+  },
+  "parent": "/datum/disease_ability/symptom/powerful"
+ }
+}

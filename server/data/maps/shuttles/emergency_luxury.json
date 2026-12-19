@@ -1,0 +1,375 @@
+{
+  "name": "emergency_luxury",
+  "size": [25, 14, 1],
+  "keys": {
+    "aa": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "ab": [
+      {"type": "/turf/closed/indestructible/riveted/uranium"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ac": [
+      {"type": "/obj/machinery/door/airlock/external"},
+      {"type": "/turf/open/floor/wood", "vars": {"iconState": "wood-broken2"}},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ad": [
+      {"type": "/obj/machinery/door/airlock/gold"},
+      {"type": "/obj/effect/forcefield/luxury_shuttle", "vars": {"name": "Ticket Booth"}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ae": [
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dir": 2, "dwidth": 5, "height": 14, "name": "Luxury emergency shuttle", "width": 25}},
+      {"type": "/obj/machinery/door/airlock/gold"},
+      {"type": "/obj/effect/forcefield/luxury_shuttle", "vars": {"name": "Ticket Booth"}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "af": [
+      {"type": "/turf/open/floor/wood", "vars": {"iconState": "wood-broken3"}},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ag": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ah": [
+      {"type": "/turf/open/floor/wood", "vars": {"iconState": "wood-broken"}},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ai": [
+      {"type": "/turf/open/floor/wood", "vars": {"iconState": "wood-broken5"}},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aj": [
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ak": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-10"}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "al": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "am": [
+      {"type": "/turf/open/floor/wood", "vars": {"iconState": "wood-broken7"}},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "an": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/wood", "vars": {"iconState": "wood-broken2"}},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ao": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/wood", "vars": {"iconState": "wood-broken6"}},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ap": [
+      {"type": "/obj/structure/toilet", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aq": [
+      {"type": "/obj/machinery/door/airlock/gold"},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ar": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "as": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 8}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "at": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "au": [
+      {"type": "/obj/structure/chair/comfy"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "av": [
+      {"type": "/obj/structure/chair/comfy", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aw": [
+      {"type": "/obj/machinery/computer/communications", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ax": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/spaghetti/meatballspaghetti"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ay": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/notasandwich"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "az": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/spaghetti/pastatomato"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aA": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/kebab/tofu"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aB": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/honkdae"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aC": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/enchiladas"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aD": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/candiedapple"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aE": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/burger/baconburger"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aF": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/benedict"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aG": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/cakeslice/chocolate"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aH": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/spaghetti/chowmein"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aI": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/dulcedebatataslice"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aJ": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/salad/validsalad"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aK": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/carneburrito"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aL": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/chawanmushi"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aM": [
+      {"type": "/obj/machinery/computer/emergency_shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aN": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/melonfruitbowl"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aO": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/khachapuri"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aP": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/grilledcheese"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aQ": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/jelliedtoast/cherry"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aR": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/honeybun"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aS": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/eggplantparm"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aT": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/spaghetti/copypasta"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aU": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/bearsteak"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aV": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/spaghetti/boiledspaghetti"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aW": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/cherrycupcake"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aX": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/customizable/pizza"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aY": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/hotdog"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "aZ": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/pie/grapetart"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "ba": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/burger/superbite"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bb": [
+      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/item/reagent_containers/food/snacks/cakeslice/slimecake"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bc": [
+      {"type": "/obj/machinery/computer/station_alert", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bd": [
+      {"type": "/obj/structure/chair/comfy", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "be": [
+      {"type": "/obj/machinery/computer/crew", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bf": [
+      {"type": "/obj/machinery/sleeper", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bg": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-21", "pixelX": -3, "pixelY": 3}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bh": [
+      {"type": "/turf/open/floor/plating/beach/coastline_b"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bi": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bj": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bk": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bl": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-10"}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ],
+    "bp": [
+      {"type": "/obj/item/twohanded/required/kirbyplants", "vars": {"iconState": "plant-21", "pixelX": -3, "pixelY": 3}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/gold"},
+      {"type": "/area/shuttle/escape/luxury"}
+    ]
+  },
+  "levels": [
+    [
+      "aa ab ab ab ab ab ab ab ab ab ab ac ab ad ab ab ab ab ab ae ab ab ab ab ab",
+      "ab ab af ag ag ag ah ag ag ai ag ag ab aj aj aj aj aj aj aj ab ak aj al ab",
+      "ab am ag an ag ag ag ag ag ao ag af ab aj aj aj aj aj aj aj ab ap bi aj ab",
+      "ab ab ab ab ab ab ab ab ab ab ab ab ab bj aj aj aj aj aj bk ab ab ab aq ab",
+      "ab ab ab bl aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj bk ab",
+      "ar as ab aj at au au au au au au au au au au au au au au au at aj av aw ab",
+      "ar as ab aj at ax ay az aA aB aC aD aE aF aG aH aI aJ aK aL at aj av aM ab",
+      "ar as ab aj at aN aO aP aQ aR aS aT aU aV aW aX aY aZ ba bb at aj av bc ab",
+      "ar as ab aj at bd bd bd bd bd bd bd bd bd bd bd bd bd bd bd at aj av be ab",
+      "ab ab ab bj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj bk ab",
+      "ab bf aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj aj ab",
+      "ab bf aj aj aj bg bh bh bh bh bh bh bh bh bh bh bh bh bh bg aj aj aj aj ab",
+      "ab ab ab ak aj bp bh bh bh bh bh bh bh bh bh bh bh bh bh bp aj aj aj ak ab",
+      "aa ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab"
+    ]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 4,
+ "states": {
+  "shotgun": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shotgun_combat": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shotgun_db": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

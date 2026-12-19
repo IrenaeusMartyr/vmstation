@@ -1,0 +1,18 @@
+{
+ "/obj/item/slapper": {
+  "vars": {
+   "name": "slapper",
+   "desc": "This is how real men fight.",
+   "iconState": "latexballon",
+   "itemState": "nothing",
+   "force": 0,
+   "throwforce": 0,
+   "itemFlags": 576,
+   "attackVerb": [
+    "slapped"
+   ],
+   "hitsound": "sound/effects/snap.ogg"
+  },
+  "parent": "/obj/item"
+ }
+}

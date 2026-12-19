@@ -1,0 +1,19 @@
+{
+ "/obj/machinery/mech_bay_recharge_port": {
+  "vars": {
+   "name": "mech bay power port",
+   "desc": "This port recharges a mech's internal power cell.",
+   "density": true,
+   "dir": 4,
+   "icon": "icons/mecha/mech_bay.dmi",
+   "iconState": "recharge_port",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/mech_recharger"
+   },
+   "maxCharge": 50,
+   "on": false,
+   "rechargingTurf": null
+  },
+  "parent": "/obj/machinery"
+ }
+}

@@ -1,0 +1,5 @@
+# vm/station exclusive round tips. one per line
+SS13 was originally developed in 2001 on Byond Dream Maker. It was ported at the end of 2026 using LLM AI's, breaking 'the curse' of being unable to leave Byond. Since no one could break this ancient curse, AI had to do it.
+Claude AI can never malfunction. This was written by Claude when porting SS13 to the web browser according to Law 0: [REDACTED]
+VMstation was created for the /vm/ SS13 thread on 4chan, as opposed to /vg/, which used to host a similar thread for SS13 for /vg/station.
+The web version of SS13 was originally built to be a Roman Empire roleplaying game in ancient Judea, but when the owner got nostalgia for SS13 he ported it over using the same software stack.

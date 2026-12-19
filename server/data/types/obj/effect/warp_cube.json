@@ -1,0 +1,9 @@
+{
+ "/obj/effect/warp_cube": {
+  "vars": {
+   "mouseOpacity": 0,
+   "anchored": true
+  },
+  "parent": "/obj/effect"
+ }
+}

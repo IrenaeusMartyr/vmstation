@@ -1,0 +1,17 @@
+{
+ "/obj/item/tk_grab": {
+  "vars": {
+   "name": "Telekinetic Grab",
+   "desc": "Magic",
+   "icon": "icons/obj/magic.dmi",
+   "iconState": "2",
+   "itemFlags": 704,
+   "wClass": 6,
+   "layer": 22,
+   "plane": 22,
+   "focus": null,
+   "tkUser": null
+  },
+  "parent": "/obj/item"
+ }
+}

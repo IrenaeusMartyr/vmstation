@@ -1,0 +1,166 @@
+{
+ "/obj/effect/rune": {
+  "vars": {
+   "name": "rune",
+   "cultistName": "basic rune",
+   "desc": "An odd collection of symbols drawn in what seems to be blood.",
+   "cultistDesc": "a basic rune with no function.",
+   "anchored": true,
+   "icon": "icons/obj/rune.dmi",
+   "iconState": "1",
+   "resistanceFlags": 50,
+   "layer": 2.54,
+   "color": "#FF0000",
+   "invocation": "Aiy ele-mayo!",
+   "reqCultists": 1,
+   "runeInUse": false,
+   "scribeDelay": 40,
+   "scribeDamage": 0.1,
+   "invokeDamage": 0,
+   "reqKeyword": 0
+  },
+  "parent": "/obj/effect"
+ },
+ "/obj/effect/rune/apocalypse": {
+  "vars": {
+   "cultistName": "Apocalypse",
+   "cultistDesc": "a harbinger of the end times. Grows in strength with the cult's desperation - but at the risk of... side effects.",
+   "invocation": "Ta'gh fara'qha fel d'amar det!",
+   "icon": "icons/effects/96x96.dmi",
+   "iconState": "apoc",
+   "pixelX": -32,
+   "pixelY": -32,
+   "color": "#7D1717",
+   "reqCultists": 3,
+   "scribeDelay": 100
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/blood_boil": {
+  "vars": {
+   "cultistName": "Boil Blood",
+   "cultistDesc": "boils the blood of non-believers who can see the rune, rapidly dealing extreme amounts of damage. Requires 3 invokers.",
+   "invocation": "Dedo ol'btoh!",
+   "iconState": "4",
+   "color": "#CC5500",
+   "lightColor": "#C48A18",
+   "reqCultists": 3,
+   "invokeDamage": 10,
+   "constructInvoke": false,
+   "tickDamage": 25,
+   "runeInUse": false
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/convert": {
+  "vars": {
+   "cultistName": "Offer",
+   "cultistDesc": "offers a noncultist above it to Nar'Sie, either converting them or sacrificing them.",
+   "reqCultistsText": "2 for conversion, 3 for living sacrifices and sacrifice targets.",
+   "invocation": "Mah'weyh pleggh at e'ntrath!",
+   "iconState": "3",
+   "color": "#FFFFFF",
+   "reqCultists": 1,
+   "runeInUse": false
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/empower": {
+  "vars": {
+   "cultistName": "Empower",
+   "cultistDesc": "allows cultists to prepare greater amounts of blood magic at far less of a cost.",
+   "invocation": "H'drak v'loso, mir'kanas verbot!",
+   "iconState": "3",
+   "color": "#0000FF",
+   "constructInvoke": false
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/malformed": {
+  "vars": {
+   "cultistName": "malformed rune",
+   "cultistDesc": "a senseless rune written in gibberish. No good can come from invoking this.",
+   "invocation": "Ra'sha yoka!",
+   "invokeDamage": 30
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/manifest": {
+  "vars": {
+   "cultistName": "Spirit Realm",
+   "cultistDesc": "manifests a spirit servant of the Geometer and allows you to ascend as a spirit yourself. The invoker must not move from atop the rune, and will take damage for each summoned spirit.",
+   "invocation": "Gal'h'rfikk harfrandid mud'gib!",
+   "iconState": "7",
+   "invokeDamage": 10,
+   "constructInvoke": false,
+   "color": "#7D1717",
+   "affecting": null,
+   "ghostLimit": 3,
+   "ghosts": 0
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/narsie": {
+  "vars": {
+   "cultistName": "Nar'Sie",
+   "cultistDesc": "tears apart dimensional barriers, calling forth the Geometer. Requires 9 invokers.",
+   "invocation": "TOK-LYR RQA-NAP G'OLT-ULOFT!!",
+   "reqCultists": 9,
+   "icon": "icons/effects/96x96.dmi",
+   "color": "#7D1717",
+   "iconState": "rune_large",
+   "pixelX": -32,
+   "pixelY": -32,
+   "scribeDelay": 500,
+   "scribeDamage": 40.1,
+   "used": false
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/raise_dead": {
+  "vars": {
+   "cultistName": "Revive",
+   "cultistDesc": "requires a dead, mindless, or inactive cultist placed upon the rune. Provided there have been sufficient sacrifices, they will be given a new life.",
+   "invocation": "Pasnar val'keriam usinar. Savrae ines amutan. Yam'toth remium il'tarat!",
+   "iconState": "1",
+   "color": "#C80000"
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/summon": {
+  "vars": {
+   "cultistName": "Summon Cultist",
+   "cultistDesc": "summons a single cultist to the rune. Requires 2 invokers.",
+   "invocation": "N'ath reth sh'yro eth d'rekkathnor!",
+   "reqCultists": 2,
+   "invokeDamage": 10,
+   "iconState": "3",
+   "color": "#00FF00"
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/teleport": {
+  "vars": {
+   "cultistName": "Teleport",
+   "cultistDesc": "warps everything above it to another chosen teleport rune.",
+   "invocation": "Sas'so c'arta forbici!",
+   "iconState": "2",
+   "color": "#551A8B",
+   "reqKeyword": true,
+   "lightPower": 4
+  },
+  "parent": "/obj/effect/rune"
+ },
+ "/obj/effect/rune/wall": {
+  "vars": {
+   "cultistName": "Barrier",
+   "cultistDesc": "when invoked, makes a temporary invisible wall to block passage. Can be invoked again to reverse this.",
+   "invocation": "Khari'd! Eske'te tannin!",
+   "iconState": "4",
+   "color": "#7D1717",
+   "CanAtmosPass": -2,
+   "recharging": false
+  },
+  "parent": "/obj/effect/rune"
+ }
+}

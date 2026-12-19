@@ -1,0 +1,69 @@
+{
+ "/atom/movable": {
+  "vars": {
+   "layer": 3,
+   "animateMovement": 1,
+   "canBeUnanchored": false,
+   "lastMove": null,
+   "lastMoveTime": 0,
+   "anchored": false,
+   "moveResist": 1000,
+   "moveForce": 1000,
+   "pullForce": 1000,
+   "throwing": null,
+   "throwSpeed": 2,
+   "throwRange": 7,
+   "pulledby": null,
+   "initialLanguageHolder": {
+    "$type": "/datum/language_holder"
+   },
+   "verbSay": "says",
+   "verbAsk": "asks",
+   "verbExclaim": "exclaims",
+   "verbWhisper": "whispers",
+   "verbYell": "yells",
+   "inertiaDir": 0,
+   "inertiaMoving": 0,
+   "inertiaNextMove": 0,
+   "inertiaMoveDelay": 5,
+   "passFlags": 0,
+   "movingDiagonally": 0,
+   "glideSize": 8,
+   "appearanceFlags": 768,
+   "forceMoving": null,
+   "movementType": 1,
+   "grabState": 0,
+   "throwforce": 0,
+   "canBeZMoved": true,
+   "zfalling": false,
+   "canBuckle": 0,
+   "buckleLying": -1,
+   "buckleRequiresRestraints": 0,
+   "buckledMobs": null,
+   "maxBuckledMobs": 1,
+   "bucklePreventsPull": false,
+   "pressureResistance": 10,
+   "lastHighPressureMovementAirCycle": 0
+  },
+  "parent": "/atom"
+ },
+ "/atom/movable/lighting_object": {
+  "vars": {
+   "name": "",
+   "anchored": true,
+   "icon": "icons/effects/lighting_object.dmi",
+   "iconState": "transparent",
+   "color": null,
+   "plane": 15,
+   "mouseOpacity": 0,
+   "layer": 15,
+   "invisibility": 20,
+   "needsUpdate": false
+  },
+  "parent": "/atom/movable"
+ },
+ "/atom/movable/virtualspeaker": {
+  "vars": {},
+  "parent": "/atom/movable"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "sheet-glass": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet-rglass": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet-pglass": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet-prglass": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet-titaniumglass": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet-plastitaniumglass": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet-metal": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet-plastic": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheet-card": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

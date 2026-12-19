@@ -1,0 +1,200 @@
+{
+ "/datum/atom_hud": {
+  "vars": {
+   "hudatoms": [],
+   "hudusers": [],
+   "hudIcons": [],
+   "nextTimeAllowed": [],
+   "queuedToSee": []
+  },
+  "parent": "/datum"
+ },
+ "/datum/atom_hud/abductor": {
+  "vars": {
+   "hudIcons": [
+    "17"
+   ]
+  },
+  "parent": "/datum/atom_hud"
+ },
+ "/datum/atom_hud/ai_detector": {
+  "vars": {
+   "hudIcons": [
+    "19"
+   ]
+  },
+  "parent": "/datum/atom_hud"
+ },
+ "/datum/atom_hud/alternate_appearance": {
+  "vars": {
+   "transferOverlays": false
+  },
+  "parent": "/datum/atom_hud"
+ },
+ "/datum/atom_hud/alternate_appearance/basic": {
+  "vars": {
+   "addGhostVersion": false
+  },
+  "parent": "/datum/atom_hud/alternate_appearance"
+ },
+ "/datum/atom_hud/alternate_appearance/basic/blessedAware": {
+  "vars": {},
+  "parent": "/datum/atom_hud/alternate_appearance/basic"
+ },
+ "/datum/atom_hud/alternate_appearance/basic/cult": {
+  "vars": {},
+  "parent": "/datum/atom_hud/alternate_appearance/basic"
+ },
+ "/datum/atom_hud/alternate_appearance/basic/everyone": {
+  "vars": {
+   "addGhostVersion": true
+  },
+  "parent": "/datum/atom_hud/alternate_appearance/basic"
+ },
+ "/datum/atom_hud/alternate_appearance/basic/noncult": {
+  "vars": {},
+  "parent": "/datum/atom_hud/alternate_appearance/basic"
+ },
+ "/datum/atom_hud/alternate_appearance/basic/observers": {
+  "vars": {
+   "addGhostVersion": false
+  },
+  "parent": "/datum/atom_hud/alternate_appearance/basic"
+ },
+ "/datum/atom_hud/alternate_appearance/basic/onePerson": {
+  "vars": {},
+  "parent": "/datum/atom_hud/alternate_appearance/basic"
+ },
+ "/datum/atom_hud/alternate_appearance/basic/silicons": {
+  "vars": {},
+  "parent": "/datum/atom_hud/alternate_appearance/basic"
+ },
+ "/datum/atom_hud/antag": {
+  "vars": {
+   "hudIcons": [
+    "23"
+   ],
+   "selfVisible": true,
+   "teamHud": false
+  },
+  "parent": "/datum/atom_hud"
+ },
+ "/datum/atom_hud/antag/hidden": {
+  "vars": {
+   "selfVisible": false
+  },
+  "parent": "/datum/atom_hud/antag"
+ },
+ "/datum/atom_hud/antag/team": {
+  "vars": {
+   "teamHud": true
+  },
+  "parent": "/datum/atom_hud/antag"
+ },
+ "/datum/atom_hud/data": {
+  "vars": {},
+  "parent": "/datum/atom_hud"
+ },
+ "/datum/atom_hud/data/bot_path": {
+  "vars": {
+   "hudIcons": [
+    "16"
+   ]
+  },
+  "parent": "/datum/atom_hud/data"
+ },
+ "/datum/atom_hud/data/diagnostic": {
+  "vars": {},
+  "parent": "/datum/atom_hud/data"
+ },
+ "/datum/atom_hud/data/diagnostic/advanced": {
+  "vars": {
+   "hudIcons": [
+    "9",
+    "8",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "21",
+    "22",
+    "16"
+   ]
+  },
+  "parent": "/datum/atom_hud/data/diagnostic"
+ },
+ "/datum/atom_hud/data/diagnostic/basic": {
+  "vars": {
+   "hudIcons": [
+    "9",
+    "8",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "21",
+    "22"
+   ]
+  },
+  "parent": "/datum/atom_hud/data/diagnostic"
+ },
+ "/datum/atom_hud/data/human": {
+  "vars": {},
+  "parent": "/datum/atom_hud/data"
+ },
+ "/datum/atom_hud/data/human/medical": {
+  "vars": {
+   "hudIcons": [
+    "2",
+    "1",
+    "20"
+   ]
+  },
+  "parent": "/datum/atom_hud/data/human"
+ },
+ "/datum/atom_hud/data/human/medical/advanced": {
+  "vars": {},
+  "parent": "/datum/atom_hud/data/human/medical"
+ },
+ "/datum/atom_hud/data/human/medical/basic": {
+  "vars": {},
+  "parent": "/datum/atom_hud/data/human/medical"
+ },
+ "/datum/atom_hud/data/human/security": {
+  "vars": {},
+  "parent": "/datum/atom_hud/data/human"
+ },
+ "/datum/atom_hud/data/human/security/advanced": {
+  "vars": {
+   "hudIcons": [
+    "3",
+    "7",
+    "5",
+    "6",
+    "4",
+    "20"
+   ]
+  },
+  "parent": "/datum/atom_hud/data/human/security"
+ },
+ "/datum/atom_hud/data/human/security/basic": {
+  "vars": {
+   "hudIcons": [
+    "3"
+   ]
+  },
+  "parent": "/datum/atom_hud/data/human/security"
+ },
+ "/datum/atom_hud/sentient_disease": {
+  "vars": {
+   "hudIcons": [
+    "18"
+   ]
+  },
+  "parent": "/datum/atom_hud"
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "/obj/structure/c_transit_tube": {
+  "vars": {
+   "name": "unattached transit tube",
+   "icon": "icons/obj/atmospherics/pipes/transit_tube.dmi",
+   "iconState": "straight",
+   "desc": "An unattached segment of transit tube.",
+   "density": false,
+   "layer": 2.95,
+   "anchored": false,
+   "flipped": 0,
+   "buildType": {
+    "$type": "/obj/structure/transit_tube"
+   }
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/c_transit_tube/crossing": {
+  "vars": {
+   "iconState": "crossing",
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/crossing"
+   }
+  },
+  "parent": "/obj/structure/c_transit_tube"
+ },
+ "/obj/structure/c_transit_tube/curved": {
+  "vars": {
+   "iconState": "curved0",
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/curved"
+   },
+   "flippedBuildType": {
+    "$type": "/obj/structure/transit_tube/curved/flipped"
+   },
+   "baseIcon": "curved"
+  },
+  "parent": "/obj/structure/c_transit_tube"
+ },
+ "/obj/structure/c_transit_tube/curved/flipped": {
+  "vars": {
+   "iconState": "curved1",
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/curved/flipped"
+   },
+   "flippedBuildType": {
+    "$type": "/obj/structure/transit_tube/curved"
+   },
+   "flipped": 1
+  },
+  "parent": "/obj/structure/c_transit_tube/curved"
+ },
+ "/obj/structure/c_transit_tube/diagonal": {
+  "vars": {
+   "iconState": "diagonal",
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/diagonal"
+   }
+  },
+  "parent": "/obj/structure/c_transit_tube"
+ },
+ "/obj/structure/c_transit_tube/diagonal/crossing": {
+  "vars": {
+   "iconState": "diagonal_crossing",
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/diagonal/crossing"
+   }
+  },
+  "parent": "/obj/structure/c_transit_tube/diagonal"
+ },
+ "/obj/structure/c_transit_tube/junction": {
+  "vars": {
+   "iconState": "junction0",
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/junction"
+   },
+   "flippedBuildType": {
+    "$type": "/obj/structure/transit_tube/junction/flipped"
+   },
+   "baseIcon": "junction"
+  },
+  "parent": "/obj/structure/c_transit_tube"
+ },
+ "/obj/structure/c_transit_tube/junction/flipped": {
+  "vars": {
+   "iconState": "junction1",
+   "flipped": 1,
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/junction/flipped"
+   },
+   "flippedBuildType": {
+    "$type": "/obj/structure/transit_tube/junction"
+   }
+  },
+  "parent": "/obj/structure/c_transit_tube/junction"
+ },
+ "/obj/structure/c_transit_tube/station": {
+  "vars": {
+   "name": "unattached through station",
+   "iconState": "closed_station0",
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/station"
+   },
+   "flippedBuildType": {
+    "$type": "/obj/structure/transit_tube/station/flipped"
+   },
+   "baseIcon": "closed_station"
+  },
+  "parent": "/obj/structure/c_transit_tube"
+ },
+ "/obj/structure/c_transit_tube/station/flipped": {
+  "vars": {
+   "iconState": "closed_station1",
+   "flipped": 1,
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/station/flipped"
+   },
+   "flippedBuildType": {
+    "$type": "/obj/structure/transit_tube/station"
+   }
+  },
+  "parent": "/obj/structure/c_transit_tube/station"
+ },
+ "/obj/structure/c_transit_tube/station/reverse": {
+  "vars": {
+   "name": "unattached terminus station",
+   "iconState": "closed_terminus0",
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/station/reverse"
+   },
+   "flippedBuildType": {
+    "$type": "/obj/structure/transit_tube/station/reverse/flipped"
+   },
+   "baseIcon": "closed_terminus"
+  },
+  "parent": "/obj/structure/c_transit_tube/station"
+ },
+ "/obj/structure/c_transit_tube/station/reverse/flipped": {
+  "vars": {
+   "iconState": "closed_terminus1",
+   "flipped": 1,
+   "buildType": {
+    "$type": "/obj/structure/transit_tube/station/reverse/flipped"
+   },
+   "flippedBuildType": {
+    "$type": "/obj/structure/transit_tube/station/reverse"
+   }
+  },
+  "parent": "/obj/structure/c_transit_tube/station/reverse"
+ }
+}

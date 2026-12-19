@@ -1,0 +1,205 @@
+{
+  "name": "emergency_imfedupwiththisworld",
+  "size": [10, 9, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall/mineral/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "b": [
+      {"type": "/obj/machinery/light_switch"},
+      {"type": "/turf/closed/wall/mineral/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "c": [
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dwidth": 1, "height": 10, "name": "Oh Hi Mark", "width": 12}},
+      {"type": "/obj/machinery/door/airlock/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "d": [
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "e": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "f": [
+      {"type": "/obj/structure/chair/comfy/teal"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "g": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/flashlight/lamp"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "h": [
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "i": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/kitchen/knife"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "j": [
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "k": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/vending/boozeomat", "vars": {"reqAccess": null}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "l": [
+      {"type": "/obj/machinery/computer/security/wooden_tv"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "m": [
+      {"type": "/obj/structure/table/glass"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "n": [
+      {"type": "/obj/structure/chair/comfy/teal", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "o": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/food/snacks/store/cake/birthday"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "p": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/food/drinks/shaker"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "q": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "r": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"},
+      {"type": "/obj/item/reagent_containers/food/drinks/drinkingglass/shotglass"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "s": [
+      {"type": "/obj/machinery/door/window", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "t": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/effect/turf_decal/tile/bar"},
+      {"type": "/obj/effect/turf_decal/tile/bar", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "u": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "v": [
+      {"type": "/obj/structure/chair/office"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "w": [
+      {"type": "/obj/effect/decal/cleanable/blood"},
+      {"type": "/obj/effect/decal/cleanable/blood/drip"},
+      {"type": "/obj/effect/decal/cleanable/blood/gibs"},
+      {"type": "/obj/effect/mob_spawn/human/corpse"},
+      {"type": "/obj/item/gun/ballistic/automatic/pistol/m1911"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/obj/item/reagent_containers/food/snacks/cakeslice/birthday"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "x": [
+      {"type": "/obj/structure/bed"},
+      {"type": "/obj/item/bedsheet/red"},
+      {"type": "/obj/item/paper/fluff/shuttles/daniel"},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "y": [
+      {"type": "/obj/item/twohanded/required/kirbyplants"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "z": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/papercutter"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "A": [
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/machinery/computer/bookmanagement"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "B": [
+      {"type": "/obj/machinery/light"},
+      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/item/paper_bin"},
+      {"type": "/obj/item/pen"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "C": [
+      {"type": "/obj/structure/mineral_door/wood"},
+      {"type": "/turf/open/floor/wood"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "D": [
+      {"type": "/obj/machinery/computer/emergency_shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/carpet"},
+      {"type": "/area/shuttle/escape"}
+    ],
+    "E": [
+      {"type": "/obj/machinery/status_display/evac"},
+      {"type": "/turf/closed/wall/mineral/wood"},
+      {"type": "/area/shuttle/escape"}
+    ]
+  },
+  "levels": [
+    [
+      "a b a a a a a a a a",
+      "c d e f g h i j k a",
+      "a d l m n h o j p a",
+      "a d h m n h q j r a",
+      "a d h h h h s j t a",
+      "a u d d d d a a a a",
+      "a d d v d d E w x a",
+      "a y z A B d C h D a",
+      "a a a a a a a a a a"
+    ]
+  ]
+}

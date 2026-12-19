@@ -1,0 +1,42 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "bodybag_label": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bodybag": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bodybag_open": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bodybag_folded": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluebodybag": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluebodybag_open": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluebodybag_folded": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

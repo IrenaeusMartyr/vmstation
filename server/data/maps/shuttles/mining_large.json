@@ -1,0 +1,319 @@
+{
+  "name": "mining_large",
+  "size": [7, 10, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "c": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "d": [
+      {"type": "/obj/machinery/computer/shuttle/mining"},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/item/clothing/mask/gas"},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "f": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
+      {"type": "/obj/item/storage/firstaid/regular"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "g": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "h": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "i": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/bot_white"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "j": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
+      {"type": "/obj/item/stack/ore/iron", "vars": {"pixelX": 6, "pixelY": 4}},
+      {"type": "/obj/item/stack/ore/iron", "vars": {"pixelX": -2, "pixelY": -8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "k": [
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "l": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
+      {"type": "/obj/item/folder/yellow"},
+      {"type": "/obj/item/pen"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "m": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/white/corner"},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "n": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/white/line"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "o": [
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/white/corner", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/item/radio/intercom", "vars": {"pixelY": -29}},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "p": [
+      {"type": "/obj/structure/table/reinforced"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/item/stock_parts/cell/high"},
+      {"type": "/obj/item/screwdriver", "vars": {"pixelY": 18}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/status_display/evac"},
+      {"type": "/turf/closed/wall/mineral/titanium/nodiagonal"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "r": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/door/airlock/mining", "vars": {"name": "Mining Shuttle Cockpit"}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "s": [
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/structure/closet/crate/internals"},
+      {"type": "/obj/item/pickaxe/emergency"},
+      {"type": "/obj/item/pickaxe/emergency"},
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "t": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "u": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "v": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "w": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 4}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/ore_box"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "x": [
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "y": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/turf_decal/box/white/corners"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "z": [
+      {"type": "/obj/effect/turf_decal/tile/neutral"},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/white/line"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "A": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/obj/effect/turf_decal/box/white/corners", "vars": {"dir": 8}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "B": [
+      {"type": "/obj/effect/turf_decal/box/white/corners"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plasteel/dark"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "C": [
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 1}},
+      {"type": "/obj/structure/rack"},
+      {"type": "/obj/item/crowbar/red"},
+      {"type": "/obj/item/wrench"},
+      {"type": "/obj/item/flashlight"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "D": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Mining Shuttle External Airlock"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "E": [
+      {"type": "/obj/machinery/power/apc/highcap", "vars": {"dir": 4, "locked": 0, "name": "Mining Shuttle APC", "pixelX": 24}},
+      {"type": "/obj/effect/turf_decal/stripes/white/line", "vars": {"dir": 1}},
+      {"type": "/obj/effect/decal/cleanable/dirt"},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "F": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "G": [
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 1, "layer": 2.9}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "H": [
+      {"type": "/obj/structure/sign/warning/vacuum/external", "vars": {"pixelX": 32}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "I": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/mining/large"}
+    ],
+    "J": [
+      {"type": "/obj/machinery/door/airlock/external", "vars": {"name": "Mining Shuttle External Airlock"}},
+      {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper", "vars": {"dir": 1}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dwidth": 3, "height": 10, "id": "mining", "name": "mining shuttle", "portDirection": 2, "width": 7}},
+      {"type": "/obj/structure/cable"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining/large"}
+    ]
+  },
+  "levels": [
+    [
+      "a b b b b b a",
+      "b b c d e b b",
+      "b f g h i j b",
+      "k l m n o p k",
+      "k k q r k k k",
+      "k s t u v w k",
+      "b x y z A B b",
+      "k C k D k E k",
+      "F G k H k G F",
+      "a I k J k I a"
+    ]
+  ]
+}

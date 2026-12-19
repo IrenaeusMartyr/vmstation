@@ -1,0 +1,8 @@
+{
+ "/datum/getrev": {
+  "vars": {
+   "testmerge": []
+  },
+  "parent": "/datum"
+ }
+}

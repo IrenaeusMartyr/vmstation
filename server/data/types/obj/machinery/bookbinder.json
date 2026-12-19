@@ -1,0 +1,13 @@
+{
+ "/obj/machinery/bookbinder": {
+  "vars": {
+   "name": "book binder",
+   "icon": "icons/obj/library.dmi",
+   "iconState": "binder",
+   "desc": "Only intended for binding paper products.",
+   "density": true,
+   "busy": false
+  },
+  "parent": "/obj/machinery"
+ }
+}

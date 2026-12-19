@@ -1,0 +1,17 @@
+{
+ "/obj/item/pipe_painter": {
+  "vars": {
+   "name": "pipe painter",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "labeler1",
+   "itemState": "flight",
+   "itemFlags": 128,
+   "paintColor": "grey",
+   "materials": {
+    "/datum/material/iron": 5000,
+    "/datum/material/glass": 2000
+   }
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "whiteshipdock",
+  "size": [35, 22, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/open/space/basic"},
+      {"type": "/area/space"}
+    ],
+    "b": [
+      {"type": "/obj/docking_port/stationary", "vars": {"dheight": 0, "dir": 2, "dwidth": 11, "height": 22, "id": "whiteship_away", "name": "Deep Space", "width": 35, "jsonKey": "whiteship"}},
+      {"type": "/turf/open/space"},
+      {"type": "/area/space"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a a a a a a a a a a a a b a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a",
+      "a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a"
+    ]
+  ]
+}

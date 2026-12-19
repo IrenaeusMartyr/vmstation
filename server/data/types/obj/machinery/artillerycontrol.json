@@ -1,0 +1,16 @@
+{
+ "/obj/machinery/artillerycontrol": {
+  "vars": {
+   "reload": 60,
+   "reloadCooldown": 60,
+   "explosiondev": 3,
+   "explosionmed": 6,
+   "explosionlight": 12,
+   "name": "bluespace artillery control",
+   "iconState": "control_boxp1",
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "density": true
+  },
+  "parent": "/obj/machinery"
+ }
+}

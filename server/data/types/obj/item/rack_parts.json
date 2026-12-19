@@ -1,0 +1,16 @@
+{
+ "/obj/item/rack_parts": {
+  "vars": {
+   "name": "rack parts",
+   "desc": "Parts of a rack.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "rack_parts",
+   "flags1": 32,
+   "materials": {
+    "/datum/material/iron": 2000
+   },
+   "building": false
+  },
+  "parent": "/obj/item"
+ }
+}

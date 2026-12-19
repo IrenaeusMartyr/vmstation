@@ -1,0 +1,10 @@
+{
+ "/datum/poll_option": {
+  "vars": {
+   "descMin": "",
+   "descMid": "",
+   "descMax": ""
+  },
+  "parent": "/datum"
+ }
+}

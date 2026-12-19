@@ -1,0 +1,82 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "pipe11-1": {
+   "offset": 0,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe11-2": {
+   "offset": 8,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe11-3": {
+   "offset": 16,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe10-1": {
+   "offset": 24,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe10-2": {
+   "offset": 32,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe10-3": {
+   "offset": 40,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe01-1": {
+   "offset": 48,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe01-2": {
+   "offset": 56,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe01-3": {
+   "offset": 64,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe00-1": {
+   "offset": 72,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe00-2": {
+   "offset": 80,
+   "dirs": 8,
+   "frames": 1
+  },
+  "pipe00-3": {
+   "offset": 88,
+   "dirs": 8,
+   "frames": 1
+  },
+  "broken-1": {
+   "offset": 96,
+   "dirs": 8,
+   "frames": 1
+  },
+  "broken-2": {
+   "offset": 104,
+   "dirs": 8,
+   "frames": 1
+  },
+  "broken-3": {
+   "offset": 112,
+   "dirs": 8,
+   "frames": 1
+  }
+ }
+}

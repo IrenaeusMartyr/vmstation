@@ -1,0 +1,104 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "bg_default": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_default_on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_mime": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_spell": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_alien": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_revenant": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_demon": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_cult": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_clock": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_tech_blue": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_tech_blue_on": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_tech": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_tech_on": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_hive": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bg_agent": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bg_changeling": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

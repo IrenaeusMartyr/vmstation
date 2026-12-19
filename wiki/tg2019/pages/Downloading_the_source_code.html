@@ -1,0 +1,142 @@
+<!-- imported from https://tgstation13.org/wiki/Downloading_the_source_code (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>This page contains the information and steps needed to download the latest version of the code, build it and host your own server.
+</p>
+<h2><span class="mw-headline" id="Licensing">Licensing</span></h2>
+<p>The /vm/station 13 source code is under <a rel="nofollow" class="external text" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL v3 license</a>, as the /tg/station 13 code it was ported from is, and the assets are <a rel="nofollow" class="external text" href="https://freedomdefined.org/Licenses/CC-BY-SA">CC-BY-SA</a>.
+</p>
+<h2><span class="mw-headline" id="Downloading">Downloading</span></h2>
+<p>We use GitHub to host our project.
+</p><p>A zip download is available here: <a rel="nofollow" class="external text" href="https://github.com/IrenaeusMartyr/vmstation">[1]</a> (the green Code button, then Download ZIP)
+</p><p>If you don't want to download the whole thing every time an update is made, you can <a href="/wiki/Setting_up_git" title="Setting up git">follow this guide</a> to set up git. With git, the first download is
+</p>
+<pre>
+git clone https://github.com/IrenaeusMartyr/vmstation.git
+</pre>
+<p>and every update after that is <tt>git pull</tt> in the folder it made.
+</p><p>You will also need <b>Node.js</b>, version 22 or newer, which is what the game runs on. BYOND is not needed for anything.
+</p>
+<h2><span class="mw-headline" id=".22I_did_not_change_anything.2C_but_the_code_does_not_work_anymore.21.22">"I did not change anything, but the code does not work anymore!"</span></h2>
+<p>This is likely due to corrupted or half-updated files.
+To fix this, you need to:
+</p>
+<ul><li> Re-download everything
+</li>
+<li> Copy over your .env.local file and the server/data/runtime folder
+</li>
+<li> Run <tt>build/install/install.sh</tt> and <tt>build/build.sh</tt> again
+</li></ul>
+<p>If you're using git, <tt>git status</tt> shows which files differ from the downloaded ones, and a reset hard against the master branch followed by the two scripts above does the same job.
+</p><p>The other usual cause is an update which added a library: the code is new but the libraries are the old ones. Running build/install/install.sh after every update avoids it.
+</p>
+<h2><span class="mw-headline" id="Hosting_a_server">Hosting a server</span></h2>
+<p>To get a simple server running first
+</p>
+<ol><li> Download the source code as explained above
+</li>
+<li> Open a terminal in the folder it is in
+</li>
+<li> Run <tt>build/install/install.sh</tt> and wait until it finishes. It downloads the libraries the game uses, which usually takes a few minutes the first time.
+</li>
+<li> Run <tt>build/build.sh</tt>. This builds the part of the game which runs in the players' browsers and checks the server's code. There is no .dmb at the end of it. The server is run from its source.
+</li>
+<li> Run <tt>build/dev.sh</tt> and wait. It is fully started once a line beginning "listening on" is present at the bottom. (This is the test server: it answers on your own computer only, signs you in under any name, and makes whoever signs in an admin.)
+</li>
+<li> Open http://localhost:13131 in your web browser to join
+</li></ol>
+<p>That is enough to play with by yourself. Your friends can't join the test server, and shouldn't: everyone on it is an admin. For a server other people can join (a proper address, Discord sign-in, admins, running as a service), see the <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a>.
+</p>
+<h2><span class="mw-headline" id="Making_your_server_visible_on_byond.com">Making your server visible on byond.com</span></h2>
+<p>You can't, and you <b>DO NOT NEED</b> to. /vm/station doesn't run on BYOND, so there is no hub for it to show up on. Your server is a web address: put it wherever your players are, such as your Discord server.
+</p>
+<h2><span class="mw-headline" id="Setting_up_the_database">Setting up the database</span></h2>
+<p>The server runs without a database, keeping what it must remember in files. Setting one up moves bans, notes, playtime, polls, the library and (if you choose) the admins into MariaDB.
+</p>
+<ol><li> Download and install MariaDB for your operating system.
+</li>
+<li> (Defaults should work, you need to be able to run its command line tool as root.)
+</li>
+<li> In the game's folder, run <tt>build/setup-db.sh</tt>
+</li>
+<li> It creates a database named vmstation. (Don't name yours 'test' unless you like security issues)
+</li>
+<li> It creates a new user account for the server, which may only connect from the same machine and only has permissions on that database, and gives it a randomly generated password.
+</li>
+<li> It imports the schema, the file server/database/schema.sql. If the schema imported correctly you should have no errors.
+</li>
+<li> It prints the settings to use. Copy the password before closing the window, as it is not kept anywhere else.
+</li>
+<li> Open the file .env.local in a text editor
+</li>
+<li> Make sure to set it so that<ul><li> VMSTATION_DB_ENABLED=true
+</li>
+<li> VMSTATION_DB_HOST=127.0.0.1 (Replace with the database server's ip if not hosted locally)
+</li>
+<li> VMSTATION_DB_PORT=3306
+</li>
+<li> VMSTATION_DB_NAME=vmstation
+</li>
+<li> VMSTATION_DB_USER=vmstation (or the name you gave the script)
+</li>
+<li> VMSTATION_DB_PASSWORD= the password it printed
+</li></ul>
+
+</li>
+<li> Restart the server. The log says so as it starts if the database could not be reached, and the server then carries on with its files.
+</li></ol>
+<p>The database is now set up for death logging, population logging, polls, library, bans, notes and playtime. There are two more features which you can turn on.
+</p>
+<h3><span class="mw-headline" id="Database_based_banning">Database based banning</span></h3>
+<p>Offers temporary jobbans, admin bans, keeps bans logged even after they've expired or were unbanned.
+</p><p>There is nothing to enable. The old BAN_LEGACY_SYSTEM option is gone, and bans work the same whether they are kept in the database or in the server's file. See <a href="/wiki/Bans" title="Bans">Bans</a>.
+</p>
+<h3><span class="mw-headline" id="Database_based_administration">Database based administration</span></h3>
+<p>Offers a changelog for changes done to admins, which increases accountability (adding/removing admins, adding/removing permissions, changing ranks); allows admins with +PERMISSIONS to edit other admins' permissions ingame, meaning they don't need access to the server's files to edit admins; Allows for custom ranks. Enabling this can be done any time.
+</p><p>To enable database based administration:
+</p>
+<ul><li> Open .env.local
+</li>
+<li> Add the line VMSTATION_ADMIN_LEGACY_SYSTEM=false
+</li>
+<li> Restart, and add your admins in the ingame panel called 'Permissions Panel'. See <a href="/wiki/Administrators" title="Administrators">Administrators</a>.
+</li>
+<li> The admins listed in VMSTATION_ADMINS keep working beside the ones in the database, so leave yourself in that list. If your database ever dies, your server will revert to that list, and it is a good idea for it to have some admins in it, just so the loss of the database doesn't completely destroy everything.
+</li></ul>
+<p><br />
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b>Contribution guides</b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>General</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a>, <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a>, <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Guide to working with tgstation as an upstream repository</a>, <strong class="selflink">Downloading the source code</strong>, <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>, <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a>, <a href="/wiki/Category:Game_Resources" title="Category:Game Resources">Game resources category</a>, <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Guide to changelogs</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Database (MySQL)</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Coding_Standards" title="Coding Standards">Coding standards</a>, <a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a>, <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a>, <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a>, <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a>, <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a>, <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a>, <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+
+
+</div> 

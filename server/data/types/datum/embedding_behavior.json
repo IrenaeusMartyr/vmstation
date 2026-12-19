@@ -1,0 +1,6 @@
+{
+ "/datum/embedding_behavior": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

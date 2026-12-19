@@ -1,0 +1,13 @@
+{
+ "/obj/structure/leaper_bubble": {
+  "vars": {
+   "name": "leaper bubble",
+   "desc": "A floating bubble containing leaper venom. The contents are under a surprising amount of pressure.",
+   "icon": "icons/obj/projectiles.dmi",
+   "iconState": "leaper",
+   "maxIntegrity": 10,
+   "density": false
+  },
+  "parent": "/obj/structure"
+ }
+}

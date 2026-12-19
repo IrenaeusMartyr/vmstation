@@ -1,0 +1,57 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "wraith_specs": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wraith_specsup": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "judicial_visor_0": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "judicial_visor_1": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_helmet_old": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_helmet": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_cuirass_old": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_cuirass": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_treads": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_gauntlets": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

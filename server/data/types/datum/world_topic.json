@@ -1,0 +1,84 @@
+{
+ "/datum/world_topic": {
+  "vars": {
+   "log": true,
+   "requireCommsKey": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/world_topic/adminmsg": {
+  "vars": {
+   "keyword": "adminmsg",
+   "requireCommsKey": true
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/adminwho": {
+  "vars": {
+   "keyword": "adminwho",
+   "requireCommsKey": true
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/ahelp_relay": {
+  "vars": {
+   "keyword": "Ahelp",
+   "requireCommsKey": true
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/comms_console": {
+  "vars": {
+   "keyword": "Comms_Console",
+   "requireCommsKey": true
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/namecheck": {
+  "vars": {
+   "keyword": "namecheck",
+   "requireCommsKey": true
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/news_report": {
+  "vars": {
+   "keyword": "News_Report",
+   "requireCommsKey": true
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/ping": {
+  "vars": {
+   "keyword": "ping",
+   "log": false
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/playing": {
+  "vars": {
+   "keyword": "playing",
+   "log": false
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/pr_announce": {
+  "vars": {
+   "keyword": "announce",
+   "requireCommsKey": true
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/server_hop": {
+  "vars": {
+   "keyword": "server_hop"
+  },
+  "parent": "/datum/world_topic"
+ },
+ "/datum/world_topic/status": {
+  "vars": {
+   "keyword": "status"
+  },
+  "parent": "/datum/world_topic"
+ }
+}

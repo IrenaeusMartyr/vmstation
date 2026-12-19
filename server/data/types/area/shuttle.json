@@ -1,0 +1,372 @@
+{
+ "/area/shuttle": {
+  "vars": {
+   "name": "Shuttle",
+   "requiresPower": false,
+   "dynamicLighting": 2,
+   "hasGravity": 1,
+   "alwaysUnpowered": false,
+   "validTerritory": false,
+   "iconState": "shuttle",
+   "unique": false
+  },
+  "parent": "/area"
+ },
+ "/area/shuttle/abandoned": {
+  "vars": {
+   "name": "Abandoned Ship",
+   "blobAllowed": false,
+   "requiresPower": true,
+   "canSmoothWithAreas": {
+    "$type": "/area/shuttle/abandoned"
+   }
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/abandoned/bar": {
+  "vars": {
+   "name": "Abandoned Ship Bar"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/bridge": {
+  "vars": {
+   "name": "Abandoned Ship Bridge"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/cargo": {
+  "vars": {
+   "name": "Abandoned Ship Cargo Bay"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/crew": {
+  "vars": {
+   "name": "Abandoned Ship Crew Quarters"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/engine": {
+  "vars": {
+   "name": "Abandoned Ship Engine"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/medbay": {
+  "vars": {
+   "name": "Abandoned Ship Medbay"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/abandoned/pod": {
+  "vars": {
+   "name": "Abandoned Ship Pod"
+  },
+  "parent": "/area/shuttle/abandoned"
+ },
+ "/area/shuttle/arrival": {
+  "vars": {
+   "name": "Arrival Shuttle",
+   "unique": true
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/assault_pod": {
+  "vars": {
+   "name": "Steel Rain",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/auxillary_base": {
+  "vars": {
+   "name": "Auxillary Base",
+   "luminosity": 0
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/caravan": {
+  "vars": {
+   "blobAllowed": false,
+   "requiresPower": true
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/caravan/freighter1": {
+  "vars": {
+   "name": "Small Freighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/freighter2": {
+  "vars": {
+   "name": "Tiny Freighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/freighter3": {
+  "vars": {
+   "name": "Tiny Freighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/freighter4": {
+  "vars": {
+   "name": "Merchant Freighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/pirate": {
+  "vars": {
+   "name": "Pirate Cutter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/syndicate1": {
+  "vars": {
+   "name": "Syndicate Fighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/syndicate2": {
+  "vars": {
+   "name": "Syndicate Fighter"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/caravan/syndicate3": {
+  "vars": {
+   "name": "Syndicate Drop Ship"
+  },
+  "parent": "/area/shuttle/caravan"
+ },
+ "/area/shuttle/custom": {
+  "vars": {
+   "name": "Custom player shuttle"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/escape": {
+  "vars": {
+   "name": "Emergency Shuttle"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/escape/arena": {
+  "vars": {
+   "name": "The Arena",
+   "noteleport": true
+  },
+  "parent": "/area/shuttle/escape"
+ },
+ "/area/shuttle/escape/backup": {
+  "vars": {
+   "name": "Backup Emergency Shuttle"
+  },
+  "parent": "/area/shuttle/escape"
+ },
+ "/area/shuttle/escape/luxury": {
+  "vars": {
+   "name": "Luxurious Emergency Shuttle",
+   "noteleport": true
+  },
+  "parent": "/area/shuttle/escape"
+ },
+ "/area/shuttle/escape/meteor": {
+  "vars": {
+   "name": " a meteor with engines strapped to it",
+   "luminosity": 0
+  },
+  "parent": "/area/shuttle/escape"
+ },
+ "/area/shuttle/hunter": {
+  "vars": {
+   "name": "Hunter Shuttle",
+   "dynamicLighting": 0,
+   "blobAllowed": false,
+   "canSmoothWithAreas": {
+    "$type": "/area/shuttle/hunter"
+   }
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/labor": {
+  "vars": {
+   "name": "Labor Camp Shuttle",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/mining": {
+  "vars": {
+   "name": "Mining Shuttle",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/mining/large": {
+  "vars": {
+   "name": "Mining Shuttle",
+   "blobAllowed": false,
+   "requiresPower": true
+  },
+  "parent": "/area/shuttle/mining"
+ },
+ "/area/shuttle/pirate": {
+  "vars": {
+   "name": "Pirate Shuttle",
+   "blobAllowed": false,
+   "requiresPower": true,
+   "canSmoothWithAreas": {
+    "$type": "/area/shuttle/pirate"
+   }
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/pod_1": {
+  "vars": {
+   "name": "Escape Pod One"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/pod_2": {
+  "vars": {
+   "name": "Escape Pod Two"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/pod_3": {
+  "vars": {
+   "name": "Escape Pod Three"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/pod_4": {
+  "vars": {
+   "name": "Escape Pod Four"
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/sbc_corvette": {
+  "vars": {
+   "name": "SBC corvette",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/sbc_fighter1": {
+  "vars": {
+   "name": "SBC Fighter 1",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/sbc_fighter2": {
+  "vars": {
+   "name": "SBC Fighter 2",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/sbc_starfury": {
+  "vars": {
+   "name": "SBC Starfury",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/snowdin": {
+  "vars": {},
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/snowdin/elevator1": {
+  "vars": {
+   "name": "Excavation Elevator"
+  },
+  "parent": "/area/shuttle/snowdin"
+ },
+ "/area/shuttle/snowdin/elevator2": {
+  "vars": {
+   "name": "Mining Elevator"
+  },
+  "parent": "/area/shuttle/snowdin"
+ },
+ "/area/shuttle/supply": {
+  "vars": {
+   "name": "Supply Shuttle",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/syndicate": {
+  "vars": {
+   "name": "Syndicate Infiltrator",
+   "blobAllowed": false,
+   "ambientsounds": [
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg"
+   ],
+   "canSmoothWithAreas": {
+    "$type": "/area/shuttle/syndicate"
+   }
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/syndicate/airlock": {
+  "vars": {
+   "name": "Syndicate Infiltrator Airlock"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/armory": {
+  "vars": {
+   "name": "Syndicate Infiltrator Armory"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/bridge": {
+  "vars": {
+   "name": "Syndicate Infiltrator Control"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/eva": {
+  "vars": {
+   "name": "Syndicate Infiltrator EVA"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/hallway": {
+  "vars": {},
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate/medical": {
+  "vars": {
+   "name": "Syndicate Infiltrator Medbay"
+  },
+  "parent": "/area/shuttle/syndicate"
+ },
+ "/area/shuttle/syndicate_scout": {
+  "vars": {
+   "name": "Syndicate Scout",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/transit": {
+  "vars": {
+   "name": "Hyperspace",
+   "desc": "Weeeeee",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/shuttle"
+ },
+ "/area/shuttle/transport": {
+  "vars": {
+   "name": "Transport Shuttle",
+   "blobAllowed": false
+  },
+  "parent": "/area/shuttle"
+ }
+}

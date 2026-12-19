@@ -1,0 +1,52 @@
+{
+ "/obj/machinery/implantchair": {
+  "vars": {
+   "name": "mindshield implanter",
+   "desc": "Used to implant occupants with mindshield implants.",
+   "icon": "icons/obj/machines/implantchair.dmi",
+   "iconState": "implantchair",
+   "density": true,
+   "opacity": 0,
+   "ready": true,
+   "replenishing": false,
+   "readyImplants": 5,
+   "maxImplants": 5,
+   "injectionCooldown": 600,
+   "replenishCooldown": 6000,
+   "implantType": {
+    "$type": "/obj/item/implant/mindshield"
+   },
+   "autoInject": false,
+   "autoReplenish": true,
+   "special": false,
+   "specialName": "special function",
+   "breakoutTime": 600
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/implantchair/brainwash": {
+  "vars": {
+   "name": "Neural Imprinter",
+   "desc": "Used to <s>indoctrinate</s> rehabilitate hardened recidivists.",
+   "specialName": "Imprint",
+   "injectionCooldown": 3000,
+   "autoInject": false,
+   "autoReplenish": false,
+   "special": true,
+   "objective": "Obey the law. Praise Nanotrasen.",
+   "custom": false
+  },
+  "parent": "/obj/machinery/implantchair"
+ },
+ "/obj/machinery/implantchair/genepurge": {
+  "vars": {
+   "name": "Genetic purifier",
+   "desc": "Used to purge a human genome of foreign influences.",
+   "special": true,
+   "specialName": "Purge genome",
+   "injectionCooldown": 0,
+   "replenishCooldown": 300
+  },
+  "parent": "/obj/machinery/implantchair"
+ }
+}

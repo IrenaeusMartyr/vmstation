@@ -1,0 +1,568 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 11,
+ "states": {
+  "seed-chili": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-chilighost": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-poppy": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-berry": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-eggplant": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-icepepper": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-potato": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-eggy": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-soybean": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-koibean": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-tomato": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-corn": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-wheat": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-meatwheat": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-carrot": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-sunflower": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-moonflower": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-novaflower": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-banana": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-replicapod": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "mycelium-amanita": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-angel": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-liberty": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-chanter": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-reishi": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-tower": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-steelcap": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-plump": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-walkingmushroom": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-glowshroom": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-glowcap": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-shadowshroom": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-empty": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-nettle": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-deathnettle": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-ambrosiavulgaris": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-whitebeet": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-grass": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-watermelon": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-apple": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-goldapple": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-lime": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-lemon": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-orange": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-poisonberry": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-sugarcane": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-bloodtomato": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-cocoapod": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-deathberry": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-bluetomato": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-glowberry": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-killertomato": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-cabbage": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-pumpkin": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-greengrapes": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-grapes": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-ambrosiadeus": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-ambrosia_gaia": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-bluespacetomato": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-harebell": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-cherry": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-cherry_bomb": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-kudzu": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-xpod": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-gatfruit": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-tobacco": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-stobacco": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-teaaspera": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-coffeea": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-coffeer": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-teaastra": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-carpet": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-oat": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-rice": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-blumpkin": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-bluecherry": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-sweetpotato": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-mimana": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-parsnip": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-redbeet": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-snapcorn": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-holymelon": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-geranium": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-lily": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-vanillapod": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-banana-blue": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-x": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alienweed": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sample-empty": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sample-filling": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-cannabis": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-ocannabis": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-blackcannabis": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-whitecannabis": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-megacannabis": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-firelemon": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-starthistle": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-onion": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-onionred": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-polypore": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-porcini": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-inocybe": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mycelium-ember": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-cactus": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-pineapple": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-cotton": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-rainbowbunch": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-durathread": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-garlic": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-corpse-flower": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seed-bamboo": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

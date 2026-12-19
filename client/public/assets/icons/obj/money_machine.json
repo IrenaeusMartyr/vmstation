@@ -1,0 +1,101 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "hologram": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "screen_lines": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    9.0,
+    3.0
+   ]
+  },
+  "screen": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    9.0,
+    3.0
+   ]
+  },
+  "text": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "holosign": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "flaps": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hatch": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "legs": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "legs_retracted": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bogdanoff": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "legs_extending": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "legs_extended": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

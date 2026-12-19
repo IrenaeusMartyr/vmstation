@@ -1,0 +1,63 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "freezer": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "freezer_1": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "freezer-o": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "heater": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "heater_1": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "heater-o": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

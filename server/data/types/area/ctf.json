@@ -1,0 +1,65 @@
+{
+ "/area/ctf": {
+  "vars": {
+   "name": "Capture the Flag",
+   "iconState": "yellow",
+   "requiresPower": false,
+   "hasGravity": 1
+  },
+  "parent": "/area"
+ },
+ "/area/ctf/central": {
+  "vars": {
+   "name": "Central"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/control_room": {
+  "vars": {
+   "name": "Control Room A"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/control_room2": {
+  "vars": {
+   "name": "Control Room B"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/corridor": {
+  "vars": {
+   "name": "Corridor A"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/corridor2": {
+  "vars": {
+   "name": "Corridor B"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/flag_room": {
+  "vars": {
+   "name": "Flag Room A"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/flag_room2": {
+  "vars": {
+   "name": "Flag Room B"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/main_hall": {
+  "vars": {
+   "name": "Main Hall A"
+  },
+  "parent": "/area/ctf"
+ },
+ "/area/ctf/main_hall2": {
+  "vars": {
+   "name": "Main Hall B"
+  },
+  "parent": "/area/ctf"
+ }
+}

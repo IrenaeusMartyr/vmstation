@@ -1,0 +1,738 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "setup_small": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small-color": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small-open": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small-open-color": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_calc": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_calc-color": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_calc-open": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_calc-open-color": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_clam": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_clam-color": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_clam-open": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_clam-open-color": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_simple": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_simple-color": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_simple-open": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_simple-open-color": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_hook": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_hook-color": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_hook-open": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_hook-open-color": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_pda": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_pda-color": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_pda-open": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_small_pda-open-color": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    10.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "setup_medium-color": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium-open": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium-open-color": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_box": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_box-color": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_box-open": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_box-open-color": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_clam": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_clam-color": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_clam-open": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_clam-open-color": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_med": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "setup_medium_med-color": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_med-open": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_med-open-color": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_gun": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_gun-color": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_gun-open": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_gun-open-color": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_radio": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_radio-color": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_radio-open": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_medium_radio-open-color": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    5.0,
+    4.0,
+    3.0,
+    2.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "setup_large-color": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large-open": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large-open-color": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_scope": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "setup_large_scope-color": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_scope-open": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_scope-open-color": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_terminal": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_terminal-color": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_terminal-open": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_terminal-open-color": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_arm": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_arm-color": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_arm-open": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_arm-open-color": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_tall": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_tall-color": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_tall-open": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_tall-open-color": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_industrial": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_industrial-color": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_industrial-open": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_large_industrial-open-color": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone": {
+   "offset": 85,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    1.0,
+    10.0,
+    1.0,
+    1.0
+   ]
+  },
+  "setup_drone-color": {
+   "offset": 101,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone:move": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "setup_drone-open": {
+   "offset": 113,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone-open-color": {
+   "offset": 117,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone_arms": {
+   "offset": 121,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone_arms-color": {
+   "offset": 125,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone_arms-open": {
+   "offset": 129,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone_arms-open-color": {
+   "offset": 133,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone_secbot": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_secbot-color": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_secbot-open": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_secbot-open-color": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_medbot": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_medbot-color": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_medbot-open": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_medbot-open-color": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_genbot": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_genbot-color": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_genbot-open": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_genbot-open-color": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_drone_android": {
+   "offset": 149,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone_android-color": {
+   "offset": 153,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone_android-open": {
+   "offset": 157,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_drone_android-open-color": {
+   "offset": 161,
+   "dirs": 4,
+   "frames": 1
+  },
+  "setup_wallmount_small": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_small-color": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_small-open": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_small-open-color": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_tiny": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_tiny-color": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_tiny-open": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_tiny-open-color": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_medium": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_medium-color": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_medium-open": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_medium-open-color": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_large": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_large-color": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_large-open": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_wallmount_large-open-color": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_stationary": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "setup_stationary-open": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_implant": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    1.0
+   ]
+  },
+  "setup_implant-open": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device-color": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device-open": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device-open-color": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_cylinder": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_cylinder-color": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_cylinder-open": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_cylinder-open-color": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_scanner": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_scanner-color": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_scanner-open": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_scanner-open-color": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_hook": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_hook-color": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_hook-open": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_hook-open-color": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_box": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_box-color": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_box-open": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 1
+  },
+  "setup_device_box-open-color": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

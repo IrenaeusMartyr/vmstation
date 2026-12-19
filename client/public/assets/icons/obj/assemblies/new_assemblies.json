@@ -1,0 +1,296 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "blank": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prox_scanning": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    9.0
+   ]
+  },
+  "prox_timing": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    9.0
+   ]
+  },
+  "prox": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holder": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prox_scanning_l": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    9.0
+   ]
+  },
+  "prox_timing_l": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    9.0
+   ]
+  },
+  "prox_left": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "igniter": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "igniter_left": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "timer": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "timer_timing": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    9.0
+   ]
+  },
+  "timer_timing_l": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    9.0
+   ]
+  },
+  "timer_left": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "infrared": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "infrared_left": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "infrared_right": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "infrared_on": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "infrared_on_l": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "infrared_on_r": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "infrared_visible": {
+   "offset": 35,
+   "dirs": 4,
+   "frames": 1
+  },
+  "infrared_visible_l": {
+   "offset": 39,
+   "dirs": 4,
+   "frames": 1
+  },
+  "infrared_visible_r": {
+   "offset": 43,
+   "dirs": 4,
+   "frames": 1
+  },
+  "signaller": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "signaller_left": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mousetrap": {
+   "offset": 49,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mousetraparmed": {
+   "offset": 53,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mousetrap_left": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mousetraparmed_left": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "voice": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "voice_left": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radio": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "radio_left": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bombcore": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "bombcore_left": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "anomaly core": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    6.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "anomaly core_left": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    6.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "control": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "control_left": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flash": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flash-f": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    3.0
+   ]
+  },
+  "flashburnt": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flash_left": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flash-f_l": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    3.0
+   ]
+  },
+  "flashburnt_l": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "health_left": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "/obj/machinery/gibber": {
+  "vars": {
+   "name": "gibber",
+   "desc": "The name isn't descriptive enough?",
+   "icon": "icons/obj/kitchen.dmi",
+   "iconState": "grinder",
+   "density": true,
+   "usePower": 1,
+   "idlePowerUsage": 2,
+   "activePowerUsage": 500,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/gibber"
+   },
+   "operating": false,
+   "dirty": false,
+   "gibtime": 40,
+   "meatProduced": 0,
+   "ignoreClothing": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/gibber/autogibber": {
+  "vars": {
+   "inputDir": 1
+  },
+  "parent": "/obj/machinery/gibber"
+ }
+}

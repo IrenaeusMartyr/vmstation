@@ -1,0 +1,20 @@
+{
+ "/obj/item/minigunpack": {
+  "vars": {
+   "name": "backpack power source",
+   "desc": "The massive external power source for the laser gatling gun.",
+   "icon": "icons/obj/guns/minigun.dmi",
+   "iconState": "holstered",
+   "itemState": "backpack",
+   "lefthandFile": "icons/mob/inhands/equipment/backpack_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/backpack_righthand.dmi",
+   "slotFlags": 1024,
+   "wClass": 5,
+   "armed": 0,
+   "overheat": 0,
+   "overheatMax": 40,
+   "heatDiffusion": 1
+  },
+  "parent": "/obj/item"
+ }
+}

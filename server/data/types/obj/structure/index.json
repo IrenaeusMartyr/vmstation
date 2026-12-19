@@ -1,0 +1,16 @@
+{
+ "/obj/structure": {
+  "vars": {
+   "icon": "icons/obj/structures.dmi",
+   "pressureResistance": 8,
+   "maxIntegrity": 300,
+   "interactionFlagsAtom": 6,
+   "climbTime": 20,
+   "climbStun": 20,
+   "climbable": false,
+   "broken": 0,
+   "layer": 2.9
+  },
+  "parent": "/obj"
+ }
+}

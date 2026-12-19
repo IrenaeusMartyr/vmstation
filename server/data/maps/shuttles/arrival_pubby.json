@@ -1,0 +1,140 @@
+{
+  "name": "arrival_pubby",
+  "size": [13, 6, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "c": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Arrivals Shuttle Airlock"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "d": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/firstaid/regular", "vars": {"pixelY": 4}},
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "f": [
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "g": [
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/obj/structure/sign/poster/official/enlist", "vars": {"pixelY": 32}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "h": [
+      {"type": "/obj/structure/closet/wardrobe/black"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "i": [
+      {"type": "/obj/structure/closet/wardrobe/mixed"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/requests_console", "vars": {"department": "Arrival shuttle", "name": "Arrivals Shuttle console", "pixelY": 30}},
+      {"type": "/obj/machinery/light", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "k": [
+      {"type": "/obj/structure/shuttle/engine/heater", "vars": {"dir": 4}},
+      {"type": "/obj/structure/window/reinforced", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "l": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/right", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "m": [
+      {"type": "/obj/structure/grille"},
+      {"type": "/obj/structure/window/shuttle"},
+      {"type": "/obj/machinery/door/poddoor/shutters/preopen", "vars": {"id": "arrivy", "name": "ship shutters"}},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "n": [
+      {"type": "/obj/machinery/door/airlock/titanium", "vars": {"name": "Arrivals Shuttle Airlock"}},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "o": [
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "p": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/obj/docking_port/mobile/arrivals", "vars": {"height": 13, "name": "pubby arrivals shuttle", "width": 6}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "q": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "r": [
+      {"type": "/obj/structure/shuttle/engine/propulsion", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "s": [
+      {"type": "/obj/structure/closet/emcloset"},
+      {"type": "/obj/item/storage/firstaid/o2"},
+      {"type": "/obj/item/tank/internals/emergency_oxygen"},
+      {"type": "/obj/item/clothing/mask/breath"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "t": [
+      {"type": "/obj/structure/extinguisher_cabinet", "vars": {"pixelY": -29}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "u": [
+      {"type": "/obj/item/radio/intercom", "vars": {"name": "Station Intercom (General)", "pixelY": -29}},
+      {"type": "/obj/machinery/light"},
+      {"type": "/turf/open/floor/mineral/titanium/blue"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "v": [
+      {"type": "/obj/structure/shuttle/engine/propulsion/burst/left", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/arrival"}
+    ],
+    "C": [
+      {"type": "/turf/open/floor/mineral/titanium"},
+      {"type": "/area/shuttle/arrival"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b b c b d d d b c b b",
+      "b b b e f g h i f j f k l",
+      "m f n C o C o C o o C k p",
+      "m q n C o C o C o o C k r",
+      "b b b s f t f f f u f k v",
+      "a a b b c b d d d b c b b"
+    ]
+  ]
+}

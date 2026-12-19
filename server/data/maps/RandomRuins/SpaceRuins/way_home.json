@@ -1,0 +1,52 @@
+{
+  "name": "way_home",
+  "size": [22, 25, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/template_noop"},
+      {"type": "/area/template_noop"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/random"},
+      {"type": "/area/ruin/space/way_home"}
+    ],
+    "c": [
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/way_home"}
+    ],
+    "d": [
+      {"type": "/obj/structure/signpost/salvation"},
+      {"type": "/turf/open/floor/plating/asteroid/airless"},
+      {"type": "/area/ruin/space/way_home"}
+    ]
+  },
+  "levels": [
+    [
+      "a a a a a a a a a a a a b a a a a a a a a a",
+      "a a a a a a a a a a a b b b a a a a a a a a",
+      "a a a a a a a a b b b b b b b b b a a a a a",
+      "a a a a a a a a a b b b b b b b b a a a a a",
+      "a a a a a a a a b b b b b b b b a a a a a a",
+      "a a a a a a a b b b b b b b b b a a a a a a",
+      "a a a a a a a b b b b b b b b b b a a a a a",
+      "a a a a a a b b b b b b b b b b b b a a a a",
+      "a a a a a b b b b b b b b c b b b a a a a a",
+      "a a a a a b b b b b b b c c c a a a a a a a",
+      "a a a a b b b b b b b b c c a a a a a a a a",
+      "a a a a b b b b b b c c c a a a a a a a a a",
+      "a a a a a b b b c c c c c a a a a a a a a a",
+      "a a a a a b b a a c c c c c a a a a a a a a",
+      "a a a a a a a a a a a c c c c a a a a a a a",
+      "a a a a a a a a a a a c c d c c a a a a a a",
+      "a a a a a a a a a a a c c c c c c a a a a a",
+      "a a a a a a a a a a a a c c c c c c a a a a",
+      "a a a a a a a a a a a a c c c b c c a a a a",
+      "a a a a a a a a a a a a a c c b b c c a a a",
+      "a a a a a a a a a a a a a c b b b b b a a a",
+      "a a a a a a a a a a a a a c b b b b b b a a",
+      "b b a a a a a a a a a a a a b b b b b b b a",
+      "b b b a a a a a a a a a a b b b b b b b b b",
+      "a b a a a a a a a a a a b b a a a b b b a b"
+    ]
+  ]
+}

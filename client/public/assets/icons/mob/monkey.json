@@ -1,0 +1,37 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "monkey1": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "muggles1": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muggles1_dead": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mrsmuggles1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rathen1": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkey1_dead": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

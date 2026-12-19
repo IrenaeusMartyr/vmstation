@@ -1,0 +1,86 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "flyswatter": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "baseball_bat": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "baseball_bat_metal": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stick": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chain": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "nullrod": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "powerfist": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "prod": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "teleprod": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shard-glass": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "extendohand": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stinger": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "contractor_baton": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

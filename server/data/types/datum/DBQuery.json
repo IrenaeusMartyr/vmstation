@@ -1,0 +1,8 @@
+{
+ "/datum/DBQuery": {
+  "vars": {
+   "nextRowToTake": 1
+  },
+  "parent": "/datum"
+ }
+}

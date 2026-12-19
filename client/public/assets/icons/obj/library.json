@@ -1,0 +1,433 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 13,
+ "states": {
+  "scanner": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book-0": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book-1": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book-2": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book-3": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book-4": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book-5": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookempty": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book_connect": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "random_bookcase": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookbag": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bigscanner": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bigscanner1": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "bookfireball": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "booksmoke": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "bookblind": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "bookmindswap": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "bookforcewall": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "bookknock": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "bookhorses": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "bookcharge": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "booksummons": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "booksacredflame": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "random_book": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book1": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book2": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book3": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book4": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book5": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book6": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book7": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "book8": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookInfections": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cooked_book": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookEngineering": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookEngineering2": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookHacking": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookDetective": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookNuclear": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookParticleAccelerator": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookEngineeringSingularitySafety": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookCloning": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rdbook": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookHydroponicsPodPeople": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  },
+  "borgbook": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    60.0,
+    3.0
+   ]
+  },
+  "chemistrybook": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barbook": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "origamibook": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookSpaceLaw": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "demonomicon": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cqcmanual": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stealthmanual": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bookmime": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 1
+  },
+  "photocopier": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "photocopier1": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 40,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "binder": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

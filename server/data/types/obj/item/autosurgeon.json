@@ -1,0 +1,59 @@
+{
+ "/obj/item/autosurgeon": {
+  "vars": {
+   "name": "autosurgeon",
+   "desc": "A device that automatically inserts an implant or organ into the user without the hassle of extensive surgery. It has a slot to insert implants/organs and a screwdriver slot for removing accidentally added items.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "autoimplanter",
+   "itemState": "nothing",
+   "wClass": 2,
+   "organType": {
+    "$type": "/obj/item/organ"
+   },
+   "uses": -1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/autosurgeon/anti_stun": {
+  "vars": {
+   "startingOrgan": {
+    "$type": "/obj/item/organ/cyberimp/brain/anti_stun"
+   }
+  },
+  "parent": "/obj/item/autosurgeon"
+ },
+ "/obj/item/autosurgeon/cmo": {
+  "vars": {
+   "desc": "A single use autosurgeon that contains a medical heads-up display augment. A screwdriver can be used to remove it, but implants can't be placed back in.",
+   "uses": 1,
+   "startingOrgan": {
+    "$type": "/obj/item/organ/cyberimp/eyes/hud/medical"
+   }
+  },
+  "parent": "/obj/item/autosurgeon"
+ },
+ "/obj/item/autosurgeon/reviver": {
+  "vars": {
+   "startingOrgan": {
+    "$type": "/obj/item/organ/cyberimp/chest/reviver"
+   }
+  },
+  "parent": "/obj/item/autosurgeon"
+ },
+ "/obj/item/autosurgeon/thermal_eyes": {
+  "vars": {
+   "startingOrgan": {
+    "$type": "/obj/item/organ/eyes/robotic/thermals"
+   }
+  },
+  "parent": "/obj/item/autosurgeon"
+ },
+ "/obj/item/autosurgeon/xray_eyes": {
+  "vars": {
+   "startingOrgan": {
+    "$type": "/obj/item/organ/eyes/robotic/xray"
+   }
+  },
+  "parent": "/obj/item/autosurgeon"
+ }
+}

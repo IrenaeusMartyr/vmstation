@@ -1,0 +1,123 @@
+{
+  "name": "mining_kilo",
+  "size": [5, 7, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "b": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "c": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/storage/toolbox/emergency"},
+      {"type": "/obj/machinery/status_display/evac", "vars": {"pixelY": 32}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 8}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "d": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/machinery/computer/shuttle/mining"},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "e": [
+      {"type": "/obj/structure/table"},
+      {"type": "/obj/item/crowbar/red"},
+      {"type": "/obj/item/radio/intercom", "vars": {"pixelY": 22}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "f": [
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/end", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "g": [
+      {"type": "/obj/effect/turf_decal/bot"},
+      {"type": "/obj/structure/chair/comfy/shuttle", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "h": [
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 4}},
+      {"type": "/obj/effect/turf_decal/stripes/corner", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "i": [
+      {"type": "/obj/effect/turf_decal/tile/brown"},
+      {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/titanium/yellow"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "j": [
+      {"type": "/obj/machinery/door/airlock/shuttle", "vars": {"name": "Mining Shuttle Airlock"}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
+      {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 8, "dwidth": 3, "height": 5, "id": "mining", "name": "mining shuttle", "portDirection": 4, "width": 7}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "k": [
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/clothing/suit/hazardvest", "vars": {"desc": "A high-visibility lifejacket complete with whistle and slot for oxygen tanks.", "name": "emergency lifejacket"}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/tank/internals/emergency_oxygen", "vars": {"pixelX": 3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/mask/breath", "vars": {"pixelX": -3, "pixelY": -3}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/item/clothing/head/hardhat/orange", "vars": {"name": "protective hat", "pixelY": 9}},
+      {"type": "/obj/structure/closet/crate/internals"},
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "l": [
+      {"type": "/obj/effect/spawner/structure/window/shuttle"},
+      {"type": "/obj/structure/shuttle/engine/heater"},
+      {"type": "/turf/open/floor/plating"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "m": [
+      {"type": "/obj/effect/turf_decal/delivery"},
+      {"type": "/obj/structure/ore_box"},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/plastitanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "n": [
+      {"type": "/obj/structure/sign/warning/fire"},
+      {"type": "/turf/closed/wall/mineral/titanium"},
+      {"type": "/area/shuttle/mining"}
+    ],
+    "o": [
+      {"type": "/obj/structure/shuttle/engine/propulsion"},
+      {"type": "/obj/effect/turf_decal/stripes/line"},
+      {"type": "/turf/open/floor/plating/airless"},
+      {"type": "/area/shuttle/mining"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b a a",
+      "a c d e a",
+      "b f g f b",
+      "a h i h j",
+      "b g g g b",
+      "a k l m a",
+      "a n o n a"
+    ]
+  ]
+}

@@ -1,0 +1,110 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 5,
+ "states": {
+  "random": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "neckchop": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "legsweep": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lungpunch": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scan_mode": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jetboot": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flight": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meson": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vortex_recall": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "vortex_ff_on": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "vortex_ff_off": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "voice_of_god": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rcl_rainbow": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rcl_gui": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "zoom_mode": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sniper_zoom": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wheelys": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kindleKicks": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "storage_gather_switch": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deploy_box": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

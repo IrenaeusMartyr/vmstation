@@ -1,0 +1,47 @@
+{
+ "/obj/item/paper_bin": {
+  "vars": {
+   "name": "paper bin",
+   "desc": "Contains all the paper you'll never need.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "paper_bin1",
+   "itemState": "sheet-metal",
+   "lefthandFile": "icons/mob/inhands/misc/sheets_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/sheets_righthand.dmi",
+   "throwforce": 0,
+   "wClass": 3,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "pressureResistance": 8,
+   "papertype": {
+    "$type": "/obj/item/paper"
+   },
+   "totalPaper": 30,
+   "papers": []
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/paper_bin/bundlenatural": {
+  "vars": {
+   "name": "natural paper bundle",
+   "desc": "A bundle of paper created using traditional methods.",
+   "iconState": "paper_bundle",
+   "papertype": {
+    "$type": "/obj/item/paper/natural"
+   },
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/item/paper_bin"
+ },
+ "/obj/item/paper_bin/construction": {
+  "vars": {
+   "name": "construction paper bin",
+   "desc": "Contains all the paper you'll never need, IN COLOR!",
+   "iconState": "paper_binc",
+   "papertype": {
+    "$type": "/obj/item/paper/construction"
+   }
+  },
+  "parent": "/obj/item/paper_bin"
+ }
+}

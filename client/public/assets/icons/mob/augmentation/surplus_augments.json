@@ -1,0 +1,57 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "l_arm": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "r_arm": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "l_hand": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "r_hand": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "l_leg": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "r_leg": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "borg_l_arm": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "borg_r_arm": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "borg_l_leg": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "borg_r_leg": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

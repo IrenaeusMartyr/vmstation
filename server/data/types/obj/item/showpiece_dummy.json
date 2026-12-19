@@ -1,0 +1,8 @@
+{
+ "/obj/item/showpiece_dummy": {
+  "vars": {
+   "name": "Cheap replica"
+  },
+  "parent": "/obj/item"
+ }
+}

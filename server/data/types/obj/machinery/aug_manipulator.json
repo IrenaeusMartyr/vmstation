@@ -1,0 +1,14 @@
+{
+ "/obj/machinery/aug_manipulator": {
+  "vars": {
+   "name": " augment manipulator",
+   "desc": "A machine for custom fitting augmentations, with in-built spraypainter.",
+   "icon": "icons/obj/pda.dmi",
+   "iconState": "pdapainter",
+   "density": true,
+   "objIntegrity": 200,
+   "maxIntegrity": 200
+  },
+  "parent": "/obj/machinery"
+ }
+}

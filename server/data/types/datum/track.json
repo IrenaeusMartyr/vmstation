@@ -1,0 +1,11 @@
+{
+ "/datum/track": {
+  "vars": {
+   "songName": "generic",
+   "songPath": null,
+   "songLength": 0,
+   "songBeat": 0
+  },
+  "parent": "/datum"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "/obj/item/assembly_holder": {
+  "vars": {
+   "name": "Assembly",
+   "icon": "icons/obj/assemblies/new_assemblies.dmi",
+   "iconState": "holder",
+   "itemState": "assembly",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "flags1": 32,
+   "throwforce": 5,
+   "wClass": 2,
+   "throwSpeed": 2,
+   "throwRange": 7,
+   "aLeft": null,
+   "aRight": null
+  },
+  "parent": "/obj/item"
+ }
+}

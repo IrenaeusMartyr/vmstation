@@ -1,0 +1,70 @@
+{
+ "/obj/item/pipe_dispenser": {
+  "vars": {
+   "name": "Rapid Piping Device (RPD)",
+   "desc": "A device used to rapidly pipe things.",
+   "icon": "icons/obj/tools.dmi",
+   "iconState": "rpd",
+   "flags1": 32,
+   "force": 10,
+   "throwforce": 10,
+   "throwSpeed": 1,
+   "throwRange": 5,
+   "wClass": 3,
+   "materials": {
+    "/datum/material/iron": 75000,
+    "/datum/material/glass": 37500
+   },
+   "armor": {
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 0,
+    "bio": 0,
+    "rad": 0,
+    "fire": 100,
+    "acid": 50
+   },
+   "resistanceFlags": 2,
+   "working": 0,
+   "pDir": 1,
+   "pFlipped": false,
+   "paintColor": "grey",
+   "atmosBuildSpeed": 5,
+   "disposalBuildSpeed": 5,
+   "transitBuildSpeed": 5,
+   "plumbingBuildSpeed": 5,
+   "beltBuildSpeed": 5,
+   "destroySpeed": 5,
+   "paintSpeed": 5,
+   "category": 0,
+   "pipingLayer": 2,
+   "ductingLayer": 4,
+   "beltId": "255",
+   "mode": 15,
+   "locked": false
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/pipe_dispenser/belt": {
+  "vars": {
+   "name": "Rapid Belt Device (RBD)",
+   "desc": "It creates belts don't ask me how.",
+   "iconState": "plumberer",
+   "category": 4,
+   "locked": true
+  },
+  "parent": "/obj/item/pipe_dispenser"
+ },
+ "/obj/item/pipe_dispenser/plumbing": {
+  "vars": {
+   "name": "Plumberinator",
+   "desc": "A crude device to rapidly plumb things.",
+   "iconState": "plumberer",
+   "category": 3,
+   "locked": true
+  },
+  "parent": "/obj/item/pipe_dispenser"
+ }
+}

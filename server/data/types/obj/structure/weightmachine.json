@@ -1,0 +1,27 @@
+{
+ "/obj/structure/weightmachine": {
+  "vars": {
+   "name": "weight machine",
+   "desc": "Just looking at this thing makes you feel tired.",
+   "density": true,
+   "anchored": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/weightmachine/stacklifter": {
+  "vars": {
+   "icon": "goon/icons/obj/fitness.dmi",
+   "iconState": "fitnesslifter",
+   "iconStateInuse": "fitnesslifter2"
+  },
+  "parent": "/obj/structure/weightmachine"
+ },
+ "/obj/structure/weightmachine/weightlifter": {
+  "vars": {
+   "icon": "goon/icons/obj/fitness.dmi",
+   "iconState": "fitnessweight",
+   "iconStateInuse": "fitnessweight-c"
+  },
+  "parent": "/obj/structure/weightmachine"
+ }
+}

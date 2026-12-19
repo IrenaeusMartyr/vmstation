@@ -1,0 +1,14 @@
+{
+ "/obj/item/riding_offhand": {
+  "vars": {
+   "name": "offhand",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "offhand",
+   "wClass": 5,
+   "itemFlags": 704,
+   "resistanceFlags": 115,
+   "selfdeleting": false
+  },
+  "parent": "/obj/item"
+ }
+}

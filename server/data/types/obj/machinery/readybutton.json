@@ -1,0 +1,18 @@
+{
+ "/obj/machinery/readybutton": {
+  "vars": {
+   "name": "ready declaration device",
+   "desc": "This device is used to declare ready. If all devices in an area are ready, the event will begin!",
+   "icon": "icons/obj/monitors.dmi",
+   "iconState": "auth_off",
+   "ready": 0,
+   "currentarea": null,
+   "eventstarted": false,
+   "usePower": 1,
+   "idlePowerUsage": 2,
+   "activePowerUsage": 6,
+   "powerChannel": 3
+  },
+  "parent": "/obj/machinery"
+ }
+}

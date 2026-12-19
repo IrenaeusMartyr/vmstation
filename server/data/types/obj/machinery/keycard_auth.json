@@ -1,0 +1,22 @@
+{
+ "/obj/machinery/keycard_auth": {
+  "vars": {
+   "name": "Keycard Authentication Device",
+   "desc": "This device is used to trigger station functions, which require more than one ID card to authenticate.",
+   "icon": "icons/obj/monitors.dmi",
+   "iconState": "auth_off",
+   "usePower": 1,
+   "idlePowerUsage": 2,
+   "activePowerUsage": 6,
+   "powerChannel": 3,
+   "reqAccess": [
+    60
+   ],
+   "resistanceFlags": 115,
+   "event": "",
+   "triggerer": null,
+   "waiting": 0
+  },
+  "parent": "/obj/machinery"
+ }
+}

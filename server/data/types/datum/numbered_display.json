@@ -1,0 +1,6 @@
+{
+ "/datum/numbered_display": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

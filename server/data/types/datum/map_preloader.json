@@ -1,0 +1,6 @@
+{
+ "/datum/map_preloader": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

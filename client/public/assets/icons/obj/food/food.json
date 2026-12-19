@@ -1,0 +1,1022 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 15,
+ "states": {
+  "donut1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donut2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donut3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donut4": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jdonut1": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jdonut2": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "faggot": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chips": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candy": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "monkeycube": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-purple": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-blue": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-red": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-orange": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-yellow": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-green": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-rainbow": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-mime": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolateegg": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "donkpocket": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "badrecipe": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tofu": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fishfillet": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meat": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rottenmeat": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "xenomeat": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bearmeat": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hugemushroomslice": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tomatomeat": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spidermeat": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "waffles": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rofflewaffles": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soylent_green": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soylent_yellow": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sosjerky": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "4no_raisins": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "space_twinkie": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndi_cakes": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cheesie_honkers": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candy_corn": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "loadedbakedpotato": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phelmbiscuit": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "omelette": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "friedegg": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mint": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "benedict": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cornedbeef": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fries": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cheesyfries": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carrotfries": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggplantparm": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kebab": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sausage": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "popcorn": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "muffin": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "berrymuffin": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poppypretzel": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "enchiladas": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fishandchips": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fishfingers": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cubancarp": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sashimi": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spiderleg": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spiderlegcooked": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spidereggs": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "spiderling": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spiderlollipop": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spidereggsham": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "beans": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatbun": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatsteak": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soydope": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stewedsoymeat": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "watermelonslice": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "candiedapple": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cheesewheel": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cheesewedge": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chawanmushi": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fortune_cookie": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "COOKIE!!!": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cracker": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1,
+   "loop": 1
+  },
+  "cocoa": {
+   "offset": 96,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebar": {
+   "offset": 97,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sugarcookie": {
+   "offset": 98,
+   "dirs": 1,
+   "frames": 1
+  },
+  "icecreamsandwich": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boiledrorocore": {
+   "offset": 100,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slimemeat": {
+   "offset": 101,
+   "dirs": 1,
+   "frames": 1
+  },
+  "agolemmeat": {
+   "offset": 102,
+   "dirs": 1,
+   "frames": 1
+  },
+  "golemmeat": {
+   "offset": 103,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizardmeat": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plantmeat": {
+   "offset": 105,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadowmeat": {
+   "offset": 106,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skeletonmeat": {
+   "offset": 107,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flymeat": {
+   "offset": 108,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "mothmeat": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chococornet": {
+   "offset": 111,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chococoin": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocoorange": {
+   "offset": 113,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bacon": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "baconcooked": {
+   "offset": 115,
+   "dirs": 1,
+   "frames": 1
+  },
+  "baconb": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "baconcookedb": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rod_filling": {
+   "offset": 118,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rod": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rawcutlet": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rawcutlet_coloration": {
+   "offset": 121,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cutlet": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bearsteak": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.25,
+    1.5,
+    1.5,
+    1.25
+   ]
+  },
+  "hotcrossbun": {
+   "offset": 127,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scotchegg": {
+   "offset": 128,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocolatebunny": {
+   "offset": 129,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hotdog": {
+   "offset": 130,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cherrycupcake": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bluecherrycupcake": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yakiimo": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "melonfruitbowl": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "melonkeg": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spacefreezy": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sundae": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honkdae": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eggwrap": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fuegoburrito": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carneburrito": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cheesyburrito": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burrito": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nachos": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cheesynachos": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cubannachos": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "raisincookie": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oatmealcookie": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "roastparsnip": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chocodice": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nugget_lump": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nugget_star": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nugget_corgi": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nugget_lizard": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honeybun": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honeybar": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliathmeat": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "goliathsteak": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stuffed_legion": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "khinkali": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "khachapuri": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meatwheat_clump": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dankpocket": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 1
+  },
+  "powercrepe": {
+   "offset": 170,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tatortot": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taco": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "taco_plain": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bran_requests": {
+   "offset": 175,
+   "dirs": 1,
+   "frames": 1
+  },
+  "butter": {
+   "offset": 176,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pigblanket": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 1
+  },
+  "butterbiscuit": {
+   "offset": 178,
+   "dirs": 1,
+   "frames": 1
+  },
+  "butteredtoast": {
+   "offset": 179,
+   "dirs": 1,
+   "frames": 1
+  },
+  "onionrings": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 1
+  },
+  "onionslice": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "onionslice_red": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pancakes_1": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pancakes_2": {
+   "offset": 184,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pancakes_3": {
+   "offset": 185,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bbpancakes_1": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ccpancakes_2": {
+   "offset": 187,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ccpancakes_3": {
+   "offset": 188,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ccpancakes_1": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bbpancakes_2": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bbpancakes_3": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ratkebab": {
+   "offset": 192,
+   "dirs": 1,
+   "frames": 1
+  },
+  "doubleratkebab": {
+   "offset": 193,
+   "dirs": 1,
+   "frames": 1
+  },
+  "butterdog": {
+   "offset": 194,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pineapple_slice": {
+   "offset": 195,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tiny_chocolate": {
+   "offset": 196,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rationpack": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 1
+  },
+  "etherealmeat": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 1
+  },
+  "energybar": {
+   "offset": 199,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peachcan": {
+   "offset": 200,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peachcanmaint": {
+   "offset": 201,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-grock": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-grimaldi": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-rainbow": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-chaos": {
+   "offset": 205,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-joker": {
+   "offset": 206,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-sexy": {
+   "offset": 207,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-standard": {
+   "offset": 208,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-bobble": {
+   "offset": 209,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-krusty": {
+   "offset": 210,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-bozo": {
+   "offset": 211,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-pennywise": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-ronald": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-jacobs": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-kelly": {
+   "offset": 215,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-popov": {
+   "offset": 216,
+   "dirs": 1,
+   "frames": 1
+  },
+  "egg-clown-cluwne": {
+   "offset": 217,
+   "dirs": 1,
+   "frames": 1
+  },
+  "royalcheese": {
+   "offset": 218,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

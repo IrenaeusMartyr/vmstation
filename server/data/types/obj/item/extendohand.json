@@ -1,0 +1,25 @@
+{
+ "/obj/item/extendohand": {
+  "vars": {
+   "name": "extendo-hand",
+   "desc": "Futuristic tech has allowed these classic spring-boxing toys to essentially act as a fully functional hand-operated hand prosthetic.",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "iconState": "extendohand",
+   "itemState": "extendohand",
+   "lefthandFile": "icons/mob/inhands/weapons/melee_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/melee_righthand.dmi",
+   "force": 0,
+   "throwforce": 5,
+   "reach": 2,
+   "minReach": 2
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/extendohand/acme": {
+  "vars": {
+   "name": " ACME Extendo-Hand",
+   "desc": "A novelty extendo-hand produced by the ACME corporation. Originally designed to knock out roadrunners."
+  },
+  "parent": "/obj/item/extendohand"
+ }
+}

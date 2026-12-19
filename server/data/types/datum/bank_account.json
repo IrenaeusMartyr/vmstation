@@ -1,0 +1,27 @@
+{
+ "/datum/bank_account": {
+  "vars": {
+   "accountHolder": "Rusty Venture",
+   "accountBalance": 0,
+   "bankCards": [],
+   "addToAccounts": true,
+   "beingDumped": false,
+   "withdrawDelay": 0
+  },
+  "parent": "/datum"
+ },
+ "/datum/bank_account/department": {
+  "vars": {
+   "accountHolder": "Guild Credit Agency",
+   "departmentId": "REPLACE_ME",
+   "addToAccounts": false
+  },
+  "parent": "/datum/bank_account"
+ },
+ "/datum/bank_account/remote": {
+  "vars": {
+   "addToAccounts": false
+  },
+  "parent": "/datum/bank_account"
+ }
+}

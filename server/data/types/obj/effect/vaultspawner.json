@@ -1,0 +1,11 @@
+{
+ "/obj/effect/vaultspawner": {
+  "vars": {
+   "maxX": 6,
+   "maxY": 6,
+   "minX": 2,
+   "minY": 2
+  },
+  "parent": "/obj/effect"
+ }
+}

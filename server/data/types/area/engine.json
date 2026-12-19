@@ -1,0 +1,105 @@
+{
+ "/area/engine": {
+  "vars": {
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg",
+    "sound/ambience/ambisin2.ogg",
+    "sound/ambience/ambisin3.ogg",
+    "sound/ambience/ambisin4.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambitech3.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/engine/atmos": {
+  "vars": {
+   "name": "Atmospherics",
+   "iconState": "atmos",
+   "flags1": 0
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/atmospherics_engine": {
+  "vars": {
+   "name": "Atmospherics Engine",
+   "iconState": "atmos_engine"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/break_room": {
+  "vars": {
+   "name": "Engineering Foyer",
+   "iconState": "engine_foyer"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/engine_room": {
+  "vars": {
+   "name": "Engine Room",
+   "iconState": "atmos_engine"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/engine_room/external": {
+  "vars": {
+   "name": "Supermatter External Access",
+   "iconState": "engine_foyer"
+  },
+  "parent": "/area/engine/engine_room"
+ },
+ "/area/engine/engine_smes": {
+  "vars": {
+   "name": "Engineering SMES",
+   "iconState": "engine_smes"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/engineering": {
+  "vars": {
+   "name": "Engineering",
+   "iconState": "engine"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/gravity_generator": {
+  "vars": {
+   "name": "Gravity Generator Room",
+   "iconState": "grav_gen",
+   "clockworkWarpAllowed": false,
+   "clockworkWarpFail": "The gravitons generated here could throw off your warp's destination and possibly throw you into deep space."
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/storage": {
+  "vars": {
+   "name": "Engineering Storage",
+   "iconState": "engi_storage"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/storage_shared": {
+  "vars": {
+   "name": "Shared Engineering Storage",
+   "iconState": "engi_storage"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/supermatter": {
+  "vars": {
+   "name": "Supermatter Engine",
+   "iconState": "engine_sm"
+  },
+  "parent": "/area/engine"
+ },
+ "/area/engine/transit_tube": {
+  "vars": {
+   "name": "Transit Tube",
+   "iconState": "transit_tube"
+  },
+  "parent": "/area/engine"
+ }
+}

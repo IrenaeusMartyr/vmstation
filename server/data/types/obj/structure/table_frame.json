@@ -1,0 +1,57 @@
+{
+ "/obj/structure/table_frame": {
+  "vars": {
+   "name": "table frame",
+   "desc": "Four metal legs with four framing rods for a table. You could easily pass through this.",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "table_frame",
+   "density": false,
+   "anchored": false,
+   "layer": 2.75,
+   "maxIntegrity": 100,
+   "framestack": {
+    "$type": "/obj/item/stack/rods"
+   },
+   "framestackamount": 2
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/table_frame/abductor": {
+  "vars": {
+   "name": "alien table frame",
+   "desc": "A sturdy table frame made from alien alloy.",
+   "iconState": "alien_frame",
+   "framestack": {
+    "$type": "/obj/item/stack/sheet/mineral/abductor"
+   },
+   "framestackamount": 1
+  },
+  "parent": "/obj/structure/table_frame"
+ },
+ "/obj/structure/table_frame/brass": {
+  "vars": {
+   "name": "brass table frame",
+   "desc": "Four pieces of brass arranged in a square. It's slightly warm to the touch.",
+   "iconState": "brass_frame",
+   "resistanceFlags": 34,
+   "framestack": {
+    "$type": "/obj/item/stack/tile/brass"
+   },
+   "framestackamount": 1
+  },
+  "parent": "/obj/structure/table_frame"
+ },
+ "/obj/structure/table_frame/wood": {
+  "vars": {
+   "name": "wooden table frame",
+   "desc": "Four wooden legs with four framing wooden rods for a wooden table. You could easily pass through this.",
+   "iconState": "wood_frame",
+   "framestack": {
+    "$type": "/obj/item/stack/sheet/mineral/wood"
+   },
+   "framestackamount": 2,
+   "resistanceFlags": 4
+  },
+  "parent": "/obj/structure/table_frame"
+ }
+}

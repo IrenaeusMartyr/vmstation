@@ -1,0 +1,13 @@
+{
+ "/area/survivalpod": {
+  "vars": {
+   "name": " Emergency Shelter",
+   "iconState": "away",
+   "dynamicLighting": 2,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "validTerritory": false
+  },
+  "parent": "/area"
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "/obj/structure/filingcabinet": {
+  "vars": {
+   "name": "filing cabinet",
+   "desc": "A large cabinet with drawers.",
+   "icon": "icons/obj/bureaucracy.dmi",
+   "iconState": "filingcabinet",
+   "density": true,
+   "anchored": true
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/filingcabinet/chestdrawer": {
+  "vars": {
+   "name": "chest drawer",
+   "iconState": "chestdrawer"
+  },
+  "parent": "/obj/structure/filingcabinet"
+ },
+ "/obj/structure/filingcabinet/chestdrawer/wheeled": {
+  "vars": {
+   "name": "rolling chest drawer",
+   "desc": "A small cabinet with drawers. This one has wheels!",
+   "anchored": false
+  },
+  "parent": "/obj/structure/filingcabinet/chestdrawer"
+ },
+ "/obj/structure/filingcabinet/employment": {
+  "vars": {
+   "cooldown": 0,
+   "iconState": "employmentcabinet",
+   "virgin": 1
+  },
+  "parent": "/obj/structure/filingcabinet"
+ },
+ "/obj/structure/filingcabinet/filingcabinet": {
+  "vars": {
+   "iconState": "tallcabinet"
+  },
+  "parent": "/obj/structure/filingcabinet"
+ },
+ "/obj/structure/filingcabinet/medical": {
+  "vars": {
+   "virgin": 1
+  },
+  "parent": "/obj/structure/filingcabinet"
+ },
+ "/obj/structure/filingcabinet/security": {
+  "vars": {
+   "virgin": 1
+  },
+  "parent": "/obj/structure/filingcabinet"
+ }
+}

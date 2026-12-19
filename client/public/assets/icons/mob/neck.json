@@ -1,0 +1,307 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 17,
+ "states": {
+  "bluetie": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "redtie": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "horribletie": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stethoscope": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "blacktie": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "scarf": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zebrascarf": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "christmasscarf": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stripedgreenscarf": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stripedbluescarf": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "stripedredscarf": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "petcollar": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bling": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "talisman": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hoscloak": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "qmcloak": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cmocloak": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cecloak": {
+   "offset": 68,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rdcloak": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 1
+  },
+  "capcloak": {
+   "offset": 76,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetred": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetgreen": {
+   "offset": 84,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetorange": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetpurple": {
+   "offset": 92,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetyellow": {
+   "offset": 96,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetbrown": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcaptain": {
+   "offset": 104,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheethop": {
+   "offset": 108,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheethos": {
+   "offset": 112,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetce": {
+   "offset": 116,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetrd": {
+   "offset": 120,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcmo": {
+   "offset": 124,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetqm": {
+   "offset": 128,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetmedical": {
+   "offset": 132,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetrainbow": {
+   "offset": 136,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetclown": {
+   "offset": 140,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetmime": {
+   "offset": 144,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcentcom": {
+   "offset": 148,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetsyndie": {
+   "offset": 152,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcult": {
+   "offset": 156,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    2.0,
+    3.0,
+    2.0
+   ]
+  },
+  "sheetwiz": {
+   "offset": 172,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    2.0,
+    3.0,
+    2.0
+   ]
+  },
+  "sheetwhite": {
+   "offset": 188,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetblue": {
+   "offset": 192,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetUSA": {
+   "offset": 196,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetblack": {
+   "offset": 200,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hopcloak": {
+   "offset": 204,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetian": {
+   "offset": 208,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetNT": {
+   "offset": 212,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetgrey": {
+   "offset": 216,
+   "dirs": 4,
+   "frames": 1
+  },
+  "headphones_on": {
+   "offset": 220,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "headphones_off": {
+   "offset": 248,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sheetcosmos": {
+   "offset": 252,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rewind": 1
+  },
+  "camera": {
+   "offset": 276,
+   "dirs": 4,
+   "frames": 1
+  },
+  "detective": {
+   "offset": 280,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

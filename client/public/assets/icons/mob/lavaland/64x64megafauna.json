@@ -1,0 +1,58 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 5,
+ "states": {
+  "dragon": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swoop": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dragon_dead": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadow": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "legion": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "Fugu0": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "Fugu1": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "Fugu_dead": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mega_legion": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  }
+ }
+}

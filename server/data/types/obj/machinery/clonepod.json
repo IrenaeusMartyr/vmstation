@@ -1,0 +1,44 @@
+{
+ "/obj/machinery/clonepod": {
+  "vars": {
+   "name": "cloning pod",
+   "desc": "An electronically-lockable pod for growing organic tissue.",
+   "density": true,
+   "icon": "icons/obj/machines/cloning.dmi",
+   "iconState": "pod_0",
+   "reqAccess": [
+    68
+   ],
+   "verbSay": "states",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/clonepod"
+   },
+   "mess": false,
+   "attempting": false,
+   "grabGhostWhen": "mature",
+   "internalRadio": true,
+   "radioKey": {
+    "$type": "/obj/item/encryptionkey/headset_med"
+   },
+   "radioChannel": "Medical",
+   "fleshNumber": 0,
+   "fairMarketPrice": 5,
+   "paymentDepartment": "MED"
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/clonepod/experimental": {
+  "vars": {
+   "name": "experimental cloning pod",
+   "desc": "An ancient cloning pod. It seems to be an early prototype of the experimental cloners used in Nanotrasen Stations.",
+   "icon": "icons/obj/machines/cloning.dmi",
+   "iconState": "pod_0",
+   "reqAccess": null,
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/clonepod/experimental"
+   },
+   "internalRadio": false
+  },
+  "parent": "/obj/machinery/clonepod"
+ }
+}

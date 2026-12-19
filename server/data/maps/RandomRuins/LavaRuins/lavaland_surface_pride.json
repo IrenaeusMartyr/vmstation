@@ -1,0 +1,99 @@
+{
+  "name": "lavaland_surface_pride",
+  "size": [10, 20, 1],
+  "keys": {
+    "a": [
+      {"type": "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "b": [
+      {"type": "/turf/closed/mineral/volcanic/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "c": [
+      {"type": "/turf/open/lava/smooth/lava_land_surface"},
+      {"type": "/area/lavaland/surface/outdoors"}
+    ],
+    "e": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -32}},
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "f": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "g": [
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "j": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -32}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "k": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "l": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": -32}},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 3, "dir": 8}},
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "m": [
+      {"type": "/obj/structure/mirror", "vars": {"pixelX": 32}},
+      {"type": "/obj/machinery/light/small", "vars": {"dir": 4}},
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "r": [
+      {"type": "/obj/machinery/light/small"},
+      {"type": "/turf/open/floor/mineral/silver"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "G": [
+      {"type": "/turf/closed/wall/mineral/diamond"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "O": [
+      {"type": "/obj/structure/mirror/magic/pride"},
+      {"type": "/turf/closed/wall/mineral/diamond"},
+      {"type": "/area/ruin/powered/pride"}
+    ],
+    "Y": [
+      {"type": "/obj/machinery/door/airlock/diamond"},
+      {"type": "/turf/open/floor/mineral/silver", "vars": {"blocksAir": 1}},
+      {"type": "/area/ruin/powered/pride"}
+    ]
+  },
+  "levels": [
+    [
+      "a a b c c c c c b b",
+      "a a c c G G G c c b",
+      "a c c G G G G G c c",
+      "a c G G G G G G G c",
+      "a c G G G G G G G c",
+      "a c G j G G G k G c",
+      "a c G e g O g f G c",
+      "a c G e g g g f G c",
+      "a c G l g g g m G c",
+      "a c G e g g g f G c",
+      "a c G e g g g f G c",
+      "a c G l g g g m G c",
+      "a c G e g g g f G c",
+      "a c G e g g g f G c",
+      "a c G l g g g m G c",
+      "a c G e g g g f G c",
+      "a c G e r g r f G c",
+      "a c G G G Y G G G c",
+      "a c c c a a c c c c",
+      "a a a a a a a a a a"
+    ]
+  ]
+}

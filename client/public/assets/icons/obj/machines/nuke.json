@@ -1,0 +1,156 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "nuclearbomb_base": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb_safetyoff": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb_timing": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "nuclearbomb_exploding": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "lights-safety": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights-timing": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lights-exploding": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "panel-unscrewed": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panel-removed": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plate-welded": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plate-removed-static": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plate-removed": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "core-removed": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb1": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbomb2": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "nuclearbomb3": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    2.0,
+    2.0
+   ]
+  },
+  "nuclearbomb0": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nuclearbombc": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    10.0,
+    3.0,
+    3.0
+   ]
+  },
+  "bananiumbomb_base": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bananiumbomb_on": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bananiumbomb_timing": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "bananiumbomb_exploding": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

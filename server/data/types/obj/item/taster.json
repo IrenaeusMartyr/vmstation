@@ -1,0 +1,14 @@
+{
+ "/obj/item/taster": {
+  "vars": {
+   "name": "taster",
+   "desc": "Tastes things, so you don't have to!",
+   "icon": "icons/obj/surgery.dmi",
+   "iconState": "tonguenormal",
+   "wClass": 1,
+   "speechSpan": null,
+   "tasteSensitivity": 15
+  },
+  "parent": "/obj/item"
+ }
+}

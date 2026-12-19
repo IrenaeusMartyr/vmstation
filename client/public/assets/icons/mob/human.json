@@ -1,0 +1,72 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 9,
+ "states": {
+  "blank": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ghost": {
+   "offset": 1,
+   "dirs": 4,
+   "frames": 1
+  },
+  "body_cloaked": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 7,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rewind": 1
+  },
+  "electrocuted_generic": {
+   "offset": 33,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "electrocuted_base": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 3,
+   "delay": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "husk": {
+   "offset": 57,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skeleton": {
+   "offset": 61,
+   "dirs": 4,
+   "frames": 1
+  },
+  "zombie": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "human_basic": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,257 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 14,
+ "states": {
+  "barricade": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    15.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "trap": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0
+   ]
+  },
+  "swarmer": {
+   "offset": 17,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swarmer:move": {
+   "offset": 21,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ui_trap": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_barricade": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_replicate": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_light": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_contact_swarmers": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ui_self_repair": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swarmer_unactivated": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "disintegrate": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "dismantle": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "integrate": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "loop": 1
+  },
+  "swarmer_rod": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swarmer_wires": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swarmer_tele1": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swarmer_tele2": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "swarmer_killer": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    1.0
+   ]
+  },
+  "swarmer_killer_pulse": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 12,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "swarmer_console_boot": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0
+   ]
+  },
+  "swarmer_console": {
+   "offset": 110,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "swarmer_ranged": {
+   "offset": 114,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swarmer_ranged:move": {
+   "offset": 118,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "swarmer_melee": {
+   "offset": 142,
+   "dirs": 4,
+   "frames": 1
+  },
+  "swarmer_melee:move": {
+   "offset": 146,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,482 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 10,
+ "states": {
+  "backbone": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_harness": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_harness+o": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_harness2+o": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_harness3+o": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_l_arm": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_l_arm+o": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_r_arm": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_r_arm+o": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_l_leg": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_l_leg+o": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_r_leg": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_r_leg+o": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_head": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_head+o": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_head2+o": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_head3+o": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_chassis": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax_armor": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gygax+o": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blank": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_harness": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_harness+o": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_harness2+o": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_r_arm": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_r_arm+o": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_l_arm": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_l_arm+o": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_r_leg": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_r_leg+o": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_l_leg": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_l_leg+o": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_harness3+o": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_harness": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_harness+o": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_harness2+o": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_head": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_head+o": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_head2+o": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_l_arm": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_l_arm+o": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_r_arm": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_r_arm+o": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_l_leg": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_l_leg+o": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_r_leg": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_r_leg+o": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley+o": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker+o": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ripley_chassis": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "honker_chassis": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_harness": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_harness+o": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_l_arm": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_l_arm+o": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_r_arm": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_r_arm+o": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_l_leg": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_l_leg+o": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_r_leg": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_r_leg+o": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_head": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_head+o": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "durand_armor": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_head+o": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_head": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_harness+o": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_harness": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_l_arm+o": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_l_arm": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_r_arm+o": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_r_arm": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_l_leg+o": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_l_leg": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_r_leg+o": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_r_leg": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_head": {
+   "offset": 77,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_head+o": {
+   "offset": 78,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_l_arm": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_l_arm+o": {
+   "offset": 80,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_l_leg": {
+   "offset": 81,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_l_leg+o": {
+   "offset": 82,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_r_arm": {
+   "offset": 83,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_r_arm+o": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_r_leg": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_r_leg+o": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_torso": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_torso+o": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "odysseus_armor": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firesuit+o": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkgygax_harness": {
+   "offset": 91,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkgygax_harness+o": {
+   "offset": 92,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkgygax_head": {
+   "offset": 93,
+   "dirs": 1,
+   "frames": 1
+  },
+  "darkgygax_head+o": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "phazon_armor": {
+   "offset": 95,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

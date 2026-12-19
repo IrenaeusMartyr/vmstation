@@ -1,0 +1,67 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 7,
+ "states": {
+  "assembly": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cell": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "electropack": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flashlight": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "beacon": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "radio": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "signaler": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "electronic": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "restock_unit": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "flashdark": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "RPED": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "camera": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

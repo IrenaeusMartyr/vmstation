@@ -1,0 +1,330 @@
+{
+ "/obj/item/assembly": {
+  "vars": {
+   "name": "assembly",
+   "desc": "A small electronic device that should never exist.",
+   "icon": "icons/obj/assemblies/new_assemblies.dmi",
+   "iconState": "",
+   "flags1": 32,
+   "wClass": 2,
+   "materials": {
+    "/datum/material/iron": 100
+   },
+   "throwforce": 2,
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "isPositionSensitive": false,
+   "secured": true,
+   "attachedOverlays": null,
+   "holder": null,
+   "wireType": 3,
+   "attachable": false,
+   "connected": null,
+   "nextActivate": 0
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/assembly/control": {
+  "vars": {
+   "name": "blast door controller",
+   "desc": "A small electronic device able to control a blast door remotely.",
+   "iconState": "control",
+   "attachable": true,
+   "id": null,
+   "canChangeId": 0,
+   "cooldown": false,
+   "syncDoors": true
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/control/airlock": {
+  "vars": {
+   "name": "airlock controller",
+   "desc": "A small electronic device able to control an airlock remotely.",
+   "id": "badmin",
+   "specialfunctions": 1
+  },
+  "parent": "/obj/item/assembly/control"
+ },
+ "/obj/item/assembly/control/crematorium": {
+  "vars": {
+   "name": "crematorium controller",
+   "desc": "An evil-looking remote controller for a crematorium."
+  },
+  "parent": "/obj/item/assembly/control"
+ },
+ "/obj/item/assembly/control/flasher": {
+  "vars": {
+   "name": "flasher controller",
+   "desc": "A remote controller for a mounted flasher."
+  },
+  "parent": "/obj/item/assembly/control"
+ },
+ "/obj/item/assembly/control/igniter": {
+  "vars": {
+   "name": "ignition controller",
+   "desc": "A remote controller for a mounted igniter."
+  },
+  "parent": "/obj/item/assembly/control"
+ },
+ "/obj/item/assembly/control/massdriver": {
+  "vars": {
+   "name": "mass driver controller",
+   "desc": "A small electronic device able to control a mass driver."
+  },
+  "parent": "/obj/item/assembly/control"
+ },
+ "/obj/item/assembly/control/ticket_machine": {
+  "vars": {
+   "name": "ticket machine controller",
+   "desc": "A remote controller for the HOP's ticket machine."
+  },
+  "parent": "/obj/item/assembly/control"
+ },
+ "/obj/item/assembly/flash": {
+  "vars": {
+   "name": "flash",
+   "desc": "A powerful and versatile flashbulb device, with applications ranging from disorienting attackers to acting as visual receptors in robot production.",
+   "iconState": "flash",
+   "itemState": "flashtool",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "throwforce": 0,
+   "wClass": 1,
+   "materials": {
+    "/datum/material/iron": 300,
+    "/datum/material/glass": 300
+   },
+   "lightColor": "#FFFFFF",
+   "lightPower": 3,
+   "flashingOverlay": "flash-f",
+   "timesUsed": 0,
+   "burntOut": false,
+   "burnoutResistance": 0,
+   "lastUsed": 0,
+   "cooldown": 0,
+   "lastTrigger": 0
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/flash/armimplant": {
+  "vars": {
+   "name": "photon projector",
+   "desc": "A high-powered photon projector implant normally used for lighting purposes, but also doubles as a flashbulb weapon. Self-repair protocols fix the flashbulb if it ever burns out.",
+   "flashcd": 20,
+   "overheat": 0,
+   "I": null
+  },
+  "parent": "/obj/item/assembly/flash"
+ },
+ "/obj/item/assembly/flash/cyborg": {
+  "vars": {},
+  "parent": "/obj/item/assembly/flash"
+ },
+ "/obj/item/assembly/flash/handheld": {
+  "vars": {},
+  "parent": "/obj/item/assembly/flash"
+ },
+ "/obj/item/assembly/flash/hypnotic": {
+  "vars": {
+   "desc": "A modified flash device, programmed to emit a sequence of subliminal flashes that can send a vulnerable target into a hypnotic trance.",
+   "flashingOverlay": "flash-hypno",
+   "lightColor": "#E17DE1",
+   "cooldown": 20
+  },
+  "parent": "/obj/item/assembly/flash"
+ },
+ "/obj/item/assembly/flash/memorizer": {
+  "vars": {
+   "name": "memorizer",
+   "desc": "If you see this, you're not likely to remember it any time soon.",
+   "icon": "icons/obj/device.dmi",
+   "iconState": "memorizer",
+   "itemState": "nullrod"
+  },
+  "parent": "/obj/item/assembly/flash"
+ },
+ "/obj/item/assembly/health": {
+  "vars": {
+   "name": "health sensor",
+   "desc": "Used for scanning and monitoring health.",
+   "iconState": "health",
+   "materials": {
+    "/datum/material/iron": 800,
+    "/datum/material/glass": 200
+   },
+   "attachable": true,
+   "scanning": false,
+   "alarmHealth": 0
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/igniter": {
+  "vars": {
+   "name": "igniter",
+   "desc": "A small electronic device able to ignite combustible substances.",
+   "iconState": "igniter",
+   "materials": {
+    "/datum/material/iron": 500,
+    "/datum/material/glass": 50
+   },
+   "heat": 1000
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/infra": {
+  "vars": {
+   "name": "infrared emitter",
+   "desc": "Emits a visible or invisible beam and is triggered when the beam is interrupted.",
+   "iconState": "infrared",
+   "materials": {
+    "/datum/material/iron": 1000,
+    "/datum/material/glass": 500
+   },
+   "isPositionSensitive": true,
+   "on": false,
+   "visible": false,
+   "maxlength": 8,
+   "olddir": 0,
+   "hearingRange": 3
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/mousetrap": {
+  "vars": {
+   "name": "mousetrap",
+   "desc": "A handy little spring-loaded trap for catching pesty rodents.",
+   "iconState": "mousetrap",
+   "itemState": "mousetrap",
+   "materials": {
+    "/datum/material/iron": 100
+   },
+   "attachable": true,
+   "armed": false
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/mousetrap/armed": {
+  "vars": {
+   "iconState": "mousetraparmed",
+   "armed": true
+  },
+  "parent": "/obj/item/assembly/mousetrap"
+ },
+ "/obj/item/assembly/prox_sensor": {
+  "vars": {
+   "name": "proximity sensor",
+   "desc": "Used for scanning and alerting when someone enters a certain proximity.",
+   "iconState": "prox",
+   "materials": {
+    "/datum/material/iron": 800,
+    "/datum/material/glass": 200
+   },
+   "attachable": true,
+   "scanning": false,
+   "timing": false,
+   "time": 10,
+   "sensitivity": 1,
+   "hearingRange": 3
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/shock_kit": {
+  "vars": {
+   "name": "electrohelmet assembly",
+   "desc": "This appears to be made from both an electropack and a helmet.",
+   "icon": "icons/obj/assemblies.dmi",
+   "iconState": "shock_kit",
+   "part1": null,
+   "part2": null,
+   "wClass": 5,
+   "flags1": 32
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/signaler": {
+  "vars": {
+   "name": "remote signaling device",
+   "desc": "Used to remotely activate devices. Allows for syncing when using a secure signaler on another.",
+   "iconState": "signaller",
+   "itemState": "signaler",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "materials": {
+    "/datum/material/iron": 400,
+    "/datum/material/glass": 120
+   },
+   "wires": 27,
+   "attachable": true,
+   "code": 30,
+   "frequency": 1457,
+   "delay": 0,
+   "suicider": null,
+   "hearingRange": 1
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/signaler/anomaly": {
+  "vars": {
+   "name": "anomaly core",
+   "desc": "The neutralized core of an anomaly. It'd probably be valuable for research.",
+   "iconState": "anomaly core",
+   "itemState": "electronic",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "resistanceFlags": 2,
+   "anomalyType": {
+    "$type": "/obj/effect/anomaly"
+   }
+  },
+  "parent": "/obj/item/assembly/signaler"
+ },
+ "/obj/item/assembly/signaler/cyborg": {
+  "vars": {},
+  "parent": "/obj/item/assembly/signaler"
+ },
+ "/obj/item/assembly/signaler/receiver": {
+  "vars": {
+   "on": false
+  },
+  "parent": "/obj/item/assembly/signaler"
+ },
+ "/obj/item/assembly/timer": {
+  "vars": {
+   "name": "timer",
+   "desc": "Used to time things. Works well with contraptions which has to count down. Tick tock.",
+   "iconState": "timer",
+   "materials": {
+    "/datum/material/iron": 500,
+    "/datum/material/glass": 50
+   },
+   "attachable": true,
+   "timing": false,
+   "time": 5,
+   "savedTime": 5,
+   "loop": false,
+   "hearingRange": 3
+  },
+  "parent": "/obj/item/assembly"
+ },
+ "/obj/item/assembly/voice": {
+  "vars": {
+   "name": "voice analyzer",
+   "desc": "A small electronic device able to record a voice sample, and send a signal when that sample is repeated.",
+   "iconState": "voice",
+   "materials": {
+    "/datum/material/iron": 500,
+    "/datum/material/glass": 50
+   },
+   "flags1": 8,
+   "attachable": true,
+   "verbSay": "beeps",
+   "verbAsk": "beeps",
+   "verbExclaim": "beeps",
+   "listening": false,
+   "recorded": "",
+   "mode": 1
+  },
+  "parent": "/obj/item/assembly"
+ }
+}

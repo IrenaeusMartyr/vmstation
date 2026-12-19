@@ -1,0 +1,712 @@
+{
+ "/obj/item/grenade": {
+  "vars": {
+   "name": "grenade",
+   "desc": "It has an adjustable timer.",
+   "wClass": 2,
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "grenade",
+   "itemState": "flashbang",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "flags1": 32,
+   "slotFlags": 512,
+   "resistanceFlags": 4,
+   "maxIntegrity": 40,
+   "active": 0,
+   "detTime": 50,
+   "displayTimer": 1,
+   "clumsyCheck": 1
+  },
+  "parent": "/obj/item"
+ },
+ "/obj/item/grenade/antigravity": {
+  "vars": {
+   "name": "antigravity grenade",
+   "iconState": "emp",
+   "itemState": "emp",
+   "range": 7,
+   "forcedValue": 0,
+   "duration": 300
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/barrier": {
+  "vars": {
+   "name": "barrier grenade",
+   "desc": "Instant cover.",
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "flashbang",
+   "itemState": "flashbang",
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/toggle_barrier_spread"
+    }
+   ],
+   "mode": "single"
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/c4": {
+  "vars": {
+   "name": "C-4 charge",
+   "desc": "Used to put holes in specific areas without too much extra hole. A saboteur's favorite.",
+   "iconState": "plastic-explosive0",
+   "itemState": "plastic-explosive",
+   "lefthandFile": "icons/mob/inhands/weapons/bombs_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/bombs_righthand.dmi",
+   "itemFlags": 128,
+   "flags1": 0,
+   "detTime": 10,
+   "displayTimer": false,
+   "wClass": 2,
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "target": null,
+   "directional": false,
+   "aimDir": 1,
+   "boomSizes": [
+    0,
+    0,
+    3
+   ],
+   "fullDamageOnMobs": false
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/c4/x4": {
+  "vars": {
+   "name": "X-4 charge",
+   "desc": "A shaped high-explosive breaching charge. Designed to ensure user safety and wall nonsafety.",
+   "iconState": "plasticx40",
+   "itemState": "plasticx4",
+   "directional": true,
+   "boomSizes": [
+    0,
+    2,
+    5
+   ]
+  },
+  "parent": "/obj/item/grenade/c4"
+ },
+ "/obj/item/grenade/chem_grenade": {
+  "vars": {
+   "name": "chemical grenade",
+   "desc": "A custom made grenade.",
+   "iconState": "chemg",
+   "itemState": "flashbang",
+   "wClass": 2,
+   "force": 2,
+   "stage": 1,
+   "beakers": [],
+   "allowedContainers": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/beaker"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/glass/bottle"
+    }
+   ],
+   "bannedContainers": [
+    {
+     "$type": "/obj/item/reagent_containers/glass/beaker/bluespace"
+    }
+   ],
+   "affectedArea": 3,
+   "ignitionTemp": 10,
+   "threatscale": 1,
+   "noSplash": false,
+   "casedesc": "This basic model accepts both beakers and bottles. It heats contents by 10°K upon ignition.",
+   "landminemode": null
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/chem_grenade/adv_release": {
+  "vars": {
+   "name": "advanced release grenade",
+   "desc": "A custom made advanced release grenade. It is able to be detonated more than once. Can be configured using a multitool.",
+   "casedesc": "This casing is able to detonate more than once. Can be configured using a multitool.",
+   "iconState": "timeg",
+   "unitSpread": 10
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/antiweed": {
+  "vars": {
+   "name": "weedkiller grenade",
+   "desc": "Used for purging large areas of invasive plant species. Contents under pressure. Do not directly inhale contents.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/bioterrorfoam": {
+  "vars": {
+   "name": "Bio terror foam grenade",
+   "desc": "Tiger Cooperative chemical foam grenade. Causes temporary irration, blindness, confusion, mutism, and mutations to carbon based life forms. Contains additional spore toxin.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/cleaner": {
+  "vars": {
+   "name": "cleaner grenade",
+   "desc": "BLAM!-brand foaming space cleaner. In a special applicator for rapid cleaning of wide areas.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/clf3": {
+  "vars": {
+   "name": "clf3 grenade",
+   "desc": "BURN!-brand foaming clf3. In a special applicator for rapid purging of wide areas.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/colorful": {
+  "vars": {
+   "name": "colorful grenade",
+   "desc": "Used for wide scale painting projects.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/cryo": {
+  "vars": {
+   "name": "cryo grenade",
+   "desc": "A custom made cryogenic grenade. Rapidly cools contents upon ignition.",
+   "casedesc": "Upon ignition, it rapidly cools contents by 100°K. Smaller splash range than regular casings.",
+   "iconState": "cryog",
+   "affectedArea": 2,
+   "ignitionTemp": -100
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/ez_clean": {
+  "vars": {
+   "name": "cleaner grenade",
+   "desc": "Waffle Co.-brand foaming space cleaner. In a special applicator for rapid cleaning of wide areas.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/facid": {
+  "vars": {
+   "name": "acid grenade",
+   "desc": "Used for melting armoured opponents.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/glitter": {
+  "vars": {
+   "name": "generic glitter grenade",
+   "desc": "You shouldn't see this description.",
+   "stage": 3,
+   "glitterType": {
+    "$type": "/datum/reagent/glitter"
+   }
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/glitter/blue": {
+  "vars": {
+   "name": "blue glitter bomb",
+   "desc": "For that COOL glittery look.",
+   "glitterType": {
+    "$type": "/datum/reagent/glitter/blue"
+   }
+  },
+  "parent": "/obj/item/grenade/chem_grenade/glitter"
+ },
+ "/obj/item/grenade/chem_grenade/glitter/pink": {
+  "vars": {
+   "name": "pink glitter bomb",
+   "desc": "For that HOT glittery look.",
+   "glitterType": {
+    "$type": "/datum/reagent/glitter/pink"
+   }
+  },
+  "parent": "/obj/item/grenade/chem_grenade/glitter"
+ },
+ "/obj/item/grenade/chem_grenade/glitter/white": {
+  "vars": {
+   "name": "white glitter bomb",
+   "desc": "For that somnolent glittery look.",
+   "glitterType": {
+    "$type": "/datum/reagent/glitter/white"
+   }
+  },
+  "parent": "/obj/item/grenade/chem_grenade/glitter"
+ },
+ "/obj/item/grenade/chem_grenade/holy": {
+  "vars": {
+   "name": "holy hand grenade",
+   "desc": "A vessel of concentrated religious might.",
+   "iconState": "holy_grenade",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/incendiary": {
+  "vars": {
+   "name": "incendiary grenade",
+   "desc": "Used for clearing rooms of living things.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/large": {
+  "vars": {
+   "name": "large grenade",
+   "desc": "A custom made large grenade. Larger splash range and increased ignition temperature compared to basic grenades. Fits exotic and bluespace based containers.",
+   "casedesc": "This casing affects a larger area than the basic model and can fit exotic containers, including slime cores and bluespace beakers. Heats contents by 25°K upon ignition.",
+   "iconState": "large_grenade",
+   "allowedContainers": [
+    {
+     "$type": "/obj/item/reagent_containers/glass"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/condiment"
+    },
+    {
+     "$type": "/obj/item/reagent_containers/food/drinks"
+    }
+   ],
+   "bannedContainers": [],
+   "affectedArea": 5,
+   "ignitionTemp": 25,
+   "threatscale": 1.1
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/metalfoam": {
+  "vars": {
+   "name": "metal foam grenade",
+   "desc": "Used for emergency sealing of hull breaches.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/pyro": {
+  "vars": {
+   "name": "pyro grenade",
+   "desc": "A custom made pyrotechnical grenade. Heats up contents upon ignition.",
+   "casedesc": "Upon ignition, it rapidly heats contents by 500°K.",
+   "iconState": "pyrog",
+   "ignitionTemp": 500
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/smart_metal_foam": {
+  "vars": {
+   "name": "smart metal foam grenade",
+   "desc": "Used for emergency sealing of hull breaches, while keeping areas accessible.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/teargas": {
+  "vars": {
+   "name": "teargas grenade",
+   "desc": "Used for nonlethal riot control. Contents under pressure. Do not directly inhale contents.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/chem_grenade/teargas/moustache": {
+  "vars": {
+   "name": "tear-stache grenade",
+   "desc": "A handsomely-attired teargas grenade.",
+   "iconState": "moustacheg",
+   "clumsyCheck": 2
+  },
+  "parent": "/obj/item/grenade/chem_grenade/teargas"
+ },
+ "/obj/item/grenade/chem_grenade/tuberculosis": {
+  "vars": {
+   "name": "Fungal tuberculosis grenade",
+   "desc": "WARNING: GRENADE WILL RELEASE DEADLY SPORES CONTAINING ACTIVE AGENTS. SEAL SUIT AND AIRFLOW BEFORE USE.",
+   "stage": 3
+  },
+  "parent": "/obj/item/grenade/chem_grenade"
+ },
+ "/obj/item/grenade/clusterbuster": {
+  "vars": {
+   "desc": "Use of this weapon may constitute a war crime in your area, consult your local captain.",
+   "name": "clusterbang",
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "clusterbang",
+   "baseState": "clusterbang",
+   "payload": {
+    "$type": "/obj/item/grenade/flashbang/cluster"
+   },
+   "payloadSpawner": {
+    "$type": "/obj/effect/payload_spawner"
+   },
+   "primeSound": "sound/weapons/armbomb.ogg",
+   "minSpawned": 4,
+   "maxSpawned": 8,
+   "segmentChance": 35
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/clusterbuster/antiweed": {
+  "vars": {
+   "name": "RoundDown",
+   "payload": {
+    "$type": "/obj/item/grenade/chem_grenade/antiweed"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/cleaner": {
+  "vars": {
+   "name": "Mr. Proper",
+   "payload": {
+    "$type": "/obj/item/grenade/chem_grenade/cleaner"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/clf3": {
+  "vars": {
+   "name": "WELCOME TO HELL",
+   "payload": {
+    "$type": "/obj/item/grenade/chem_grenade/clf3"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/emp": {
+  "vars": {
+   "name": "Electromagnetic Storm",
+   "payload": {
+    "$type": "/obj/item/grenade/empgrenade"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/facid": {
+  "vars": {
+   "name": "Aciding Rain",
+   "payload": {
+    "$type": "/obj/item/grenade/chem_grenade/facid"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/inferno": {
+  "vars": {
+   "name": "Inferno",
+   "payload": {
+    "$type": "/obj/item/grenade/chem_grenade/incendiary"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/metalfoam": {
+  "vars": {
+   "name": "Instant Concrete",
+   "payload": {
+    "$type": "/obj/item/grenade/chem_grenade/metalfoam"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/random": {
+  "vars": {
+   "iconState": "random_clusterbang"
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/segment": {
+  "vars": {
+   "desc": "A smaller segment of a clusterbang. Better run.",
+   "name": "clusterbang segment",
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "clusterbang_segment",
+   "baseState": "clusterbang_segment"
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/slime": {
+  "vars": {
+   "name": "Blorble Blorble",
+   "iconState": "slimebang",
+   "baseState": "slimebang",
+   "payloadSpawner": {
+    "$type": "/obj/effect/payload_spawner/random_slime"
+   },
+   "primeSound": "sound/effects/bubbles.ogg"
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/slime/volatile": {
+  "vars": {
+   "payloadSpawner": {
+    "$type": "/obj/effect/payload_spawner/random_slime/volatile"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster/slime"
+ },
+ "/obj/item/grenade/clusterbuster/smoke": {
+  "vars": {
+   "name": "Ninja Vanish",
+   "payload": {
+    "$type": "/obj/item/grenade/smokebomb"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/soap": {
+  "vars": {
+   "name": "Slipocalypse",
+   "payload": {
+    "$type": "/obj/item/grenade/spawnergrenade/syndiesoap"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/spawner_manhacks": {
+  "vars": {
+   "name": "iViscerator",
+   "payload": {
+    "$type": "/obj/item/grenade/spawnergrenade/manhacks"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/spawner_spesscarp": {
+  "vars": {
+   "name": "Invasion of the Space Carps",
+   "payload": {
+    "$type": "/obj/item/grenade/spawnergrenade/spesscarp"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/syndieminibomb": {
+  "vars": {
+   "name": "SyndiWrath",
+   "payload": {
+    "$type": "/obj/item/grenade/syndieminibomb"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/clusterbuster/teargas": {
+  "vars": {
+   "name": "Oignon Grenade",
+   "payload": {
+    "$type": "/obj/item/grenade/chem_grenade/teargas"
+   }
+  },
+  "parent": "/obj/item/grenade/clusterbuster"
+ },
+ "/obj/item/grenade/empgrenade": {
+  "vars": {
+   "name": "classic EMP grenade",
+   "desc": "It is designed to wreak havoc on electronic systems.",
+   "iconState": "emp",
+   "itemState": "emp"
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/flashbang": {
+  "vars": {
+   "name": "flashbang",
+   "iconState": "flashbang",
+   "itemState": "flashbang",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "flashbangRange": 7
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/flashbang/cluster": {
+  "vars": {
+   "iconState": "flashbang_active"
+  },
+  "parent": "/obj/item/grenade/flashbang"
+ },
+ "/obj/item/grenade/gluon": {
+  "vars": {
+   "desc": "An advanced grenade that releases a harmful stream of gluons inducing radiation in those nearby. These gluon streams will also make victims feel exhausted, and induce shivering. This extreme coldness will also likely wet any nearby floors.",
+   "name": "gluon frag grenade",
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "bluefrag",
+   "itemState": "flashbang",
+   "freezeRange": 4,
+   "radDamage": 350,
+   "staminaDamage": 30
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/iedcasing": {
+  "vars": {
+   "name": "improvised firebomb",
+   "desc": "A weak, improvised incendiary device.",
+   "wClass": 2,
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "improvised_grenade",
+   "itemState": "flashbang",
+   "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
+   "throwSpeed": 3,
+   "throwRange": 7,
+   "flags1": 32,
+   "slotFlags": 512,
+   "active": 0,
+   "detTime": 50,
+   "displayTimer": 0,
+   "range": 3
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/smokebomb": {
+  "vars": {
+   "name": "smoke grenade",
+   "desc": "Real bruh moment if you ever see this. Probably tell a c*der or something.",
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "smokewhite",
+   "itemState": "smoke",
+   "slotFlags": 512
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/spawnergrenade": {
+  "vars": {
+   "desc": "It will unleash an unspecified anomaly into the vicinity.",
+   "name": "delivery grenade",
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "delivery",
+   "itemState": "flashbang",
+   "spawnerType": null,
+   "deliveryamt": 1
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/spawnergrenade/buzzkill": {
+  "vars": {
+   "name": "Buzzkill grenade",
+   "desc": "The label reads: \"WARNING: DEVICE WILL RELEASE LIVE SPECIMENS UPON ACTIVATION. SEAL SUIT BEFORE USE.\" It is warm to the touch and vibrates faintly.",
+   "iconState": "holy_grenade",
+   "spawnerType": {
+    "$type": "/mob/living/simple_animal/hostile/poison/bees/toxin"
+   },
+   "deliveryamt": 10
+  },
+  "parent": "/obj/item/grenade/spawnergrenade"
+ },
+ "/obj/item/grenade/spawnergrenade/clown": {
+  "vars": {
+   "name": "C.L.U.W.N.E.",
+   "desc": "A sleek device often given to clowns on their 10th birthdays for protection. You can hear faint scratching coming from within.",
+   "iconState": "clown_ball",
+   "itemState": "clown_ball",
+   "spawnerType": [
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/fleshclown"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/clownhulk"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/longface"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/clownhulk/chlown"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/clownhulk/honcmunculus"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/mutant/blob"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/banana"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/honkling"
+    },
+    {
+     "$type": "/mob/living/simple_animal/hostile/retaliate/clown/lube"
+    }
+   ],
+   "deliveryamt": 1
+  },
+  "parent": "/obj/item/grenade/spawnergrenade"
+ },
+ "/obj/item/grenade/spawnergrenade/clown_broken": {
+  "vars": {
+   "name": "stuffed C.L.U.W.N.E.",
+   "desc": "A sleek device often given to clowns on their 10th birthdays for protection. While a typical C.L.U.W.N.E only holds one creature, sometimes foolish young clowns try to cram more in, often to disasterous effect.",
+   "iconState": "clown_broken",
+   "itemState": "clown_broken",
+   "spawnerType": {
+    "$type": "/mob/living/simple_animal/hostile/retaliate/clown/mutant"
+   },
+   "deliveryamt": 5
+  },
+  "parent": "/obj/item/grenade/spawnergrenade"
+ },
+ "/obj/item/grenade/spawnergrenade/manhacks": {
+  "vars": {
+   "name": "viscerator delivery grenade",
+   "spawnerType": {
+    "$type": "/mob/living/simple_animal/hostile/viscerator"
+   },
+   "deliveryamt": 10
+  },
+  "parent": "/obj/item/grenade/spawnergrenade"
+ },
+ "/obj/item/grenade/spawnergrenade/spesscarp": {
+  "vars": {
+   "name": "carp delivery grenade",
+   "spawnerType": {
+    "$type": "/mob/living/simple_animal/hostile/carp"
+   },
+   "deliveryamt": 5
+  },
+  "parent": "/obj/item/grenade/spawnergrenade"
+ },
+ "/obj/item/grenade/spawnergrenade/syndiesoap": {
+  "vars": {
+   "name": "Mister Scrubby",
+   "spawnerType": {
+    "$type": "/obj/item/soap/syndie"
+   }
+  },
+  "parent": "/obj/item/grenade/spawnergrenade"
+ },
+ "/obj/item/grenade/syndieminibomb": {
+  "vars": {
+   "desc": "A syndicate manufactured explosive used to sow destruction and chaos.",
+   "name": "syndicate minibomb",
+   "icon": "icons/obj/grenade.dmi",
+   "iconState": "syndicate",
+   "itemState": "flashbang"
+  },
+  "parent": "/obj/item/grenade"
+ },
+ "/obj/item/grenade/syndieminibomb/concussion": {
+  "vars": {
+   "name": "HE Grenade",
+   "desc": "A compact shrapnel grenade meant to devastate nearby organisms and cause some damage in the process. Pull pin and throw opposite direction.",
+   "iconState": "concussion"
+  },
+  "parent": "/obj/item/grenade/syndieminibomb"
+ },
+ "/obj/item/grenade/syndieminibomb/concussion/frag": {
+  "vars": {
+   "name": "frag grenade",
+   "desc": "Fire in the hole.",
+   "iconState": "frag"
+  },
+  "parent": "/obj/item/grenade/syndieminibomb/concussion"
+ }
+}

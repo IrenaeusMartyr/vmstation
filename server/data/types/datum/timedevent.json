@@ -1,0 +1,8 @@
+{
+ "/datum/timedevent": {
+  "vars": {
+   "spent": 0
+  },
+  "parent": "/datum"
+ }
+}

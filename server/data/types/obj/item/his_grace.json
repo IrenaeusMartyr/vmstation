@@ -1,0 +1,27 @@
+{
+ "/obj/item/his_grace": {
+  "vars": {
+   "name": "artistic toolbox",
+   "desc": "A toolbox painted bright green. Looking at it makes you feel uneasy.",
+   "iconState": "his_grace",
+   "itemState": "artistic_toolbox",
+   "lefthandFile": "icons/mob/inhands/equipment/toolbox_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/equipment/toolbox_righthand.dmi",
+   "icon": "icons/obj/items_and_weapons.dmi",
+   "wClass": 6,
+   "force": 12,
+   "attackVerb": [
+    "robusted"
+   ],
+   "hitsound": "sound/weapons/smash.ogg",
+   "awakened": false,
+   "bloodthirst": 0,
+   "prevBloodthirst": 0,
+   "forceBonus": 0,
+   "ascended": false,
+   "victimsNeeded": 25,
+   "ascendBonus": 15
+  },
+  "parent": "/obj/item"
+ }
+}

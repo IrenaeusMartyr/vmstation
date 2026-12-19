@@ -1,0 +1,36 @@
+{
+ "/obj/machinery/airlock_sensor": {
+  "vars": {
+   "icon": "icons/obj/airlock_machines.dmi",
+   "iconState": "airlock_sensor_off",
+   "name": "airlock sensor",
+   "resistanceFlags": 2,
+   "powerChannel": 3,
+   "frequency": 1449,
+   "on": true,
+   "alert": false
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/airlock_sensor/incinerator_atmos": {
+  "vars": {
+   "idTag": "atmos_incinerator_airlock_sensor",
+   "masterTag": "atmos_incinerator_airlock_controller"
+  },
+  "parent": "/obj/machinery/airlock_sensor"
+ },
+ "/obj/machinery/airlock_sensor/incinerator_syndicatelava": {
+  "vars": {
+   "idTag": "syndicatelava_airlock_sensor",
+   "masterTag": "syndicatelava_airlock_controller"
+  },
+  "parent": "/obj/machinery/airlock_sensor"
+ },
+ "/obj/machinery/airlock_sensor/incinerator_toxmix": {
+  "vars": {
+   "idTag": "toxmix_airlock_sensor",
+   "masterTag": "toxmix_airlock_controller"
+  },
+  "parent": "/obj/machinery/airlock_sensor"
+ }
+}

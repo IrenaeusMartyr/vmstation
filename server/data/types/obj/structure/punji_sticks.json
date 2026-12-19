@@ -1,0 +1,15 @@
+{
+ "/obj/structure/punji_sticks": {
+  "vars": {
+   "name": "punji sticks",
+   "desc": "Dont step on this.",
+   "icon": "icons/obj/hydroponics/equipment.dmi",
+   "iconState": "punji",
+   "resistanceFlags": 4,
+   "maxIntegrity": 30,
+   "density": false,
+   "anchored": true
+  },
+  "parent": "/obj/structure"
+ }
+}

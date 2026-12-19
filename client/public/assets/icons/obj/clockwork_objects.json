@@ -1,0 +1,1096 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 25,
+ "states": {
+  "rare_pepe": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dread_ipad": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "overlay_template": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "judicial": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vanguard": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "compromise": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "geis": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "volt": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hateful_manacles": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "belligerent_eye": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "vanguard_cogwheel": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    20.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "geis_capacitor": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 18,
+   "delay": [
+    20.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "replicant_alloy": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    25.0,
+    1.0,
+    0.3,
+    20.0,
+    0.7,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hierophant_ansible": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 13,
+   "delay": [
+    20.0,
+    1.0,
+    1.0,
+    10.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    20.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "judicial_visor_0": {
+   "offset": 85,
+   "dirs": 1,
+   "frames": 1
+  },
+  "judicial_visor_1": {
+   "offset": 86,
+   "dirs": 1,
+   "frames": 1
+  },
+  "truesight_lens": {
+   "offset": 87,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wraith_specs": {
+   "offset": 88,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soul_vessel": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "soul_vessel-searching": {
+   "offset": 90,
+   "dirs": 1,
+   "frames": 30,
+   "delay": [
+    1.0,
+    0.9,
+    0.9,
+    2.0,
+    0.9,
+    1.0,
+    0.9,
+    0.9,
+    0.9,
+    4.0,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    5.0,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    2.0,
+    0.9,
+    0.9,
+    0.9,
+    1.5,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    1.0,
+    0.9
+   ]
+  },
+  "soul_vessel-occupied": {
+   "offset": 120,
+   "dirs": 1,
+   "frames": 30,
+   "delay": [
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "replica_fabricator": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ratvarian_spear": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brass_filaments": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ocular_warden": {
+   "offset": 155,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "ocular_warden_unwrenched": {
+   "offset": 163,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "blind_eye": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gear_base": {
+   "offset": 172,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tinkerers_cache": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2
+   ]
+  },
+  "tinkerers_cache_unwrenched": {
+   "offset": 181,
+   "dirs": 1,
+   "frames": 1
+  },
+  "interdiction_lens": {
+   "offset": 182,
+   "dirs": 1,
+   "frames": 1
+  },
+  "interdiction_lens_inactive": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "rewind": 1
+  },
+  "interdiction_lens_recharged": {
+   "offset": 189,
+   "dirs": 1,
+   "frames": 9,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "interdiction_lens_active": {
+   "offset": 198,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "interdiction_lens_discharged": {
+   "offset": 202,
+   "dirs": 1,
+   "frames": 10,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "interdiction_lens_unwrenched": {
+   "offset": 212,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lens_gem": {
+   "offset": 213,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "prolonging_prism": {
+   "offset": 214,
+   "dirs": 1,
+   "frames": 32,
+   "delay": [
+    20.0,
+    1.2,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "prolonging_prism_inactive": {
+   "offset": 246,
+   "dirs": 1,
+   "frames": 1
+  },
+  "prolonging_prism_unwrenched": {
+   "offset": 247,
+   "dirs": 1,
+   "frames": 1
+  },
+  "onyx_prism": {
+   "offset": 248,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    25.0,
+    1.0,
+    2.0,
+    3.0
+   ],
+   "rewind": 1
+  },
+  "mania_motor": {
+   "offset": 252,
+   "dirs": 1,
+   "frames": 20,
+   "delay": [
+    5.0,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.8,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "mania_motor_inactive": {
+   "offset": 272,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mania_motor_unwrenched": {
+   "offset": 273,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mania_motor_antennae": {
+   "offset": 274,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    20.0,
+    1.0,
+    1.0,
+    1.0,
+    20.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tinkerers_daemon": {
+   "offset": 282,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tinkerers_daemon_unwrenched": {
+   "offset": 283,
+   "dirs": 1,
+   "frames": 1
+  },
+  "replication_plate": {
+   "offset": 284,
+   "dirs": 1,
+   "frames": 1
+  },
+  "t_belligerent_eye": {
+   "offset": 285,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "t_vanguard_cogwheel": {
+   "offset": 288,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "t_geis_capacitor": {
+   "offset": 291,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "t_replicant_alloy": {
+   "offset": 294,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "t_hierophant_ansible": {
+   "offset": 297,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "t_random_component": {
+   "offset": 300,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "tinkerglow": {
+   "offset": 315,
+   "dirs": 1,
+   "frames": 23,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "obelisk": {
+   "offset": 338,
+   "dirs": 1,
+   "frames": 32,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "obelisk_inactive": {
+   "offset": 370,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "obelisk_unwrenched": {
+   "offset": 372,
+   "dirs": 1,
+   "frames": 1
+  },
+  "obelisk_prism": {
+   "offset": 373,
+   "dirs": 1,
+   "frames": 22,
+   "delay": [
+    30.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "stargazer": {
+   "offset": 395,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stargazer_unwrenched": {
+   "offset": 396,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stargazer_light": {
+   "offset": 397,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brass_skewer": {
+   "offset": 398,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brass_skewer_extended": {
+   "offset": 399,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brass_skewer_pokeybit": {
+   "offset": 400,
+   "dirs": 1,
+   "frames": 1
+  },
+  "steam_vent_0": {
+   "offset": 401,
+   "dirs": 1,
+   "frames": 1
+  },
+  "steam_vent_1": {
+   "offset": 402,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "pressure_sensor": {
+   "offset": 404,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lever": {
+   "offset": 405,
+   "dirs": 1,
+   "frames": 1
+  },
+  "repeater": {
+   "offset": 406,
+   "dirs": 1,
+   "frames": 1
+  },
+  "repeater_on": {
+   "offset": 407,
+   "dirs": 1,
+   "frames": 1,
+   "rewind": 1
+  },
+  "clockwork_floor": {
+   "offset": 408,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clockwork_wall": {
+   "offset": 409,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wall_gear": {
+   "offset": 410,
+   "dirs": 1,
+   "frames": 1
+  },
+  "marauder_armor": {
+   "offset": 411,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fallen_armor": {
+   "offset": 412,
+   "dirs": 1,
+   "frames": 1
+  },
+  "anime_fragment": {
+   "offset": 413,
+   "dirs": 1,
+   "frames": 1
+  },
+  "smashed_anime_fragment": {
+   "offset": 414,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    49.0,
+    21.0,
+    49.0,
+    21.0
+   ]
+  },
+  "cogscarab_shell": {
+   "offset": 418,
+   "dirs": 1,
+   "frames": 1
+  },
+  "alloy_shards": {
+   "offset": 419,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    50.0,
+    2.0,
+    0.6,
+    40.0,
+    1.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "pinion_lock": {
+   "offset": 436,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shard_small1": {
+   "offset": 437,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    50.0,
+    2.0,
+    0.6,
+    40.0,
+    1.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "shard_small2": {
+   "offset": 454,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    50.0,
+    2.0,
+    0.6,
+    40.0,
+    1.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "shard_small3": {
+   "offset": 471,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    50.0,
+    2.0,
+    0.6,
+    40.0,
+    1.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "shard_medium1": {
+   "offset": 488,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    50.0,
+    2.0,
+    0.6,
+    40.0,
+    1.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "shard_medium2": {
+   "offset": 505,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    50.0,
+    2.0,
+    0.6,
+    40.0,
+    1.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "shard_large1": {
+   "offset": 522,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    50.0,
+    2.0,
+    0.6,
+    40.0,
+    1.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "shard_large2": {
+   "offset": 539,
+   "dirs": 1,
+   "frames": 17,
+   "delay": [
+    50.0,
+    2.0,
+    0.6,
+    40.0,
+    1.4,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "clockgolem_dead": {
+   "offset": 556,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gear_bit1": {
+   "offset": 557,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gear_bit2": {
+   "offset": 558,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gear_bit3": {
+   "offset": 559,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gear_bit4": {
+   "offset": 560,
+   "dirs": 1,
+   "frames": 1
+  },
+  "relay": {
+   "offset": 561,
+   "dirs": 1,
+   "frames": 27,
+   "delay": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    14.0
+   ]
+  },
+  "relay_off": {
+   "offset": 588,
+   "dirs": 1,
+   "frames": 1
+  },
+  "relay_o": {
+   "offset": 589,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

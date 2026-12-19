@@ -1,0 +1,34 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 3,
+ "states": {
+  "miner": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "broken": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    1.0,
+    3.0,
+    1.0
+   ]
+  }
+ }
+}

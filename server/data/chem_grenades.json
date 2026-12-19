@@ -1,0 +1,224 @@
+{
+ "/obj/item/grenade/chem_grenade/antiweed": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/potassium": 25,
+    "/datum/reagent/toxin/plantbgone": 25
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/consumable/sugar": 25,
+    "/datum/reagent/phosphorus": 25
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/bioterrorfoam": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/bluespace",
+   "reagents": {
+    "/datum/reagent/cryptobiolin": 75,
+    "/datum/reagent/toxin/itching_powder": 50,
+    "/datum/reagent/toxin/mutetoxin": 50,
+    "/datum/reagent/toxin/spore": 75,
+    "/datum/reagent/water": 50
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/bluespace",
+   "reagents": {
+    "/datum/reagent/fluorosurfactant": 150,
+    "/datum/reagent/toxin/mutagen": 150
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/cleaner": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/fluorosurfactant": 40
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/space_cleaner": 10,
+    "/datum/reagent/water": 40
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/clf3": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/bluespace",
+   "reagents": {
+    "/datum/reagent/clf3": 50,
+    "/datum/reagent/fluorosurfactant": 250
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/bluespace",
+   "reagents": {
+    "/datum/reagent/clf3": 50,
+    "/datum/reagent/water": 250
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/colorful": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/colorful_reagent": 25,
+    "/datum/reagent/potassium": 25
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/consumable/sugar": 25,
+    "/datum/reagent/phosphorus": 25
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/ez_clean": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/large",
+   "reagents": {
+    "/datum/reagent/fluorosurfactant": 40
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/large",
+   "reagents": {
+    "/datum/reagent/space_cleaner/ez_clean": 60,
+    "/datum/reagent/water": 40
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/facid": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/bluespace",
+   "reagents": {
+    "/datum/reagent/potassium": 10,
+    "/datum/reagent/toxin/acid/fluacid": 290
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/bluespace",
+   "reagents": {
+    "/datum/reagent/consumable/sugar": 10,
+    "/datum/reagent/phosphorus": 10,
+    "/datum/reagent/toxin/acid/fluacid": 280
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/glitter": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/potassium": 25,
+    "var:glitter_type": 25
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/consumable/sugar": 25,
+    "/datum/reagent/phosphorus": 25
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/holy": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/large",
+   "reagents": {
+    "/datum/reagent/potassium": 100
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/large",
+   "reagents": {
+    "/datum/reagent/water/holywater": 100
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/incendiary": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/phosphorus": 25
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/stable_plasma": 25,
+    "/datum/reagent/toxin/acid": 25
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/metalfoam": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/aluminium": 30
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/foaming_agent": 10,
+    "/datum/reagent/toxin/acid/fluacid": 10
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/smart_metal_foam": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/large",
+   "reagents": {
+    "/datum/reagent/aluminium": 75
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker",
+   "reagents": {
+    "/datum/reagent/smart_foaming_agent": 25,
+    "/datum/reagent/toxin/acid/fluacid": 25
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/teargas": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/large",
+   "reagents": {
+    "/datum/reagent/consumable/condensedcapsaicin": 60,
+    "/datum/reagent/potassium": 40
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/large",
+   "reagents": {
+    "/datum/reagent/consumable/sugar": 40,
+    "/datum/reagent/phosphorus": 40
+   }
+  }
+ ],
+ "/obj/item/grenade/chem_grenade/tuberculosis": [
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/bluespace",
+   "reagents": {
+    "/datum/reagent/fungalspores": 200,
+    "/datum/reagent/phosphorus": 50,
+    "/datum/reagent/potassium": 50
+   }
+  },
+  {
+   "beaker": "/obj/item/reagent_containers/glass/beaker/bluespace",
+   "reagents": {
+    "/datum/reagent/blood": 250,
+    "/datum/reagent/consumable/sugar": 50
+   }
+  }
+ ]
+}

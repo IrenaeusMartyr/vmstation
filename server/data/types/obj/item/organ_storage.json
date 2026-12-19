@@ -1,0 +1,12 @@
+{
+ "/obj/item/organ_storage": {
+  "vars": {
+   "name": "organ storage bag",
+   "desc": "A container for holding body parts.",
+   "icon": "icons/obj/storage.dmi",
+   "iconState": "evidenceobj",
+   "itemFlags": 4096
+  },
+  "parent": "/obj/item"
+ }
+}

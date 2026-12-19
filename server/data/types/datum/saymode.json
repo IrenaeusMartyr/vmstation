@@ -1,0 +1,48 @@
+{
+ "/datum/saymode": {
+  "vars": {},
+  "parent": "/datum"
+ },
+ "/datum/saymode/binary": {
+  "vars": {
+   "key": "b",
+   "mode": "binary"
+  },
+  "parent": "/datum/saymode"
+ },
+ "/datum/saymode/changeling": {
+  "vars": {
+   "key": "g",
+   "mode": "changeling"
+  },
+  "parent": "/datum/saymode"
+ },
+ "/datum/saymode/holopad": {
+  "vars": {
+   "key": "h",
+   "mode": "holopad"
+  },
+  "parent": "/datum/saymode"
+ },
+ "/datum/saymode/monkey": {
+  "vars": {
+   "key": "k",
+   "mode": "monkeyhive"
+  },
+  "parent": "/datum/saymode"
+ },
+ "/datum/saymode/vocalcords": {
+  "vars": {
+   "key": "x",
+   "mode": "cords"
+  },
+  "parent": "/datum/saymode"
+ },
+ "/datum/saymode/xeno": {
+  "vars": {
+   "key": "a",
+   "mode": "alientalk"
+  },
+  "parent": "/datum/saymode"
+ }
+}

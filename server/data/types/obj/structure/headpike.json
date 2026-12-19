@@ -1,0 +1,21 @@
+{
+ "/obj/structure/headpike": {
+  "vars": {
+   "name": "spooky head on a spear",
+   "desc": "When you really want to send a message.",
+   "icon": "icons/obj/structures.dmi",
+   "iconState": "headpike",
+   "density": false,
+   "anchored": true,
+   "bonespear": false
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/headpike/bone": {
+  "vars": {
+   "iconState": "headpike-bone",
+   "bonespear": true
+  },
+  "parent": "/obj/structure/headpike"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "/obj/item/solar_assembly": {
+  "vars": {
+   "name": "solar panel assembly",
+   "desc": "A solar panel assembly kit, allows constructions of a solar panel, or with a tracking circuit board, a solar tracker.",
+   "icon": "goon/icons/obj/power.dmi",
+   "iconState": "sp_base",
+   "itemState": "electropack",
+   "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
+   "wClass": 4,
+   "anchored": false,
+   "tracker": 0,
+   "glassType": null
+  },
+  "parent": "/obj/item"
+ }
+}

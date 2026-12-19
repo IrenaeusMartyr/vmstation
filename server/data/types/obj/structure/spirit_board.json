@@ -1,0 +1,17 @@
+{
+ "/obj/structure/spirit_board": {
+  "vars": {
+   "name": "spirit board",
+   "desc": "A wooden board with letters etched into it, used in seances.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "spirit_board",
+   "density": true,
+   "anchored": false,
+   "virgin": 1,
+   "nextUse": 0,
+   "planchette": "A",
+   "lastuser": null
+  },
+  "parent": "/obj/structure"
+ }
+}

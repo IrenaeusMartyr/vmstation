@@ -1,0 +1,160 @@
+{
+ "/obj/structure/alien": {
+  "vars": {
+   "icon": "icons/mob/alien.dmi",
+   "maxIntegrity": 100
+  },
+  "parent": "/obj/structure"
+ },
+ "/obj/structure/alien/egg": {
+  "vars": {
+   "name": "egg",
+   "desc": "A large mottled egg.",
+   "baseIcon": "egg",
+   "iconState": "egg_growing",
+   "density": false,
+   "anchored": true,
+   "maxIntegrity": 100,
+   "integrityFailure": 5,
+   "status": "growing",
+   "layer": 4
+  },
+  "parent": "/obj/structure/alien"
+ },
+ "/obj/structure/alien/egg/burst": {
+  "vars": {
+   "status": "burst",
+   "iconState": "egg_hatched"
+  },
+  "parent": "/obj/structure/alien/egg"
+ },
+ "/obj/structure/alien/egg/grown": {
+  "vars": {
+   "status": "grown",
+   "iconState": "egg"
+  },
+  "parent": "/obj/structure/alien/egg"
+ },
+ "/obj/structure/alien/gelpod": {
+  "vars": {
+   "name": "gelatinous mound",
+   "desc": "A mound of jelly-like substance encasing something inside.",
+   "icon": "icons/obj/fluff.dmi",
+   "iconState": "gelmound"
+  },
+  "parent": "/obj/structure/alien"
+ },
+ "/obj/structure/alien/resin": {
+  "vars": {
+   "name": "resin",
+   "desc": "Looks like some kind of thick resin.",
+   "icon": "icons/obj/smooth_structures/alien/resin_wall.dmi",
+   "iconState": "smooth",
+   "density": true,
+   "opacity": 1,
+   "anchored": true,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/alien/resin"
+    }
+   ],
+   "maxIntegrity": 200,
+   "smooth": 1,
+   "resintype": null,
+   "CanAtmosPass": -2
+  },
+  "parent": "/obj/structure/alien"
+ },
+ "/obj/structure/alien/resin/flower_bud_enemy": {
+  "vars": {
+   "name": "flower bud",
+   "desc": "A large pulsating plant...",
+   "icon": "icons/effects/spacevines.dmi",
+   "iconState": "flower_bud",
+   "layer": 4.9,
+   "opacity": 0,
+   "canSmoothWith": [],
+   "smooth": 0,
+   "growthTime": 1200
+  },
+  "parent": "/obj/structure/alien/resin"
+ },
+ "/obj/structure/alien/resin/membrane": {
+  "vars": {
+   "name": "resin membrane",
+   "desc": "Resin just thin enough to let light pass through.",
+   "icon": "icons/obj/smooth_structures/alien/resin_membrane.dmi",
+   "iconState": "smooth",
+   "opacity": 0,
+   "maxIntegrity": 160,
+   "resintype": "membrane",
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/alien/resin/wall"
+    },
+    {
+     "$type": "/obj/structure/alien/resin/membrane"
+    }
+   ]
+  },
+  "parent": "/obj/structure/alien/resin"
+ },
+ "/obj/structure/alien/resin/wall": {
+  "vars": {
+   "name": "resin wall",
+   "desc": "Thick resin solidified into a wall.",
+   "icon": "icons/obj/smooth_structures/alien/resin_wall.dmi",
+   "iconState": "smooth",
+   "resintype": "wall",
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/alien/resin/wall"
+    },
+    {
+     "$type": "/obj/structure/alien/resin/membrane"
+    }
+   ]
+  },
+  "parent": "/obj/structure/alien/resin"
+ },
+ "/obj/structure/alien/weeds": {
+  "vars": {
+   "gender": {
+    "$raw": "PLURAL"
+   },
+   "name": "resin floor",
+   "desc": "A thick resin surface covers the floor.",
+   "anchored": true,
+   "density": false,
+   "layer": 2,
+   "plane": -2,
+   "iconState": "weeds",
+   "maxIntegrity": 15,
+   "canSmoothWith": [
+    {
+     "$type": "/obj/structure/alien/weeds"
+    },
+    {
+     "$type": "/turf/closed/wall"
+    }
+   ],
+   "smooth": 2,
+   "lastExpand": 0,
+   "growthCooldownLow": 150,
+   "growthCooldownHigh": 200
+  },
+  "parent": "/obj/structure/alien"
+ },
+ "/obj/structure/alien/weeds/node": {
+  "vars": {
+   "name": "glowing resin",
+   "desc": "Blue bioluminescence shines from beneath the surface.",
+   "iconState": "weednode",
+   "lightColor": "#6496FA",
+   "lightPower": 0.5,
+   "lonRange": 4,
+   "nodeRange": 3
+  },
+  "parent": "/obj/structure/alien/weeds"
+ }
+}

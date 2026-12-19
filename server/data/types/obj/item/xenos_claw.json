@@ -1,0 +1,11 @@
+{
+ "/obj/item/xenos_claw": {
+  "vars": {
+   "name": "alien claw",
+   "desc": "The claw of a terrible creature.",
+   "icon": "icons/mob/alien.dmi",
+   "iconState": "claw"
+  },
+  "parent": "/obj/item"
+ }
+}

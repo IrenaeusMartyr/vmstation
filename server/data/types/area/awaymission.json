@@ -1,0 +1,905 @@
+{
+ "/area/awaymission": {
+  "vars": {
+   "name": "Strange Location",
+   "iconState": "away",
+   "hasGravity": 1,
+   "ambientsounds": [
+    "sound/ambience/ambitech.ogg",
+    "sound/ambience/ambitech2.ogg",
+    "sound/ambience/ambiruin.ogg",
+    "sound/ambience/ambiruin2.ogg",
+    "sound/ambience/ambiruin3.ogg",
+    "sound/ambience/ambiruin4.ogg",
+    "sound/ambience/ambiruin5.ogg",
+    "sound/ambience/ambiruin6.ogg",
+    "sound/ambience/ambiruin7.ogg",
+    "sound/ambience/ambidanger.ogg",
+    "sound/ambience/ambidanger2.ogg",
+    "sound/ambience/ambimaint.ogg",
+    "sound/ambience/ambiatmos.ogg",
+    "sound/ambience/ambiatmos2.ogg",
+    "sound/ambience/ambiodd.ogg"
+   ]
+  },
+  "parent": "/area"
+ },
+ "/area/awaymission/BMPship": {
+  "vars": {
+   "name": "BMP Asteroids",
+   "iconState": "away"
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/BMPship/Aft": {
+  "vars": {
+   "name": "Aft Block",
+   "iconState": "away1",
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/BMPship"
+ },
+ "/area/awaymission/BMPship/Fore": {
+  "vars": {
+   "name": "Fore Block",
+   "iconState": "away3",
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/BMPship"
+ },
+ "/area/awaymission/BMPship/Midship": {
+  "vars": {
+   "name": "Midship Block",
+   "iconState": "away2",
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/BMPship"
+ },
+ "/area/awaymission/academy": {
+  "vars": {
+   "name": "Academy Asteroids",
+   "iconState": "away"
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/academy/academyaft": {
+  "vars": {
+   "name": "Academy Ship Aft Block",
+   "iconState": "away3"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/academycellar": {
+  "vars": {
+   "name": "Academy Cellar",
+   "iconState": "away4"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/academyengine": {
+  "vars": {
+   "name": "Academy Engine",
+   "iconState": "away4"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/academygate": {
+  "vars": {
+   "name": "Academy Gateway",
+   "iconState": "away4"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/classrooms": {
+  "vars": {
+   "name": "Academy Classroom Block",
+   "iconState": "away2"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/academy/headmaster": {
+  "vars": {
+   "name": "Academy Fore Block",
+   "iconState": "away1"
+  },
+  "parent": "/area/awaymission/academy"
+ },
+ "/area/awaymission/beach": {
+  "vars": {
+   "name": "Beach",
+   "iconState": "away",
+   "dynamicLighting": 0,
+   "requiresPower": false,
+   "hasGravity": 1,
+   "ambientsounds": [
+    "sound/ambience/shore.ogg",
+    "sound/ambience/seag1.ogg",
+    "sound/ambience/seag2.ogg",
+    "sound/ambience/seag2.ogg",
+    "sound/ambience/ambiodd.ogg",
+    "sound/ambience/ambinice.ogg"
+   ]
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/cabin": {
+  "vars": {
+   "name": "Cabin",
+   "iconState": "away2",
+   "requiresPower": true,
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/cabin/caves": {
+  "vars": {
+   "name": "North Snowdin Caves",
+   "iconState": "awaycontent15",
+   "dynamicLighting": 2
+  },
+  "parent": "/area/awaymission/cabin"
+ },
+ "/area/awaymission/cabin/caves/mountain": {
+  "vars": {
+   "name": "North Snowdin Mountains",
+   "iconState": "awaycontent24"
+  },
+  "parent": "/area/awaymission/cabin/caves"
+ },
+ "/area/awaymission/cabin/caves/sovietcave": {
+  "vars": {
+   "name": "Soviet Bunker",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/cabin/caves"
+ },
+ "/area/awaymission/cabin/lumbermill": {
+  "vars": {
+   "name": "Lumbermill",
+   "iconState": "away3",
+   "requiresPower": false,
+   "dynamicLighting": 0
+  },
+  "parent": "/area/awaymission/cabin"
+ },
+ "/area/awaymission/cabin/snowforest": {
+  "vars": {
+   "name": "Snow Forest",
+   "iconState": "away",
+   "dynamicLighting": 0
+  },
+  "parent": "/area/awaymission/cabin"
+ },
+ "/area/awaymission/cabin/snowforest/sovietsurface": {
+  "vars": {
+   "name": "Snow Forest",
+   "iconState": "awaycontent29",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/cabin/snowforest"
+ },
+ "/area/awaymission/caves": {
+  "vars": {},
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/caves/BMP_asteroid": {
+  "vars": {
+   "name": " BMP Asteroid Level 1",
+   "iconState": "awaycontent1"
+  },
+  "parent": "/area/awaymission/caves"
+ },
+ "/area/awaymission/caves/BMP_asteroid/level_four": {
+  "vars": {
+   "name": " BMP Asteroid Level 4",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/caves/BMP_asteroid"
+ },
+ "/area/awaymission/caves/BMP_asteroid/level_three": {
+  "vars": {
+   "name": " BMP Asteroid Level 3",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/caves/BMP_asteroid"
+ },
+ "/area/awaymission/caves/BMP_asteroid/level_two": {
+  "vars": {
+   "name": " BMP Asteroid Level 2",
+   "iconState": "awaycontent2"
+  },
+  "parent": "/area/awaymission/caves/BMP_asteroid"
+ },
+ "/area/awaymission/caves/listeningpost": {
+  "vars": {
+   "name": "Listening Post",
+   "iconState": "awaycontent6",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/caves"
+ },
+ "/area/awaymission/caves/northblock": {
+  "vars": {},
+  "parent": "/area/awaymission/caves"
+ },
+ "/area/awaymission/caves/research": {
+  "vars": {
+   "name": "Research Outpost",
+   "iconState": "awaycontent5",
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission/caves"
+ },
+ "/area/awaymission/centcomAway": {
+  "vars": {
+   "name": "XCC-P5831",
+   "iconState": "away",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/centcomAway/cafe": {
+  "vars": {
+   "name": "XCC-P5831 Kitchen Arena",
+   "iconState": "away3",
+   "ambientsounds": [
+    "sound/ambience/ambisin3.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/courtroom": {
+  "vars": {
+   "name": "XCC-P5831 Courtroom",
+   "iconState": "away4",
+   "ambientsounds": [
+    "sound/ambience/ambisin4.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/general": {
+  "vars": {
+   "name": "XCC-P5831",
+   "ambientsounds": [
+    "sound/ambience/ambigen3.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/hangar": {
+  "vars": {
+   "name": "XCC-P5831 Hangars",
+   "iconState": "away4",
+   "ambientsounds": [
+    "sound/ambience/ambigen5.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/maint": {
+  "vars": {
+   "name": "XCC-P5831 Maintenance",
+   "iconState": "away1",
+   "ambientsounds": [
+    "sound/ambience/ambisin1.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/centcomAway/thunderdome": {
+  "vars": {
+   "name": "XCC-P5831 Thunderdome",
+   "iconState": "away2",
+   "ambientsounds": [
+    "sound/ambience/ambisin2.ogg"
+   ]
+  },
+  "parent": "/area/awaymission/centcomAway"
+ },
+ "/area/awaymission/challenge": {
+  "vars": {},
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/challenge/end": {
+  "vars": {
+   "name": "Administration",
+   "iconState": "away2",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/challenge"
+ },
+ "/area/awaymission/challenge/main": {
+  "vars": {
+   "name": "Danger Room",
+   "iconState": "away1",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/challenge"
+ },
+ "/area/awaymission/challenge/start": {
+  "vars": {
+   "name": "Where Am I?",
+   "iconState": "away"
+  },
+  "parent": "/area/awaymission/challenge"
+ },
+ "/area/awaymission/errorroom": {
+  "vars": {
+   "name": "Super Secret Room",
+   "dynamicLighting": 0,
+   "hasGravity": 1
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/moonoutpost19": {
+  "vars": {
+   "name": "space",
+   "iconState": "awaycontent1"
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/moonoutpost19/arrivals": {
+  "vars": {
+   "name": "MO19 Arrivals",
+   "iconState": "awaycontent2"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/moonoutpost19/hive": {
+  "vars": {
+   "name": "The Hive",
+   "alwaysUnpowered": true,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "poweralm": false,
+   "iconState": "awaycontent6"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/moonoutpost19/main": {
+  "vars": {
+   "name": "Khonsu 19",
+   "alwaysUnpowered": true,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "poweralm": false,
+   "ambientsounds": [
+    "sound/ambience/ambimine.ogg"
+   ],
+   "iconState": "awaycontent5"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/moonoutpost19/research": {
+  "vars": {
+   "name": "MO19 Research",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/moonoutpost19/syndicate": {
+  "vars": {
+   "name": "Syndicate Outpost",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/moonoutpost19"
+ },
+ "/area/awaymission/research": {
+  "vars": {
+   "name": "Research Outpost",
+   "iconState": "away",
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/research/exterior": {
+  "vars": {
+   "name": "Research Exterior",
+   "iconState": "unknown"
+  },
+  "parent": "/area/awaymission/research"
+ },
+ "/area/awaymission/research/interior": {
+  "vars": {
+   "name": "Research Inside",
+   "requiresPower": true,
+   "iconState": "away2"
+  },
+  "parent": "/area/awaymission/research"
+ },
+ "/area/awaymission/research/interior/bathroom": {
+  "vars": {
+   "name": "Research Bathrooms",
+   "iconState": "restrooms"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/clonestorage": {
+  "vars": {
+   "name": "Research Clone Storage",
+   "iconState": "cloning"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/cryo": {
+  "vars": {
+   "name": "Research Cryostasis Room",
+   "iconState": "medbay"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/dorm": {
+  "vars": {
+   "name": "Research Dorms",
+   "iconState": "Sleep"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/engineering": {
+  "vars": {
+   "name": "Research Engineering",
+   "iconState": "engine"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/escapepods": {
+  "vars": {
+   "name": "Research Escape Wing",
+   "iconState": "exit"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/gateway": {
+  "vars": {
+   "name": "Research Gateway",
+   "iconState": "start"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/genetics": {
+  "vars": {
+   "name": "Research Genetics Research",
+   "iconState": "genetics"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/maint": {
+  "vars": {
+   "name": "Research Maintenance",
+   "iconState": "maintcentral"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/medbay": {
+  "vars": {
+   "name": "Research Medbay",
+   "iconState": "medbay"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/secure": {
+  "vars": {
+   "name": "Research Secure Vault"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/research/interior/security": {
+  "vars": {
+   "name": "Research Security",
+   "iconState": "security"
+  },
+  "parent": "/area/awaymission/research/interior"
+ },
+ "/area/awaymission/snowdin": {
+  "vars": {
+   "name": "Snowdin",
+   "iconState": "awaycontent1",
+   "requiresPower": false,
+   "dynamicLighting": 0
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/snowdin/base": {
+  "vars": {
+   "name": "Snowdin Main Base",
+   "iconState": "awaycontent16",
+   "dynamicLighting": 1,
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/cave": {
+  "vars": {
+   "name": "Snowdin Caves",
+   "iconState": "awaycontent15",
+   "dynamicLighting": 2
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/cave/cavern": {
+  "vars": {
+   "name": "Snowdin Depths",
+   "iconState": "awaycontent23"
+  },
+  "parent": "/area/awaymission/snowdin/cave"
+ },
+ "/area/awaymission/snowdin/cave/mountain": {
+  "vars": {
+   "name": "Snowdin Mountains",
+   "iconState": "awaycontent24"
+  },
+  "parent": "/area/awaymission/snowdin/cave"
+ },
+ "/area/awaymission/snowdin/dungeon1": {
+  "vars": {
+   "name": "Snowdin Depths",
+   "iconState": "awaycontent17",
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/igloo": {
+  "vars": {
+   "name": "Snowdin Igloos",
+   "iconState": "awaycontent14",
+   "dynamicLighting": 2
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/outside": {
+  "vars": {
+   "name": "Snowdin Tundra Plains",
+   "iconState": "awaycontent25"
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/post": {
+  "vars": {
+   "name": "Snowdin Outpost",
+   "iconState": "awaycontent2",
+   "requiresPower": true,
+   "dynamicLighting": 1
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/snowdin/post/broken_shuttle": {
+  "vars": {
+   "name": "Snowdin Outpost - Broken Transit Shuttle",
+   "iconState": "awaycontent20",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/cavern1": {
+  "vars": {
+   "name": "Snowdin Outpost - Cavern Outpost 1",
+   "iconState": "awaycontent27"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/cavern2": {
+  "vars": {
+   "name": "Snowdin Outpost - Cavern Outpost 2",
+   "iconState": "awaycontent28"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/custodials": {
+  "vars": {
+   "name": "Snowdin Outpost - Custodials",
+   "iconState": "awaycontent11"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/dorm": {
+  "vars": {
+   "name": "Snowdin Outpost - Dorms",
+   "iconState": "awaycontent8"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/engineering": {
+  "vars": {
+   "name": "Snowdin Outpost - Engineering",
+   "iconState": "awaycontent10"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/garage": {
+  "vars": {
+   "name": "Snowdin Outpost - Garage",
+   "iconState": "awaycontent13"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/gateway": {
+  "vars": {
+   "name": "Snowdin Outpost - Gateway",
+   "iconState": "awaycontent7"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/hydro": {
+  "vars": {
+   "name": "Snowdin Outpost - Hydroponics",
+   "iconState": "awaycontent5"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/kitchen": {
+  "vars": {
+   "name": "Snowdin Outpost - Kitchen",
+   "iconState": "awaycontent9"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/medbay": {
+  "vars": {
+   "name": "Snowdin Outpost - Medbay",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/messhall": {
+  "vars": {
+   "name": "Snowdin Outpost - Mess Hall",
+   "iconState": "awaycontent6"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/mining_dock": {
+  "vars": {
+   "name": "Snowdin Outpost - Underground Mine Post",
+   "iconState": "awaycontent22"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/mining_main": {
+  "vars": {
+   "name": "Snowdin Outpost - Mining Post",
+   "iconState": "awaycontent21"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/mining_main/mechbay": {
+  "vars": {
+   "name": "Snowdin Outpost - Mining Post Mechbay",
+   "iconState": "awaycontent25"
+  },
+  "parent": "/area/awaymission/snowdin/post/mining_main"
+ },
+ "/area/awaymission/snowdin/post/mining_main/robotics": {
+  "vars": {
+   "name": "Snowdin Outpost - Mining Post Robotics",
+   "iconState": "awaycontent26"
+  },
+  "parent": "/area/awaymission/snowdin/post/mining_main"
+ },
+ "/area/awaymission/snowdin/post/minipost": {
+  "vars": {
+   "name": "Snowdin Outpost - Recon Post",
+   "iconState": "awaycontent19"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/research": {
+  "vars": {
+   "name": "Snowdin Outpost - Research Area",
+   "iconState": "awaycontent12"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/post/secpost": {
+  "vars": {
+   "name": "Snowdin Outpost - Security Checkpoint",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/snowdin/post"
+ },
+ "/area/awaymission/snowdin/sekret": {
+  "vars": {
+   "name": "Snowdin Operations",
+   "iconState": "awaycontent18",
+   "dynamicLighting": 1,
+   "requiresPower": true
+  },
+  "parent": "/area/awaymission/snowdin"
+ },
+ "/area/awaymission/spacebattle": {
+  "vars": {
+   "name": "Space Battle",
+   "iconState": "awaycontent1",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/spacebattle/cruiser": {
+  "vars": {
+   "name": "Nanotrasen Cruiser",
+   "iconState": "awaycontent2"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/secret": {
+  "vars": {
+   "name": "Hidden Chamber",
+   "iconState": "awaycontent10"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate1": {
+  "vars": {
+   "name": "Syndicate Assault Ship 1",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate2": {
+  "vars": {
+   "name": "Syndicate Assault Ship 2",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate3": {
+  "vars": {
+   "name": "Syndicate Assault Ship 3",
+   "iconState": "awaycontent5"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate4": {
+  "vars": {
+   "name": "Syndicate War Sphere 1",
+   "iconState": "awaycontent6"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate5": {
+  "vars": {
+   "name": "Syndicate War Sphere 2",
+   "iconState": "awaycontent7"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate6": {
+  "vars": {
+   "name": "Syndicate War Sphere 3",
+   "iconState": "awaycontent8"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/spacebattle/syndicate7": {
+  "vars": {
+   "name": "Syndicate Fighter",
+   "iconState": "awaycontent9"
+  },
+  "parent": "/area/awaymission/spacebattle"
+ },
+ "/area/awaymission/undergroundoutpost45": {
+  "vars": {
+   "name": "space",
+   "iconState": "awaycontent1"
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/undergroundoutpost45/caves": {
+  "vars": {
+   "name": "UO45 Caves",
+   "iconState": "awaycontent8",
+   "alwaysUnpowered": true,
+   "powerEnviron": false,
+   "powerEquip": false,
+   "powerLight": false,
+   "poweralm": false
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/central": {
+  "vars": {
+   "name": "UO45 Central Hall",
+   "iconState": "awaycontent2"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/crew_quarters": {
+  "vars": {
+   "name": "UO45 Crew Quarters",
+   "iconState": "awaycontent3"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/engineering": {
+  "vars": {
+   "name": "UO45 Engineering",
+   "iconState": "awaycontent4"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/gateway": {
+  "vars": {
+   "name": "UO45 Gateway",
+   "iconState": "awaycontent7"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/mining": {
+  "vars": {
+   "name": "UO45 Mining",
+   "iconState": "awaycontent5"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/undergroundoutpost45/research": {
+  "vars": {
+   "name": "UO45 Research",
+   "iconState": "awaycontent6"
+  },
+  "parent": "/area/awaymission/undergroundoutpost45"
+ },
+ "/area/awaymission/vr": {
+  "vars": {
+   "name": "Virtual Reality",
+   "iconState": "awaycontent1",
+   "requiresPower": false,
+   "dynamicLighting": 0,
+   "pacifist": true,
+   "death": false
+  },
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/vr/murderdome": {
+  "vars": {
+   "name": "Murderdome",
+   "iconState": "awaycontent8",
+   "pacifist": false
+  },
+  "parent": "/area/awaymission/vr"
+ },
+ "/area/awaymission/wildwest": {
+  "vars": {},
+  "parent": "/area/awaymission"
+ },
+ "/area/awaymission/wildwest/gov": {
+  "vars": {
+   "name": "Wild West Mansion",
+   "iconState": "away2",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/awaymission/wildwest/mines": {
+  "vars": {
+   "name": "Wild West Mines",
+   "iconState": "away1",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/awaymission/wildwest/refine": {
+  "vars": {
+   "name": "Wild West Refinery",
+   "iconState": "away3",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/awaymission/wildwest/vault": {
+  "vars": {
+   "name": "Wild West Vault",
+   "iconState": "away3"
+  },
+  "parent": "/area/awaymission/wildwest"
+ },
+ "/area/awaymission/wildwest/vaultdoors": {
+  "vars": {
+   "name": "Wild West Vault Doors",
+   "iconState": "away2",
+   "requiresPower": false
+  },
+  "parent": "/area/awaymission/wildwest"
+ }
+}

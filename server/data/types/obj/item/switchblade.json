@@ -1,0 +1,28 @@
+{
+ "/obj/item/switchblade": {
+  "vars": {
+   "name": "switchblade",
+   "iconState": "switchblade",
+   "lefthandFile": "icons/mob/inhands/weapons/swords_lefthand.dmi",
+   "righthandFile": "icons/mob/inhands/weapons/swords_righthand.dmi",
+   "desc": "A sharp, concealable, spring-loaded knife.",
+   "flags1": 32,
+   "force": 3,
+   "wClass": 2,
+   "throwforce": 5,
+   "throwSpeed": 3,
+   "throwRange": 6,
+   "materials": {
+    "/datum/material/iron": 12000
+   },
+   "hitsound": "sound/weapons/genhit.ogg",
+   "attackVerb": [
+    "stubbed",
+    "poked"
+   ],
+   "resistanceFlags": 2,
+   "extended": 0
+  },
+  "parent": "/obj/item"
+ }
+}

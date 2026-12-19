@@ -1,0 +1,15 @@
+{
+ "/obj/effect/DPfall": {
+  "vars": {
+   "name": "",
+   "icon": "icons/obj/supplypods.dmi",
+   "pixelX": -16,
+   "pixelY": -5,
+   "pixelZ": 200,
+   "desc": "Get out of the way!",
+   "layer": 5,
+   "iconState": ""
+  },
+  "parent": "/obj/effect"
+ }
+}

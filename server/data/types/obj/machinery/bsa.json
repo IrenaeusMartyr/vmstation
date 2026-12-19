@@ -1,0 +1,50 @@
+{
+ "/obj/machinery/bsa": {
+  "vars": {
+   "icon": "icons/obj/machines/particle_accelerator.dmi",
+   "density": true,
+   "anchored": true
+  },
+  "parent": "/obj/machinery"
+ },
+ "/obj/machinery/bsa/back": {
+  "vars": {
+   "name": "Bluespace Artillery Generator",
+   "desc": "Generates cannon pulse. Needs to be linked with a fusor.",
+   "iconState": "power_box"
+  },
+  "parent": "/obj/machinery/bsa"
+ },
+ "/obj/machinery/bsa/front": {
+  "vars": {
+   "name": "Bluespace Artillery Bore",
+   "desc": "Do not stand in front of cannon during operation. Needs to be linked with a fusor.",
+   "iconState": "emitter_center"
+  },
+  "parent": "/obj/machinery/bsa"
+ },
+ "/obj/machinery/bsa/full": {
+  "vars": {
+   "name": "Bluespace Artillery",
+   "desc": "Long range bluespace artillery.",
+   "icon": "icons/obj/lavaland/cannon.dmi",
+   "iconState": "orbital_cannon1",
+   "exPower": 3,
+   "powerUsedPerShot": 2000000,
+   "pixelY": -32,
+   "pixelX": -192,
+   "boundWidth": 352,
+   "boundX": -192,
+   "appearanceFlags": 0
+  },
+  "parent": "/obj/machinery/bsa"
+ },
+ "/obj/machinery/bsa/middle": {
+  "vars": {
+   "name": "Bluespace Artillery Fusor",
+   "desc": "Contents classified by Nanotrasen Naval Command. Needs to be linked with the other BSA parts using multitool.",
+   "iconState": "fuel_chamber"
+  },
+  "parent": "/obj/machinery/bsa"
+ }
+}

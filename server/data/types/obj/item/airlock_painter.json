@@ -1,0 +1,22 @@
+{
+ "/obj/item/airlock_painter": {
+  "vars": {
+   "name": "airlock painter",
+   "desc": "An advanced autopainter preprogrammed with several paintjobs for airlocks. Use it on an airlock during or after construction to change the paintjob.",
+   "icon": "icons/obj/objects.dmi",
+   "iconState": "paint sprayer",
+   "itemState": "paint sprayer",
+   "wClass": 2,
+   "materials": {
+    "/datum/material/iron": 50,
+    "/datum/material/glass": 50
+   },
+   "flags1": 32,
+   "itemFlags": 128,
+   "slotFlags": 512,
+   "usesound": "sound/effects/spray2.ogg",
+   "ink": null
+  },
+  "parent": "/obj/item"
+ }
+}

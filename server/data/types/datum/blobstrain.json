@@ -1,0 +1,251 @@
+{
+ "/datum/blobstrain": {
+  "vars": {
+   "color": "#000000",
+   "complementaryColor": "#000000",
+   "shortdesc": null,
+   "effectdesc": null,
+   "analyzerdescdamage": "Unknown. Report this bug to a coder, or just adminhelp.",
+   "analyzerdesceffect": "N/A",
+   "blobbernautMessage": "slams",
+   "message": "The blob strikes you",
+   "messageLiving": null,
+   "coreRegen": 2,
+   "resourceDelay": 0,
+   "pointRate": 2
+  },
+  "parent": "/datum"
+ },
+ "/datum/blobstrain/debris_devourer": {
+  "vars": {
+   "name": "Debris Devourer",
+   "description": "will launch accumulated debris into targets.",
+   "analyzerdescdamage": "Does medium brute damage and may grab onto melee weapons.",
+   "analyzerdesceffect": "Devours loose items left on the station, and releases them when attacking or attacked.",
+   "color": "#8B1000",
+   "complementaryColor": "#00558B",
+   "blobbernautMessage": "blasts",
+   "message": "The blob blasts you"
+  },
+  "parent": "/datum/blobstrain"
+ },
+ "/datum/blobstrain/multiplex": {
+  "vars": {},
+  "parent": "/datum/blobstrain"
+ },
+ "/datum/blobstrain/reagent": {
+  "vars": {},
+  "parent": "/datum/blobstrain"
+ },
+ "/datum/blobstrain/reagent/blazing_oil": {
+  "vars": {
+   "name": "Blazing Oil",
+   "description": "will do medium burn damage and set targets on fire.",
+   "effectdesc": "will also release bursts of flame when burnt, but takes damage from water.",
+   "analyzerdescdamage": "Does medium burn damage and sets targets on fire.",
+   "analyzerdesceffect": "Releases fire when burnt, but takes damage from water and other extinguishing liquids.",
+   "color": "#B68D00",
+   "complementaryColor": "#BE5532",
+   "blobbernautMessage": "splashes",
+   "message": "The blob splashes you with burning oil",
+   "messageLiving": ", and you feel your skin char and melt",
+   "reagent": {
+    "$type": "/datum/reagent/blob/blazing_oil"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/cryogenic_poison": {
+  "vars": {
+   "name": "Cryogenic Poison",
+   "description": "will inject targets with a freezing poison that does high damage over time.",
+   "analyzerdescdamage": "Injects targets with a freezing poison that will gradually solidify the target's internal organs.",
+   "color": "#8BA6E9",
+   "complementaryColor": "#7D6EB4",
+   "blobbernautMessage": "injects",
+   "message": "The blob stabs you",
+   "messageLiving": ", and you feel like your insides are solidifying",
+   "reagent": {
+    "$type": "/datum/reagent/blob/cryogenic_poison"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/electromagnetic_web": {
+  "vars": {
+   "name": "Electromagnetic Web",
+   "color": "#83ECEC",
+   "complementaryColor": "#EC8383",
+   "description": "will do high burn damage and EMP targets.",
+   "effectdesc": "will also take massively increased damage and release an EMP when killed.",
+   "analyzerdescdamage": "Does low burn damage and EMPs targets.",
+   "analyzerdesceffect": "Is fragile to all types of damage, but takes massive damage from brute. In addition, releases a small EMP when killed.",
+   "reagent": {
+    "$type": "/datum/reagent/blob/electromagnetic_web"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/energized_jelly": {
+  "vars": {
+   "name": "Energized Jelly",
+   "description": "will cause low stamina and high oxygen damage, and cause targets to be unable to breathe.",
+   "effectdesc": "will also conduct electricity, but takes damage from EMPs.",
+   "analyzerdescdamage": "Does low stamina damage, high oxygen damage, and prevents targets from breathing.",
+   "analyzerdesceffect": "Is immune to electricity and will easily conduct it, but is weak to EMPs.",
+   "color": "#EFD65A",
+   "complementaryColor": "#00E5B1",
+   "reagent": {
+    "$type": "/datum/reagent/blob/energized_jelly"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/explosive_lattice": {
+  "vars": {
+   "name": "Explosive Lattice",
+   "description": "will do brute damage in an area around targets.",
+   "effectdesc": "will also resist explosions, but takes increased damage from fire and other energy sources.",
+   "analyzerdescdamage": "Does medium brute damage and causes damage to everyone near its targets.",
+   "analyzerdesceffect": "Is highly resistant to explosions, but takes increased damage from fire and other energy sources.",
+   "color": "#8B2500",
+   "complementaryColor": "#00668B",
+   "blobbernautMessage": "blasts",
+   "message": "The blob blasts you",
+   "reagent": {
+    "$type": "/datum/reagent/blob/explosive_lattice"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/networked_fibers": {
+  "vars": {
+   "name": "Networked Fibers",
+   "description": "will do high brute and burn damage and will generate resources quicker, but can only expand manually.",
+   "shortdesc": "will do high brute and burn damage.",
+   "effectdesc": "will move your core when manually expanding near it.",
+   "analyzerdescdamage": "Does high brute and burn damage.",
+   "analyzerdesceffect": "Is highly mobile and generates resources rapidly.",
+   "color": "#4F4441",
+   "complementaryColor": "#414C4F",
+   "reagent": {
+    "$type": "/datum/reagent/blob/networked_fibers"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/pressurized_slime": {
+  "vars": {
+   "name": "Pressurized Slime",
+   "description": "will do low brute, oxygen, and stamina damage, and wet tiles under targets.",
+   "effectdesc": "will also wet tiles near blobs that are attacked or killed.",
+   "analyzerdescdamage": "Does low brute damage, low oxygen damage, drains stamina, and wets tiles under targets, extinguishing them.",
+   "analyzerdesceffect": "When attacked or killed, lubricates nearby tiles, extinguishing anything on them.",
+   "color": "#AAAABB",
+   "complementaryColor": "#BBBBAA",
+   "blobbernautMessage": "emits slime at",
+   "message": "The blob splashes into you",
+   "messageLiving": ", and you gasp for breath",
+   "reagent": {
+    "$type": "/datum/reagent/blob/pressurized_slime"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/reactive_spines": {
+  "vars": {
+   "name": "Reactive Spines",
+   "description": "will do medium brute damage through armor and bio resistance.",
+   "effectdesc": "will also react when attacked with brute damage, attacking all near the attacked blob.",
+   "analyzerdescdamage": "Does medium brute damage, ignoring armor and bio resistance.",
+   "analyzerdesceffect": "When attacked with brute damage, will lash out, attacking everything near it.",
+   "color": "#9ACD32",
+   "complementaryColor": "#FFA500",
+   "blobbernautMessage": "stabs",
+   "message": "The blob stabs you",
+   "reagent": {
+    "$type": "/datum/reagent/blob/reactive_spines"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/regenerative_materia": {
+  "vars": {
+   "name": "Regenerative Materia",
+   "description": "will do toxin damage and cause targets to believe they are fully healed.",
+   "analyzerdescdamage": "Does toxin damage and injects a toxin that causes the target to believe they are fully healed.",
+   "color": "#C8A5DC",
+   "complementaryColor": "#CD7794",
+   "messageLiving": ", and you feel <i>alive</i>",
+   "reagent": {
+    "$type": "/datum/reagent/blob/regenerative_materia"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/replicating_foam": {
+  "vars": {
+   "name": "Replicating Foam",
+   "description": "will do medium brute damage and occasionally expand again when expanding.",
+   "shortdesc": "will do medium brute damage.",
+   "effectdesc": "will also expand when attacked with burn damage, but takes more brute damage.",
+   "color": "#7B5A57",
+   "complementaryColor": "#57787B",
+   "analyzerdescdamage": "Does medium brute damage.",
+   "analyzerdesceffect": "Expands when attacked with burn damage, will occasionally expand again when expanding, and is fragile to brute damage.",
+   "reagent": {
+    "$type": "/datum/reagent/blob/replicating_foam"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/shifting_fragments": {
+  "vars": {
+   "name": "Shifting Fragments",
+   "description": "will do medium brute damage.",
+   "effectdesc": "will also cause blob parts to shift away when attacked.",
+   "analyzerdescdamage": "Does medium brute damage.",
+   "analyzerdesceffect": "When attacked, may shift away from the attacker.",
+   "color": "#C8963C",
+   "complementaryColor": "#3C6EC8",
+   "reagent": {
+    "$type": "/datum/reagent/blob/shifting_fragments"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/synchronous_mesh": {
+  "vars": {
+   "name": "Synchronous Mesh",
+   "description": "will do massively increased brute damage for each blob near the target.",
+   "effectdesc": "will also spread damage between each blob near the attacked blob.",
+   "analyzerdescdamage": "Does brute damage, increasing for each blob near the target.",
+   "analyzerdesceffect": "When attacked, spreads damage between all blobs near the attacked blob.",
+   "color": "#65ADA2",
+   "complementaryColor": "#AD6570",
+   "blobbernautMessage": "synchronously strikes",
+   "message": "The blobs strike you",
+   "reagent": {
+    "$type": "/datum/reagent/blob/synchronous_mesh"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ },
+ "/datum/blobstrain/reagent/zombifying_pods": {
+  "vars": {
+   "name": "Zombifying Pods",
+   "description": "will do very low toxin damage and harvest sleeping targets for additional resources and a blob zombie.",
+   "effectdesc": "will also produce fragile spores when killed and on expanding.",
+   "shortdesc": "will do very low toxin damage and harvest sleeping targets for additional resources(for your overmind) and a blob zombie.",
+   "analyzerdescdamage": "Does very low toxin damage and kills unconscious humans, turning them into blob zombies.",
+   "analyzerdesceffect": "Produces spores when expanding and when killed.",
+   "color": "#E88D5D",
+   "complementaryColor": "#823ABB",
+   "messageLiving": ", and you feel tired",
+   "reagent": {
+    "$type": "/datum/reagent/blob/zombifying_pods"
+   }
+  },
+  "parent": "/datum/blobstrain/reagent"
+ }
+}

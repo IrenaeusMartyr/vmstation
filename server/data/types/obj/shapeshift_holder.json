@@ -1,0 +1,10 @@
+{
+ "/obj/shapeshift_holder": {
+  "vars": {
+   "name": "Shapeshift holder",
+   "resistanceFlags": 123,
+   "restoring": false
+  },
+  "parent": "/obj"
+ }
+}

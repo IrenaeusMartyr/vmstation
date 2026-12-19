@@ -1,0 +1,19 @@
+{
+ "width": 52,
+ "height": 67,
+ "columns": 5,
+ "states": {
+  "hierophant": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  }
+ }
+}

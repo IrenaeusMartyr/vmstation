@@ -1,0 +1,13 @@
+{
+ "/obj/machinery/piratepad": {
+  "vars": {
+   "name": "cargo hold pad",
+   "icon": "icons/obj/telescience.dmi",
+   "iconState": "lpad-idle-o",
+   "idleState": "lpad-idle-o",
+   "warmupState": "lpad-idle",
+   "sendingState": "lpad-beam"
+  },
+  "parent": "/obj/machinery"
+ }
+}

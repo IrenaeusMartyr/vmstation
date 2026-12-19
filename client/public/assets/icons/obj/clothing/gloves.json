@@ -1,0 +1,182 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 6,
+ "states": {
+  "black": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "latex": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nitrile": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "white": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "random_gloves": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "yellow": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leather": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninja": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninjan": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "s-ninjak": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gray": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lightbrown": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brown": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "captain": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gloves_wire": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gloves_cell": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boxing": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boxinggreen": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boxingblue": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boxingyellow": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fingerless": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orange": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "red": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "purple": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "green": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blue": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rainbow": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shadowling": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader-red": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crusader-blue": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fightgloves": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bracers": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "knuckles": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rapid": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

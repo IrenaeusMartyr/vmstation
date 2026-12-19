@@ -1,0 +1,13 @@
+{
+ "/area/hilbertshotelstorage": {
+  "vars": {
+   "name": "Hilbert's Hotel Storage Room",
+   "iconState": "hilbertshotel",
+   "requiresPower": false,
+   "hasGravity": true,
+   "noteleport": true,
+   "hidden": true
+  },
+  "parent": "/area"
+ }
+}

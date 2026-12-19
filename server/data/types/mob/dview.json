@@ -1,0 +1,13 @@
+{
+ "/mob/dview": {
+  "vars": {
+   "name": "INTERNAL DVIEW MOB",
+   "invisibility": 101,
+   "density": false,
+   "seeInDark": 1000000.0,
+   "moveResist": 1e+31,
+   "readyToDie": false
+  },
+  "parent": "/mob"
+ }
+}

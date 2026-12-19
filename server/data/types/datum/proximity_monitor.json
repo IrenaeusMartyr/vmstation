@@ -1,0 +1,77 @@
+{
+ "/datum/proximity_monitor": {
+  "vars": {
+   "wire": false
+  },
+  "parent": "/datum"
+ },
+ "/datum/proximity_monitor/advanced": {
+  "vars": {
+   "name": " Energy Field",
+   "fieldShape": 0,
+   "squareHeight": 0,
+   "squareWidth": 0,
+   "squareDepthUp": 0,
+   "squareDepthDown": 0,
+   "processInnerTurfs": false,
+   "processEdgeTurfs": false,
+   "requiresProcessing": false,
+   "setupEdgeTurfs": false,
+   "setupFieldTurfs": false,
+   "useHostTurf": false,
+   "fieldTurfs": [],
+   "edgeTurfs": [],
+   "fieldTurfsNew": [],
+   "edgeTurfsNew": []
+  },
+  "parent": "/datum/proximity_monitor"
+ },
+ "/datum/proximity_monitor/advanced/debug": {
+  "vars": {
+   "name": " Color Matrix Field",
+   "fieldShape": 1,
+   "currentRange": 5,
+   "setFieldturfColor": "#aaffff",
+   "setEdgeturfColor": "#ffaaff",
+   "setupFieldTurfs": true,
+   "setupEdgeTurfs": true
+  },
+  "parent": "/datum/proximity_monitor/advanced"
+ },
+ "/datum/proximity_monitor/advanced/gravity": {
+  "vars": {
+   "name": "modified gravity zone",
+   "setupFieldTurfs": true,
+   "gravityValue": 0,
+   "gravComponents": [],
+   "fieldShape": 1
+  },
+  "parent": "/datum/proximity_monitor/advanced"
+ },
+ "/datum/proximity_monitor/advanced/peaceborg_dampener": {
+  "vars": {
+   "name": " Hyperkinetic Dampener Field",
+   "setupEdgeTurfs": true,
+   "setupFieldTurfs": true,
+   "requiresProcessing": true,
+   "fieldShape": 1,
+   "projector": null,
+   "useHostTurf": true
+  },
+  "parent": "/datum/proximity_monitor/advanced"
+ },
+ "/datum/proximity_monitor/advanced/timestop": {
+  "vars": {
+   "name": "chronofield",
+   "setupFieldTurfs": true,
+   "fieldShape": 1,
+   "requiresProcessing": true,
+   "immune": [],
+   "frozenThings": [],
+   "frozenMobs": [],
+   "checkAntiMagic": false,
+   "checkHoly": false
+  },
+  "parent": "/datum/proximity_monitor/advanced"
+ }
+}

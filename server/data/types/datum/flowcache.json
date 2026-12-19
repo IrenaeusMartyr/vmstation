@@ -1,0 +1,6 @@
+{
+ "/datum/flowcache": {
+  "vars": {},
+  "parent": "/datum"
+ }
+}

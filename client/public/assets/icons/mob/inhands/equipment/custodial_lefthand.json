@@ -1,0 +1,76 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "cleaner": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "mop": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "advmop": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bucket": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "caution": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "trashbag": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "smmop": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    1.0,
+    1.0
+   ]
+  },
+  "soap": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "soapdeluxe": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "soapgibs": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "soapnt": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "soapsyndie": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "woodbucket": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}
