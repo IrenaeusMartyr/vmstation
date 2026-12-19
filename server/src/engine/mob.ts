@@ -1062,6 +1062,7 @@ export class Mob extends Movable {
     return this.actions.map((a, i) => ({
       id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false, maptext: a.maptext,
       loc: a.moved || buttonNumberToScreenCoords(i + 1),
+      cooldown: a.cooldown?.(this) ?? undefined,
     }));
   }
   /** The hide/show toggle after the last button, or where it was dragged; off the screen with no buttons showing */
@@ -1222,6 +1223,9 @@ export interface MobAction {
   locked?: boolean;
   /** button.maptext: text over the button, such as the seconds left on a cooldown */
   maptext?: string;
+  /** A recharge under way: the deciseconds of it left and in all. A departure: the client shows it by draining the
+   *  unavailable tint from the bottom up, where the original's button just turns back */
+  cooldown?(m: Mob): { left: number; total: number } | null;
 }
 
 /** Which of the original's helpers a timed action is */

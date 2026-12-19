@@ -107,10 +107,19 @@ export class Hud {
     return { x: (tx - 1) * TILE + ox, y: this.viewH() * TILE - (ty - 1) * TILE - oy - TILE };
   }
 
+  /** When each action button's recharge ends and how long it is, in performance.now() milliseconds, as the last hud
+   *  packet put it (kept through a rebuild for a new view size) */
+  private cooldowns = new Map<string, { end: number; total: number }>();
+  /** The tinted copies over cooling buttons, cut down from the bottom as the recharge goes */
+  private cooling: { id: string; img: Phaser.GameObjects.Image }[] = [];
+
   set(d: HudPacket) {
-    this.data = { ...this.data, ...d };
-    // Every hud packet is complete; screen objects belong to the mob that sent them
-    if (!("screenObjs" in d)) delete this.data.screenObjs;
+    const now = performance.now();
+    this.cooldowns.clear();
+    for (const a of d.actions ?? []) if (a.unavailable && a.cooldown && a.cooldown.total > 0) this.cooldowns.set(a.id, { end: now + a.cooldown.left * 100, total: a.cooldown.total * 100 });
+    // Every hud packet is complete, and replaces the last: what the old mob had and the new one doesn't send (a dead
+    // body's eye_blurry under a ghost's hud, its screen objects) goes with it
+    this.data = { ...d };
     this.rebuild();
   }
 
@@ -159,7 +168,7 @@ export class Hud {
     if (d.activeHand === hand) this.draw(el, icon, "hand_active", { depth: 1.5 });
   }
 
-  private draw(el: El, icon: string, state: string, opts: { color?: string; alpha?: number; depth?: number; dir?: number; px?: number; py?: number; scale?: number; angle?: number; crop?: [number, number, number, number] } = {}) {
+  private draw(el: El, icon: string, state: string, opts: { color?: string; alpha?: number; depth?: number; dir?: number; px?: number; py?: number; scale?: number; angle?: number; crop?: [number, number, number, number]; made?: (img: Phaser.GameObjects.Image) => void } = {}) {
     void loadIcon(icon).then((meta) => {
       if (!meta || !this.els.includes(el)) return;
       const def = meta.states[state];
@@ -178,6 +187,7 @@ export class Hud {
       if (opts.alpha !== undefined) img.setAlpha(opts.alpha);
       el.objs.push(img);
       this.scene.hudLayer.sortChildrenFlag = true;
+      opts.made?.(img);
     });
   }
 
@@ -555,9 +565,20 @@ export class Hud {
       const el = this.addEl({ key: `action-${a.id}`, ...loc, bg: null, action: `act:${a.id}` });
       el.label = a.name;
       // UpdateButtonIcon(): an unavailable action's button is tinted rgba(128, 0, 0, 128)
-      const tint = a.unavailable ? { color: "#800000", alpha: 0.5 } : {};
-      this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", tint);
-      this.draw(el, a.icon, a.state, { depth: 2, ...tint });
+      const cd = this.cooldowns.get(a.id);
+      if (cd) {
+        // A departure: recharging, it is drawn as it will be, under the tint, and the tint drains from the bottom up
+        // as the recharge goes (update())
+        const tint = { color: "#800000", alpha: 0.5, made: (img: Phaser.GameObjects.Image) => this.cooling.push({ id: a.id, img }) };
+        this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default");
+        this.draw(el, a.icon, a.state, { depth: 2 });
+        this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", { depth: 2.1, ...tint });
+        this.draw(el, a.icon, a.state, { depth: 2.2, ...tint });
+      } else {
+        const tint = a.unavailable ? { color: "#800000", alpha: 0.5 } : {};
+        this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", tint);
+        this.draw(el, a.icon, a.state, { depth: 2, ...tint });
+      }
       if (a.maptext) this.drawButtonMaptext(el, a.maptext);
     });
     // hide_actions_toggle: the UI style's template with the hide or show arrow on it
@@ -678,7 +699,21 @@ export class Hud {
     if (strength > 0 && cam.postFX) this.blurFx = cam.postFX.addBlur(1, 2, 2, strength);
   }
 
-  update(_now: number) {}
+  update(_now: number) {
+    if (!this.cooling.length) return;
+    const now = performance.now();
+    this.cooling = this.cooling.filter(({ id, img }) => {
+      const cd = this.cooldowns.get(id);
+      if (!img.active || !cd) return false;
+      // What is left of the recharge is the share of the button, from the top, still tinted
+      const left = Math.max(0, Math.min(1, (cd.end - now) / cd.total));
+      const fh = img.frame.height;
+      const h = Math.round(fh * left);
+      img.setCrop(0, 0, img.frame.width, h);
+      img.setVisible(h > 0);
+      return true;
+    });
+  }
 
   /** What's under the pointer on the hud */
   /** The screen-loc of a drop, as /obj/screen/movable/MouseDrop() normalises it: tile and pixel, the pixel off by x_off/y_off */

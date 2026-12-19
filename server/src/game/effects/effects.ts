@@ -545,12 +545,21 @@ class Dirt extends Cleanable {
 /** The temperature oil catches fire at */
 const OIL_IGNITION = 480;
 
+/**
+ * A spill's worth of oil to tread in. A departure: the original's BLOOD_AMOUNT_PER_DECAL (20) is used up by the first
+ * step's BLOOD_LOSS_PER_STEP before a print can be made (which needs more than BLOOD_LOSS_IN_SPREAD), and oil, unlike
+ * blood, never pools, so oily shoes left no prints. Sixty leaves a trail of about seven
+ */
+const OIL_BLOODINESS = 60;
+
 /** robots.dm's oil: hot enough, it catches */
 class Oil extends Cleanable {
   override type = "/obj/effect/decal/cleanable/oil";
   override initialize() {
     super.initialize();
-    if (!this.destroyed) this.reagents.add("/datum/reagent/oil", 30);
+    if (this.destroyed) return;
+    this.reagents.add("/datum/reagent/oil", 30);
+    this.bloodiness = Math.max(this.bloodiness, OIL_BLOODINESS);
   }
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     const heat = I.isHot();

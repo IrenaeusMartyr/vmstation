@@ -14,6 +14,7 @@ import { sessionPassesGuild } from "./auth/discord_guild";
 import { StationRoom } from "./net/room";
 import { bootGame } from "./game";
 import { Master } from "./controllers/master";
+import { pool, threadCount } from "./threads/pool";
 import { startConsole } from "./console/console";
 import { installApiRoutes } from "./net/api";
 import { installMapEditorRoute } from "./net/map_editor";
@@ -103,6 +104,8 @@ async function main() {
   // Make the one room exist right away so the station is ticking even with nobody on
   const { matchMaker } = await import("@colyseus/core");
   await matchMaker.createRoom("station", {});
+  // VMSTATION_THREADS: the workers that take each player's lighting off the game thread (docs/MULTICORE-PLAN.md)
+  pool.start(threadCount());
   Master.start();
   info(`listening on ${settings.server.publicUrl} (port ${settings.server.port})`);
   info(settings.server.host

@@ -15,6 +15,7 @@ import type { Mecha } from "../game/mecha/mecha";
 import type { Projectile } from "../game/combat/weapons";
 import { ReagentFlag } from "../game/reagents/reagent_flags";
 import { world } from "./world";
+import { gridsInUse, markAtom } from "./grids";
 import { dmiPath, iconSize } from "./iconpaths";
 import { initial } from "./typetree";
 import { logCombat } from "../log";
@@ -79,8 +80,23 @@ export enum EmpProtect {
 export class Atom extends Datum {
   override type = "/atom";
 
-  /** Where we are. Turf for things on the floor, a mob/obj for things inside stuff, null for nullspace */
-  loc: Atom | null = null;
+  /** Where we are. Turf for things on the floor, a mob/obj for things inside stuff, null for nullspace. A setter, so
+   *  that every move, setLoc()'s or a direct assignment's, tells the sight and lighting grids (engine/grids.ts) */
+  private _loc: Atom | null = null;
+  get loc(): Atom | null {
+    return this._loc;
+  }
+  set loc(v: Atom | null) {
+    const old = this._loc;
+    if (old === v) return;
+    this._loc = v;
+    if (old?.isTurf()) old.viewVersion++;
+    if (v?.isTurf()) v.viewVersion++;
+    if (gridsInUse()) {
+      markAtom(old);
+      markAtom(v);
+    }
+  }
   /** Stuff inside us */
   contents: Movable[] = [];
 
@@ -93,9 +109,16 @@ export class Atom extends Datum {
     v = !!v;
     if (v === this._opacity) return;
     this._opacity = v;
+    markAtom(this);
     world.events.emit("opacityChanged", this);
   }
-  invisibility = 0;
+  private _invisibility = 0;
+  get invisibility() { return this._invisibility; }
+  set invisibility(v: number) {
+    if (v === this._invisibility) return;
+    this._invisibility = v;
+    this.viewChanged();
+  }
   /** Flags for what this atom can do. See engine/flags.ts */
   flags1 = 0;
   /** for stuff like windows that only block one side */
@@ -104,7 +127,17 @@ export class Atom extends Datum {
   resistanceFlags = 0;
 
   /** Bumped every time something visual changes. The netcode compares this */
-  appearanceVersion = 0;
+  private _appearanceVersion = 0;
+  get appearanceVersion() { return this._appearanceVersion; }
+  set appearanceVersion(v: number) {
+    this._appearanceVersion = v;
+    this.viewChanged();
+  }
+  /** What a viewer is sent of this atom may have changed: its tile's viewVersion rises (Turf.viewVersion) */
+  viewChanged() {
+    if (this.isTurf()) this.viewVersion++;
+    else if (this._loc?.isTurf()) this._loc.viewVersion++;
+  }
 
   // ---- visual stuff (the netcode watches these) ----
   private _name = "";
@@ -146,7 +179,13 @@ export class Atom extends Datum {
   get layer() { return this._layer; }
   set layer(v: number) { if (v !== this._layer) { this._layer = v; this.changed(); } }
   get plane() { return this._plane; }
-  set plane(v: number) { if (v !== this._plane) { this._plane = v; this.changed(); } }
+  set plane(v: number) {
+    if (v === this._plane) return;
+    this._plane = v;
+    this.changed();
+    // The space plane is never dynamically lit
+    if (this.isTurf()) markAtom(this);
+  }
   get color() { return this._color; }
   set color(v: string | null) { if (v !== this._color) { this._color = typeof v === "string" ? v : null; this.changed(); } }
   get alpha() { return this._alpha; }
@@ -211,6 +250,7 @@ export class Atom extends Datum {
   /** A light changed: ours, and the holder's too when we're carried (it shines from the holder, see appearance()) */
   lightChanged() {
     this.changed();
+    markAtom(this);
     if (this.loc && !this.loc.isTurf()) this.loc.changed();
   }
   get overlays() { return this._overlays; }
@@ -634,9 +674,10 @@ export class Atom extends Datum {
   attackGhost(user: Mob): boolean {
     return false;
   }
-  /** Silicons clicking from afar */
-  attackAI(user: Mob): boolean {
-    return this.attackHand(user);
+  /** attack_ai(): silicons clicking from afar. Nothing, as in the original, unless the kind says otherwise (machines,
+   *  items, bots, cyborgs and the few structures that answer): not a hand, so the AI doesn't knock on windows */
+  attackAI(_user: Mob): boolean {
+    return false;
   }
 
   // ---- the AI's and cyborgs' modified clicks (_onclick/ai.dm, _onclick/cyborg.dm) ----

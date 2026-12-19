@@ -47,7 +47,13 @@ interface Win {
   el: HTMLElement;
   body: HTMLElement;
   state: Record<string, any>;
+  /** performance.now() before which a click on it is ignored: just opened, or just uncovered by one closing over it */
+  readyAt?: number;
 }
+
+/** How long a window that has just appeared under the pointer ignores clicks, so that a second click (or a double
+ *  click) on the Yes of one of two stacked questions doesn't answer the one that was beneath it */
+const CLICK_GUARD_MS = 400;
 
 /** Where the web admin panel's page keeps the windows that are its sections: they fill the page instead of floating */
 interface Dock {
@@ -124,7 +130,14 @@ class WindowManager {
     const top = Math.max(0, (this.root.clientHeight - hh) / 2 + (this.cascade % 6) * 24 - 60);
     this.cascade++;
     const el = h("div", { class: `win ${themeFor(pkt.kind)}${SYNDICATE_KINDS.has(pkt.kind) ? " syndicate" : ""}`, style: { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hh}px` } }, title, body, resize);
-    const win: Win = { pkt, el, body, state: {} };
+    const win: Win = { pkt, el, body, state: {}, readyAt: performance.now() + CLICK_GUARD_MS };
+    // Swallowed before any of its buttons or links see it, while the guard lasts
+    const guard = (e: Event) => {
+      if (performance.now() >= (win.readyAt ?? 0)) return;
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    el.addEventListener("click", guard, true);
     el.addEventListener("mousedown", () => this.focus(win));
     drag(title, el, false);
     drag(resize, el, true);
@@ -157,6 +170,13 @@ class WindowManager {
   close(id: string, tellServer = false) {
     const w = this.wins.get(id);
     if (!w) return;
+    // The windows it covered are uncovered under the pointer: they don't take a click for a moment
+    const r = w.el.getBoundingClientRect();
+    for (const o of this.wins.values()) {
+      if (o === w || o.el.classList.contains("docked")) continue;
+      const q = o.el.getBoundingClientRect();
+      if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) o.readyAt = Math.max(o.readyAt ?? 0, performance.now() + CLICK_GUARD_MS);
+    }
     w.el.remove();
     this.wins.delete(id);
     window.dispatchEvent(new CustomEvent("win-closed", { detail: id }));
@@ -557,6 +577,28 @@ registerWindow("textinput", (c) => {
   } }, "OK");
   c.body.append(h("div", { style: "margin-bottom: 6px" }, String(c.data.prompt ?? "")), area, h("div", { style: "margin-top: 6px; text-align: right" }, ok));
   setTimeout(() => area.focus(), 0);
+});
+
+// input() as color: BYOND's colour picker, a swatch beside the hex code, which can also be typed
+registerWindow("colorinput", (c) => {
+  const start = /^#[0-9a-f]{6}$/i.test(String(c.data.value ?? "")) ? String(c.data.value) : "#000000";
+  const picker = h("input", { type: "color", style: "width: 64px; height: 40px; padding: 0; border: 0; vertical-align: middle" }) as HTMLInputElement;
+  const hex = h("input", { maxlength: "7", style: "width: 80px; margin-left: 8px; font-family: monospace; vertical-align: middle" }) as HTMLInputElement;
+  picker.value = hex.value = c.state.colour ?? start;
+  picker.addEventListener("input", () => (c.state.colour = hex.value = picker.value));
+  hex.addEventListener("input", () => {
+    const v = hex.value.trim();
+    const full = v.startsWith("#") ? v : `#${v}`;
+    if (/^#[0-9a-f]{6}$/i.test(full)) c.state.colour = picker.value = full.toLowerCase();
+  });
+  const send = (v: string | null) => {
+    net.ui(c.data.ui, c.data.action, { ...(c.data.extra ?? {}), [c.data.arg]: v });
+    c.close();
+  };
+  const ok = h("button", { onclick: () => send(picker.value) }, "OK");
+  const cancel = h("button", { onclick: () => send(null), style: "margin-left: 6px" }, "Cancel");
+  c.body.append(h("div", { style: "margin-bottom: 6px" }, String(c.data.prompt ?? "")), h("div", null, picker, hex), h("div", { style: "margin-top: 10px; text-align: right" }, ok, cancel));
+  setTimeout(() => picker.focus(), 0);
 });
 
 const FILE_PIECE = 32768;

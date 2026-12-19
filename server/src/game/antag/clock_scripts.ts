@@ -2,6 +2,7 @@
 // scripture_cyborg.dm, clock_items/replica_fabricator.dm with clock_helpers/fabrication_helpers.dm, ocular_warden.dm,
 // judicial_visor.dm, clockwork_armor.dm, clock_weapons/ratvarian_spear.dm and _call_weapon.dm, spatial_gateway.dm
 // and wall_gear.dm; plus the clockwork floor, wall and pinion airlock behaviour (misc_floor.dm, airlock_types.dm).
+import { hostileMachineClasses } from "../mobs/hostile_machines";
 import { playSoundLocal } from "../../engine/sound";
 import { Helmet } from "../items/uniforms";
 import { Effect } from "../effects/effects";
@@ -1627,6 +1628,7 @@ registerType("/obj/machinery/door/airlock/clockwork", ClockworkAirlock);
 registerType("/obj/machinery/door/window/clockwork", ClockworkWindoor);
 registerType("/obj/structure/destructible/clockwork/wall_gear", WallGear);
 registerType("/obj/structure/destructible/clockwork/ocular_warden", OcularWarden);
+hostileMachineClasses.push(OcularWarden);
 registerType("/obj/item/clothing/glasses/judicial_visor", JudicialVisor);
 registerType("/obj/effect/clockwork/judicial_marker", JudicialMarker);
 registerType("/obj/item/clothing/head/helmet/clockwork", clockworkArmor(Helmet));

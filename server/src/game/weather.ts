@@ -198,6 +198,9 @@ class AshStorm extends Weather {
     for (const [name, loop] of Object.entries({ ao: this.soundAo, ai: this.soundAi, wo: this.soundWo, wi: this.soundWi })) {
       loop.channels = [`weather-${name}-0`, `weather-${name}-1`];
       loop.onHeard = (p) => SSweather.hearing.set(p, this);
+      // An area of its levels that has turfs elsewhere too (/area/ruin/unpowered is on lavaland and in deep space)
+      // doesn't carry the wind there, a departure: SEND_SOUND to the area reached the whole of it
+      loop.zLevels = zLevels;
     }
   }
 

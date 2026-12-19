@@ -618,11 +618,20 @@ class TickerSubsystem extends Subsystem {
     log(LogCategory.Game, `round ${this.roundId} result: ${result.modeResult} (news: ${result.newsReport ?? "none"})`);
   }
 
-  statLines(): [string, string][] {
+  statLines(p: Player | null = null): [string, string][] {
     const out: [string, string][] = [];
     out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
     out.push(["Round ID", String(this.roundId || "N/A")]);
+    // mob/dead/Stat(): for those in the lobby and the dead, the mode, and before the round how many are in the lobby,
+    // and for admins how many of them are ready
+    const dead = !!p && (p.inLobby || !p.mob || p.mob.isType("/mob/dead"));
+    if (dead) out.push(["Game Mode", this.hideMode ? "Secret" : this.modeChoice]);
     if (this.phase === "lobby") out.push(["Time To Start", this.startsIn()]);
+    if (dead && !this.hasRoundStarted()) {
+      const lobby = [...world.players].filter((x) => x.connected && x.inLobby && !x.inPanel);
+      out.push(["Players", String(lobby.length)]);
+      if (p.isAdmin()) out.push(["Players Ready", String(lobby.filter((x) => x.ready).length)]);
+    }
     // mob/Stat(): the server's clock, the game's (worldtime2text()), the station's, and how far the game lags behind
     const pad = (n: number) => String(n).padStart(2, "0");
     const now = new Date();

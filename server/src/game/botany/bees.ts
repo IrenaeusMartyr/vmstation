@@ -201,7 +201,11 @@ export class Bee extends PoisonAnimal {
     // Add ourselves to a beebox (of the same reagent) if we have no home
     if (!this.beehome) {
       const T = this.getTurf();
-      for (const t of T ? world.turfsInRange(T, this.visionRange) : []) {
+      // Not a box in reach, nothing to look through the tiles in sight for
+      const near = (BB: BeeBox) => { const t = BB.getTurf(); return !!T && t?.z === T.z && Math.abs(t.x - T.x) <= this.visionRange && Math.abs(t.y - T.y) <= this.visionRange; };
+      let anyBox = false;
+      for (const BB of world.instancesOf(BeeBox)) if (near(BB)) { anyBox = true; break; }
+      for (const t of T && anyBox ? world.turfsInRange(T, this.visionRange) : []) {
         if (!world.inView(this, t, this.visionRange)) continue;
         const BB = t.contents.find((c): c is BeeBox => c instanceof BeeBox && !this.reagentIncompatible(c.queenBee) && c.bees.size < c.getMaxBees());
         if (!BB) continue;

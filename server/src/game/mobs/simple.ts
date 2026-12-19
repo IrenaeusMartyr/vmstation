@@ -14,6 +14,7 @@ import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
+import { hostileMachineClasses } from "./hostile_machines";
 import { initial, pathOf, resolvedVars } from "../../engine/typetree";
 import { Obj } from "../../engine/obj";
 import { Trait } from "../../engine/traits";
@@ -678,6 +679,17 @@ export const combatHooks: { fireProjectile: ((type: string, from: Turf, target: 
 const NPCPOOL_WAIT = 20;
 /** The things any hostile mob notices in its vision range besides mobs (hostile_machines) */
 const HOSTILE_MACHINES = ["/obj/machinery/porta_turret", "/obj/mecha", "/obj/structure/destructible/clockwork/ocular_warden"];
+/** Whether any of them (mobs/hostile_machines.ts) is within range of T (anywhere in a tile's reach, held or not), a superset of what the
+ *  tile scan finds */
+function hostileMachineNear(T: Turf, range: number): boolean {
+  for (const cls of hostileMachineClasses) {
+    for (const M of world.instancesOf(cls)) {
+      const t = M.getTurf();
+      if (t && t.z === T.z && Math.abs(t.x - T.x) <= range && Math.abs(t.y - T.y) <= range) return true;
+    }
+  }
+  return false;
+}
 /** What a hostile mob hiding target can be inside, to be dug out of (FindHidden()) */
 const HIDING_PLACES = ["/obj/structure/closet", "/obj/machinery/disposal", "/obj/machinery/sleeper"];
 
@@ -855,14 +867,26 @@ export class HostileAnimal extends SimpleAnimal {
     if (!this.searchObjects) {
       // hearers(), less itself
       for (const m of world.mobsInView(from, this.visionRange)) if (m !== this && m.loc?.isTurf()) out.push(m);
+      if (!hostileMachineNear(T, this.visionRange)) return out;
       for (const t of world.turfsInRange(T, this.visionRange)) {
         for (const HM of t.contents) if (HOSTILE_MACHINES.some((p) => HM.isType(p)) && world.inView(from, HM, this.visionRange)) out.push(HM);
       }
       return out;
     }
-    // oview(): the objects, then the mobs
+    // oview(): the objects, then the mobs. The view is worked out once, not once a tile (world.inView() each)
     const seen: Atom[] = [];
-    for (const t of world.turfsInRange(T, this.visionRange)) if (world.inView(from, t, this.visionRange)) seen.push(...t.contents);
+    const R = this.visionRange;
+    const mask = world.visibleMask(T.x, T.y, T.z, R, R);
+    const W = R * 2 + 1;
+    // turfsInRange()'s order: by column, then up each one
+    for (let dx = -R; dx <= R; dx++) {
+      for (let dy = -R; dy <= R; dy++) {
+        // The mask's rows go down from the top; its own tile is always in view (it holds the viewer)
+        if ((dx || dy) && !mask[(R - dy) * W + dx + R]) continue;
+        const t = world.turfAt(T.x + dx, T.y + dy, T.z);
+        if (t) for (const A of t.contents) seen.push(A);
+      }
+    }
     for (const A of seen) if (A instanceof Obj) out.push(A);
     for (const A of seen) if (A instanceof Mob && A !== from && A !== this) out.push(A);
     return out;

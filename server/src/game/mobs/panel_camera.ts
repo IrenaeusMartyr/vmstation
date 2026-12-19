@@ -23,7 +23,6 @@ export class PanelCamera extends Mob {
   /** Machines take it for an admin ghost (isAdminGhost), which is what may use them from afar */
   override type = "/mob/dead/observer";
   override density = false;
-  override invisibility = 101;
   override sight = SEE_EVERYTHING;
   override seeInvisible = SEE_INVISIBLE_OBSERVER;
   override seeInDark = 100;
@@ -33,6 +32,8 @@ export class PanelCamera extends Mob {
 
   constructor(name: string) {
     super();
+    // Not a field: invisibility is an accessor on Atom
+    this.invisibility = 101;
     this.name = this.realName = name;
   }
 

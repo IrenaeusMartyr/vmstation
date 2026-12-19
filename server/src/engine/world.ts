@@ -18,6 +18,10 @@ import { ChatType } from "@vmstation/shared";
 import { readJson } from "../util/json";
 import { fireTimers, setTimerClock, TICK_LAG } from "./datum";
 import { viewMask } from "./view";
+import { gridOf, markTile, setGridLevels, TILE_MISSING, TILE_OPAQUE, type LevelGrid } from "./grids";
+
+/** How many of visibleMask()'s answers are kept before they are all let go */
+const MASKS_KEPT = 20000;
 import { playSoundLocal, SOUND_RANGE, type SoundOptions } from "./sound";
 
 export interface Level {
@@ -252,6 +256,7 @@ class World {
     fresh.area = old.area;
     this.register(fresh);
     lvl.turfs[(old.y - 1) * lvl.width + (old.x - 1)] = fresh;
+    markTile(old.x, old.y, old.z);
     const ai = old.area.turfs.indexOf(old);
     if (ai >= 0) old.area.turfs[ai] = fresh;
     for (const c of [...old.contents]) {
@@ -294,6 +299,7 @@ class World {
     area.turfs.push(turf);
     this.register(turf);
     lvl.turfs[(y - 1) * lvl.width + (x - 1)] = turf;
+    markTile(x, y, z);
     if (this.loading) this.pendingInit.push(turf);
     else turf.initialize();
     return turf;
@@ -402,6 +408,7 @@ class World {
           (old as { destroyed: boolean }).destroyed = true;
           this.forget(old);
           lvl.turfs[(y - 1) * lvl.width + (x - 1)] = null as unknown as Turf;
+          markTile(x, y, z);
         }
         const areaType = !areaDef || areaDef.type.startsWith("/area/template_noop") ? "/area/space" : areaDef.type;
         const area = this.getArea(areaType, areaDef?.vars);
@@ -411,6 +418,7 @@ class World {
         area.turfs.push(turf);
         this.register(turf);
         lvl.turfs[(y - 1) * lvl.width + (x - 1)] = turf;
+        markTile(x, y, z);
         this.pendingInit.push(turf);
         atoms++;
         for (const a of cell) {
@@ -511,17 +519,35 @@ class World {
   }
 
   // ---- vision ----
+  /** visibleMask()'s answers, by place and size, with the grid version they were worked out at */
+  private readonly masks = new Map<string, { grid: LevelGrid; version: number; mask: Uint8Array }>();
   /**
    * Which turfs can be seen from (cx,cy) within a box of halfW x halfH: BYOND's view() (engine/view.ts). Opaque turfs
    * are visible themselves, they just hide what's behind them. Returns a Uint8Array mask, row major,
-   * (2*halfW+1) wide, top row = highest y
+   * (2*halfW+1) wide, top row = highest y. The array may be one handed out before, to anyone who asked the same:
+   * read it, never write to it
    */
   visibleMask(cx: number, cy: number, z: number, halfW: number, halfH: number, xray = false): Uint8Array {
     if (xray) return new Uint8Array((halfW * 2 + 1) * (halfH * 2 + 1)).fill(1);
-    return viewMask(halfW, halfH, (mx, my) => {
-      const t = this.turfAt(cx - halfW + mx, cy + halfH - my, z);
-      return !t || t.blocksVision;
+    // A tile with no turf blocks sight, as does one that is off the map or on a level that doesn't exist
+    const g = gridOf(z);
+    if (!g) return viewMask(halfW, halfH, () => true);
+    // The same view from the same place is the same mask, until a tile in it changes: kept, and handed out again
+    const key = `${cx},${cy},${z},${halfW},${halfH}`;
+    const version = g.versionOf(cx - halfW, cy - halfH, cx + halfW, cy + halfH);
+    const kept = this.masks.get(key);
+    if (kept && kept.grid === g && kept.version === version) return kept.mask;
+    const { tiles, w, h } = g;
+    const left = cx - halfW;
+    const top = cy + halfH;
+    const mask = viewMask(halfW, halfH, (mx, my) => {
+      const x = left + mx;
+      const y = top - my;
+      return x < 1 || y < 1 || x > w || y > h || (tiles[(y - 1) * w + (x - 1)] & (TILE_MISSING | TILE_OPAQUE)) !== 0;
     });
+    if (this.masks.size >= MASKS_KEPT) this.masks.clear();
+    this.masks.set(key, { grid: g, version, mask });
+    return mask;
   }
 
   /** Can `viewer` see `target`? (in range and not behind a wall) */
@@ -773,10 +799,13 @@ class World {
 
 export const world = new World();
 setTimerClock(() => world.time);
+setGridLevels(() => world.levels);
 // The tests don't start the Master. Game time still moves on as it would, a tick for every 50 milliseconds, with the
 // timers due by then fired, and nothing else. A busy machine that runs the clock a little late gets those ticks back;
-// time spent stuck in one long synchronous call (a boot) is lost, as a server's overrun ticks are
-if (process.env.VMSTATION_ENV === "testing") {
+// time spent stuck in one long synchronous call (a boot) is lost, as a server's overrun ticks are.
+// VMSTATION_TEST_CLOCK=0 turns it off, for what ticks the Master itself and must not have time move on behind its
+// back by the wall clock (the multicore replay scene, bench/scene.ts)
+if (process.env.VMSTATION_ENV === "testing" && process.env.VMSTATION_TEST_CLOCK !== "0") {
   const LATE_MS = 250;
   let ticked = performance.now();
   setInterval(() => {

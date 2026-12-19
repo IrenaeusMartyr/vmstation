@@ -69,7 +69,7 @@ export const clientStatTabs: ((p: Player) => StatTab[])[] = [];
 
 export function statTabsFor(p: Player): StatTab[] {
   const tabs: StatTab[] = [];
-  const status: StatTab = { name: "Status", lines: [...SSticker.statLines(), ...SSshuttle.statLines()] };
+  const status: StatTab = { name: "Status", lines: [...SSticker.statLines(p), ...SSshuttle.statLines()] };
   const mobTabs = [...(p.mob?.statTabs() ?? []), ...(p.mob ? extraStatTabs.flatMap((f) => f(p.mob!)) : [])];
   const mobStatus = mobTabs.find((t) => t.name === "Status");
   if (mobStatus) status.lines.push(...mobStatus.lines);
@@ -103,11 +103,11 @@ export function statTabsFor(p: Player): StatTab[] {
     if (t) addTab(t);
   }
   for (const t of cats.values()) if (!named(t.name)) addTab(t);
-  // listed_turf: the alt-clicked turf's contents, until you can't see it any more
+  // listed_turf: the alt-clicked turf's contents, until you are no longer beside it (TurfAdjacent(), the AI's being whether it can see it)
   const mob = p.mob;
   const t = mob?.listedTurf;
   if (mob && t) {
-    if (t.destroyed || !mob.canSee(t)) mob.listedTurf = null;
+    if (t.destroyed || !mob.turfAdjacent(t)) mob.listedTurf = null;
     else tabs.push({ name: t.name, lines: [], focus: mob.listedTurfSeq, atoms: [t, ...t.contents].filter((a) => a.invisibility <= mob.seeInvisible && a.name && a.icon).map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.iconState })) });
   }
   return tabs;

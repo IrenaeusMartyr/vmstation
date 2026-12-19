@@ -75,18 +75,9 @@ function article(name: string) {
 /** The component's add_fibers(): what you're wearing rubs off. Its item multiplier checks the component itself for
  * being an item, so it's always 1 */
 export function addFibers(a: Atom, h: Human) {
-  // atom/add_fibers(): bloodied gloves, or bare bloody hands, stain what they touch; they only get less bloody if
-  // what they touched wasn't already
-  const G = h.slots.gloves;
-  if (G instanceof Gloves) {
-    const blood = peek(G)?.bloodDNA ?? new Map<string, string>();
-    const old = blood.size;
-    if (G.transferBlood > 1 && addBloodDNA(a, blood) && blood.size > old) G.transferBlood--;
-  } else if (h.bloodyHands > 1) {
-    const blood = peek(h)?.bloodDNA ?? new Map<string, string>();
-    const old = blood.size;
-    if (addBloodDNA(a, blood) && blood.size > old) h.bloodyHands--;
-  }
+  // Only fibres. The original's atom/add_fibers(), where bloodied gloves and bare bloody hands stain what they touch,
+  // is never called: the component's add_fingerprint() calls its own add_fibers(). So touching something (clicking a
+  // floor included) leaves no blood on it
   const d = forensics(a);
   const add = (text: string, chance: number) => {
     if (prob(chance) && !d.fibers.has(text)) d.fibers.add(text);

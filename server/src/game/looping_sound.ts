@@ -98,6 +98,8 @@ export class LoopingSound extends Datum {
   extraRange: number;
   /** Straight sounds take turns on these channels, so that what's playing can be stopped for someone */
   channels: string[] = [];
+  /** Straight to an area, only those on these z-levels hear it (a storm's areas, some of which go on to other levels) */
+  zLevels: number[] | null = null;
   private played = 0;
   private timerid: TimerId | null = null;
 
@@ -158,7 +160,9 @@ export class LoopingSound extends Datum {
     for (const thing of this.outputAtoms) {
       // SEND_SOUND to an area reaches everyone in it
       if (this.direct && thing instanceof Area) {
-        for (const p of world.players) if (p.mob?.getTurf()?.area === thing) {
+        for (const p of world.players) {
+          const t = p.mob?.getTurf();
+          if (t?.area !== thing || (this.zLevels && !this.zLevels.includes(t.z))) continue;
           p.sendSound({ file: soundfile.replace(/\.ogg$/, ""), volume: this.volume, channel });
           this.onHeard(p);
         }
