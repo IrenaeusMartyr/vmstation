@@ -6,6 +6,7 @@ import { COOKIE, SEEN_COOKIE, SEEN_SECONDS, SESSION_MAX_SECONDS, SESSION_SECONDS
 import { clientIp } from "../net/client_ip";
 import { limitByAddress } from "../net/rate_limit";
 import { game } from "../game/hooks";
+import { DatabaseUnavailable } from "../database/db";
 import { log, LogCategory } from "../log";
 import { checkGuildMembership, discordScopes, GuildCheck, guildGateOn, stampGuild } from "./discord_guild";
 
@@ -35,7 +36,7 @@ export function sessionFrom(req: Request, res?: Response): Session | null {
 }
 
 /** The sign-in page's errors, by the code it is sent (the wording lives in the client, so a link can't make the page say anything) */
-const signinError = (code: "state" | "discord" | "guild" | "role" | "age") => `/signin?error=${code}`;
+const signinError = (code: "state" | "discord" | "guild" | "role" | "age" | "database") => `/signin?error=${code}`;
 
 /** A POST that a browser says came from another site is refused (forced logout, forced dev login). Requests with no Origin are not from a page */
 function sameOrigin(req: Request): boolean {
@@ -136,7 +137,8 @@ export function installAuthRoutes(app: Express) {
       res.redirect("/signin");
     } catch (e) {
       log(LogCategory.Access, `discord login failed: ${(e as Error).message}`);
-      res.redirect(signinError("discord"));
+      // no session is made on a userkey the database couldn't confirm
+      res.redirect(signinError(e instanceof DatabaseUnavailable ? "database" : "discord"));
     }
   });
 

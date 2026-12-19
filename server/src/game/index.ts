@@ -14,7 +14,8 @@ import { Mob } from "../engine/mob";
 import { settings } from "../config";
 import { info, warn, log, LogCategory } from "../log";
 import { game } from "./hooks";
-import { db } from "../database/db";
+import { db, DatabaseUnavailable } from "../database/db";
+import { messageAdmins } from "./announce";
 import { Subsystem, Master } from "../controllers/master";
 import { SSeconomy } from "./economy";
 import type { Player } from "../net/player";
@@ -822,14 +823,29 @@ export async function bootGame() {
 game.scheduleInfo = () => scheduleInfo();
 game.validTimezone = validTimezone;
 game.checkBan = async (userkey, ip, key = userkey, isAdmin = false, discordId) => {
-  const refused = await isBanned(key, userkey, ip, isAdmin, discordId);
-  if (refused) return refused.desc;
-  return panicBunkerRefuses({ key, userkey }, isAdmin);
+  try {
+    const refused = await isBanned(key, userkey, ip, isAdmin, discordId);
+    if (refused) return refused.desc;
+    return await panicBunkerRefuses({ key, userkey }, isAdmin);
+  } catch (e) {
+    if (!(e instanceof DatabaseUnavailable)) throw e;
+    // Nobody is let in on a ban list that couldn't be read
+    log(LogCategory.Access, `Failed Login: ${key} - the database didn't answer the ban check`);
+    messageAdmins(`${key} couldn't join: the database didn't answer the ban check.`);
+    return "The server can't check its ban list right now. Try again in a moment.";
+  }
 };
 
 game.banInfo = async (userkey, ip, discordId) => {
-  // The server ban that turns the connection away (on the Discord account, the userkey or the address), else a cluwne ban
-  const b = (await db.bansMatching(userkey, ip || null, null, "Server", discordId))[0] ?? (await db.activeBans(userkey, undefined, discordId)).find((x) => x.kind === "cluwne");
+  // The server ban that turns the connection away (on the Discord account, the userkey or the address), else a cluwne
+  // ban. Only shown on the web pages: the join's own check (checkBan) refuses when the database doesn't answer
+  let b;
+  try {
+    b = (await db.bansMatching(userkey, ip || null, null, "Server", discordId))[0] ?? (await db.activeBans(userkey, undefined, discordId)).find((x) => x.kind === "cluwne");
+  } catch (e) {
+    if (e instanceof DatabaseUnavailable) return null;
+    throw e;
+  }
   if (!b) return null;
   return { reason: b.reason, expires: b.expires, admin: b.aUserkey, bannedAt: b.bantime, kind: b.kind === "cluwne" ? "cluwne" : "server" };
 };

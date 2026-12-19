@@ -8,6 +8,7 @@ import { secret, settings, DATA } from "../config";
 import { ipGroup } from "../net/client_ip";
 import { info, warn } from "../log";
 import { readJson } from "../util/json";
+import { setTimeout as sleep } from "node:timers/promises";
 
 type Row = Record<string, any>;
 
@@ -282,6 +283,18 @@ function renameLegacyKeys(v: any): any {
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [Object.hasOwn(LEGACY_FIELDS, k) ? LEGACY_FIELDS[k] : k, renameLegacyKeys(x)]));
 }
 
+/**
+ * A query whose answer decides who gets in, or what is written over, failed. query() reads a failure as "no rows",
+ * which there would mean no ban, no such player or no saved character: these callers refuse instead of guessing
+ */
+export class DatabaseUnavailable extends Error {
+  constructor() {
+    super("the database is not answering");
+  }
+}
+/** loadPrefs()'s answer when the saved preferences are there but can't be read: nothing may be saved over them */
+export const PREFS_UNREADABLE = Symbol("preferences unreadable");
+
 class Database {
   pool: mysql.Pool | null = null;
   /** Memory fallbacks when the db is off */
@@ -311,6 +324,10 @@ class Database {
     return `\`${settings.database.prefix}${name}\``;
   }
 
+  /** How long a boot waits for an enabled database before giving up, so the service manager starts it again */
+  connectAttempts = 12;
+  connectRetryMs = 5000;
+
   async init() {
     fs.mkdirSync(path.join(RUNTIME, "prefs"), { recursive: true });
     this.loadMemory();
@@ -318,7 +335,13 @@ class Database {
       info("database is disabled in settings; using JSON file storage");
       return;
     }
-    if (!(await this.connect())) warn(`couldn't connect to the database (${this.errorMsg}). falling back to file storage`);
+    // An enabled database is never swapped for the file store at boot: it has none of the bans, and hands out
+    // userkeys the database gave to other accounts. Wait for it, then stop and let the service manager try again
+    for (let attempt = 1; !(await this.connect()); attempt++) {
+      if (attempt >= this.connectAttempts) throw new Error(`couldn't connect to the database (${this.errorMsg}) after ${this.connectAttempts} tries; not starting on the file store`);
+      warn(`couldn't connect to the database (${this.errorMsg}), trying again in ${this.connectRetryMs / 1000}s (${attempt}/${this.connectAttempts})`);
+      await sleep(this.connectRetryMs);
+    }
   }
 
   /** SSdbcore.failed_connections */
@@ -500,7 +523,7 @@ class Database {
       // A dev login's id is its key
       if (discordId.startsWith("dev:")) return wanted;
       // The file store keeps the same promise the database does: one Discord account to a userkey. Two usernames
-      // that boil down to the same key (m.att and matt_) are not the same player
+      // that boil down to the same key (b.ob and bob_) are not the same player
       for (const [userkey, id] of this.memPlayerDiscord) if (id === discordId) return userkey;
       let userkey = wanted;
       for (let i = 2; this.memPlayerDiscord.has(userkey); i++) userkey = `${wanted}${i}`;
@@ -509,13 +532,18 @@ class Database {
       this.saveMemory();
       return userkey;
     }
-    const existing = await this.query(`SELECT userkey FROM ${this.t("player")} WHERE discord_id = ?`, [discordId]);
-    if (existing[0]) return existing[0].userkey;
-    // userkey taken by someone else? Stick numbers on it until its free
-    let userkey = wanted;
-    for (let i = 2; (await this.query(`SELECT 1 FROM ${this.t("player")} WHERE userkey = ?`, [userkey])).length; i++) userkey = `${wanted}${i}`;
-    await this.exec(`INSERT INTO ${this.t("player")} (userkey, discord_id, display_name, firstseen, lastseen) VALUES (?, ?, ?, NOW(), NOW())`, [userkey, discordId, displayName]);
-    return userkey;
+    // The key is only handed out once the row that says it is this account's has been read back: a lookup that
+    // failed is not "nobody has it", and another first sign-in may take the same key between the look and the
+    // INSERT (both keys are unique, so that INSERT fails and the next look finds whose it is)
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const existing = await this.mustQuery(`SELECT userkey FROM ${this.t("player")} WHERE discord_id = ?`, [discordId]);
+      if (existing[0]) return existing[0].userkey;
+      // userkey taken by someone else? Stick numbers on it until its free
+      let userkey = wanted;
+      for (let i = 2; (await this.mustQuery(`SELECT 1 FROM ${this.t("player")} WHERE userkey = ?`, [userkey])).length; i++) userkey = `${wanted}${i}`;
+      await this.tryExec(`INSERT INTO ${this.t("player")} (userkey, discord_id, display_name, firstseen, lastseen) VALUES (?, ?, ?, NOW(), NOW())`, [userkey, discordId, displayName]);
+    }
+    throw new DatabaseUnavailable();
   }
 
   async touchPlayer(userkey: string, discordId: string, name: string, ip: string, rank: string | null, roundId: number) {
@@ -545,9 +573,11 @@ class Database {
   /** client.player_age: the days since the userkey was first seen, -1 if it never connected before, null without a database */
   async playerAge(userkey: string): Promise<number | null> {
     if (!this.pool) return null;
-    const r = await this.query(`SELECT DATEDIFF(NOW(), firstseen) AS days, lastseen_round_id AS round FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
-    // Signing in with Discord adds the player before they first connect
-    return r[0]?.round == null ? -1 : Number(r[0].days);
+    // Signing in with Discord adds the player before they first connect, so a connection on record is what says
+    // they have been here (lastseen_round_id is 0 both before the first connection and in the first lobby)
+    if (!(await this.connectedBefore(userkey))) return -1;
+    const r = await this.query(`SELECT DATEDIFF(NOW(), firstseen) AS days FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
+    return r[0] ? Number(r[0].days) : -1;
   }
 
   /** client.related_accounts_ip: the other userkeys that have connected from this address */
@@ -568,22 +598,26 @@ class Database {
     if (this.pool) await this.exec(`INSERT INTO ${this.t("ipintel")} (ip, intel) VALUES (?, ?) ON DUPLICATE KEY UPDATE intel = VALUES(intel), date = NOW()`, [ip, intel]);
   }
 
-  async loadPrefs(userkey: string): Promise<Record<string, unknown> | null> {
+  /** The saved preferences, null for a player with none, or PREFS_UNREADABLE when they are there but can't be read */
+  async loadPrefs(userkey: string): Promise<Record<string, unknown> | null | typeof PREFS_UNREADABLE> {
     if (this.pool) {
-      const r = await this.query(`SELECT preferences FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
-      if (r[0]?.preferences) {
-        try {
-          return JSON.parse(r[0].preferences);
-        } catch {
-          return null;
-        }
+      const r = await this.tryQuery(`SELECT preferences FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
+      if (!r) return PREFS_UNREADABLE;
+      if (!r[0]?.preferences) return null;
+      try {
+        return JSON.parse(r[0].preferences);
+      } catch {
+        warn(`the saved preferences of ${userkey} are not valid JSON`);
+        return PREFS_UNREADABLE;
       }
-      return null;
     }
+    const file = path.join(RUNTIME, "prefs", `${userkey}.json`);
+    if (!fs.existsSync(file)) return null;
     try {
-      return readJson(path.join(RUNTIME, "prefs", `${userkey}.json`));
-    } catch {
-      return null;
+      return readJson(file);
+    } catch (e) {
+      warn(`the saved preferences of ${userkey} can't be read: ${(e as Error).message}`);
+      return PREFS_UNREADABLE;
     }
   }
 
@@ -683,7 +717,7 @@ class Database {
         .filter((b) => (b.role ?? (b.kind === "server" ? "Server" : null)) === role && (this.banOn(b, userkey, discordId) || this.ipCovers(b.ip, ip) || (computerid && b.computerid === computerid)) && this.banActive(b))
         .sort((a, b) => b.bantime - a.bantime);
     }
-    const rows = await this.query(
+    const rows = await this.mustQuery(
       // an IPv6 player: every IPv6 ban is fetched and matched on its /64 here, as addresses are stored the way they were typed
       `SELECT * FROM ${this.t("ban")} WHERE role = ? AND (userkey = ? OR discord_id = ? OR ip = ? OR computerid = ? OR (? AND ip LIKE '%:%')) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW()) ORDER BY bantime DESC`,
       [role, userkey, discordId, ip, computerid, !!ip && ip.includes(":")],
@@ -809,7 +843,7 @@ class Database {
     const now = Date.now();
     const discordId = knownDiscordId ?? (await this.discordIdFor(userkey));
     if (!this.pool) return this.memBans.filter((b) => (this.banOn(b, userkey, discordId) || (this.ipCovers(b.ip, ip) && b.kind === "server")) && !b.unbannedTime && (!b.expires || b.expires > now));
-    const rows = await this.query(
+    const rows = await this.mustQuery(
       `SELECT * FROM ${this.t("ban")} WHERE (userkey = ? OR discord_id = ? OR (? IS NOT NULL AND kind = 'server' AND (ip = ? OR (? AND ip LIKE '%:%')))) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
       [userkey, discordId, ip ?? null, ip ?? null, !!ip && ip.includes(":")],
     );
@@ -858,6 +892,12 @@ class Database {
       warn(`sql error: ${(e as Error).message} in ${sql.slice(0, 120)}`);
       return null;
     }
+  }
+  /** tryQuery() for the answers that decide who gets in: a failure throws DatabaseUnavailable */
+  private async mustQuery<T = Row>(sql: string, params: unknown[] = []): Promise<T[]> {
+    const rows = await this.tryQuery<T>(sql, params);
+    if (!rows) throw new DatabaseUnavailable();
+    return rows;
   }
   private async tryExec(sql: string, params: unknown[] = []): Promise<mysql.ResultSetHeader | null> {
     return (await this.tryQuery(sql, params)) as unknown as mysql.ResultSetHeader | null;
@@ -1410,9 +1450,14 @@ class Database {
     return true;
   }
 
+  /** Whether the userkey has ever connected: signing in alone, which adds the player, doesn't count */
   async playerSeen(userkey: string): Promise<boolean> {
-    if (!this.pool) return this.memPlayers.has(userkey);
-    return (await this.query(`SELECT userkey FROM ${this.t("player")} WHERE userkey = ?`, [userkey])).length > 0;
+    if (!this.pool) return this.memPlayerIps.has(userkey);
+    return this.connectedBefore(userkey);
+  }
+  /** A connection of the userkey's on record. A failed lookup throws: the panic bunker doesn't take it for "never" */
+  private async connectedBefore(userkey: string): Promise<boolean> {
+    return (await this.mustQuery(`SELECT 1 FROM ${this.t("connection_log")} WHERE userkey = ? LIMIT 1`, [userkey])).length > 0;
   }
   /** The display name ("byond_key") a userkey last connected with, or null */
   async playerKey(userkey: string): Promise<string | null> {

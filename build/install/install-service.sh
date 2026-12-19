@@ -75,6 +75,10 @@ chmod 0750 "$PREFIX/logs" "$PREFIX/server/data/runtime"
 install -m 0640 -o root -g "$USER_NAME" "$SRC/.env" "$PREFIX/.env"
 if [ -f "$SRC/.env.local" ]; then
   install -m 0640 -o root -g "$USER_NAME" "$SRC/.env.local" "$PREFIX/.env.local"
+elif [ -f "$PREFIX/.env.local" ]; then
+  # The one already installed (and maybe edited in place) is kept: the chown above took it from the service's group
+  chown root:"$USER_NAME" "$PREFIX/.env.local"
+  chmod 0640 "$PREFIX/.env.local"
 fi
 
 # Which commit this is, for build/install/update-server.sh. The checkout may belong to somebody else than root

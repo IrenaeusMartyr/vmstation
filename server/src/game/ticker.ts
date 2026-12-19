@@ -201,9 +201,33 @@ class TickerSubsystem extends Subsystem {
     for (const p of world.players) if (p.inLobby && p.connected) p.send(S2C.lobby, this.lobbyPacket(p));
   }
 
+  /**
+   * setup(): the round's setup, which can't be left half done in "setup", where the ticker waits for ever. If it
+   * throws before anyone is on the station, everyone goes back to the lobby; after that the round goes on
+   */
   async setupRound() {
     this.phase = "setup";
     const ready = [...world.players].filter((p) => p.inLobby && p.ready && p.connected);
+    try {
+      await this.setupRoundSteps(ready);
+    } catch (e) {
+      const why = (e as Error).stack ?? String(e);
+      log(LogCategory.Game, `setting up round ${this.roundId} failed: ${why}`);
+      messageAdminsHtml(`<span class='adminnotice'>Setting up the round failed: ${escapeHtml((e as Error).message ?? String(e))}</span>`);
+      if (ready.some((p) => !p.inLobby)) {
+        this.phase = "playing";
+        this.setupDone = true;
+        this.broadcastLobby();
+        return;
+      }
+      world.broadcast("<b>Error setting up the round.</b> Reverting to pre-game lobby.");
+      this.mode?.qdel();
+      this.mode = null;
+      this.revertToLobby(ready);
+    }
+  }
+
+  private async setupRoundSteps(ready: Player[]) {
     this.totalPlayersReady = ready.length;
     // new_player/Login(): every readied player has a mind for the mode to give roles to
     for (const p of ready) {
@@ -487,19 +511,24 @@ class TickerSubsystem extends Subsystem {
     log(LogCategory.Game, `round ${this.roundId} ended: ${reason}`);
     toggleOoc(true);
     toggleDooc(true);
-    // round_end_events, then declare_completion() (game/roundend.ts)
-    world.events.emit("roundEnd");
-    world.events.emit("declareCompletion");
-    // SSpersistence.CollectData()
-    if (this.mode?.allowPersistenceSave ?? true) {
-      if (this.mode) collectRoundtype(this.mode.configTag);
-      world.events.emit("collectData");
-    }
-    db.endRound(this.roundId).catch(() => {});
+    // The reboot is set first: nothing that goes wrong below keeps the server in "ending"
     globalProc.addTimer(() => {
       this.readyForReboot = true;
       this.standardReboot();
     }, 50);
+    // round_end_events, then declare_completion() (game/roundend.ts)
+    emitEach("roundEnd");
+    emitEach("declareCompletion");
+    // SSpersistence.CollectData()
+    if (this.mode?.allowPersistenceSave ?? true) {
+      try {
+        if (this.mode) collectRoundtype(this.mode.configTag);
+      } catch (e) {
+        log(LogCategory.Game, `saving the round type failed: ${(e as Error).stack ?? e}`);
+      }
+      emitEach("collectData");
+    }
+    db.endRound(this.roundId).catch(() => {});
   }
 
   /** standard_reboot() */
@@ -589,6 +618,17 @@ class TickerSubsystem extends Subsystem {
   }
 }
 
+
+/** Each listener of a round-end event on its own: one that throws is logged and the others still run */
+function emitEach(event: string) {
+  for (const listener of world.events.listeners(event)) {
+    try {
+      (listener as () => void)();
+    } catch (e) {
+      log(LogCategory.Game, `a ${event} listener failed: ${(e as Error).stack ?? e}`);
+    }
+  }
+}
 export const SSticker = Master.add(new TickerSubsystem());
 Living.hasRoundStarted = () => SSticker.hasRoundStarted();
 Living.checkWin = () => void SSticker.mode?.checkWin();

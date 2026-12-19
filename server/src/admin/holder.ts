@@ -101,7 +101,7 @@ type Identity = { userkey: string; discordId: string; username?: string };
 
 /**
  * Whether a datum is this person's. An admin named in the settings is named by Discord id, or by their exact Discord
- * username: never by userkey, which is the username with its punctuation taken out (m.att and matt_ are both "matt"),
+ * username: never by userkey, which is the username with its punctuation taken out (b.ob and bob_ are both "bob"),
  * and an entry that is all digits is an id and never a username. Every other datum (the database's, the Permissions
  * Panel's, the console's op) is keyed by userkey, which belongs to one Discord account.
  */

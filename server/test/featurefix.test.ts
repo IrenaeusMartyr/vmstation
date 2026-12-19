@@ -629,7 +629,8 @@ test("featurefix", async () => {
     assert.ok(!data.verbs.some((v: any) => v.name === "adminwho"), "player verbs aren't admin verbs");
     const target = world.spawn<any>("/mob/living/carbon/human", here);
     target.userkey = "ff_target";
-    handleInput(A, C2S.ui, { id: "adminverbs:panel", action: "invoke", params: { verb: "cmd_admin_godmode", id: target.id } });
+    // with the token the panel's data carries, as the client sends it
+    handleInput(A, C2S.ui, { id: "adminverbs:panel", action: "invoke", params: { verb: "cmd_admin_godmode", id: target.id, admin_token: data.adminToken } });
     await passTime(0.5);
     assert.ok(target.hasTrait(Trait.Godmode), "run on the target without asking");
     const nobody: any = new Player("ff_nobody", "FF Nobody", "ff-discord-nobody", null, null as any);

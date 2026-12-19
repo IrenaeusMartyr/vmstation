@@ -237,16 +237,23 @@ const fromFiles = new Set<string>();
  * Loads .env, then .env.<environment>, then .env.local from the repository root into process.env, the way
  * dotenv-flow does it: later files win, and a variable set in the real environment beats every file.
  */
-function loadEnvFiles(environment: string) {
+export function loadEnvFiles(environment: string, root = ROOT) {
   const merged: Record<string, string> = {};
   for (const name of [".env", `.env.${environment}`, ".env.local", `.env.${environment}.local`]) {
-    const file = path.join(ROOT, name);
+    const file = path.join(root, name);
     if (!fs.existsSync(file)) continue;
     try {
       Object.assign(merged, parseEnv(fs.readFileSync(file, "utf8")));
     } catch (e) {
       throw new Error(`The settings file ${file} could not be read: ${(e as Error).message}`);
     }
+  }
+  // A setting taken out of the files since they were last read is gone again, not kept at its old value (a removed
+  // comms key or proxy address would otherwise stay in force until a restart)
+  for (const k of fromFiles) {
+    if (k in merged) continue;
+    delete process.env[k];
+    fromFiles.delete(k);
   }
   for (const [k, v] of Object.entries(merged)) {
     if (process.env[k] !== undefined && !fromFiles.has(k)) continue;

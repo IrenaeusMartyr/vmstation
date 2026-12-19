@@ -210,7 +210,9 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
   then set `VMSTATION_DB_ENABLED=true`. To bring an existing database up to date, import `server/database/schema.sql`
   again: it only adds tables and columns and renames some (revision 1.3 renamed every `ckey` column to `userkey`, 1.4 added
   the table of VPN answers). The installation wizard and `update-server.sh` do that themselves. With the database off the game still runs (bans, playtime and
-  polls go to `server/data/runtime/memory-db.json`, prefs to json files).
+  polls go to `server/data/runtime/memory-db.json`, prefs to json files). With it on, the server waits a minute for it at
+  boot and then exits for the service to start it again; it never runs on the files in its place, and nobody signs in
+  or joins while the database doesn't answer.
 * **Old rounds:** nothing is deleted unless you ask for it. `VMSTATION_DB_RETENTION_DAYS` and `VMSTATION_DB_RETENTION_ROUNDS`
   say how many days, or how many of the newest rounds, to keep the log folders and the database's records for (rounds,
   deaths, statistics, population, connections). With both, whatever is past either goes. Bans, notes, characters,

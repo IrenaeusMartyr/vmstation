@@ -9,14 +9,19 @@ understand is kept as a `/* DM: ... */` comment for the manual pass, which must 
 
 Usage: python3 dm_reagents.py <file.dm> <base type> <base class> [known class=path ...] > out.ts
   e.g. python3 dm_reagents.py medicine_reagents.dm /datum/reagent/medicine MedicineReagent
+The original's source is read from ../vmstation-original beside this repository, or from $VMSTATION_ORIGINAL.
 The output uses tabs; pipe it through `sed 's/\t/  /g'` and run ts_tidy.py on the result.
 """
+import os
 import re
 import sys
 from collections import OrderedDict
 
-TRAITS_DM = "/home/matt/Desktop/vmstation-original/code/__DEFINES/traits.dm"
-TRAITS_TS = "/home/matt/Desktop/vmstation/server/src/engine/traits.ts"
+# The repository holding this script, and the original's checkout beside it (or where VMSTATION_ORIGINAL says).
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+ORIGINAL = os.environ.get("VMSTATION_ORIGINAL") or os.path.join(os.path.dirname(REPO), "vmstation-original")
+TRAITS_DM = os.path.join(ORIGINAL, "code", "__DEFINES", "traits.dm")
+TRAITS_TS = os.path.join(REPO, "server", "src", "engine", "traits.ts")
 
 # DM proc -> (TS method, parameter list, return type, how super is called)
 PROCS = {

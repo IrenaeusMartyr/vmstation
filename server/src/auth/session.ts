@@ -41,7 +41,7 @@ export function toUserkey(name: string) {
 }
 
 /** What rank does this person have? VMSTATION_ADMINS names an admin by Discord id, or by their exact Discord username.
- *  Never by userkey (the username without its punctuation: m.att and matt_ are both "matt"), and a name that is all
+ *  Never by userkey (the username without its punctuation: b.ob and bob_ are both "bob"), and a name that is all
  *  digits is an id, never a username. On a testing server every dev login gets auth.devLoginRank */
 export function rankFor(s: { discordId: string; username?: string; userkey: string }, users: Record<string, string>): string | null {
   for (const [name, rank] of Object.entries(users)) {

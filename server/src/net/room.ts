@@ -206,7 +206,16 @@ export class StationRoom extends Room {
       player.username = session.username ?? "";
       associateOnLogin(player, devRank);
       playersByUserkey.set(session.userkey, player);
-      await game.loadPlayer(player);
+      // The address first: loading the player records the connection with it
+      player.ip = ip;
+      try {
+        await game.loadPlayer(player);
+      } catch (e) {
+        // A player whose bans or records couldn't be read doesn't join, and leaves nothing half made behind
+        playersByUserkey.delete(session.userkey);
+        log(LogCategory.Access, `${session.userkey} couldn't join: ${(e as Error).message}`);
+        throw new Error("the server can't read your records right now. try again in a moment");
+      }
     }
     player.ip = ip;
     guildStamps.set(player, session.guildCheckedAt ?? 0);

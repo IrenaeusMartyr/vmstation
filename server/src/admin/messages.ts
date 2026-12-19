@@ -73,7 +73,8 @@ export async function createMessage(p: Player | null, type: MessageType, o: Crea
     const newKey = await prompts.text(user, "Enter a key or userkey", `Who would you like to create a ${type} for?`, 32);
     if (!newKey) return;
     const newUserkey = userkeyOf(newKey);
-    if (!(await db.playerSeen(newUserkey))) {
+    // a lookup that failed asks too
+    if (!(await db.playerSeen(newUserkey).catch(() => false))) {
       const answer = await prompts.alert(user, `${newKey}/(${newUserkey}) has not been seen before, are you sure you want to create a ${type} for them?`, "Unknown userkey", ["Yes", "No", "Cancel"]);
       if (answer !== "Yes") return;
     }

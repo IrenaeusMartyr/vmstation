@@ -365,3 +365,9 @@ Welcome to /vm/station!
 - **tweak** a sign-in lasts at most 30 days.
 - **bugfix** the player panel's and runtime viewer's VV links open again.
 - **rscadd** the drone shell dispenser can be built: a new research node, Drone Fabrication, beside Artificial Intelligence, unlocks its board at the circuit imprinter (two matter bins, a manipulator and a sheet of glass). a screwdriver opens its panel, and a crowbar then takes it apart; with the panel shut the crowbar still takes out its metal and glass.
+- **bugfix** players' addresses are recorded again, so bans and the related-accounts check have them.
+- **bugfix** the panic bunker turns new accounts away, and admins hear of first connections again.
+- **tweak** when the database doesn't answer, nobody signs in or joins, instead of skipping the ban check or taking someone else's name; a server with the database on waits for it at boot instead of running without it.
+- **bugfix** saved characters that can't be read are no longer overwritten with a random one.
+- **bugfix** a round that fails to set up goes back to the lobby instead of hanging, and the round's end always reboots.
+- **bugfix** reloading the settings forgets ones taken out of the files; reinstalling keeps the service able to read its settings.

@@ -35,6 +35,7 @@ async function main() {
     guild: cfg.guildInvite ? "Only members of our Discord server can play here. Join it with the invite link below, then sign in again." : "Only members of our Discord server can play here.",
     role: "You need the required role in our Discord server to play here.",
     age: "Your Discord account is too new to play here. Try again when it is older.",
+    database: "The server can't reach its records right now. Try again in a moment.",
   };
   const code = params.get("error");
   const error = code ? errors[code] ?? "Sign-in failed. Try again." : null;

@@ -410,7 +410,7 @@ VMSTATION_DB_PASSWORD=<the password it printed>
 </pre>
 
 </li>
-<li> Restart the server. If the database can't be reached it says so in the log as it starts, and carries on with the file instead.
+<li> Restart the server. If the database can't be reached it says so in the log as it starts and tries again for a minute; then it stops, and the service starts it again a few seconds later. It never carries on with the file in its place: the file has none of the database's bans. While the database is on and doesn't answer, nobody can sign in or join, and a player whose saved characters can't be read plays on a random one without it being saved over them.
 </li></ol>
 <p>If the database is on another machine, set VMSTATION_DB_HOST and VMSTATION_DB_PORT too. The tables are the original's, with the original's SS13_ prefix.
 </p><p><b>Updating an older database:</b> run <tt>build/setup-db.sh</tt> again with the same user and password (or import <tt>server/database/schema.sql</tt> yourself as the database's root: the game's own user is not allowed to). It only adds and renames columns, and never deletes what is there.

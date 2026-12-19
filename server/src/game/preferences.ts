@@ -14,7 +14,8 @@ import {
 } from "../net/player";
 import { escapeHtml as e } from "../engine/atom";
 import { world } from "../engine/world";
-import { db } from "../database/db";
+import { db, PREFS_UNREADABLE } from "../database/db";
+import { messageAdmins } from "./announce";
 import { CUSTOM_NAMES, CustomNameId, getDefaultName, MAX_NAME_LEN, rejectBadName } from "./mobs/naming";
 import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
@@ -93,8 +94,19 @@ function characterOf(prefs: Preferences): Character {
 function gameOf(prefs: Preferences): Record<string, unknown> {
   return Object.fromEntries(Object.entries(prefs).filter(([k]) => !isCharacterKey(k)).map(([k, v]) => [k, structuredClone(v)]));
 }
+/** The players whose saved preferences couldn't be read this time: what they change is kept for the round, and
+ *  nothing is saved over the savefile that is still there */
+const unreadable = new WeakSet<Player>();
+/** Told so once a round */
+const toldUnreadable = new WeakSet<Player>();
 function write(p: Player, S: Savefile) {
   savefiles.set(p, S);
+  if (unreadable.has(p)) {
+    if (!p.connected || toldUnreadable.has(p)) return;
+    toldUnreadable.add(p);
+    p.toChat("<span class='warning'>Your saved preferences couldn't be read this time, so nothing is saved over them this round. Try Load later, or tell an admin.</span>");
+    return;
+  }
   void db.savePrefs(p.userkey, S);
 }
 
@@ -259,7 +271,12 @@ export function savePaiPersonality(p: Player, personality: NonNullable<Preferenc
 
 /** /datum/preferences/New(): the savefile, or a random character saved as the first */
 export async function loadPrefs(p: Player) {
-  const saved = (await db.loadPrefs(p.userkey)) as Savefile | null;
+  const read = await db.loadPrefs(p.userkey);
+  if (read === PREFS_UNREADABLE) {
+    unreadable.add(p);
+    messageAdmins(`The saved preferences of ${p.userkey} couldn't be read; they play this round on a random character, and nothing is saved over the savefile.`);
+  } else unreadable.delete(p);
+  const saved = read === PREFS_UNREADABLE ? null : (read as Savefile | null);
   p.prefs = defaultPreferences(p.key);
   const names = (p.prefs.customNames = {} as Record<string, string>);
   for (const id of Object.values(CustomNameId)) names[id] = getDefaultName(id, p.prefs.gender);
@@ -859,7 +876,9 @@ function setQuirks(p: Player) {
 
 /** The bancheck link: the newest ban on that role, as the original tells it */
 async function bancheck(p: Player, role: string) {
-  const bans = (await db.activeBans(p.userkey, p.ip)).filter((b) => b.kind === "role" && b.role === role).sort((a, b) => b.id - a.id);
+  const all = await db.activeBans(p.userkey, p.ip).catch(() => null);
+  if (!all) return p.toChat("<span class='warning'>The ban list can't be read right now.</span>");
+  const bans = all.filter((b) => b.kind === "role" && b.role === role).sort((a, b) => b.id - a.id);
   const ban = bans[0];
   if (!ban) return;
   const expires = ban.expires
@@ -1352,8 +1371,15 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
         saveCharacter(p);
         break;
       case "load": {
-        const S = (await db.loadPrefs(p.userkey)) as Savefile | null;
+        const read = await db.loadPrefs(p.userkey);
+        if (read === PREFS_UNREADABLE) {
+          p.toChat("<span class='warning'>Your saved preferences still can't be read.</span>");
+          break;
+        }
+        const S = read as Savefile | null;
         if (S) {
+          // read at last: saving works again
+          unreadable.delete(p);
           savefiles.set(p, S);
           loadPreferences(p, S);
           loadCharacter(p);
