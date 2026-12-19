@@ -31,6 +31,13 @@ import { TimerId } from "../engine/datum";
 
 /** What besides mobs the data HUDs tag: mechs, electrified airlocks and launchpads */
 const HUD_TYPES = ["/obj/mecha", "/obj/machinery/door/airlock", "/obj/machinery/launchpad"];
+const hudTypeCache = new Map<string, boolean>();
+/** Whether the data HUDs tag a type (HUD_TYPES), kept per type */
+function hudTyped(type: string): boolean {
+  let hit = hudTypeCache.get(type);
+  if (hit === undefined) hudTypeCache.set(type, (hit = HUD_TYPES.some((t) => type.startsWith(t))));
+  return hit;
+}
 export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
 export const VIEW_HALF_H = 7;
 
@@ -43,6 +50,26 @@ interface Known {
    *  the edge of space */
   shift: number;
   shiftY: number;
+  /** The last frame it was seen in (Player.frameNo) */
+  at: number;
+}
+
+/**
+ * What a player's frame found on one tile, so that the next frame, if the tile hasn't changed (Turf.viewVersion), need
+ * not ask its atoms again. Atoms whose sending can change with nothing on the tile changing are asked every frame:
+ * mobs and what the data HUDs tag (their HUD icons) and anything only some can see (visibleTo())
+ */
+interface TileScan {
+  /** The frame it was last scanned or found unchanged in */
+  frame: number;
+  version: number;
+  inSight: boolean;
+  /** What was sent and is asked nothing more while the tile is unchanged */
+  steady: Known[];
+  /** What is asked every frame, in the tile's order */
+  asked: Atom[];
+  /** Whether anything steady was let through: a tile out of sight shows then */
+  shown: boolean;
 }
 
 /** The backbag preferences (GLOB.backbaglist) */
@@ -518,6 +545,10 @@ export class Player {
   ip = "";
 
   private known = new Map<number, Known>();
+  /** buildFrame(): which frame this is, what the last frames found on each tile, and what they were found with */
+  private frameNo = 0;
+  private tileScans = new Map<number, TileScan>();
+  private lastScanKey: string | null = null;
   /** Whether an atom is on this client's map (it was sent and not taken back): what BYOND lets you click */
   onScreen(a: Atom): boolean {
     return this.known.has(a.id);
@@ -717,6 +748,7 @@ export class Player {
   resetView() {
     // Everything is sent afresh. What the new view doesn't hold is still taken off the client's map, by buildFrame()
     for (const k of this.known.values()) k.shift = NaN;
+    this.tileScans.clear();
     this.knownHuds.clear();
     this.lastEye = "";
     this.lastLightingAlpha = -1;
@@ -814,7 +846,8 @@ export class Player {
     const update: FramePacket["update"] = [];
     const move: AtomMove[] = [];
     const remove: number[] = [];
-    const seen = new Set<number>();
+    // An atom seen this frame has its known entry stamped with it; what isn't stamped by the end is taken back
+    const frameNo = ++this.frameNo;
     const mob = this.mob;
     const huds: Record<number, Overlay[]> = {};
     /** The looping animations of what was just added, played once the frame has put it on the map */
@@ -862,10 +895,10 @@ export class Player {
         if (sight & BLIND && !piped && a !== mob.eye && !(a.isTurf() ? sight & SEE_TURFS : (a as Partial<Mob>).isMob?.() ? sight & SEE_MOBS : sight & SEE_OBJS)) return false;
         const tr = a.invisibility > seeInvis && trayed(a) && !piped;
         if (a.invisibility > seeInvis && !tr && !piped) return false;
-        if (seen.has(a.id)) return true;
-        seen.add(a.id);
+        const k = this.known.get(a.id);
+        if (k?.at === frameNo) return true;
         // med/sec hud icons, only sent when they change
-        const hudded = (a as Partial<Mob>).isMob?.() || HUD_TYPES.some((t) => a.type.startsWith(t));
+        const hudded = (a as Partial<Mob>).isMob?.() || hudTyped(a.type);
         if (hudded || marks?.has(a) || this.images.has(a) || this.knownHuds.has(a.id)) {
           const ov = [...((hudded && game.hudOverlays(mob, a)) || []), ...(marks?.get(a) ?? []), ...(this.images.get(a) ?? [])];
           const key = ov.length ? JSON.stringify(ov) : "";
@@ -875,7 +908,6 @@ export class Player {
             else this.knownHuds.delete(a.id);
           }
         }
-        const k = this.known.get(a.id);
         // Something that has gone between the view, a picture-in-picture window and the edge of space is sent afresh
         if (!k || k.shift !== shift || k.shiftY !== shiftY) {
           const snap = (tr ? ghostly(look(a)) : look(a)) as AtomSnapshot;
@@ -888,9 +920,10 @@ export class Player {
           add.push(snap);
           const anim = (a as Atom & { loopAnimation?: FxPacket | null }).loopAnimation;
           if (anim) animations.push(anim);
-          this.known.set(a.id, { v: a.appearanceVersion, mv: (a as Movable).moveVersion ?? 0, x: snap.x, y: snap.y, shift, shiftY });
+          this.known.set(a.id, { v: a.appearanceVersion, mv: (a as Movable).moveVersion ?? 0, x: snap.x, y: snap.y, shift, shiftY, at: frameNo });
           return true;
         }
+        k.at = frameNo;
         if (k.v !== a.appearanceVersion) {
           k.v = a.appearanceVersion;
           update.push({ id: a.id, ...(tr ? ghostly(look(a)) : look(a)) });
@@ -913,6 +946,48 @@ export class Player {
       const camStatic = game.cameraStatic(mob);
       const obscured = camStatic?.obscured ?? null;
       let staticStr = "";
+      // Only by the edge of a level can a tile show the level beyond (mirageTurf())
+      const level = world.level(eye.z);
+      const nearEdge = !level || x0 <= TRANSITIONEDGE + 1 || yTop - w + 1 <= TRANSITIONEDGE + 1 || x0 + w - 1 >= level.width - TRANSITIONEDGE || yTop >= level.height - TRANSITIONEDGE;
+      // A tile unchanged since the last frame found its atoms is not asked again (TileScan), while nothing else that
+      // decides what is sent has changed: who looks, how, and from where. Not kept for the rare views that send more
+      // than the tiles in view or a tile's atoms differently: by the edge of a level, through camera static, with a
+      // picture-in-picture window, a t-ray scanner, pipes shown, diagnostic marks or client images
+      const keep = !nearEdge && !camStatic && !tray && !this.pictures.size && !mob.pipesShown.size && !marks && !this.images.size;
+      const scanKey = keep ? `${mob.id},${mob.eye?.id ?? 0},${sight},${seeInvis},${eye.z}` : null;
+      if (scanKey !== this.lastScanKey) {
+        this.lastScanKey = scanKey;
+        this.tileScans.clear();
+      }
+      const scans = this.tileScans;
+      /** Ask a tile's atoms afresh; with keep, note what was found */
+      const scanTile = (t: Turf, inSight: boolean): boolean => {
+        let shown = false;
+        if (!keep) {
+          if (inSight || seeTurfs) shown = consider(t);
+          for (const c of t.contents) {
+            if (inSight || ((c as Partial<Mob>).isMob?.() ? seeMobs : seeObjs)) shown = consider(c) || shown;
+          }
+          return shown;
+        }
+        const scan: TileScan = { frame: frameNo, version: t.viewVersion, inSight, steady: [], asked: [], shown: false };
+        const visit = (a: Atom) => {
+          const ask = (a as Partial<Mob>).isMob?.() || hudTyped(a.type) || typeof (a as Atom & { visibleTo?: unknown }).visibleTo === "function";
+          const sent = consider(a);
+          if (ask) scan.asked.push(a);
+          else if (sent) {
+            scan.steady.push(this.known.get(a.id)!);
+            scan.shown = true;
+          }
+          return sent;
+        };
+        if (inSight || seeTurfs) shown = visit(t);
+        for (const c of t.contents) {
+          if (inSight || ((c as Partial<Mob>).isMob?.() ? seeMobs : seeObjs)) shown = visit(c) || shown;
+        }
+        scans.set(t.id, scan);
+        return shown;
+      };
       for (let my = 0; my < w; my++) {
         const y = yTop - my;
         for (let mx = 0; mx < w; mx++) {
@@ -922,19 +997,21 @@ export class Player {
           staticStr += hidden ? "1" : "0";
           let shown = false;
           // Past the edge of space, the level it leads to
-          const beyond = t && inSight && !obscured ? mirageTurf(x0 + mx, y, eye.z) : null;
+          const beyond = t && inSight && !obscured && nearEdge ? mirageTurf(x0 + mx, y, eye.z) : null;
+          const scan = keep && t ? scans.get(t.id) : undefined;
           if (t && beyond) {
             const east = t.x - beyond.x;
             const north = t.y - beyond.y;
             shown = consider(beyond, east, north);
             for (const c of beyond.contents) consider(c, east, north);
             for (const c of t.contents) consider(c);
-          } else if (t && !(hidden && camStatic!.opaque)) {
-            if (inSight || seeTurfs) shown = consider(t);
-            for (const c of t.contents) {
-              if (inSight || ((c as Partial<Mob>).isMob?.() ? seeMobs : seeObjs)) shown = consider(c) || shown;
-            }
-          }
+          } else if (t && scan && scan.frame === frameNo - 1 && scan.version === t.viewVersion && scan.inSight === inSight) {
+            // Unchanged: what was sent is still there as it was sent
+            scan.frame = frameNo;
+            for (const k of scan.steady) k.at = frameNo;
+            shown = scan.shown;
+            for (const a of scan.asked) shown = consider(a) || shown;
+          } else if (t && !(hidden && camStatic!.opaque)) shown = scanTile(t, inSight);
           // The client blacks out what isn't marked: a tile shows if it's in sight or something on it was let through
           maskStr += inSight || shown ? "1" : "0";
         }
@@ -1006,13 +1083,15 @@ export class Player {
         frame.pictures = pictures;
       }
     }
-    for (const id of this.known.keys()) {
-      if (!seen.has(id)) {
+    for (const [id, k] of this.known) {
+      if (k.at !== frameNo) {
         remove.push(id);
         this.known.delete(id);
         this.knownHuds.delete(id);
       }
     }
+    // What the frames found on tiles long out of view
+    if (this.tileScans.size > 4 * (this.viewRange * 2 + 1) ** 2) for (const [id, scan] of this.tileScans) if (scan.frame !== frameNo) this.tileScans.delete(id);
     if (Object.keys(huds).length) frame.huds = huds;
     if (add.length) frame.add = add;
     if (update.length) frame.update = update;

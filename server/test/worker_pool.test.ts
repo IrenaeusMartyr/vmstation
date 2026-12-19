@@ -6,6 +6,33 @@ import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
 
+// A worker loads what worker.ts imports and nothing else. Were a kernel to import game code, every worker would load
+// the whole game. So what it can reach, following the imports that are not type-only, is held to the kernels' folder,
+// threads/ and Node's own modules
+test("a worker loads no game code", async () => {
+  const { readFileSync } = await import("node:fs");
+  const path = await import("node:path");
+  const src = path.resolve(import.meta.dirname, "../src");
+  const allowed = [path.join(src, "threads"), path.join(src, "engine/kernels")];
+  const reached = new Set<string>();
+  const visit = (file: string) => {
+    if (reached.has(file)) return;
+    reached.add(file);
+    const text = readFileSync(file, "utf8");
+    for (const m of text.matchAll(/^\s*(?:import|export)\s+(type\s+)?(?:[^"';]*?\sfrom\s+)?["']([^"']+)["']/gm)) {
+      if (m[1]) continue;
+      const spec = m[2];
+      if (spec.startsWith("node:")) continue;
+      assert.ok(spec.startsWith("."), `${path.relative(src, file)} imports ${spec}: a worker loads only Node's modules and its own`);
+      const target = path.resolve(path.dirname(file), spec) + (spec.endsWith(".ts") ? "" : ".ts");
+      assert.ok(allowed.some((dir) => target.startsWith(dir + path.sep)), `${path.relative(src, file)} imports ${spec}, outside threads/ and engine/kernels/`);
+      visit(target);
+    }
+  };
+  visit(path.join(src, "threads/worker.ts"));
+  assert.ok(reached.has(path.join(src, "engine/kernels/lighting.ts")), "the walk follows the imports");
+});
+
 test("worker pool", { timeout: 120_000 }, async () => {
   const { pool, threadCount } = await import("../src/threads/pool");
   const { JobKind, lightingLayout, writeLighting, readLighting } = await import("../src/threads/jobs");

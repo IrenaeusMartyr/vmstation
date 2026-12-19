@@ -72,7 +72,12 @@ export class Movable extends Atom {
   /** How long the client should take to slide us to the new tile (ms). 0 = teleport */
   glideMs = 0;
   /** Bumped every time we change position so the netcode can send a move */
-  moveVersion = 0;
+  private _moveVersion = 0;
+  get moveVersion() { return this._moveVersion; }
+  set moveVersion(v: number) {
+    this._moveVersion = v;
+    this.viewChanged();
+  }
   /** Being dragged around by someone */
   pulledBy: Movable | null = null;
   /** What we're pulling */

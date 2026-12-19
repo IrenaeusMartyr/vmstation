@@ -90,6 +90,8 @@ export class Atom extends Datum {
     const old = this._loc;
     if (old === v) return;
     this._loc = v;
+    if (old?.isTurf()) old.viewVersion++;
+    if (v?.isTurf()) v.viewVersion++;
     if (gridsInUse()) {
       markAtom(old);
       markAtom(v);
@@ -110,7 +112,13 @@ export class Atom extends Datum {
     markAtom(this);
     world.events.emit("opacityChanged", this);
   }
-  invisibility = 0;
+  private _invisibility = 0;
+  get invisibility() { return this._invisibility; }
+  set invisibility(v: number) {
+    if (v === this._invisibility) return;
+    this._invisibility = v;
+    this.viewChanged();
+  }
   /** Flags for what this atom can do. See engine/flags.ts */
   flags1 = 0;
   /** for stuff like windows that only block one side */
@@ -119,7 +127,17 @@ export class Atom extends Datum {
   resistanceFlags = 0;
 
   /** Bumped every time something visual changes. The netcode compares this */
-  appearanceVersion = 0;
+  private _appearanceVersion = 0;
+  get appearanceVersion() { return this._appearanceVersion; }
+  set appearanceVersion(v: number) {
+    this._appearanceVersion = v;
+    this.viewChanged();
+  }
+  /** What a viewer is sent of this atom may have changed: its tile's viewVersion rises (Turf.viewVersion) */
+  viewChanged() {
+    if (this.isTurf()) this.viewVersion++;
+    else if (this._loc?.isTurf()) this._loc.viewVersion++;
+  }
 
   // ---- visual stuff (the netcode watches these) ----
   private _name = "";

@@ -41,6 +41,12 @@ export const enum ChangeTurfFlag {
 const BLACKLISTED_AUTOMATED_BASETURFS = ["/turf/open/space", "/turf/baseturf_bottom"];
 
 export class Turf extends Atom {
+  /**
+   * Rises whenever what a viewer is sent from this tile may have changed: something arrives or leaves, or the turf or
+   * something on it changes its appearance, moves (moveVersion) or its invisibility. A player's view (net/player.ts)
+   * asks the tile's atoms again only when it has risen since they last did
+   */
+  viewVersion = 0;
   /** The area's overlays are drawn over each of its turfs */
   override buildOverlays(): Overlay[] {
     return this.area ? [...this.area.overlays] : [];

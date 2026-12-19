@@ -39,6 +39,9 @@ export interface SceneResult {
   tickMs: number[];
   /** Per subsystem over the measured ticks */
   subsystems: { name: string; wait: number; fires: number; totalMs: number }[];
+  /** The ticks over the 50 ms budget, which make the time dilation: how many, by how much in all, and the time each
+   *  subsystem took in them */
+  over: { ticks: number; ms: number; bySubsystem: Record<string, number> };
   encodeMs: number;
   bytes: number;
   packets: number;
@@ -110,7 +113,7 @@ export async function runScene(opts: SceneOptions): Promise<SceneResult> {
 
   const result: SceneResult = {
     bootMs, atoms: world.atoms.size, turfs, levels: world.levels.length, players: 0,
-    tickMs: [], subsystems: [], encodeMs: 0, bytes: 0, packets: 0,
+    tickMs: [], subsystems: [], over: { ticks: 0, ms: 0, bySubsystem: {} }, encodeMs: 0, bytes: 0, packets: 0,
     checkpoints: {}, packetHashes: {}, statHashes: {}, packetCounts: {}, randomDraws: 0, happened: [], gridErrors: [], pool: { threads: 0, forks: 0, jobs: 0, byWorkers: 0, recoveries: 0 },
   };
   const hashes = new Map<string, Hash>();
@@ -358,9 +361,25 @@ export async function runScene(opts: SceneOptions): Promise<SceneResult> {
     }
     if (i % 10 === 0) for (const p of walkers) if (p.mob && !p.mob.destroyed) p.mob.heldDir = Math.random() < 0.7 ? DIRS[Math.floor(Math.random() * 4)] : 0;
     for (const fn of events.get(i) ?? []) fn();
+    const before = Master.subsystems.map((ss) => ss.totalCostMs);
     const t = performance.now();
     Master.tick();
-    if (measuring) result.tickMs.push(performance.now() - t);
+    const took = performance.now() - t;
+    if (measuring) {
+      result.tickMs.push(took);
+      if (took > 50) {
+        result.over.ticks++;
+        result.over.ms += took - 50;
+        let inSubsystems = 0;
+        Master.subsystems.forEach((ss, j) => {
+          const d = ss.totalCostMs - before[j];
+          if (d <= 0) return;
+          inSubsystems += d;
+          result.over.bySubsystem[ss.name] = (result.over.bySubsystem[ss.name] ?? 0) + d;
+        });
+        result.over.bySubsystem["(between subsystems)"] = (result.over.bySubsystem["(between subsystems)"] ?? 0) + took - inSubsystems;
+      }
+    }
     await yieldToLoop();
     if (opts.record && i % 100 === 99) result.checkpoints[`t${i + 1}`] = digest();
     if (opts.record && i % 50 === 49) result.gridErrors.push(...verifyGrids().map((e) => `tick ${i + 1}: ${e}`));

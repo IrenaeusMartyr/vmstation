@@ -16,6 +16,8 @@ export interface TypeDef {
 const types = new Map<string, TypeDef>();
 const resolvedCache = new Map<string, Record<string, unknown>>();
 const childrenCache = new Map<string, string[]>();
+/** Each type asked about and its ancestors, itself first: what isSubtype() answers from. Emptied when a type is added */
+const ancestorsCache = new Map<string, Set<string>>();
 
 /** Every typetree json under data/types (one file per type group, e.g. obj/item/clothing.json) */
 function typeFiles(dir: string): string[] {
@@ -39,6 +41,7 @@ export function loadTypetree() {
     }
   }
   for (const [p, vars] of patches) applyPatch(p, vars);
+  ancestorsCache.clear();
   return types.size;
 }
 
@@ -60,6 +63,7 @@ export function defineType(p: string, parent: string, vars: Record<string, unkno
   types.set(p, { parent, vars });
   resolvedCache.delete(p);
   childrenCache.clear();
+  ancestorsCache.clear();
 }
 
 /** types the original made with macros (pipe colours, layer variants...) never made it into the json.
@@ -75,6 +79,7 @@ function tryFallback(p: string): boolean {
       types.set(p, def);
       resolvedCache.delete(p);
       childrenCache.clear();
+      ancestorsCache.clear();
       return true;
     }
   }
@@ -111,14 +116,16 @@ export function parentOf(p: string): string | null {
   return cut > 0 ? p.slice(0, cut) : null;
 }
 
-/** Is `p` the same as or a subtype of `base`? aka istype() */
+/** Is `p` the same as or a subtype of `base`? aka istype(). The game asks it all the time, of the same few thousand
+ *  types, so each type's line of ancestors is kept */
 export function isSubtype(p: string, base: string): boolean {
-  let cur: string | null = p;
-  while (cur) {
-    if (cur === base) return true;
-    cur = parentOf(cur);
+  let line = ancestorsCache.get(p);
+  if (!line) {
+    line = new Set();
+    for (let cur: string | null = p; cur && !line.has(cur); cur = parentOf(cur)) line.add(cur);
+    ancestorsCache.set(p, line);
   }
-  return false;
+  return line.has(base);
 }
 
 /** An icon file in the type data, "icons/obj/lighting_overlay.dmi" */

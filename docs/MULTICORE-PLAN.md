@@ -3,7 +3,9 @@
 How to make the server use more than one CPU core without changing what happens in a round. Written
 2026-12-19 from measurements of the current code.
 
-**Status:** phase 0 is done (2026-12-19). Phase 1 is next.
+**Status:** done (2026-12-19). Phases 0 to 4 are built, and the target is met: 60 players with time dilation of
+1.1 to 2.1%, against 3%, with three workers. Phase 5 waits on measurements from production. See
+[Where it ended](#where-it-ended).
 
 ## Contents
 
@@ -29,17 +31,30 @@ single-threaded game, and the order things happen in is the gameplay.
 
 The plan, in order:
 
-| phase | what | cores | why |
-|---|---|---|---|
-| 0 | A profiler and a replay test (done) | one | Proves every later phase changes nothing |
-| 1 | Sight and lighting data kept in shared grids, updated only when a tile changes | one | The data the workers read. Also the largest single saving, on its own |
-| 2 | A worker pool. Line of sight and lighting for every player computed in parallel | many | 58% of the tick at 60 players |
-| 3 | The same grids and pool for what NPCs and bots see | many | Cuts a stall of over 300 ms that comes every two seconds |
-| 4 | The scan for which atoms each player sees, on the workers | many | Most of the remaining 31% |
-| 5 | Sockets and web pages on their own thread | many | Only if measurements after phase 4 ask for it |
+| phase | what | cores | why | done |
+|---|---|---|---|---|
+| 0 | A profiler and a replay test | one | Proves every later phase changes nothing | yes |
+| 1 | Sight and lighting data kept in shared grids, updated only when a tile changes | one | The data the workers read. Also the largest single saving, on its own | yes |
+| 2 | A worker pool. Line of sight and lighting for every player computed in parallel | many | 58% of the tick at 60 players | yes, the lighting |
+| 3 | The same grids and pool for what NPCs and bots see | many | Cuts a stall of over 300 ms that comes every two seconds | yes, with phase 1's kept masks and no pool |
+| 4 | The scan for which atoms each player sees, on the workers | many | Most of the remaining 31% | yes, on the game thread: unchanged tiles are skipped |
+| 5 | Sockets and web pages on their own thread | many | Only if measurements after phase 4 ask for it | waits on production |
 
 Each phase ends with the measurements run again. The work stops when the target is met: 60 players with time
 dilation under 3%, on a four-core machine.
+
+### Where it ended
+
+The target is met. With 60 players walking about, a tick takes 13 to 15 ms on average, against 139 ms before,
+and the time dilation is 1.1 to 2.1% with three workers ([Measurements](#after-phases-1-to-4)).
+
+Most of the saving came from not doing the same work twice, not from more cores. The grids, the kept
+line-of-sight masks and the skipped tiles of phases 1, 3 and 4 all run on the game thread, and with no workers
+they alone bring 60 players to 2 to 3%. The workers trace each player's lighting, and take another 2 to
+3 ms off the tick at 60 players. The pool is there for the next pure kernel that is worth a fork.
+
+The rules held throughout: one game thread, in the order it always ran, and every packet the same, byte for
+byte, as the code before phase 1, with 0, 1, 3 and 7 workers.
 
 ## What "the same gameplay" means
 
@@ -123,6 +138,56 @@ Inside the tick, from a CPU profile:
 * **Booting is not a multicore problem.** It takes 40 to 45 s, and 76% of that is constructing atoms, which are
   game objects and have to be made on the game thread.
 
+### After phases 1 and 2
+
+The same profiler, 1,200 ticks after 200, on the same machine, with no workers and with three (what `auto`
+gives a four-core machine). The players were walking, with no events. "Round", "breach", "fire" and "hostiles"
+are the profiler's scenarios, with 40 players. Each cell is the mean tick, its p99, and the time dilation.
+
+| case | no workers | three workers |
+|---|---|---|
+| 0 players | 1.2 ms, 38 ms, 0.0% | 1.1 ms, 34 ms, 0.0% |
+| 20 players | 10.0 ms, 56 ms, 1.1% | 7.2 ms, 51 ms, 0.1% |
+| 40 players | 16.4 ms, 66 ms, 2.9% | 17.3 ms, 82 ms, 2.3% |
+| 60 players | 27.5 ms, 154 ms, 5.5% | 22.3 ms, 99 ms, 3.3% |
+| round | 20.9 ms, 124 ms, 3.0% | 18.9 ms, 86 ms, 2.9% |
+| breach | 18.3 ms, 121 ms, 2.6% | 17.5 ms, 74 ms, 2.1% |
+| fire | 18.5 ms, 96 ms, 3.3% | 17.1 ms, 85 ms, 2.3% |
+| hostiles | 18.4 ms, 147 ms, 5.3% | 17.5 ms, 165 ms, 5.1% |
+
+Phase 1 did most of it: at 60 players the tick fell from 139 ms to under 30 ms on one core. The workers took
+another 5 ms off at 60 players. The stall every two seconds was gone (`npcpool` 9 ms a fire, from 287 ms), but
+60 players were still over the target, and a hundred carp brought it back (`idlenpcpool` 118 ms a fire).
+
+### After phases 1 to 4
+
+The same profiler and settings. The 60-player and hostile cases were run as pairs, the phase 2 commit and then
+this one, twice over, so that both saw the same load on the machine (it was in use, and one run can differ from
+the next by a fifth). The others are this commit alone, with three workers. Mean tick, p99, time dilation.
+
+| case | phase 2 | phases 1 to 4 |
+|---|---|---|
+| 60 players, three workers | 23.0 ms, 108 to 128 ms, 2.9 to 3.4% | 12.9 to 14.5 ms, 60 to 109 ms, 1.1 to 2.1% |
+| 60 players, no workers | 23.8 to 24.3 ms, 98 to 104 ms, 3.7 to 4.0% | 15.3 to 17.0 ms, 83 to 107 ms, 2.0 to 3.0% |
+| hostiles, three workers | 17.2 to 20.4 ms, 147 to 175 ms, 4.9 to 6.6% | 9.3 to 9.5 ms, 105 to 107 ms, 2.4 to 2.6% |
+| 0 players | | 1.0 ms, 27 ms, 0.0% |
+| 20 players | | 4.0 ms, 35 ms, 0.0% |
+| 40 players | | 13.0 ms, 75 ms, 1.5% |
+| round | | 12.2 ms, 76 ms, 1.3% |
+| breach | | 8.9 ms, 60 ms, 0.5% |
+| fire | | 9.8 ms, 66 ms, 0.9% |
+
+At 60 players with three workers, `network` is 10 ms a tick (19.5 ms before phases 3 and 4) and `machines` 17 ms
+a fire (32 ms). The target is met: 60 players under 3% on what a four-core machine runs, three workers beside the
+game thread. These were measured on the eight-core development machine; run them again on the production one.
+
+What the time dilation that is left is made of, from the profiler's over-budget report at 60 players: one tick
+in thirty to forty is over 50 ms, and in it `network` takes about 30 ms, `machines` 15, `mobs` 9 and `npcpool` 6. Two
+things land in the same tick on their own. Every two seconds `machines`, `mobs` and `npcpool` fire together, and
+`mobs` and `Mood` update every human's health and mood, which makes every player's HUD be sent again on the next
+`network`. And when many players step on the same tick, their views take in a row of new tiles each, whose atoms
+are sent afresh. All of that is game code or packets built from game objects, on the game thread by rule 1.
+
 ## Design
 
 ```
@@ -157,9 +222,11 @@ live in their own folder and import nothing outside it. The same kernel runs on 
 thread, so "threads off" is the same code run in a loop, not a second implementation.
 
 **Fork and join without messages.** While the game thread is blocked it cannot receive `postMessage`, so the
-hot path uses none. A control array holds an epoch, the job count, the next job to claim and the count done.
-The game thread writes the jobs, raises the epoch and calls `Atomics.notify`. Each worker claims a job with
-`Atomics.add`, writes its result into that job's slot and raises the done count. The game thread claims jobs
+hot path uses none. A control array holds an epoch, the job count and the count done, and each job has a status
+word. The game thread writes the jobs, raises the epoch and calls `Atomics.notify`. Each worker claims a job by
+moving its status from waiting to claimed with `Atomics.compareExchange`, writes its result into that job's slot,
+marks it done and raises the done count. (A single "next job" counter, as first planned, lets a worker that wakes
+late claim a job of the next fork with the last one's count.) The game thread claims jobs
 too, then `Atomics.wait`s for the rest. Results are read in player order, so which worker did which job does
 not matter.
 
@@ -219,93 +286,116 @@ the workers do, so a run with threads off must also match the code before the ch
 compare against it: `SEED=20261219 npx tsx bench/replay.ts 8 400 > before.txt` on the old commit, then
 `MULTICORE_BASELINE=before.txt` when running the replay test on the new one.
 
-### Phase 1: shared grids
+### Phase 1: shared grids (done)
 
-Still one core. This is what the workers will read, and it removes the repeated work by itself.
+Still one core. This is what the workers read, and it removed most of the repeated work by itself.
 
-* `server/src/engine/grids.ts`: for each level, `sightOpaque` (what `Turf.blocksVision` answers), `lightOpaque`
-  and `fullbright` (what `lightingAround` works out per tile) and the lights on each tile, in the order
-  `lightingAround` finds them today: the turf, then its contents, then what those hold.
-* Tiles are marked dirty where the facts change. These places already exist: the `opacity` setter (it emits
-  `opacityChanged`), `Atom.lightChanged()`, `Movable.setLoc()` for the tile left and the tile entered,
-  the `turfChanged` event, and an area's lighting changing. An item inside a container or a hand dirties the
-  tile its holder stands on.
-* **Grid checker.** With `VMSTATION_GRID_VERIFY=1`, every few seconds the server rebuilds the grids from the
-  game objects the old way and logs any tile that differs. On in tests and in `build/dev.sh`.
-* `World.visibleMask`, `Turf.blocksVision` and `Player.lightingAround` read the grids. The 105 calls to
-  `world.inView`, `world.view` and `world.oview` all go through `visibleMask`, so they need no change.
-* A player's lighting is skipped when their eye, range and sight flags are unchanged and no tile in their block
-  was dirtied.
+As built, in `server/src/engine/grids.ts`:
 
-The risk here is a missed dirty mark: a door closes and somebody still sees through it. The grid checker
-exists to catch that, and the replay scene lists every case known.
+* For each level, one byte per tile (missing, opaque, fullbright) in a `SharedArrayBuffer`, and the lights on
+  each tile in the order `lightingAround` found them: the turf, then its contents, then what those hold. One
+  opacity serves both sight and light: `Turf.blocksVision` and the lighting asked the same question.
+* Every 8 x 8 chunk of a level has a version, taken from one counter that only rises. A view's version is the
+  highest of its chunks', so a block that has not changed has the same version as when it was last read.
+* Tiles are marked dirty, and read again from their objects the next time the grid is asked for. Marks come
+  from: an atom's `loc` (made a setter, so an assignment that bypasses `setLoc()` is caught too), its opacity,
+  its light, a turf's plane, a turf's area, an area's dynamic lighting, and the four places that replace a
+  level's turfs. An atom marks the tile its top holder stands on.
+* **Grid checker.** With `VMSTATION_GRID_VERIFY=1`, every 100 ticks `SSnetwork` reads every tile afresh and logs
+  any that the grids missed. It is on in `build/dev.sh` and in the replay test, and reported nothing there or in
+  a session with the client. It lives in `SSnetwork`, not in a subsystem of its own: a new subsystem is a
+  datum, takes an id, and moves every atom's id by one, which changes every packet (see Risks).
+* `World.visibleMask` reads the grid, and keeps its masks, keyed by eye, range and level and stamped with the
+  view's version. This was phase 3's first step, and it came cheap here. A kept mask is shared, so callers must
+  not write to it.
+* `Player.lightingAround` reads the grids, and a player's lighting is not worked out again while their block's
+  version, place and sight mask are unchanged.
 
-Done when the replay test passes, the grid checker reports nothing over a full test run, and the profiler has
-been run again.
+Results, on one core, at 60 players with every event in the scene (the profiler attached): the tick fell from
+104.9 ms to 21.9 ms on average, and `npcpool` from 169 ms to under 16 ms a fire. The replay matched the code
+before the phase, byte for byte.
 
-### Phase 2: the worker pool, for sight and lighting
+### Phase 2: the worker pool, for sight and lighting (done)
 
-* `server/src/threads/`: the pool, the `.mjs` worker entry, the worker loop and the control array.
-* `server/src/engine/kernels/`: `viewMask` and the lighting trace, moved here and reading typed arrays only.
-* `SSnetwork` becomes publish, fork, join, send. Line-of-sight masks are one fork. Lighting is a second, and
-  while the workers trace lights the game thread does the atom scan for each player, which needs only the
-  masks.
-* A worker returns indexes and bits, not packets: the mask, which tiles' opacity the client needs, which
-  lights reach the view. The game thread builds the packet from its own data as it does today, so the strings
-  and their order are the same bytes.
-* Kernels allocate nothing per job. Each worker keeps its scratch arrays.
+As built:
 
-From the profile, this takes 58% of the tick off the game thread at 60 players, leaving it about 59 ms. That
-is an estimate from the shares above, before any saving from phase 1, and is still over budget: phase 4 is
-needed for 60 players.
+* `server/src/threads/`: `pool.ts` (the pool and its control array), `worker.mjs` (the entry that registers
+  tsx), `worker.ts` (the loop), and `jobs.ts` (the job kinds and their layout in a shared arena).
+* `server/src/engine/kernels/lighting.ts`: the lighting trace over typed arrays. Line of sight stayed on the
+  game thread: with phase 1's kept masks it was no longer worth a fork.
+* `SSnetwork` gathers each player's lighting block from the grids, forks the traces, works on them too, joins,
+  then builds the packets in player order. A trace is only forked when the player's lighting has to be worked
+  out again. Near the edge of a level, where a tile shows the level beyond, the frame does it itself.
+* A worker returns bits: which tiles' opacity the client needs, which tiles are fullbright, which lights are
+  kept. The game thread builds the packet from its own data, so it is the same bytes.
+* `VMSTATION_THREADS` sets the number of workers. A worker that has not finished in two seconds is logged, the
+  game thread does what is left, and the workers are started again.
+* `test/worker_pool.test.ts` checks the pool's answers against the kernel run alone, that workers take jobs,
+  the recovery from a stuck worker, and that nothing a worker imports reaches game code.
 
-Done when the replay test gives the same result with 0, 1, 3 and 7 workers.
+The replay test gives the same packets, world and random draws with 0, 1, 3 and 7 workers, and the same as
+the code before phase 1. Measured results are under [After phases 1 and 2](#after-phases-1-and-2).
 
-### Phase 3: what NPCs and bots see
+### Phase 3: what NPCs and bots see (done, without the pool)
 
-The stall every two seconds. About nine tenths of `npcpool`'s cost is line-of-sight masks computed again and
+The stall every two seconds. About nine tenths of `npcpool`'s cost was line-of-sight masks computed again and
 again for the same spot.
 
-* `visibleMask` keeps its results, keyed by position and range and stamped with the version of the grid chunks
-  the mask covers. A kept mask is used only if none of those chunks has changed since. An NPC that opens a door
-  bumps the chunk, and the next NPC to look there computes afresh. The answer is always the one today's code
-  would give.
-* Before `npcpool`, `idlenpcpool` and the bots fire, the masks their mobs are about to ask for are computed on
-  the pool in one fork. The AI then runs one mob after another, in today's order, and finds its masks ready.
+* `visibleMask` keeps its results, keyed by eye, range and level and stamped with the version of the grid
+  chunks the mask covers, as planned. It was built in phase 1. The answer is always the one the code before
+  gave.
+* Computing the NPCs' masks ahead on the pool was not built. With the kept masks, most of what an NPC asks for
+  is already there, and what was left of `npcpool` is the AI itself: target searches that ask `isType()` of
+  every atom in range. Phase 4's `isSubtype()` change is what helped there.
 
-Not to be done: moving these subsystems to different ticks, or spreading the mobs over several ticks. That
-would smooth the stall and it would change when every NPC acts.
+Not done, as planned: moving these subsystems to different ticks, or spreading the mobs over several ticks.
 
-From the profile, the stall should fall from about 310 ms to about 80 ms. What is left is `machines` (41 ms)
-and `mobs` (10 ms). They are game code and stay on the game thread, so that one tick in forty stays over
-budget: under 2% of time dilation. Making `machines` cheaper is ordinary optimisation and not part of this plan.
+Measured, with 60 players walking about, `npcpool` fell from 287 ms a fire to 7 ms. With a hundred carp and 40
+players, from 26 ms to 21 ms, and `idlenpcpool` from 118 ms to 54 ms. What is left in the two-second tick is game
+code: `machines` (17 to 25 ms), `mobs` (10 to 15 ms) and the NPCs' AI. It stays on the game thread, and is now
+most of the time dilation that remains (see [Measurements](#after-phases-1-to-4)).
 
-Done when the replay test passes and `npcpool` has been measured again.
+### Phase 4: the atom scan (done, on the game thread)
 
-### Phase 4: the atom scan
+What was left of `buildFrame`: for each player, every tick, walk the tiles in view and compare each atom with
+what was last sent. The plan was to give the walk to the workers, with every atom on a turf copied into a table
+in shared memory. Measured after phase 2, almost all of the walk was answering the same question again: a tile
+whose atoms had not changed gave the same answer as the tick before. So the walk now skips those tiles, on the
+game thread, and the shared atom table was not built.
 
-What is left of `buildFrame`: for each player, walk the tiles in view and compare each atom with what was last
-sent. To do it on a worker, the worker needs to know what stands on each tile.
+As built:
 
-* An atom table in shared memory, one row per atom that stands on a turf: id, kind (turf, mob, object),
-  invisibility, appearance version, move version, direction, glide time, and flags for the rare cases below.
-  Each tile has the list of its rows, in `contents` order.
-* The rows are kept up to date at four places in the engine: creation and deletion, `Movable.setLoc()`,
-  `Atom.changed()` (the one place the appearance version rises) and `invisibility`, which becomes a setter so
-  its 82 assignments need no change.
-* The worker does the scan and returns lists of ids: added, changed, moved, gone, and "ask the game thread".
-  The game thread turns ids into packets. It calls `appearance()` only for atoms that were added or changed,
-  which is the small part.
-* Everything that depends on who is looking stays on the game thread: `visibleTo`, `appearanceFor`, HUD
-  overlays, client images, pipes shown while ventcrawling. Atoms with such a hook carry the "ask" flag.
-* A player whose view the kernel does not model is built by today's code on the game thread: an AI with camera
-  static, and anyone with a picture-in-picture window open. There are few of them.
+* `Turf.viewVersion` rises whenever what a viewer is sent from that tile may have changed: something arrives
+  or leaves (the `loc` setter from phase 1), or the turf or something on it changes its appearance
+  (`appearanceVersion`, raised by `changed()`), moves (`moveVersion`) or its invisibility. All three are now
+  setters, so none of their many callers changed. The one class that declared `invisibility` as a field sets
+  it in its constructor instead.
+* Each player keeps, for each tile in view, what the last frame found there: the tile's version, whether it
+  was in sight, the entries of the atoms that were sent, and the atoms that must be asked every frame. Those are
+  mobs and what the data HUDs tag (their HUD icons change with nothing on the tile changing) and anything only
+  some can see (`visibleTo()`). If the version and the sight are the same as in the frame just before, the
+  atoms sent are marked seen and only the asked ones are asked again.
+* "Seen this frame" is a frame number on each known atom rather than a set built every frame. What is not
+  marked by the end is taken off the client's map, in the order it always was.
+* The skip is off for the views that send more than the tiles in view, or a tile's atoms differently: by the
+  edge of a level, through camera static, with a picture-in-picture window, a t-ray scanner, pipes shown,
+  diagnostic marks or client images. Those frames are built as before. It also starts over whenever who looks,
+  how they see (sight flags, see-invisible) or the level changes.
 
-This is the largest change in the plan. It stays inside `server/src/engine` and `server/src/net`, and touches
-no game code. Decide whether to start it from the phase 3 measurements.
+With 60 players walking about, 98% of the tiles in view are skipped. The replay test gives the same packets as
+the code before phase 1.
 
-Done when the replay test passes with every kind of viewer in the scene, and 60 players hold time dilation
-under 3% on four cores.
+Two more savings came from the profiles taken here, neither of them threads:
+
+* `isSubtype()`, behind every `isType()`, walked the type's parents on each call. It now keeps each type's
+  ancestors. `machines` fell from 32 ms to 17 ms a fire, and NPC target searches, which ask `isType()` of every
+  atom in range, got cheaper.
+* The tick profiler now says what the ticks over budget were made of, which is what the time dilation is.
+
+What would move the scan to the workers, if it is ever needed: the shared atom table described in the first
+draft of this phase, fed by the same setters that now raise `viewVersion`. After the skip, what is left of the
+scan is mostly the work for things that changed (making the snapshot of an atom newly in view, its HUD icons),
+and that needs game objects, so a worker could take little of it.
 
 ### Phase 5: sockets and web pages (only if measured)
 
@@ -338,33 +428,39 @@ If they matter, in order of cost:
 
 | risk | what goes wrong | what guards against it |
 |---|---|---|
-| A tile is not marked dirty | A player sees through a closed door, or a light stays on the wall after it was carried off | The grid checker; marks at the few places every change passes through; the replay scene |
-| The game thread waits for ever | The server freezes | The join's timeout, then the work is done on the game thread |
-| The worker entry breaks on a Node or tsx update | Workers don't start | The server starts with workers off and says so in the log; a test starts one worker |
-| A kernel imports game code | Each worker loads the whole game: gigabytes of memory | Kernels import nothing outside their folder, checked by a test |
-| A one or two core machine | Workers fight the game thread for the core | Workers default to off below three cores. Phase 1 helps these machines anyway |
-| Setters on hot fields (phase 4) | The game thread gets slower | Measure with workers off before and after |
-| The atom table fills up | No room for a new atom | Grow it at a publish point. Until then the view falls back to today's code |
+| A tile is not marked dirty | A player sees through a closed door, or a light stays on the wall after it was carried off | The grid checker; marks at the few places every change passes through (setters, so no caller is missed); the replay scene |
+| A tile's `viewVersion` does not rise | A player is not sent something that changed on a tile in view | It rises in the setters of `loc`, `invisibility`, `appearanceVersion` and `moveVersion`, which every change passes through; anything that depends on the viewer is asked every frame; the replay compares every packet with the code before |
+| The game thread waits for ever | The server freezes | The join's timeout, then the work is done on the game thread and the workers start again (tested) |
+| The worker entry breaks on a Node or tsx update | Workers don't start | It is logged. The game thread claims jobs too, so whatever no worker takes, it does: the game goes on, on one core. `test/worker_pool.test.ts` starts workers |
+| A kernel imports game code | Each worker loads the whole game: gigabytes of memory | Kernels import nothing outside their folder, checked by `test/worker_pool.test.ts` |
+| A one or two core machine | Workers fight the game thread for the core | Workers default to off below three cores. Phases 1, 3 and 4 help these machines anyway |
+| Setters on hot fields | The game thread gets slower | Measured with workers off before and after: it got faster, the setters cost less than what they let it skip |
+| A datum made at startup by this work | Every atom's id after it moves by one, so the replay no longer matches the code before (it happened: the grid checker was a subsystem at first) | Checks and bookkeeping go in an existing subsystem or in module state, not in a new datum |
 
 ## Settings
 
-One new setting, in `.env` with the others:
+One new setting, in `.env` with the others (commented out there, as `auto` is the default):
 
 * `VMSTATION_THREADS`: how many workers. `auto` is the number of cores less one, and none on a machine with
   fewer than three. `0` runs every kernel on the game thread.
 
-And one for development: `VMSTATION_GRID_VERIFY=1`, the grid checker.
+And one for development: `VMSTATION_GRID_VERIFY=1`, the grid checker. `build/dev.sh` turns it on.
 
 The Status tab already shows time dilation (`SStime_track`). It is the number to watch: it should stay at 0%.
 
 ## Open questions
 
-1. How many cores does the production machine have? That sets the default and whether phase 4 is worth it.
-4 cores
-2. Is 60 players the target? `VMSTATION_MAX_PLAYERS` is 60, and the plan assumes it.
-yes
-3. Must packets be byte for byte the same, or only the game's state? The plan assumes byte for byte, because
-   that is the easiest thing to test. It costs some care over the order of lists.
-game state
-4. The measurements were made in the lobby with a quiet station. A real round with a breach, fires and antag
-   mobs may put `air` or `mobs` higher up the list. Phase 0 measures that before phase 1 starts.
+Answered, with what the answer meant for the work:
+
+1. How many cores does the production machine have? Four. `auto` gives it three workers, which is what the
+   measurements were taken with.
+2. Is 60 players the target? Yes.
+3. Must packets be byte for byte the same, or only the game's state? The game's state. The work kept the
+   packets the same byte for byte anyway, as that is what the replay test can check, and it cost nothing extra.
+   A later change that alters packets but not the game would need a weaker comparison in the test.
+4. Does a real round with a breach, fires and antag mobs put `air` or `mobs` higher up the list? Measured
+   (round, breach, fire, hostiles): `air` stayed small. A hundred carp made the NPC subsystems the largest cost
+   of the slow ticks. `isSubtype()` keeping each type's ancestors took `idlenpcpool` from 118 ms a fire to 54.
+
+Still open: the numbers on the production machine itself, and phase 5's measurements of what happens between
+ticks there.
