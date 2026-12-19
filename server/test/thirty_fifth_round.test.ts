@@ -57,6 +57,9 @@ test("thirty-fifth round", async () => {
   assert.ok(at("Lone Operative") >= 0 && at("Meteor Wave: Normal") >= 0);
   assert.ok(at("Meteor Wave: Normal") < at("Fake Nuclear Explosion"), "the wizard's events after the normal ones");
   assert.ok(at("Fake Nuclear Explosion") < at("Visit by Santa"), "the holidays' last");
+  const heading = (name: string) => events.indexOf(`<h3>${name}</h3>`);
+  assert.ok(heading("Station events") < at("Meteor Wave: Normal") && at("Meteor Wave: Normal") < heading("Wizard events"), "each group under its heading");
+  assert.ok(heading("Wizard events") < at("Fake Nuclear Explosion") && at("Fake Nuclear Explosion") < heading("Holiday events"));
   const forced: string[] = [];
   const forceEvent = SSevents.forceEvent.bind(SSevents);
   SSevents.forceEvent = async (_p: any, id: string) => (forced.push(id), true);

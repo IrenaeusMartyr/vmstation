@@ -67,6 +67,7 @@ const MENU: { heading: string; sections: Section[] }[] = [
   { heading: "Tools", sections: [
     tab("Fun", "fa-magic"),
     verb("secrets:panel", "Secrets", "fa-eye-slash", "secrets", () => true),
+    verb("forceevent", "Events", "fa-bolt", "forceEvent", (can) => can.fun),
 
   ] },
   { heading: "Server", sections: [

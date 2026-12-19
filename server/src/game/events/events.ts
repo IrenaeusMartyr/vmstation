@@ -710,19 +710,22 @@ export async function adminForceEvent(p: Player, id: string): Promise<void> {
   log(LogCategory.Admin, `${who} has triggered an event. (${E.name})`);
 }
 
-/** Trigger Event (forceEvent()): every event, the normal ones, then the wizard's, then the holidays' */
+/**
+ * Trigger Event (forceEvent()): every event, the normal ones, then the wizard's, then the holidays'. A departure in
+ * the layout only: each group has a heading, where the original's window runs them together with a blank line between
+ */
 function openForceEvent(p: Player) {
-  const link = (E: EventControl) => `<BR><a href='#' data-act='force' data-p='${escapeHtml(JSON.stringify({ event: E.id }))}'>${escapeHtml(E.name)}</a>`;
-  let normal = "";
-  let magic = "";
-  let holiday = "";
+  const link = (E: EventControl) => `<a href='#' data-act='force' data-p='${escapeHtml(JSON.stringify({ event: E.id }))}'>${escapeHtml(E.name)}</a><BR>`;
+  const groups = { station: "", wizard: "", holiday: "" };
   for (const E of EVENTS) {
     const v = typeExists(E.path) ? resolvedVars(E.path) : {};
-    if (v.holidayID ?? E.holiday) holiday += link(E);
-    else if (v.wizardevent ?? E.wizard) magic += link(E);
-    else normal += link(E);
+    if (v.holidayID ?? E.holiday) groups.holiday += link(E);
+    else if (v.wizardevent ?? E.wizard) groups.wizard += link(E);
+    else groups.station += link(E);
   }
-  p.openWindow({ id: "forceevent", kind: "browse", title: "Force Random Event", width: 300, height: 750, data: { html: `${normal}<BR>${magic}<BR>${holiday}` } });
+  const group = (heading: string, links: string) => (links ? `<h3>${heading}</h3>${links}` : "");
+  const html = group("Station events", groups.station) + group("Wizard events", groups.wizard) + group("Holiday events", groups.holiday);
+  p.openWindow({ id: "forceevent", kind: "browse", title: "Force Random Event", width: 300, height: 750, data: { html } });
 }
 registerUI("forceevent", (p, _action, params) => adminForceEvent(p, String(params.event)));
 addVerb({ name: "forceEvent", label: "Trigger Event", category: "Fun", rights: R_FUN, run: (p) => openForceEvent(p) });
