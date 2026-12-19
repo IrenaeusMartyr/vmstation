@@ -318,7 +318,8 @@ export interface HudPacket {
   screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean; angle?: number; dir?: number }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
   /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
-  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; loc?: string; maptext?: string }[];
+  /** cooldown: while it recharges, the deciseconds of it left and in all, for the button's tint to drain upwards */
+  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; loc?: string; maptext?: string; cooldown?: { left: number; total: number } }[];
   /** hide_actions_toggle: where it sits, and whether the buttons are hidden (it shows "show" then); null off the screen */
   actionToggle?: { loc: string; hidden: boolean } | null;
   /** The fullscreen overlays (mob.screens), each drawn over the view in layer order. tiled: screen_loc WEST,SOUTH to

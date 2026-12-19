@@ -17,13 +17,14 @@ test("human.dm procs", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { here = t; break; }
   const h = world.spawn<any>("/mob/living/carbon/human", here);
 
-  // Bloody bare hands stain what they touch and show on the body, until washed
+  // Bloody bare hands show on the body, until washed. They don't stain what they touch: the original's
+  // atom/add_fibers() that would is never called
   assert.ok(addBloodDNA(h, new Map([["abc", "A+"]])), "add_blood_DNA on a human returns TRUE");
   assert.ok(h.bloodyHands >= 2, "bloody hands");
   assert.ok(h.buildOverlays().some((o: any) => o.state === "bloodyhands"), "the overlay");
   const cup = world.spawn<any>("/obj/item/pen", here);
   addFingerprint(cup, h);
-  assert.ok(peek(cup)?.bloodDNA.has("abc"), "the pen is bloody now");
+  assert.ok(!peek(cup)?.bloodDNA.has("abc"), "the pen isn't bloodied by touching it");
   world.events.emit("cleanAct", h, 2);
   assert.equal(h.bloodyHands, 0, "washed");
   // Gloves take the blood instead, and the wash cleans them

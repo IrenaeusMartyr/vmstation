@@ -674,9 +674,10 @@ export class Atom extends Datum {
   attackGhost(user: Mob): boolean {
     return false;
   }
-  /** Silicons clicking from afar */
-  attackAI(user: Mob): boolean {
-    return this.attackHand(user);
+  /** attack_ai(): silicons clicking from afar. Nothing, as in the original, unless the kind says otherwise (machines,
+   *  items, bots, cyborgs and the few structures that answer): not a hand, so the AI doesn't knock on windows */
+  attackAI(_user: Mob): boolean {
+    return false;
   }
 
   // ---- the AI's and cyborgs' modified clicks (_onclick/ai.dm, _onclick/cyborg.dm) ----

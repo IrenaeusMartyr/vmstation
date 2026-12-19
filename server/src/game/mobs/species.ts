@@ -1098,6 +1098,9 @@ export class Species {
       } else if (held && target.dropItemToGround(held)) {
         target.visibleMessage(`<span class='danger'>${us} has disarmed ${them}!</span>`, `<span class='userdanger'>${us} has disarmed you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
         lost = `removing ${held.name}`;
+      } else {
+        // Nothing to lose: a shove all the same, and said, as the original's every shove is ("shoves [target]!")
+        target.visibleMessage(`<span class='danger'>${us} shoves ${them}!</span>`, `<span class='userdanger'>${us} shoves you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
       }
       target.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
       logCombat(user, target, "disarmed", lost);

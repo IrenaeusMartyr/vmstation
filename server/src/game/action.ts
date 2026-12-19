@@ -62,6 +62,7 @@ export abstract class Action extends Datum {
       state: "",
       isAvailable: () => this.buttonAvailable(),
       use: () => void this.trigger(),
+      cooldown: () => this.cooldownLeft(),
     };
     actionOfButton.set(this.button, this);
   }
@@ -100,6 +101,11 @@ export abstract class Action extends Datum {
   /** Trigger() */
   trigger(): boolean {
     return this.isAvailable();
+  }
+
+  /** A recharge under way, for the button: the deciseconds of it left and in all */
+  cooldownLeft(): { left: number; total: number } | null {
+    return null;
   }
 
   /** UpdateButtonIcon() */
@@ -148,6 +154,11 @@ export abstract class CooldownAction extends Action {
 
   override isAvailable(): boolean {
     return this.nextUseTime <= world.time;
+  }
+
+  override cooldownLeft() {
+    const left = this.nextUseTime - world.time;
+    return left > 0 && this.cooldownTime > 0 ? { left, total: this.cooldownTime } : null;
   }
 
   /** StartCooldown(): the button counts down the seconds left, in tenths, on the fast subsystem */

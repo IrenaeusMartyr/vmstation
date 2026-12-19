@@ -47,7 +47,13 @@ interface Win {
   el: HTMLElement;
   body: HTMLElement;
   state: Record<string, any>;
+  /** performance.now() before which a click on it is ignored: just opened, or just uncovered by one closing over it */
+  readyAt?: number;
 }
+
+/** How long a window that has just appeared under the pointer ignores clicks, so that a second click (or a double
+ *  click) on the Yes of one of two stacked questions doesn't answer the one that was beneath it */
+const CLICK_GUARD_MS = 400;
 
 /** Where the web admin panel's page keeps the windows that are its sections: they fill the page instead of floating */
 interface Dock {
@@ -124,7 +130,14 @@ class WindowManager {
     const top = Math.max(0, (this.root.clientHeight - hh) / 2 + (this.cascade % 6) * 24 - 60);
     this.cascade++;
     const el = h("div", { class: `win ${themeFor(pkt.kind)}${SYNDICATE_KINDS.has(pkt.kind) ? " syndicate" : ""}`, style: { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hh}px` } }, title, body, resize);
-    const win: Win = { pkt, el, body, state: {} };
+    const win: Win = { pkt, el, body, state: {}, readyAt: performance.now() + CLICK_GUARD_MS };
+    // Swallowed before any of its buttons or links see it, while the guard lasts
+    const guard = (e: Event) => {
+      if (performance.now() >= (win.readyAt ?? 0)) return;
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    el.addEventListener("click", guard, true);
     el.addEventListener("mousedown", () => this.focus(win));
     drag(title, el, false);
     drag(resize, el, true);
@@ -157,6 +170,13 @@ class WindowManager {
   close(id: string, tellServer = false) {
     const w = this.wins.get(id);
     if (!w) return;
+    // The windows it covered are uncovered under the pointer: they don't take a click for a moment
+    const r = w.el.getBoundingClientRect();
+    for (const o of this.wins.values()) {
+      if (o === w || o.el.classList.contains("docked")) continue;
+      const q = o.el.getBoundingClientRect();
+      if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) o.readyAt = Math.max(o.readyAt ?? 0, performance.now() + CLICK_GUARD_MS);
+    }
     w.el.remove();
     this.wins.delete(id);
     window.dispatchEvent(new CustomEvent("win-closed", { detail: id }));

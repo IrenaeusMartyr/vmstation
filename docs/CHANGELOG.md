@@ -17,3 +17,10 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **bugfix** The ash storm's wind is no longer heard in the deep space ruins
 - **bugfix** A dead body's blurred sight no longer stays on its ghost
 - **bugfix** A swarm of bees, such as the emagged holodeck's, no longer lags the server
+- **rscadd** Saving your character setup says so in chat
+- **rscadd** A recharging spell or ability button fills back in from the bottom up as it recharges
+- **tweak** A disarm that takes nothing from the target is now a shove, and shows in chat
+- **tweak** Motor oil leaves footprints like blood does
+- **bugfix** Bloody hands and gloves no longer smear blood on everything they touch, the floor included
+- **bugfix** When two questions are stacked on top of each other, a click meant for the first no longer answers the second
+- **bugfix** The AI and cyborgs no longer knock on windows, or use other things as if by hand, from afar

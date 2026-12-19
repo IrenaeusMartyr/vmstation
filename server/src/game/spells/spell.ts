@@ -74,11 +74,16 @@ export abstract class ProcHolder extends Datum implements ClickIntercept {
       bg: this.actionBackgroundIconState,
       isAvailable: (m) => this.isAvailable(m),
       use: (m) => this.trigger(m),
+      cooldown: () => this.cooldownLeft(),
     };
   }
   /** The action's IsAvailable() */
   isAvailable(_m: Mob): boolean {
     return true;
+  }
+  /** A recharge under way, for the button: the deciseconds of it left and in all */
+  cooldownLeft(): { left: number; total: number } | null {
+    return null;
   }
   /** The action's Trigger(): Click() */
   trigger(user: Mob) {
@@ -250,6 +255,11 @@ export abstract class Spell extends ProcHolder {
   }
   override isAvailable(m: Mob) {
     return this.canCast(m);
+  }
+  /** Recharging: the charge counts up a decisecond a decisecond to charge_max */
+  override cooldownLeft() {
+    if (this.chargeType !== "recharge" || !this.recharging || this.chargeCounter >= this.chargeMax || this.chargeMax <= 0) return null;
+    return { left: this.chargeMax - this.chargeCounter, total: this.chargeMax };
   }
 
   /** Click(): check, then pick targets */

@@ -746,6 +746,10 @@ export class ClockworkStructure extends Structure {
     if (clockState.ratvarAwakens) return 2;
     return Math.round(Math.max(Math.sqrt(this.objIntegrity / Math.max(this.maxIntegrity, 1)), 0.5) * 100) / 100;
   }
+  /** attack_ai(): a servant AI uses it as by hand */
+  override attackAI(user: Mob): boolean {
+    return isServant(user) ? this.attackHand(user) : false;
+  }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (isServant(user) && item.toolBehaviour === "wrench" && this.unanchoredIcon) {
       return this.defaultUnfastenWrench(user, item, 50).then((done) => {

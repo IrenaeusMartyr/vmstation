@@ -1369,6 +1369,8 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
       case "save":
         savePreferences(p);
         saveCharacter(p);
+        // A departure: the original saves without a word
+        p.toChat(`<span class='notice'>Character setup saved: ${e(p.prefs.realName)} in slot ${p.prefs.defaultSlot}.</span>`);
         break;
       case "load": {
         const read = await db.loadPrefs(p.userkey);
