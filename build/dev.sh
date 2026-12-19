@@ -7,4 +7,6 @@ cd "$(dirname "$0")/.."
 export VMSTATION_ENV="${VMSTATION_ENV:-testing}"
 export VMSTATION_DEV_CLIENT=1
 export VMSTATION_CONSOLE=1
+# the sight and lighting grids are checked against the objects every five seconds (docs/MULTICORE-PLAN.md)
+export VMSTATION_GRID_VERIFY="${VMSTATION_GRID_VERIFY:-1}"
 exec node build/dev-server.mjs

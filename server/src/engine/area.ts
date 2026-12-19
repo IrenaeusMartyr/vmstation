@@ -2,6 +2,7 @@
 // Areas aren't really "on" the map like other atoms, they're more like a sticker on a bunch of turfs
 import { Atom } from "./atom";
 import { world } from "./world";
+import { gridsInUse, markAtom } from "./grids";
 import type { Turf } from "./turf";
 
 export const POWER_EQUIP = "equip";
@@ -28,8 +29,16 @@ export class Area extends Atom {
   alwaysUnpowered = false;
   /** poweralm: false while the area's APC is reporting a power alarm */
   poweralm = true;
-  /** Always lit, like space and centcom */
-  dynamicLighting = 1;
+  /** Always lit, like space and centcom. Not, when 0: whether its tiles are dynamically lit (engine/grids.ts) */
+  private _dynamicLighting = 1;
+  get dynamicLighting() {
+    return this._dynamicLighting;
+  }
+  set dynamicLighting(v: number) {
+    if (v === this._dynamicLighting) return;
+    this._dynamicLighting = v;
+    if (gridsInUse()) for (const T of this.turfs) markAtom(T);
+  }
   /** Power channels. The APC flips these */
   powerEquip = true;
   powerLight = true;

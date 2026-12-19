@@ -56,6 +56,11 @@ test("multicore replay", { timeout: 600_000 }, async () => {
     assert.ok(single.happened.includes(what), `the scene's ${what} happened`);
   }
   assert.ok(single.packetCounts.frame > 1000, "frames were sent");
+  assert.deepEqual(single.gridErrors, [], "the sight and lighting grids kept up with every change");
+  assert.equal(single.pool.threads, 0, "VMSTATION_THREADS=0 has no workers");
+  assert.ok(single.pool.jobs > 100, "the game thread ran the lighting jobs");
+  // Without this a pool whose workers never started would pass: the game thread takes every job left waiting
+  if (threaded.pool.threads) assert.ok(threaded.pool.byWorkers > 0, "the workers did some of the jobs");
   sameRun(threaded, single, "with threads");
   const baseline = process.env.MULTICORE_BASELINE;
   if (baseline) {

@@ -3,6 +3,8 @@ import { Master, ProcessingSubsystem, Subsystem, PROCESS_KILL } from "./master";
 import { warn } from "../log";
 import { world } from "../engine/world";
 import { fireTimers, TICK_LAG } from "../engine/datum";
+import { verifyGrids } from "../engine/grids";
+import { pool, type PoolJob } from "../threads/pool";
 
 /** SStimer (controllers/subsystem/timer.dm): every tick, the timers due by world.time run */
 class TimerSubsystem extends Subsystem {
@@ -148,8 +150,28 @@ class NetworkSubsystem extends Subsystem {
   override wait = 0.5;
   override priority = 1000;
   override fire() {
-    for (const p of world.clients()) p.flush();
+    const clients = world.clients();
+    // Each player's lighting, worked out together on the worker pool, before the frames are built one by one
+    const jobs: PoolJob[] = [];
+    for (const p of clients) {
+      const job = p.lightingJob();
+      if (job) jobs.push(job);
+    }
+    pool.run(jobs);
+    for (const p of clients) p.flush();
+    if (GRID_VERIFY && world.tick % 100 === 0) checkGrids();
   }
+}
+
+/**
+ * VMSTATION_GRID_VERIFY=1 (build/dev.sh): every five seconds the sight and lighting grids are read afresh from the
+ * objects, and a tile that a missed mark left wrong is logged (engine/grids.ts). Part of SSnetwork rather than a
+ * subsystem of its own: a subsystem is a datum, and one more would give every atom after it another id
+ */
+const GRID_VERIFY = process.env.VMSTATION_GRID_VERIFY === "1";
+function checkGrids() {
+  const wrong = verifyGrids();
+  if (wrong.length) warn(`the sight and lighting grids missed ${wrong.length} change${wrong.length === 1 ? "" : "s"}, first: ${wrong.slice(0, 5).join("; ")}`);
 }
 export const SSnetwork = Master.add(new NetworkSubsystem());
 

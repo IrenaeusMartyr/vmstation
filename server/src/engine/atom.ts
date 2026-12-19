@@ -15,6 +15,7 @@ import type { Mecha } from "../game/mecha/mecha";
 import type { Projectile } from "../game/combat/weapons";
 import { ReagentFlag } from "../game/reagents/reagent_flags";
 import { world } from "./world";
+import { gridsInUse, markAtom } from "./grids";
 import { dmiPath, iconSize } from "./iconpaths";
 import { initial } from "./typetree";
 import { logCombat } from "../log";
@@ -79,8 +80,21 @@ export enum EmpProtect {
 export class Atom extends Datum {
   override type = "/atom";
 
-  /** Where we are. Turf for things on the floor, a mob/obj for things inside stuff, null for nullspace */
-  loc: Atom | null = null;
+  /** Where we are. Turf for things on the floor, a mob/obj for things inside stuff, null for nullspace. A setter, so
+   *  that every move, setLoc()'s or a direct assignment's, tells the sight and lighting grids (engine/grids.ts) */
+  private _loc: Atom | null = null;
+  get loc(): Atom | null {
+    return this._loc;
+  }
+  set loc(v: Atom | null) {
+    const old = this._loc;
+    if (old === v) return;
+    this._loc = v;
+    if (gridsInUse()) {
+      markAtom(old);
+      markAtom(v);
+    }
+  }
   /** Stuff inside us */
   contents: Movable[] = [];
 
@@ -93,6 +107,7 @@ export class Atom extends Datum {
     v = !!v;
     if (v === this._opacity) return;
     this._opacity = v;
+    markAtom(this);
     world.events.emit("opacityChanged", this);
   }
   invisibility = 0;
@@ -146,7 +161,13 @@ export class Atom extends Datum {
   get layer() { return this._layer; }
   set layer(v: number) { if (v !== this._layer) { this._layer = v; this.changed(); } }
   get plane() { return this._plane; }
-  set plane(v: number) { if (v !== this._plane) { this._plane = v; this.changed(); } }
+  set plane(v: number) {
+    if (v === this._plane) return;
+    this._plane = v;
+    this.changed();
+    // The space plane is never dynamically lit
+    if (this.isTurf()) markAtom(this);
+  }
   get color() { return this._color; }
   set color(v: string | null) { if (v !== this._color) { this._color = typeof v === "string" ? v : null; this.changed(); } }
   get alpha() { return this._alpha; }
@@ -211,6 +232,7 @@ export class Atom extends Datum {
   /** A light changed: ours, and the holder's too when we're carried (it shines from the holder, see appearance()) */
   lightChanged() {
     this.changed();
+    markAtom(this);
     if (this.loc && !this.loc.isTurf()) this.loc.changed();
   }
   get overlays() { return this._overlays; }

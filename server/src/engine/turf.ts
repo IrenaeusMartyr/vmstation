@@ -8,6 +8,7 @@ import type { Mob } from "./mob";
 import type { Item } from "./item";
 import type { Area } from "./area";
 import { world } from "./world";
+import { markAtom } from "./grids";
 import { initial } from "./typetree";
 
 /** assemble_baseturfs() results by starting type */
@@ -118,7 +119,16 @@ export class Turf extends Atom {
     this.ty = y;
     this.tz = z;
   }
-  area!: Area;
+  /** The area the turf is in. A setter, as the area decides whether the tile is dynamically lit (engine/grids.ts) */
+  private _area!: Area;
+  get area(): Area {
+    return this._area;
+  }
+  set area(v: Area) {
+    if (v === this._area) return;
+    this._area = v;
+    markAtom(this);
+  }
 
   /** Walls and stuff. Open turfs override to false */
   blocksAir = false;

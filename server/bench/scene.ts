@@ -54,6 +54,10 @@ export interface SceneResult {
   randomDraws: number;
   /** What the events did, so a scene that quietly stopped exercising something is noticed */
   happened: string[];
+  /** With record: the tiles the sight and lighting grids had wrong, checked every 50 ticks (engine/grids.ts) */
+  gridErrors: string[];
+  /** The worker pool's forks and jobs, and how many of the jobs the workers did */
+  pool: { threads: number; forks: number; jobs: number; byWorkers: number; recoveries: number };
 }
 
 /** mulberry32: small, fast and good enough to stand in for Math.random */
@@ -92,6 +96,10 @@ export async function runScene(opts: SceneOptions): Promise<SceneResult> {
   const { world } = await import("../src/engine/world");
   const { Master } = await import("../src/controllers/master");
   const { Player } = await import("../src/net/player");
+  const { verifyGrids } = await import("../src/engine/grids");
+  const { pool, threadCount } = await import("../src/threads/pool");
+  // VMSTATION_THREADS as on a server; none unless it is set, so a run is the game thread's alone
+  pool.start(threadCount(process.env.VMSTATION_THREADS ?? "0"));
 
   const t0 = Date.now();
   await bootGame();
@@ -103,7 +111,7 @@ export async function runScene(opts: SceneOptions): Promise<SceneResult> {
   const result: SceneResult = {
     bootMs, atoms: world.atoms.size, turfs, levels: world.levels.length, players: 0,
     tickMs: [], subsystems: [], encodeMs: 0, bytes: 0, packets: 0,
-    checkpoints: {}, packetHashes: {}, statHashes: {}, packetCounts: {}, randomDraws: 0, happened: [],
+    checkpoints: {}, packetHashes: {}, statHashes: {}, packetCounts: {}, randomDraws: 0, happened: [], gridErrors: [], pool: { threads: 0, forks: 0, jobs: 0, byWorkers: 0, recoveries: 0 },
   };
   const hashes = new Map<string, Hash>();
   const statHashes = new Map<string, Hash>();
@@ -355,6 +363,7 @@ export async function runScene(opts: SceneOptions): Promise<SceneResult> {
     if (measuring) result.tickMs.push(performance.now() - t);
     await yieldToLoop();
     if (opts.record && i % 100 === 99) result.checkpoints[`t${i + 1}`] = digest();
+    if (opts.record && i % 50 === 49) result.gridErrors.push(...verifyGrids().map((e) => `tick ${i + 1}: ${e}`));
   }
 
   result.players = players.length;
@@ -362,5 +371,6 @@ export async function runScene(opts: SceneOptions): Promise<SceneResult> {
   for (const [k, h] of hashes) result.packetHashes[k] = h.digest("hex").slice(0, 16);
   for (const [k, h] of statHashes) result.statHashes[k] = h.digest("hex").slice(0, 16);
   result.randomDraws = draws;
+  result.pool = { threads: pool.threads, ...pool.stats };
   return result;
 }

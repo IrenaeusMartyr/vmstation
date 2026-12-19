@@ -17,6 +17,6 @@ const r = await runScene({
   console.error(e);
   process.exit(1);
 });
-const { checkpoints, packetHashes, statHashes, packetCounts, randomDraws, happened, players } = r;
-console.log(`REPLAY ${JSON.stringify({ players, checkpoints, packetHashes, statHashes, packetCounts, randomDraws, happened })}`);
+const { checkpoints, packetHashes, statHashes, packetCounts, randomDraws, happened, players, gridErrors, pool } = r;
+console.log(`REPLAY ${JSON.stringify({ players, checkpoints, packetHashes, statHashes, packetCounts, randomDraws, happened, gridErrors: gridErrors.slice(0, 20), gridErrorCount: gridErrors.length, pool })}`);
 process.exit(0);

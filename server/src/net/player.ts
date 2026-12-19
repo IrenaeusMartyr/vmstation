@@ -22,7 +22,11 @@ export const ALT_CLICK_KEYS = ["Space", "I", "J", "K", "L", "N", "P", "U", "None
 export const SAVEFILE_VERSION_MAX = 1;
 import type { Mind } from "../game/mind";
 import type { PictureInPicture } from "../game/picture_in_picture";
-import { mirageTurf } from "../game/space_transition";
+import { mirageTurf, TRANSITIONEDGE } from "../game/space_transition";
+import { gridOf, TILE_FULLBRIGHT, TILE_MISSING, TILE_OPAQUE, type LevelGrid } from "../engine/grids";
+import { traceLights, type LightTrace } from "../engine/kernels/lighting";
+import { JobKind, lightingLayout, readLighting, writeLighting } from "../threads/jobs";
+import type { PoolJob } from "../threads/pool";
 import { TimerId } from "../engine/datum";
 
 /** What besides mobs the data HUDs tag: mechs, electrified airlocks and launchpads */
@@ -364,6 +368,60 @@ export function appearanceTo(viewer: Mob, a: Atom): Appearance {
   return game.viewerAppearance(viewer, a, own);
 }
 
+/** A view's lighting block, gathered from the grids, before the trace works out what of it is sent */
+export interface LightingJob {
+  x0: number;
+  y0: number;
+  w: number;
+  h: number;
+  sw: number;
+  sh: number;
+  op: Uint8Array;
+  full: Uint8Array;
+  sight: Uint8Array | null;
+  sources: LightingPacket["sources"];
+}
+
+/** The trace's scratch arrays on this thread, grown to the largest block yet */
+let scratch = { n: 0, lit: new Uint8Array(0), needed: new Uint8Array(0), blockers: new Int32Array(0), opaque: new Uint8Array(0), fullbright: new Uint8Array(0) };
+
+/** The trace's input for a job, to run on this thread */
+function lightTraceFor(job: LightingJob): LightTrace {
+  const n = job.w * job.h;
+  if (scratch.n < n) scratch = { n, lit: new Uint8Array(n), needed: new Uint8Array(n), blockers: new Int32Array(n), opaque: new Uint8Array(n), fullbright: new Uint8Array(n) };
+  const count = job.sources.length;
+  const col = new Int32Array(count);
+  const row = new Int32Array(count);
+  const range = new Float64Array(count);
+  for (let s = 0; s < count; s++) {
+    col[s] = job.sources[s].x - job.x0;
+    row[s] = job.y0 - job.sources[s].y;
+    range[s] = job.sources[s].range;
+  }
+  return {
+    w: job.w, h: job.h, margin: LIGHT_MARGIN, op: job.op, full: job.full, sight: job.sight, sw: job.sw, sh: job.sh,
+    count, col, row, range,
+    opaqueOut: scratch.opaque, fullbrightOut: scratch.fullbright, keptOut: new Uint8Array(count),
+    scratchLit: scratch.lit, scratchNeeded: scratch.needed, scratchBlockers: scratch.blockers,
+  };
+}
+
+const latin1 = new TextDecoder("latin1");
+
+/** The lighting packet from a job and what its trace worked out */
+export function finishLighting(job: LightingJob, opaque: Uint8Array, fullbright: Uint8Array, kept: Uint8Array): LightingPacket {
+  const n = job.w * job.h;
+  return {
+    x0: job.x0, y0: job.y0, w: job.w, h: job.h,
+    opaque: latin1.decode(opaque.subarray(0, n)),
+    fullbright: latin1.decode(fullbright.subarray(0, n)),
+    sources: job.sight ? job.sources.filter((_, s) => kept[s]) : job.sources,
+  };
+}
+
+/** How far past the view lightingAround() looks for lights and what stops them: the longest light's reach */
+const LIGHT_MARGIN = 9;
+
 export class Player {
   /** unique-ish name used for logs, bans, ownership. Like byond's userkey */
   userkey: string;
@@ -471,6 +529,11 @@ export class Player {
   private pendingAnimations: FxPacket[] = [];
   private lastLightingAlpha = 255;
   private lastLighting = "";
+  /** The lighting the worker pool worked out for this tick's frame, and the stamp and sight it was worked out from */
+  private preparedLighting: { stamp: string; sight: Uint8Array | null; packet: LightingPacket } | null = null;
+  /** lightingStamp() and the sight mask the lighting last sent was worked out with */
+  private lastLightingStamp: string | null = null;
+  private lastLightingSight: Uint8Array | null = null;
   /** client.view: half the view width. 7 is the normal 15x15, ghosts can look further (View Range) */
   viewRange = VIEW_HALF_W;
   private lastViewRange = VIEW_HALF_W;
@@ -658,6 +721,7 @@ export class Player {
     this.lastEye = "";
     this.lastLightingAlpha = -1;
     this.lastLighting = "";
+    this.lastLightingStamp = null;
     this.lastViewRange = -1;
     this.lastMaskKey = "";
     this.lastPictures = null;
@@ -666,6 +730,48 @@ export class Player {
     this.lastWeatherKey = "";
     this.hudDirty = true;
     this.lastStat = "";
+  }
+
+  /**
+   * The lighting this tick's frame will need, as a job for the worker pool (threads/pool.ts), or null when it needs
+   * none or it can't be worked out ahead (by the edge of a level). It reads the view as buildFrame() does; what the
+   * pool works out is used only if the frame finds the same stamp and sight
+   */
+  lightingJob(): PoolJob | null {
+    this.preparedLighting = null;
+    if (!this.conn || (this.inPanel && !this.watching)) return null;
+    const eye = this.eyeTurf();
+    const mob = this.mob;
+    if (!eye || !mob) return null;
+    const sight = mob.viewSight();
+    const seeTurfs = (sight & SEE_TURFS) !== 0;
+    const seeObjs = (sight & SEE_OBJS) !== 0;
+    const seeMobs = (sight & SEE_MOBS) !== 0;
+    const half = this.viewRange;
+    const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, (seeTurfs && seeObjs && seeMobs) || (sight & SEE_THRU) !== 0);
+    const w = half * 2 + 1;
+    const x0 = eye.x - half;
+    const yTop = eye.y + half;
+    const lightSight = seeTurfs || seeObjs || seeMobs ? null : mask;
+    const stamp = this.lightingStamp(x0, yTop, w, eye.z);
+    if (stamp === null || (stamp === this.lastLightingStamp && lightSight === this.lastLightingSight)) return null;
+    const job = this.gatherLighting(x0, yTop, w, w, eye.z, lightSight);
+    const count = job.sources.length;
+    return {
+      kind: JobKind.Lighting,
+      bytes: lightingLayout(job.w, job.h, job.sw, job.sh, count).bytes,
+      write: (v, at) =>
+        writeLighting(v, at, {
+          w: job.w, h: job.h, margin: LIGHT_MARGIN, sw: job.sw, sh: job.sh, op: job.op, full: job.full, sight: job.sight,
+          col: job.sources.map((s) => s.x - job.x0),
+          row: job.sources.map((s) => job.y0 - s.y),
+          range: job.sources.map((s) => s.range),
+        }),
+      read: (v, at) => {
+        const out = readLighting(v, at);
+        this.preparedLighting = { stamp, sight: lightSight, packet: finishLighting(job, out.opaque, out.fullbright, out.kept) };
+      },
+    };
   }
 
   // ---- the big sync. Runs every tick ----
@@ -698,6 +804,7 @@ export class Player {
         this.send(S2C.stat, tabs);
       }
     }
+    this.preparedLighting = null;
   }
 
   private buildFrame(): FramePacket | null {
@@ -877,11 +984,20 @@ export class Player {
       // Lights around corners and off the edge of the screen still light what you can see, and walls you can't see
       // still stop light; but only what this eye's picture needs is sent (see lightingAround). An eye that sees
       // turfs, objects or mobs through walls is sent the whole neighbourhood
-      const lighting = this.lightingAround(x0, yTop, w, w, eye.z, seeTurfs || seeObjs || seeMobs ? null : mask);
-      const lightingKey = JSON.stringify(lighting);
-      if (lightingKey !== this.lastLighting) {
-        this.lastLighting = lightingKey;
-        frame.lighting = lighting;
+      // Worked out again only when the eye's block or a tile in it has changed since: otherwise it is what was sent
+      const lightSight = seeTurfs || seeObjs || seeMobs ? null : mask;
+      const lightStamp = this.lightingStamp(x0, yTop, w, eye.z);
+      if (lightStamp === null || lightStamp !== this.lastLightingStamp || lightSight !== this.lastLightingSight) {
+        // Worked out by the worker pool before the frame (lightingJob()), if what it was worked out from still holds
+        const prepared = this.preparedLighting;
+        const lighting = prepared && lightStamp !== null && prepared.stamp === lightStamp && prepared.sight === lightSight ? prepared.packet : this.lightingAround(x0, yTop, w, w, eye.z, lightSight);
+        const lightingKey = JSON.stringify(lighting);
+        if (lightingKey !== this.lastLighting) {
+          this.lastLighting = lightingKey;
+          frame.lighting = lighting;
+        }
+        this.lastLightingStamp = lightStamp;
+        this.lastLightingSight = lightSight;
       }
       const pictures = this.pictureWindows(consider);
       const picturesKey = pictures.length ? JSON.stringify(pictures) : "";
@@ -949,8 +1065,32 @@ export class Player {
    * behind a wall, or a door opening in a room the eye cannot see into, is not in the packet. The client draws the
    * same picture from it as from the whole neighbourhood (lighting.ts computeCorners)
    */
+  /**
+   * What lightingAround() of a view depends on, as a string that changes when any of it does: the view's place and the
+   * grid version of its block. Null where that can't be told: by the edge of a level, where tiles of the next one are
+   * read, or on a level that doesn't exist
+   */
+  private lightingStamp(left: number, top: number, size: number, z: number): string | null {
+    const M = LIGHT_MARGIN;
+    const g = gridOf(z);
+    if (!g) return null;
+    const x0 = left - M;
+    const y0 = top + M;
+    const w = size + M * 2;
+    if (x0 <= TRANSITIONEDGE + 1 || y0 - w + 1 <= TRANSITIONEDGE + 1 || x0 + w - 1 >= g.w - TRANSITIONEDGE || y0 >= g.h - TRANSITIONEDGE) return null;
+    return `${x0},${y0},${w},${z},${g.versionOf(x0, y0 - w + 1, x0 + w - 1, y0)}`;
+  }
+
   private lightingAround(left: number, top: number, sw: number, sh: number, z: number, sight: Uint8Array | null): LightingPacket {
-    const M = 9;
+    const job = this.gatherLighting(left, top, sw, sh, z, sight);
+    const trace = lightTraceFor(job);
+    traceLights(trace);
+    return finishLighting(job, trace.opaqueOut, trace.fullbrightOut, trace.keptOut);
+  }
+
+  /** lightingAround()'s block, read off the grids: what the trace works on (engine/kernels/lighting.ts) */
+  gatherLighting(left: number, top: number, sw: number, sh: number, z: number, sight: Uint8Array | null): LightingJob {
+    const M = LIGHT_MARGIN;
     const x0 = left - M;
     const y0 = top + M;
     const w = sw + M * 2;
@@ -958,88 +1098,44 @@ export class Player {
     const op = new Uint8Array(w * h);
     const full = new Uint8Array(w * h);
     const sources: LightingPacket["sources"] = [];
+    // Each tile's opacity, lighting and lights, from the grids (engine/grids.ts). A tile by the edge of a level that
+    // crosses into the next shows that level's tile (mirageTurf()); one with no turf is unlit and lets light through
+    const here = gridOf(z);
+    const level = here?.level;
+    const nearEdge = !level || x0 <= TRANSITIONEDGE + 1 || y0 - h + 1 <= TRANSITIONEDGE + 1 || x0 + w - 1 >= level.width - TRANSITIONEDGE || y0 >= level.height - TRANSITIONEDGE;
     for (let row = 0; row < h; row++) {
       for (let col = 0; col < w; col++) {
         const x = x0 + col;
         const y = y0 - row;
-        const t = mirageTurf(x, y, z) ?? world.turfAt(x, y, z);
-        if (!t) {
-          full[row * w + col] = 1;
+        let g: LevelGrid | undefined = here;
+        let gx = x;
+        let gy = y;
+        if (nearEdge) {
+          const mirage = mirageTurf(x, y, z);
+          if (mirage) {
+            g = gridOf(mirage.z);
+            gx = mirage.x;
+            gy = mirage.y;
+          }
+        }
+        const i = row * w + col;
+        if (!g || gx < 1 || gy < 1 || gx > g.w || gy > g.h) {
+          full[i] = 1;
           continue;
         }
-        let opaque = t.opacity;
-        if (t.lightRange > 0 && t.lightPower) sources.push({ x, y, range: t.lightRange, power: t.lightPower, color: t.lightColor });
-        for (const c of t.contents) {
-          if (c.opacity) opaque = true;
-          if (c.lightRange > 0 && c.lightPower) sources.push({ x, y, range: c.lightRange, power: c.lightPower, color: c.lightColor });
-          for (const cc of c.contents) if (cc.lightRange > 0 && cc.lightPower) sources.push({ x, y, range: cc.lightRange, power: cc.lightPower, color: cc.lightColor });
+        const tile = (gy - 1) * g.w + (gx - 1);
+        const flags = g.tiles[tile];
+        if (flags & TILE_MISSING) {
+          full[i] = 1;
+          continue;
         }
-        if (opaque) op[row * w + col] = 1;
-        if (!t.area || !t.area.dynamicLighting || t.plane === -95) full[row * w + col] = 1;
+        const lights = g.lights[tile];
+        if (lights) for (const L of lights) sources.push({ x, y, range: L.range, power: L.power, color: L.color });
+        if (flags & TILE_OPAQUE) op[i] = 1;
+        if (flags & TILE_FULLBRIGHT) full[i] = 1;
       }
     }
-    const bits = (cells: Uint8Array, only?: Uint8Array) => {
-      let out = "";
-      for (let i = 0; i < cells.length; i++) out += cells[i] && (!only || only[i]) ? "1" : "0";
-      return out;
-    };
-    if (!sight) return { x0, y0, w, h, opaque: bits(op), fullbright: bits(full), sources };
-    // The tiles whose corners the eye's picture draws on: those in sight and their neighbours
-    const lit = new Uint8Array(w * h);
-    for (let my = 0; my < sh; my++) {
-      for (let mx = 0; mx < sw; mx++) {
-        if (!sight[my * sw + mx]) continue;
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) lit[(my + M + dy) * w + mx + M + dx] = 1;
-      }
-    }
-    /** lineOfLight() on the grid: the first opaque tile strictly between the two, or -1 for a clear line */
-    const firstBlocker = (c0: number, r0: number, c1: number, r1: number) => {
-      const dx = Math.abs(c1 - c0);
-      const dy = Math.abs(r1 - r0);
-      const sx = c0 < c1 ? 1 : -1;
-      const sy = r0 < r1 ? 1 : -1;
-      let err = dx - dy;
-      let c = c0;
-      let r = r0;
-      while (c !== c1 || r !== r1) {
-        const e2 = 2 * err;
-        if (e2 > -dy) {
-          err -= dy;
-          c += sx;
-        }
-        if (e2 < dx) {
-          err += dx;
-          r += sy;
-        }
-        if ((c !== c1 || r !== r1) && op[r * w + c]) return r * w + c;
-      }
-      return -1;
-    };
-    // What is sent the opacity of: those tiles, and whatever stops a kept light short of one
-    const needed = lit.slice();
-    const kept: LightingPacket["sources"] = [];
-    const blockers: number[] = [];
-    for (const src of sources) {
-      const sc = src.x - x0;
-      const sr = y0 - src.y;
-      const R = Math.ceil(src.range);
-      let reaches = false;
-      blockers.length = 0;
-      for (let tr = Math.max(0, sr - R); tr <= Math.min(h - 1, sr + R); tr++) {
-        for (let tc = Math.max(0, sc - R); tc <= Math.min(w - 1, sc + R); tc++) {
-          const ti = tr * w + tc;
-          // get_corners(): nothing lands on opaque turfs or turfs without dynamic lighting
-          if (!lit[ti] || op[ti] || full[ti]) continue;
-          const blocker = firstBlocker(sc, sr, tc, tr);
-          if (blocker < 0) reaches = true;
-          else blockers.push(blocker);
-        }
-      }
-      if (!reaches) continue;
-      kept.push(src);
-      for (const b of blockers) needed[b] = 1;
-    }
-    return { x0, y0, w, h, opaque: bits(op, needed), fullbright: bits(full, lit), sources: kept };
+    return { x0, y0, w, h, sw, sh, op, full, sight, sources };
   }
 
   /** Stick this player into a mob */
