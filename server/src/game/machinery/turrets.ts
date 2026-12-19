@@ -3,6 +3,7 @@
 // threat assessment checks records, weapon authorisation, mindshields and anyone who attacked it, and an unlocked
 // panel sets which. Turrets can be built from a frame with an energy gun, moved with a wrench, salvaged when
 // broken, controlled from a turret control panel, and taken over by a silicon with hacking software.
+import { hostileMachineClasses } from "../mobs/hostile_machines";
 import type { Overlay } from "@vmstation/shared";
 import { turnDir } from "@vmstation/shared";
 import { BulletAct, EmpProtect } from "../../engine/atom";
@@ -816,5 +817,6 @@ registerUI("turretframe", (p, _action, params) => {
 });
 
 registerType("/obj/machinery/porta_turret", PortaTurret);
+hostileMachineClasses.push(PortaTurret);
 registerType("/obj/machinery/porta_turret_cover", TurretCover);
 registerType("/obj/machinery/porta_turret_construct", TurretFrame);

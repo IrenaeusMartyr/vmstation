@@ -2189,6 +2189,8 @@ export class Living extends Mob {
   hasPullVerb = true;
   /** pulled(): the Pull verb and ctrl-click; pull it if it's next to us, otherwise let go of what we're pulling */
   pulled(AM: Atom) {
+    // Ctrl-click on what you are already pulling lets go of it, a departure: the original pulled it again
+    if (AM === this.pulling) return void this.stopPulling();
     if (AM instanceof Movable && this.adjacent(AM)) this.startPulling(AM);
     else this.stopPulling();
   }

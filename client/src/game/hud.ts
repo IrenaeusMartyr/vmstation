@@ -108,9 +108,9 @@ export class Hud {
   }
 
   set(d: HudPacket) {
-    this.data = { ...this.data, ...d };
-    // Every hud packet is complete; screen objects belong to the mob that sent them
-    if (!("screenObjs" in d)) delete this.data.screenObjs;
+    // Every hud packet is complete, and replaces the last: what the old mob had and the new one doesn't send (a dead
+    // body's eye_blurry under a ghost's hud, its screen objects) goes with it
+    this.data = { ...d };
     this.rebuild();
   }
 

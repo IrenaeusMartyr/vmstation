@@ -29,6 +29,14 @@ const ALERT_LINE = 55;
 const alertHeight = (message: string) => Math.min(500, 110 + 18 * message.split("\n").reduce((lines, l) => lines + Math.max(1, Math.ceil(l.length / ALERT_LINE)), 0));
 
 /** Replaceable, so tests can answer for the player */
+/** A colour as six hex digits, which the picker needs: #abc is #aabbcc, and anything else is black */
+function longHex(c: string): string {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c.trim());
+  if (!m) return "#000000";
+  const h = m[1].length === 3 ? [...m[1]].map((d) => d + d).join("") : m[1];
+  return `#${h.toLowerCase()}`;
+}
+
 export const prompts = {
   /** input() as anything in list, or, given its title and message, an alert() with the options as its buttons */
   choose: (user: Asked, title: string, options: string[], alert?: { title: string; message: string }): Promise<string | null> => {
@@ -65,7 +73,16 @@ export const prompts = {
   },
   /** input() as color|null: a hex colour, or null if cancelled or not a colour */
   colour: async (user: Asked, title: string, prompt: string, value = ""): Promise<string | null> => {
-    const raw = (await prompts.text(user, title, prompt, 7, value))?.trim();
+    const p = clientOf(user);
+    if (!p) return null;
+    pendingChoices.get(user)?.(null);
+    // BYOND's colour picker: a swatch to pick from, beside the hex code to type
+    const raw = (
+      await new Promise<string | null>((resolve) => {
+        pendingChoices.set(user, (v) => resolve(v === null ? null : v.slice(0, 7)));
+        p.openWindow({ id: "colorinput:inputprompt", kind: "colorinput", title, width: 300, height: 170, data: { ui: "inputprompt", action: "text", arg: "v", prompt, value: longHex(value) } });
+      })
+    )?.trim();
     if (!raw || !/^#?[0-9a-f]{6}$/i.test(raw)) return null;
     return raw.startsWith("#") ? raw : `#${raw}`;
   },

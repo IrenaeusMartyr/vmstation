@@ -559,6 +559,28 @@ registerWindow("textinput", (c) => {
   setTimeout(() => area.focus(), 0);
 });
 
+// input() as color: BYOND's colour picker, a swatch beside the hex code, which can also be typed
+registerWindow("colorinput", (c) => {
+  const start = /^#[0-9a-f]{6}$/i.test(String(c.data.value ?? "")) ? String(c.data.value) : "#000000";
+  const picker = h("input", { type: "color", style: "width: 64px; height: 40px; padding: 0; border: 0; vertical-align: middle" }) as HTMLInputElement;
+  const hex = h("input", { maxlength: "7", style: "width: 80px; margin-left: 8px; font-family: monospace; vertical-align: middle" }) as HTMLInputElement;
+  picker.value = hex.value = c.state.colour ?? start;
+  picker.addEventListener("input", () => (c.state.colour = hex.value = picker.value));
+  hex.addEventListener("input", () => {
+    const v = hex.value.trim();
+    const full = v.startsWith("#") ? v : `#${v}`;
+    if (/^#[0-9a-f]{6}$/i.test(full)) c.state.colour = picker.value = full.toLowerCase();
+  });
+  const send = (v: string | null) => {
+    net.ui(c.data.ui, c.data.action, { ...(c.data.extra ?? {}), [c.data.arg]: v });
+    c.close();
+  };
+  const ok = h("button", { onclick: () => send(picker.value) }, "OK");
+  const cancel = h("button", { onclick: () => send(null), style: "margin-left: 6px" }, "Cancel");
+  c.body.append(h("div", { style: "margin-bottom: 6px" }, String(c.data.prompt ?? "")), h("div", null, picker, hex), h("div", { style: "margin-top: 10px; text-align: right" }, ok, cancel));
+  setTimeout(() => picker.focus(), 0);
+});
+
 const FILE_PIECE = 32768;
 const FILE_PIECES_AT_ONCE = 5;
 // input() as file: a file from the player's computer, its text sent back to the server

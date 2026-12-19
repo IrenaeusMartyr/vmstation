@@ -1,6 +1,7 @@
 // Exosuits: mecha.dm (the chassis, its cabin and air tank, movement, internal damage, AI and MMI pilots, power and
 // ammo), mecha_defense.dm (armour facing, boosters, deflection and the maintenance tools) and mecha_topic.dm (the
 // stats window, the ID panels and their Topic). The action buttons are in mecha_actions.ts.
+import { hostileMachineClasses } from "../mobs/hostile_machines";
 import { dirTo, turnDir, type Overlay } from "@vmstation/shared";
 import { Atom, BulletAct, escapeHtml as e } from "../../engine/atom";
 import { world } from "../../engine/world";
@@ -2019,3 +2020,4 @@ world.events.on("hear", (speaker: Atom, message: string) => {
 });
 
 registerType("/obj/mecha", Mecha);
+hostileMachineClasses.push(Mecha);

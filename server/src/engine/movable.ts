@@ -397,7 +397,8 @@ export class Movable extends Atom {
     // Pull stuff behind us
     const pulled = this.pulling;
     if (pulled && oldLoc && oldLoc.isTurf()) {
-      if (pulled.destroyed || pulled.getTurf()?.z !== this.getTurf()?.z) {
+      // Something wrenched or bolted down since is let go, not dragged along (Move(): if(pulling.anchored) stop_pulling())
+      if (pulled.destroyed || pulled.anchored || pulled.getTurf()?.z !== this.getTurf()?.z) {
         this.stopPulling();
       } else if (!adjacentTurfs(pulled.getTurf(), this.getTurf())) {
         pulled.glideMs = this.glideMs;
