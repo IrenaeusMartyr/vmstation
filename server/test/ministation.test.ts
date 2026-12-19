@@ -83,6 +83,54 @@ test("MiniStation", async () => {
   // Showers on a north wall hang on it
   for (const W of all("/obj/machinery/shower")) if (W.dir === 2) assert.ok(W.pixelY >= 12, `the shower at ${W.x},${W.y}`);
 
+  // The original's own issues, fixed. Every pipe and device on the station joins something on each side (the pumps
+  // inside canisters aside)
+  const { AtmosMachinery } = await import("../src/game/atmos/atmosmachinery");
+  const onStation = [...world.atoms.values()].filter((a: any) => a.z === world.stationZ && !a.destroyed) as any[];
+  const open = onStation.filter((a) => a instanceof AtmosMachinery && a.loc === a.getTurf() && (a as any).nodes.some((n: unknown) => !n));
+  assert.deepEqual(open.map((a) => `${a.type} ${a.x},${a.y}`), [], "no open pipe ends");
+
+  // The AI satellite's SMES charges from the engine's network, which the station's SMES charge from too
+  const smes = all("/obj/machinery/power/smes");
+  const sat = smes.find((S) => S.getTurf().area.type === "/area/ai_monitored/turret_protected/aisat");
+  assert.ok(sat?.terminal?.powernet, "the satellite's SMES has a cable under its terminal");
+  for (const S of smes) assert.equal(S.terminal.powernet, sat.terminal.powernet, `the SMES at ${S.x},${S.y} charges from the same network`);
+  assert.ok([...sat.terminal.powernet.nodes].some((m: any) => m.isType("/obj/machinery/power/generator")), "the TEG is on it");
+
+  // Every room has an APC, a fire alarm and an air vent; the Chapel Office is the chapel's
+  const rooms = new Map<any, any[]>();
+  for (const T of world.level(world.stationZ)!.turfs as any[]) if (T?.area && !T.density && T.isType("/turf/open/floor")) rooms.set(T.area, [...(rooms.get(T.area) ?? []), T]);
+  const inRoom = (A: unknown, type: string) => onStation.some((a) => a.isType?.(type) && a.getTurf?.()?.area === A);
+  for (const [A, floors] of rooms) {
+    if (!A.requiresPower || A.isType("/area/shuttle") || A.isType("/area/space")) continue;
+    assert.ok(A.apc, `${A.name} has an APC`);
+    if (floors.length < 6 || A.isType("/area/maintenance")) continue;
+    assert.ok(inRoom(A, "/obj/machinery/firealarm"), `${A.name} has a fire alarm`);
+    if (!A.isType("/area/ai_monitored/nuke_storage")) assert.ok(inRoom(A, "/obj/machinery/atmospherics/components/unary/vent_pump"), `${A.name} has an air vent`);
+    if (inRoom(A, "/obj/machinery/atmospherics/components/unary/vent_pump")) assert.ok(inRoom(A, "/obj/machinery/airalarm"), `${A.name} has an air alarm`);
+  }
+  assert.ok(!world.areas.has("/area/chapel/office") || ![...rooms.keys()].some((A) => A.type === "/area/chapel/office"), "no Chapel Office area of one tile");
+
+  // Every job has a place to start
+  const { JOBS } = await import("../src/game/jobs");
+  const starts = new Set(onStation.filter((a) => a.isType?.("/obj/effect/landmark/start")).map((a) => a.name));
+  for (const [title, job] of JOBS) if (job.totalPositions !== 0 || job.spawnPositions !== 0) assert.ok(starts.has(title), `a start for the ${title}`);
+
+  // Each camera has a name of its own: the consoles list them by name
+  const tags = onStation.filter((a) => a.isType?.("/obj/machinery/camera")).map((C) => C.cTag);
+  assert.ok(tags.every(Boolean), "every camera is named");
+  assert.deepEqual(tags.filter((t, i) => tags.indexOf(t) !== i), [], "no two cameras share a name");
+
+  // No cable joins nothing, and nothing is doubled on its tile
+  const cables = onStation.filter((a) => a.type === "/obj/structure/cable");
+  const cableAt = new Map<string, number>();
+  for (const C of cables) cableAt.set(`${C.x},${C.y}`, (cableAt.get(`${C.x},${C.y}`) ?? 0) + 1);
+  assert.deepEqual([...cableAt].filter(([, n]) => n > 1).map(([k]) => k), [], "one cable a tile");
+  const lone = cables.filter((C) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => !cableAt.has(`${C.x + dx},${C.y + dy}`)));
+  assert.deepEqual(lone.map((C) => `${C.x},${C.y}`), [], "no cable on its own");
+  const tables = onStation.filter((a) => a.isType?.("/obj/structure/table")).map((t) => `${t.x},${t.y}`);
+  assert.deepEqual(tables.filter((t, i) => tables.indexOf(t) !== i), [], "one table a tile");
+
   // The shuttles: supply and evac dock at the station
   const supply = SSshuttle.shuttles.get("supply") as any;
   assert.ok(supply, "a supply shuttle");
