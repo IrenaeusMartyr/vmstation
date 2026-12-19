@@ -5,6 +5,7 @@ import type http from "node:http";
 import net from "node:net";
 import type express from "express";
 import { settings } from "../config";
+import { warn } from "../log";
 
 /** VMSTATION_TRUST_PROXY: who may say what a client's address is */
 export const enum TrustProxy {
@@ -44,6 +45,30 @@ const isLoopback = (address: string) => {
   const a = plain(address);
   return a === "::1" || a.startsWith("127.");
 };
+/** VMSTATION_TRUSTED_PROXIES as a list, made again whenever the setting changes */
+let trusted: { key: string; list: net.BlockList } | null = null;
+function trustedProxyList(): net.BlockList {
+  const key = settings.server.trustedProxies.join(",");
+  if (trusted?.key === key) return trusted.list;
+  const list = new net.BlockList();
+  for (const range of settings.server.trustedProxies) {
+    const [address, prefix] = range.split("/");
+    const family = net.isIP(address);
+    if (family) list.addSubnet(address, Number(prefix ?? (family === 4 ? 32 : 128)), family === 4 ? "ipv4" : "ipv6");
+  }
+  trusted = { key, list };
+  return list;
+}
+/** The proxy's header counts only from this machine or from VMSTATION_TRUSTED_PROXIES: a client that reaches the port
+ *  directly can write it itself */
+function fromTrustedProxy(peer: string): boolean {
+  const a = plain(peer);
+  const family = net.isIP(a);
+  return isLoopback(a) || (family !== 0 && trustedProxyList().check(a, family === 4 ? "ipv4" : "ipv6"));
+}
+/** Headers that disagree are said once a minute at most: a proxy that passes on a client's own X-Real-IP */
+let lastDisagreement = -Infinity;
+
 function fromCloudflare(peer: string): boolean {
   const a = plain(peer);
   const family = net.isIP(a);
@@ -68,11 +93,15 @@ export function clientIp(req: http.IncomingMessage): string {
     // A client that reaches the port directly can write this header itself, so it only counts from Cloudflare
     const cf = header(req, "cf-connecting-ip");
     if (cf && net.isIP(cf) && fromCloudflare(peer)) ip = cf;
-  } else if (mode === TrustProxy.Proxy) {
+  } else if (mode === TrustProxy.Proxy && fromTrustedProxy(peer)) {
     // One trusted hop. X-Forwarded-For grows from the left with whatever the client sent; the proxy's own entry is the last
     const real = header(req, "x-real-ip");
     const forwarded = header(req, "x-forwarded-for").split(",").map((x) => x.trim()).filter(Boolean).pop() ?? "";
-    const named = real || forwarded;
+    const named = settings.server.proxyHeader === "x-forwarded-for" ? forwarded : real || forwarded;
+    if (real && forwarded && real !== forwarded && Date.now() - lastDisagreement > 60_000) {
+      lastDisagreement = Date.now();
+      warn(`X-Real-IP (${real}) and the last X-Forwarded-For entry (${forwarded}) disagree: the proxy may be passing on a header the client wrote. Have it set ${settings.server.proxyHeader === "x-forwarded-for" ? "X-Forwarded-For" : "X-Real-IP"} itself (see the README)`);
+    }
     if (named && net.isIP(named)) ip = named;
   }
   resolved.set(req, ip);

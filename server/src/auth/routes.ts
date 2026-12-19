@@ -2,7 +2,7 @@
 import type { Express, Request, Response } from "express";
 import crypto from "node:crypto";
 import { secret, settings, IS_PRODUCTION } from "../config";
-import { COOKIE, SEEN_COOKIE, SEEN_SECONDS, SESSION_SECONDS, issueTicket, readSeen, signSeen, revokeSessions, discordAccountAgeDays, signSession, toUserkey, verifySession, rankFor, type Session } from "./session";
+import { COOKIE, SEEN_COOKIE, SEEN_SECONDS, SESSION_MAX_SECONDS, SESSION_SECONDS, issueTicket, readSeen, signSeen, revokeSessions, discordAccountAgeDays, signSession, toUserkey, verifySession, rankFor, type Session } from "./session";
 import { clientIp } from "../net/client_ip";
 import { limitByAddress } from "../net/rate_limit";
 import { game } from "../game/hooks";
@@ -29,7 +29,8 @@ function setSession(res: Response, s: Session) {
 /** The signed in session. Given the response too, a token that is half spent is replaced with a fresh one */
 export function sessionFrom(req: Request, res?: Response): Session | null {
   const s = verifySession(req.cookies?.[cookieName(COOKIE)] ?? "");
-  if (s && res && s.exp - Date.now() / 1000 < SESSION_SECONDS / 2) setSession(res, s);
+  // A renewal can't carry a sign-in past SESSION_MAX_SECONDS (signSession() caps it), so one that would gain nothing isn't sent
+  if (s && res && s.exp - Date.now() / 1000 < SESSION_SECONDS / 2 && s.exp < (s.signedInAt ?? s.iat) + SESSION_MAX_SECONDS) setSession(res, s);
   return s;
 }
 

@@ -181,12 +181,12 @@ export class KravMaga extends MartialArt {
   ];
   override onTeach(h: Human) {
     super.onTeach(h);
-    h.toChat(`<span class='userdanger'>You know the arts of ${this.name}!</span>`);
+    h.toChat(`<span class='userdanger'>You know the arts of ${escapeHtml(this.name)}!</span>`);
     h.toChat("<span class='danger'>Place your cursor over a move at the top of the screen to see what it does.</span>");
   }
   override onRemove(h: Human) {
     super.onRemove(h);
-    h.toChat(`<span class='userdanger'>You suddenly forget the arts of ${this.name}...</span>`);
+    h.toChat(`<span class='userdanger'>You suddenly forget the arts of ${escapeHtml(this.name)}...</span>`);
   }
   checkStreak(A: Human, D: Human) {
     const s = this.streak;

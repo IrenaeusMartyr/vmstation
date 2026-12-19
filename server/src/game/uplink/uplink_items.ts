@@ -11,6 +11,7 @@ import { joinedPlayerCount } from "../gamemodes/round_state";
 import { pick, pickNTake, pickWeight, prob } from "../util";
 import type { Uplink } from "./uplink";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { escapeHtml } from "../../engine/atom";
 
 /** The game modes the uplink stock depends on */
 export enum UplinkGameMode {
@@ -124,10 +125,10 @@ export class UplinkItem {
     if (!spawnPath || !typeExists(spawnPath)) return null;
     const A = world.spawn<Atom>(spawnPath, user.getTurf());
     if (user instanceof Human && A instanceof Item && user.putInHands(A)) {
-      user.toChat(`${A.name} materializes into your hands!`);
+      user.toChat(`${escapeHtml(A.name)} materializes into your hands!`);
       return A;
     }
-    user.toChat(`${A.name} materializes onto the floor.`);
+    user.toChat(`${escapeHtml(A.name)} materializes onto the floor.`);
     return A;
   }
 }

@@ -42,6 +42,7 @@ import { holderHref } from "./player_panel";
 import { markedDatumOf, pickClosestPath, locate, REF } from "./view_variables";
 import { R_ADMIN, R_SERVER, R_SPAWN, R_VAREDIT, R_DEBUG } from "./rights";
 import { restartWorld } from "./check_antagonists";
+import { hrefTokenFormField } from "./holder";
 
 const A = (args: Record<string, unknown>, text: string) => `<A ${holderHref(args)}>${text}</A>`;
 const usrKey = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
@@ -448,7 +449,7 @@ function createObjectHtml(title: string, types: string[]) {
   const options = types.map((t) => `<option value='${e(t)}'>${e(t)}</option>`).join("");
   return `<html><head><title>${e(title)}</title><style type="text/css">body { font-size: 9pt; font-family: Verdana, sans-serif; } h1, h2, h3, h4, h5, h6 { color: #00f; font-family: Georgia, Arial, sans-serif; } img { border: 0px; } p.lic { font-size: 6pt; }</style></head>
 <body>
-	<form name="spawner" action="byond://" method="get">
+	<form name="spawner" action="byond://" method="get">${hrefTokenFormField()}
 		Type <input type="text" name="filter" value="" data-filter="object_list" data-filter-empty="hide" style="width:280px;height:25"> <input type="button" value="Search"><br>
 		Offset: <input type="text" name="offset" value="x,y,z" style="width:250px">
 		A <input type="radio" name="offset_type" value="absolute">

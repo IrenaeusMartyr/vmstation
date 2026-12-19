@@ -156,6 +156,10 @@ The installer copies `.env` (and `.env.local`) to `/opt/vmstation`; edit them th
 an updated checkout to update; logs and runtime data are kept. Join the `vmstation` group to use the console
 without sudo. Behind Cloudflare or another reverse proxy, set `VMSTATION_PUBLIC_URL` to the https address and
 `VMSTATION_TRUST_PROXY` (`cloudflare` or `proxy`) so players' addresses come from the proxy's header.
+With `proxy`, the proxy must write the header itself, so a player can't send their own: in nginx
+`proxy_set_header X-Real-IP $remote_addr;`, in Caddy `header_up X-Real-IP {remote_host}` inside `reverse_proxy`.
+The header is only believed from this machine; a proxy on another machine goes in `VMSTATION_TRUSTED_PROXIES`.
+The server warns in its log when X-Real-IP and X-Forwarded-For disagree.
 
 ## Settings
 

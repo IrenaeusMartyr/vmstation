@@ -92,7 +92,7 @@ export class Ladder extends Structure {
   }
   /** show_fluff_message() */
   showFluffMessage(up: boolean, user: Mob) {
-    user.visibleMessage(`${escapeHtml(user.name)} climbs ${up ? "up" : "down"} ${this.name}.`, `<span class='notice'>You climb ${up ? "up" : "down"} ${this.name}.</span>`, undefined, user);
+    user.visibleMessage(`${escapeHtml(user.name)} climbs ${up ? "up" : "down"} ${escapeHtml(this.name)}.`, `<span class='notice'>You climb ${up ? "up" : "down"} ${escapeHtml(this.name)}.</span>`, undefined, user);
   }
   use(user: Mob, _isGhost = false) {
     const ghost = user instanceof Observer;
@@ -100,7 +100,7 @@ export class Ladder extends Structure {
     if (this.up && this.down) {
       user.client?.openWindow({ id: `picker:ladder${this.id}`, kind: "picker", title: "Go up or down?", width: 240, height: 180, data: { ui: "ladder", action: "go", arg: "dir", extra: { l: this.id }, options: [{ id: "up", name: "Up" }, { id: "down", name: "Down" }] } });
     } else if (this.up || this.down) this.travel(!!this.up, user);
-    else user.toChat(`<span class='warning'>${this.name} doesn't seem to lead anywhere!</span>`);
+    else user.toChat(`<span class='warning'>${escapeHtml(this.name)} doesn't seem to lead anywhere!</span>`);
     return true;
   }
   override attackHand(user: Mob) {

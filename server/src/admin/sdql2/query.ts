@@ -29,11 +29,12 @@ import { SSblackbox, FeedbackType } from "../../game/blackbox";
 import { isSubtype } from "../../engine/typetree";
 import { R_DEBUG } from "../rights";
 import { keyNameOf } from "../ahelp";
-import { REF, locate, markedDatumOf, vvEditVar, viewVariablesOf } from "../view_variables";
-import { isAdminAdvancedProcCall, wrapAdminProcCall } from "../callproc";
+import { REF, locate, markedDatumOf, sealed, vvEditVar, viewVariablesOf } from "../view_variables";
+import { isAdminAdvancedProcCall, procCallRefused, wrapAdminProcCall } from "../callproc";
 import { DMList, SdqlPath } from "./dmlist";
 import { SdqlParser, sdql2Tokenize } from "./parser";
 import type { StatTab } from "@vmstation/shared";
+import { hrefToken } from "../holder";
 
 export const enum Sdql2State {
   Error = 0,
@@ -75,7 +76,8 @@ export const GLOB = new GlobalVars();
 
 const SRC = path.join(ROOT, "server", "src");
 const globalFiles = new Map<string, string | null>();
-/** The module exporting a global of this name, if any */
+/** The module exporting a global of this name, if any: not one of those admin-called procs may not reach (the
+ * database, the settings, sign-in and the console) */
 function findGlobal(name: string): string | null {
   if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)) return null;
   if (globalFiles.has(name)) return globalFiles.get(name)!;
@@ -86,7 +88,7 @@ function findGlobal(name: string): string | null {
       if (ent.isDirectory()) {
         const found = walk(full);
         if (found) return found;
-      } else if (ent.name.endsWith(".ts") && !ent.name.endsWith(".test.ts") && pattern.test(fs.readFileSync(full, "utf8"))) return full;
+      } else if (ent.name.endsWith(".ts") && !ent.name.endsWith(".test.ts") && !procCallRefused(full) && pattern.test(fs.readFileSync(full, "utf8"))) return full;
     }
     return null;
   };
@@ -108,10 +110,10 @@ const listItems = (x: unknown[] | Map<unknown, unknown> | Set<unknown> | DMList)
 function isProperDatum(thing: unknown): thing is object {
   return !!thing && typeof thing === "object" && !isList(thing) && !(thing instanceof SdqlPath) && thing !== world;
 }
-/** D.vars.Find(name): a field of the object, not a proc */
-const hasVar = (D: object, name: unknown) => typeof name === "string" && name in D && typeof (D as Record<string, unknown>)[name] !== "function";
-/** hascall() */
-const hascall = (D: object, name: unknown) => typeof name === "string" && typeof (D as Record<string, unknown>)[name] === "function";
+/** D.vars.Find(name): a field of the object, not a proc; nothing of the database or the settings */
+const hasVar = (D: object, name: unknown) => typeof name === "string" && !sealed(D) && name in D && typeof (D as Record<string, unknown>)[name] !== "function";
+/** hascall(); nothing of the database or the settings */
+const hascall = (D: object, name: unknown) => typeof name === "string" && !sealed(D) && typeof (D as Record<string, unknown>)[name] === "function";
 /** "[x]" */
 function textOf(x: unknown): string {
   if (x === null || x === undefined) return "";
@@ -565,7 +567,7 @@ export class Sdql2Query extends Datum {
   sdqlPrint(object: unknown, textList: string[], printNulls = true) {
     if (isProperDatum(object)) {
       const ref = REF(object);
-      textList.push(`<a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${e(JSON.stringify({ Vars: ref }))}'>${ref}</a> : ${e(textOf(object))}`);
+      textList.push(`<a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${e(JSON.stringify(hrefToken({ Vars: ref })))}'>${ref}</a> : ${e(textOf(object))}`);
       if (object instanceof Atom) {
         const T = object.loc;
         let a: Atom | null = null;

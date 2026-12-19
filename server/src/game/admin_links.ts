@@ -6,6 +6,7 @@ import type { Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { ChatType } from "@vmstation/shared";
 import { areaCoord, keyName } from "./investigate";
+import { hrefToken } from "../admin/holder";
 
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
@@ -14,7 +15,7 @@ const MAX_MESSAGE_LEN = 1024;
 const adminLink = (M: Mob, act: string, label: string) => `(<a href='#' data-action='ui' data-ui='admin' data-act='${act}' data-id='${M.id}'>${label}</a>)`;
 
 /** A holder Topic link */
-const holderLink = (args: Record<string, unknown>, label: string) => `(<a href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${escapeHtml(JSON.stringify(args))}'>${label}</a>)`;
+const holderLink = (args: Record<string, unknown>, label: string) => `(<a href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${escapeHtml(JSON.stringify(hrefToken(args)))}'>${label}</a>)`;
 
 /** ADMIN_FULLMONTY(): the name, then every admin link */
 export function adminFullMonty(M: Mob): string {
@@ -24,7 +25,7 @@ export function adminFullMonty(M: Mob): string {
 /** ADMIN_FULLMONTY_NONAME(): more info, the player panel, view variables, subtle message, follow, traitor panel,
  *  individual logs and smite links */
 export function adminFullMontyNoname(M: Mob): string {
-  const vv = `(<a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${escapeHtml(JSON.stringify({ Vars: M.id }))}'>VV</a>)`;
+  const vv = `(<a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${escapeHtml(JSON.stringify(hrefToken({ Vars: M.id })))}'>VV</a>)`;
   return `${holderLink({ adminmoreinfo: M.id }, "?")} ${holderLink({ adminplayeropts: M.id }, "PP")} ${vv} ${holderLink({ subtlemessage: M.id }, "SM")} ${adminFlw(M)} ${holderLink({ traitor: M.id }, "TP")} ${holderLink({ individuallog: M.id }, "LOGS")} ${holderLink({ adminsmite: M.id }, "SMITE")}`;
 }
 

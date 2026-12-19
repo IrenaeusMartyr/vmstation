@@ -167,7 +167,8 @@ function openOneClick(p: Player) {
 }
 /** The makeAntag Topic: one of the panel's antagonists made, with the admins told how it went */
 async function makeAntag(p: Player, key: string) {
-  if (!p.checkRights(R_ADMIN)) return;
+  // The verbs that open the panel need FUN, and so does what it sends: ADMIN alone (a moderator) makes no antagonists
+  if (!p.checkRights(R_FUN)) return;
   if (!SSticker.mode) return p.toChat("<span class='danger'>Not until the round starts!</span>");
   const a = ACTIONS[key];
   if (!a) return;

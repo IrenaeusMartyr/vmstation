@@ -10,6 +10,7 @@ import { GasMixture, gasId, R_IDEAL_GAS_EQUATION, T20C, CELL_VOLUME, MOLES_CELLS
 import { returnAir, assumeAir, airUpdateTurf } from "./air";
 import { AtmosMachinery } from "./atmosmachinery";
 import { Cable } from "../power/power";
+import { escapeHtml } from "../../engine/atom";
 
 const GASMINER_POWER_NONE = 0;
 const GASMINER_POWER_STATIC = 1;
@@ -144,7 +145,7 @@ export class GasMiner extends AtmosMachinery {
     return true;
   }
   override attackAI(user: Mob) {
-    if (this.broken) user.toChat(`${this.name} seems to be broken. Its debug interface outputs: ${this.brokenMessage}`);
+    if (this.broken) user.toChat(`${escapeHtml(this.name)} seems to be broken. Its debug interface outputs: ${this.brokenMessage}`);
     return super.attackAI(user);
   }
 }

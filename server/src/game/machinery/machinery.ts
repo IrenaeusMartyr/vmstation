@@ -310,7 +310,7 @@ export class Machinery extends Obj {
           }
           W.handleItemInsertion(A, false, null);
           componentParts.splice(componentParts.indexOf(A), 1);
-          user.toChat(`<span class='notice'>${capitalize(A.name)} replaced with ${B.name}.</span>`);
+          user.toChat(`<span class='notice'>${capitalize(A.name)} replaced with ${escapeHtml(B.name)}.</span>`);
           shouldplaysound = true; // Only play the sound when parts are actually replaced!
           break;
         }

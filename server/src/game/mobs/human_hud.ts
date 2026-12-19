@@ -207,7 +207,7 @@ async function hudTopic(H: Human, target: Human, href: Record<string, unknown>) 
     const crime = dataCore.createCrimeEntry(t1, t2, allowedAccess, stationTimeTimestamp(world.time));
     if (kind === "Minor Crime") dataCore.addMinorCrime(R.fields.id, crime);
     else dataCore.addMajorCrime(R.fields.id, crime);
-    investigateLog(target, `New ${kind}: <strong>${t1}</strong>: ${t2} | Added to ${R.fields.name} by ${keyName(H)}`, InvestigateSubject.Records);
+    investigateLog(target, `New ${kind}: <strong>${t1}</strong>: ${t2} | Added to ${e(R.fields.name ?? "")} by ${keyName(H)}`, InvestigateSubject.Records);
     if (kind === "Minor Crime") H.toChat("<span class='notice'>Successfully added a minor crime.</span>");
     else H.toChat("<span class='notice'>Successfully added a major crime.</span>");
     return;

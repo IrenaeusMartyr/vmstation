@@ -13,7 +13,7 @@ import { prompts } from "../input";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { log, LogCategory } from "../../log";
-import { pTheyre } from "../util";
+import { pTheyre, plainText } from "../util";
 
 const e = escapeHtml;
 /** MAX_NAME_LEN */
@@ -79,7 +79,7 @@ export class Pen extends Item {
     if (!choice || O.destroyed || !user.adjacent(O)) return;
     if (choice === "Rename") {
       const oldName = O.name;
-      const input = (await prompts.text(user, "Rename", `What do you want to name ${O.name}?`, MAX_NAME_LEN))?.trim().slice(0, MAX_NAME_LEN) ?? "";
+      const input = plainText((await prompts.text(user, "Rename", `What do you want to name ${O.name}?`, MAX_NAME_LEN)) ?? "", MAX_NAME_LEN);
       if (O.destroyed || !user.adjacent(O)) return;
       if (oldName === input) {
         user.toChat(`You changed ${e(O.name)} to... well... ${e(O.name)}.`);
@@ -90,7 +90,7 @@ export class Pen extends Item {
       O.renamedByPlayer = true;
       return;
     }
-    const input = (await prompts.text(user, "Change description", `Describe ${O.name} here`, 100))?.trim().slice(0, 100) ?? "";
+    const input = plainText((await prompts.text(user, "Change description", `Describe ${O.name} here`, 100)) ?? "", 100);
     if (O.destroyed || !user.adjacent(O)) return;
     O.desc = input;
     user.toChat(`You have successfully changed ${e(O.name)}'s description.`);

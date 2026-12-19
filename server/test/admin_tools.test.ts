@@ -79,7 +79,8 @@ test("admin tools", async () => {
 
   // Renaming through the page's topic
   answers = ["Roberto"];
-  await handleUIAction(admin, vv.id, "topic", { rename: REF(bob) });
+  // with the admin's token, which the page's links carry
+  await handleUIAction(admin, vv.id, "topic", (await import("../src/admin/holder")).hrefToken({ rename: REF(bob) }));
   await settle();
   assert.strictEqual(bob.realName, "Roberto");
 

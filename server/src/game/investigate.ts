@@ -3,7 +3,7 @@
 // in memory so the viewer works before the round has a log folder.
 import fs from "node:fs";
 import path from "node:path";
-import type { Atom } from "../engine/atom";
+import { type Atom, escapeHtml } from "../engine/atom";
 import { roundLogDir } from "../log";
 import { Mob } from "../engine/mob";
 
@@ -77,7 +77,7 @@ export function investigateLog(src: Investigable, message: string, subject: Inve
     lines.clear();
     linesDir = dir;
   }
-  const line = `${timeStamp()} [${src.id}] (${src.x},${src.y},${src.z}) || ${src.name} ${message}<br>`;
+  const line = `${timeStamp()} [${src.id}] (${src.x},${src.y},${src.z}) || ${escapeHtml(src.name)} ${message}<br>`;
   let list = lines.get(subject);
   if (!list) lines.set(subject, (list = []));
   list.push(line);

@@ -408,7 +408,8 @@ async function playWebSound(p: Player) {
         p.toChat("<span class='warning'>For youtube-dl shortcuts like ytsearch: please use the appropriate full url from the website.</span>");
         return;
       }
-      // The server makes this request itself: never to its own machine, its private network or a metadata service
+      // The server makes this request itself: never to its own machine, its private network or a metadata service. Only
+      // a first check: youtube-dl resolves the name again and follows redirects, so YOUTUBEDL_PROXY is the real guard
       if (!(await urlIsPublic(/^https?:\/\//i.test(webSoundInput) ? webSoundInput : `https://${webSoundInput}`))) {
         p.toChat("<span class='boldwarning'>BLOCKED: that address is not on the public internet.</span>");
         return;
@@ -416,7 +417,7 @@ async function playWebSound(p: Player) {
       // shelleo(), without a shell: the url is one argument. YOUTUBEDL_PROXY sends it out through a proxy, so the site sees that address and not this server's
       const proxy = settings.game.youtubedlProxy ? ["--proxy", settings.game.youtubedlProxy] : [];
       const output = await new Promise<{ errorlevel: number; stdout: string; stderr: string }>((resolve) => {
-        execFile(ytdl, [...proxy, "--geo-bypass", "--format", "bestaudio[ext=mp3]/best[ext=mp4][height<=360]/bestaudio[ext=m4a]/bestaudio[ext=aac]", "--dump-single-json", "--no-playlist", "--", webSoundInput!], { maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
+        execFile(ytdl, ["--ignore-config", ...proxy, "--geo-bypass", "--format", "bestaudio[ext=mp3]/best[ext=mp4][height<=360]/bestaudio[ext=m4a]/bestaudio[ext=aac]", "--dump-single-json", "--no-playlist", "--", webSoundInput!], { maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
           resolve({ errorlevel: err ? Number((err as NodeJS.ErrnoException & { code?: unknown }).code) || 1 : 0, stdout: String(stdout), stderr: String(stderr) });
         });
       });

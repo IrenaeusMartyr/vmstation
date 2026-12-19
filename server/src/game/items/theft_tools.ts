@@ -216,7 +216,7 @@ export class SupermatterTongs extends Item {
       messageAdminsHtml(`${name} has consumed ${e(keyName(AM))} ${adminJmp(this)}.`);
       if (AM instanceof Living) AM.dust();
     } else {
-      investigateLog(this, `has consumed ${AM.name}.`, InvestigateSubject.Supermatter);
+      investigateLog(this, `has consumed ${e(AM.name)}.`, InvestigateSubject.Supermatter);
       AM.qdel();
     }
     user.visibleMessage(

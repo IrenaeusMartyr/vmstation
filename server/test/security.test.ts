@@ -134,12 +134,15 @@ test("security: secrets, sign-in, sessions, addresses and logs", async () => {
   assert.equal(clientIp(req("::ffff:127.0.0.1", { ...forged })), "1.1.1.1", "and from this machine (the tunnel)");
   assert.equal(clientIp(req("173.245.48.5", { "cf-connecting-ip": "not an address" })), "173.245.48.5");
   server.trustProxy = "proxy";
+  // a proxy on another machine is named in VMSTATION_TRUSTED_PROXIES (security_review.test.ts has the rest)
+  (server as { trustedProxies?: string[] }).trustedProxies = ["10.0.0.0/8"];
   assert.equal(clientIp(req("10.0.0.2", { "x-forwarded-for": "6.6.6.6, 7.7.7.7" })), "7.7.7.7", "proxy: the last entry is the proxy's own, the first is the client's to write");
   assert.equal(clientIp(req("10.0.0.2", { "x-forwarded-for": "6.6.6.6", "x-real-ip": "8.8.4.4" })), "8.8.4.4");
   const rewritten = req("10.0.0.2", { "x-forwarded-for": "6.6.6.6, 7.7.7.7" });
   rewriteForwarding(rewritten);
   assert.deepEqual(rewritten.headers, { "x-real-ip": "7.7.7.7" }, "what colyseus reads is the same address");
   server.trustProxy = "";
+  (server as { trustedProxies?: string[] }).trustedProxies = [];
 
   // ---- M2: per-address limits ----
   const { RateLimit } = await import("../src/net/rate_limit");

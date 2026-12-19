@@ -25,7 +25,7 @@ import { adminTicketLog } from "./ahelp";
 import { holderTopicHandlers } from "./topic";
 import { applyCluwneBan, honkAtEverybody } from "./cluwne_ban";
 import { holderHref } from "./player_panel";
-import { datumFor } from "./holder";
+import { datumFor, hrefTokenFormField } from "./holder";
 import { R_BAN, R_PERMISSIONS, R_EVERYTHING } from "./rights";
 
 /** What stands in a role's place for a cluwne ban: they can play, as a cluwne */
@@ -142,7 +142,7 @@ export async function banPanel(p: Player, a: BanPanelArgs = {}) {
   const role = a.role ?? null;
   const editId = a.editId ?? null;
   const panelHeight = editId ? 240 : 620;
-  const out: string[] = [`<html><head><title>Banning Panel</title><style>${ADMIN_PANELS_CSS}\n${BAN_PANEL_CSS}</style></head><body><form method='get' action='byond://'>`];
+  const out: string[] = [`<html><head><title>Banning Panel</title><style>${ADMIN_PANELS_CSS}\n${BAN_PANEL_CSS}</style></head><body><form method='get' action='byond://'>${hrefTokenFormField()}`];
   out.push(`<label class='inputlabel checkbox'>Key:<input type='checkbox' id='keycheck' name='keycheck' value='1'${playerKey ? " checked" : ""}><div class='inputbox'></div></label>
 	<input type='text' name='keytext' size='26' value='${e(playerKey)}'>
 	<label class='inputlabel checkbox'>IP:<input type='checkbox' id='ipcheck' name='ipcheck' value='1'${duration === null ? " checked" : ""}><div class='inputbox'></div></label>
@@ -499,7 +499,7 @@ function resolveTicket(userkey: string) {
 export async function unbanPanel(p: Player, playerKey: string | null = null, adminKey: string | null = null, playerIp: string | null = null, playerCid: string | null = null, page = 0) {
   if (!p.checkRights(R_BAN)) return;
   const out: string[] = [`<html><head><title>Unbanning Panel</title><style>${UNBAN_PANEL_CSS}</style></head><body><div class='searchbar'>`];
-  out.push(`<form method='get' action='byond://'>
+  out.push(`<form method='get' action='byond://'>${hrefTokenFormField()}
 	Key:<input type='text' name='searchunbankey' size='18' value='${e(playerKey ?? "")}'>
 	Admin Key:<input type='text' name='searchunbanadminkey' size='18' value='${e(adminKey ?? "")}'>
 	IP:<input type='text' name='searchunbanip' size='12' value='${e(playerIp ?? "")}'>

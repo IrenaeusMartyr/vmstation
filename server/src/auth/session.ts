@@ -19,6 +19,9 @@ export interface Session {
   /** The Discord server and role this session was last checked against (discord_guild.ts), and when */
   guild?: string;
   guildCheckedAt?: number;
+  /** When the player signed in with Discord (seconds since the epoch): renewed tokens keep it, and none outlives it by
+   *  more than SESSION_MAX_SECONDS */
+  signedInAt?: number;
 }
 
 /** A verified session, with when its token was signed and when it runs out (seconds since the epoch) */
@@ -27,6 +30,8 @@ export type VerifiedSession = Session & { iat: number; exp: number };
 export const COOKIE = "vmstation_session";
 /** How long a token lasts. One that is used gets a fresh one once it is half spent (routes.ts) */
 export const SESSION_SECONDS = 7 * 24 * 3600;
+/** How long a sign-in lasts at most, however often it is used: then the player signs in again */
+export const SESSION_MAX_SECONDS = 30 * 24 * 3600;
 /** How long a websocket ticket lasts */
 const TICKET_MS = 30_000;
 const MAX_TICKETS = 5000;
@@ -90,7 +95,10 @@ export function signSession(s: Session): string {
   const { iat: _iat, exp: _exp, ...payload } = s as Session & { iat?: number; exp?: number };
   // Signed strictly after the account's last revocation, so signing in again right after logging out works
   const iat = Math.max(Math.floor(Date.now() / 1000), (revocations().get(s.discordId) ?? 0) + 1);
-  return jwt.sign({ ...payload, iat }, secret("session"), { algorithm: "HS256", expiresIn: SESSION_SECONDS });
+  const signedInAt = payload.signedInAt ?? iat;
+  // A renewed token runs out with the sign-in, never later
+  const expiresIn = Math.max(1, Math.min(SESSION_SECONDS, signedInAt + SESSION_MAX_SECONDS - iat));
+  return jwt.sign({ ...payload, signedInAt, iat }, secret("session"), { algorithm: "HS256", expiresIn });
 }
 
 export function verifySession(token: string): VerifiedSession | null {
@@ -100,6 +108,9 @@ export function verifySession(token: string): VerifiedSession | null {
     // Tokens signed before the ckey to userkey rename carry the key as "ckey"
     if (!s.userkey && s.ckey) s.userkey = s.ckey;
     if (!s.userkey || typeof s.discordId !== "string") return null;
+    // Tokens from before signedInAt count from when they were signed
+    s.signedInAt ??= s.iat;
+    if (s.signedInAt + SESSION_MAX_SECONDS <= Date.now() / 1000) return null;
     // a dev token minted on a testing server is NOT valid once dev login is off
     if (s.discordId.startsWith("dev:") && !settings.auth.devLogin) return null;
     const revokedAt = revocations().get(s.discordId);

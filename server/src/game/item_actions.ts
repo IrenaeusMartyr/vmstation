@@ -10,6 +10,7 @@ import { resolvedVars } from "../engine/typetree";
 import { dmiPath } from "../engine/iconpaths";
 import { Action, ActionCheck } from "./action";
 import { isServant } from "./antag/clockcult";
+import { escapeHtml } from "../engine/atom";
 
 /** SLOT_IN_BACKPACK and SLOT_LEGCUFFED aren't true slots: no buttons there */
 const NOT_TRUE_SLOTS = new Set(["in_backpack", "legcuffed"]);
@@ -108,7 +109,7 @@ class TypedItemAction extends Action {
     } else if (this.actionType === "/datum/action/item_action/toggle_research_scanner") {
       this.researchScannerActive = !this.researchScannerActive;
       user.researchScanner += this.researchScannerActive ? 1 : -1;
-      user.toChat(`<span class='notice'>${this.target.name} research scanner has been ${this.researchScannerActive ? "activated" : "deactivated"}.</span>`);
+      user.toChat(`<span class='notice'>${escapeHtml(this.target.name)} research scanner has been ${this.researchScannerActive ? "activated" : "deactivated"}.</span>`);
     } else if (this.target.uiActionClick) this.target.uiActionClick(user, this);
     else this.target.attackSelf(user);
     this.syncIcon();

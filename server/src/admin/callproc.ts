@@ -17,7 +17,7 @@ import { keyName } from "../game/investigate";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { adminTicketLog } from "./ahelp";
 import { R_DEBUG } from "./rights";
-import { textOf, typeOf, vvGetValue, VV } from "./view_variables";
+import { sealed, textOf, typeOf, vvGetValue, VV } from "./view_variables";
 import { sleep } from "../engine/datum";
 
 const SRC = path.join(ROOT, "server", "src");
@@ -77,6 +77,10 @@ const list2params = (lst: unknown[]) => lst.map((x) => encodeURIComponent(x !== 
 export async function wrapAdminProcCall(p: Player, target: object | null, procname: string, args: unknown[]): Promise<unknown> {
   if (target && (procname === "Del" || procname === "qdel")) {
     p.toChat("Calling Del() is not allowed");
+    return null;
+  }
+  if (sealed(target)) {
+    p.toChat("<span class='danger'>The database and the settings can't be called into.</span>");
     return null;
   }
   const userkey = p.userkey;

@@ -18,12 +18,13 @@ import { Observer } from "../game/mobs/observer";
 import { LogSource } from "../game/individual_log";
 import { addVerb } from "../game/verbs";
 import { mobArg } from "./random_verbs";
+import { hrefToken } from "./holder";
 
 /** A link into the admin Topic() */
-export const holderHref = (args: Record<string, unknown>) => `href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${e(JSON.stringify(args))}'`;
+export const holderHref = (args: Record<string, unknown>) => `href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${e(JSON.stringify(hrefToken(args)))}'`;
 const A = (args: Record<string, unknown>, text: string) => `<A ${holderHref(args)}>${text}</A>`;
 /** A link into View Variables */
-const vvHref = (args: Record<string, unknown>) => `href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${e(JSON.stringify(args))}'`;
+const vvHref = (args: Record<string, unknown>) => `href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${e(JSON.stringify(hrefToken(args)))}'`;
 
 /** show_player_panel() */
 export async function showPlayerPanel(p: Player, M: Mob | null) {

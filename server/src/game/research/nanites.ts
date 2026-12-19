@@ -244,7 +244,7 @@ export class NaniteProgram extends Datum {
   }
 
   receiveSignal(code: number, source: string) {
-    const was = (what: string) => investigateLog(this.host, `'s ${this.name} nanite program was ${what} by ${source} with code ${code}.`, InvestigateSubject.Nanites);
+    const was = (what: string) => investigateLog(this.host, `'s ${escapeHtml(this.name)} nanite program was ${what} by ${source} with code ${code}.`, InvestigateSubject.Nanites);
     if (this.activationCode && code === this.activationCode && !this.activated) {
       this.activate();
       was("activated");

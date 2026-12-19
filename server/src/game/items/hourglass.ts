@@ -8,6 +8,7 @@ import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import type { Countdown } from "../effects/countdown";
+import { escapeHtml } from "../../engine/atom";
 
 /** Remember to update if the sprite changes */
 const HOURGLASS_STATES = 7;
@@ -36,12 +37,12 @@ export class Hourglass extends Item {
   /** toggle() */
   toggle(user: Mob) {
     if (!this.timingId) {
-      user.toChat(`<span class='notice'>You flip the ${this.name}</span>`);
+      user.toChat(`<span class='notice'>You flip the ${escapeHtml(this.name)}</span>`);
       this.start();
       this.flick("hourglass_flip");
     } else {
       // Sand magically flows back because that's more convenient to use
-      user.toChat(`<span class='notice'>You stop the ${this.name}.</span>`);
+      user.toChat(`<span class='notice'>You stop the ${escapeHtml(this.name)}.</span>`);
       this.stop();
     }
   }
@@ -79,7 +80,7 @@ export class Hourglass extends Item {
   /** finish() */
   finish() {
     this.timingId = null;
-    this.visibleMessage(`<span class='notice'>${this.name} stops.</span>`);
+    this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} stops.</span>`);
     this.stop();
   }
   override destroy() {

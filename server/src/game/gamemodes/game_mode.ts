@@ -47,6 +47,7 @@ const ROUNDSTART_LOGOUT_REPORT_TIME = 6000;
 
 import { currentRoundState } from "./round_state";
 import { daysUntilOldEnough } from "../player_age";
+import { escapeHtml } from "../../engine/atom";
 export { bindRoundState, joinedPlayerCount, roundInProgress, roundSettingUp, roundStartTime, type RoundState } from "./round_state";
 
 /** /datum/game_mode */
@@ -127,7 +128,7 @@ export abstract class GameMode extends Datum {
 
   /** announce(): the mode's name and a short description */
   announce(): void {
-    world.broadcast(`<b>The gamemode is: <span class='${this.announceSpan}'>${this.name}</span>!</b>`);
+    world.broadcast(`<b>The gamemode is: <span class='${this.announceSpan}'>${escapeHtml(this.name)}</span>!</b>`);
     world.broadcast(`<b>${this.announceText.replace(/\n/g, "<br>")}</b>`);
   }
 

@@ -12,7 +12,11 @@ import { isSubtype, resolvedVars, subtypesOf, typeExists } from "../engine/typet
 import { create } from "../engine/registry";
 import { world } from "../engine/world";
 import type { Player } from "../net/player";
+import mysqlCore from "mysql2";
+import mysql from "mysql2/promise";
 import { log, LogCategory } from "../log";
+import { settings } from "../config";
+import { db } from "../database/db";
 import { prompts } from "../game/input";
 import { registerUI } from "../game/ui";
 import { addVerb, adminContextItems, runVerb } from "../game/verbs";
@@ -29,6 +33,7 @@ import { R_ADMIN, R_DEBUG, R_FUN, R_SPAWN, R_VAREDIT, R_SERVER } from "./rights"
 import { BITFIELDS } from "./bitfields";
 import { dir2text } from "../game/util";
 import { Reagents } from "../game/reagents/holder";
+import { checkAdminHref, hrefToken } from "./holder";
 
 /** VV_ classes */
 export const enum VV {
@@ -88,7 +93,17 @@ export function REF(D: object): string {
 /** locate(ref) */
 export function locate(ref: unknown): object | null {
   if (typeof ref !== "string") return null;
-  return byRef.get(ref)?.deref() ?? null;
+  const D = byRef.get(ref)?.deref() ?? null;
+  return D && sealed(D) ? null : D;
+}
+
+/** mysql2's classes (Pool, PromisePool, Connection, ConnectionConfig and the rest), of which the typings list few */
+const MYSQL_CLASSES = [mysqlCore, mysql].flatMap((m) => Object.entries(m).filter(([k, v]) => /^[A-Z]/.test(k) && typeof v === "function").map(([, v]) => v as abstract new (...args: never[]) => unknown));
+/** The database, its pool and connections, and the settings: no admin tool reads, edits or calls into them, as they
+ * hold the database's password, run any SQL and carry the secrets and dev login's switch */
+export function sealed(D: unknown): boolean {
+  if (!D || typeof D !== "object") return false;
+  return D === db || D === settings || MYSQL_CLASSES.some((C) => D instanceof C);
 }
 
 /** Objects edited by VV: DF_VAR_EDITED */
@@ -118,7 +133,7 @@ export function varsOf(D: object): string[] {
 
 // ---- debug_variable() ----
 
-const href = (args: Record<string, unknown>) => `href='#' data-act='topic' data-p='${escapeHtml(JSON.stringify(args))}'`;
+const href = (args: Record<string, unknown>) => `href='#' data-act='topic' data-p='${escapeHtml(JSON.stringify(hrefToken(args)))}'`;
 const vvLink = (target: object, key: string, text: string, extra: Record<string, unknown> = {}) => `<a ${href({ [key]: 1, target: REF(target), ...extra })}>${text}</a>`;
 
 /** debug_variable(): one line of the var list, nested for short lists */
@@ -163,8 +178,8 @@ export function debugVariable(name: string | number, value: unknown, level: numb
 
 // ---- the dropdowns: vv_get_dropdown() ----
 
-const option = (D: object, key: string, name: string) => `<option value='${escapeHtml(JSON.stringify({ [key]: 1, target: REF(D) }))}'>${name}</option>`;
-const holderOption = (args: Record<string, unknown>, name: string) => `<option value='${escapeHtml(JSON.stringify({ holder: 1, ...args }))}'>${name}</option>`;
+const option = (D: object, key: string, name: string) => `<option value='${escapeHtml(JSON.stringify(hrefToken({ [key]: 1, target: REF(D) })))}'>${name}</option>`;
+const holderOption = (args: Record<string, unknown>, name: string) => `<option value='${escapeHtml(JSON.stringify(hrefToken({ holder: 1, ...args })))}'>${name}</option>`;
 
 function vvGetDropdown(D: object): string[] {
   const o: string[] = [];
@@ -262,7 +277,7 @@ function vvGetHeader(D: object): string[] {
 /** debug_variables(D) */
 export function viewVariablesOf(p: Player, D: object | null) {
   if (!p.isAdmin()) return p.toChat("<span class='danger'>You need to be an administrator to access this.</span>");
-  if (!D || typeof D !== "object") return;
+  if (!D || typeof D !== "object" || sealed(D)) return;
   const islist = Array.isArray(D) || D instanceof Map || D instanceof Set;
   const refid = REF(D);
   const type = islist ? "/list" : typeOf(D);
@@ -581,7 +596,7 @@ export function vvVarnameLockcheck(p: Player, name: string): boolean {
 
 /** vv_edit_var(): `vars` can't be edited; the rest is set and the datum marked as edited */
 export function vvEditVar(D: object, name: string, value: unknown): boolean {
-  if (name === "vars") return false;
+  if (name === "vars" || sealed(D)) return false;
   if (isAtom(D) && name === "userkey" && D instanceof Mob) {
     const { setUserkey } = require("../game/mind") as typeof import("../game/mind");
     setUserkey(D, value === null ? null : String(value));
@@ -1031,6 +1046,7 @@ async function massDeleteType(p: Player, O: Obj) {
 
 registerUI("vv", async (p, action, params) => {
   if (action !== "topic" || !p.isAdmin()) return;
+  if (!checkAdminHref(p, params)) return;
   // the dropdown's options carry their own params
   if (typeof params.value === "string" && params.value) {
     try {
@@ -1049,7 +1065,8 @@ registerUI("vv", async (p, action, params) => {
     if (Array.isArray(target)) await vvDoList(p, target, params);
     else await vvDoTopic(p, target, params);
   }
-  if (params.Vars) viewVariablesOf(p, locate(params.Vars));
+  // a reference, or an object's id (the player panel's and the runtime viewer's links)
+  if (params.Vars) viewVariablesOf(p, locate(params.Vars) ?? (typeof params.Vars === "number" ? world.get(params.Vars) ?? null : null));
   if (p.checkRights(R_VAREDIT)) {
     // renaming mobs (their name, real_name, mind.name, ID/PDA and datacore records)
     if (params.rename) {

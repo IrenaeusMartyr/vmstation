@@ -355,13 +355,13 @@ export class NaniteCloudController extends NaniteComputer {
         if (!backup || !this.disk?.program) return false;
         prompt();
         backup.nanites.addProgram(this.disk.program.copy());
-        investigateLog(this, `${keyName(user)} uploaded program ${this.disk.program.name} to cloud #${this.currentView}`, InvestigateSubject.Nanites);
+        investigateLog(this, `${keyName(user)} uploaded program ${escapeHtml(this.disk.program.name)} to cloud #${this.currentView}`, InvestigateSubject.Nanites);
         return true;
       case "remove_program": {
         const P = backup?.nanites.programs[Number(params.program_id) - 1];
         if (!P) return false;
         prompt();
-        investigateLog(this, `${keyName(user)} deleted program ${P.name} from cloud #${this.currentView}`, InvestigateSubject.Nanites);
+        investigateLog(this, `${keyName(user)} deleted program ${escapeHtml(P.name)} from cloud #${this.currentView}`, InvestigateSubject.Nanites);
         P.qdel();
         return true;
       }
@@ -563,7 +563,7 @@ export class NaniteChamberControl extends NaniteComputer {
     const occupant = chamber?.occupant;
     if (!chamber || chamber.busy || !(occupant instanceof Living)) return false;
     const nanites = naniteOf(occupant);
-    const record = (what: string) => investigateLog(occupant, `${what} by ${keyName(user)} via ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
+    const record = (what: string) => investigateLog(occupant, `${what} by ${keyName(user)} via ${escapeHtml(this.name)} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
     const prompt = () => this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
     switch (action) {
       case "toggle_lock":
@@ -668,7 +668,7 @@ export class PublicNaniteChamber extends BaseNaniteChamber {
     const occupant = this.occupant;
     if (!(occupant instanceof Living)) return;
     if (attacker) {
-      investigateLog(occupant, `was injected with nanites by ${keyName(attacker)} using ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
+      investigateLog(occupant, `was injected with nanites by ${keyName(attacker)} using ${escapeHtml(this.name)} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
       log(LogCategory.Attack, `${keyName(attacker)} injected ${keyName(occupant)} with nanites via ${this.name}`);
     }
     addNanites(occupant, 75, this.cloudId);

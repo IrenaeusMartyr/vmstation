@@ -1,5 +1,6 @@
 // holder2.dm's /datum/admins and admin_ranks.dm's load_admins() and load_admin_ranks(). A player's rank and holdRank
 // are the rank names of the admin datum they are associated with (client.holder) or deadminned from
+import { randomBytes } from "node:crypto";
 import type { Player } from "../net/player";
 import { world } from "../engine/world";
 import { settings, type AdminRank } from "../config";
@@ -20,6 +21,8 @@ export class AdminDatum {
     return [...this.owners][0] ?? null;
   }
   deadmined = false;
+  /** href_token: the token of the links written for this admin */
+  readonly hrefToken = generateToken();
   /** Made from VMSTATION_ADMINS: the target is a Discord id or username there, not a userkey */
   readonly fromSettings: boolean;
 
@@ -227,4 +230,38 @@ export async function loadAdmins(noUpdate = false) {
     }
   }
   return dbfail;
+}
+
+/** GenerateToken(): a random token, of 128 bits rather than the original's 32 decimal digits */
+function generateToken(): string {
+  return randomBytes(16).toString("hex");
+}
+/** GLOB.href_token: the token of the links written for every admin at once */
+const globalHrefToken = generateToken();
+
+/** RawHrefToken(): the token of an admin link, this admin's own when the link is written for them alone */
+export function rawHrefToken(p?: Player | null): string {
+  if (p) for (const D of adminDatums.values()) if (D.owners.has(p)) return D.hrefToken;
+  return globalHrefToken;
+}
+/** HrefToken(): an admin link's params with the token added */
+export function hrefToken<T extends Record<string, unknown>>(args: T, p?: Player | null): T & { admin_token: string } {
+  return { ...args, admin_token: rawHrefToken(p) };
+}
+/** HrefTokenFormField() */
+export function hrefTokenFormField(p?: Player | null): string {
+  return `<input type='hidden' name='admin_token' value='${rawHrefToken(p)}'>`;
+}
+
+/**
+ * CheckAdminHref(): an admin link's action is taken only with the token the server put in it, so that markup a
+ * player got into an admin's chat or a window can't be clicked into an admin action
+ */
+export function checkAdminHref(p: Player, params: Record<string, unknown>): boolean {
+  const auth = params.admin_token;
+  if (auth && (auth === rawHrefToken(p) || auth === globalHrefToken)) return true;
+  const msg = !auth ? "no" : "a bad";
+  messageAdmins(`${p.key} clicked an href with ${msg} authorization key!`);
+  log(LogCategory.AdminPrivate, `${p.key} clicked an href with ${msg} authorization key! ${JSON.stringify(params)}`);
+  return false;
 }

@@ -12,6 +12,7 @@ import { openLanguageMenu } from "./languages";
 import { createArea } from "./items/blueprints";
 import { isAdminGhost } from "./mobs/observer";
 import { actionButtonClick, actionButtonDrop, hideToggleClick, hideToggleDrop } from "./action_buttons";
+import { escapeHtml } from "../engine/atom";
 
 const INTENTS = [Intent.Help, Intent.Disarm, Intent.Grab, Intent.Harm];
 const ZONES = ["head", "eyes", "mouth", "chest", "groin", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand", "l_foot", "r_foot"];
@@ -111,7 +112,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       // Screen objects don't do the normal Click() stuff so we'll cheat
       if (payload.shift) {
         const alert = mob.hudData().alerts?.find((a) => a.id === id);
-        if (alert) mob.toChat(`<span class='boldnotice'>${alert.name}</span> - <span class='info'>${alert.desc}</span>`);
+        if (alert) mob.toChat(`<span class='boldnotice'>${escapeHtml(alert.name)}</span> - <span class='info'>${escapeHtml(alert.desc)}</span>`);
         return;
       }
       if (id === "buckled" || id === "handcuffed" || id === "fire") (mob as Living).resist?.();

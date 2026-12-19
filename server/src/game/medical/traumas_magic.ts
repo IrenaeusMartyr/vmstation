@@ -63,8 +63,8 @@ export class BluespaceStream extends PrivateHallucination {
       world.spawn("/obj/effect/temp_visual/bluespace_fissure", twin.getTurf());
       user.forceMove(twin.getTurf());
       // The user is left out of the first message
-      for (const m of world.mobsInView(user, 7)) if (m !== user && m.client && !m.isBlind()) m.toChat(`<span class='warning'>${user.name} ${slipIn}.</span>`);
-      user.visibleMessage(`<span class='warning'>${user.name} ${slipOut}.</span>`, "<span class='notice'>...and find your way to the other side.</span>");
+      for (const m of world.mobsInView(user, 7)) if (m !== user && m.client && !m.isBlind()) m.toChat(`<span class='warning'>${escapeHtml(user.name)} ${slipIn}.</span>`);
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} ${slipOut}.</span>`, "<span class='notice'>...and find your way to the other side.</span>");
     });
     return true;
   }

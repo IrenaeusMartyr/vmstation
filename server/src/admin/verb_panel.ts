@@ -9,6 +9,7 @@ import { registerUI } from "../game/ui";
 import { world } from "../engine/world";
 import { openAdminPanel } from "./admin";
 import type { Human } from "../game/mobs/human";
+import { checkAdminHref } from "./holder";
 
 /** The original's verbs out of the stat panel (right click and player panel ones) are listed under this */
 const TARGETED_CATEGORY = "Targeted";
@@ -43,7 +44,7 @@ addVerb({ name: "admin_verb_panel", label: "Admin Verbs", category: "Admin", rig
 
 registerUI("adminverbs", (p, action, params) => {
   if (!p.isAdmin()) return;
-  if (action !== "invoke") return;
+  if (action !== "invoke" || !checkAdminHref(p, params)) return;
   const v = VERBS.get(String(params.verb ?? ""));
   // runVerb() checks the rights again
   if (!v || !isAdminVerb(v)) return;

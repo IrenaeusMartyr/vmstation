@@ -44,6 +44,10 @@ switch (first) {
     attach(first ? [first, ...rest].join(" ") : null);
 }
 
+/** What the service sends, with every control character but the line break and the tab taken out: root reads this, and
+ *  an escape sequence from a server that was broken into could rewrite what is on the screen */
+const printable = (text) => text.replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, "").replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, "");
+
 /** Connects to the console socket: one command and out, or an interactive session */
 function attach(oneShot) {
   const sock = net.connect(SOCKET);
@@ -61,7 +65,7 @@ function attach(oneShot) {
       buf += d;
       const end = buf.indexOf("\u0000");
       if (end < 0) return;
-      process.stdout.write(buf.slice(0, end));
+      process.stdout.write(printable(buf.slice(0, end)));
       sock.end();
       process.exit(0);
     });
@@ -70,7 +74,7 @@ function attach(oneShot) {
   sock.on("connect", () => sock.write("\u0001attach\n"));
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, prompt: "vmstation> " });
   sock.on("data", (d) => {
-    const text = String(d).replace(/\u0000/g, "");
+    const text = printable(String(d));
     if (!text) return rl.prompt(true);
     readline.clearLine(process.stdout, 0);
     readline.cursorTo(process.stdout, 0);

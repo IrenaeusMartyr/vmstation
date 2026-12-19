@@ -25,6 +25,7 @@ import { AwayGateway, theGateway } from "../game/machinery/gateway";
 import { spiralRangeTurfs } from "../game/explosion";
 import { R_ADMIN, R_DEBUG, R_FUN } from "./rights";
 import { globalProc } from "../engine/datum";
+import { checkAdminHref, hrefToken } from "./holder";
 
 const MAPS = path.join(DATA, "maps");
 const usrKey = (p: Player) => keyName(p.mob ?? p.userkey);
@@ -163,12 +164,13 @@ class MapReport {
     p.openWindow({ id: this.tag, kind: "byond", title: "Map Report", width: 600, height: 400, data: { html } });
   }
   link(label: string) {
-    return `<a href='#' data-action='ui' data-ui='mapreport' data-act='show' data-id='${this.tag}'>${label}</a>`;
+    return `<a href='#' data-action='ui' data-ui='mapreport' data-act='show' data-p='${e(JSON.stringify(hrefToken({ id: this.tag })))}'>${label}</a>`;
   }
 }
 const reports = new Map<string, MapReport>();
 registerUI("mapreport", (p, action, params) => {
-  if (action === "show" && p.checkRights(R_ADMIN)) reports.get(String(params.id))?.showTo(p);
+  // map_report/Topic(): the admin's token is checked too
+  if (action === "show" && p.checkRights(R_ADMIN) && checkAdminHref(p, params)) reports.get(String(params.id))?.showTo(p);
 });
 
 /** An uploaded file as a map, or null when it isn't one */

@@ -59,9 +59,9 @@ BUILD_HOME="$(mktemp -d)"
 chown "$USER_NAME:$USER_NAME" "$BUILD_HOME"
 if [ -n "$PREBUILT" ]; then
   # What the server runs with, and nothing that only builds
-  sudo -u "$USER_NAME" env HOME="$BUILD_HOME" bash -c 'cd "$1" && npm ci --omit=dev --no-audit --no-fund' _ "$PREFIX"
+  sudo -u "$USER_NAME" env HOME="$BUILD_HOME" bash -c 'cd "$1" && npm ci --omit=dev --no-audit --no-fund --ignore-scripts' _ "$PREFIX"
 else
-  sudo -u "$USER_NAME" env HOME="$BUILD_HOME" bash -c 'cd "$1" && npm ci --no-audit --no-fund && bash build/build.sh' _ "$PREFIX"
+  sudo -u "$USER_NAME" env HOME="$BUILD_HOME" bash -c 'cd "$1" && npm ci --no-audit --no-fund --ignore-scripts && bash build/build.sh' _ "$PREFIX"
 fi
 rm -rf "$BUILD_HOME"
 
@@ -114,6 +114,19 @@ ProtectControlGroups=true
 RestrictSUIDSGID=true
 LockPersonality=true
 CapabilityBoundingSet=
+# Sockets only of the kinds it uses, no view of other processes, the clock, the hostname or the kernel's log, no
+# namespaces or realtime, and only the system calls an ordinary service makes. MemoryDenyWriteExecute stays off:
+# Node's JIT needs memory it writes and runs
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectProc=invisible
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelLogs=true
+RestrictNamespaces=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0027
 
 [Install]
 WantedBy=multi-user.target

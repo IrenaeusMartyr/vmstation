@@ -11,6 +11,7 @@ import { keyNameOf } from "./ahelp";
 import { holderTopicHandlers } from "./topic";
 import { holderHref } from "./player_panel";
 import { R_POLL } from "./rights";
+import { hrefTokenFormField } from "./holder";
 
 const A = (args: Record<string, unknown>, text: string) => `<a ${holderHref(args)}>${text}</a>`;
 const PLACEHOLDER_DATETIME = "YYYY-MM-DD HH:MM:SS";
@@ -62,7 +63,7 @@ export function pollListPanel(p: Player) {
 export function pollManagementPanel(p: Player, poll: PollQuestion | null = null) {
   const sel = (type: PollType) => (poll?.pollType === type ? " selected" : "");
   const intervalSel = (i: string) => (poll?.interval === i ? " selected" : "");
-  const output = [`<form method='get' action='byond://'>`];
+  const output = [`<form method='get' action='byond://'>${hrefTokenFormField()}`];
   output.push(`<input type='hidden' name='src' value='holder'>Poll type
 	<div class="select">
 		<select name='polltype' ${poll ? " disabled" : ""}>
@@ -326,7 +327,7 @@ async function clearPollVotes(p: Player, poll: PollQuestion) {
 function pollOptionPanel(p: Player, poll: PollQuestion | null, option: PollOption | null = null) {
   // as written, a missing poll is a runtime on poll.question
   if (!poll) return;
-  const output = [`<form method='get' action='byond://'>`];
+  const output = [`<form method='get' action='byond://'>${hrefTokenFormField()}`];
   output.push(`<input type='hidden' name='src' value='holder'>	Option for poll ${t(poll.question)}
 	<br>
 	<textarea class='textbox' name='optiontext'>${t(option?.text)}</textarea>

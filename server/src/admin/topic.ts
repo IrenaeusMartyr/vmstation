@@ -37,6 +37,7 @@ import { cmdAdminModAntagRep, cmdAdminMute, showExpPanel } from "./random_verbs"
 import { locate } from "./view_variables";
 import { panelFollow } from "./web_panel";
 import { sleep } from "../engine/datum";
+import { checkAdminHref } from "./holder";
 
 const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const adminLog = (text: string) => log(LogCategory.Admin, text);
@@ -489,5 +490,6 @@ function adminMoreInfo(p: Player, M: Mob) {
 
 registerUI("holder", async (p, action, params) => {
   if (action !== "topic") return;
+  if (p.isAdmin() && !checkAdminHref(p, params)) return;
   await holderTopic(p, params);
 });

@@ -215,7 +215,8 @@ export class HelpersCrystal extends AnomalousCrystal {
     return true;
   }
   becomeHelper(ghost: Observer) {
-    if (this.destroyed || !ghost.client) return;
+    // The answer is checked again: only an activated crystal makes lightgeists
+    if (this.destroyed || !this.readyToDeploy || !ghost.client) return;
     const g = world.spawn<Mob>("/mob/living/simple_animal/hostile/lightgeist", this.getTurf());
     ghost.client.setMob(g);
     ghost.qdel();

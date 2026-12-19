@@ -481,7 +481,7 @@ function verbsTab(c: WinCtx) {
   const selected = verbs.find((v) => v.name === c.state.verb) ?? null;
   const run = (name: string) => {
     localStorage.setItem(VERB_RECENT, JSON.stringify([name, ...recent.filter((n) => n !== name)].slice(0, RECENT_KEPT)));
-    net.ui("adminverbs", "invoke", { verb: name, id: c.state.target ?? null });
+    net.ui("adminverbs", "invoke", { verb: name, id: c.state.target ?? null, admin_token: c.data.adminToken });
   };
 
   const catButton = (n: string, extra?: HTMLElement) => h("div", { class: "row" }, h("button", { class: n === cat ? "selected" : "", style: "flex:1;text-align:left", onclick: () => { c.state.cat = n; rerender(); } }, n), extra ?? "");

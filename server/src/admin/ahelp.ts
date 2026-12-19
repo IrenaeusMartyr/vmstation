@@ -21,6 +21,7 @@ import { holderTopicHandlers } from "./topic";
 import { findStealthKey } from "./admin_verbs";
 import { R_ADMIN, R_BAN, R_DEBUG, R_SERVER } from "./rights";
 import { TimerFlag, deltimer, globalProc } from "../engine/datum";
+import { hrefToken } from "./holder";
 
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
@@ -40,7 +41,7 @@ const playerOf = (userkey: string) =>
 const admins = () => world.clients().filter((c) => !!c.rank);
 const adminLogPrivate = (text: string) => log(LogCategory.AdminPrivate, text);
 /** `?_src_=holder;ahelp=ref;ahelp_action=x` */
-const holderLink = (args: Record<string, unknown>, text: string) => `<A href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${e(JSON.stringify(args))}'>${text}</A>`;
+const holderLink = (args: Record<string, unknown>, text: string) => `<A href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${e(JSON.stringify(hrefToken(args)))}'>${text}</A>`;
 
 /** key_name(): the key (or Administrator for a stealthed admin when the name is left out), linked to a PM if asked */
 export function keyNameOf(whom: Player | Mob | string | null | undefined, includeLink: unknown = null, includeName = true): string {
@@ -391,13 +392,13 @@ export const ahelpTickets = {
   statEntry(): StatTab {
     const lines: [string, string][] = [];
     const clicks: Record<number, { ui: string; act: string; params?: Record<string, unknown> }> = {};
-    const listClick = (state: AhelpState) => ({ ui: "holder", act: "topic", params: { ahelp_tickets: state } });
+    const listClick = (state: AhelpState) => ({ ui: "holder", act: "topic", params: hrefToken({ ahelp_tickets: state }) });
     let numDisconnected = 0;
     clicks[lines.length] = listClick(AhelpState.Active);
     lines.push(["Active Tickets:", String(this.active.length)]);
     for (const AH of this.active) {
       if (AH.initiator) {
-        clicks[lines.length] = { ui: "holder", act: "topic", params: { ahelp: AH.id, ahelp_action: "ticket" } };
+        clicks[lines.length] = { ui: "holder", act: "topic", params: hrefToken({ ahelp: AH.id, ahelp_action: "ticket" }) };
         lines.push([`#${AH.id}. ${AH.initiatorKeyName.replace(/<[^>]*>/g, "")}:`, AH.name]);
       } else ++numDisconnected;
     }

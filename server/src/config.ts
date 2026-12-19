@@ -19,6 +19,12 @@ export interface AppSettings {
     host: string;
     /** VMSTATION_CLOUDFLARE_RANGES: the networks CF-Connecting-IP is believed from, replacing the built-in list of Cloudflare's */
     cloudflareRanges: string[];
+    /** VMSTATION_TRUSTED_PROXIES: with TRUST_PROXY=proxy, the addresses or networks the proxy's header is believed from
+     *  besides this machine (a proxy on another machine) */
+    trustedProxies: string[];
+    /** VMSTATION_PROXY_HEADER: with TRUST_PROXY=proxy, the one header the address is read from: x-real-ip (the last
+     *  entry of x-forwarded-for when there is none, as before) or x-forwarded-for (its last entry, the one the proxy wrote) */
+    proxyHeader: string;
     tickRate: number;
     /** FORCE_MAP: always load this station (a key of the map table in game/index.ts); empty loads data/next_map.json */
     map: string;
@@ -297,6 +303,8 @@ export function loadSettings(): AppSettings {
       trustProxy: env("TRUST_PROXY").trim().toLowerCase(),
       host: env("HOST").trim() || (env("TRUST_PROXY").trim() || !IS_PRODUCTION ? "127.0.0.1" : ""),
       cloudflareRanges: list("CLOUDFLARE_RANGES"),
+      trustedProxies: list("TRUSTED_PROXIES"),
+      proxyHeader: env("PROXY_HEADER", "x-real-ip").trim().toLowerCase(),
       maxPlayers: num("MAX_PLAYERS", 60),
       tickRate: num("TICK_RATE", 20),
       map: env("MAP"),

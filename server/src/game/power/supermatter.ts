@@ -450,7 +450,7 @@ export class Supermatter extends PowerMachine {
 
   override bulletAct(p: Projectile): BulletAct | false {
     if (!this.loc?.isTurf()) return false;
-    if (!(p.firer instanceof Emitter)) investigateLog(this, `has been hit by ${p.name} fired by ${keyName(p.firer)}`, InvestigateSubject.Supermatter);
+    if (!(p.firer instanceof Emitter)) investigateLog(this, `has been hit by ${escapeHtml(p.name)} fired by ${keyName(p.firer)}`, InvestigateSubject.Supermatter);
     if (p.flag !== "bullet") {
       this.power += p.damage * this.configBulletEnergy;
       if (!this.hasBeenPowered) {
@@ -566,7 +566,7 @@ export class Supermatter extends PowerMachine {
     }
     if (user.dropItem(w)) {
       user.visibleMessage(`<span class='danger'>As ${e(user.name)} touches ${e(this.name)} with ${e(w.name)}, silence fills the room...</span>`, `<span class='userdanger'>You touch ${e(this.name)} with ${e(w.name)}, and everything suddenly goes silent.</span><br><span class='notice'>${e(w.name)} flashes into dust as you flinch away from ${e(this.name)}.</span>`, "<span class='italics'>Everything suddenly goes silent.</span>");
-      investigateLog(this, `has been attacked (${w.name}) by ${keyName(user)}`, InvestigateSubject.Supermatter);
+      investigateLog(this, `has been attacked (${escapeHtml(w.name)}) by ${keyName(user)}`, InvestigateSubject.Supermatter);
       this.consume(w);
       this.playSound("sound/effects/supermatter.ogg", 50, true);
       radiationPulse(this, 150, 4);
@@ -601,7 +601,7 @@ export class Supermatter extends PowerMachine {
         const last = fingerprintsLast(am);
         const suspicion = last ? `last touched by ${last}` : "";
         if (last) messageAdmins(`${this.name} has consumed ${am.name}, ${suspicion}.`);
-        investigateLog(this, `has consumed ${am.name} - ${suspicion}.`, InvestigateSubject.Supermatter);
+        investigateLog(this, `has consumed ${escapeHtml(am.name)} - ${suspicion}.`, InvestigateSubject.Supermatter);
       }
       am.qdel();
     }

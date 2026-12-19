@@ -235,14 +235,17 @@ test("admin random verbs", async () => {
   await run("modify_goals");
   assert.ok(windows.at(-1).data.html.includes("Add New Goal"));
   answers = ["/datum/station_goal", "Build a statue", "Build a statue of the captain."];
-  await handleUIAction(admin, "goals", "add_station_goal", {});
+  // the panel's links carry the admin's token, as the original's do
+  const goalToken = { admin_token: (await import("../src/admin/holder")).rawHrefToken(admin) };
+  assert.ok(windows.at(-1).data.html.includes(goalToken.admin_token));
+  await handleUIAction(admin, "goals", "add_station_goal", goalToken);
   assert.equal(stationGoals.length, goalCount + 1);
   const goal = stationGoals.at(-1)!;
   assert.equal(goal.getReport(), "Build a statue of the captain.");
   assert.ok(adminChat.some((c) => c.includes("created &quot;Build a statue&quot; station goal.")));
   assert.ok(windows.at(-1).data.html.includes("Build a statue - "));
-  await handleUIAction(admin, "goals", "announce", { index: goalCount });
-  await handleUIAction(admin, "goals", "remove", { index: goalCount });
+  await handleUIAction(admin, "goals", "announce", { index: goalCount, ...goalToken });
+  await handleUIAction(admin, "goals", "remove", { index: goalCount, ...goalToken });
   assert.equal(stationGoals.length, goalCount);
 
   // Modify traits: add from the list, then remove from one source or all of them

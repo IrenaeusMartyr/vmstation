@@ -163,7 +163,7 @@ export abstract class PortableAtmospherics extends Machinery implements UIHost {
       this.takeDamage(0);
       return true;
     }
-    investigateLog(this, `was smacked with ${W.name} by ${keyName(user)}.`, InvestigateSubject.Atmos);
+    investigateLog(this, `was smacked with ${e(W.name)} by ${keyName(user)}.`, InvestigateSubject.Atmos);
     return super.attackBy(W, user, params);
   }
 
@@ -369,7 +369,7 @@ export class Canister extends PortableAtmospherics {
         this.valveOpen = false;
         this.updateIcon();
         investigateLog(this, `Valve was <b>closed</b> by ${keyName(user)}.<br>`, InvestigateSubject.Atmos);
-      } else if (this.valveOpen && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding.name}.<br>`, InvestigateSubject.Atmos);
+      } else if (this.valveOpen && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${e(this.holding.name)}.<br>`, InvestigateSubject.Atmos);
     }
     return r;
   }
@@ -506,7 +506,7 @@ export class Canister extends PortableAtmospherics {
         if (this.holding) {
           if (this.valveOpen) {
             adminNotice(`${keyName(user)} removed ${this.holding.name} from ${this.name} with valve still open at ${this.x},${this.y},${this.z} releasing contents into the air.`);
-            investigateLog(this, `${keyName(user)} removed the ${this.holding.name}, leaving the valve open and transferring into the <span class='boldannounce'>air</span>.`, InvestigateSubject.Atmos);
+            investigateLog(this, `${keyName(user)} removed the ${e(this.holding.name)}, leaving the valve open and transferring into the <span class='boldannounce'>air</span>.`, InvestigateSubject.Atmos);
           }
           this.replaceTank(user, false);
           changed = true;
@@ -597,7 +597,7 @@ export class PortablePump extends PortableAtmospherics {
           this.on = false;
           this.updateIcon();
         }
-      } else if (this.on && this.holding && this.direction === PUMP_OUT) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding.name}.<br>`, InvestigateSubject.Atmos);
+      } else if (this.on && this.holding && this.direction === PUMP_OUT) investigateLog(this, `${keyName(user)} started a transfer into ${e(this.holding.name)}.<br>`, InvestigateSubject.Atmos);
     }
     return r;
   }
@@ -628,13 +628,13 @@ export class PortablePump extends PortableAtmospherics {
             adminNotice(`${keyName(user)} turned on a pump that contains ${what} at ${this.x},${this.y},${this.z}`);
             log(LogCategory.Admin, `${keyName(user)} turned on a pump that contains ${what} at ${this.getTurf()?.area.name ?? "?"} (${this.x},${this.y},${this.z})`);
           }
-        } else if (this.on && this.direction === PUMP_OUT) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding?.name}.<br>`, InvestigateSubject.Atmos);
+        } else if (this.on && this.direction === PUMP_OUT) investigateLog(this, `${keyName(user)} started a transfer into ${e(this.holding?.name ?? "")}.<br>`, InvestigateSubject.Atmos);
         changed = true;
         break;
       case "direction":
         if (this.direction === PUMP_OUT) this.direction = PUMP_IN;
         else {
-          if (this.on && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding.name}.<br>`, InvestigateSubject.Atmos);
+          if (this.on && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${e(this.holding.name)}.<br>`, InvestigateSubject.Atmos);
           this.direction = PUMP_OUT;
         }
         changed = true;
@@ -741,7 +741,7 @@ export class PortableScrubber extends PortableAtmospherics {
           this.on = false;
           this.updateIcon();
         }
-      } else if (this.on && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${this.holding.name}.<br>`, InvestigateSubject.Atmos);
+      } else if (this.on && this.holding) investigateLog(this, `${keyName(user)} started a transfer into ${e(this.holding.name)}.<br>`, InvestigateSubject.Atmos);
     }
     return r;
   }

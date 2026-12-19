@@ -11,6 +11,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { Living } from "../mobs/living";
 import { Effect } from "./effects";
 import { prob, rand } from "../util";
+import { escapeHtml } from "../../engine/atom";
 
 /** /obj/effect/acid */
 export class AcidEffect extends Effect {
@@ -71,7 +72,7 @@ export class AcidEffect extends Effect {
       if (L.acidAct(10, acidUsed, "feet")) {
         this.acidLevel = Math.max(0, this.acidLevel - acidUsed * 10);
         L.playSound("sound/weapons/sear.ogg", 50, true);
-        L.toChat(`<span class='userdanger'>${this.name} burns you!</span>`);
+        L.toChat(`<span class='userdanger'>${escapeHtml(this.name)} burns you!</span>`);
       }
     }
   }
@@ -87,12 +88,12 @@ export class AlienAcid extends AcidEffect {
     if (prob(45)) this.playSound("sound/items/welder.ogg", 100, true);
     this.targetStrength--;
     if (this.targetStrength <= 0) {
-      this.target!.visibleMessage(`<span class='warning'>${this.target!.name} collapses under its own weight into a puddle of goop and undigested debris!</span>`);
+      this.target!.visibleMessage(`<span class='warning'>${escapeHtml(this.target!.name)} collapses under its own weight into a puddle of goop and undigested debris!</span>`);
       this.target!.acidMelt();
       this.qdel();
     } else {
       const msg = ALIEN_ACID_STAGES.get(this.targetStrength);
-      if (msg) this.visibleMessage(`<span class='warning'>${this.target!.name} ${msg}</span>`);
+      if (msg) this.visibleMessage(`<span class='warning'>${escapeHtml(this.target!.name)} ${msg}</span>`);
     }
     return r;
   }

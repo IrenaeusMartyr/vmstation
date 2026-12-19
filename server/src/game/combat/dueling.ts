@@ -17,6 +17,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { getLine } from "../util";
 import type { Turf } from "../../engine/turf";
 import { Lockbox } from "../items/secure_storage";
+import { escapeHtml } from "../../engine/atom";
 
 const enum DuelState {
   Idle = 1,
@@ -170,7 +171,7 @@ export class DuelingPistol extends EnergyGun {
   }
   toggleSetting(user: Mob) {
     this.setting = COUNTER_SETTING[this.setting];
-    user.toChat(`<span class='notice'>You switch ${this.name} setting to ${this.setting} mode.</span>`);
+    user.toChat(`<span class='notice'>You switch ${escapeHtml(this.name)} setting to ${this.setting} mode.</span>`);
     this.updateIcon();
   }
   override buildOverlays(): Overlay[] {
@@ -190,7 +191,7 @@ export class DuelingPistol extends EnergyGun {
       case DuelState.Ready:
         return ok;
       default:
-        user.toChat(`<span class='warning'>${this.name} is locked. Wait for FIRE signal before shooting.</span>`);
+        user.toChat(`<span class='warning'>${escapeHtml(this.name)} is locked. Wait for FIRE signal before shooting.</span>`);
         return false;
     }
   }
@@ -207,7 +208,7 @@ export class DuelingPistol extends EnergyGun {
       return;
     } else if (!this.isDuelist(target)) {
       // I kinda want to leave this out just to see someone shoot a bystander or missing.
-      user.toChat(`<span class='warning'>${this.name} safety system prevents shooting anyone but your designated opponent.</span>`);
+      user.toChat(`<span class='warning'>${escapeHtml(this.name)} safety system prevents shooting anyone but your designated opponent.</span>`);
       return;
     }
     this.duel!.fired.add(this);

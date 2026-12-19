@@ -111,7 +111,7 @@ class CommProgram extends NaniteProgram {
 
   receiveCommSignal(signalCommCode: number, commMessage: string, commSource: string) {
     if (!this.activated || !this.commCode || signalCommCode !== this.commCode) return;
-    investigateLog(this.host, `'s ${this.name} nanite program was messaged by ${commSource} with comm code ${signalCommCode} and message '${commMessage}'.`, InvestigateSubject.Nanites);
+    investigateLog(this.host, `'s ${escapeHtml(this.name)} nanite program was messaged by ${commSource} with comm code ${signalCommCode} and message '${commMessage}'.`, InvestigateSubject.Nanites);
     this.trigger(commMessage);
   }
   override async setExtraSetting(user: Mob, setting: string) {

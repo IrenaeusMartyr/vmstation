@@ -689,7 +689,7 @@ export class SecurityRecordsConsole extends RecordsConsole implements UIHost {
         const crime = dataCore.createCrimeEntry(t1, t2, String(this.authenticated), stationTime(world.time));
         if (kind === "minor") dataCore.addMinorCrime(a1.fields.id, crime);
         else dataCore.addMajorCrime(a1.fields.id, crime);
-        investigateLog(this, `New ${kind === "minor" ? "Minor" : "Major"} Crime: <strong>${t1}</strong>: ${t2} | Added to ${a1.fields.name} by ${keyName(user)}`, InvestigateSubject.Records);
+        investigateLog(this, `New ${kind === "minor" ? "Minor" : "Major"} Crime: <strong>${t1}</strong>: ${t2} | Added to ${escapeHtml(a1.fields.name ?? "")} by ${keyName(user)}`, InvestigateSubject.Records);
         break;
       }
       case "mi_crim_delete":
@@ -712,7 +712,7 @@ export class SecurityRecordsConsole extends RecordsConsole implements UIHost {
         const crime = dataCore.createCrimeEntry(t1, "", String(this.authenticated), stationTime(world.time), fine);
         recordHooks.notify?.(this, "Security Citation", "Citation Server", String(a1.fields.name), `You have been fined ${fine} credits for '${t1}'. Fines may be paid at security.`);
         dataCore.addCitation(a1.fields.id, crime);
-        investigateLog(this, `New Citation: <strong>${t1}</strong> Fine: ${fine} | Added to ${a1.fields.name} by ${keyName(user)}`, InvestigateSubject.Records);
+        investigateLog(this, `New Citation: <strong>${t1}</strong> Fine: ${fine} | Added to ${escapeHtml(a1.fields.name ?? "")} by ${keyName(user)}`, InvestigateSubject.Records);
         break;
       }
       case "notes": {
@@ -754,11 +754,11 @@ export class SecurityRecordsConsole extends RecordsConsole implements UIHost {
           const old = this.active2.fields.criminal;
           const status = CRIMINAL_CHOICES[String(params.criminal2)];
           if (status) this.active2.fields.criminal = status;
-          investigateLog(this, `${this.active1?.fields.name} has been set from ${old} to ${this.active2.fields.criminal} by ${keyName(user)}.`, InvestigateSubject.Records);
+          investigateLog(this, `${escapeHtml(this.active1?.fields.name ?? "")} has been set from ${old} to ${this.active2.fields.criminal} by ${keyName(user)}.`, InvestigateSubject.Records);
         }
         break;
       case SecurityChoice.DeleteRecordSecurityExecute:
-        investigateLog(this, `${keyName(user)} has deleted the security records for ${this.active1?.fields.name}.`, InvestigateSubject.Records);
+        investigateLog(this, `${keyName(user)} has deleted the security records for ${escapeHtml(this.active1?.fields.name ?? "")}.`, InvestigateSubject.Records);
         if (this.active2) {
           dataCore.deleteRecord(this.active2);
           this.active2 = null;
@@ -766,7 +766,7 @@ export class SecurityRecordsConsole extends RecordsConsole implements UIHost {
         break;
       case SecurityChoice.DeleteRecordAllExecute:
         if (this.active1) {
-          investigateLog(this, `${keyName(user)} has deleted all records for ${this.active1.fields.name}.`, InvestigateSubject.Records);
+          investigateLog(this, `${keyName(user)} has deleted all records for ${escapeHtml(this.active1.fields.name ?? "")}.`, InvestigateSubject.Records);
           const M = dataCore.medical.find((R) => R.fields.name === this.active1!.fields.name || R.fields.id === this.active1!.fields.id);
           if (M) dataCore.deleteRecord(M);
           dataCore.deleteRecord(this.active1);
@@ -1076,7 +1076,7 @@ export class MedicalRecordsConsole extends RecordsConsole implements UIHost {
     } else if (params.del_r) {
       if (this.active2) this.temp = `Are you sure you wish to delete the record (Medical Portion Only)?<br>\n\t${link("med", "Yes", { temp: 1, del_r2: 1 })}<br>\n\t${link("med", "No", { temp: 1 })}<br>`;
     } else if (params.del_r2) {
-      investigateLog(this, `${keyName(user)} has deleted the medical records for ${this.active1?.fields.name}.`, InvestigateSubject.Records);
+      investigateLog(this, `${keyName(user)} has deleted the medical records for ${escapeHtml(this.active1?.fields.name ?? "")}.`, InvestigateSubject.Records);
       if (this.active2) {
         dataCore.deleteRecord(this.active2);
         this.active2 = null;

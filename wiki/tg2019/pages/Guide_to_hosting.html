@@ -227,6 +227,16 @@ bash installation-wizard.sh</pre>
 <td>What is in front of the server: nothing (leave it empty), <tt>cloudflare</tt> or <tt>proxy</tt>. It decides where a player's address is read from, so that bans by address still work. See <a href="#DNS_records">DNS records</a>.
 </td></tr>
 <tr>
+<th><tt>TRUSTED_PROXIES</tt>
+</th>
+<td>With <tt>proxy</tt>, the addresses or networks (<tt>10.0.0.5</tt>, <tt>10.0.0.0/24</tt>) of a proxy on another machine. The proxy's header is believed only from this machine and from these.
+</td></tr>
+<tr>
+<th><tt>PROXY_HEADER</tt>
+</th>
+<td>With <tt>proxy</tt>, the header the address is read from: <tt>x-real-ip</tt>, the default, or <tt>x-forwarded-for</tt> (its last entry) for a proxy that sets only that one.
+</td></tr>
+<tr>
 <th><tt>HOST</tt>
 </th>
 <td>The address the game listens on. Leave it alone: with TRUST_PROXY set it is 127.0.0.1, so that only the tunnel or proxy on the same machine can reach the game, and with nothing in front it is every address the machine has. Set <tt>0.0.0.0</tt> only if your proxy is on another machine, and then firewall the port so that nothing else can reach it.
@@ -542,7 +552,7 @@ location / {
     proxy_read_timeout 1h;
 }
 </pre>
-<ul><li>Do not use <code>$proxy_add_x_forwarded_for</code> on its own without the X-Real-IP line: it keeps whatever the browser sent in front of the real address.</li><li>Open ports 80 and 443 in the firewall for the proxy. Leave the game's own port (13130) closed.</li><li>There is no playing over plain http from another machine: browsers send the sign-in cookie over https and to localhost only.</li></ul>
+<ul><li>The header is believed only from this machine. A proxy on another machine goes in <code>VMSTATION_TRUSTED_PROXIES</code>, and the game's port must then be open to that machine alone. The game's log warns when X-Real-IP and X-Forwarded-For disagree: the proxy is passing on what the browser sent.</li><li>Do not use <code>$proxy_add_x_forwarded_for</code> on its own without the X-Real-IP line: it keeps whatever the browser sent in front of the real address.</li><li>Open ports 80 and 443 in the firewall for the proxy. Leave the game's own port (13130) closed.</li><li>There is no playing over plain http from another machine: browsers send the sign-in cookie over https and to localhost only.</li></ul>
 <p>You don't need SRV, MX or TXT records: browsers connect straight to the address. A Discord server invite, the wiki and the rest are links, not DNS.</p>
 <h2><span class="mw-headline" id="Opening_hours">Opening hours</span></h2>
 <p>The server can keep opening hours. An admin with server rights opens <b>Server Schedule</b> in the Server tab, ticks <i>Use the schedule</i>, and adds the opening times: a day, when it opens and when it closes, in their own time zone (the browser's). A closing time at or before the opening time is the next day, so Friday 22:00 to 02:00 runs past midnight. Untick it and the server is open around the clock again. The schedule is kept in <code>server/data/runtime/ServerSchedule.json</code> and survives restarts.</p>

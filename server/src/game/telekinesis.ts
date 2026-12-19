@@ -14,6 +14,7 @@ import { Carbon } from "./mobs/human";
 import { addHiddenprint } from "./forensics";
 import { getDNA, hasDNA } from "./genetics/dna";
 import { TK } from "./genetics/mutation";
+import { escapeHtml } from "../engine/atom";
 
 const TK_MAXRANGE = 15;
 
@@ -148,7 +149,7 @@ export class TkGrab extends Item {
     return this.focus ? [{ icon: this.focus.icon, state: this.focus.iconState, layer: this.layer + 0.01 }] : [];
   }
   override suicideAct(user: Mob): SuicideDamage {
-    user.visibleMessage(`<span class='suicide'>${user.name} is using their telekinesis to choke themself! It looks like they're trying to commit suicide!</span>`);
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is using their telekinesis to choke themself! It looks like they're trying to commit suicide!</span>`);
     return SuicideDamage.Oxy;
   }
 }

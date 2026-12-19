@@ -6,6 +6,8 @@ import { registerType } from "../../engine/registry";
 import { escapeHtml } from "../../engine/atom";
 import { Machinery } from "../machinery/machinery";
 import { prompts } from "../input";
+import { MAX_NAME_LEN } from "../mobs/naming";
+import { plainText } from "../util";
 
 /** SSshuttle.beacons */
 export const navigationBeacons = new Set<SpaceshipNavigationBeacon>();
@@ -43,7 +45,7 @@ export class SpaceshipNavigationBeacon extends Machinery {
   override async multitoolAct(user: Mob, _I: Item) {
     if (this.panelOpen) {
       const input = await prompts.text(user, "It be Beacon ..your input..", "Enter the custom name for this beacon", 1024);
-      const newName = `Beacon_${input ?? ""}`;
+      const newName = `Beacon_${plainText(input ?? "", MAX_NAME_LEN)}`;
       if (newName && user.adjacent(this)) {
         this.name = newName;
         user.toChat(`<span class='notice'>You change beacon name to ${escapeHtml(this.name)}.</span>`);

@@ -128,7 +128,11 @@ export class Atom extends Datum {
   private _lightColor = "#ffffff";
 
   get name() { return this._name; }
-  set name(v: string) { if (v !== this._name) { this._name = v ?? ""; this.changed(); } }
+  /** A name is plain text: markup is taken out as it is set, so a name a player typed can't draw anything where it is shown */
+  set name(v: string) {
+    v = v == null ? "" : v.includes("<") || v.includes(">") ? v.replace(/[<>]/g, "") : v;
+    if (v !== this._name) { this._name = v; this.changed(); }
+  }
   get icon() { return this._icon; }
   set icon(v: string) {
     // map/typetree data has the .dmi on the end, client don't want it

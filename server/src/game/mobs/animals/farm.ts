@@ -35,7 +35,7 @@ export class Udder {
       return;
     }
     const transfered = this.reagents.transferTo(G.reagents, rand(5, 10));
-    if (transfered) user.visibleMessage(`${escapeHtml(user.name)} milks ${this.name} using the ${escapeHtml(O.name)}.`, `<span class='notice'>You milk ${this.name} using the ${escapeHtml(O.name)}.</span>`);
+    if (transfered) user.visibleMessage(`${escapeHtml(user.name)} milks ${escapeHtml(this.name)} using the ${escapeHtml(O.name)}.`, `<span class='notice'>You milk ${escapeHtml(this.name)} using the ${escapeHtml(O.name)}.</span>`);
     else user.toChat("<span class='danger'>The udder is dry. Wait a bit longer...</span>");
   }
 }

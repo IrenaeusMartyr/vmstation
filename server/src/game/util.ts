@@ -107,6 +107,12 @@ export function rejectBadText(text: string | null, maxLength = 512): string | nu
   return nonWhitespace ? text : null;
 }
 
+/** What a player typed for a name or a description, kept as text: no markup (< and >) and no control characters,
+ *  trimmed and cut to fit. Every message escapes names as well; this is so a missed one shows nothing worse */
+export function plainText(text: string, maxLength: number): string {
+  return text.replace(/[<>\u0000-\u001f\u007f]/g, "").trim().slice(0, maxLength).trim();
+}
+
 /** stripped_input()'s cleaning: HTML-encoded, cut to fit max_length (1024 by default) and trimmed; null for a cancelled input */
 export function strippedInput(text: string | null, maxLength = 1024): string | null {
   if (text === null) return null;

@@ -112,6 +112,13 @@ const opts = {
 /** replaceRegexes: the regexes the server syncs, applied to [replaceRegex] elements by name */
 const replaceRegexes: Record<string, [RegExp, string]> = {};
 
+/** A message keeps its place in the chat: no style sheet of its own and nothing taken out of the flow, so no markup that
+ * got into one can be drawn over the page and take an admin's click */
+function unpositioned(el: Element) {
+  for (const style of el.querySelectorAll("style")) style.remove();
+  for (const styled of el.querySelectorAll<HTMLElement>("[style]")) if (styled.style.position && styled.style.position !== "static" && styled.style.position !== "relative") styled.style.position = "";
+}
+
 function clamp(val: number, min: number, max: number) {
   return Math.max(min, Math.min(val, max));
 }
@@ -573,6 +580,7 @@ class Chat {
     // Some messages vary only in their markup, have the same text and should combine
     const entry = document.createElement("div");
     entry.innerHTML = message;
+    unpositioned(entry);
     const trimmedMessage = entry.textContent || entry.innerText || "";
 
     let handled = false;
@@ -586,6 +594,7 @@ class Chat {
           badge.textContent = String(parseInt(badge.textContent ?? "0") + 1);
         } else badge = h("span", { class: "r" }, "2");
         last.innerHTML = message;
+        unpositioned(last);
         drawIcons(last);
         for (const el of last.querySelectorAll("[replaceRegex]")) replaceRegex(el);
         last.append(badge);

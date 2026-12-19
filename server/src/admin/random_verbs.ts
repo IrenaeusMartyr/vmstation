@@ -60,6 +60,7 @@ import { pick } from "../game/util";
 import { adminTicketLog } from "./ahelp";
 import { R_ADMIN, R_FUN, R_DEBUG } from "./rights";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
+import { checkAdminHref, hrefToken } from "./holder";
 
 /** RADIO_CHANNEL_CENTCOM and RADIO_CHANNEL_SYNDICATE, who a headset message can come from */
 export const enum HeadsetSender {
@@ -859,16 +860,17 @@ registerUI("jobmanagement", async (p, action, params) => {
 function modifyGoals(p: Player): void {
   let dat = "";
   stationGoals.forEach((S, i) => {
-    const ref = e(JSON.stringify({ index: i }));
+    const ref = e(JSON.stringify(hrefToken({ index: i }, p)));
     dat += `${e(S.name)} - <a href='#' data-act='announce' data-p='${ref}'>Announce</a> | <a href='#' data-act='remove' data-p='${ref}'>Remove</a><br>`;
   });
-  dat += "<br><a href='#' data-act='add_station_goal'>Add New Goal</a>";
+  dat += `<br><a href='#' data-act='add_station_goal' data-p='${e(JSON.stringify(hrefToken({}, p)))}'>Add New Goal</a>`;
   p.openWindow({ id: "goals:panel", kind: "browse", title: "goals", width: 400, height: 400, data: { html: dat } });
 }
 
 /** The station goal links: station_goal/Topic() and the add_station_goal link of Topic() */
 registerUI("goals", async (p, action, params) => {
-  if (!p.checkRights(R_ADMIN)) return;
+  // station_goal/Topic(): the admin's token is checked too
+  if (!p.checkRights(R_ADMIN) || !checkAdminHref(p, params)) return;
   if (action === "add_station_goal") {
     if (!p.mob) return;
     const typeChoices = [StationGoal, ...GOAL_TYPES].map((C) => new C());

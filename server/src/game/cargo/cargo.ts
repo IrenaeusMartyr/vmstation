@@ -197,7 +197,7 @@ export class SupplyShuttle extends Shuttle {
       } else SO.generate(takeTurf());
 
       SSblackbox.recordFeedback(FeedbackType.NestedTally, "cargo_imports", 1, [String(SO.pack.cost), SO.pack.name]);
-      investigateLog(this, `Order #${SO.id} (${SO.pack.name}, placed by ${keyName(SO.ordererUserkey)}), paid by ${holder} has shipped.`, InvestigateSubject.Cargo);
+      investigateLog(this, `Order #${SO.id} (${escapeHtml(SO.pack.name)}, placed by ${keyName(SO.ordererUserkey)}), paid by ${holder} has shipped.`, InvestigateSubject.Cargo);
       if (SO.pack.dangerous) messageAdmins(`A ${SO.pack.name} ordered by ${keyName(SO.ordererUserkey)}, paid by ${holder} has shipped.`);
       purchases++;
     }

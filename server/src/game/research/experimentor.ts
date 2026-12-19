@@ -315,7 +315,7 @@ export class Experimentor extends RndMachine implements UIHost {
         this.visibleMessage(`<span class='danger'>${src} malfunctions and destroys ${name}, lashing its arms out at nearby people!</span>`);
         for (const m of this.livingIn(world.oview(this, 1))) {
           m.applyDamage(15, "brute", pick(BODY_ZONES));
-          investigateLog(this, `Experimentor dealt minor brute to ${m.name}.`, InvestigateSubject.Experimentor);
+          investigateLog(this, `Experimentor dealt minor brute to ${escapeHtml(m.name)}.`, InvestigateSubject.Experimentor);
         }
         this.ejectItem(true);
       } else if (prob(EFFECT_PROB_LOW - this.badThingCoeff)) {
@@ -337,7 +337,7 @@ export class Experimentor extends RndMachine implements UIHost {
       if (prob(EFFECT_PROB_LOW) && criticalReaction) {
         this.visibleMessage(`${name} has activated an unknown subroutine!`);
         this.cloneMode = true;
-        investigateLog(this, `Experimentor has made a clone of ${expOn.name}`, InvestigateSubject.Experimentor);
+        investigateLog(this, `Experimentor has made a clone of ${escapeHtml(expOn.name)}`, InvestigateSubject.Experimentor);
         this.ejectItem();
       } else if (prob(EFFECT_PROB_VERYLOW - this.badThingCoeff)) {
         this.visibleMessage(`<span class='danger'>${src} malfunctions, melting ${name} and leaking radiation!</span>`);
@@ -358,7 +358,7 @@ export class Experimentor extends RndMachine implements UIHost {
         const made = world.spawn<Item>(pickWeight(this.validItems)!, this);
         this.loadedItem = made;
         this.visibleMessage(`<span class='warning'>${src} malfunctions, transforming ${e(savedName)} into ${e(made.name)}!</span>`);
-        investigateLog(this, `Experimentor has transformed ${savedName} into ${made.name}`, InvestigateSubject.Experimentor);
+        investigateLog(this, `Experimentor has transformed ${savedName} into ${escapeHtml(made.name)}`, InvestigateSubject.Experimentor);
         if (made instanceof ChemGrenade) made.prime();
         this.ejectItem();
       }
@@ -403,7 +403,7 @@ export class Experimentor extends RndMachine implements UIHost {
         const MT = M?.getTurf();
         if (MT && start) {
           this.visibleMessage(`<span class='danger'>${src} dangerously overheats, launching a flaming fuel orb!</span>`);
-          investigateLog(this, `Experimentor has launched a <font color='red'>fireball</font> at ${M.name}!`, InvestigateSubject.Experimentor);
+          investigateLog(this, `Experimentor has launched a <font color='red'>fireball</font> at ${escapeHtml(M.name)}!`, InvestigateSubject.Experimentor);
           fireProjectile("/obj/item/projectile/magic/aoe/fireball", start, MT, null);
         }
       } else if (prob(EFFECT_PROB_LOW - this.badThingCoeff)) {
@@ -524,7 +524,7 @@ export class Experimentor extends RndMachine implements UIHost {
         for (const m of this.livingIn([this, ...world.oview(this, 4)])) {
           m.toChat(`<span class='danger'>You feel your flesh being torn from you, mists of blood drifting to ${src}!</span>`);
           m.applyDamage(50, "brute", "chest");
-          investigateLog(this, `Experimentor has taken 50 brute a blood sacrifice from ${m.name}`, InvestigateSubject.Experimentor);
+          investigateLog(this, `Experimentor has taken 50 brute a blood sacrifice from ${escapeHtml(m.name)}`, InvestigateSubject.Experimentor);
         }
       }
       if (globalMalf > 51 && globalMalf < 75) {

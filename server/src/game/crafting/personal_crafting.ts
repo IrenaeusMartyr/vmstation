@@ -11,6 +11,7 @@ import { Stack } from "../items/items";
 import { ReagentContainer } from "../reagents/reagent_containers/reagent_container";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { registerUI } from "../ui";
+import { escapeHtml } from "../../engine/atom";
 
 const enum Category {
   None = "",
@@ -366,7 +367,7 @@ class PersonalCrafting {
         this.busy = true;
         this.uiInteract(user);
         const failMsg = await this.constructItem(user, TR);
-        if (!failMsg) user.toChat(`<span class='notice'>${TR.name} constructed.</span>`);
+        if (!failMsg) user.toChat(`<span class='notice'>${escapeHtml(TR.name)} constructed.</span>`);
         else user.toChat(`<span class='warning'>Construction failed${failMsg}</span>`);
         this.busy = false;
         break;

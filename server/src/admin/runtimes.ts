@@ -6,6 +6,7 @@ import type { Turf } from "../engine/turf";
 import type { Player } from "../net/player";
 import { holderHref } from "./player_panel";
 import { setRuntimeHook } from "../controllers/master";
+import { hrefToken } from "./holder";
 
 const timeStamp = () => new Date().toISOString().slice(11, 19);
 /** GLOB.total_runtimes */
@@ -65,11 +66,11 @@ class ErrorEntry extends ErrorViewer {
     html += `${this.name}<div class='runtime'>${this.desc}</div>`;
     if (this.usrRef) {
       const ref = this.usrRef.id;
-      html += `<br><b>usr</b>: <a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${e(JSON.stringify({ Vars: ref }))}'>VV</a>`;
+      html += `<br><b>usr</b>: <a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${e(JSON.stringify(hrefToken({ Vars: ref })))}'>VV</a>`;
       html += ` <a ${holderHref({ adminplayeropts: ref })}>PP</a>`;
       html += ` <a ${holderHref({ adminplayerobservefollow: ref })}>Follow</a>`;
       if (this.usrLoc) {
-        html += `<br><b>usr.loc</b>: <a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${e(JSON.stringify({ Vars: this.usrLoc.id }))}'>VV</a>`;
+        html += `<br><b>usr.loc</b>: <a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${e(JSON.stringify(hrefToken({ Vars: this.usrLoc.id })))}'>VV</a>`;
         html += ` <a ${holderHref({ adminplayerobservecoodjump: 1, X: this.usrLoc.x, Y: this.usrLoc.y, Z: this.usrLoc.z })}>JMP</a>`;
       }
     }

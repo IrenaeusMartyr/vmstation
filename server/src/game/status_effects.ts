@@ -15,6 +15,7 @@ import { dmiPath, iconSize } from "../engine/iconpaths";
 import { gainTrauma, cureTraumaType } from "./medical/traumas";
 import type { InvisibleLoveHeart } from "./effects/love_heart";
 import { addClientColour, removeClientColour } from "./client_colour";
+import { escapeHtml } from "../engine/atom";
 
 export type StatusType = "unique" | "replace" | "refresh" | "multiple";
 export interface StatusDef {
@@ -195,7 +196,7 @@ defineStatus({
     s.data.stun = stun !== false;
     s.owner.traits.add(Trait.Mute);
     addClientColour(s.owner, "/datum/client_colour/monochrome/trance");
-    s.owner.visibleMessage(s.data.stun ? `<span class='warning'>${s.owner.name} stands still as their eyes seem to focus on a distant point.</span>` : "",
+    s.owner.visibleMessage(s.data.stun ? `<span class='warning'>${escapeHtml(s.owner.name)} stands still as their eyes seem to focus on a distant point.</span>` : "",
       `<span class='warning'>${pick(["You feel your thoughts slow down...", "You suddenly feel extremely dizzy...", "You feel like you're in the middle of a dream...", "You feel incredibly relaxed..."])}</span>`);
     return true;
   },

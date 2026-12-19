@@ -488,10 +488,10 @@ export class FilingCabinet extends Structure implements UIHost {
       const I = this.contents[Math.floor(Math.random() * this.contents.length)] as Item;
       I.forceMove(this.loc);
       if (Math.random() < 0.25) I.step([1, 2, 4, 8][Math.floor(Math.random() * 4)]);
-      user.toChat(`<span class='notice'>You pull ${I.name} out of ${this.name} at random.</span>`);
+      user.toChat(`<span class='notice'>You pull ${escapeHtml(I.name)} out of ${escapeHtml(this.name)} at random.</span>`);
       return;
     }
-    user.toChat(`<span class='notice'>You find nothing in ${this.name}.</span>`);
+    user.toChat(`<span class='notice'>You find nothing in ${escapeHtml(this.name)}.</span>`);
   }
   override type = "/obj/structure/filingcabinet";
   override density = true;

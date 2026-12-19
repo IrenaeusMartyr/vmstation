@@ -172,7 +172,7 @@ class ThirteenlokoReagent extends EthanolReagent {
   }
 
   override overdoseStart(M: Carbon): void {
-    M.toChat(`<span class='userdanger'>Your entire body violently jitters as you start to feel queasy. You really shouldn't have drank all of that ${this.name}!</span>`);
+    M.toChat(`<span class='userdanger'>Your entire body violently jitters as you start to feel queasy. You really shouldn't have drank all of that ${escapeHtml(this.name)}!</span>`);
     M.jitter(20);
     M.stun(15);
     super.overdoseStart(M);

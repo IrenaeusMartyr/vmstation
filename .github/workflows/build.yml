@@ -1,17 +1,20 @@
 # Builds the game for every push to main and featurefix, and publishes the build for servers to install.
 #
-# build/build.sh builds it (the server's type check, the client, the wiki and the map editor) and build/package.sh
-# packs it. The archive goes to two places: this run's artifact, to look at, and the release build-<branch>, which
-# build/install/installation-wizard.sh and build/install/update-server.sh download. An artifact can only be downloaded
-# with a GitHub token, even from a public repository, and is gone after a while; a release's files can be
-# downloaded by anyone who can see the repository, so a server needs no token. Each push replaces the release's files.
+# Two jobs, so that nothing that runs code from the repository or from npm ever holds a token that can write:
+#
+# build    reads the repository, builds the game (build/build.sh: the server's type check, the client, the wiki and the
+#          map editor) and packs it (build/package.sh). Its token can only read, and checkout doesn't keep it.
+# publish  runs nothing from the repository or npm: it takes the build job's archive and publishes it as the release
+#          build-<branch>, which build/install/installation-wizard.sh and update-server.sh download.
+#
+# A release's files can be downloaded by anyone who can see the repository, so a server needs no token. Actions are
+# named by commit, since a tag can be moved to other code; Dependabot keeps them up to date.
 name: build
 on:
   push:
     branches: [main, featurefix]
   workflow_dispatch:
-permissions:
-  contents: read
+permissions: {}
 # A newer push to the same branch makes this run's build out of date
 concurrency:
   group: build-${{ github.ref_name }}
@@ -21,37 +24,59 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: write
+      contents: read
     env:
       BRANCH: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # build/package.sh lists the last commits in the archive
           fetch-depth: 50
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      # No package's install scripts: none is needed to build (esbuild's binary comes in its own package)
+      - run: npm ci --no-audit --no-fund --ignore-scripts
       - run: bash build/build.sh
       - run: bash build/package.sh "$BRANCH" build/out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vmstation-${{ github.ref_name }}
           path: build/out/
           retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      BRANCH: ${{ github.ref_name }}
+      SHA: ${{ github.sha }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vmstation-${{ github.ref_name }}
+          path: out
       - name: Publish the build as the release build-${{ github.ref_name }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="build-$BRANCH"
           # The tag follows the branch: moved to this commit, then the release's files replaced
-          git tag -f "$tag" "$GITHUB_SHA"
-          git push -f origin "refs/tags/$tag"
+          if gh api "repos/$GH_REPO/git/refs/tags/$tag" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$tag" -f sha="$SHA" -F force=true >/dev/null
+          else
+            gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$SHA" >/dev/null
+          fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --prerelease --title "Latest build of $BRANCH" \
+            gh release create "$tag" --verify-tag --prerelease --title "Latest build of $BRANCH" \
               --notes "The newest build of $BRANCH, for build/install/installation-wizard.sh. Each push to $BRANCH replaces it."
           fi
-          gh release upload "$tag" build/out/* --clobber
-          gh release edit "$tag" --notes "The newest build of $BRANCH ($(git rev-parse --short HEAD)), for build/install/installation-wizard.sh. Each push to $BRANCH replaces it."
+          gh release upload "$tag" out/* --clobber
+          gh release edit "$tag" --notes "The newest build of $BRANCH (${SHA:0:7}), for build/install/installation-wizard.sh. Each push to $BRANCH replaces it."

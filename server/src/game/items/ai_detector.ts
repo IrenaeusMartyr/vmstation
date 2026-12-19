@@ -12,6 +12,7 @@ import { Multitool } from "./multitool";
 import { RemoteEye, UseStatic } from "../machinery/camera_advanced";
 import { cameranet, transparentStaticEyes } from "../silicon/cameranet";
 import { aiEyes } from "../silicon/ai_eye";
+import { escapeHtml } from "../../engine/atom";
 
 /** PROXIMITY_*: what the detector has picked up */
 export enum Proximity {
@@ -118,7 +119,7 @@ export class AIDetector extends Multitool {
 
   toggleHud(user: Mob | null) {
     this.hudOn = !this.hudOn;
-    user?.toChat(`<span class='notice'>You toggle the ai detection HUD on ${this.name} ${this.hudOn ? "on" : "off"}.</span>`);
+    user?.toChat(`<span class='notice'>You toggle the ai detection HUD on ${escapeHtml(this.name)} ${this.hudOn ? "on" : "off"}.</span>`);
     if (this.hudOn) this.showHud(user);
     else this.removeHud(user);
   }

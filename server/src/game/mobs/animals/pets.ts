@@ -16,7 +16,7 @@ import { SimpleAnimal, Pet } from "../simple";
 import { Human } from "../human";
 import { Living } from "../living";
 import { addMoodEvent } from "../../mood";
-import { fullyReplaceCharacterName } from "../naming";
+import { fullyReplaceCharacterName, MAX_NAME_LEN } from "../naming";
 import { DogBed } from "../../objects/beds";
 import { prompts } from "../../input";
 import { MAX_MESSAGE_LEN } from "../../speech";
@@ -29,7 +29,7 @@ import { addWaddling } from "../../components/waddling";
 import { openUI } from "../../ui";
 import { readNpcSave, writeNpcSave } from "../../npc_saves";
 import { SSticker } from "../../ticker";
-import { pick, prob, rand, pThem, pTheir } from "../../util";
+import { pick, plainText, prob, rand, pThem, pTheir } from "../../util";
 
 const e = escapeHtml;
 /** A typetree path value: "/path", {$type: "/path"}, or a list/weighted map of them */
@@ -781,7 +781,9 @@ export class Cak extends Cat {
     if (!B || !B.brainmob || !B.brainmob.mind) return;
     B.brainmob.mind.transferTo(this);
     this.toChat("<span class='big bold'>You are a cak!</span><b> You're a harmless cat/cake hybrid that everyone loves. People can take bites out of you if they're hungry, but you regenerate health so quickly that it generally doesn't matter. You're remarkably resilient to any damage besides this and it's hard for you to really die at all. You should go around and bring happiness and free cake to the station!</b>");
-    void prompts.text(this, "Name Change", "Enter your name, or press \"Cancel\" to stick with Keeki.", MAX_MESSAGE_LEN).then((newName) => {
+    void prompts.text(this, "Name Change", "Enter your name, or press \"Cancel\" to stick with Keeki.", MAX_MESSAGE_LEN).then((typed) => {
+      // stripped_input(): no markup in the name
+      const newName = typed && plainText(typed, MAX_NAME_LEN);
       if (!newName) return;
       this.toChat("<span class='notice'>Your name is now <b>\"new_name\"</b>!</span>");
       this.name = newName;

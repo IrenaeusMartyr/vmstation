@@ -29,9 +29,15 @@ const windowId = (name: string) => `${UI_ID}:${name}`;
 /** The windows each player has open, by name, each with the ids of the objects its page's links lead to */
 const openWindows = new WeakMap<Player, Map<string, Set<number>>>();
 
+/** What href() writes at the start of a link, up to the object's id. A player's own text can't contain it: escapeHtml()
+ *  makes their ' into &#39;, so a message that says "src":1234 links nothing */
+const LINK = /data-act='topic' data-p='\{&quot;src&quot;:(\d+)[,}]/g;
 /** The objects a page's links name as their src */
+export function linksIn(html: string): number[] {
+  return [...html.matchAll(LINK)].map((m) => Number(m[1]));
+}
 function linkedIn(html: string, into: Set<number>) {
-  for (const m of html.matchAll(/&quot;src&quot;:(\d+)/g)) into.add(Number(m[1]));
+  for (const id of linksIn(html)) into.add(id);
 }
 
 /** `?src=[REF(src)];key=value;...`: the href attributes of a link to src's Topic() */

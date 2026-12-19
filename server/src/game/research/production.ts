@@ -164,7 +164,7 @@ export class Production extends RndMachine implements UIHost {
   /** do_print() */
   doPrint(path: string, amount: number, matlist: Map<string, number>, notifyAdmins: boolean, usr: Mob | null) {
     if (notifyAdmins) {
-      investigateLog(this, `${keyName(usr)} built ${amount} of ${path} at ${this.name}(${this.type}).`, InvestigateSubject.Research);
+      investigateLog(this, `${keyName(usr)} built ${amount} of ${path} at ${e(this.name)}(${this.type}).`, InvestigateSubject.Research);
       messageAdmins(`${keyName(usr)} has built ${amount} of ${path} at a ${this.name}(${this.type}).`);
     }
     for (let i = 1; i <= amount; i++) {

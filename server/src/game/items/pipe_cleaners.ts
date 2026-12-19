@@ -109,7 +109,7 @@ export class PipeCleaner extends Structure {
     user.visibleMessage(`${e(user.name)} pulls up the pipe cleaner.`, "<span class='notice'>You pull up the pipe cleaner.</span>");
     if (this.stored) addFingerprint(this.stored, user);
     const T = this.getTurf();
-    investigateLog(this, `was pulled up by ${keyName(user)} in ${T?.area.name} (${this.x},${this.y},${this.z})`, InvestigateSubject.Wires);
+    investigateLog(this, `was pulled up by ${keyName(user)} in ${e(T?.area.name ?? "")} (${this.x},${this.y},${this.z})`, InvestigateSubject.Wires);
     this.deconstruct();
   }
   override altClick(user: Mob) {

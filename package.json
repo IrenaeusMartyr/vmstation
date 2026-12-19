@@ -22,5 +22,8 @@
   "type": "module",
   "devDependencies": {
     "@colyseus/sdk": "^0.18.10"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
   }
 }

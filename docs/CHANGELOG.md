@@ -357,3 +357,10 @@ Welcome to /vm/station!
 - **rscadd** ministation: the quartermaster, shaft miners, the curator, the mime and cyborgs have start spots.
 - **tweak** ministation has no chief engineer, chief medical officer, head of security, warden, research director, geneticist or lawyer; a map's config can close jobs.
 - **bugfix** ministation: cameras have names of their own, so none hides another on the consoles.
+- **tweak** the build pipeline builds with read-only rights and publishes in a separate job.
+- **tweak** admin links carry a token, so a link a player sneaks into chat can't act as an admin's click.
+- **bugfix** a moderator can no longer make antagonists by hand-sending the panel's action.
+- **bugfix** a ghost can't become a lightgeist at a crystal nobody activated.
+- **tweak** names can't hold markup, and the server sees the real address behind a proxy only from a proxy it trusts.
+- **tweak** a sign-in lasts at most 30 days.
+- **bugfix** the player panel's and runtime viewer's VV links open again.

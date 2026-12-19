@@ -23,7 +23,7 @@ import { log, recent, LogCategory } from "../log";
 import { addConsoleCommand, runConsoleLine, consoleCommands } from "../console/console";
 import { R_ADMIN, R_BAN, R_FUN, R_SERVER, R_DEBUG, R_POLL, R_VAREDIT, R_SOUND, R_SPAWN, R_PERMISSIONS, rightsToString } from "./rights";
 import { pollListPanel } from "./poll_management";
-import { holderOf } from "./holder";
+import { holderOf, rawHrefToken } from "./holder";
 import { Master } from "../controllers/master";
 import { airOf } from "../game/atmos/air";
 import { reloadSettings } from "../config";
@@ -229,6 +229,8 @@ export function adminPanelData(p: Player) {
     })),
     tickets: panelTickets(),
     verbs: panelVerbs(p),
+    // what the Verbs tab sends with a verb, as the admin links carry it
+    adminToken: rawHrefToken(p),
     targets: r & R_ADMIN ? panelTargets() : [],
     round: { id: SSticker.roundId, phase: SSticker.phase, mode: SSticker.mode?.name ?? SSticker.modeChoice, delayed: SSticker.phase === "lobby" && SSticker.getTimeLeft() < 0 },
     modes: ["secret", ...modeTags()],
