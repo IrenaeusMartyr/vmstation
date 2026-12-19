@@ -352,8 +352,8 @@ Welcome to /vm/station!
 - **tweak** the map editor tags ministation as a station.
 - **tweak** cluwnes can't use ooc or looc; all they have is honking in game.
 - **tweak** the wiki describes the port's paper markup, the status tab's times and the build downloads, and no longer mentions byond, irc, tablets or felinids.
-- **bugfix** ministation: the ai satellite's smes charges from the engine instead of running dry, taking the ai and gravity with it.
 - **bugfix** ministation: no pipe ends open: the cargo bay, science, the chapel office and the satellite get their air, and stray pipes and pumps are gone.
 - **bugfix** ministation: every room has a fire alarm, tool storage has an air vent and alarm, and the chapel office is powered.
-- **rscadd** ministation: every job has a start spot.
+- **rscadd** ministation: the quartermaster, shaft miners, the curator, the mime and cyborgs have start spots.
+- **tweak** ministation has no chief engineer, chief medical officer, head of security, warden, research director, geneticist or lawyer; a map's config can close jobs.
 - **bugfix** ministation: cameras have names of their own, so none hides another on the consoles.

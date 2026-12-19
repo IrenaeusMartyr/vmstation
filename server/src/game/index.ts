@@ -661,7 +661,7 @@ import "./mood_sources";
 import "./slippery";
 import "./emotes";
 import { loadEmotes } from "./emote";
-import { loadJobs } from "./jobs";
+import { closeMapJobs, loadJobs } from "./jobs";
 import { setExpFromDb, setDbPlayerFlags } from "./job_exp";
 import { loadAntagReputation } from "./antag_rep";
 import { loadRecentModes } from "./gamemodes/recent_modes";
@@ -775,6 +775,7 @@ export async function bootGame() {
   const forced = process.env.VMSTATION_MAP || settings.server.map;
   const station = forced ? forceMapConfig(MAPS[forced] ?? MAPS.BoxStation, forced) : loadStationConfig();
   loadMapList();
+  closeMapJobs();
   const stationLevels = world.loadMap(station.stationJson(), "station", station.traits);
   // LoadGroup(): extra trait sets are ignored and levels without one get the defaults
   if (station.traits.length && station.traits.length !== stationLevels.length) warn(`WARNING: ${station.traits.length} trait sets specified for ${stationLevels.length} z-levels in ${station.mapPath}!`);

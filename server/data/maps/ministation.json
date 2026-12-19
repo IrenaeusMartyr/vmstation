@@ -7,5 +7,14 @@
         "ferry": "ferry_fancy",
         "cargo": "cargo_mini",
         "whiteship": "whiteship_meta"
-    }
+    },
+    "closed_jobs": [
+        "Chief Engineer",
+        "Chief Medical Officer",
+        "Head of Security",
+        "Warden",
+        "Research Director",
+        "Geneticist",
+        "Lawyer"
+    ]
 }

@@ -33,6 +33,8 @@ export class MapConfig {
   allowCustomShuttles = true;
   /** traits: each z-level's ZTRAIT_UP and ZTRAIT_DOWN, for multi-z maps; empty for the default station traits */
   traits: LevelLinks[] = [];
+  /** vmstation: the jobs the station has no place for, by title ("closed_jobs"), which get no slots */
+  closedJobs: string[] = [];
 
   /** LoadConfig(): false, with the reason logged, if the json is missing or malformed */
   loadConfig(filename: string, errorIfMissing: boolean): boolean {
@@ -61,6 +63,8 @@ export class MapConfig {
     if (Array.isArray(json.traits)) {
       this.traits = json.traits.map((level: Record<string, unknown>) => ({ up: Number(level?.Up) || undefined, down: Number(level?.Down) || undefined }));
     } else if (json.traits != null) return void warn("map_config traits is not a list!"), false;
+    if (Array.isArray(json.closed_jobs)) this.closedJobs = json.closed_jobs.map(String);
+    else if (json.closed_jobs != null) return void warn("map_config closed_jobs is not a list!"), false;
     this.allowCustomShuttles = json.allow_custom_shuttles !== false;
     this.defaulted = false;
     return true;

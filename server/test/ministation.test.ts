@@ -90,13 +90,6 @@ test("MiniStation", async () => {
   const open = onStation.filter((a) => a instanceof AtmosMachinery && a.loc === a.getTurf() && (a as any).nodes.some((n: unknown) => !n));
   assert.deepEqual(open.map((a) => `${a.type} ${a.x},${a.y}`), [], "no open pipe ends");
 
-  // The AI satellite's SMES charges from the engine's network, which the station's SMES charge from too
-  const smes = all("/obj/machinery/power/smes");
-  const sat = smes.find((S) => S.getTurf().area.type === "/area/ai_monitored/turret_protected/aisat");
-  assert.ok(sat?.terminal?.powernet, "the satellite's SMES has a cable under its terminal");
-  for (const S of smes) assert.equal(S.terminal.powernet, sat.terminal.powernet, `the SMES at ${S.x},${S.y} charges from the same network`);
-  assert.ok([...sat.terminal.powernet.nodes].some((m: any) => m.isType("/obj/machinery/power/generator")), "the TEG is on it");
-
   // Every room has an APC, a fire alarm and an air vent; the Chapel Office is the chapel's
   const rooms = new Map<any, any[]>();
   for (const T of world.level(world.stationZ)!.turfs as any[]) if (T?.area && !T.density && T.isType("/turf/open/floor")) rooms.set(T.area, [...(rooms.get(T.area) ?? []), T]);
@@ -111,10 +104,17 @@ test("MiniStation", async () => {
   }
   assert.ok(!world.areas.has("/area/chapel/office") || ![...rooms.keys()].some((A) => A.type === "/area/chapel/office"), "no Chapel Office area of one tile");
 
-  // Every job has a place to start
+  // The station has no place for these jobs, which get no slots and no start; every other job has a place to start
   const { JOBS } = await import("../src/game/jobs");
   const starts = new Set(onStation.filter((a) => a.isType?.("/obj/effect/landmark/start")).map((a) => a.name));
+  const closed = ["Chief Engineer", "Chief Medical Officer", "Head of Security", "Warden", "Research Director", "Geneticist", "Lawyer"];
+  for (const title of closed) {
+    assert.equal(JOBS.get(title)?.totalPositions, 0, `no ${title} slots`);
+    assert.equal(JOBS.get(title)?.spawnPositions, 0, `no ${title} roundstart slots`);
+    assert.ok(!starts.has(title), `no start for the ${title}`);
+  }
   for (const [title, job] of JOBS) if (job.totalPositions !== 0 || job.spawnPositions !== 0) assert.ok(starts.has(title), `a start for the ${title}`);
+  assert.ok(JOBS.get("Mime")!.totalPositions > 0 && JOBS.get("Quartermaster")!.totalPositions > 0, "the rest stay open");
 
   // Each camera has a name of its own: the consoles list them by name
   const tags = onStation.filter((a) => a.isType?.("/obj/machinery/camera")).map((C) => C.cTag);

@@ -331,8 +331,17 @@ export function resetJobs() {
   }
   const overflow = JOBS.get(jobState.overflowRole);
   if (overflow) overflow.spawnPositions = overflow.totalPositions = OVERFLOW_CAP;
+  closeMapJobs();
   // ResetOccupations(): nobody in the lobby has banked anything this round yet
   for (const p of world.players) if (p.inLobby && p.mind) antagRepChange.set(p.userkey, 0);
+}
+
+/** vmstation: the jobs the station map has no place for get no slots, from the lobby on */
+export function closeMapJobs() {
+  for (const title of SSmapping.config.closedJobs) {
+    const job = JOBS.get(title);
+    if (job && title !== jobState.overflowRole) job.totalPositions = job.spawnPositions = 0;
+  }
 }
 
 /** is_banned_from(userkey, rank): a ban from the job or its whole department */
