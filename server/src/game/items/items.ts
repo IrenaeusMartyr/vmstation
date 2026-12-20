@@ -66,6 +66,8 @@ export enum ClothingFlag {
 /** What min_cold_protection_temperature is set to for space-suit quality jumpsuits or suits */
 export const SPACE_SUIT_MIN_TEMP_PROTECT = 2.0;
 
+/** The colour oily shoes' stain is multiplied by: blood's red taken down to oil's near-black */
+const OIL_STAIN = "#2a2a2a";
 /** HEAD in body_parts_covered */
 const HEAD = 1;
 /** Each kind of clothing's worn damage and blood states ($ is a suit's blood_overlay_type) */
@@ -146,6 +148,8 @@ export class Clothing extends Item {
     const bloody = Atom.bloodStained(this) || (this instanceof Shoes && !!this.bloodyShoes[BloodState.Human]);
     if (this.damagedClothes) o.push({ icon: "icons/effects/item_damage", state: kind.damaged.replace("$", this.bloodOverlayType), layer: layer + 0.001 });
     if (bloody) o.push({ icon: "icons/effects/blood", state: kind.blood.replace("$", this.bloodOverlayType), layer: layer + 0.002 });
+    // A departure: shoes that have walked in oil show it, the blood stain darkened to oil's black
+    else if (this instanceof Shoes && this.bloodyShoes[BloodState.Oil]) o.push({ icon: "icons/effects/blood", state: kind.blood, layer: layer + 0.002, color: OIL_STAIN });
     return o;
   }
   /** Magboots, galoshes etc */

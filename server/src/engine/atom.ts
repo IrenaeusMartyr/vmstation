@@ -155,6 +155,7 @@ export class Atom extends Datum {
   private _turn = 0;
   private _scaleY = 1;
   private _mouseOpacity = 1;
+  private _mouseDragPointer = 0;
   private _maptext: string | null = null;
   private _lightRange = 0;
   private _lightPower = 1;
@@ -231,6 +232,9 @@ export class Atom extends Datum {
   set scaleY(v: number) { if (v !== this._scaleY) { this._scaleY = v; this.changed(); } }
   get mouseOpacity() { return this._mouseOpacity; }
   set mouseOpacity(v: number) { if (v !== this._mouseOpacity) { this._mouseOpacity = v; this.changed(); } }
+  /** mouse_drag_pointer: MOUSE_ACTIVE_POINTER (1) shows the thing itself under the cursor while it's dragged */
+  get mouseDragPointer() { return this._mouseDragPointer; }
+  set mouseDragPointer(v: number) { if (v !== this._mouseDragPointer) { this._mouseDragPointer = v; this.changed(); } }
   /** maptext_x and maptext_y: the text starts this far from the atom's bottom left corner. Without them it is centred
    *  on the atom, as the original's blocks of text are on a tile */
   maptextAt: { x: number; y: number } | null = null;
@@ -335,6 +339,7 @@ export class Atom extends Datum {
     if (this.scaleY !== 1) a.scale = this.scaleY;
     if (this._resize !== 1) a.resize = this._resize;
     if (this.mouseOpacity !== 1) a.mouseOpacity = this.mouseOpacity;
+    if (this.mouseDragPointer === 1) a.dragPointer = true;
     if (this.invisibility > 0) a.invisible = true;
     if (this.maptext) {
       a.maptext = this.maptext;

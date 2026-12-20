@@ -7,7 +7,7 @@ import { RadialMenu } from "./radial";
 import Phaser from "phaser";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket, RunechatPacket } from "@vmstation/shared";
 import { EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
-import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, colourMatrixOf, type StateDef } from "./icons";
+import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, colourMatrixOf, iconImg, type StateDef } from "./icons";
 import { net } from "./net";
 import { isAltClick } from "./alt_click";
 import { Pictures } from "./pictures";
@@ -234,8 +234,10 @@ export class MapScene extends Phaser.Scene {
     this.input.mouse?.disableContextMenu();
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPointerDown(p));
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onPointerUp(p));
+    this.input.on("pointerupoutside", () => this.dropDragImg());
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
       this.mouseDrag(p);
+      this.dragPointer(p);
       this.radial.hover(p.worldX, p.worldY);
       this.hoverHint(p);
     });
@@ -1352,7 +1354,46 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
+  /** The picture under the cursor while something is dragged (mouse_drag_pointer = MOUSE_ACTIVE_POINTER) */
+  private dragImg: { id: number; el: HTMLImageElement } | null = null;
+
+  /** What a drag of this atom shows under the cursor: the thing itself if its mouse_drag_pointer says so. Everything
+   *  on the HUD (held, worn, in the open bag) is an item, and every item's does */
+  private dragLook(id: number) {
+    const v = this.atoms.get(id);
+    if (v) return v.snap.dragPointer ? v.snap : null;
+    const d = this.hud.data;
+    return [...(d.slots ?? []).map((s) => s.item), ...(d.storage?.items ?? [])].find((i) => i?.id === id) ?? null;
+  }
+
+  /** BYOND draws what is being dragged as the cursor, once the mouse has moved far enough for a drag */
+  private dragPointer(p: Phaser.Input.Pointer) {
+    const from = this.dragFrom;
+    if (!from || from.movable || !from.id || !p.isDown) return this.dropDragImg();
+    if (!this.dragImg && Math.hypot(p.x - from.x, p.y - from.y) <= 8) return;
+    if (this.dragImg?.id !== from.id) {
+      this.dropDragImg();
+      const look = this.dragLook(from.id);
+      if (!look) return;
+      const size = Math.round(TILE * this.cameras.main.zoom);
+      const el = iconImg(look.icon, look.state, { dir: "dir" in look ? look.dir : undefined, overlays: look.overlays, color: typeof look.color === "string" ? look.color : undefined, alpha: "alpha" in look ? look.alpha : undefined, size });
+      Object.assign(el.style, { position: "fixed", pointerEvents: "none", zIndex: "100000", imageRendering: "pixelated" });
+      document.body.append(el);
+      this.dragImg = { id: from.id, el };
+    }
+    const ev = p.event as MouseEvent;
+    const el = this.dragImg.el;
+    el.style.left = `${ev.clientX - el.width / 2}px`;
+    el.style.top = `${ev.clientY - el.height / 2}px`;
+  }
+  /** The drag is over: no picture under the cursor */
+  private dropDragImg() {
+    this.dragImg?.el.remove();
+    this.dragImg = null;
+  }
+
   private onPointerUp(p: Phaser.Input.Pointer) {
+    this.dropDragImg();
     // client/MouseUp comes before the Click
     if (this.mouseDownActive) {
       this.mouseDownActive = false;

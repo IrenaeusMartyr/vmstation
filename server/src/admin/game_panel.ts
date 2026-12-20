@@ -434,9 +434,9 @@ function handleCMode(p: Player) {
 
 /** HandleFSecret() */
 async function handleFSecret(p: Player) {
-  if (!p.checkRights(R_ADMIN) || !p.mob) return;
-  if (SSticker.hasRoundStarted()) return void (await prompts.alert(p.mob, "The game has already started.", "", ["OK"]));
-  if (SSticker.modeChoice !== "secret") return void (await prompts.alert(p.mob, "The game mode has to be secret!", "", ["OK"]));
+  if (!p.checkRights(R_ADMIN)) return;
+  if (SSticker.hasRoundStarted()) return void (await prompts.alert(p, "The game has already started.", "", ["OK"]));
+  if (SSticker.modeChoice !== "secret") return void (await prompts.alert(p, "The game mode has to be secret!", "", ["OK"]));
   let dat = "<B>What game mode do you want to force secret to be? Use this if you want to change the game mode, but want the players to believe it's secret. This will only work if the current game mode is secret.</B><HR>";
   for (const mode of modeTags()) dat += `${A({ f_secret2: mode }, e(modeName(mode)))}<br>`;
   dat += `${A({ f_secret2: "secret" }, "Random (default)")}<br>`;
@@ -588,26 +588,27 @@ holderTopicHandlers.push(async (p, href) => {
     return true;
   }
   if (has("c_mode2")) {
-    if (!p.checkRights(R_ADMIN | R_SERVER) || !p.mob) return true;
+    if (!p.checkRights(R_ADMIN | R_SERVER) ) return true;
     const mode = String(href.c_mode2);
     if (SSticker.hasRoundStarted()) {
-      if ((await prompts.alert(p.mob, "The game has already started. Would you like to save this as the default mode effective next round?", "Save mode", ["Yes", "Cancel"])) === "Yes") saveMode(mode);
+      if ((await prompts.alert(p, "The game has already started. Would you like to save this as the default mode effective next round?", "Save mode", ["Yes", "Cancel"])) === "Yes") saveMode(mode);
       handleCMode(p);
       return true;
     }
     SSticker.modeChoice = mode;
-    adminLog(`${usrKey(p)} set the mode as ${mode}.`);
-    messageAdminsHtml(`<span class='adminnotice'>${e(usrKey(p))} set the mode as ${e(mode)}.</span>`);
-    world.broadcast(`<span class='adminnotice'><b>The mode is now: ${e(mode)}</b></span>`);
+    // A departure in wording: the original says "set the mode as" and "The mode is now:"
+    adminLog(`${usrKey(p)} changed the gamemode to ${mode}.`);
+    messageAdminsHtml(`<span class='adminnotice'>${e(usrKey(p))} changed the gamemode to ${e(mode)}.</span>`);
+    world.broadcast(`<span class='adminnotice'><b>The gamemode is now: ${e(mode)}</b></span>`);
     gamePanel(p);
-    if ((await prompts.alert(p.mob, "Would you like to save this as the default mode for the server?", "Save mode", ["Yes", "No"])) === "Yes") saveMode(SSticker.modeChoice);
+    if ((await prompts.alert(p, "Would you like to save this as the default mode for the server?", "Save mode", ["Yes", "No"])) === "Yes") saveMode(SSticker.modeChoice);
     handleCMode(p);
     return true;
   }
   if (has("f_secret2")) {
-    if (!p.checkRights(R_ADMIN | R_SERVER) || !p.mob) return true;
-    if (SSticker.hasRoundStarted()) return void (await prompts.alert(p.mob, "The game has already started.", "", ["OK"])), true;
-    if (SSticker.modeChoice !== "secret") return void (await prompts.alert(p.mob, "The game mode has to be secret!", "", ["OK"])), true;
+    if (!p.checkRights(R_ADMIN | R_SERVER) ) return true;
+    if (SSticker.hasRoundStarted()) return void (await prompts.alert(p, "The game has already started.", "", ["OK"])), true;
+    if (SSticker.modeChoice !== "secret") return void (await prompts.alert(p, "The game mode has to be secret!", "", ["OK"])), true;
     SSticker.secretForceMode = String(href.f_secret2);
     adminLog(`${usrKey(p)} set the forced secret mode as ${SSticker.secretForceMode}.`);
     messageAdminsHtml(`<span class='adminnotice'>${e(usrKey(p))} set the forced secret mode as ${e(SSticker.secretForceMode)}.</span>`);
@@ -642,10 +643,10 @@ holderTopicHandlers.push(async (p, href) => {
     return true;
   }
   if (has("kick_all_from_lobby")) {
-    if (!p.checkRights(R_ADMIN) || !p.mob) return true;
+    if (!p.checkRights(R_ADMIN)) return true;
     if (SSticker.phase === "playing") {
       const afkonly = !!Number(href.afkonly);
-      if ((await prompts.alert(p.mob, `Are you sure you want to kick all ${afkonly ? "AFK" : ""} clients from the lobby??`, "Message", ["Yes", "Cancel"])) !== "Yes") {
+      if ((await prompts.alert(p, `Are you sure you want to kick all ${afkonly ? "AFK" : ""} clients from the lobby??`, "Message", ["Yes", "Cancel"])) !== "Yes") {
         p.toChat("Kick clients from lobby aborted");
         return true;
       }
@@ -663,8 +664,8 @@ holderTopicHandlers.push(async (p, href) => {
 
 /** end_round() */
 async function endRound(p: Player) {
-  if (!p.isAdmin() || !p.mob) return;
-  const confirm = await prompts.alert(p.mob, "End the round and  restart the game world?", "End Round", ["Yes", "Cancel"]);
+  if (!p.isAdmin()) return;
+  const confirm = await prompts.alert(p, "End the round and  restart the game world?", "End Round", ["Yes", "Cancel"]);
   if (confirm === "Yes") {
     SSticker.forceEnding = true;
     SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "End Round");
@@ -673,8 +674,8 @@ async function endRound(p: Player) {
 
 /** announce() */
 async function announce(p: Player) {
-  if (!p.isAdmin() || !p.mob) return;
-  let message = await prompts.text(p.mob, "Admin Announce", "Global message to send:", 65536);
+  if (!p.isAdmin()) return;
+  let message = await prompts.text(p, "Admin Announce", "Global message to send:", 65536);
   if (message) {
     if (!p.checkRights(R_SERVER)) message = adminscrub(message, 500);
     world.broadcast(`<span class='adminnotice'><b>${p.fakekey ? "Administrator" : e(p.key)} Announces:</b></span>\n \t ${message}`);
@@ -729,9 +730,8 @@ function toggleRespawn(p: Player) {
 
 /** delay() */
 async function delay(p: Player) {
-  if (!p.mob) return;
-  let newtime = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.floor(SSticker.getTimeLeft() / 10));
-  if (SSticker.phase !== "lobby") return void (await prompts.alert(p.mob, "Too late... The game has already started!", "", ["OK"]));
+  let newtime = await prompts.num(p, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.floor(SSticker.getTimeLeft() / 10));
+  if (SSticker.phase !== "lobby") return void (await prompts.alert(p, "Too late... The game has already started!", "", ["OK"]));
   if (!newtime) return;
   newtime *= 10;
   SSticker.setTimeLeft(newtime);
@@ -861,10 +861,9 @@ export async function cmdGhostDrag(p: Player, frommob: Observer, tomob: Mob): Pr
   return true;
 }
 // observer/MouseDrop(): an admin who is a ghost drags another ghost onto a mob
-world.events.on("mouseDropOnto", (from: Atom, to: Atom, user: Mob, out: { handled: boolean }) => {
+world.events.on("ghostDrag", (from: Atom, to: Atom, user: Mob) => {
   if (!(from instanceof Observer) || !(user instanceof Observer) || !user.client?.isAdmin()) return;
   if (!(to instanceof Living) && !(to instanceof Mob && to.isType("/mob/camera"))) return;
-  out.handled = true;
   void cmdGhostDrag(user.client, from, to);
 });
 

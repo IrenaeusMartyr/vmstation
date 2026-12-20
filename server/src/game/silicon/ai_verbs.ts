@@ -10,7 +10,7 @@ import { escapeHtml } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
 import { registerUI } from "../ui";
 import { voxSounds, playVoxWord, VOX_DELAY } from "./vox";
-import { SSshuttle, ShuttleMode, CALL_SHUTTLE_REASON_LENGTH } from "../shuttle/emergency";
+import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { CommsConsole } from "../machinery/comms";
 import { MAX_MESSAGE_LEN } from "../speech";
 import { log, LogCategory } from "../../log";
@@ -198,7 +198,7 @@ async function aiCallShuttle(ai: AI) {
     ai.toChat("<span class='warning'>Wireless control is disabled!</span>");
     return;
   }
-  const reason = await prompts.text(ai, "Confirm Shuttle Call", `What is the nature of your emergency? (${CALL_SHUTTLE_REASON_LENGTH} characters required.)`, MAX_MESSAGE_LEN);
+  const reason = await prompts.text(ai, "Confirm Shuttle Call", "What is the nature of your emergency?", MAX_MESSAGE_LEN);
   if (ai.incapacitated()) return;
   if (reason?.trim()) SSshuttle.requestEvac(ai, reason);
   // Hack to display the shuttle timer

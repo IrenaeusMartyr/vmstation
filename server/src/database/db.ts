@@ -271,6 +271,8 @@ interface MemPollReply {
 }
 
 const RUNTIME = path.join(DATA, "runtime");
+/** Error codes from a connection that failed or dropped, not from the query: worth one more try */
+const TRANSIENT_DB_ERRORS: ReadonlySet<string> = new Set(["ETIMEDOUT", "ECONNRESET", "PROTOCOL_CONNECTION_LOST", "EPIPE"]);
 
 /** Memory files written before the ckey to userkey rename: their field names and the new ones */
 const LEGACY_FIELDS: Readonly<Record<string, string>> = {
@@ -386,10 +388,26 @@ class Database {
     await pool?.end().catch(() => {});
   }
 
+  /**
+   * pool.query(), tried once more when the connection, not the query, failed. A query started while the map loads
+   * opens its connection, the load then holds the event loop past mysql2's connect timeout, and the timeout fires
+   * before the finished connect is seen: every bookcase filled at roundstart logged "connect ETIMEDOUT". The second
+   * try runs with the loop free
+   */
+  private async send(sql: string, params: unknown[]) {
+    const pool = this.pool!;
+    try {
+      return await pool.query(sql, params);
+    } catch (e) {
+      if (!TRANSIENT_DB_ERRORS.has((e as { code?: string }).code ?? "") || this.pool !== pool) throw e;
+      return await pool.query(sql, params);
+    }
+  }
+
   async query<T = Row>(sql: string, params: unknown[] = []): Promise<T[]> {
     if (!this.pool) return [];
     try {
-      const [rows] = await this.pool.query(sql, params);
+      const [rows] = await this.send(sql, params);
       return rows as T[];
     } catch (e) {
       warn(`sql error: ${(e as Error).message} in ${sql.slice(0, 120)}`);
@@ -400,7 +418,7 @@ class Database {
   async exec(sql: string, params: unknown[] = []): Promise<number> {
     if (!this.pool) return 0;
     try {
-      const [res] = await this.pool.query(sql, params);
+      const [res] = await this.send(sql, params);
       return (res as mysql.ResultSetHeader).insertId ?? 0;
     } catch (e) {
       warn(`sql error: ${(e as Error).message} in ${sql.slice(0, 120)}`);
@@ -886,7 +904,7 @@ class Database {
   private async tryQuery<T = Row>(sql: string, params: unknown[] = []): Promise<T[] | null> {
     if (!this.pool) return null;
     try {
-      const [rows] = await this.pool.query(sql, params);
+      const [rows] = await this.send(sql, params);
       return rows as T[];
     } catch (e) {
       warn(`sql error: ${(e as Error).message} in ${sql.slice(0, 120)}`);

@@ -44,6 +44,9 @@ export class Window extends Structure {
   heatResistance = 800;
   deconSpeed = 30;
   fulltile = false;
+  /** can_be_unanchored: unfastened from the floor, it smooths with nothing (calculate_adjacencies()), so a full-tile
+   *  window taken out of a row draws its frame on all four sides */
+  canBeUnanchored = true;
   glassType = "/obj/item/stack/sheet/glass";
   glassAmount = 1;
   breaksound = "shatter";

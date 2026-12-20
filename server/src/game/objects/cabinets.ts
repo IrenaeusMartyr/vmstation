@@ -90,6 +90,12 @@ export class ExtinguisherCabinet extends Structure {
   override attackHand(user: Mob) {
     if (isBorgOrAlien(user)) return true;
     const S = this.storedExtinguisher;
+    // A departure: the original's click takes the extinguisher out of a closed cabinet, opening it on the way. Here
+    // the first click opens the cabinet and the next takes the extinguisher
+    if (S && !this.opened) {
+      this.toggleCabinet(user);
+      return true;
+    }
     if (S) {
       user.putInHands(S);
       user.toChat(`<span class='notice'>You take ${e(S.name)} from ${e(this.name)}.</span>`);

@@ -21,8 +21,8 @@ import { messageAdmins, messageAdminsHtml } from "../game/announce";
 import { keyName, areaCoord } from "../game/investigate";
 import { adminLookupFlw } from "../game/admin_links";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
-import { SSticker } from "../game/ticker";
-import { maplist, defaultMap, changemap, maprotate } from "../game/map_config";
+import { SSticker, reboot } from "../game/ticker";
+import { maplist, defaultMap, changemap, maprotate, SSmapping } from "../game/map_config";
 import { SSradio } from "../game/radio_frequency";
 import { atmosanalyzerScan } from "../game/atmos/machines";
 import { cinematicIds, playCinematic } from "../game/cinematic";
@@ -278,10 +278,19 @@ async function adminChangeMap(p: Player) {
   SSticker.maprotatechecked = true;
   const VM = choices.get(chosen);
   if (!VM) return;
-  messageAdminsHtml(`${e(usrKey(p))} is changing the map to ${e(VM.mapName)}`);
-  log(LogCategory.Admin, `${usrKey(p)} is changing the map to ${VM.mapName}`);
-  // The original then announces the change only when changemap() returns 0, which it never does (TRUE or null)
-  changemap(VM);
+  // The original then announces the change only when changemap() returns 0, which it never does (TRUE or null).
+  // As a departure everyone is told, as a change of gamemode is, and in the lobby the world can restart now to load it
+  if (!changemap(VM)) return;
+  const when = SSticker.phase === "lobby" ? "" : " for the next round";
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrKey(p))} changed the map${when} to ${e(VM.mapName)}.</span>`);
+  log(LogCategory.Admin, `${usrKey(p)} changed the map${when} to ${VM.mapName}.`);
+  world.broadcast(`<span class='adminnotice'><b>The map${when} is now: ${e(VM.mapName)}</b></span>`);
+  if (SSticker.phase !== "lobby" || SSmapping.config.mapName === VM.mapName) return;
+  if ((await prompts.alert(p, `Restart the world now to load ${VM.mapName}?`, "Change Map", ["Restart now", "Next round"])) !== "Restart now") return;
+  if (SSticker.phase !== "lobby") return;
+  messageAdminsHtml(`${e(usrKey(p))} is restarting the world to load ${e(VM.mapName)}.`);
+  log(LogCategory.Admin, `${usrKey(p)} restarted the world to load ${VM.mapName}`);
+  reboot();
 }
 
 // ---- reestablish_db_connection.dm ----

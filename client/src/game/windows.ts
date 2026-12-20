@@ -49,6 +49,17 @@ interface Win {
   state: Record<string, any>;
   /** performance.now() before which a click on it is ignored: just opened, or just uncovered by one closing over it */
   readyAt?: number;
+  /** An update came while text in it was selected: drawn once the selection goes, so the text can be copied */
+  stale?: boolean;
+}
+
+/** A field that holds typed text, as against a checkbox, a button or a dropdown */
+const TEXT_FIELD = (el: Element) => el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && ["text", "search", "number", "email", "url", "password", "tel", ""].includes(el.type));
+
+/** Text is selected inside this element */
+function selectingIn(el: HTMLElement) {
+  const sel = window.getSelection();
+  return !!sel && !sel.isCollapsed && !!sel.anchorNode && el.contains(sel.anchorNode);
 }
 
 /** How long a window that has just appeared under the pointer ignores clicks, so that a second click (or a double
@@ -77,6 +88,10 @@ class WindowManager {
     window.addEventListener("win-rerender", (e) => {
       const w = this.wins.get((e as CustomEvent).detail);
       if (w) this.render(w);
+    });
+    // A window that held off its updates for a selection catches up when the selection is gone
+    document.addEventListener("selectionchange", () => {
+      for (const w of this.wins.values()) if (w.stale && !selectingIn(w.body)) this.render(w);
     });
   }
 
@@ -164,6 +179,10 @@ class WindowManager {
       active.addEventListener("change", () => active.blur(), { once: true });
       return;
     }
+    if (selectingIn(w.body)) {
+      w.stale = true;
+      return;
+    }
     this.render(w);
   }
 
@@ -205,6 +224,7 @@ class WindowManager {
   }
 
   private render(w: Win) {
+    w.stale = false;
     // A ghost watching: the window shows but its controls don't work (the server ignores them anyway)
     w.el.classList.toggle("readonly", !!w.pkt.readOnly);
     const fn = renderers.get(w.pkt.kind) ?? renderers.get("generic")!;
@@ -213,8 +233,14 @@ class WindowManager {
     const scroll = w.body.scrollTop;
     const inner = new Map([...w.body.querySelectorAll<HTMLElement>("[data-scroll]")].map((e) => [e.dataset.scroll!, [e.scrollTop, e.scrollLeft]]));
     const active = document.activeElement as HTMLInputElement | null;
-    const activeName = active && w.body.contains(active) ? active.getAttribute("data-key") : null;
+    const inBody = !!active && w.body.contains(active);
+    const activeName = inBody ? active!.getAttribute("data-key") : null;
     const caret = activeName ? active!.selectionStart : null;
+    // The field being typed in keeps what was typed or pasted into it, and its selection. One with no data-key is
+    // found again by its place among the window's fields
+    const FIELDS = "input, textarea, select";
+    const fieldAt = inBody && !activeName ? [...w.body.querySelectorAll(FIELDS)].indexOf(active!) : -1;
+    const typed = inBody && TEXT_FIELD(active!) ? { value: active!.value, start: active!.selectionStart, end: active!.selectionEnd } : null;
     clear(w.body);
     const id = w.pkt.id;
     // Ids like "admin:panel" route to the "admin" handler on the server
@@ -235,8 +261,18 @@ class WindowManager {
     if (activeName) {
       const again = w.body.querySelector(`[data-key="${activeName}"]`) as HTMLInputElement | null;
       if (again) {
+        if (typed && TEXT_FIELD(again) && again.value !== typed.value) again.value = typed.value;
         again.focus();
-        if (caret !== null && "setSelectionRange" in again) try { again.setSelectionRange(caret, caret); } catch { /* Number inputs don't do this */ }
+        if (typed && TEXT_FIELD(again)) try { again.setSelectionRange(typed.start, typed.end); } catch { /* Number inputs don't do this */ }
+        else if (caret !== null && "setSelectionRange" in again) try { again.setSelectionRange(caret, caret); } catch { /* Number inputs don't do this */ }
+      }
+    } else if (fieldAt >= 0) {
+      const again = w.body.querySelectorAll(FIELDS)[fieldAt] as HTMLInputElement | undefined;
+      if (again && again.tagName === active!.tagName && again.type === active!.type) {
+        // Not told to the window's own handlers, which may send each change to the server and so redraw again
+        if (typed && again.value !== typed.value) again.value = typed.value;
+        again.focus();
+        if (typed) try { again.setSelectionRange(typed.start, typed.end); } catch { /* Number inputs don't do this */ }
       }
     }
   }

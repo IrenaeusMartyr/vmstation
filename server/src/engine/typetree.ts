@@ -128,8 +128,8 @@ export function isSubtype(p: string, base: string): boolean {
   return line.has(base);
 }
 
-/** An icon file in the type data, "icons/obj/lighting_overlay.dmi" */
-const ICON_FILE = /^icons\/.*\.dmi$/i;
+/** An icon file in the type data, "icons/obj/lighting_overlay.dmi" or goon's "goon/icons/obj/hydroponics.dmi" */
+const ICON_FILE = /^(?:goon\/)?icons\/.*\.dmi$/i;
 
 /** All var defaults for a type with inheritance applied. parent first, kids override. Icon files as the client knows them */
 export function resolvedVars(p: string): Record<string, unknown> {
