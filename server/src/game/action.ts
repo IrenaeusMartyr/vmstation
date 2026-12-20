@@ -3,6 +3,7 @@
 import { Datum } from "../engine/datum";
 import { world } from "../engine/world";
 import type { Mob, MobAction } from "../engine/mob";
+import type { Overlay } from "@vmstation/shared";
 import { Stat } from "../engine/mob";
 import { Living } from "./mobs/living";
 import { PROCESS_KILL } from "../controllers/master";
@@ -51,7 +52,7 @@ export abstract class Action extends Datum {
   owner: Mob | null = null;
   /** button.maptext: text over the button, such as the seconds left on a cooldown */
   protected maptext = "";
-  private readonly button: MobAction;
+  protected readonly button: MobAction;
 
   constructor() {
     super();
@@ -208,6 +209,8 @@ function cooldownText(ds: number) {
 export interface ActionItem {
   icon: string;
   iconState: string;
+  color?: Overlay["color"] | null;
+  overlays?: Overlay[];
   uiActionClick(user: Mob, action: ItemAction): void;
 }
 
@@ -223,6 +226,11 @@ export class ItemAction extends Action {
     this.iconIcon = target.icon;
     this.buttonIconState = target.iconState;
     this.drawn = { icon: target.icon, state: target.iconState };
+    this.button.look = () => {
+      if (this.iconIcon !== this.drawn.icon || this.buttonIconState !== this.drawn.state) return null;
+      const T = this.target;
+      return { color: T.color ?? undefined, overlays: T.overlays?.length ? T.overlays : undefined };
+    };
   }
 
   /** ApplyIcon(): the button is the item as it looks now, so goggles switched to another mode show it */

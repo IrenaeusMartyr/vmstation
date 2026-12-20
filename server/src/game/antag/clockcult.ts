@@ -16,7 +16,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
+import { Movable } from "../../engine/movable";
 import type { Level } from "../../engine/world";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists, defineType } from "../../engine/typetree";
@@ -30,7 +30,8 @@ import { SpecialRole } from "./roles";
 import { keyName } from "../investigate";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { registerUI } from "../ui";
-import { speak } from "../speech";
+import { sendSpeech, speak } from "../speech";
+import { languageByPath } from "../languages";
 import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
 import { messageAdminsHtml, priorityAnnounce, setSecurityLevel } from "../announce";
@@ -240,7 +241,8 @@ export function ratvar2text(text: string) {
 /** clockwork_say(): the words of power, spoken (or whispered) in the common tongue */
 export function clockworkSay(m: Atom, message: string, whisper = false) {
   if (m instanceof Mob) speak(m, message, whisper ? "whisper" : "say");
-  else m.audibleMessage(`<span class='robot'><b>${e(m.name)}</b> says, "${e(message)}"</span>`);
+  // AM.say(message, language = /datum/language/common): heard as speech, runechat and all
+  else if (m instanceof Movable) sendSpeech(m, message, 7, m.speechSpan ? [m.speechSpan] : [], languageByPath("/datum/language/common"), null);
 }
 
 // ---- who serves ----

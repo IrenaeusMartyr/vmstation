@@ -210,6 +210,12 @@ export class Hud {
     });
   }
 
+  /** An action button's picture: an item action's is the item with its colour and overlays (item_action/ApplyIcon()) */
+  private drawButtonIcon(el: El, a: NonNullable<HudPacket["actions"]>[number], depth: number) {
+    this.draw(el, a.icon, a.state, { depth, color: a.color });
+    for (const o of (a.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: depth + 0.001 + (o.layer ?? 0) * 0.0001, color: o.color, alpha: o.alpha === undefined ? undefined : o.alpha / 255, px: o.px, py: o.py, dir: o.dir });
+  }
+
   private drawItem(el: El, item: NonNullable<HudSlot["item"]>, depth = 2) {
     el.itemId = item.id;
     el.label = item.name;
@@ -592,13 +598,14 @@ export class Hud {
         // as the recharge goes (update())
         const tint = { color: "#800000", alpha: 0.5, made: (img: Phaser.GameObjects.Image) => this.cooling.push({ id: a.id, img }) };
         this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default");
-        this.draw(el, a.icon, a.state, { depth: 2 });
+        this.drawButtonIcon(el, a, 2);
         this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", { depth: 2.1, ...tint });
         this.draw(el, a.icon, a.state, { depth: 2.2, ...tint });
       } else {
         const tint = a.unavailable ? { color: "#800000", alpha: 0.5 } : {};
         this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", tint);
-        this.draw(el, a.icon, a.state, { depth: 2, ...tint });
+        if (a.unavailable) this.draw(el, a.icon, a.state, { depth: 2, ...tint });
+        else this.drawButtonIcon(el, a, 2);
       }
       if (a.maptext) this.drawButtonMaptext(el, a.maptext);
     });

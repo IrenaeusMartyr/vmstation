@@ -18,6 +18,13 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **bugfix** Ghost spawners with no name of their own ask "Become a cow?" instead of "Become ?"
 - **rscadd** The admin panel's map: a spawned thing goes where you click, a left click uses or opens what it is on instead of the menu, and dragging a ghost onto a mob puts that player in it
 - **rscadd** Admins can emag anything from its right-click menu
+- **bugfix** The Lost Radio and admin music from YouTube play again
+- **tweak** The Lost Radio stands in the Ruskie DJ Station's kitchen, where the chair was
+- **bugfix** Ghosts no longer squeak on bananium or squeaky floors
+- **bugfix** The hotel's security can open their locker, and its staff the kitchen's fridges and the booze machine
+- **bugfix** The AI satellite's turret controls take the access their maps give them
+- **rscadd** Consoles, machines and items that talk show their words over them with runechat, and radios nearby pick them up
+- **bugfix** An item's action button, such as the glowstick's Toggle Light, shows the item in its own colour
 
 ## 19 December 2026
 

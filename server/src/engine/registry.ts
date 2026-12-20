@@ -90,8 +90,12 @@ function isWritable(obj: object, key: string): boolean {
 /** Original var names that clash with engine stuff get renamed. `id` on buttons/doors is the big one */
 const RENAMED: Record<string, string> = { id: "mapId", tag: "mapTag", vars: "mapVars", allowed: "allowedItems", aIntent: "intent", AIStatus: "aiStatus" };
 
+/** Fields a null given on top of the type (a map's vars) clears, though they hold a list. Not the type tree's own: /obj's
+ *  req_access = null would wipe the access the port's classes give */
+const NULLABLE = new Set(["reqAccess", "reqOneAccess"]);
+
 /** Apply a bunch of vars to an object, but only ones it actually has a field for */
-export function applyVars(thing: Datum, vars: Record<string, unknown>) {
+export function applyVars(thing: Datum, vars: Record<string, unknown>, given = false) {
   const t = thing as unknown as Record<string, unknown>;
   for (const [rawKey, raw] of Object.entries(vars)) {
     const k = RENAMED[rawKey] ?? rawKey;
@@ -101,8 +105,9 @@ export function applyVars(thing: Datum, vars: Record<string, unknown>) {
     const v = normalize(raw);
     if (v === undefined) continue;
     const cur = t[k];
-    // The original loves "var/list/foo = null" (lazy lists, datums made in New()). Our lists and objects always exist, so keep them
-    if (v === null && cur !== null && typeof cur === "object") continue;
+    // The original loves "var/list/foo = null" (lazy lists, datums made in New()). Our lists and objects always exist, so keep them.
+    // Not the access lists: a map's req_access = null is how it says its own req_access_txt applies (gen_access())
+    if (v === null && cur !== null && typeof cur === "object" && !(given && NULLABLE.has(k))) continue;
     // A dm list going into a Map field: keep it a Map (an associative list fills it)
     if (cur instanceof Map) {
       if (v && typeof v === "object" && !Array.isArray(v)) t[k] = new Map(Object.entries(v as Record<string, unknown>));
@@ -139,7 +144,7 @@ export function create<T extends Datum = Datum>(path: string, extraVars?: Record
   const thing = new Cls() as T;
   thing.type = path;
   if (typeExists(path)) applyVars(thing, resolvedVars(path));
-  if (extraVars) applyVars(thing, extraVars);
+  if (extraVars) applyVars(thing, extraVars, true);
   return thing;
 }
 

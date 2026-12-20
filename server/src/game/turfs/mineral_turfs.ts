@@ -182,7 +182,8 @@ export class BananiumFloor extends MineralFloor {
   }
   override entered(thing: Movable, old: Atom | null) {
     super.entered(thing, old);
-    if ((thing as Mob).isMob?.() && (thing as Mob & { stat?: number }).stat !== undefined) this.squeak();
+    // Entered(var/mob/living/L): the living only, so a ghost passing over is silent
+    if (thing.isType("/mob/living")) this.squeak();
   }
   override attackBy(item: Item, user: Mob) {
     const r = super.attackBy(item, user);

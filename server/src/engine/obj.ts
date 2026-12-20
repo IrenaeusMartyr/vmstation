@@ -253,9 +253,15 @@ export class Obj extends Movable {
     if (!this.reqOneAccess && this.reqOneAccessTxt && this.reqOneAccessTxt !== "0") this.reqOneAccess = text2access(this.reqOneAccessTxt);
   }
 
-  /** Objects that talk (machines, defibs, vending machines) */
+  /** atom/movable/say(): objects that talk (machines, defibs, vending machines), heard as speech: over their heads with
+   *  runechat, in the chat as their own line, and by radios in range */
   say(message: string) {
-    this.audibleMessage(`<span class='game say'><span class='name'>${escapeHtml(this.name)}</span> ${this.verbSay}, "${escapeHtml(message)}"</span>`);
+    if (!message) return;
+    if (!world.speech) {
+      this.audibleMessage(`<span class='game say'><span class='name'>${escapeHtml(this.name)}</span> ${this.verbSay}, "${escapeHtml(message)}"</span>`);
+      return;
+    }
+    world.speech.thingSay(this, message, this.speechSpan ? [this.speechSpan] : [], this.defaultLanguage());
   }
 
   get emagged() {

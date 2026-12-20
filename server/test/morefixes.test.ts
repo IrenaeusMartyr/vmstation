@@ -342,4 +342,114 @@ test("2026-12-20 morefixes", async () => {
     world.players.delete(alive);
     SSticker.phase = phase;
   }
+  // ---- the Lost Radio stands in the DJ station's kitchen, where its chair was, and its songs reach the client ----
+  {
+    const radio: any = [...world.atoms.values()].find((a: any) => a.type === "/obj/machinery/jukebox/lost_radio");
+    assert.ok(radio, "the lost radio is placed");
+    const T = radio.getTurf();
+    assert.ok(!T.contents.some((c: any) => c.isType("/obj/structure/chair")), "its chair is gone");
+    const microwave = [...T.area.turfs].flatMap((t: any) => t.contents).find((c: any) => c.isType("/obj/machinery/microwave"));
+    assert.ok(microwave && Math.max(Math.abs(microwave.x - T.x), Math.abs(microwave.y - T.y)) <= 3, "beside the microwave");
+    // The client's YouTube player is sent a referrer, without which YouTube refuses to play (error 153)
+    const fs = await import("node:fs");
+    const client = fs.readFileSync(new URL("../../client/src/game/sound.ts", import.meta.url), "utf8");
+    assert.equal(client.match(/referrerPolicy = YOUTUBE_REFERRER/g)?.length, 2, "both YouTube players send a referrer");
+  }
+  // ---- a ghost crossing a bananium floor makes no sound; the living squeak ----
+  {
+    const T = at(2);
+    const floor: any = world.changeTurf(T, "/turf/open/floor/mineral/bananium");
+    let squeaks = 0;
+    floor.playSound = () => void squeaks++;
+    const ghost = world.spawn<any>("/mob/dead/observer", at(1));
+    ghost.forceMove(floor);
+    assert.equal(squeaks, 0, "a ghost is silent");
+    const h = world.spawn<any>("/mob/living/carbon/human", at(3));
+    world.time += 30;
+    h.forceMove(floor);
+    assert.equal(squeaks, 1, "the living squeak");
+    ghost.qdel();
+    h.qdel();
+  }
+  // ---- the hotel's staff open what the hotel's map gives their cards: the security locker, the fridges, the booze ----
+  {
+    const lvl: any = world.loadSpaceLevel("hotel test", "space", 120, 120, [["RandomRuins/SpaceRuins/spacehotel.json", 5, 5]]);
+    const all = (p: string) => lvl.turfs.flatMap((t: any) => (t ? t.contents.filter((c: any) => c.isType(p)) : []));
+    const wake = (type: string) => {
+      const sleeper: any = all(type).find((s: any) => s.type === type);
+      const t = sleeper.getTurf();
+      sleeper.create(null);
+      return t.contents.find((c: any) => c.isType("/mob/living/carbon/human"));
+    };
+    const officer = wake("/obj/effect/mob_spawn/human/hotel_staff/security");
+    const staff = wake("/obj/effect/mob_spawn/human/hotel_staff");
+    const one = (p: string) => all(p).find((o: any) => o.type === p);
+    // req_access = null on the map: its own codes apply (a port fix)
+    assert.deepEqual(one("/obj/structure/closet/secure_closet/security").reqAccess, [203]);
+    assert.ok(one("/obj/structure/closet/secure_closet/security").allowed(officer), "the officer opens the security locker");
+    assert.ok(!one("/obj/structure/closet/secure_closet/security").allowed(staff), "the staff don't");
+    assert.ok(one("/obj/structure/closet/secure_closet/freezer/kitchen").allowed(staff), "the staff open the kitchen freezer");
+    // only req_access_txt on the map: off the station it applies too (a departure)
+    for (const p of ["/obj/structure/closet/secure_closet/freezer/fridge", "/obj/structure/closet/secure_closet/freezer/meat", "/obj/machinery/vending/boozeomat"]) {
+      assert.deepEqual(one(p).reqAccess, [200], p);
+      assert.ok(one(p).allowed(staff), `the staff open the ${one(p).name}`);
+    }
+    // A station map's req_access = null now applies, as in the original
+    const turret: any = [...world.atoms.values()].find((a: any) => a.type === "/obj/machinery/turretid" && a.z === world.stationZ && a.reqAccessTxt === "65");
+    if (turret) assert.deepEqual(turret.reqAccess, [65], "the minisat's turret control reads the map's code, as in the original");
+  }
+  // ---- objects talk as speech: a console's words show over it with runechat, and in the chat ----
+  {
+    clean();
+    const p = player("ck_runechat");
+    const sent: [string, any][] = [];
+    const send = p.conn.send;
+    p.conn.send = (type: string, payload: any) => (sent.push([type, payload]), send(type, payload));
+    const h = world.spawn<any>("/mob/living/carbon/human", at(0));
+    p.setMob(h);
+    const console: any = world.spawn("/obj/machinery/computer/teleporter", at(2));
+    console.say("Calibration complete.");
+    assert.ok(sent.some(([t, d]) => t === "runechat" && JSON.stringify(d).includes("Calibration complete.")), "runechat over the console");
+    assert.ok(p.chat.some((m: string) => m.includes("Calibration complete.") && m.includes("beeps")), "and the line in the chat");
+    world.players.delete(p);
+    console.qdel();
+    h.qdel();
+  }
+  // ---- the glowstick's Toggle Light button is the glowstick, colour and all (item_action/ApplyIcon()) ----
+  {
+    clean();
+    const h = world.spawn<any>("/mob/living/carbon/human", at(0));
+    h.toChat = () => {};
+    const stick = world.spawn<any>("/obj/item/flashlight/glowstick", at(0));
+    assert.ok(h.putInActiveHand(stick));
+    const button = () => h.actionButtons().find((a: any) => a.name === "Toggle Light");
+    assert.ok(button(), "the glowstick gives its button");
+    assert.equal(button().color, stick.color, "the button is the glowstick's colour");
+    stick.attackSelf(h);
+    assert.ok(stick.on, "cracked");
+    assert.equal(button().state, stick.iconState, "the lit sprite");
+    assert.equal(button().color, stick.color);
+    h.qdel();
+    stick.qdel();
+  }
+  // ---- a wielded fire axe breaks a reinforced window in one blow, as in the original; plasma glass holds ----
+  {
+    clean();
+    const h = world.spawn<any>("/mob/living/carbon/human", at(0));
+    h.toChat = () => {};
+    const axe = world.spawn<any>("/obj/item/twohanded/fireaxe", at(0));
+    assert.ok(h.putInActiveHand(axe));
+    axe.wield(h);
+    assert.ok(axe.wielded, "wielded");
+    const rwindow = world.spawn<any>("/obj/structure/window/reinforced/fulltile", at(1));
+    axe.afterAttack(rwindow, h, true);
+    assert.ok(rwindow.destroyed, "the reinforced window is gone");
+    const plasma = world.spawn<any>("/obj/structure/window/plasma/reinforced/fulltile", at(1));
+    axe.afterAttack(plasma, h, true);
+    assert.ok(!plasma.destroyed, "plasma glass holds");
+    plasma.qdel();
+    h.qdel();
+    axe.qdel();
+    clean();
+  }
 });

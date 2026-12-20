@@ -6,6 +6,9 @@ import type { SoundPacket } from "@vmstation/shared";
 const YOUTUBE_ID = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/;
 const YOUTUBE_EMBED_ORIGIN = "https://www.youtube-nocookie.com";
 const YOUTUBE_EMBED = `${YOUTUBE_EMBED_ORIGIN}/embed`;
+/** YouTube's embedded player refuses to play (error 153) when it is sent no referrer, and the page's Referrer-Policy
+ *  (same-origin, security_headers.ts) sends none to other sites. The player alone is sent this site's address */
+const YOUTUBE_REFERRER: ReferrerPolicy = "strict-origin-when-cross-origin";
 
 /** get_rand_frequency(): the pitches a sound that varies plays at, in Hz */
 const RANDOM_HZ_LOW = 32000;
@@ -208,6 +211,7 @@ class Sound {
       const f = document.createElement("iframe");
       f.src = `${YOUTUBE_EMBED}/${yt[1]}?autoplay=1&controls=0&enablejsapi=1`;
       f.allow = "autoplay";
+      f.referrerPolicy = YOUTUBE_REFERRER;
       f.style.cssText = "position:fixed; width:1px; height:1px; left:-10px; bottom:0; border:0";
       // the player takes commands once it has loaded and is listening; ask a few times while it starts up
       f.addEventListener("load", () => {
@@ -263,6 +267,7 @@ class Sound {
       const f = document.createElement("iframe");
       f.src = `${YOUTUBE_EMBED}/${yt[1]}?autoplay=1&controls=0${s.loop ? `&loop=1&playlist=${yt[1]}` : ""}`;
       f.allow = "autoplay";
+      f.referrerPolicy = YOUTUBE_REFERRER;
       f.style.cssText = "position:fixed; width:1px; height:1px; left:-10px; bottom:0; border:0";
       document.body.append(f);
       jb.yt = f;

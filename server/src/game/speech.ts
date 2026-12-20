@@ -1031,6 +1031,7 @@ export function customEmote(mob: Mob, text: string) {
 // Plug into the world so engine code (mob.say, mob.emote) can find us
 world.speech = {
   say: (m, msg) => speak(m, msg),
+  thingSay: (thing, msg, spans, language) => sendSpeech(thing, msg, 7, spans, language, null),
   deadchat: (m, msg) => sayDead(m, msg),
 };
 world.emotes = { run: runEmote };
