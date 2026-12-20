@@ -100,7 +100,7 @@ test("martial arts", async () => {
   kimp.activate();
   assert.ok(M.martialArtOf(C) instanceof M.CloseQuartersCooking, "back to cooking");
 
-  // The help verbs: CQC's own, the carp's, none for wrestling
+  // The help verbs: CQC's own, the carp's, and wrestling's (a departure: the original gives its verb to nobody)
   const { runVerb } = await import("../src/game/verbs");
   const heard: string[] = [];
   const asPlayer = (mob: any) => ({ mob, toChat: (m: string) => heard.push(m), isMentor: () => false, checkRights: () => false }) as any;
@@ -111,6 +111,9 @@ test("martial arts", async () => {
   assert.equal(heard.length, 0, "the cook knows no carp");
   runVerb(asPlayer(A), "sleeping_carp_help", {});
   assert.ok(heard[0].includes("teachings of the Sleeping Carp"), "the carp student recalls the teachings");
+  heard.length = 0;
+  runVerb(asPlayer(A), "wrestling_help", {});
+  assert.equal(heard.length, 0, "no wrestling for the carp student");
 
   // basic_hit: a zero roll misses, a roll at the stun threshold knocks down
   const E = world.spawn<any>("/mob/living/carbon/human", floor);

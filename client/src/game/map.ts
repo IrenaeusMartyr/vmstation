@@ -8,6 +8,7 @@ import Phaser from "phaser";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket, RunechatPacket } from "@vmstation/shared";
 import { EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
 import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, colourMatrixOf, iconImg, type StateDef } from "./icons";
+import { iconOptions, onIconOptions } from "./icon_options";
 import { net } from "./net";
 import { isAltClick } from "./alt_click";
 import { Pictures } from "./pictures";
@@ -235,6 +236,15 @@ export class MapScene extends Phaser.Scene {
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPointerDown(p));
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onPointerUp(p));
     this.input.on("pointerupoutside", () => this.dropDragImg());
+    // MouseWheelOn(): Shift and the wheel widen or narrow a ghost's view (wheel up narrows it). Browsers may turn a
+    // shifted wheel sideways, so either axis counts
+    this.game.canvas.addEventListener("wheel", (e) => {
+      if (!e.shiftKey) return;
+      const delta = e.deltaY || e.deltaX;
+      if (!delta) return;
+      e.preventDefault();
+      net.verb("add_view_range", { input: delta < 0 ? -1 : 1 });
+    }, { passive: false });
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
       this.mouseDrag(p);
       this.dragPointer(p);
@@ -245,6 +255,11 @@ export class MapScene extends Phaser.Scene {
       this.setHoverName("");
     });
     this.scale.on("resize", () => this.layoutCameras());
+    // The Icons options: a new size or scaling mode lays the cameras out again, and textures loaded later follow
+    onIconOptions(() => this.layoutCameras());
+    this.textures.on(Phaser.Textures.Events.ADD, (key: string) => {
+      if (this.smooth) this.filterTexture(key);
+    });
     this.layoutCameras();
     mapHooks.ready(this);
   }
@@ -282,9 +297,13 @@ export class MapScene extends Phaser.Scene {
   layoutCameras() {
     const W = this.scale.width;
     const H = this.scale.height;
-    const zoom = Math.max(0.5, Math.min(W / (this.viewW * TILE), H / (this.viewH * TILE)));
-    const vw = Math.floor(this.viewW * TILE * zoom);
-    const vh = Math.floor(this.viewH * TILE * zoom);
+    // icon-size (the Icons menu): 0 stretches the view to fit the pane; a size draws each tile that many pixels
+    // across, the middle of the view shown when the pane is too small for all of it
+    const fit = Math.max(0.5, Math.min(W / (this.viewW * TILE), H / (this.viewH * TILE)));
+    const zoom = iconOptions.size ? iconOptions.size / TILE : fit;
+    const vw = Math.min(W, Math.floor(this.viewW * TILE * zoom));
+    const vh = Math.min(H, Math.floor(this.viewH * TILE * zoom));
+    this.applyScaling(zoom);
     const vx = Math.floor((W - vw) / 2);
     const vy = Math.floor((H - vh) / 2);
     for (const cam of [this.cameras.main, this.hudCam]) {
@@ -294,6 +313,25 @@ export class MapScene extends Phaser.Scene {
     this.hudCam.centerOn((this.viewW * TILE) / 2, (this.viewH * TILE) / 2);
     this.pictures?.layout();
     this.hud?.layout();
+  }
+
+  /** Whether textures are sampled smoothly, as last applied */
+  private smooth = false;
+  /** Textures that keep their own filter whatever the scaling mode (the lighting's corner colours blend) */
+  private readonly ownFilter = new Set(["lightcorners"]);
+  /**
+   * zoom-mode (the Icons menu's Scaling Mode): Nearest Neighbor ("distort") samples the nearest pixel, Bilinear
+   * ("blur") blends, and Point Sampling ("normal") is sharp at a whole zoom and blended at any other
+   */
+  private applyScaling(zoom: number) {
+    const smooth = iconOptions.mode === "blur" || (iconOptions.mode === "normal" && !Number.isInteger(zoom));
+    if (smooth === this.smooth) return;
+    this.smooth = smooth;
+    for (const key of this.textures.getTextureKeys()) this.filterTexture(key);
+  }
+  private filterTexture(key: string) {
+    if (this.ownFilter.has(key)) return;
+    this.textures.get(key).setFilter(this.smooth ? Phaser.Textures.FilterMode.LINEAR : Phaser.Textures.FilterMode.NEAREST);
   }
 
   // ---- the frame packet ----
@@ -1099,13 +1137,37 @@ export class MapScene extends Phaser.Scene {
         this.tweens.add({ targets: a.sprites.map((s) => s.sprite), x: `+=${dx}`, y: `+=${dy}`, duration: 50, yoyo: true });
       }
       if (t && f.icon) {
+        // do_item_attack_animation(): the effect or the item over the target for half a second, fading to alpha 175
+        // over the first 0.3 seconds
         void loadIcon(f.icon).then((meta) => {
           const def = meta?.states[f.state ?? ""];
-          if (!meta || !def) return;
-          const img = this.add.sprite(t.container.x, t.container.y, f.icon!, frameIndex(def, SOUTH, 0)).setAlpha(0.9);
+          if (!meta || !def || !t.container.active) return;
+          const x = t.container.x;
+          const y = t.container.y;
+          const img = this.add.sprite(x, y, f.icon!, frameIndex(def, SOUTH, 0));
           this.worldLayer.add(img);
           img.setDepth(20000);
-          this.tweens.add({ targets: img, alpha: 0, y: img.y - 6, duration: 400, onComplete: () => img.destroy() });
+          if (f.effect) {
+            // An effect (punch, kick, claw...) is an animation: play its frames once, at their own pace
+            let frame = 0;
+            const step = () => {
+              if (!img.active || frame + 1 >= def.frames) return;
+              frame++;
+              img.setFrame(frameIndex(def, SOUTH, frame));
+              this.time.delayedCall(Math.max(50, (def.delay?.[frame] ?? 1) * 100), step);
+            };
+            if (def.frames > 1) this.time.delayedCall(Math.max(50, (def.delay?.[0] ?? 1) * 100), step);
+          } else {
+            // The item used, at three quarters of its size, coming in from the attacker's side (from above when
+            // they hit themselves)
+            img.setScale(0.75);
+            const dx = a ? Math.sign(t.x - a.x) : 0;
+            const dy = a ? Math.sign(t.y - a.y) : 0;
+            if (!dx && !dy) img.y = y - 16;
+            else img.setPosition(x - dx * 16, y + dy * 16);
+          }
+          this.tweens.add({ targets: img, alpha: 175 / 255, x, y, duration: 300 });
+          this.time.delayedCall(500, () => img.destroy());
         });
       }
       return;

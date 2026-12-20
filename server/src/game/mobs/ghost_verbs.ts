@@ -167,6 +167,13 @@ addVerb({ name: "viewrange", label: "View Range", category: "Ghost", available: 
   p.openWindow({ id: "picker:viewrange", kind: "picker", title: "Modify view range", width: 220, height: 320, data: { verb: "viewrange", arg: "range", options: views } });
 } });
 
+// add_view_range(): a ghost's Shift and mouse wheel (observer/MouseWheelOn), a step wider or narrower. The original
+// steps the view's width by one tile; the view here is counted in tiles to each side, so a step is one of those
+addVerb({ name: "add_view_range", label: "Add View Range", category: "hidden", available: isGhost, run: (p, a) => {
+  const input = Math.sign(Number(a.input) || 0);
+  if (input) p.setViewRange(Math.max(7, Math.min(GHOST_MAX_VIEW_RANGE, p.viewRange + input)));
+} });
+
 addVerb({ name: "boo", label: "Boo!", category: "Ghost", available: (p) => !!ghostOf(p)?.funVerbs, run: (p) => {
   const g = ghostOf(p)!;
   if (g.bootime > world.time) return;

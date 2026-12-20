@@ -603,6 +603,18 @@ const gone = (m: Mob) => m.destroyed;
 export class Wrestling extends MartialArt {
   name = "Wrestling";
   id = "wrestling";
+  // A departure: the original defines wrestling_help() but gives it to nobody (the art has no help_verb)
+  override helpVerb: MartialHelp = {
+    verb: "wrestling_help",
+    label: "Recall Teachings",
+    category: "Wrestling",
+    intro: "<b><i>You flex your muscles and have a revelation...</i></b>",
+    lines: [
+    "<span class='notice'>Clinch</span>: Grab. Passively gives you a chance to immediately aggressively grab someone. Not always successful.",
+    "<span class='notice'>Suplex</span>: Disarm someone you are grabbing. Suplexes your target to the floor. Greatly injures them and leaves both you and your target on the floor.",
+    "<span class='notice'>Advanced grab</span>: Grab. Passively causes stamina damage when grabbing someone.",
+    ],
+  };
   override moves: [string, string, string][] = [
     ["drop", "Drop - Smash down onto an opponent.", "wrassle_drop"],
     ["kick", "Kick - A powerful kick, sends people flying away from you. Also useful for escaping from bad situations.", "wrassle_kick"],
@@ -1052,7 +1064,7 @@ world.events.on("equipChanged", (h: Human) => {
 });
 
 // The help verbs, each there while its art is known
-for (const art of [new SleepingCarp(), new CQC(), new PlasmaFist()]) {
+for (const art of [new SleepingCarp(), new CQC(), new Wrestling(), new PlasmaFist()]) {
   const help = art.helpVerb;
   addVerb({
     name: help.verb,

@@ -113,14 +113,17 @@ test("special shuttle objects", async () => {
   assert.equal(booth.payees.get(poor) ?? 0, 0);
   assert.ok(!booth.canPass(poor));
 
-  // Paying too much: the money's taken, the change is never made, and they're not let through
+  // Paying too much: the money's taken, the change is given as a holochip, and they're let through (a departure)
   const flush = human(at(-1, -2));
   const chip = world.spawn<any>("/obj/item/holochip", flush, { credits: 600 });
   chip.updateIcon();
   booth.bumpedBy(flush);
   assert.ok(chip.destroyed, "taken");
-  assert.equal(booth.payees.get(flush), 100);
-  assert.ok(!booth.canPass(flush), "not let through");
+  assert.equal(booth.payees.get(flush), 0, "nothing left on account");
+  const change = flush.held.find((I: any) => I?.isType("/obj/item/holochip"));
+  assert.equal(change?.credits, 100, "the change, in hand");
+  assert.ok(welcome.includes("Here is your change."));
+  assert.ok(booth.canPass(flush), "let through");
 
   // The assault pod targeting device
   const device = world.spawn<any>("/obj/item/assault_pod", at(0, -5));

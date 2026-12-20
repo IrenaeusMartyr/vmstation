@@ -7,9 +7,14 @@ import { Effect } from "./effects";
 import { Airlock } from "../machinery/airlock";
 import { log, LogCategory } from "../../log";
 import { world } from "../../engine/world";
-import { pathOf } from "../../engine/typetree";
+import { initial, pathOf } from "../../engine/typetree";
 import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
+import { Movable } from "../../engine/movable";
+import { addInfective } from "../disease/infective";
+import { makeDisease, type Disease } from "../disease/disease";
+import { addArchaeology, addBeetlejuice, addMagneticCatch } from "../components/unreached";
+import { addWaddling } from "../components/waddling";
 import { EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
 import { Human } from "../mobs/human";
 import { BodyContainer } from "../machinery/station";
@@ -128,6 +133,68 @@ export class DeadBodyPlacer extends Effect {
   }
 }
 
+/** How each component type is attached, for the component injector: the port's components are attached by a function each */
+const COMPONENT_APPLIERS: Record<string, (A: Atom, ...args: unknown[]) => void> = {
+  "/datum/component/infective": (A, D) => void addInfective(A, D as Disease),
+  "/datum/component/magnetic_catch": (A) => addMagneticCatch(A),
+  "/datum/component/beetlejuice": (A) => void (A instanceof Movable && addBeetlejuice(A)),
+  "/datum/component/archaeology": (A) => void addArchaeology(A),
+  "/datum/component/waddling": (A) => void (A instanceof Movable && addWaddling(A)),
+};
+
+/**
+ * /obj/effect/mapping_helpers/component_injector: applies a component to something on its turf, picked by name or type.
+ * No map of the original has one
+ */
+export class ComponentInjector extends Effect {
+  override type = "/obj/effect/mapping_helpers/component_injector";
+  targetType: unknown = null;
+  targetName: string | null = null;
+  componentType: unknown = null;
+  override initialize() {
+    super.initialize();
+    this.invisibility = 101;
+    this.componentType ??= initial(this.type, "componentType");
+    if (!world.mapload) this.lateInitialize();
+  }
+  /** Late init so everything is likely ready and loaded (no warranty) */
+  lateInitialize() {
+    const componentType = pathOf(this.componentType);
+    const apply = componentType ? COMPONENT_APPLIERS[componentType] : undefined;
+    if (!componentType || !apply) return log(LogCategory.Game, `[mapping] Wrong component type in ${this.type} - ${componentType ?? "null"} is not a component the injector can apply`);
+    const targetType = pathOf(this.targetType);
+    const T = this.getTurf();
+    for (const A of T ? T.getAllContents() : []) {
+      if (A === this) continue;
+      if (this.targetName && A.name !== this.targetName) continue;
+      if (targetType && !A.isType(targetType)) continue;
+      const cargs = this.buildArgs();
+      if (!cargs) return;
+      apply(A, ...cargs);
+      this.qdel();
+      return;
+    }
+  }
+  /** build_args(): what the component is given besides its type; null stops the injection */
+  protected buildArgs(): unknown[] | null {
+    return [];
+  }
+}
+
+/** /obj/effect/mapping_helpers/component_injector/infective: makes its target carry a disease */
+export class InfectiveInjector extends ComponentInjector {
+  override type = "/obj/effect/mapping_helpers/component_injector/infective";
+  diseaseType: unknown = null;
+  protected override buildArgs() {
+    const diseaseType = pathOf(this.diseaseType);
+    if (!diseaseType || !diseaseType.startsWith("/datum/disease")) {
+      log(LogCategory.Game, `[mapping] Wrong disease type passed in to ${this.type}.`);
+      return null;
+    }
+    return [makeDisease(diseaseType)];
+  }
+}
+
 /** /obj/effect/mapping_helpers/ianbirthday: confetti, cake and balloons in the Head of Personnel's office on the day */
 export class IanBirthdayHelper extends Effect {
   override type = "/obj/effect/mapping_helpers/ianbirthday";
@@ -207,5 +274,7 @@ registerType("/obj/effect/mapping_helpers/airlock/abandoned", AbandonedHelper);
 registerType("/obj/effect/mapping_helpers/no_lava", NoLavaHelper);
 registerType("/obj/effect/baseturf_helper", BaseturfHelper);
 registerType("/obj/effect/mapping_helpers/dead_body_placer", DeadBodyPlacer);
+registerType("/obj/effect/mapping_helpers/component_injector", ComponentInjector);
+registerType("/obj/effect/mapping_helpers/component_injector/infective", InfectiveInjector);
 registerType("/obj/effect/mapping_helpers/ianbirthday", IanBirthdayHelper);
 registerType("/obj/effect/mapping_helpers/ianbirthday/admin", BirthdayHelper);

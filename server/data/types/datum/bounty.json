@@ -716,10 +716,34 @@
  },
  "/datum/bounty/item/botany/chili": {
   "vars": {
+   "name": "Chili Peppers",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/chili"
+    }
+   ],
+   "multiplier": 0
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/chili_ghost": {
+  "vars": {
    "name": "Ghost Chili Peppers",
    "wantedTypes": [
     {
      "$type": "/obj/item/reagent_containers/food/snacks/grown/ghost_chili"
+    }
+   ],
+   "multiplier": 2
+  },
+  "parent": "/datum/bounty/item/botany"
+ },
+ "/datum/bounty/item/botany/chili_ice": {
+  "vars": {
+   "name": "Ice Chili Peppers",
+   "wantedTypes": [
+    {
+     "$type": "/obj/item/reagent_containers/food/snacks/grown/icepepper"
     }
    ],
    "multiplier": 2

@@ -464,7 +464,7 @@
      "$type": "/obj/item/clothing/head/collectable/swat"
     },
     {
-     "$type": "/obj/item/clothing/head/collectable/slime"
+     "$type": "/obj/item/clothing/head/collectable/slime_cap"
     },
     {
      "$type": "/obj/item/clothing/head/collectable/police"

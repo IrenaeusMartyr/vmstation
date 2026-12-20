@@ -35,6 +35,14 @@
 .chat-output .chat-body { position: absolute; inset: 0; height: auto !important; }
 #userBar, #newMessages, .chat-output .popup { z-index: 5; }
 #userBar #options { clear: both; }
+/* The original's stylesheet sizes its user bar by the page: Verdana at 9pt, and content-box. Here the page is the
+   game's, so the bar is given both back; without them the menu's rows are too tall for their text and too narrow */
+#userBar { font-family: Verdana, sans-serif; font-size: 9pt; line-height: 1.2; }
+#userBar, #userBar * { box-sizing: content-box; }
+/* The menu is a little wider than the original's 180px, for the icon options' names, and its text stands off the edge
+   (the original means to pad it, with a selector that matches nothing) */
+#userBar#userBar .sub { width: 215px; overflow-x: hidden; }
+#userBar#userBar .sub span { padding-left: 8px; }
 .chat-input { display: flex; border-top: 1px solid var(--border); background: var(--bg2); }
 .chat-input select { border: 0; border-right: 1px solid var(--border); border-radius: 0; }
 .chat-input input { flex: 1; border: 0; border-radius: 0; padding: 6px; font-size: 13px; }

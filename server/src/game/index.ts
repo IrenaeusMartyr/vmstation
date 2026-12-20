@@ -327,6 +327,7 @@ import "./medical/traumas";
 import "./medical/traumas_mild";
 import "./medical/traumas_severe";
 import "./status_effects";
+import "./status_unreached";
 import "./effects/love_heart";
 import "./mining/regenerative_core";
 import "./mining/necropolis";

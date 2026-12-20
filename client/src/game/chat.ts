@@ -13,6 +13,7 @@ import whiteCss from "../styles/goonchat-white.css?raw";
 import { askText, openLink } from "./dialogs";
 import { uiLink } from "./windows";
 import { sound } from "./sound";
+import { iconSizeName, nextIconSize, nextScalingMode, scalingModeName } from "./icon_options";
 
 /** The input bar's hints: how to start typing, and how to get back to the game */
 const INPUT_HINT = "Press T to talk, O for OOC, Enter to send";
@@ -289,6 +290,18 @@ class Chat {
       option("clearMessages", "Clear all messages", "fa-eraser", () => {
         this.messages.replaceChildren();
         opts.messageCount = 0;
+      }),
+      // vmstation: the original's Icons menu (interface/menu.dm) lives here, as there is no menu bar. Each click
+      // moves on to the menu's next choice
+      option("iconSize", `Icon size: ${iconSizeName()}`, "fa-expand", () => {
+        const name = nextIconSize();
+        this.setOptionText("iconSize", `Icon size: ${iconSizeName()}`);
+        this.internalOutput(`<span class="internal boldnshit">Icon size set to ${name}</span>`, INTERNAL);
+      }),
+      option("scalingMode", `Scaling: ${scalingModeName()}`, "fa-th", () => {
+        const name = nextScalingMode();
+        this.setOptionText("scalingMode", `Scaling: ${name}`);
+        this.internalOutput(`<span class="internal boldnshit">Scaling mode set to ${name}</span>`, INTERNAL);
       }),
     );
     this.musicVolume = h("input", { type: "range", class: "hidden", id: "musicVolume", onchange: () => this.musicVolumeChanged() }) as HTMLInputElement;
@@ -817,7 +830,7 @@ class Chat {
     }, 5000);
   }
 
-  private handleToggleClick(sub: HTMLElement, toggle: HTMLElement) {
+  private handleToggleClick(sub: HTMLElement, _toggle: HTMLElement) {
     if (this.selectedSub !== sub && this.isVisible(this.selectedSub)) this.subSlideUp(this.selectedSub);
     this.selectedSub = sub;
     if (this.isVisible(sub)) {
@@ -825,13 +838,22 @@ class Chat {
       window.clearInterval(opts.selectedSubLoop);
     } else {
       sub.style.display = "block";
-      const windowHeight = this.output.clientHeight;
-      const toggleHeight = toggle.offsetHeight;
+      sub.style.height = "";
+      sub.classList.remove("scroll");
+      // The original's toggles sit in one row with the menu under it. Here they are a column, so the menu has what
+      // is left of the output under wherever it starts
+      const room = this.output.clientHeight - sub.offsetTop;
       const priorSubHeight = sub.offsetHeight;
-      sub.style.height = `${windowHeight - toggleHeight}px`;
-      if (priorSubHeight > windowHeight - toggleHeight) sub.classList.add("scroll");
+      sub.style.height = `${room}px`;
+      if (priorSubHeight > room) sub.classList.add("scroll");
       opts.selectedSubLoop = this.startSubLoop();
     }
+  }
+
+  /** The text of one of the options menu's entries */
+  private setOptionText(id: string, text: string) {
+    const span = this.subOptions.querySelector(`#${id} span`);
+    if (span) span.textContent = text;
   }
 
   private changeFontSize(by: number) {

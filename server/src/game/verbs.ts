@@ -190,6 +190,13 @@ addVerb({ name: "rules", label: "Rules", category: "OOC", run: (p) => p.send("op
 addVerb({ name: "wiki", label: "Wiki", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.wiki, confirm: true }) });
 addVerb({ name: "github", label: "Source Code", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.sourceCode, confirm: true }) });
 addVerb({ name: "reportissue", label: "Report Issue", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.bugReport, confirm: true }) });
+// cancel_camera(): sometimes helps if the user is stuck in another perspective or camera
+addVerb({ name: "cancel_camera", label: "Cancel Camera View", category: "OOC", available: (p) => !!p.mob, run: (p) => {
+  const mob = p.mob;
+  if (!mob) return;
+  mob.resetPerspective(null);
+  mob.unsetMachine();
+} });
 addVerb({ name: "adminhelp_open", label: "Adminhelp", category: "Admin", available: (p) => !p.adminhelpBlocked, run: (p) => p.send("open:say", { mode: "adminhelp" }) });
 
 // ---- IC ----

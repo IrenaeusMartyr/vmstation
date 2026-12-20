@@ -45,3 +45,16 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **bugfix** Admins can drag a ghost onto a mob to put that player in it
 - **rscadd** Whatever you drag is shown under the cursor
 - **bugfix** The library's books no longer fail to load when the server starts
+- **rscadd** The chat's settings (the cog) have Icon size and Scaling for the map: stretch to fit, 32, 48, 64 or 96 pixel icons, and nearest neighbour, point sampling or bilinear scaling
+- **bugfix** The chat's settings menu fits the chat and scrolls, and its icons sit beside their labels
+- **rscadd** Cancel Camera View in the OOC tab puts your view back on your own character
+- **rscadd** Ghosts can hold Shift and turn the mouse wheel to widen or narrow their view
+- **bugfix** Punches, kicks, bites and claws play their whole animation over the target instead of a white streak
+- **bugfix** The luxury shuttle's ticket booth gives change and lets you aboard when you pay too much
+- **bugfix** An EMP makes an anti-drop implant's hands throw what they were gripping
+- **bugfix** A space ninja's suit can copy the research from a technology disk, which wipes the disk
+- **bugfix** The Self-Aware quirk tells you how bad your poisoning and suffocation are, not only that you feel sick or lightheaded
+- **bugfix** Synthetic fugitives and the russian fugitive hunters are told their story
+- **bugfix** Plain and ghost chili pepper bounties can come up, not only the ice pepper one
+- **rscadd** The collectable hats crate can hold the collectable slime cap
+- **rscadd** Wrestlers have Recall Teachings

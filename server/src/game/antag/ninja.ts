@@ -506,7 +506,7 @@ export class NinjaSuit extends Clothing {
     } else K.returnToOwner(H, true);
   }
 
-  /** attackby(): radium and smoke powder refill it, a bigger cell replaces its own, and data disks never have research */
+  /** attackby(): radium and smoke powder refill it, a bigger cell replaces its own, and a data disk's research is copied */
   override attackBy(I: Item, U: Mob, params?: Record<string, unknown>) {
     // In case someone tries it without wearing the suit
     if (U !== this.affecting) return super.attackBy(I, U, params);
@@ -544,8 +544,22 @@ export class NinjaSuit extends Clothing {
       }
       return true;
     } else if (I.isType("/obj/item/disk/tech_disk")) {
-      // The original checks a has_research that is never set, so no disk ever has any
-      U.toChat("<span class='notice'>No research information detected.</span>");
+      // A departure: the original checks a has_research that is never set, so no disk ever has any. Here a disk has
+      // research when it holds a node the suit doesn't, and it is wiped once copied, as the message says
+      const disk = I as Item & { storedResearch?: Techweb };
+      const TD = disk.storedResearch;
+      const hasResearch = !!TD && [...TD.researchedNodes].some((id) => !this.storedResearch.researchedNodes.has(id));
+      if (!hasResearch) {
+        U.toChat("<span class='notice'>No research information detected.</span>");
+        return true;
+      }
+      U.toChat("Research information detected, processing...");
+      void U.doAfter(this.sDelay, this).then((ok) => {
+        if (!ok || disk.destroyed) return void U.toChat("<span class='userdanger'>ERROR</span>: Procedure interrupted. Process terminated.");
+        TD!.copyResearchTo(this.storedResearch);
+        disk.storedResearch = new Techweb();
+        U.toChat("<span class='notice'>Data analyzed and updated. Disk erased.</span>");
+      });
       return true;
     }
     return super.attackBy(I, U, params);

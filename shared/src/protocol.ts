@@ -627,6 +627,8 @@ export interface FxPacket {
   rise?: boolean;
   /** flick with an icon and overlay: flick_overlay_view(), the icon state drawn over the atom for `duration` ms */
   overlay?: boolean;
+  /** attack: the icon is a visual effect (ATTACK_EFFECT_*) played through its frames; left out, it is the item used */
+  effect?: boolean;
   /** flick with an icon and overlay: the overlay's pixel offsets */
   px?: number;
   py?: number;
