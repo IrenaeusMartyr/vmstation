@@ -191,15 +191,22 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
   if (slot === "l_hand" || slot === "r_hand") {
     const hand = slot === "l_hand" ? 0 : 1;
     if (hand !== mob.activeHand) {
+      // hand/Click(): the empty part of the other hand, around what it holds, swaps to it
+      if (inSlot && payload.slotOnly && !payload.shift && !payload.alt && !payload.ctrl) {
+        mob.swapHand();
+        return;
+      }
       // Clicking your other hand: if its got an item and your active hand has one too, use it on it
       if (inSlot && held) {
         mob.clickOn(inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
         return;
       }
-      // An empty hand on the item in your other hand: attack_hand, so a bag opens and anything else moves across
+      // An empty hand on the item in your other hand: ClickOn() it, so its attack_hand() runs (a bag opens, a pizza
+      // comes out of its box, anything else moves across). Ctrl moves a bag across without opening it
       if (inSlot && !held) {
-        if ((inSlot as any).openStorage && !payload.ctrl) {
-          (inSlot as any).openStorage(mob);
+        if (!payload.ctrl) {
+          mob.clickOn(inSlot, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
+          mob.updateHud();
           return;
         }
         mob.unequip(inSlot, true);

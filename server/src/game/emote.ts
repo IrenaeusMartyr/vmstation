@@ -12,6 +12,7 @@ import { pick, pS, pTheir, pThem } from "./util";
 import { deadWith } from "./dead_chat";
 import { createEmoteMessage } from "./runechat";
 import type { Living } from "./mobs/living";
+import { emoteShown } from "./emote_shown";
 
 export const EMOTE_VISIBLE = 1;
 export const EMOTE_AUDIBLE = 2;
@@ -61,6 +62,17 @@ export class Emote {
     msg = `<b>${escapeHtml(user.name)}</b> ${msg}`;
     const sound = this.getSound(user);
     if (sound && (!this.vars.onlyForcedAudio || !intentional)) user.playSound(sound, 50, !!this.vars.vary);
+    // Ghosts see it with a link to follow the one doing it (mobs/observer.ts's showMessage())
+    emoteShown.of = user;
+    try {
+      this.showEmote(user, msg, raw);
+    } finally {
+      emoteShown.of = null;
+    }
+    return true;
+  }
+
+  private showEmote(user: Mob, msg: string, raw: string) {
     // Ghosts with ghost sight see the emotes of players wherever they are
     for (const M of deadWith("ghostSight", world.mobsInView(user, 7))) M.showMessage(msg, 0, "", 0, ChatType.Emote);
     const audible = this.emoteType === EMOTE_AUDIBLE;
@@ -72,7 +84,6 @@ export class Emote {
     };
     if (audible) user.audibleMessage(msg, 7, undefined, overHead);
     else user.visibleMessage(msg, undefined, undefined, undefined, 7, overHead);
-    return true;
   }
 
   /** get_sound() */

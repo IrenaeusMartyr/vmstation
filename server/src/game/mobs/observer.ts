@@ -24,6 +24,7 @@ const e = escapeHtml;
 
 export const INVISIBILITY_OBSERVER = 60;
 import { SEE_INVISIBLE_LIVING, SEE_MOBS, SEE_OBJS, SEE_SELF, SEE_TURFS } from "../../engine/mob";
+import { emoteShown } from "../emote_shown";
 export { SEE_INVISIBLE_LIVING };
 export const SEE_INVISIBLE_OBSERVER = 60;
 /** LIGHTING_PLANE_ALPHA_* */
@@ -326,6 +327,13 @@ export class Observer extends Mob {
   // ---- talking and hearing ----
   override say(message: string) {
     this.deadsay(message);
+  }
+
+  /** Not in the original: an emote a ghost sees, near or with ghost sight, comes with a link to follow whoever did it,
+   *  as what it hears does */
+  override showMessage(msg: string, type = 0, altMsg = "", altType = 0, chat?: ChatType): void {
+    const of = emoteShown.of;
+    super.showMessage(of && of !== this ? `${followLink(of)} ${msg}` : msg, type, altMsg, altType, chat);
   }
 
   /** Hear(): every message a ghost hears comes with a link to follow who said it */

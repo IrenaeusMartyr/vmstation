@@ -25,6 +25,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { ChatType } from "@vmstation/shared";
 import { isStationLevel, isCentcomLevel } from "../levels";
 import { SSticker } from "../ticker";
+import { ALL_JOBS, NONHUMAN_POSITIONS } from "../jobs";
 import { stationName } from "../station_name";
 
 export { ShuttleMode } from "./shuttle";
@@ -67,7 +68,7 @@ export const shuttleCallerList = new Set<ShuttleCaller>();
 /** Something blocking the shuttle's departure while it exists */
 export type HostileEnvironment = { destroyed: boolean };
 
-/** How long the server has to be empty before the shuttle calls itself (deciseconds) */
+/** How long the station has to be without a living player before the shuttle calls itself (deciseconds) */
 const EMPTY_SERVER_GRACE = 600;
 
 class ShuttleSubsystem extends Subsystem {
@@ -478,24 +479,29 @@ class ShuttleSubsystem extends Subsystem {
     this.addTimer(() => (this.emergencyNoRecall = false), lockoutTimer);
   }
 
-  /** When the server last had somebody playing on it, for the empty server's call */
+  /** When the station last had a connected player alive on it, for the empty round's call */
   private lastOccupied = 0;
   /**
    * CheckAutoEvac(): too few of those who joined still alive, and the shuttle comes, unrecallable. Only those
-   * connected count, as in the original's player_list. Not in the original: a server nobody has played on for a
-   * minute calls it whatever the threshold, so an empty round ends
+   * connected count, as in the original's player_list. Not in the original: a minute with no connected player alive
+   * on the station (or alive anywhere as one of its crew) calls it whatever the threshold, so a round that everyone
+   * has died in or left ends. Ghosts and the lobby don't keep it going
    */
   private checkAutoEvac() {
     if (this.emergencyNoEscape || this.emergencyNoRecall || !this.emergency || !SSticker.hasRoundStarted()) return;
     let alive = 0;
-    let online = false;
+    let crewed = false;
     for (const p of world.players) {
       if (!p.connected || p.inPanel) continue;
-      online = true;
-      if (p.mob && p.mob.stat !== Stat.Dead) alive++;
+      const m = p.mob;
+      if (!m || m.stat === Stat.Dead) continue;
+      alive++;
+      const T = m.getTurf();
+      const role = m.mind?.assignedRole ?? "";
+      if ((T && isStationLevel(T.z)) || ALL_JOBS.includes(role) || NONHUMAN_POSITIONS.includes(role)) crewed = true;
     }
-    if (online) this.lastOccupied = world.time;
-    const empty = !online && world.time - Math.max(this.lastOccupied, SSticker.roundStartTime) >= EMPTY_SERVER_GRACE;
+    if (crewed) this.lastOccupied = world.time;
+    const empty = !crewed && world.time - Math.max(this.lastOccupied, SSticker.roundStartTime) >= EMPTY_SERVER_GRACE;
     const threshold = settings.game.emergencyShuttleAutocallThreshold;
     if (!threshold && !empty) return;
     const total = SSticker.joinedPlayers.size;
@@ -506,7 +512,10 @@ class ShuttleSubsystem extends Subsystem {
       log(LogCategory.Game, `${msg} Alive: ${alive}, Roundstart: ${total}, Threshold: ${threshold}`);
       this.emergencyNoRecall = true;
       priorityAnnounce("Catastrophic casualties detected: crisis shuttle protocols activated - jamming recall signals across all frequencies.");
-      if (this.timeLeft(1) > this.emergencyCallTime * 0.4) this.request(null, "", false, 0.4);
+      // The original only checks the time left, which for a shuttle not yet called is its 10 second transit, so it
+      // could only hurry a shuttle already on its way. Here one at CentCom (or turned back) is called too
+      const idle = this.mode === ShuttleMode.Idle || this.mode === ShuttleMode.Recall;
+      if (idle || this.timeLeft(1) > this.emergencyCallTime * 0.4) this.request(null, "", false, 0.4);
     }
   }
 

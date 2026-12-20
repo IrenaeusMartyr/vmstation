@@ -8,6 +8,7 @@ import { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
 import { SEE_INVISIBLE_OBSERVER, isAdminGhost } from "./observer";
+import { openUI, type UIHost } from "../ui";
 
 type AiClick = "attackAI" | "aiShiftClick" | "aiCtrlClick" | "aiAltClick" | "aiCtrlShiftClick";
 /** The thing does something of its own for this click of an AI's */
@@ -87,14 +88,36 @@ export class PanelCamera extends Mob {
     return isAdminGhost(this);
   }
 
-  /** Build mode and the aimed tools take the click. Otherwise a device gets it as an AI's, the modified ones included,
-   *  and anything else is examined with Shift or lists what can be done to it */
+  /** What the Spawn window is putting down where the map is clicked next, if anything */
+  placing: { type: string; count: number } | null = null;
+  /** Puts it down (admin.ts) */
+  onPlace: (T: Turf, what: { type: string; count: number }) => void = () => {};
+
+  /** Something from the Spawn window goes where the map is clicked next. Build mode and the aimed tools take the click
+   *  next. Otherwise a device gets it as an AI's, the modified ones included. A plain click on anything else opens its
+   *  window, to use with an admin ghost's rights, or examines it (the right button lists what can be done to it). With
+   *  Use devices off, a click lists what can be done instead */
   override clickOn(A: Atom, params: ClickParams) {
+    const placing = this.placing;
+    if (placing && params.button === "left") {
+      const T = A.getTurf();
+      if (!T) return;
+      // Shift puts down another, and goes on placing
+      if (!params.shift) this.placing = null;
+      this.onPlace(T, placing);
+      return;
+    }
     if (this.checkClickIntercept(params, A)) return;
     if (isAdminGhost(this) && params.button === "left") {
       const modified = params.shift && params.ctrl ? "aiCtrlShiftClick" : params.shift ? "aiShiftClick" : params.ctrl ? "aiCtrlClick" : params.alt ? "aiAltClick" : null;
       if (modified && answersTo(A, modified)) return void A[modified](this);
-      if (!modified && answersTo(A, "attackAI")) return void A.attackAI(this);
+      if (!modified) {
+        // Anything that says it did nothing for an AI (an item not on a cyborg) goes on to the rest
+        if (answersTo(A, "attackAI") && A.attackAI(this) !== false) return;
+        const host = A as Atom & Partial<UIHost>;
+        if (typeof host.uiKind === "string" && typeof host.uiData === "function" && openUI(this, host as Atom & UIHost)) return;
+        return this.examinate(A);
+      }
     }
     if (params.shift) return this.examinate(A);
     this.onPicked(A);

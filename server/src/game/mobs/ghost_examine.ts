@@ -7,7 +7,6 @@ import { Storage } from "../items/storage";
 import { ClothingPocket } from "../items/pockets";
 import { Closet } from "../objects/closets";
 import { Machinery } from "../machinery/machinery";
-import { englishList } from "../util";
 import { Observer } from "./observer";
 
 /** Everything else that keeps things shut up inside it */
@@ -45,19 +44,25 @@ function holdings(A: Atom): Atom[] | null {
 }
 const visible = (contents: readonly Atom[]) => contents.filter((I) => !I.destroyed && !(I instanceof Item && I.itemFlags & ABSTRACT));
 
-/** One line of things, like ones counted together, each followed by what's inside it in turn */
+/** A list of things, like ones counted together, each followed by what's inside it in turn, as a list of its own */
 function describe(things: Atom[]): string {
   const counts = new Map<string, number>();
   for (const A of things) {
     const inside = holdings(A);
-    const text = `${A.iconHtml()} ${A.aName()}${inside?.length ? ` (with ${describe(inside)})` : ""}`;
+    const text = `${A.iconHtml()} ${A.aName()}${inside?.length ? describe(inside) : ""}`;
     counts.set(text, (counts.get(text) ?? 0) + 1);
   }
-  return englishList([...counts].map(([text, n]) => (n > 1 ? `${text} ×${n}` : text)));
+  const items = [...counts].map(([text, n]) => {
+    if (n === 1) return `<li>${text}</li>`;
+    // The count goes after the name, before any list of what's inside
+    const at = text.indexOf("<ul");
+    return `<li>${at < 0 ? `${text} ×${n}` : `${text.slice(0, at)} ×${n}${text.slice(at)}`}</li>`;
+  });
+  return `<ul style="margin:0;padding-left:1.5em;list-style:disc">${items.join("")}</ul>`;
 }
 
 world.events.on("examinate", (user: Mob, target: Atom, lines: string[]) => {
   if (!(user instanceof Observer)) return;
   const inside = holdings(target);
-  if (inside) lines.push(`<span class='notice'>${inside.length ? `It contains ${describe(inside)}.` : "It's empty."}</span>`);
+  if (inside) lines.push(inside.length ? `<span class='notice'>It contains:</span>${describe(inside)}` : "<span class='notice'>It's empty.</span>");
 });

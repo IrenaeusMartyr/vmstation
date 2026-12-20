@@ -1,7 +1,8 @@
 // The admin panel's map: the game's own view of a place, looked at through a camera that is not in the round. The
 // arrows or WASD pan it. It is used as an AI uses its cameras: a click works a door, a machine or a console, Shift, Ctrl
-// and Alt do to it what they do for an AI, and a click on a camera looks through that one. The right button lists what
-// can be done to a thing, and a double click follows somebody
+// and Alt do to it what they do for an AI, and a click on a camera looks through that one. A click on anything else
+// opens its window or examines it. The right button lists what can be done to a thing, a double click follows
+// somebody, and a ghost dragged onto a mob puts its player in it
 import Phaser from "phaser";
 import { NORTH, SOUTH, EAST, WEST, type AdminPanelPacket, type FramePacket, type FxPacket, type HelloPacket, type HudPacket, type RadialPacket, type RunechatPacket } from "@vmstation/shared";
 import { h } from "../ui/dom";
@@ -19,12 +20,12 @@ const TOOLS: [label: string, verb: string, title: string][] = [
   ["Go to area", "admin_jumptoarea", "Look at an area"],
   ["Go to player", "admin_jumptokey", "Look at a player"],
   ["Go to mob", "admin_jumptomob", "Look at a mob"],
-  ["Spawn", "admin_spawn", "Spawn something at the middle of the map"],
+  ["Spawn", "admin_spawn", "Spawn something where you next click on the map"],
   ["Build mode", "togglebuildmodeself", "Build with the buttons at the top left of the map"],
   ["View range", "toggle_view_range", "See more or less of the map at once"],
 ];
 
-const HELP = "Click a door, a machine or a camera to use it. Airlocks: Shift opens and closes, Ctrl bolts, Alt electrifies, Ctrl+Shift is emergency access. Right-click for the menu, double-click somebody to follow them";
+const HELP = "Click a door, a machine or a camera to use it, and anything else to open its window or examine it. Airlocks: Shift opens and closes, Ctrl bolts, Alt electrifies, Ctrl+Shift is emergency access. Right-click for the menu (Emag, View Variables and more), double-click somebody to follow them, drag a ghost onto a mob to put that player in it";
 
 export class MapView {
   private scene: MapScene | null = null;

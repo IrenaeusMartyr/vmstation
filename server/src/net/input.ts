@@ -58,7 +58,7 @@ function rateLimited(p: Player, type: string, now = Date.now()) {
 /** What the web admin panel's page sends. It has no body, so nothing else a player can do is taken from it */
 const PANEL_INPUTS = new Set<string>([C2S.say, C2S.verb, C2S.ui, C2S.ui_close, C2S.chatTopic, C2S.ping, C2S.inputText]);
 /** And what its map sends, while it is open */
-const PANEL_MAP_INPUTS = new Set<string>([C2S.move, C2S.click, C2S.mouseDown, C2S.mouseUp, C2S.mouseDrag, C2S.hud]);
+const PANEL_MAP_INPUTS = new Set<string>([C2S.move, C2S.click, C2S.mouseDown, C2S.mouseUp, C2S.mouseDrag, C2S.drag, C2S.hud]);
 
 export function handleInput(p: Player, type: string, payload: any) {
   if (rateLimited(p, type)) {
@@ -94,7 +94,7 @@ export function handleInput(p: Player, type: string, payload: any) {
       if (!mob || clickOverLimit(p)) return;
       const c = payload as ClickInput;
       if (c?.slot && !p.inPanel) {
-        hudAction(p, { action: "slot", slot: String(c.slot), button: c.button, shift: !!c.shift, ctrl: !!c.ctrl, alt: !!c.alt });
+        hudAction(p, { action: "slot", slot: String(c.slot), button: c.button, shift: !!c.shift, ctrl: !!c.ctrl, alt: !!c.alt, slotOnly: !!c.slotOnly });
         return;
       }
       const target = world.get(Number(c?.id));

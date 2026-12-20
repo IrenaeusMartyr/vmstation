@@ -1,5 +1,8 @@
-// client.color: a colour matrix over the whole view, as an SVG feColorMatrix on the game canvas. The mob's highest
-// priority client colour sets it; animate(client, color = ...) runs through matrices and back to it.
+// client.color: a colour matrix over the game world (the HUD has NO_CLIENT_COLOR), as a colour matrix post effect on
+// the map's camera. The mob's highest priority client colour sets it; animate(client, color = ...) runs through
+// matrices and back to it. Without WebGL it is an SVG feColorMatrix on the canvas instead: Firefox draws a WebGL
+// canvas under an SVG filter black, so that is only the fallback
+import type Phaser from "phaser";
 import type { ClientColorStep } from "@vmstation/shared";
 
 /** BYOND's twelve-number colour matrix: the red, green and blue rows, then the constant row */
@@ -9,6 +12,9 @@ const IDENTITY: ColorMatrix = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
 const FILTER_ID = "client-color";
 
 let canvas: HTMLCanvasElement | null = null;
+/** The map's camera, whose post effect the colour is, and that effect while there is a colour */
+let camera: Phaser.Cameras.Scene2D.Camera | null = null;
+let fx: Phaser.FX.ColorMatrix | null = null;
 /** The mob's client colour, which an animation returns to */
 let base: ColorMatrix = IDENTITY;
 let current: ColorMatrix = IDENTITY;
@@ -44,7 +50,24 @@ function isIdentity(m: ColorMatrix): boolean {
   return m.every((v, i) => v === IDENTITY[i]);
 }
 
+/** The same matrix as Phaser's ColorMatrix: four rows of five, the constants out of 255 */
+function toPhaserValues(m: ColorMatrix): number[] {
+  const [rr, rg, rb, gr, gg, gb, br, bg, bb, cr, cg, cb] = m;
+  return [rr, gr, br, 0, cr * 255, rg, gg, bg, 0, cg * 255, rb, gb, bb, 0, cb * 255, 0, 0, 0, 1, 0];
+}
+
 function apply(): void {
+  if (camera?.postFX) {
+    if (canvas) canvas.style.filter = "";
+    if (isIdentity(current)) {
+      if (fx) camera.postFX.remove(fx as unknown as Phaser.FX.Controller);
+      fx = null;
+      return;
+    }
+    fx ??= camera.postFX.addColorMatrix();
+    fx.set(toPhaserValues(current));
+    return;
+  }
   if (!canvas) return;
   if (isIdentity(current)) {
     canvas.style.filter = "";
@@ -54,8 +77,15 @@ function apply(): void {
   canvas.style.filter = `url(#${FILTER_ID})`;
 }
 
-export function setClientCanvas(c: HTMLCanvasElement): void {
+/** The canvas, and the map's camera when the game draws with WebGL */
+export function setClientCanvas(c: HTMLCanvasElement, cam?: Phaser.Cameras.Scene2D.Camera): void {
   canvas = c;
+  const webgl = cam && cam.postFX ? cam : null;
+  if (webgl !== camera) {
+    if (fx && camera?.postFX) camera.postFX.remove(fx as unknown as Phaser.FX.Controller);
+    fx = null;
+    camera = webgl;
+  }
   apply();
 }
 

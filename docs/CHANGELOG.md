@@ -4,6 +4,21 @@ Welcome to /vm/station, enjoy your stay!
 
 GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of features still need to be ported over or bugs fixed. Please help us by reporting any bugs you find or things that should be in the game.
 
+## 20 December 2026
+
+#### irenaeusmartyr
+- **rscadd** Food can be made by using one ingredient on another, such as a steak on a bun, without opening the crafting menu. Where more than one dish fits, you are asked which
+- **bugfix** You can take the pizza out of a pizza box held in your other hand
+- **bugfix** Clicking the empty part of a hand slot, around the item in it, switches to that hand
+- **bugfix** The hunger alert no longer shows twice
+- **bugfix** The emergency shuttle is called when everyone on the station is dead or gone, and the automatic call no longer only speeds up a shuttle that is already coming
+- **rscadd** Ghosts get a follow link (F) on emotes too, and the cult, blob and telepathy messages' follow links work
+- **bugfix** Goggles and other screen colours work in Firefox instead of turning the screen black
+- **tweak** A ghost examining a container sees what is inside as a list
+- **bugfix** Ghost spawners with no name of their own ask "Become a cow?" instead of "Become ?"
+- **rscadd** The admin panel's map: a spawned thing goes where you click, a left click uses or opens what it is on instead of the menu, and dragging a ghost onto a mob puts that player in it
+- **rscadd** Admins can emag anything from its right-click menu
+
 ## 19 December 2026
 
 #### irenaeusmartyr

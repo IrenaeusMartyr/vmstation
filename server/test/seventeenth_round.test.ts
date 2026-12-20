@@ -155,8 +155,14 @@ test("seventeenth round", async () => {
   for (const I of [...bag.contents]) I.qdel();
   for (let i = 0; i < 2; i++) world.spawn("/obj/item/crowbar", bag);
   world.spawn("/obj/item/wrench", locker);
-  assert.match(look(ghost, locker), /It contains a backpack \(with a (pocket )?crowbar ×2\) and a wrench\./);
-  assert.match(look(ghost, bag), /It contains a (pocket )?crowbar ×2\./);
+  // A list, each thing a bullet and what's inside it a list under it (2026-12-20-morefixes)
+  const listed = (A: any) => {
+    const lines = A.examine(ghost);
+    world.events.emit("examinate", ghost, A, lines);
+    return lines.join("").replace(/<span data-icon=[^>]*><\/span>/g, "").replace(/ +/g, " ").replace(/<ul[^>]*>/g, "<ul>");
+  };
+  assert.match(listed(locker), /It contains:<\/span><ul><li> a backpack<ul><li> a (pocket )?crowbar ×2<\/li><\/ul><\/li><li> a wrench<\/li><\/ul>/);
+  assert.match(listed(bag), /It contains:<\/span><ul><li> a (pocket )?crowbar ×2<\/li><\/ul>/);
   assert.doesNotMatch(look(H, locker), /contains/, "the living have to open it");
   assert.doesNotMatch(look(ghost, H), /contains|empty/, "people aren't containers");
   locker.opened = true;

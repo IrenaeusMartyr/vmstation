@@ -43,6 +43,8 @@ interface El {
   action?: string;
   objs: Phaser.GameObjects.GameObject[];
   itemId?: number;
+  /** The held or worn item's pictures, for telling a click on it from one on the slot around it */
+  itemImgs?: Phaser.GameObjects.Image[];
   /** Its name, for the hint at the bottom left of the map */
   label?: string;
   w: number;
@@ -54,6 +56,8 @@ export interface HudHit {
   slot?: string;
   action?: string;
   itemId?: number;
+  /** On the item's own pixels, not the empty slot around them */
+  onItem: boolean;
   lx: number;
   ly: number;
 }
@@ -209,9 +213,11 @@ export class Hud {
   private drawItem(el: El, item: NonNullable<HudSlot["item"]>, depth = 2) {
     el.itemId = item.id;
     el.label = item.name;
-    this.draw(el, item.icon, item.state, { depth, color: item.color });
+    const imgs: Phaser.GameObjects.Image[] = (el.itemImgs = []);
+    const made = (img: Phaser.GameObjects.Image) => void imgs.push(img);
+    this.draw(el, item.icon, item.state, { depth, color: item.color, made });
     // Overlays keep their pixel offsets (an energy gun's charge bars, one per section)
-    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: depth + (o.layer ?? 0) * 0.01, color: o.color, alpha: o.alpha === undefined ? undefined : o.alpha / 255, px: o.px, py: o.py, dir: o.dir });
+    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: depth + (o.layer ?? 0) * 0.01, color: o.color, alpha: o.alpha === undefined ? undefined : o.alpha / 255, px: o.px, py: o.py, dir: o.dir, made });
     if (item.maptext) {
       const p = this.pos(el.tx, el.ox, el.ty, el.oy);
       const text = makeMaptext(this.scene, item.maptext, p.x, p.y + TILE, item.maptextAt);
@@ -618,7 +624,7 @@ export class Hud {
     const blur = d.eyeBlur ?? 0;
     this.setBlur(blur ? Math.min(3, Math.max(0.6, blur * 0.1)) : 0);
     // client.color: the mob's highest priority client colour over the whole view
-    setClientCanvas(this.scene.game.canvas);
+    setClientCanvas(this.scene.game.canvas, this.scene.cameras.main);
     setClientColour(d.clientColour);
     this.scene.hudLayer.add(g);
     g.setDepth(-1);
@@ -754,10 +760,24 @@ export class Hud {
       const el = this.els[i];
       const pos = this.pos(el.tx, el.ox, el.ty, el.oy);
       if (wp.x >= pos.x && wp.x < pos.x + el.w && wp.y >= pos.y && wp.y < pos.y + el.h) {
-        return { el, slot: el.slot, action: el.action, itemId: el.itemId, lx: Math.floor(wp.x - pos.x), ly: TILE - 1 - Math.floor(wp.y - pos.y) };
+        return { el, slot: el.slot, action: el.action, itemId: el.itemId, onItem: this.onItem(el, wp.x, wp.y), lx: Math.floor(wp.x - pos.x), ly: TILE - 1 - Math.floor(wp.y - pos.y) };
       }
     }
     return null;
+  }
+
+  /** Whether a point is on a pixel of the element's item, as BYOND clicks the item there and the slot elsewhere */
+  private onItem(el: El, wx: number, wy: number): boolean {
+    for (const img of el.itemImgs ?? []) {
+      if (!img.visible || !img.frame) continue;
+      const b = img.getBounds();
+      if (!b.contains(wx, wy)) continue;
+      const lx = Math.floor((wx - b.x) / (img.scaleX || 1));
+      const ly = Math.floor((wy - b.y) / (img.scaleY || 1));
+      const alpha = this.scene.textures.getPixelAlpha(lx, ly, img.texture.key, img.frame.name);
+      if (alpha && alpha > 0) return true;
+    }
+    return false;
   }
 
   /** maptext centred on an element (the blob's power and health readouts) */
@@ -814,7 +834,8 @@ export class Hud {
     if (hit.action === "storage:close") return void net.hud("storage", { act: "close" });
     if (hit.action === "storage:empty") return void net.hud("storage", { act: "insert" });
     if (hit.slot) {
-      net.send("click", { id: 0, button, slot: hit.slot, ...mods });
+      // /obj/screen/inventory/hand/Click(): the empty part of the other hand swaps to it, the item itself is clicked
+      net.send("click", { id: 0, button, slot: hit.slot, ...mods, ...(hit.itemId && !hit.onItem ? { slotOnly: true } : {}) });
       return;
     }
     // The cyborg's tools on the screen are atoms: clicked as any other

@@ -453,6 +453,8 @@ export interface ClickInput {
   py?: number;
   /** Clicked a hud slot instead of a map atom */
   slot?: string;
+  /** The slot's empty part around the item in it, not the item */
+  slotOnly?: boolean;
   /** screen-loc: the mouse in pixels from the eye's place on the screen (x right, y up), client.pixel_x/y and all */
   sx?: number;
   sy?: number;

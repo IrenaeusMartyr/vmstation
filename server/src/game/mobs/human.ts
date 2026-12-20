@@ -4076,7 +4076,6 @@ export class Human extends Carbon {
 
   alerts() {
     const out: NonNullable<HudPacket["alerts"]> = [];
-    if (this.nutrition < 150) out.push({ id: "nutrition", icon: "icons/mob/screen_alert", state: this.nutrition < 50 ? "starving" : "hungry", name: this.nutrition < 50 ? "Starving" : "Hungry", desc: "Some food would be good right about now." });
     if (this.onFire) out.push({ id: "fire", icon: "icons/mob/screen_alert", state: "fire", name: "On Fire", desc: "You're on fire. Stop, drop and roll (click resist)." });
     if (this.buckledTo) out.push({ id: "buckled", icon: "icons/mob/screen_alert", state: "buckled", name: "Buckled", desc: "You've been buckled to something. Click the alert to unbuckle unless you're handcuffed." });
     for (const a of (this as any).extraAlerts ?? []) out.push(a);

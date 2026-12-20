@@ -23,7 +23,7 @@ import { resolvedVars, typeExists, defineType } from "../../engine/typetree";
 import { Structure } from "../objects/structures";
 import { Living, registerScreenAlert } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Observer, notifyGhosts } from "../mobs/observer";
+import { Observer, followLink, notifyGhosts } from "../mobs/observer";
 import { Silicon, AI, Cyborg, POWER_REQ_CLOCKCULT, POWER_REQ_ALL } from "../mobs/silicon";
 import { AntagDatum, AntagTeam, allAntags, allTeams, registerAntag } from "./antag";
 import { SpecialRole } from "./roles";
@@ -501,7 +501,7 @@ function freeSilicon(s: Silicon) {
 export function hierophantMessage(message: string, servantsOnly = false, target?: Atom | null) {
   if (!message) return false;
   for (const m of world.mobs) {
-    if (!servantsOnly && m instanceof Observer) m.toChat(target ? `<a href='?follow=${target.id}'>(F)</a> ${message}` : message);
+    if (!servantsOnly && m instanceof Observer) m.toChat(target ? `${followLink(target)} ${message}` : message);
     else if (isServant(m)) m.toChat(message);
   }
   return true;

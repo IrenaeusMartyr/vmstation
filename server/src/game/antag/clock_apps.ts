@@ -17,7 +17,7 @@ import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { Observer, notifyGhosts, isAdminGhost } from "../mobs/observer";
+import { Observer, followLink, notifyGhosts, isAdminGhost } from "../mobs/observer";
 import { registerSpawner, unregisterSpawner } from "../mob_spawn";
 import { Cyborg } from "../mobs/silicon";
 import { HostileAnimal } from "../mobs/simple";
@@ -578,7 +578,7 @@ export class Eminence extends Mob {
       this.playSound("sound/machines/clockcult/ark_scream.ogg", 50, false);
     }
     const msg = `<span class='big brass'><b>The ${clockState.ratvarAwakens ? "Radiance" : "Eminence"}:</b> "${e(message)}"</span>`;
-    for (const m of servantsAndGhosts()) m.toChat(m instanceof Observer ? `<a href='?follow=${this.id}'>(F)</a> ${msg}` : msg);
+    for (const m of servantsAndGhosts()) m.toChat(m instanceof Observer ? `${followLink(this)} ${msg}` : msg);
   }
   /** Hear(): away from Reebe the Eminence only understands the servants, until Ratvar is near */
   override hear(speaker: Atom, html: string) {
