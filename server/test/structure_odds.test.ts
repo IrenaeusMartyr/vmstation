@@ -38,7 +38,7 @@ test("trash bin, paper frames, puddle and geyser", async () => {
   const lighter = world.spawn<any>("/obj/item/lighter", spots[3]);
   lighter.heat = 1500;
   await frame.attackBy(lighter, h);
-  await passTime(25);
+  await passTime(2500);
   assert.ok(frame.destroyed, "burnt down");
 
   // puddle

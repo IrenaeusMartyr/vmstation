@@ -174,7 +174,7 @@ class ThirteenlokoReagent extends EthanolReagent {
   override overdoseStart(M: Carbon): void {
     M.toChat(`<span class='userdanger'>Your entire body violently jitters as you start to feel queasy. You really shouldn't have drank all of that ${escapeHtml(this.name)}!</span>`);
     M.jitter(20);
-    M.stun(15);
+    M.stun(1500);
     super.overdoseStart(M);
   }
 
@@ -209,7 +209,7 @@ class ThirteenlokoReagent extends EthanolReagent {
     }
     if (prob(3) && M instanceof Carbon) {
       M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} starts having a seizure!</span>`, "<span class='userdanger'>You have a seizure!</span>");
-      M.unconscious(100);
+      M.unconscious(10000);
       M.jitter(350);
     }
     if (prob(1) && M instanceof Carbon) {
@@ -645,9 +645,9 @@ class AtomicbombReagent extends EthanolReagent {
     }
     M.slurring += 3;
     if (this.currentCycle >= 51 && this.currentCycle <= 200) {
-      M.sleeping(100);
+      M.sleeping(10000);
     } else if (this.currentCycle >= 201) {
-      M.adjustSleeping(40);
+      M.adjustSleeping(4000);
       M.adjustToxLoss(2, false);
     }
     super.onMobLife(M);

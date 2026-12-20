@@ -141,7 +141,7 @@ export class Hardsuit extends Clothing {
     this.helmet.suit = this;
   }
   override attackSelf(user: Mob): void {
-    user.changeNextMove(8); // CLICK_CD_MELEE
+    user.changeNextMove(800); // CLICK_CD_MELEE
     super.attackSelf(user);
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
@@ -269,7 +269,7 @@ export class SyndiHardsuitHelmet extends HardsuitHelmet {
     if (this.on) {
       suit.name = String(initial(suit.type, "name"));
       suit.desc = String(initial(suit.type, "desc"));
-      suit.slowdown = 1;
+      suit.slowdown = 100;
       suit.clothingFlags |= STOPSPRESSUREDAMAGE;
       suit.coldProtection |= BELOW_THE_NECK;
     } else {

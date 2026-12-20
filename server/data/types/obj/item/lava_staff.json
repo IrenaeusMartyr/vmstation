@@ -22,9 +22,9 @@
     "$type": "/turf/open/floor/plating/asteroid/basalt"
    },
    "resetString": "basalt",
-   "createCooldown": 100,
-   "createDelay": 30,
-   "resetCooldown": 50,
+   "createCooldown": 10000,
+   "createDelay": 3000,
+   "resetCooldown": 5000,
    "timer": 0
   },
   "parent": "/obj/item"

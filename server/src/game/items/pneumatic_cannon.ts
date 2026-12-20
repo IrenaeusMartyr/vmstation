@@ -145,7 +145,7 @@ export class PneumaticCannon extends Item {
     this.fireItems(T, user);
     if (this.pressureSetting >= 3 && user instanceof Carbon) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} is thrown down by the force of the cannon!</span>`, `<span class='userdanger'>${e(this.name)} slams into your shoulder, knocking you down!</span>`);
-      user.paralyze(60);
+      user.paralyze(6000);
     }
   }
   /** fire_items() */

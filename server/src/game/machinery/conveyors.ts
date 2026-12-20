@@ -88,7 +88,7 @@ export class Conveyor extends Machinery {
     if (!this.operating) return undefined;
     this.usePowerOnce(6);
     const affecting = (this.loc?.contents ?? []).filter((c): c is Movable => c !== this && c instanceof Movable);
-    this.addTimer(() => this.convey(affecting), 1);
+    this.addTimer(() => this.convey(affecting), 100);
     return undefined;
   }
   convey(affecting: Movable[]) {
@@ -120,7 +120,7 @@ export class Conveyor extends Machinery {
   }
   private async pryUp(user: Mob, I: Item) {
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} struggles to pry up ${escapeHtml(this.name)} with ${escapeHtml(I.name)}.</span>`, `<span class='notice'>You struggle to pry up ${escapeHtml(this.name)} with ${escapeHtml(I.name)}.</span>`);
-    if (await I.useTool(this, user, 40, 40)) {
+    if (await I.useTool(this, user, 4000, 40)) {
       if (!(this.stat & BROKEN)) {
         const C = world.spawn<ConveyorConstruct>("/obj/item/conveyor_construct", this.getTurf());
         C.mapId = conveyorId(this);

@@ -13,7 +13,7 @@ export class NightVision extends TargetedSpell {
   override type = `${SPELL}/targeted/night_vision`;
   override name = "Toggle Nightvision [ON]";
   override desc = "Toggle your nightvision mode.";
-  override chargeMax = 10;
+  override chargeMax = 1000;
   override clothesReq = false;
   override message = "<span class='notice'>You toggle your night vision!</span>";
   override range = -1;

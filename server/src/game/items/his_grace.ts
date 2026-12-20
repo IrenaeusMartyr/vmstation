@@ -120,7 +120,7 @@ export class HisGrace extends Item {
         master.emote("scream");
         removeStatus(master, HIS_GRACE_STATUS);
         this.itemFlags &= ~NODROP;
-        master.paralyze(60);
+        master.paralyze(6000);
         master.adjustBruteLoss(master.maxHealth);
         master.playSound("sound/effects/splat.ogg", 100, false);
       } else applyStatus(master, HIS_GRACE_STATUS);
@@ -276,7 +276,7 @@ world.events.on("movablePostThrow", (AM: Atom) => {
 defineStatus({
   id: HIS_GRACE_STATUS,
   duration: -1,
-  tickInterval: 4,
+  tickInterval: 400,
   alert: "his_grace",
   alertDesc: (s) => `His Grace hungers, and you must feed Him.<br><font size=3><b>Current Bloodthirst: ${Number(s.data.bloodlust ?? 0)}</b></font><br>Becomes undroppable at <b>${HIS_GRACE_FAMISHED}</b><br>Will consume you at <b>${HIS_GRACE_CONSUME_OWNER}</b>`,
   apply: (s) => {
@@ -315,7 +315,7 @@ defineStatus({
 defineStatus({
   id: HIS_WRATH_STATUS,
   duration: -1,
-  tickInterval: 4,
+  tickInterval: 400,
   alert: "his_wrath",
   tick: (s) => {
     if (s.owner.held.some((I) => I instanceof HisGrace)) {

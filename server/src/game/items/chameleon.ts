@@ -24,7 +24,7 @@ import { prompts } from "../input";
 import { pick } from "../util";
 import { addGpsComponent } from "../components/gps";
 
-const EMP_RANDOMISE_TIME = 300;
+const EMP_RANDOMISE_TIME = 30000;
 
 /** /datum/action/item_action: what every item action checks, and the item it's drawn as */
 abstract class ChameleonItemAction extends Action {

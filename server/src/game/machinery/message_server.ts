@@ -157,7 +157,7 @@ export class MessageServer extends Telecomms {
   /** null on the mapped preset: a random key is made at round start */
   decryptkey: string | null = "password";
   /** Initialize adds world.time to it, then it becomes 0 when that time has passed and the machine works (15 minutes) */
-  calibrating = 9000;
+  calibrating = 900000;
 
   override initialize() {
     super.initialize();
@@ -320,7 +320,7 @@ export class MessageMonitor extends Computer implements UIHost {
     this.addTimer(() => {
       this.emagged = false;
       updateUIs(this);
-    }, 100 * (this.linkedServer.decryptkey?.length ?? 8));
+    }, 10000 * (this.linkedServer.decryptkey?.length ?? 8));
     this.message = REBOOTMSG;
     return true;
   }
@@ -483,7 +483,7 @@ export class MessageMonitor extends Computer implements UIHost {
           if (!this.linkedServer || user.destroyed) return;
           this.bruteForce(user);
           updateUIs(this);
-        }, 100 * (this.linkedServer.decryptkey?.length ?? 0));
+        }, 10000 * (this.linkedServer.decryptkey?.length ?? 0));
         break;
       }
       case "delete_logs":

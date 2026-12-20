@@ -109,10 +109,10 @@ export class WabbajackAltar extends Table {
       L.addAtomColour("#800080", ColourPriority.Temporary);
       L.visibleMessage(`<span class='revennotice'>A strange purple glow wraps itself around ${e(L.name)} as ${pThey(L)} suddenly fall${pS(L)} unconscious.</span>`, `<span class='revendanger'>${e(this.desc ?? "")}</span>`);
       // Don't let them sit suround unconscious forever
-      this.addTimer(() => this.sleeperDreams(L), 100);
+      this.addTimer(() => this.sleeperDreams(L), 10000);
     }
     // Existing sleepers
-    for (const L of found) L.setSleeping(200);
+    for (const L of found) L.setSleeping(20000);
     // Missing sleepers
     for (const L of this.sleepers) {
       if (found.includes(L)) continue;
@@ -179,7 +179,7 @@ export class BarTable extends WoodTable {
   override crossed(AM: Movable, oldLoc: Atom | null) {
     if (AM instanceof Living && !this.isBarstaff(AM)) {
       // No climbing on the bar please
-      AM.paralyze(40);
+      AM.paralyze(4000);
       AM.throwAt(edgeTarget(this, this.bootDir), 5, 1, this);
       AM.toChat("<span class='notice'>No climbing on the bar please.</span>");
     } else super.crossed(AM, oldLoc);
@@ -195,7 +195,7 @@ export class BarTable extends WoodTable {
 // ---- the luxury shuttle's ticket booth ----
 
 /** LUXURY_MESSAGE_COOLDOWN */
-const LUXURY_MESSAGE_COOLDOWN = 100;
+const LUXURY_MESSAGE_COOLDOWN = 10000;
 
 const isCoin = (I: Atom) => I.isType("/obj/item/coin");
 const isSpaceCash = (I: Atom) => I.isType("/obj/item/stack/spacecash");

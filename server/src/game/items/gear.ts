@@ -42,7 +42,7 @@ export class MedicalStack extends Stack {
   healBrute = 0;
   healBurn = 0;
   stopBleeding = 0;
-  selfDelay = 50;
+  selfDelay = 5000;
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Living) || !target.canInject(user, true)) return;
     if (target === user) {
@@ -139,7 +139,7 @@ export class MedicalStack extends Stack {
 export class Extinguisher extends Item {
   override type = "/obj/item/extinguisher";
   maxWater = 50;
-  lastUse = 1;
+  lastUse = 100;
   chem = "/datum/reagent/water";
   safety = true;
   refilling = false;
@@ -211,7 +211,7 @@ export class Extinguisher extends Item {
     }
     if (this.safety) return;
     if (this.reagents.total < 1) return void user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
-    if (world.time < this.lastUse + 12) return;
+    if (world.time < this.lastUse + 1200) return;
     this.lastUse = world.time;
     this.playSound("sound/effects/extinguish.ogg", 75, true, -3);
     const from = this.getTurf();
@@ -219,7 +219,7 @@ export class Extinguisher extends Item {
     const B = user.buckledTo;
     if (B && !(B instanceof Mob) && !B.anchored) {
       const movementdirection = turnDir(direction, 180);
-      this.addTimer(() => this.moveChair(B, movementdirection), 1);
+      this.addTimer(() => this.moveChair(B, movementdirection), 100);
     } else newtonianMove(user, turnDir(direction, 180));
     // The turfs it can hit: the target and either side of it, two each side when precise
     const T = target.getTurf();
@@ -239,7 +239,7 @@ export class Extinguisher extends Item {
       W.reagents = R;
       this.reagents.transferTo(R, 1);
     }
-    this.addTimer(() => this.moveParticles(particles), 2);
+    this.addTimer(() => this.moveParticles(particles), 200);
   }
   /** move_particles(): each particle steps toward its tile, drenching everything there */
   moveParticles(particles: Map<WaterParticle, Turf | null>, repetition = 0) {
@@ -255,15 +255,15 @@ export class Extinguisher extends Item {
       }
       if (W.loc === myTarget) particles.delete(W);
     }
-    if (repetition < this.power) this.addTimer(() => this.moveParticles(particles, repetition + 1), 2);
+    if (repetition < this.power) this.addTimer(() => this.moveParticles(particles, repetition + 1), 200);
   }
   /** move_chair(): the spray rolls an unanchored chair back, slowing down */
   moveChair(B: Atom, movementdirection: number, repetition = 0) {
     (B as Atom & { step?(d: number): boolean }).step?.(movementdirection);
     let timerSeconds: number;
-    if (repetition <= 2) timerSeconds = 1;
-    else if (repetition <= 4) timerSeconds = 2;
-    else if (repetition <= 8) timerSeconds = 3;
+    if (repetition <= 2) timerSeconds = 100;
+    else if (repetition <= 4) timerSeconds = 200;
+    else if (repetition <= 8) timerSeconds = 300;
     else return;
     this.addTimer(() => this.moveChair(B, movementdirection, repetition + 1), timerSeconds);
   }
@@ -277,7 +277,7 @@ export class Extinguisher extends Item {
     if (this.loc !== user || !this.reagents.total) return;
     this.reagents.clear();
     const T = this.getTurf();
-    if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 100, 50);
+    if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 10000, 5000);
     user.visibleMessage(`${escapeHtml(user.name)} empties out ${escapeHtml(this.name)} onto the floor using the release valve.`, `<span class='info'>You quietly empty out ${escapeHtml(this.name)} using its release valve.</span>`);
   }
   /** attackby(): a robot arm makes a firebot assembly */
@@ -308,7 +308,7 @@ export class WaterParticle extends Effect {
   reagents: Reagents | null = null;
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.qdel(), 70);
+    this.addTimer(() => this.qdel(), 7000);
   }
   /** Move(): it runs out after fifteen moves, and never enters a wall */
   particleMove(newloc: Turf): boolean {
@@ -584,7 +584,7 @@ export class GoldenBikeHorn extends BikeHorn {
       if (M instanceof Human && M.canHear() && M.slots.ears?.isType("/obj/item/clothing/ears/earmuffs")) continue;
       M.emote("flip");
     }
-    this.flipCooldown = world.time + 7;
+    this.flipCooldown = world.time + 700;
   }
 }
 registerType("/obj/item/bikehorn/golden", GoldenBikeHorn);
@@ -858,7 +858,7 @@ export class Stethoscope extends Clothing {
       if (heart) pulse = heart.beating ? "a healthy" : "<span class='danger'>an unstable</span>";
       if (lungs) breath = target.failedLastBreath || target.losebreath ? "<span class='danger'>strained</span>" : "healthy";
     }
-    if (target.stat === Stat.Dead && heart && world.time - target.timeOfDeath < DEFIB_TIME_LIMIT * 10) pulse = "<span class='boldannounce'>a faint, fluttery</span>";
+    if (target.stat === Stat.Dead && heart && world.time - target.timeOfDeath < DEFIB_TIME_LIMIT * 1000) pulse = "<span class='boldannounce'>a faint, fluttery</span>";
     const diagnosis = user.zoneSelected === "chest" ? `You hear ${pulse} pulse and ${breath} respiration.` : `You faintly hear ${pulse} pulse.`;
     const where = `${e(this.name)} against ${e(target.name)}'s ${parseZone(user.zoneSelected)}`;
     user.visibleMessage(`${e(user.name)} places ${where} and listens attentively.`, `<span class='notice'>You place ${where}. ${diagnosis}</span>`);

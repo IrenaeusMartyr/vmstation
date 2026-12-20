@@ -6,7 +6,7 @@
    "icon": "icons/obj/machines/research.dmi",
    "iconState": "tdoppler",
    "density": true,
-   "cooldown": 10,
+   "cooldown": 1000,
    "nextAnnounce": 0,
    "integrated": false,
    "maxDist": 150,

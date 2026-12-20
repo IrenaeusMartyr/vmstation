@@ -16,7 +16,7 @@
    "freeExit": true,
    "biteSize": 15,
    "nutrientToMeat": 90,
-   "breakoutTime": 600,
+   "breakoutTime": 60000,
    "nextFact": 10
   },
   "parent": "/obj/machinery"

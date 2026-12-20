@@ -38,7 +38,7 @@ export class NukeCore extends Item {
     return super.attackBy(container, user);
   }
   process() {
-    if (this.cooldown < world.time - 60) {
+    if (this.cooldown < world.time - 6000) {
       this.cooldown = world.time;
       this.flick(this.pulseicon);
       radiationPulse(this, 400, 2);
@@ -69,7 +69,7 @@ export class NukeCoreContainer extends Item {
     this.iconState = "core_container_loaded";
     this.updateIcon();
     user.toChat("<span class='warning'>Container is sealing...</span>");
-    this.addTimer(() => this.seal(), 50);
+    this.addTimer(() => this.seal(), 5000);
     return true;
   }
   /** seal(): the core stops pulsing */
@@ -160,7 +160,7 @@ export class SupermatterContainer extends NukeCoreContainer {
     this.iconState = "core_container_loaded";
     this.updateIcon();
     user.toChat("<span class='warning'>Container is sealing...</span>");
-    this.addTimer(() => this.seal(), 50);
+    this.addTimer(() => this.seal(), 5000);
     return true;
   }
   override seal() {

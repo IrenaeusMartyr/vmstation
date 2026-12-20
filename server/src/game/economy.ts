@@ -18,7 +18,7 @@ import { SSticker } from "./ticker";
 import { playSoundLocal } from "../engine/sound";
 
 /** DUMPTIME: how long a CRAB-17 dump holds withdrawals */
-const DUMPTIME = 3000;
+const DUMPTIME = 300000;
 /** STARTING_PAYCHECKS */
 export const STARTING_PAYCHECKS = 5;
 const MAX_GRANT_CIV = 2500;
@@ -255,7 +255,7 @@ export function charge(card: { account: number | null } | null, amount: number, 
 
 class EconomySubsystem extends Subsystem {
   override name = "economy";
-  override wait = 3000;
+  override wait = 300000;
   override priority = 90;
   readonly roundstartPaychecks = 5;
   readonly budgetPool = 35000;

@@ -283,11 +283,11 @@ export class Canister extends PortableAtmospherics {
     if (this.starterTemp) air.temperature = this.starterTemp;
   }
   getTimeLeft() {
-    return this.timing ? Math.round(Math.max(0, this.valveTimer - world.time) / 10) : this.timerSet;
+    return this.timing ? Math.round(Math.max(0, this.valveTimer - world.time) / 1000) : this.timerSet;
   }
   setActive() {
     this.timing = !this.timing;
-    if (this.timing) this.valveTimer = world.time + this.timerSet * 10;
+    if (this.timing) this.valveTimer = world.time + this.timerSet * 1000;
     this.updateIcon();
   }
   private canOverlays: Overlay[] = [];
@@ -338,7 +338,7 @@ export class Canister extends PortableAtmospherics {
     if (this.stat & BROKEN) {
       if (!(I as Item & { toolStartCheck?(u: Mob, a: number): boolean }).toolStartCheck?.(user, 0) && !(I as Item & { isOn?(): boolean }).isOn?.()) return true;
       user.toChat(`<span class='notice'>You begin cutting ${e(this.name)} apart...</span>`);
-      if (await I.useTool(this, user, 30, 50)) this.deconstruct(true);
+      if (await I.useTool(this, user, 3000, 50)) this.deconstruct(true);
     } else user.toChat(`<span class='warning'>You cannot slice ${e(this.name)} apart when it isn't broken!</span>`);
     return true;
   }

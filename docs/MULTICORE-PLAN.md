@@ -132,8 +132,8 @@ Inside the tick, from a CPU profile:
   game. It is also done separately for each player, so it splits across cores cleanly.
 * **Most of it is repeated work.** The lighting block is rebuilt from the object graph for every player on
   every tick, whether or not anything in it changed.
-* **There is a stall every two seconds with nobody on.** `npcpool`, `machines` and `mobs` all wait 20
-  deciseconds, so they fire in the same tick: 259 + 41 + 10 ms on average at 0 players, and 369 ms at the p99.
+* **There is a stall every two seconds with nobody on.** `npcpool`, `machines` and `mobs` all wait 2
+  seconds, so they fire in the same tick: 259 + 41 + 10 ms on average at 0 players, and 369 ms at the p99.
 * **Atmospherics costs almost nothing on a quiet station**: 0.3%. A breach or a plasma fire was not measured.
 * **Booting is not a multicore problem.** It takes 40 to 45 s, and 76% of that is constructing atoms, which are
   game objects and have to be made on the game thread.

@@ -33,7 +33,7 @@ test("keycard authentication", async () => {
   assert.equal(b.eventSource, a, "other device lit up");
   b.uiAct(hop, "auth_swipe");
   assert.equal(security.level, "red");
-  await passTime(23);
+  await passTime(2300);
   assert.ok(!a.waiting && !b.eventSource, "reset after 2s");
   a.uiAct(cap, "emergency_maint");
   b.uiAct(hop, "auth_swipe");

@@ -138,7 +138,7 @@ export class SpellbookEntry {
   getInfo(): string {
     const S = this.spell();
     let dat = `<b>${e(S.name)}</b>`;
-    if (S.chargeType === "recharge") dat += ` Cooldown:${S.chargeMax / 10}`;
+    if (S.chargeType === "recharge") dat += ` Cooldown:${S.chargeMax / 1000}`;
     dat += ` Cost:${this.cost}<br>`;
     dat += `<i>${e(S.desc)}${e(this.desc)}</i><br>`;
     dat += `${S.clothesReq ? "Requires wizard garb." : "Can be cast without wizard garb."}<br>`;

@@ -94,9 +94,9 @@ async function customPortal(p: Player, s: PortalSettings) {
   if (!typeExists(s.typepath) || !s.typepath.startsWith("/mob/living")) return p.toChat(`Invalid path ${e(s.typepath)}`);
   if (s.announce) {
     soundToPlayingPlayers("sound/magic/lightning_chargeup.ogg");
-    await sleep(80);
+    await sleep(8000);
     priorityAnnounce(s.announcement.replace(/%STATION%/g, stationName()));
-    await sleep(20);
+    await sleep(2000);
     soundToPlayingPlayers("sound/magic/lightningbolt.ogg");
   }
   messageAdmins(`${p.userkey} has created a customized portal storm that will spawn ${s.portalnum} portals, each of them spawning ${s.amount} of ${s.typepath}`);
@@ -347,8 +347,8 @@ const SECRETS: Record<string, Secret> = {
     } else if (v === "Turn Off Summon Events") {
       SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Summon Events", "Disable"]);
       SSevents.wizardMode = false;
-      SSevents.frequencyLower = 5;
-      SSevents.frequencyUpper = 10;
+      SSevents.frequencyLower = 500;
+      SSevents.frequencyUpper = 1000;
     }
   } },
   onlyone: { label: "There can only be one!", rights: R_FUN, run: async (p) => {
@@ -415,9 +415,9 @@ const SECRETS: Record<string, Secret> = {
     messageAdmins(`${p.userkey} activated dorf mode`);
   } },
   customportal: { label: "Spawn a custom portal storm", rights: R_FUN, run: (p, v) => {
-    if (v === undefined) return prompt(p, "customportal", "Mob path, number per portal, number of portals, delay (ds), announce? e.g. /mob/living/simple_animal/hostile/poison/bees,1,10,50,yes");
+    if (v === undefined) return prompt(p, "customportal", "Mob path, number per portal, number of portals, delay (ms), announce? e.g. /mob/living/simple_animal/hostile/poison/bees,1,10,5000,yes");
     const [typepath, amount, portalnum, delay, ann] = v.split(",").map((x) => x.trim());
-    void customPortal(p, { typepath: typepath || "/mob/living/simple_animal/hostile/poison/bees", amount: Number(amount) || 1, portalnum: Number(portalnum) || 10, delay: Number(delay) || 50, announce: (ann ?? "yes").toLowerCase().startsWith("y"), announcement: "Massive bluespace anomaly detected en route to %STATION%. Brace for impact." });
+    void customPortal(p, { typepath: typepath || "/mob/living/simple_animal/hostile/poison/bees", amount: Number(amount) || 1, portalnum: Number(portalnum) || 10, delay: Number(delay) || 5000, announce: (ann ?? "yes").toLowerCase().startsWith("y"), announcement: "Massive bluespace anomaly detected en route to %STATION%. Brace for impact." });
   } },
   flipmovement: { label: "Flip client movement directions", rights: R_FUN, run: (p, v) => {
     if (!v) return ask(p, "flipmovement", "Flip all movement controls?", ["Yes", "Cancel"]);

@@ -247,7 +247,7 @@ export class WormholeProjector extends EnergyGun {
   /** create_portal() */
   createPortal(W: Projectile, target: Turf) {
     const P = world.spawn<Portal>("/obj/effect/portal", target);
-    P.setUp(this, 300, null, false, null, this.atmosLink);
+    P.setUp(this, 30000, null, false, null, this.atmosLink);
     if (W.isType("/obj/item/projectile/beam/wormhole/orange")) {
       this.pOrange?.qdel();
       this.pOrange = P;

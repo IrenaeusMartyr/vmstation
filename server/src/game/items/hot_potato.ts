@@ -22,8 +22,8 @@ export class HotPotato extends Item {
   iconOff = "potato";
   iconOn = "potato_active";
   activationTime = 0;
-  /** Deciseconds until it goes off */
-  timer = 600;
+  /** Milliseconds until it goes off */
+  timer = 60000;
   showTimer = false;
   reusable = false;
   /** Can't be let go of while primed */

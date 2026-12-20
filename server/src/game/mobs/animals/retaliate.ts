@@ -57,7 +57,7 @@ export class Clown extends RetaliateAnimal {
       const adjacent = T ? getAtmosAdjacentTurfs(T, true) : [];
       const type = pathOf(this.bananaType);
       if (type && adjacent.length) world.spawn(type, pick(adjacent));
-      this.bananaTime = world.time + rand(30, 60);
+      this.bananaTime = world.time + rand(30, 60) * 100;
     }
   }
 
@@ -76,7 +76,7 @@ export class LivingLube extends Clown {
   override life(seconds: number) {
     super.life(seconds);
     const OT = this.getTurf();
-    if (OT instanceof OpenTurf) OT.makeSlippery(TurfWet.Lube, 100);
+    if (OT instanceof OpenTurf) OT.makeSlippery(TurfWet.Lube, 10000);
   }
 }
 
@@ -148,13 +148,13 @@ class GooseVomitAction extends CooldownAction {
   override checkFlags = ActionCheck.Conscious;
   override buttonIconState = "vomit";
   override iconIcon = "icons/mob/animal";
-  override cooldownTime = 250;
+  override cooldownTime = 25000;
   override trigger(): boolean {
     if (!super.trigger()) return false;
     const vomit = this.owner;
     if (!(vomit instanceof GooseVomit)) return false;
     if (!vomit.vomiting) {
-      vomit.vomitPrestart(vomit.vomitTimeBonus + 25);
+      vomit.vomitPrestart(vomit.vomitTimeBonus + 2500);
       vomit.vomitCoefficient = 1;
       vomit.vomitTimeBonus = 0;
     }
@@ -201,7 +201,7 @@ export class GooseVomit extends Goose {
       tasty.forceMove(this);
       this.playSound("sound/items/eatfood.ogg", 70, true);
       this.vomitCoefficient += 3;
-      this.vomitTimeBonus += 2;
+      this.vomitTimeBonus += 200;
     } else this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} refuses to eat ${escapeHtml(tasty.name)}.</span>`);
   }
 
@@ -226,7 +226,7 @@ export class GooseVomit extends Goose {
     const destination = edgeTargetTurf(currentTurf, pick(ALL_DIRS));
     const throwRange = hard ? rand(2, 8) : 1;
     A.safeThrowAt(destination, throwRange, 2);
-    await new Promise<void>((r) => this.addTimer(r, 2));
+    await new Promise<void>((r) => this.addTimer(r, 200));
     if (this.destroyed || A.destroyed) return;
     currentTurf = A.getTurf();
     if (!currentTurf) return;
@@ -237,7 +237,7 @@ export class GooseVomit extends Goose {
   /** vomit_prestart(): 13 is the length of the vomit_start animation */
   vomitPrestart(duration: number) {
     this.flick("vomit_start");
-    this.addTimer(() => this.vomitStart(duration), 13);
+    this.addTimer(() => this.vomitStart(duration), 1300);
   }
 
   vomitStart(duration: number) {
@@ -252,7 +252,7 @@ export class GooseVomit extends Goose {
     for (const consumed of [...this.contents]) {
       if (!(consumed instanceof Food)) continue;
       void this.barfFood(consumed, true);
-      await new Promise<void>((r) => this.addTimer(r, 1));
+      await new Promise<void>((r) => this.addTimer(r, 100));
       if (this.destroyed) return;
     }
     this.vomitEnd();
@@ -280,11 +280,11 @@ export class GooseVomit extends Goose {
     while (!this.destroyed && currentTurf && currentTurf === this.getTurf()) {
       const tasty = currentTurf.contents.find((c) => c instanceof Food) as Food | undefined;
       if (tasty) this.feed(tasty);
-      await new Promise<void>((r) => this.addTimer(r, 2));
+      await new Promise<void>((r) => this.addTimer(r, 200));
     }
     if (this.destroyed) return;
     if (prob(this.vomitCoefficient * 0.2)) {
-      this.vomitPrestart(this.vomitTimeBonus + 25);
+      this.vomitPrestart(this.vomitTimeBonus + 2500);
       this.vomitCoefficient = 1;
       this.vomitTimeBonus = 0;
     }

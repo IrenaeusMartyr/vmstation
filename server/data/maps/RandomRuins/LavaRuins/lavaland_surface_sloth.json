@@ -12,28 +12,28 @@
     ],
     "c": [
       {"type": "/obj/item/paper/fluff/stations/lavaland/sloth/note"},
-      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 1000}},
       {"type": "/area/ruin/unpowered"}
     ],
     "d": [
-      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 1000}},
       {"type": "/area/ruin/unpowered"}
     ],
     "e": [
       {"type": "/obj/machinery/door/airlock/wood"},
-      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 1000}},
       {"type": "/area/ruin/unpowered"}
     ],
     "f": [
       {"type": "/obj/structure/table/wood"},
       {"type": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange"},
-      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 1000}},
       {"type": "/area/ruin/unpowered"}
     ],
     "g": [
       {"type": "/obj/structure/bed"},
       {"type": "/obj/item/bedsheet/brown"},
-      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 10}},
+      {"type": "/turf/open/floor/sepia", "vars": {"slowdown": 1000}},
       {"type": "/area/ruin/unpowered"}
     ]
   },

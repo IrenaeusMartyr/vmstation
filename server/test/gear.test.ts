@@ -29,9 +29,9 @@ test("gear", async () => {
   doc.putInHand(ext, doc.activeHand);
   ext.attackSelf(doc);
   // The spray has a 1.2 second cooldown from the start of the round
-  world.time = 1000;
+  world.time = 100000;
   ext.afterAttack(pat, doc, true);
-  await passTime(15);
+  await passTime(1500);
   assert.ok(!pat.onFire, "extinguished");
   doc.unequip(ext, true);
   doc.equipToSlot(world.spawn<any>("/obj/item/clothing/glasses/meson", floor), "glasses", true);

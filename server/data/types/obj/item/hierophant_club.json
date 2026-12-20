@@ -27,10 +27,10 @@
      "$type": "/datum/action/item_action/toggle_unfriendly_fire"
     }
    ],
-   "cooldownTime": 20,
-   "chaserCooldown": 81,
+   "cooldownTime": 2000,
+   "chaserCooldown": 8100,
    "chaserTimer": 0,
-   "chaserSpeed": 0.8,
+   "chaserSpeed": 80,
    "timer": 0,
    "blastRange": 13,
    "teleporting": false,

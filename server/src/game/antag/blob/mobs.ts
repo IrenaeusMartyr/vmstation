@@ -237,7 +237,7 @@ export class Blobbernaut extends BlobMob {
       // 2.5% of max health away from the blob or without a factory, 5% with neither
       for (let i = 0; i < damagesources; i++) this.adjustHealth(this.maxHealth * 0.025);
       // flick_overlay_view() of an image in the strain's complementary colour, over the naut (RESET_COLOR)
-      this.flickOverlay({ icon: "icons/mob/blob", state: "nautdamage", layer: 1, ...(this.overmind ? { color: this.overmind.blobstrain.complementaryColor } : {}) }, 8);
+      this.flickOverlay({ icon: "icons/mob/blob", state: "nautdamage", layer: 1, ...(this.overmind ? { color: this.overmind.blobstrain.complementaryColor } : {}) }, 800);
     }
   }
 

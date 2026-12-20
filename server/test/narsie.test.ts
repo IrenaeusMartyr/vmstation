@@ -64,7 +64,7 @@ test("nar'sie", async () => {
   her.move(1);
   assert.notEqual(her.getTurf(), before, "she moves");
   // The timeline runs: delta, lockdown, then the end after the cinematic, about two and a half minutes in all
-  for (let i = 0; i < 2500 && !ended; i++) await passTime(1);
+  for (let i = 0; i < 2500 && !ended; i++) await passTime(100);
   assert.ok(SSshuttle.lockdown && SSshuttle.hostileEnvironments.has(her), "the shuttle is locked down");
   assert.ok(ended.includes("cult wins"), `the round ended: ${ended}`);
   SSticker.endRound = end;

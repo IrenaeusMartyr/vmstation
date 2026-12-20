@@ -97,7 +97,7 @@ export class Camera extends Item {
   picturesMax = 10;
   picturesLeft = 10;
   on = true;
-  cooldown = 64;
+  cooldown = 6400;
   /** Don't take pictures while the last is still being made */
   blending = false;
   seeGhosts = CameraSeeGhosts.None;

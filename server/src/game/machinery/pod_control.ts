@@ -48,8 +48,8 @@ export class PodComputer extends Computer implements UIHost {
       }
       this.addTimer(() => {
         for (const d of this.inRange(PodDoor)) void d.close();
-      }, 50);
-    }, 20);
+      }, 5000);
+    }, 2000);
   }
   override attackHand(user: Mob) {
     if (!this.allowed(user)) {

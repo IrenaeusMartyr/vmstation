@@ -60,7 +60,7 @@ export class ApprenticeContract extends Item {
     if (!APPRENTICE_SCHOOLS[school] || this.polling) return;
     if (this.used) return user.toChat("You already used this contract!");
     this.polling = true;
-    const candidates = await pollGhostCandidates(`Do you want to play as a wizard's ${APPRENTICE_SCHOOLS[school].name.toLowerCase()} apprentice?`, SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, pollTime: 150 });
+    const candidates = await pollGhostCandidates(`Do you want to play as a wizard's ${APPRENTICE_SCHOOLS[school].name.toLowerCase()} apprentice?`, SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, pollTime: 15000 });
     this.polling = false;
     if (this.destroyed) return;
     if (this.used) return user.toChat("You already used this contract!");
@@ -225,7 +225,7 @@ async function bloodcrawlConsume(L: Living, victim: Living) {
   const sound = L instanceof SlaughterDemon ? L.feastSound : "sound/magic/demon_consume.ogg";
   for (let i = 1; i <= 3; i++) {
     L.getTurf()?.playSound(sound, 50, true);
-    await sleep(30);
+    await sleep(3000);
   }
   if (victim.destroyed) return false;
   if ((victim as Living & { reagents?: { amount(p: string): number } }).reagents?.amount("/datum/reagent/consumable/ethanol/devilskiss")) {
@@ -271,7 +271,7 @@ export function exitBloodEffect(L: Living, B?: Atom | null) {
   L.color = newcolor;
   L.addTimer(() => {
     if (L.color === newcolor) L.color = null;
-  }, 60);
+  }, 6000);
 }
 
 /** phasein(): out of a pool after a moment of bubbling */
@@ -281,7 +281,7 @@ export async function phasein(L: Living, B: Atom) {
     return false;
   }
   B.visibleMessage(`<span class='warning'>${e(B.name)} starts to bubble...</span>`);
-  if (!(await L.doAfter(20, B, { ignoreMove: true })) || B.destroyed) return false;
+  if (!(await L.doAfter(2000, B, { ignoreMove: true })) || B.destroyed) return false;
   L.forceMove(B.loc);
   L.visibleMessage(`<span class='warning'><B>${e(L.name)} rises out of the pool of blood!</B></span>`);
   exitBloodEffect(L, B);
@@ -323,7 +323,7 @@ export class SlaughterDemon extends HostileAnimal {
   phasedIn() {
     this.addMovespeedModifier("SLAUGHTER", -1);
     deltimer(this.speedTimer);
-    this.speedTimer = this.addTimer(() => this.removeMovespeedModifier("SLAUGHTER"), 60);
+    this.speedTimer = this.addTimer(() => this.removeMovespeedModifier("SLAUGHTER"), 6000);
   }
 }
 export class LaughterDemon extends SlaughterDemon {
@@ -379,7 +379,7 @@ export class DemonBottle extends Item {
   override async attackSelf(user: Mob) {
     if (!isStationLevel(user.z)) return user.toChat("<span class='warning'>You should probably wait until you reach the station.</span>");
     if (this.used) return;
-    const candidates = await pollGhostCandidates(`Do you want to play as a ${resolvedVars(this.demonType).name ?? this.demonName}?`, SpecialRole.Alien, { beSpecialFlag: SpecialRole.Alien, pollTime: 50 });
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${resolvedVars(this.demonType).name ?? this.demonName}?`, SpecialRole.Alien, { beSpecialFlag: SpecialRole.Alien, pollTime: 5000 });
     if (!candidates.length) return user.toChat("<span class='warning'>You can't seem to work up the nerve to shatter the bottle! Perhaps you should try again later.</span>");
     if (this.used || this.destroyed) return;
     this.used = true;

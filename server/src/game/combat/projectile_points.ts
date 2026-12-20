@@ -198,7 +198,7 @@ export class ProjectileLighting extends Effect {
 }
 
 /** generate_tracer_between_points(): do not pass z-crossing points as that will not be properly supported! */
-export function generateTracerBetweenPoints(starting: Point, ending: Point, beamType: string, color: string | null, qdelIn = 5, lightRange = 2, lightColorOverride: string | null = null, lightIntensity = 1, instanceKey = ""): ProjectileEffect | null {
+export function generateTracerBetweenPoints(starting: Point, ending: Point, beamType: string, color: string | null, qdelIn = 500, lightRange = 2, lightColorOverride: string | null = null, lightIntensity = 1, instanceKey = ""): ProjectileEffect | null {
   const midpoint = pointMidpointPoints(starting, ending);
   const PB = world.spawn<ProjectileEffect>(beamType, null);
   if (lightColorOverride === null) lightColorOverride = color;
@@ -211,7 +211,7 @@ export function generateTracerBetweenPoints(starting: Point, ending: Point, beam
         if (T.contents.some((PL) => PL instanceof ProjectileLighting && PL.owner === instanceKey)) continue;
         const PL = world.spawn<ProjectileLighting>("/obj/effect/projectile_lighting", T);
         PL.setup(lightColorOverride, lightRange, lightIntensity, instanceKey);
-        PL.addTimer(() => PL.qdel(), qdelIn > 0 ? qdelIn : 5);
+        PL.addTimer(() => PL.qdel(), qdelIn > 0 ? qdelIn : 500);
       }
     }
   }

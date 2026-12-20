@@ -131,7 +131,7 @@ export class ShuttleScrambler extends Machinery {
     user.toChat("<span class='warning'>The scrambling signal can be now tracked by GPS.</span>");
     this.updateIcon();
     priorityAnnounce("Data theft signal detected, source registered on local gps units.");
-    this.addTimer(() => this.siphon(), 20);
+    this.addTimer(() => this.siphon(), 2000);
   }
   toggleOff() {
     clearTradeBlockade(this);
@@ -141,7 +141,7 @@ export class ShuttleScrambler extends Machinery {
   /** process(): drain the cargo budget and fry the research servers, while we're parked at the station */
   siphon() {
     if (!this.active || this.destroyed) return;
-    this.addTimer(() => this.siphon(), 20);
+    this.addTimer(() => this.siphon(), 2000);
     if (!world.levelsWithTrait("station").some((l) => l.z === this.z)) return;
     const s = Math.min(departmentBudgets.CAR, this.siphonPerTick);
     departmentBudgets.CAR -= s;
@@ -174,7 +174,7 @@ registerUI("scrambler", (p, _a, params) => {
 export class LootLocator extends Machinery {
   override type = "/obj/machinery/loot_locator";
   override density = true;
-  cooldown = 300;
+  cooldown = 30000;
   nextUse = 0;
   override attackHand(user: Mob) {
     if (world.time <= this.nextUse) return user.toChat(`<span class='warning'>${e(this.name)} is recharging.</span>`), true;
@@ -222,7 +222,7 @@ export class PiratePadControl extends Computer {
   uiSize: [number, number] = [300, 500];
   statusReport = "Idle";
   pad: PiratePad | null = null;
-  warmupTime = 100;
+  warmupTime = 10000;
   sending = false;
   points = 0;
   /** total_report: everything sold so far, for the round end loot listing */
@@ -232,7 +232,7 @@ export class PiratePadControl extends Computer {
     // LateInitialize(): the pad in range
     this.addTimer(() => {
       if (!this.pad) this.pad = [...world.inRange(this, 4)].find((a): a is PiratePad => a instanceof PiratePad) ?? null;
-    }, 1);
+    }, 100);
   }
   override attackHand(user: Mob) {
     openUI(user, this);

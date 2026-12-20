@@ -59,10 +59,10 @@ test("mob movement", async () => {
   A.setLoc(at(0), false);
   // Incapacitated in someone's grip, the step is lost for a second
   B.startPulling(A);
-  A.paralyze(50);
+  A.paralyze(5000);
   walk(A, NORTH);
   assert.equal(where(A), "0,0");
-  assert.ok(A.nextStep - world.time > 9);
+  assert.ok(A.nextStep - world.time > 900);
   B.stopPulling();
   A.paralyzedUntil = 0;
   A.updateMobility();

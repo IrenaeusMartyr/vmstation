@@ -2,7 +2,7 @@
  "/datum/round_event_control": {
   "vars": {
    "weight": 10,
-   "earliestStart": 12000,
+   "earliestStart": 1200000,
    "minPlayers": 0,
    "occurrences": 0,
    "maxOccurrences": 20,
@@ -120,7 +120,7 @@
    },
    "maxOccurrences": 1,
    "weight": 1,
-   "earliestStart": 3000
+   "earliestStart": 300000
   },
   "parent": "/datum/round_event_control"
  },
@@ -191,7 +191,7 @@
    },
    "weight": 15,
    "minPlayers": 2,
-   "earliestStart": 6000,
+   "earliestStart": 600000,
    "maxOccurrences": 6
   },
   "parent": "/datum/round_event_control"
@@ -247,7 +247,7 @@
    "typepath": {
     "$type": "/datum/round_event/electrical_storm"
    },
-   "earliestStart": 6000,
+   "earliestStart": 600000,
    "minPlayers": 15,
    "weight": 20,
    "alertObservers": 0
@@ -283,7 +283,7 @@
    },
    "maxOccurrences": 1,
    "minPlayers": 20,
-   "earliestStart": 18000,
+   "earliestStart": 1800000,
    "gamemodeBlacklist": [
     "nuclear"
    ]
@@ -332,7 +332,7 @@
    },
    "maxOccurrences": 3,
    "weight": 20,
-   "earliestStart": 10
+   "earliestStart": 1000
   },
   "parent": "/datum/round_event_control"
  },
@@ -379,7 +379,7 @@
    "weight": 4,
    "minPlayers": 15,
    "maxOccurrences": 3,
-   "earliestStart": 15000
+   "earliestStart": 1500000
   },
   "parent": "/datum/round_event_control"
  },
@@ -392,7 +392,7 @@
    "weight": 7,
    "minPlayers": 25,
    "maxOccurrences": 3,
-   "earliestStart": 27000
+   "earliestStart": 2700000
   },
   "parent": "/datum/round_event_control/meteor_wave"
  },
@@ -426,7 +426,7 @@
    "weight": 5,
    "minPlayers": 20,
    "maxOccurrences": 3,
-   "earliestStart": 21000
+   "earliestStart": 2100000
   },
   "parent": "/datum/round_event_control/meteor_wave"
  },
@@ -469,7 +469,7 @@
     "$type": "/datum/round_event/ghost_role/ninja"
    },
    "maxOccurrences": 1,
-   "earliestStart": 24000,
+   "earliestStart": 2400000,
    "minPlayers": 15
   },
   "parent": "/datum/round_event_control"
@@ -505,7 +505,7 @@
    "weight": 8,
    "maxOccurrences": 1,
    "minPlayers": 10,
-   "earliestStart": 18000,
+   "earliestStart": 1800000,
    "gamemodeBlacklist": [
     "nuclear"
    ]
@@ -531,7 +531,7 @@
    },
    "weight": 2,
    "minPlayers": 15,
-   "earliestStart": 18000
+   "earliestStart": 1800000
   },
   "parent": "/datum/round_event_control"
  },
@@ -601,7 +601,7 @@
    },
    "weight": 20,
    "maxOccurrences": 1,
-   "earliestStart": 18000
+   "earliestStart": 1800000
   },
   "parent": "/datum/round_event_control"
  },
@@ -644,7 +644,7 @@
     "$type": "/datum/round_event/shuttle_loan"
    },
    "maxOccurrences": 1,
-   "earliestStart": 4200
+   "earliestStart": 420000
   },
   "parent": "/datum/round_event_control"
  },
@@ -656,7 +656,7 @@
    },
    "weight": 1,
    "maxOccurrences": 1,
-   "earliestStart": 36000,
+   "earliestStart": 3600000,
    "minPlayers": 20
   },
   "parent": "/datum/round_event_control"
@@ -669,7 +669,7 @@
    },
    "maxOccurrences": 1,
    "weight": 8,
-   "earliestStart": 42000,
+   "earliestStart": 4200000,
    "minPlayers": 20
   },
   "parent": "/datum/round_event_control"
@@ -707,7 +707,7 @@
    },
    "weight": 7,
    "maxOccurrences": 1,
-   "earliestStart": 18000,
+   "earliestStart": 1800000,
    "minPlayers": 15
   },
   "parent": "/datum/round_event_control"
@@ -732,7 +732,7 @@
    },
    "weight": 20,
    "maxOccurrences": 4,
-   "earliestStart": 6000,
+   "earliestStart": 600000,
    "minPlayers": 10
   },
   "parent": "/datum/round_event_control"
@@ -794,7 +794,7 @@
    "weight": 2,
    "minPlayers": 35,
    "maxOccurrences": 1,
-   "earliestStart": 27000
+   "earliestStart": 2700000
   },
   "parent": "/datum/round_event_control/vent_clog"
  },
@@ -817,7 +817,7 @@
    "weight": 4,
    "minPlayers": 25,
    "maxOccurrences": 1,
-   "earliestStart": 21000
+   "earliestStart": 2100000
   },
   "parent": "/datum/round_event_control/vent_clog"
  },

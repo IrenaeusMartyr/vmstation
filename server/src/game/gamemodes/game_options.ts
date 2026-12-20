@@ -56,10 +56,11 @@ export interface GameModeOptions {
   emojis: boolean;
   /** DAMAGE_MULTIPLIER: scales healing over time, such as a cloning pod's */
   damageMultiplier: number;
-  /** RUN_DELAY and WALK_DELAY: every mob's movement delay before its own modifiers */
+  /** RUN_DELAY and WALK_DELAY: every mob's movement delay before its own modifiers, in milliseconds (the file has
+   *  the original's deciseconds) */
   runDelay: number;
   walkDelay: number;
-  /** MULTIPLICATIVE_MOVESPEED: a type (with its subtypes) to what is added to its movement delay; later entries win */
+  /** MULTIPLICATIVE_MOVESPEED: a type (with its subtypes) to the milliseconds added to its movement delay; later entries win */
   multiplicativeMovespeed: [string, number][];
   /** REVIVAL_CLONING: cloning consoles can bring back the dead, not only grow empty bodies */
   revivalCloning: boolean;
@@ -137,6 +138,10 @@ function defaults(): GameModeOptions {
 }
 
 /** Parses the text of a game_options.txt */
+/** game_options.txt is the original's, its times in deciseconds; the port keeps milliseconds */
+const DS_TO_MS = 100;
+const DECISECOND_KEYS = new Set(["RUN_DELAY", "WALK_DELAY"]);
+
 export function parseGameOptions(text: string): GameModeOptions {
   const options = defaults();
   const numbers: Partial<Record<string, keyof GameModeOptions>> = {
@@ -197,7 +202,7 @@ export function parseGameOptions(text: string): GameModeOptions {
         if (tag) options.midroundAntag.add(tag);
         continue;
       case "MULTIPLICATIVE_MOVESPEED":
-        if (tag) options.multiplicativeMovespeed.push([tag, Number(rest[1]) || 0]);
+        if (tag) options.multiplicativeMovespeed.push([tag, (Number(rest[1]) || 0) * DS_TO_MS]);
         continue;
       case "MIN_POP":
         if (tag) options.minPop.set(tag, Number(rest[1]) || 0);
@@ -218,7 +223,7 @@ export function parseGameOptions(text: string): GameModeOptions {
     const numberKey = numbers[upper];
     if (numberKey && rest.length) {
       const value = Number(rest[0]);
-      if (Number.isFinite(value)) (options[numberKey] as number) = value;
+      if (Number.isFinite(value)) (options[numberKey] as number) = DECISECOND_KEYS.has(upper) ? value * DS_TO_MS : value;
       continue;
     }
     const flagKey = flags[upper];

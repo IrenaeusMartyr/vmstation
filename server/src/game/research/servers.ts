@@ -33,7 +33,7 @@ export class RndServer extends RndMachine implements ResearchMiner {
   currentTemp = 0;
   heatGen = 100;
   heatingPower = 40000;
-  delay = 5;
+  delay = 500;
   tempToleranceLow = 0;
   tempToleranceHigh = T20C;
   /** 1 = -1 points per degree above high tolerance. 0.5 = -0.5 points per degree above high tolerance. */
@@ -86,7 +86,7 @@ export class RndServer extends RndMachine implements ResearchMiner {
   override empAct(severity: number) {
     super.empAct(severity);
     this.stat |= EMPED;
-    this.addTimer(() => this.unemp(), 600);
+    this.addTimer(() => this.unemp(), 60000);
     this.refreshWorking();
   }
 

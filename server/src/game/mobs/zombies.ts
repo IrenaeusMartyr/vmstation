@@ -21,7 +21,7 @@ import { Reagent, ReagentMethod, registerReagent } from "../reagents/reagent";
 import { pick, prob, rand, pThey, pTheir } from "../util";
 
 /** After taking damage, how long it takes for automatic regeneration to begin */
-const REGENERATION_DELAY = 60;
+const REGENERATION_DELAY = 6000;
 const SPOOKS = ["sound/hallucinations/growl1.ogg", "sound/hallucinations/growl2.ogg", "sound/hallucinations/growl3.ogg", "sound/hallucinations/veryfar_noise.ogg", "sound/hallucinations/wail.ogg"];
 
 // ---- the romerol tumour (zombie/organs.dm) ----
@@ -35,10 +35,10 @@ export class ZombieInfection extends Organ {
   override zone = "head";
   causesDamage = true;
   oldSpecies = "/datum/species/human";
-  livingTransformationTime = 30;
+  livingTransformationTime = 3000;
   convertsLiving = false;
-  reviveTimeMin = 450;
-  reviveTimeMax = 700;
+  reviveTimeMin = 45000;
+  reviveTimeMax = 70000;
   timerId: TimerId | null = null;
   override initialize() {
     super.initialize();
@@ -165,7 +165,7 @@ export class InfectiousZombieSpecies extends ZombieSpecies {
     return false;
   }
   override specStun(_H: Human, amount: number): number {
-    return Math.min(20, amount);
+    return Math.min(2000, amount);
   }
   override applyDamage(damage: number, damagetype: DamageKind = "brute", defZone: string | Bodypart | null = null, blocked = 0, H: Human, forced = false, spreadDamage = false): boolean {
     const r = super.applyDamage(damage, damagetype, defZone, blocked, H, forced, spreadDamage);

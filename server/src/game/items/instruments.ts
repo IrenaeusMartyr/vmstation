@@ -27,8 +27,8 @@ import { fullyReplaceCharacterName, MAX_NAME_LEN } from "../mobs/naming";
 import { playSoundLocal } from "../../engine/sound";
 
 const e = escapeHtml;
-/** MUSICIAN_HEARCHECK_MINDELAY: deciseconds between working out who can hear the instrument */
-const MUSICIAN_HEARCHECK_MINDELAY = 4;
+/** MUSICIAN_HEARCHECK_MINDELAY: milliseconds between working out who can hear the instrument */
+const MUSICIAN_HEARCHECK_MINDELAY = 400;
 /** MUSIC_MAXLINES and MUSIC_MAXLINECHARS */
 const MUSIC_MAXLINES = 300;
 const MUSIC_MAXLINECHARS = 50;
@@ -41,7 +41,7 @@ export class Song {
   name = "Untitled";
   lines: string[] = [];
   /** delay between notes */
-  tempo = 5;
+  tempo = 500;
   /** if we're playing */
   playing = false;
   /** if help is open */
@@ -219,7 +219,7 @@ export class Song {
       if (this.lines[0].slice(0, 5) === "BPM: ") {
         this.tempo = this.sanitizeTempo(600 / Number(this.lines[0].slice(5)));
         this.lines.splice(0, 1);
-      } else this.tempo = this.sanitizeTempo(5); // default 120 BPM
+      } else this.tempo = this.sanitizeTempo(500); // default 120 BPM
       if (this.lines.length > MUSIC_MAXLINES) {
         usr.toChat("Too many lines!");
         this.lines.splice(MUSIC_MAXLINES);
@@ -248,7 +248,7 @@ export class Song {
     const num = (k: string) => Number(href[k]);
     if (href.newsong) {
       this.lines = [];
-      this.tempo = this.sanitizeTempo(5); // default 120 BPM
+      this.tempo = this.sanitizeTempo(500); // default 120 BPM
       this.name = "";
     } else if (href.import) {
       let t = "";
@@ -366,7 +366,7 @@ export class Piano extends Structure implements UIHost {
     openUI(user, this);
   }
   override async wrenchAct(user: Mob, I: Item) {
-    await this.defaultUnfastenWrench(user, I, 40);
+    await this.defaultUnfastenWrench(user, I, 4000);
     return true;
   }
   uiTitle() {
@@ -545,7 +545,7 @@ class Spooky {
       // zombies can't resist the doot
       if (speciesIs(C, "zombie")) {
         C.adjustStaminaLoss(25);
-        C.paralyze(15);
+        C.paralyze(1500);
       }
       C.jitter(35);
       C.stuttering = 20;
@@ -562,7 +562,7 @@ class Spooky {
 
   spectralChange(H: Human) {
     if (H.getStaminaLoss() <= 95 || BONELESS.some((id) => speciesIs(H, id))) return;
-    H.paralyze(20);
+    H.paralyze(2000);
     H.setSpecies("skeleton");
     H.visibleMessage(`<span class='warning'>${e(H.name)} has given up on life as a mortal.</span>`);
     const T = H.getTurf();
@@ -604,8 +604,8 @@ const SPECTRAL_NOTES: Record<string, string> = {
 /** good_music: six seconds of calm, refreshed by every note */
 defineStatus({
   id: "good_music",
-  duration: 60,
-  tickInterval: 10,
+  duration: 6000,
+  tickInterval: 1000,
   statusType: "refresh",
   tick: (s) => {
     const o = s.owner;

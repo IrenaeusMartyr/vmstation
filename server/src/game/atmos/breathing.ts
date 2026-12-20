@@ -249,10 +249,10 @@ function carbonCheckBreath(C: Carbon, breath: GasMixture | null) {
   // Carbon dioxide
   if (CO2pp > safeCo2Max) {
     if (!C.co2overloadtime) C.co2overloadtime = world.time;
-    else if (world.time - C.co2overloadtime > 120) {
-      C.unconscious(60);
+    else if (world.time - C.co2overloadtime > 12000) {
+      C.unconscious(6000);
       C.adjustOxyLoss(3);
-      if (world.time - C.co2overloadtime > 300) C.adjustOxyLoss(8);
+      if (world.time - C.co2overloadtime > 30000) C.adjustOxyLoss(8);
     }
     if (prob(20)) C.emote("cough");
   } else C.co2overloadtime = 0;
@@ -266,8 +266,8 @@ function carbonCheckBreath(C: Carbon, breath: GasMixture | null) {
   if (breath.get("n2o")) {
     const SApp = pp("n2o");
     if (SApp > SAParaMin) {
-      C.unconscious(60);
-      if (SApp > SASleepMin) C.sleeping(Math.max(C.amountSleeping() + 40, 200));
+      C.unconscious(6000);
+      if (SApp > SASleepMin) C.sleeping(Math.max(C.amountSleeping() + 4000, 20000));
     } else if (SApp > 0.01) {
       if (prob(20)) C.emote(prob(50) ? "giggle" : "laugh");
       addMoodEvent(C, "chemical_euphoria", "/datum/mood_event/chemical_euphoria");

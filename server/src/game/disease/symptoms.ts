@@ -186,9 +186,9 @@ class Cough extends Symptom {
     }
     if (this.power >= 2 && prob(10)) {
       danger(M, ["You have a coughing fit!", "You can't stop coughing!"]);
-      M.immobilize(20);
+      M.immobilize(2000);
       M.emote("cough");
-      for (const ds of [6, 12, 18]) M.addTimer(() => M.emote("cough"), ds);
+      for (const ms of [600, 1200, 1800]) M.addTimer(() => M.emote("cough"), ms);
     }
     if (this.infective && canSpreadAirborneDisease(M)) A.spread(1);
     return true;
@@ -559,7 +559,7 @@ class Headache extends Symptom {
     }
     if (this.power >= 3 && A.stage >= 5) {
       danger(M, ["Your head hurts!", "You feel a burning knife inside your brain!", "A wave of pain fills your head!"]);
-      M.stun(35);
+      M.stun(3500);
     }
     return true;
   }
@@ -702,7 +702,7 @@ class MetabolicBoost extends Heal {
     C.reagents.metabolize(C, true);
     if (this.tripleMetabolism) C.reagents.metabolize(C, true);
     if (C instanceof Human) {
-      C.overeatduration = Math.max(C.overeatduration - 2, 0);
+      C.overeatduration = Math.max(C.overeatduration - 200, 0);
       // Hunger depletes ten times as fast
       C.nutrition = Math.max(0, C.nutrition - (9 - (this.reducedHunger ? 5 : 0)) * 0.1);
     }
@@ -755,7 +755,7 @@ class RegenerativeComa extends Heal {
     if (M.getBruteLoss() + M.getFireLoss() >= 70 && !this.activeComa) {
       M.toChat("<span class='warning'>You feel yourself slip into a regenerative coma...</span>");
       this.activeComa = true;
-      M.addTimer(() => this.coma(M), 60);
+      M.addTimer(() => this.coma(M), 6000);
     }
     return 0;
   }
@@ -764,7 +764,7 @@ class RegenerativeComa extends Heal {
     M.fakedeath("regenerative_coma");
     M.updateStat();
     M.updateMobility();
-    M.addTimer(() => this.uncoma(M), 300);
+    M.addTimer(() => this.uncoma(M), 30000);
   }
   uncoma(M: Living) {
     if (!this.activeComa) return;
@@ -961,7 +961,7 @@ class Narcolepsy extends Symptom {
     // This part runs every tick, before the delay check
     if (this.sleepLevel >= 10 && this.sleepLevel < 20) M.drowsyness += 1;
     else if (this.sleepLevel >= 20) {
-      M.sleeping(30);
+      M.sleeping(3000);
       this.sleepLevel = 0;
       this.sleepyTicks = 0;
     }
@@ -1118,12 +1118,12 @@ class Shedding extends Symptom {
       if (A.stage === 3 || A.stage === 4) {
         if (H.hairStyle !== "Bald" && H.hairStyle !== "Balding Hair") {
           H.toChat("<span class='warning'>Your hair starts to fall out in clumps...</span>");
-          H.addTimer(() => this.shed(H, false), 50);
+          H.addTimer(() => this.shed(H, false), 5000);
         }
       } else if (A.stage === 5) {
         if (H.facialHairStyle !== "Shaved" || H.hairStyle !== "Bald") {
           H.toChat("<span class='warning'>Your hair starts to fall out in clumps...</span>");
-          H.addTimer(() => this.shed(H, true), 50);
+          H.addTimer(() => this.shed(H, true), 5000);
         }
       }
     }
@@ -1369,7 +1369,7 @@ class WeightLoss extends Symptom {
     } else {
       M.toChat(`<span class='warning'><i>${pick(["So hungry...", "You'd kill someone for a bite of food...", "Hunger cramps seize you..."])}</i></span>`);
       if (M instanceof Human) {
-        M.overeatduration = Math.max(M.overeatduration - 100, 0);
+        M.overeatduration = Math.max(M.overeatduration - 10000, 0);
         M.nutrition = Math.max(0, M.nutrition - 100);
       }
     }

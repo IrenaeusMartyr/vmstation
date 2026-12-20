@@ -111,7 +111,7 @@
   "vars": {
    "name": "photon projector",
    "desc": "A high-powered photon projector implant normally used for lighting purposes, but also doubles as a flashbulb weapon. Self-repair protocols fix the flashbulb if it ever burns out.",
-   "flashcd": 20,
+   "flashcd": 2000,
    "overheat": 0,
    "I": null
   },
@@ -130,7 +130,7 @@
    "desc": "A modified flash device, programmed to emit a sequence of subliminal flashes that can send a vulnerable target into a hypnotic trance.",
    "flashingOverlay": "flash-hypno",
    "lightColor": "#E17DE1",
-   "cooldown": 20
+   "cooldown": 2000
   },
   "parent": "/obj/item/assembly/flash"
  },

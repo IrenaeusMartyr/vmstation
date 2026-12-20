@@ -13,7 +13,7 @@
     "$type": "/obj/item/circuitboard/machine/harvester"
    },
    "lightColor": "#6496FA",
-   "interval": 20,
+   "interval": 2000,
    "harvesting": false,
    "operationOrder": [],
    "allowClothing": false,

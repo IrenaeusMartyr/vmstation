@@ -41,7 +41,7 @@ test("space ninja", async () => {
   assert.ok(chat.at(-1)!.includes("suit offline"), "nothing works offline");
 
   // Initializing locks the suit on; the first line comes at once
-  suit.sDelay = 1;
+  suit.sDelay = 100;
   chat.length = 0;
   await suit.toggleOnOff();
   assert.ok(chat[0].includes("Now initializing..."));

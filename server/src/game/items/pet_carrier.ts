@@ -78,7 +78,7 @@ export class PetCarrier extends Item {
     if (this.full()) return user.toChat(`<span class='warning'>${e(this.name)} is already carrying too much!</span>`);
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts loading ${e(target.name)} into ${e(this.name)}.</span>`, `<span class='notice'>You start loading ${e(target.name)} into ${e(this.name)}...</span>`);
     target.toChat(`<span class='userdanger'>${e(user.name)} starts loading you into their ${e(this.name)}!</span>`);
-    if (!(await user.doMob(target, 30))) return;
+    if (!(await user.doMob(target, 3000))) return;
     if (target.loc === this) return;
     if (this.full()) return user.toChat(`<span class='warning'>${e(this.name)} is already carrying too much!</span>`);
     user.visibleMessage(`<span class='notice'>${e(user.name)} loads ${e(target.name)} into ${e(this.name)}!</span>`, `<span class='notice'>You load ${e(target.name)} into ${e(this.name)}.</span>`);
@@ -95,7 +95,7 @@ export class PetCarrier extends Item {
   }
   /** relaymove(): out of an open door, or push an unlocked one open */
   relaymove(user: Mob, _dir: number) {
-    if (!(user instanceof Living)) return 5;
+    if (!(user instanceof Living)) return 500;
     const where = this.loc ?? this;
     if (this.open) {
       where.visibleMessage?.(`<span class='notice'>${e(user.name)} climbs out of ${e(this.name)}!</span>`);
@@ -106,7 +106,7 @@ export class PetCarrier extends Item {
       this.open = true;
       this.updateIcon();
     } else if (user.client) void this.containerResist(user);
-    return 5;
+    return 500;
   }
   resisting = new WeakSet<Living>();
   /** container_resist() */
@@ -119,7 +119,7 @@ export class PetCarrier extends Item {
       if (user.mobSize <= MOB_SIZE_SMALL) {
         user.toChat(`<span class='notice'>You poke a limb through ${e(this.name)}'s bars and start fumbling for the lock switch... (This will take some time.)</span>`);
         if (where instanceof Living) where.toChat(`<span class='warning'>You see ${e(user.name)} reach through the bars and fumble for the lock switch!</span>`);
-        if (!(await user.doAfter(rand(300, 400), user)) || !stillIn()) return;
+        if (!(await user.doAfter(rand(300, 400) * 100, user)) || !stillIn()) return;
         where.visibleMessage?.(`<span class='warning'>${e(user.name)} flips the lock switch on ${e(this.name)} by reaching through!</span>`);
         user.toChat("<span class='boldannounce'>Bingo! The lock pops open!</span>");
         this.locked = false;
@@ -128,7 +128,7 @@ export class PetCarrier extends Item {
       } else {
         where.visibleMessage?.(`<span class='warning'>${e(this.name)} starts rattling as something pushes against the door!</span>`);
         user.toChat(`<span class='notice'>You start pushing out of ${e(this.name)}... (This will take about 20 seconds.)</span>`);
-        if (!(await user.doAfter(200, user)) || !stillIn()) return;
+        if (!(await user.doAfter(20000, user)) || !stillIn()) return;
         where.visibleMessage?.(`<span class='warning'>${e(user.name)} shoves out of ${e(this.name)}!</span>`);
         user.toChat(`<span class='notice'>You shove open ${e(this.name)}'s door against the lock's resistance and fall out!</span>`);
         this.locked = false;

@@ -40,7 +40,7 @@ export class AuguryAction extends InnateAction {
 
 class AugurySubsystem extends Subsystem {
   override name = "augury";
-  override wait = 20;
+  override wait = 2000;
   readonly watchers = new Set<Observer>();
   /** Each threat, and how much of one it is */
   readonly doombringers = new Map<Movable, number>();

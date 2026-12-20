@@ -16,11 +16,11 @@ import { doSparks } from "../../effects/effects";
 import { pick, prob } from "../../util";
 
 /** Time between idle speeches */
-const SPEECH_INTERVAL = 300;
+const SPEECH_INTERVAL = 30000;
 /** Time between "fire detected" callouts */
-const DETECTED_VOICE_INTERVAL = 300;
+const DETECTED_VOICE_INTERVAL = 30000;
 /** Time between deployments of firefighting foam */
-const FOAM_INTERVAL = 50;
+const FOAM_INTERVAL = 5000;
 const T0C = 273.15;
 const BODYTEMP_COLD_DAMAGE_LIMIT = 310.15 - 50;
 
@@ -297,7 +297,7 @@ export class Firebot extends Bot {
     const Tsec = this.getTurf();
     world.spawn("/obj/item/assembly/prox_sensor", Tsec);
     world.spawn("/obj/item/clothing/head/hardhat/red", Tsec);
-    if (Tsec instanceof OpenTurf) Tsec.makeSlippery(TurfWet.Water, 100, 50);
+    if (Tsec instanceof OpenTurf) Tsec.makeSlippery(TurfWet.Water, 10000, 5000);
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
     doSparks(3, true, this);
     super.explode();

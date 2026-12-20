@@ -473,7 +473,7 @@ export class Player {
   /** client.inactivity: when this player last sent any input */
   lastInput = Date.now();
   /** is_afk(): no input for ten minutes */
-  isAfk(duration = 10 * 60_000): boolean {
+  isAfk(duration = 1000 * 60_000): boolean {
     return Date.now() - this.lastInput > duration;
   }
   /** prefs.exp: minutes played by job, role and category, loaded from the database */

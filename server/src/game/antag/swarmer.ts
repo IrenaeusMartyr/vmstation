@@ -39,7 +39,7 @@ import { log, LogCategory } from "../../log";
 const e = escapeHtml;
 const SWARMER = "/mob/living/simple_animal/hostile/swarmer";
 /** CLICK_CD_MELEE */
-const CLICK_CD_MELEE = 8;
+const CLICK_CD_MELEE = 800;
 /** MAX_MESSAGE_LEN, stripped_input()'s limit */
 const MAX_MESSAGE_LEN = 1024;
 /** EXPLODE_LIGHT */
@@ -335,7 +335,7 @@ export class Swarmer extends HostileAnimal {
       return;
     }
     this.toChat("<span class='info'>Attempting to remove this being from our presence.</span>");
-    if (!(await this.doMob(target, 30))) return;
+    if (!(await this.doMob(target, 3000))) return;
     const F = findSafeTurf(this.z, null, true);
     if (!F) return;
     // Energy cuffs keep a human away a little longer
@@ -353,7 +353,7 @@ export class Swarmer extends HostileAnimal {
     this.doAttackAnimation(target);
     this.toChat("<span class='info'>We begin to dismantle this machine. We will need to be uninterrupted.</span>");
     world.spawn("/obj/effect/temp_visual/swarmer/dismantle", target.getTurf());
-    if (!(await this.doMob(target, 100))) return;
+    if (!(await this.doMob(target, 10000))) return;
     this.toChat("<span class='info'>Dismantling complete.</span>");
     const Tsec = target.getTurf();
     world.spawn<Stack>("/obj/item/stack/sheet/metal", Tsec).amount = 5;
@@ -383,7 +383,7 @@ export class Swarmer extends HostileAnimal {
       this.toChat("<span class='warning'>We do not have the resources for this!</span>");
       return;
     }
-    if (await this.doMob(this, 10)) this.fabricate("/obj/structure/swarmer/blockade", 5);
+    if (await this.doMob(this, 1000)) this.fabricate("/obj/structure/swarmer/blockade", 5);
   }
 
   /** CreateSwarmer(): a new shell, which a ghost can wake */
@@ -397,7 +397,7 @@ export class Swarmer extends HostileAnimal {
       this.toChat("<span class='warning'>This is not a suitable location for replicating ourselves. We need more room.</span>");
       return;
     }
-    if (!(await this.doMob(this, 100))) return;
+    if (!(await this.doMob(this, 10000))) return;
     const createtype = this.swarmerTypeToCreate();
     if (createtype && this.fabricate(createtype, 50)) this.playSound("sound/items/poster_being_created.ogg", 50, true, -1);
   }
@@ -411,7 +411,7 @@ export class Swarmer extends HostileAnimal {
   async repairSelf() {
     if (!this.loc?.isTurf()) return;
     this.toChat("<span class='info'>Attempting to repair damage to our body, stand by...</span>");
-    if (await this.doMob(this, 100)) {
+    if (await this.doMob(this, 10000)) {
       this.adjustHealth(-100);
       this.toChat("<span class='info'>We successfully repaired ourselves.</span>");
     }
@@ -486,7 +486,7 @@ export class SwarmerTrap extends SwarmerStructure {
     if (thing instanceof Living && !(thing instanceof Swarmer)) {
       this.playSound("sound/effects/snap.ogg", 50, true, -1);
       thing.electrocuteAct(0, this, 1, true, true);
-      if (thing instanceof Cyborg) thing.paralyze(100);
+      if (thing instanceof Cyborg) thing.paralyze(10000);
       this.qdel();
     }
     super.crossed(thing, oldLoc);

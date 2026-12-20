@@ -175,7 +175,7 @@ export class AirlockWires extends Wires {
         A.addTimer(() => {
           if (A.aiControlDisabled === AiControl.LockedOut) A.aiControlDisabled = AiControl.Normal;
           else if (A.aiControlDisabled === AiControl.Overridden) A.aiControlDisabled = AiControl.PreviouslyOverridden;
-        }, 10);
+        }, 1000);
         break;
       // pulse to shock the door for thirty seconds
       case WIRE_SHOCK:
@@ -323,7 +323,7 @@ export class Airlock extends Door implements UIHost {
     super.initialize();
     this.wires = new AirlockWires(this);
     if (this.frequency) this.setFrequency(this.frequency);
-    if (this.closeOtherId !== null) this.addTimer(() => this.updateOtherId(), 5);
+    if (this.closeOtherId !== null) this.addTimer(() => this.updateOtherId(), 500);
     if (this.glass) this.airlockMaterial = "glass";
     if (this.securityLevel > AirlockSecurity.Metal) {
       this.objIntegrity = this.normalIntegrity * AIRLOCK_INTEGRITY_MULTIPLIER;
@@ -525,7 +525,7 @@ export class Airlock extends Door implements UIHost {
         if (this.justzap) return;
         if (this.shock(user, 100)) {
           this.justzap = true;
-          this.addTimer(() => void (this.justzap = false), 10);
+          this.addTimer(() => void (this.justzap = false), 1000);
           return;
         }
       } else if (user instanceof Human && user.hallucination && prob(1) && !this.operating) {
@@ -540,7 +540,7 @@ export class Airlock extends Door implements UIHost {
     const other = this.cyclelinkedairlock;
     if (other && !this.shuttledocked && !this.emergency && !other.shuttledocked && !other.emergency && this.allowed(user)) {
       if (other.operating) other.delayedCloseRequested = true;
-      else other.addTimer(() => void other.close(), 2);
+      else other.addTimer(() => void other.close(), 200);
     }
     super.bumpopen(user);
   }
@@ -585,7 +585,7 @@ export class Airlock extends Door implements UIHost {
   private async handlePowerRestore() {
     let cont = true;
     while (cont) {
-      await this.sleep(10);
+      await this.sleep(1000);
       if (this.destroyed) return;
       cont = false;
       if (this.secondsMainPowerLost > 0) {
@@ -641,7 +641,7 @@ export class Airlock extends Door implements UIHost {
     if (!prob(prb)) return false;
     doSparks(5, true, this);
     if (electrocuteMob(user, this.getTurf()?.area ?? null, this, 1, true)) {
-      this.shockCooldown = world.time + 10;
+      this.shockCooldown = world.time + 1000;
       return true;
     }
     return false;
@@ -772,7 +772,7 @@ export class Airlock extends Door implements UIHost {
         if (!this.stat) {
           this.setAirlockState(AirlockState.Deny);
           this.playSound(this.doorDeni, 50, false, 3);
-          await this.sleep(6);
+          await this.sleep(600);
           this.setAirlockState(AirlockState.Closed);
         }
         break;
@@ -859,22 +859,22 @@ export class Airlock extends Door implements UIHost {
       return false;
     };
     user.toChat("Airlock AI control has been blocked. Beginning fault-detection.");
-    await this.sleep(50);
+    await this.sleep(5000);
     if (restored()) return;
     user.toChat("Fault confirmed: airlock control wire disabled or cut.");
-    await this.sleep(20);
+    await this.sleep(2000);
     user.toChat("Attempting to hack into airlock. This may take some time.");
-    await this.sleep(200);
+    await this.sleep(20000);
     if (restored()) return;
     user.toChat("Upload access confirmed. Loading control program into airlock software.");
-    await this.sleep(170);
+    await this.sleep(17000);
     if (restored()) return;
     user.toChat("Transfer complete. Forcing airlock to execute program.");
-    await this.sleep(50);
+    await this.sleep(5000);
     // disable blocked control
     this.aiControlDisabled = AiControl.Overridden;
     user.toChat("Receiving control information from airlock.");
-    await this.sleep(10);
+    await this.sleep(1000);
     // bring up the airlock dialog
     this.aiHacking = false;
     if (user && !user.destroyed) this.attackAI(user);
@@ -909,7 +909,7 @@ export class Airlock extends Door implements UIHost {
   /** electrified_loop(): a second off at a time; it ends permanent if changed to that midway */
   private async electrifiedLoop() {
     while (this.secondsElectrified > MACHINE_NOT_ELECTRIFIED) {
-      await this.sleep(10);
+      await this.sleep(1000);
       if (this.destroyed) return;
       this.secondsElectrified--;
       this.updateUsrDialog();
@@ -931,7 +931,7 @@ export class Airlock extends Door implements UIHost {
             const plasteel = C.isType("/obj/item/stack/sheet/plasteel");
             if (S.amount < 2) return user.toChat(`<span class='warning'>You need at least 2 ${plasteel ? "plasteel" : "metal"} sheets to reinforce ${e(this.name)}.</span>`), true;
             user.toChat(`<span class='notice'>You start reinforcing ${e(this.name)}.</span>`);
-            if (await user.doAfter(20, this)) {
+            if (await user.doAfter(2000, this)) {
               if (!this.panelOpen || !S.use(2)) return true;
               user.visibleMessage(`<span class='notice'>${e(user.name)} reinforces the ${e(this.name)} with ${plasteel ? "plasteel" : "metal"}.</span>`, `<span class='notice'>You reinforce the ${e(this.name)} with ${plasteel ? "plasteel" : "metal"}.</span>`);
               if (plasteel) {
@@ -948,7 +948,7 @@ export class Airlock extends Door implements UIHost {
           if (C.toolBehaviour === "welder") {
             if (!C.toolStartCheck(user, 2)) return true;
             user.toChat("<span class='notice'>You begin cutting the panel's shielding...</span>");
-            if (await C.useTool(this, user, 40, 50, 2)) {
+            if (await C.useTool(this, user, 4000, 50, 2)) {
               if (!this.panelOpen) return true;
               user.visibleMessage(`<span class='notice'>${e(user.name)} cuts through the ${e(this.name)}'s shielding.</span>`, `<span class='notice'>You cut through the ${e(this.name)}'s shielding.</span>`, "<span class='italics'>You hear welding.</span>");
               this.securityLevel = AirlockSecurity.None;
@@ -961,7 +961,7 @@ export class Airlock extends Door implements UIHost {
         case AirlockSecurity.PlasteelInnerSliced:
           if (C.toolBehaviour === "crowbar") {
             user.toChat("<span class='notice'>You start removing the inner layer of shielding...</span>");
-            if (await C.useTool(this, user, 40, 100)) {
+            if (await C.useTool(this, user, 4000, 100)) {
               if (!this.panelOpen || this.securityLevel !== AirlockSecurity.PlasteelInnerSliced) return true;
               user.visibleMessage(`<span class='notice'>${e(user.name)} remove the ${e(this.name)}'s shielding.</span>`, `<span class='notice'>You remove the ${e(this.name)}'s inner shielding.</span>`);
               this.securityLevel = AirlockSecurity.None;
@@ -977,7 +977,7 @@ export class Airlock extends Door implements UIHost {
           if (C.toolBehaviour === "welder") {
             if (!C.toolStartCheck(user, 2)) return true;
             user.toChat("<span class='notice'>You begin cutting the inner layer of shielding...</span>");
-            if (await C.useTool(this, user, 40, 50, 2)) {
+            if (await C.useTool(this, user, 4000, 50, 2)) {
               if (!this.panelOpen) return true;
               user.visibleMessage(`<span class='notice'>${e(user.name)} cuts through the ${e(this.name)}'s shielding.</span>`, `<span class='notice'>You cut through the ${e(this.name)}'s shielding.</span>`, "<span class='italics'>You hear welding.</span>");
               this.securityLevel = AirlockSecurity.PlasteelInnerSliced;
@@ -988,7 +988,7 @@ export class Airlock extends Door implements UIHost {
         case AirlockSecurity.PlasteelOuterSliced:
           if (C.toolBehaviour === "crowbar") {
             user.toChat("<span class='notice'>You start removing outer layer of shielding...</span>");
-            if (await C.useTool(this, user, 40, 100)) {
+            if (await C.useTool(this, user, 4000, 100)) {
               if (!this.panelOpen || this.securityLevel !== AirlockSecurity.PlasteelOuterSliced) return true;
               user.visibleMessage(`<span class='notice'>${e(user.name)} remove the ${e(this.name)}'s shielding.</span>`, `<span class='notice'>You remove the ${e(this.name)}'s shielding.</span>`);
               this.securityLevel = AirlockSecurity.PlasteelInner;
@@ -1001,7 +1001,7 @@ export class Airlock extends Door implements UIHost {
           if (C.toolBehaviour === "welder") {
             if (!C.toolStartCheck(user, 2)) return true;
             user.toChat("<span class='notice'>You begin cutting the outer layer of shielding...</span>");
-            if (await C.useTool(this, user, 40, 50, 2)) {
+            if (await C.useTool(this, user, 4000, 50, 2)) {
               if (!this.panelOpen) return true;
               user.visibleMessage(`<span class='notice'>${e(user.name)} cuts through the ${e(this.name)}'s shielding.</span>`, `<span class='notice'>You cut through the ${e(this.name)}'s shielding.</span>`, "<span class='italics'>You hear welding.</span>");
               this.securityLevel = AirlockSecurity.PlasteelOuterSliced;
@@ -1014,7 +1014,7 @@ export class Airlock extends Door implements UIHost {
             // the protective grille of wiring is electrified
             if (this.hasPower() && this.shock(user, 60)) return true;
             user.toChat("<span class='notice'>You start cutting through the outer grille.</span>");
-            if (await C.useTool(this, user, 10, 100)) {
+            if (await C.useTool(this, user, 1000, 100)) {
               if (!this.panelOpen) return true;
               user.visibleMessage(`<span class='notice'>${e(user.name)} cut through the ${e(this.name)}'s outer grille.</span>`, `<span class='notice'>You cut through the ${e(this.name)}'s outer grille.</span>`);
               this.securityLevel = AirlockSecurity.PlasteelOuter;
@@ -1082,7 +1082,7 @@ export class Airlock extends Door implements UIHost {
     if (user.intent !== Intent.Help) {
       if (!W.toolStartCheck(user, 0)) return;
       user.visibleMessage(`${e(user.name)} is ${this.welded ? "unwelding" : "welding"} the airlock.`, `<span class='notice'>You begin ${this.welded ? "unwelding" : "welding"} the airlock...</span>`, "<span class='italics'>You hear welding.</span>");
-      if (await W.useTool(this, user, 40, 50, 0, weldChecks)) {
+      if (await W.useTool(this, user, 4000, 50, 0, weldChecks)) {
         this.welded = !this.welded;
         user.visibleMessage(`${e(user.name)} has ${this.welded ? "welded shut" : "unwelded"} ${e(this.name)}.`, `<span class='notice'>You ${this.welded ? "weld the airlock shut" : "unweld the airlock"}.</span>`);
         this.updateIcon();
@@ -1092,7 +1092,7 @@ export class Airlock extends Door implements UIHost {
     if (this.objIntegrity < this.maxIntegrity) {
       if (!W.toolStartCheck(user, 0)) return;
       user.visibleMessage(`${e(user.name)} is welding the airlock.`, "<span class='notice'>You begin repairing the airlock...</span>", "<span class='italics'>You hear welding.</span>");
-      if (await W.useTool(this, user, 40, 50, 0, weldChecks)) {
+      if (await W.useTool(this, user, 4000, 50, 0, weldChecks)) {
         this.objIntegrity = this.maxIntegrity;
         this.stat &= ~BROKEN;
         user.visibleMessage(`${e(user.name)} has repaired ${e(this.name)}.`, "<span class='notice'>You finish repairing the airlock.</span>");
@@ -1106,10 +1106,10 @@ export class Airlock extends Door implements UIHost {
     const beingcrowbarred = I.toolBehaviour === "crowbar";
     if (this.panelOpen && this.charge) {
       user.toChat(`<span class='notice'>You carefully start removing ${e(this.charge.name)} from ${e(this.name)}...</span>`);
-      if (!(await I.useTool(this, user, 150, 50))) {
+      if (!(await I.useTool(this, user, 15000, 50))) {
         user.toChat(`<span class='warning'>You slip and ${e(this.charge.name)} detonates!</span>`);
         this.charge.exAct(1);
-        if (user instanceof Living) user.paralyze(60);
+        if (user instanceof Living) user.paralyze(6000);
         return;
       }
       user.visibleMessage(`<span class='notice'>${e(user.name)} removes ${e(this.charge.name)} from ${e(this.name)}.</span>`, `<span class='notice'>You gently pry out ${e(this.charge.name)} from ${e(this.name)} and unhook its wires.</span>`);
@@ -1119,7 +1119,7 @@ export class Airlock extends Door implements UIHost {
     }
     if (!this.securityLevel && beingcrowbarred && this.panelOpen && (this.emagged || (this.density && this.welded && !this.operating && !this.hasPower() && !this.locked))) {
       user.visibleMessage(`${e(user.name)} removes the electronics from the airlock assembly.`, "<span class='notice'>You start to remove electronics from the airlock assembly...</span>");
-      if (await I.useTool(this, user, 40, 100)) {
+      if (await I.useTool(this, user, 4000, 100)) {
         this.deconstruct(true, user);
         return;
       }
@@ -1147,7 +1147,7 @@ export class Airlock extends Door implements UIHost {
         // is it aliens or just the CE being a dick?
         this.playSound("sound/machines/airlock_alien_prying.ogg", 100, true);
         this.pryingSoHard = true;
-        if (await user.doAfter(50, this)) {
+        if (await user.doAfter(5000, this)) {
           void this.open(2);
           if (this.density && !(await this.open(2))) user.toChat(`<span class='warning'>Despite your attempts, ${e(this.name)} refuses to open.</span>`);
         }
@@ -1172,7 +1172,7 @@ export class Airlock extends Door implements UIHost {
       // a guaranteed knockout and ignition for those nearby
       for (const T of world.turfsInRange(this, 2)) for (const H of [...T.contents]) {
         if (!(H instanceof Human)) continue;
-        H.unconscious(160);
+        H.unconscious(16000);
         H.adjustFireStacks(20);
         H.igniteMob();
         H.applyDamage(40, "brute", "chest");
@@ -1185,23 +1185,23 @@ export class Airlock extends Door implements UIHost {
       this.playSound(this.doorOpen, 30, true);
       if (this.closeOther && !this.closeOther.density) void this.closeOther.close();
     } else this.playSound("sound/machines/airlockforced.ogg", 30, true);
-    if (this.autoclose) this.autocloseIn(this.normalspeed ? 150 : 15);
+    if (this.autoclose) this.autocloseIn(this.normalspeed ? 15000 : 1500);
     if (!this.density) return true;
     this.operating = true;
     this.setAirlockState(AirlockState.Opening, true);
-    await this.sleep(1);
+    await this.sleep(100);
     this.opacity = false;
     this.updateFreelookSight();
-    await this.sleep(4);
+    await this.sleep(400);
     this.density = false;
     airUpdate(this);
-    await this.sleep(1);
+    await this.sleep(100);
     this.layer = OPEN_DOOR_LAYER;
     this.setAirlockState(AirlockState.Open, true);
     this.operating = false;
     if (this.delayedCloseRequested) {
       this.delayedCloseRequested = false;
-      this.addTimer(() => void this.close(), 1);
+      this.addTimer(() => void this.close(), 100);
     }
     return true;
   }
@@ -1215,7 +1215,7 @@ export class Airlock extends Door implements UIHost {
       for (const M of this.getTurf()?.contents ?? []) {
         // something is blocking the door
         if (M.density && M !== this) {
-          this.autocloseIn(60);
+          this.autocloseIn(6000);
           return false;
         }
       }
@@ -1235,16 +1235,16 @@ export class Airlock extends Door implements UIHost {
       this.density = true;
       airUpdate(this);
     }
-    await this.sleep(1);
+    await this.sleep(100);
     if (!this.airTight) {
       this.density = true;
       airUpdate(this);
     }
-    await this.sleep(4);
+    await this.sleep(400);
     if (!this.safe) this.crush();
     if (this.visible && !this.glass) this.opacity = true;
     this.updateFreelookSight();
-    await this.sleep(1);
+    await this.sleep(100);
     this.setAirlockState(AirlockState.Closed, true);
     this.operating = false;
     this.delayedCloseRequested = false;
@@ -1289,7 +1289,7 @@ export class Airlock extends Door implements UIHost {
     void (async () => {
       this.operating = true;
       this.setAirlockState(AirlockState.Emag, true);
-      await this.sleep(6);
+      await this.sleep(600);
       if (this.destroyed) return;
       this.operating = false;
       if (!(await this.open())) this.setAirlockState(AirlockState.Closed, true);
@@ -1316,10 +1316,10 @@ export class Airlock extends Door implements UIHost {
       return;
     }
     user.visibleMessage(`<span class='warning'>${e(user.name)} begins prying open ${e(this.name)}.</span>`, "<span class='noticealien'>You begin digging your claws into " + e(this.name) + " with all your might!</span>", "<span class='warning'>You hear groaning metal...</span>");
-    let timeToOpen = 5;
+    let timeToOpen = 500;
     if (this.hasPower()) {
       // powered airlocks take longer and are loud
-      timeToOpen = 50;
+      timeToOpen = 5000;
       this.playSound("sound/machines/airlock_alien_prying.ogg", 100, true);
     }
     void user.doAfter(timeToOpen, this).then(async (ok) => {
@@ -1390,7 +1390,7 @@ export class Airlock extends Door implements UIHost {
       user.toChat(`<span class='notice'>${e(this.name)}'s reinforcement needs to be removed first.</span>`);
       return false;
     }
-    return { mode: RcdMode.Deconstruct, delay: 50, cost: 32 };
+    return { mode: RcdMode.Deconstruct, delay: 5000, cost: 32 };
   }
 
   override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
@@ -1667,7 +1667,7 @@ export class Airlock extends Door implements UIHost {
       case "secure_open":
         this.locked = false;
         this.updateIcon();
-        await this.sleep(2);
+        await this.sleep(200);
         await this.open(1);
         this.locked = true;
         this.updateIcon();
@@ -1676,7 +1676,7 @@ export class Airlock extends Door implements UIHost {
         this.locked = false;
         await this.close(1);
         this.locked = true;
-        await this.sleep(2);
+        await this.sleep(200);
         this.updateIcon();
         break;
     }

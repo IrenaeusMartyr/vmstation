@@ -33,18 +33,18 @@ const DRILL_HARDENED = 2;
 /** UNACIDABLE */
 const UNACIDABLE = 1 << 4;
 
-const sleep = (ds: number) => new Promise<void>((r) => globalProc.addTimer(r, ds));
+const sleep = (ms: number) => new Promise<void>((r) => globalProc.addTimer(r, ms));
 const getDist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /** /obj/item/mecha_parts/mecha_equipment/drill */
 export class MechDrill extends MechEquipment {
   override type = "/obj/item/mecha_parts/mecha_equipment/drill";
-  drillDelay = 7;
+  drillDelay = 700;
   drillLevel = DRILL_BASIC;
 
   override initialize() {
     super.initialize();
-    addButchering(this, 50, 100, 0, null, true);
+    addButchering(this, 5000, 100, 0, null, true);
   }
 
   override async action(target: Atom): Promise<unknown> {
@@ -383,7 +383,7 @@ export class MechExtinguisher extends MechEquipment {
           for (const atm of [...WTurf.contents]) W.reagents.reaction(atm);
         }
         if (W.loc === myTarget) break;
-        await sleep(2);
+        await sleep(200);
       }
     }
   }

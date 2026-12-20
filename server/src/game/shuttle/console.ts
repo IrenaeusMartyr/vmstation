@@ -27,7 +27,7 @@ const enum MoveResult {
 }
 
 /** How long after the round starts a declaration of war keeps the syndicate shuttle home */
-const SYNDICATE_CHALLENGE_TIMER = 12000;
+const SYNDICATE_CHALLENGE_TIMER = 1200000;
 
 /** /obj/item/circuitboard/computer/syndicate_shuttle's state: whether war was declared, and whether the shuttle has left */
 export interface SyndicateShuttleBoard {
@@ -235,7 +235,7 @@ export class FerryRequestConsole extends FerryConsole {
   override type = "/obj/machinery/computer/shuttle/ferry/request";
   private lastRequest = 0;
   /** prevents spamming admins */
-  private cooldown = 600;
+  private cooldown = 60000;
 
   override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     const acted = super.uiAct(user, action, params);

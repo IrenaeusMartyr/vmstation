@@ -187,7 +187,7 @@ export class AnimalHide extends Stack {
     this.playSound("sound/weapons/slice.ogg", 50, true, -1);
     const name = e(this.name);
     user.visibleMessage(`${e(user.name)} starts cutting hair off the ${name}.`, `<span class='notice'>You start cutting the hair off the ${name}...</span>`, "<span class='italics'>You hear the sound of a knife rubbing against flesh.</span>");
-    if (await user.doAfter(50, this)) {
+    if (await user.doAfter(5000, this)) {
       user.toChat(`<span class='notice'>You cut the hair from this ${e(this.singularName)}.</span>`);
       newStack("/obj/item/stack/sheet/hairlesshide", user.getTurf(), 1);
       this.use(1);

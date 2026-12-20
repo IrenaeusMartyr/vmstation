@@ -47,7 +47,7 @@ test("the organ harvester", async () => {
   // A pry bar won't help while it runs, and the occupant can't climb out
   hv.containerResist(body);
   assert.equal(hv.occupant, body);
-  await passTime(15);
+  await passTime(1500);
   assert.ok(!hv.harvesting, "finished");
   assert.ok(said.includes("Subject has been successfully harvested."));
   const out = here.getStep(4);

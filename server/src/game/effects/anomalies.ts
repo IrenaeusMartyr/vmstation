@@ -71,7 +71,7 @@ export class Anomaly extends Effect {
   movechance = 70;
   aSignal: AnomalyCore | null = null;
   impactArea: Atom | null = null;
-  lifespan = 990;
+  lifespan = 99000;
   deathTime = 0;
   countdownColour: string | null = null;
   countdown: Countdown | null = null;
@@ -101,9 +101,9 @@ export class Anomaly extends Effect {
     }, 0);
   }
   /** new /obj/effect/anomaly/x(loc, lifespan) */
-  setLifespan(ds: number) {
-    this.lifespan = ds;
-    this.deathTime = world.time + ds;
+  setLifespan(ms: number) {
+    this.lifespan = ms;
+    this.deathTime = world.time + ms;
   }
   process() {
     this.anomalyEffect();
@@ -166,7 +166,7 @@ export class GravAnomaly extends Anomaly {
   }
   gravShock(a: Atom) {
     if (!this.boing || !(a instanceof Living) || a.stat) return;
-    a.paralyze(40);
+    a.paralyze(4000);
     const here = this.getTurf(), there = a.getTurf();
     if (here && there) {
       const target = edgeTarget(a, dirTo(here.x, here.y, there.x, there.y) || pick([1, 2, 4, 8]));
@@ -278,7 +278,7 @@ export class BluespaceAnomaly extends Anomaly {
   /** blue_effect(): two seconds of sparkles over their view */
   blueEffect(M: Mob) {
     M.overlayFullscreen(BLUE_EFFECT_CATEGORY, Fullscreen.BlueSparkles);
-    globalProc.addTimer(() => M.clearFullscreen(BLUE_EFFECT_CATEGORY, 0), 20);
+    globalProc.addTimer(() => M.clearFullscreen(BLUE_EFFECT_CATEGORY, 0), 2000);
   }
 }
 const BLUE_EFFECT_CATEGORY = "bluespace_anomaly";
@@ -313,7 +313,7 @@ export class PyroAnomaly extends Anomaly {
     S.amountGrown = 10; // SLIME_EVOLUTION_THRESHOLD
     S.evolve();
     // pollCandidatesForMob(): nobody if the slime is gone by the end
-    const candidates = await pollGhostCandidates("Do you want to play as a pyroclastic anomaly slime?", "pAI", { pollTime: 100, ignoreCategory: "slime" });
+    const candidates = await pollGhostCandidates("Do you want to play as a pyroclastic anomaly slime?", "pAI", { pollTime: 10000, ignoreCategory: "slime" });
     if (S.destroyed || !S.loc || !candidates.length) return;
     const chosen = pick(candidates);
     chosen.setMob(S);

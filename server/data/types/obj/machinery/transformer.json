@@ -9,7 +9,7 @@
    "density": false,
    "transformDead": 0,
    "transformStanding": 0,
-   "cooldownDuration": 600,
+   "cooldownDuration": 60000,
    "cooldown": 0,
    "robotCellCharge": 5000
   },

@@ -146,7 +146,7 @@ export class Electrode extends Projectile {
       if (target instanceof Human && target.hasMutation(HULK)) target.say(pick(HULK_SHOUTS));
       else if (target.statusFlags & StatusFlag.CanKnockdown && !target.hasTrait(Trait.StunImmune)) {
         const jitter = this.jitter;
-        target.addTimer(() => target.doJitterAnimation(jitter), 5);
+        target.addTimer(() => target.doJitterAnimation(jitter), 500);
       }
     }
     return r;
@@ -436,7 +436,7 @@ export class P50SoporificProjectile extends P50Projectile {
   override type = "/obj/item/projectile/bullet/p50/soporific";
   override breakthings = false;
   override onHit(target: Atom, blocked = 0): BulletAct | false {
-    if (blocked !== 100 && target instanceof Living) target.sleeping(400);
+    if (blocked !== 100 && target instanceof Living) target.sleeping(40000);
     return super.onHit(target, blocked);
   }
 }
@@ -449,7 +449,7 @@ export class HonkerProjectile extends Projectile {
   }
   override onHit(target: Atom, blocked = 0): BulletAct | false {
     const r = super.onHit(target, blocked);
-    if (target instanceof Mob) slip(target, 100, target.loc, GALOSHES_DONT_HELP | SLIDE, 0, false);
+    if (target instanceof Mob) slip(target, 10000, target.loc, GALOSHES_DONT_HELP | SLIDE, 0, false);
     return r;
   }
 }
@@ -552,7 +552,7 @@ export class CurseHand extends Projectile {
       for (const G of [...starting.contents]) if (G.isType("/obj/effect/temp_visual/dir_setting/curse/grasp_portal")) G.qdel();
       world.spawn("/obj/effect/temp_visual/dir_setting/curse/grasp_portal/fading", starting, { dir: this.dir });
       if (T) {
-        const D = beam(starting, T, `curse${this.handedness}`, "icons/effects/beam", 32, Infinity, "/obj/effect/ebeam/curse_arm", 1);
+        const D = beam(starting, T, `curse${this.handedness}`, "icons/effects/beam", 3200, Infinity, "/obj/effect/ebeam/curse_arm", 100);
         for (const B of D.elements) world.fx({ kind: "animate", id: B.id, offsets: [{ px: B.pixelX, py: B.pixelY, alpha: 0, ms: 3200 }] }, B);
       }
     }
@@ -630,7 +630,7 @@ export class MeteorProjectile extends Projectile {
     A.exAct(EXPLODE_HEAVY);
     this.playSound("sound/effects/meteorimpact.ogg", 40, true);
     const T = this.getTurf();
-    if (T) for (const F of world.turfsInRange(T, 10)) for (const M of F.contents) if (M instanceof Mob && !M.stat) shakeCamera(M, 3, 1);
+    if (T) for (const F of world.turfsInRange(T, 10)) for (const M of F.contents) if (M instanceof Mob && !M.stat) shakeCamera(M, 300, 1);
     this.qdel();
     return true;
   }
@@ -729,9 +729,9 @@ export class HallucinationProjectile extends Projectile {
     // the shot's own layer raised on a southward splatter, as written
     if (setDir & 2) this.layer = ABOVE_MOB_LAYER;
     // animate(blood, pixel_x = 16 the way it went, alpha = 0, time = 5): a client image can't be animated for one
-    // viewer here, so it holds where it starts for those five deciseconds
+    // viewer here, so it holds where it starts for those 500 ms
     const blood = addImage(t, { on: M, overlay: { icon: "icons/effects/blood", state: splatterIconState, layer: ABOVE_MOB_LAYER } });
-    await sleep(5);
+    await sleep(500);
     removeImage(t, blood);
   }
   /** spawn_hit() */
@@ -763,10 +763,10 @@ export class HallucinationTaser extends HallucinationProjectile {
   override type = "/obj/item/projectile/hallucination/taser";
   override halApplyEffect() {
     const t = this.halTarget!;
-    t.paralyze(100);
+    t.paralyze(10000);
     t.stuttering += 20;
     if (t instanceof Human && t.hasMutation(HULK)) t.say(pick(HULK_SHOUTS));
-    else if (t.statusFlags & StatusFlag.CanKnockdown && !t.hasTrait(Trait.StunImmune)) t.addTimer(() => t.doJitterAnimation(20), 5);
+    else if (t.statusFlags & StatusFlag.CanKnockdown && !t.hasTrait(Trait.StunImmune)) t.addTimer(() => t.doJitterAnimation(20), 500);
   }
 }
 export class HallucinationDisabler extends HallucinationProjectile {
@@ -779,7 +779,7 @@ export class HallucinationEbow extends HallucinationProjectile {
   override type = "/obj/item/projectile/hallucination/ebow";
   override halApplyEffect() {
     const t = this.halTarget!;
-    t.paralyze(100);
+    t.paralyze(10000);
     t.stuttering += 5;
     t.adjustStaminaLoss(8);
   }
@@ -787,7 +787,7 @@ export class HallucinationEbow extends HallucinationProjectile {
 export class HallucinationChange extends HallucinationProjectile {
   override type = "/obj/item/projectile/hallucination/change";
   override halApplyEffect() {
-    void halSelfDelusion(this.halTarget!, undefined, 300, false);
+    void halSelfDelusion(this.halTarget!, undefined, 30000, false);
   }
 }
 export class HallucinationDeath extends HallucinationProjectile {

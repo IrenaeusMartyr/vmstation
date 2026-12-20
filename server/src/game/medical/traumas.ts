@@ -161,10 +161,10 @@ export class BrainTrauma {
   onHug(_hugger: Living, _hugged: Living) {}
 
   /** A timer that dies with the trauma, as a callback on a deleted datum does */
-  protected addTimer(fn: () => void, ds: number) {
+  protected addTimer(fn: () => void, ms: number) {
     this.owner?.addTimer(() => {
       if (!this.destroyed) fn();
-    }, ds);
+    }, ms);
   }
 }
 

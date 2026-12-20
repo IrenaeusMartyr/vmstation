@@ -164,7 +164,7 @@ export abstract class GhostRole extends RoundEvent {
       }
       // DM's 2^retry is a bitwise XOR
       const waittime = 300 * (2 ^ retry);
-      messageAdmins(`The event will not spawn a ${this.roleName} until certain conditions are met. Waiting ${waittime / 10}s and then retrying.`);
+      messageAdmins(`The event will not spawn a ${this.roleName} until certain conditions are met. Waiting ${waittime / 1000}s and then retrying.`);
       this.addTimer(() => void this.trySpawning(retry + 1), waittime);
       return;
     }

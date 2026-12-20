@@ -92,8 +92,8 @@ export class Weeds extends AlienStructure {
   override anchored = true;
   override density = false;
   lastExpand = 0;
-  growthCooldownLow = 150;
-  growthCooldownHigh = 200;
+  growthCooldownLow = 15000;
+  growthCooldownHigh = 20000;
   override initialize() {
     // The sheets are 40 pixels wide
     this.pixelX = this.pixelY = -4;
@@ -134,7 +134,7 @@ export class WeedNode extends Weeds {
     this.lightColor = "#6496FA";
     const W = this.loc?.contents.find((c) => c instanceof Weeds && c !== this);
     if (W) W.qdel();
-    this.addTimer(() => this.process(), 20);
+    this.addTimer(() => this.process(), 2000);
   }
   /** process(): every weed in range that is due grows */
   process() {
@@ -143,14 +143,14 @@ export class WeedNode extends Weeds {
       if (!(W instanceof Weeds) || W.lastExpand > world.time) continue;
       if (W.expand()) W.lastExpand = world.time + rand(W.growthCooldownLow, W.growthCooldownHigh);
     }
-    this.addTimer(() => this.process(), 20);
+    this.addTimer(() => this.process(), 2000);
   }
 }
 
 // ---- eggs ----
 
 const BURST = "burst", GROWING = "growing", GROWN = "grown";
-const MIN_GROWTH_TIME = 900, MAX_GROWTH_TIME = 1500;
+const MIN_GROWTH_TIME = 90000, MAX_GROWTH_TIME = 150000;
 
 export class AlienEgg extends AlienStructure {
   override type = "/obj/structure/alien/egg";
@@ -197,7 +197,7 @@ export class AlienEgg extends AlienStructure {
       }
     }
     user.toChat("<span class='notice'>It feels slimy.</span>");
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     return true;
   }
   grow() {
@@ -212,7 +212,7 @@ export class AlienEgg extends AlienStructure {
     this.status = BURST;
     this.updateIcon();
     this.flick("egg_opening");
-    this.addTimer(() => this.finishBursting(kill), 15);
+    this.addTimer(() => this.finishBursting(kill), 1500);
   }
   finishBursting(kill = true) {
     const child = this.child;
@@ -271,7 +271,7 @@ export class AlienNest extends Bed {
       if (M !== user) M.visibleMessage(`${u} pulls ${m} free from the sticky nest!`, `<span class='notice'>${u} pulls you free from the gelatinous resin.</span>`, heard);
       else {
         M.visibleMessage(`<span class='warning'>${m} struggles to break free from the gelatinous resin!</span>`, "<span class='notice'>You struggle to break free from the gelatinous resin... (Stay still for two minutes.)</span>", heard);
-        if (!(await M.doAfter(1200, this, { needHands: false }))) {
+        if (!(await M.doAfter(120000, this, { needHands: false }))) {
           if (M.buckledTo) M.toChat("<span class='warning'>You fail to unbuckle yourself!</span>");
           return;
         }
@@ -310,8 +310,8 @@ export class AlienNest extends Bed {
 
 // ---- the facehugger (facehugger.dm) ----
 
-const MIN_IMPREGNATION_TIME = 100, MAX_IMPREGNATION_TIME = 150;
-const MIN_ACTIVE_TIME = 200, MAX_ACTIVE_TIME = 400;
+const MIN_IMPREGNATION_TIME = 10000, MAX_IMPREGNATION_TIME = 15000;
+const MIN_ACTIVE_TIME = 20000, MAX_ACTIVE_TIME = 40000;
 
 /** CanHug() */
 export function canHug(M: Atom): boolean {
@@ -343,7 +343,7 @@ export class Facehugger extends Mask {
   }
   /** attackby(): whatever hits it is an attack on it */
   override attackBy(O: Item, user: Mob) {
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     this.takeDamage(O.force, O.damtype === "fire" ? "burn" : "brute", "melee");
     return true;
   }
@@ -396,7 +396,7 @@ export class Facehugger extends Mask {
     this.iconState = `${this.baseState}_thrown`;
     this.addTimer(() => {
       if (this.iconState === `${this.baseState}_thrown`) this.iconState = this.baseState;
-    }, 15);
+    }, 1500);
     return true;
   }
   /** throw_impact(): conscious, it leaps at whatever it hit */

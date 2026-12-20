@@ -798,7 +798,7 @@
     "$type": "/turf/open/floor/plating"
    },
    "hardness": 40,
-   "slicingDuration": 100,
+   "slicingDuration": 10000,
    "sheetType": {
     "$type": "/obj/item/stack/sheet/metal"
    },
@@ -842,7 +842,7 @@
    "desc": "A huge chunk of warm metal. The clanging of machinery emanates from within.",
    "explosionBlock": 2,
    "hardness": 10,
-   "slicingDuration": 80,
+   "slicingDuration": 8000,
    "sheetType": {
     "$type": "/obj/item/stack/tile/brass"
    },
@@ -863,7 +863,7 @@
    "desc": "A wall covered in a thick sheet of ice.",
    "canSmoothWith": null,
    "hardness": 35,
-   "slicingDuration": 150,
+   "slicingDuration": 15000,
    "bulletSizzle": true
   },
   "parent": "/turf/closed/wall"
@@ -890,7 +890,7 @@
    "sheetType": {
     "$type": "/obj/item/stack/sheet/mineral/abductor"
    },
-   "slicingDuration": 200,
+   "slicingDuration": 20000,
    "explosionBlock": 3,
    "canSmoothWith": [
     {
@@ -973,7 +973,7 @@
    "sheetType": {
     "$type": "/obj/item/stack/sheet/mineral/diamond"
    },
-   "slicingDuration": 200,
+   "slicingDuration": 20000,
    "explosionBlock": 3,
    "canSmoothWith": [
     {
@@ -1163,7 +1163,7 @@
    "iconState": "snow",
    "hardness": 80,
    "explosionBlock": 0,
-   "slicingDuration": 30,
+   "slicingDuration": 3000,
    "sheetType": {
     "$type": "/obj/item/stack/sheet/mineral/snow"
    },

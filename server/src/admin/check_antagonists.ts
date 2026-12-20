@@ -256,9 +256,9 @@ registerUI("checkantags", async (p, action, params) => {
     case "edit_shuttle_time": {
       const timer = Number(params.value);
       if (!timer) return;
-      SSshuttle.setTimer(timer * 10);
+      SSshuttle.setTimer(timer * 1000);
       log(LogCategory.Admin, `${p.key} edited the Emergency Shuttle's timeleft to ${timer} seconds.`);
-      minorAnnounce(`The emergency shuttle will reach its destination in ${SSshuttle.timeLeft(600)} minutes.`);
+      minorAnnounce(`The emergency shuttle will reach its destination in ${SSshuttle.timeLeft(60_000)} minutes.`);
       adminNotice(`${who} edited the Emergency Shuttle's timeleft to ${timer} seconds.`);
       break;
     }
@@ -367,7 +367,7 @@ export async function restartWorld(p: Player) {
   const initBy = `Initiated by ${p.key}.`;
   switch (result) {
     case "Regular Restart":
-      void SSticker.reboot(initBy, `admin reboot - by ${p.key} `, 10, true);
+      void SSticker.reboot(initBy, `admin reboot - by ${p.key} `, 1000, true);
       break;
     case "Hard Restart (No Delay, No Feeback Reason)":
       world.broadcast(`World reboot - ${e(initBy)}`);

@@ -107,7 +107,7 @@ test("holopads and holocalls", async () => {
   assert.ok(call3.destroyed);
   caller.forceMove(a.getTurf());
   const call4 = new Holocall(caller, a, [b]);
-  call4.callStartTime = world.time - 201;
+  call4.callStartTime = world.time - 20100;
   const aSaid: string[] = [];
   a.say = (m: string) => aSaid.push(m);
   a.process();

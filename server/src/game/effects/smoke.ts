@@ -1,5 +1,5 @@
 // Smoke (game/objects/effects/effect_system/effects_smoke.dm). A smoke spread puts a puff on its tile that spreads to
-// the air-connected tiles around it, a step every decisecond, until its amount runs out; each puff lasts a few
+// the air-connected tiles around it, a step every 100 ms, until its amount runs out; each puff lasts a few
 // processing ticks and then fades. Plain smoke only blocks sight; bad smoke makes people cough, drop what they hold and
 // choke, and halves the laser beams passing through; sleeping smoke puts them to sleep; chemical smoke carries
 // reagents, touching everything it covers and being breathed in. Internals, a gas mask or no need to breathe protect.
@@ -73,7 +73,7 @@ export class Smoke extends Effect {
       if (this.destroyed || i++ >= frames) return;
       this.alpha = Math.max(0, this.alpha - step);
       if (this.alpha < 160) this.opacity = false;
-      this.addTimer(tick, 0.5);
+      this.addTimer(tick, 50);
     };
     tick();
   }
@@ -81,7 +81,7 @@ export class Smoke extends Effect {
   killSmoke() {
     SSobj.processing.delete(this);
     this.fadeOut();
-    this.addTimer(() => this.qdel(), 10);
+    this.addTimer(() => this.qdel(), 1000);
   }
   process(): number | string | void {
     this.lifetime--;
@@ -100,10 +100,10 @@ export class Smoke extends Effect {
     if ((C as Carbon & { internal?: Item | null }).internal || hasSmokeProtection(C)) return false;
     if (smokeDelay.has(C)) return false;
     smokeDelay.add(C);
-    this.addTimer(() => smokeDelay.delete(C), 10);
+    this.addTimer(() => smokeDelay.delete(C), 1000);
     return true;
   }
-  /** spread_smoke(): to every air-connected neighbour without smoke, then on from there a decisecond later */
+  /** spread_smoke(): to every air-connected neighbour without smoke, then on from there 100 ms later */
   spreadSmoke() {
     const tLoc = this.getTurf();
     if (!tLoc) return;
@@ -126,7 +126,7 @@ export class Smoke extends Effect {
     // The smoke spreads rapidly, but not instantly
     if (newsmokes.length) this.addTimer(() => {
       for (const SM of newsmokes) if (!SM.destroyed) SM.spreadSmoke();
-    }, 1);
+    }, 100);
   }
 }
 
@@ -169,7 +169,7 @@ export class SleepingSmoke extends Smoke {
   }
   override smokeMob(M: Living): boolean {
     if (!super.smokeMob(M)) return false;
-    M.sleeping(200);
+    M.sleeping(20000);
     M.emote("cough");
     return true;
   }

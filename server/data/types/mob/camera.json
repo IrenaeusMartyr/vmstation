@@ -130,8 +130,8 @@
    "lastRerollTime": 0,
    "nodesRequired": 1,
    "placed": 0,
-   "manualplaceMinTime": 600,
-   "autoplaceMaxTime": 3600,
+   "manualplaceMinTime": 60000,
+   "autoplaceMaxTime": 360000,
    "blobsLegit": [],
    "maxCount": 0,
    "blobwincount": 400,
@@ -163,9 +163,9 @@
    "totalPoints": 0,
    "points": 0,
    "lastMoveTick": 0,
-   "moveDelay": 1,
+   "moveDelay": 100,
    "nextAdaptationTime": 0,
-   "adaptationCooldown": 1200
+   "adaptationCooldown": 120000
   },
   "parent": "/mob/camera"
  },

@@ -81,7 +81,7 @@ export class RealityTear extends Singularity {
       user.vomit(0, true, true, 3, true);
       user.spewOrgan(3, 2);
       user.death();
-    }, 100);
+    }, 10000);
   }
 }
 registerType("/obj/singularity/wizard", RealityTear);
@@ -104,7 +104,7 @@ export class Rend extends Effect {
         if (--this.spawnAmtLeft <= 0) return this.qdel();
       }
       this.tick();
-    }, 20);
+    }, 2000);
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/nullrod")) {
@@ -148,7 +148,7 @@ export class ScryingOrb extends Item {
         (h as Living).traits?.add(Trait.SixthSense);
       }
       this.watch();
-    }, 20);
+    }, 2000);
   }
   override attackSelf(user: Mob) {
     user.visibleMessage(`<span class='danger'>${e(user.name)} stares into ${e(this.name)}, their eyes glazing over.</span>`);
@@ -212,7 +212,7 @@ export class VoodooDoll extends Item {
   target: Human | null = null;
   possible: Human[] = [];
   link: Item | null = null;
-  cooldownTime = 30;
+  cooldownTime = 3000;
   cooldown = 0;
   /** fire_act(): whoever it's linked to catches too */
   override fireAct(exposedTemperature: number, exposedVolume: number) {
@@ -232,7 +232,7 @@ export class VoodooDoll extends Item {
         this.hint(this.target);
       } else if (item.sharpness || item.isType("/obj/item/pen")) {
         this.target.toChat(`<span class='userdanger'>You feel a stabbing pain in ${e(zone.replace("_", " "))}!</span>`);
-        this.target.paralyze(40);
+        this.target.paralyze(4000);
         this.hint(this.target);
       } else if (item.isType("/obj/item/bikehorn")) {
         this.target.toChat("<span class='userdanger'>HONK</span>");
@@ -284,7 +284,7 @@ export class VoodooDoll extends Item {
         user.eye = t;
         this.addTimer(() => {
           if (user.eye === t) user.eye = null;
-        }, 100);
+        }, 10000);
         break;
       case "l_leg":
       case "r_leg":
@@ -373,10 +373,10 @@ export class WarpWhistle extends Item {
           this.endEffect(user);
           if (this.interrupted(user)) return;
           this.state = 2;
-          this.addTimer(() => (this.state = 0), 40);
-        }, 20);
-      }, 20);
-    }, 20);
+          this.addTimer(() => (this.state = 0), 4000);
+        }, 2000);
+      }, 2000);
+    }, 2000);
   }
   interrupted(user: Living) {
     if (user.destroyed || this.destroyed) {
@@ -401,8 +401,8 @@ export class Tornado extends TempVisual {
   override initialize() {
     super.initialize();
     this.pixelX = 500;
-    this.addTimer(() => (this.pixelX = 0), 2);
-    this.addTimer(() => (this.pixelX = -500), 38);
+    this.addTimer(() => (this.pixelX = 0), 200);
+    this.addTimer(() => (this.pixelX = -500), 3800);
   }
 }
 
@@ -414,7 +414,7 @@ export class CursedHeart extends Heart {
   lastPump = 0;
   /** So we're not constantly recreating colour datums */
   addColour = true;
-  pumpDelay = 30;
+  pumpDelay = 3000;
   bloodLoss = 100;
   healBrute = 0;
   healBurn = 0;
@@ -435,7 +435,7 @@ export class CursedHeart extends Heart {
   }
   pump(m: Mob) {
     if (!(m instanceof Human) || this.loc !== m) return;
-    if (world.time < this.lastPump + (this.pumpDelay - 10)) return m.toChat("<span class='userdanger'>Too soon!</span>");
+    if (world.time < this.lastPump + (this.pumpDelay - 1000)) return m.toChat("<span class='userdanger'>Too soon!</span>");
     this.lastPump = world.time;
     m.playSound("sound/effects/singlebeat.ogg", 40, true);
     m.toChat("<span class='notice'>Your heart beats.</span>");

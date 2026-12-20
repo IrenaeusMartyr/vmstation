@@ -61,7 +61,7 @@ class SupportGuardian extends Guardian {
       this.toggle = false;
     } else {
       this.intent = Intent.Help;
-      this.speed = 1;
+      this.speed = 100;
       this.damageCoeff = { brute: 1, fire: 1, tox: 1, clone: 1, stamina: 0, oxy: 1 };
       this.meleeDamageLower = 0;
       this.meleeDamageUpper = 0;
@@ -85,7 +85,7 @@ class SupportGuardian extends Guardian {
     this.beacon = world.spawn<ReceivingPad>("/obj/structure/receiving_pad", beaconLoc);
     this.beacon.addAtomColour(this.nameDatum.colour, ColourPriority.Fixed);
     this.toChat("<span class='danger'><B>Beacon placed! You may now warp targets and objects to it, including your user, via Alt+Click.</span></B>");
-    this.beaconCooldown = world.time + 3000;
+    this.beaconCooldown = world.time + 300000;
   }
 
   override altClickOn(A: Atom) {
@@ -119,7 +119,7 @@ class SupportGuardian extends Guardian {
     A.visibleMessage(`<span class='danger'>${e(A.name)} starts to glow faintly!</span>`, "<span class='userdanger'>You start to faintly glow, and you feel strangely weightless!</span>");
     this.doAttackAnimation(A);
     // now start the channel
-    if (!(await this.doMob(A, 60))) {
+    if (!(await this.doMob(A, 6000))) {
       this.toChat("<span class='danger'><B>You need to hold still!</span></B>");
       return;
     }

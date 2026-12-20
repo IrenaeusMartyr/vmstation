@@ -70,9 +70,9 @@ test("blackbox", async () => {
   // SStime_track: the first fire only takes its readings, each one after records the dilation with its averages
   const { Master } = await import("../src/controllers/master");
   const TT = (Master as any).subsystems.find((x: any) => x.name === "Time Tracking");
-  assert.equal(TT.wait, 600);
+  assert.equal(TT.wait, 60000);
   TT.fire();
-  world.time += 600;
+  world.time += 60000;
   TT.fire();
   const td = SSblackbox.feedbackData("time_dilation_current") as any;
   assert.equal(Object.keys(td).length, 2);

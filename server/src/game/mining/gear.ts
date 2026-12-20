@@ -82,10 +82,10 @@ export class JauntTunnel extends Portal {
     // KERPLUNK
     M.playSound("sound/weapons/resonator_blast.ogg", 50, true);
     if (M instanceof Carbon) {
-      M.paralyze(60);
+      M.paralyze(6000);
       if (M instanceof Human) {
         world.fx({ kind: "shake", duration: 2000 }, M);
-        M.addTimer(() => M.vomit(), 20);
+        M.addTimer(() => M.vomit(), 2000);
       }
     }
     return true;
@@ -117,7 +117,7 @@ export class WormholeJaunter extends Item {
     const here = this.getTurf();
     if (!here) return;
     const J = world.spawn<JauntTunnel>("/obj/effect/portal/jaunt_tunnel", here);
-    J.setUp(null, 100, null, false, pick(dests).getTurf());
+    J.setUp(null, 10000, null, false, pick(dests).getTurf());
     log(LogCategory.Game, `${user.userkey} opened a jaunt tunnel at ${here.x},${here.y},${here.z}`);
     if (adjacent) {
       tryMoveAdjacent(J);

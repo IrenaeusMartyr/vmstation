@@ -110,7 +110,7 @@ export class DisplayCase extends Structure {
       if (this.objIntegrity >= this.maxIntegrity) return user.toChat(`<span class='warning'>${e(this.name)} is already in good condition!</span>`), true;
       if (!item.toolStartCheck(user, 5)) return true;
       user.toChat(`<span class='notice'>You begin repairing ${e(this.name)}.</span>`);
-      if (await item.useTool(this, user, 40, 50, 5)) {
+      if (await item.useTool(this, user, 4000, 50, 5)) {
         this.objIntegrity = this.maxIntegrity;
         this.updateIcon();
         user.toChat(`<span class='notice'>You repair ${e(this.name)}.</span>`);
@@ -128,7 +128,7 @@ export class DisplayCase extends Structure {
         return true;
       }
       user.toChat(`<span class='notice'>You start to ${this.open ? "close" : "open"} ${e(this.name)}.</span>`);
-      if (await item.useTool(this, user, 20)) {
+      if (await item.useTool(this, user, 2000)) {
         user.toChat(`<span class='notice'>You ${this.open ? "close" : "open"} ${e(this.name)}.</span>`);
         this.toggleLock();
       }
@@ -145,7 +145,7 @@ export class DisplayCase extends Structure {
     if (item instanceof Stack && item.isType("/obj/item/stack/sheet/glass") && this.broken) {
       if (item.amount < 2) return user.toChat("<span class='warning'>You need two glass sheets to fix the case!</span>"), true;
       user.toChat(`<span class='notice'>You start fixing ${e(this.name)}...</span>`);
-      if ((await user.doAfter(20, this)) && item.use(2)) {
+      if ((await user.doAfter(2000, this)) && item.use(2)) {
         this.broken = false;
         this.density = true;
         this.objIntegrity = this.maxIntegrity;
@@ -156,7 +156,7 @@ export class DisplayCase extends Structure {
     return super.attackBy(item, user);
   }
   override attackHand(user: Mob) {
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     if (this.showpiece && (this.broken || this.open)) {
       user.toChat("<span class='notice'>You deactivate the hover field built into the case.</span>");
       log(LogCategory.Attack, `${user.userkey} deactivated the hover field of ${this.name}`);
@@ -185,7 +185,7 @@ export class DisplayCaseChassis extends Structure {
   override async attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench")) {
       user.toChat(`<span class='notice'>You start disassembling ${e(this.name)}...</span>`);
-      if (await item.useTool(this, user, 30)) {
+      if (await item.useTool(this, user, 3000)) {
         this.playSound("sound/items/deconstruct.ogg", 50, true);
         world.spawn("/obj/item/stack/sheet/mineral/wood", this.getTurf(), { amount: 5 });
         this.qdel();
@@ -194,7 +194,7 @@ export class DisplayCaseChassis extends Structure {
     }
     if (item instanceof AirlockElectronics) {
       user.toChat(`<span class='notice'>You start installing the electronics into ${e(this.name)}...</span>`);
-      if ((await user.doAfter(30, this)) && user.transferItemTo(item, this)) {
+      if ((await user.doAfter(3000, this)) && user.transferItemTo(item, this)) {
         this.electronics = item;
         user.toChat("<span class='notice'>You install the airlock electronics.</span>");
       }
@@ -203,7 +203,7 @@ export class DisplayCaseChassis extends Structure {
     if (item instanceof Stack && item.isType("/obj/item/stack/sheet/glass")) {
       if (item.amount < 10) return user.toChat("<span class='warning'>You need ten glass sheets to do this!</span>"), true;
       user.toChat(`<span class='notice'>You start adding ${e(item.name)} to ${e(this.name)}...</span>`);
-      if (!(await user.doAfter(20, this)) || !item.use(10)) return true;
+      if (!(await user.doAfter(2000, this)) || !item.use(10)) return true;
       const d = world.spawn<DisplayCase>("/obj/structure/displaycase", this.getTurf());
       if (this.electronics) {
         this.electronics.forceMove(d);

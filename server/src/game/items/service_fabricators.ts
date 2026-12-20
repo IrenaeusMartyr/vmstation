@@ -81,7 +81,7 @@ export class CookieSynthesizer extends Item {
   toxin = false;
   /** world.time it can fabricate again */
   cooldown = 0;
-  cooldowndelay = 10;
+  cooldowndelay = 1000;
   override examine(user: Mob) {
     const out = super.examine(user);
     out.push(`<span class='notice'>It currently holds ${this.matter}/10 cookie-units.</span>`);

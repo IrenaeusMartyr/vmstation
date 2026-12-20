@@ -32,8 +32,8 @@ const LAST_ROUND_WINDOW_MS = 2 * 60 * MINUTE_MS;
 const CLOSING_WARNINGS_MINUTES: readonly number[] = [60, 30, 15, 5, 1];
 /** How long the self-destruct counts down when the shuttle can't come, in seconds */
 export const CLOSING_NUKE_SECONDS = 15 * 60;
-/** How long past the self-destruct's countdown the round may run before it's ended anyway (deciseconds) */
-const CLOSING_GRACE_DS = 600;
+/** How long past the self-destruct's countdown the round may run before it's ended anyway (milliseconds) */
+const CLOSING_GRACE_MS = 60000;
 /** The next openings the menu screens list */
 const UPCOMING_SHOWN = 7;
 
@@ -273,7 +273,7 @@ const minutesText = (m: number) => (m === 1 ? "1 minute" : `${m} minutes`);
 export class ScheduleSubsystem extends Subsystem {
   name = "Server Schedule";
   // once a second
-  override wait = 10;
+  override wait = 1000;
   private wasOpen = true;
   /** The closing time whose warnings have gone out, and which */
   private warnedFor = 0;
@@ -391,7 +391,7 @@ export class ScheduleSubsystem extends Subsystem {
   private armSelfDestruct() {
     const nuke = [...world.atoms.values()].find((a): a is SelfDestructTerminal => a.isType("/obj/machinery/nuclearbomb/selfdestruct") && !a.destroyed && isStationLevel(a.getTurf()?.z ?? 0));
     const minutes = minutesText(CLOSING_NUKE_SECONDS / 60);
-    this.closingDeadline = world.time + CLOSING_NUKE_SECONDS * 10 + CLOSING_GRACE_DS;
+    this.closingDeadline = world.time + CLOSING_NUKE_SECONDS * 1000 + CLOSING_GRACE_MS;
     if (!nuke) {
       log(LogCategory.Game, "The server's closing time found no shuttle and no self-destruct: the round ends in 15 minutes.");
       tellEveryone(() => `Closing time: the emergency shuttle can't come. The round ends in ${minutes}.`);

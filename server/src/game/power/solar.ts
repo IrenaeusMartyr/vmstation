@@ -38,7 +38,7 @@ function angle2text(degree: number) {
 /** SSsun: once a game minute the sun moves on, and the consoles turn their panels */
 class SunSubsystem extends Subsystem {
   override name = "sun";
-  override wait = 600;
+  override wait = 60000;
   angle = rand(0, 360);
   rate = (rand(50, 200) / 100) * (prob(50) ? -1 : 1);
   dx = 0;
@@ -158,7 +158,7 @@ export class SolarPanel extends PowerMachine {
   override async crowbarAct(user: Mob, tool: Item) {
     this.playSound("sound/machines/click.ogg", 50, true);
     user.visibleMessage(`${e(user.name)} begins to take the glass off ${e(this.name)}.`, `<span class='notice'>You begin to take the glass off ${e(this.name)}...</span>`);
-    if (await tool.useTool(this, user, 50)) {
+    if (await tool.useTool(this, user, 5000)) {
       this.playSound("sound/items/deconstruct.ogg", 50, true);
       user.visibleMessage(`${e(user.name)} takes the glass off ${e(this.name)}.`, `<span class='notice'>You take the glass off ${e(this.name)}.</span>`);
       this.deconstruct(true);
@@ -360,7 +360,7 @@ export class SolarControl extends PowerMachine implements UIHost {
   }
   override async attackBy(item: Item, user: Mob) {
     if (item.isTool("screwdriver")) {
-      if (!(await item.useTool(this, user, 20, 50)) || this.destroyed) return true;
+      if (!(await item.useTool(this, user, 2000, 50)) || this.destroyed) return true;
       if (!(this.stat & BROKEN)) user.toChat("<span class='notice'>You disconnect the monitor.</span>");
       if (!this.circuit) this.circuit = "/obj/item/circuitboard/computer/solar_control";
       deconstructComputer(this, user);

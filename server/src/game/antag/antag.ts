@@ -184,7 +184,7 @@ export abstract class AntagDatum extends Datum {
   private async replaceBannedPlayer(): Promise<void> {
     const M = this.current;
     if (!M) return;
-    const candidates = (await pollGhostCandidates(`Do you want to play as a ${this.name}?`, this.name, { beSpecialFlag: this.jobRank, pollTime: 50 })).filter(() => !M.destroyed);
+    const candidates = (await pollGhostCandidates(`Do you want to play as a ${this.name}?`, this.name, { beSpecialFlag: this.jobRank, pollTime: 5000 })).filter(() => !M.destroyed);
     if (!candidates.length || this.current !== M) return;
     const C = pick(candidates);
     this.owner?.current?.toChat("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!");

@@ -45,7 +45,7 @@ const getDist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y
 /** get_hearers_in_view() */
 const hearers = (range: number, T: Atom) => world.mobsInView(T, range);
 /** sleep(): the rest of an on_reaction() that waits a while first */
-const sleep = (ds: number, fn: () => void) => globalProc.addTimer(fn, ds);
+const sleep = (ms: number, fn: () => void) => globalProc.addTimer(fn, ms);
 
 // ---- shared helpers that other effects also use ----
 
@@ -74,7 +74,7 @@ export function cloud(t: Turf, range: number, path: string, seconds: number) {
   for (const n of world.turfsInRange(t, range)) {
     if (n.density) continue;
     const e = world.spawn(path, n);
-    e.addTimer(() => e.qdel(), seconds * 10);
+    e.addTimer(() => e.qdel(), seconds * 1000);
   }
 }
 
@@ -98,8 +98,8 @@ export function goonchemVortex(T: Turf, settingType: number, range: number) {
         } else X.throwAt(T, movingPower, 1, null);
       } else if (settingType) {
         // Can happen twice at most
-        if (stepAway(X, T) && movingPower > 1) X.addTimer(() => stepAway(X, T), 2);
-      } else if (stepTowards(X, T) && movingPower > 1) X.addTimer(() => stepTowards(X, T), 2);
+        if (stepAway(X, T) && movingPower > 1) X.addTimer(() => stepAway(X, T), 200);
+      } else if (stepTowards(X, T) && movingPower > 1) X.addTimer(() => stepTowards(X, T), 200);
     }
   }
 }
@@ -125,7 +125,7 @@ export function reagentsExplosion(amount: number, loca: Atom, flashFact = 0, mes
     for (const L of world.mobsInView(location, 1)) {
       if (!(L instanceof Living) || !prob(50 * amount)) continue;
       L.toChat("<span class='danger'>The explosion knocks you down.</span>");
-      L.paralyze(rand(20, 100));
+      L.paralyze(rand(20, 100) * 100);
     }
     return;
   }
@@ -182,15 +182,15 @@ on("reagent_explosion/potassium_explosion/holyboom", (holder, createdVolume) => 
     if (!(R instanceof Revenant)) continue;
     const deity = religion.deity ?? "Christ";
     R.toChat(`<span class='userdanger'>The power of ${escapeHtml(deity)} compels you!</span>`);
-    R.stun(20);
-    R.reveal(100);
+    R.stun(2000);
+    R.reveal(10000);
     R.adjustHealth(50);
   }
-  sleep(20, () => {
+  sleep(2000, () => {
     for (const C of hearers(Math.floor(createdVolume / 48), T)) {
       if (!(C instanceof Carbon) || !isCultist(C)) continue;
       C.toChat("<span class='userdanger'>The divine explosion sears you!</span>");
-      C.paralyze(40);
+      C.paralyze(4000);
       C.adjustFireStacks(5);
       C.igniteMob();
     }
@@ -199,7 +199,7 @@ on("reagent_explosion/potassium_explosion/holyboom", (holder, createdVolume) => 
 });
 
 on("reagent_explosion/blackpowder_explosion", (holder, createdVolume) => {
-  sleep(rand(50, 100), () => reagentExplosion(RX + "reagent_explosion/blackpowder_explosion", holder, createdVolume));
+  sleep(rand(50, 100) * 100, () => reagentExplosion(RX + "reagent_explosion/blackpowder_explosion", holder, createdVolume));
 });
 
 on("emp_pulse", (holder, createdVolume) => {
@@ -272,8 +272,8 @@ function flashPowder(holder: Reagents, range: number) {
   if (holder.owner) flashLightingFx(holder.owner, range + 2);
   for (const C of hearers(range, location)) {
     if (!(C instanceof Carbon) || !C.flashAct()) continue;
-    if (getDist(C, location) < 4) C.paralyze(60);
-    else C.stun(100);
+    if (getDist(C, location) < 4) C.paralyze(6000);
+    else C.stun(10000);
   }
 }
 on("flash_powder", (holder, createdVolume) => {
@@ -356,7 +356,7 @@ for (const id of ["reagent_explosion/teslium_lightning", "reagent_explosion/tesl
     if (createdVolume >= 75) steps.push([T1, 15]);
     if (createdVolume >= 40) steps.push([T2, 15]);
     if (createdVolume >= 10) steps.push([T3, 0]);
-    let delay = 5;
+    let delay = 500;
     for (const [power, after] of steps) {
       sleep(delay, () => zap(power));
       delay += after;

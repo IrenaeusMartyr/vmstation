@@ -22,7 +22,7 @@ test("wet floor", async () => {
 
   // Water: walking over it is safe, running isn't
   const water = at(3, 6);
-  water.makeSlippery(TurfWet.Water, 100, 50);
+  water.makeSlippery(TurfWet.Water, 10000, 5000);
   assert.equal(water.isWet(), TurfWet.Water);
   assert.equal(water.wetFloor.currentOverlay.state, "wet_floor_static");
   const walker = human(3, 5);
@@ -35,7 +35,7 @@ test("wet floor", async () => {
   assert.ok(runner.knockdownUntil > world.time, "running over it isn't");
 
   // A second call adds time, between the minimum and the maximum; the strongest kind decides
-  water.makeSlippery(TurfWet.Lube, 10, 0);
+  water.makeSlippery(TurfWet.Lube, 1000, 0);
   assert.equal(water.isWet(), TurfWet.Water | TurfWet.Lube);
   assert.equal(water.wetFloor.highestStrength, TurfWet.Lube);
   const lubed = human(5, 5);
@@ -44,7 +44,7 @@ test("wet floor", async () => {
 
   // Permafrost slides you a tile and knocks you down briefly, galoshes or not
   const frost = at(8, 8);
-  frost.makeSlippery(TurfWet.Permafrost, 50);
+  frost.makeSlippery(TurfWet.Permafrost, 5000);
   assert.equal(frost.wetFloor.currentOverlay.state, "ice_floor");
   const skater = human(8, 7);
   skater.moveIntent = "walk";
@@ -54,7 +54,7 @@ test("wet floor", async () => {
   // Cold air freezes water into ice. Warm air melts it, but the melting dries every kind up to ice, so the water it
   // turns into goes with it (dry(null, TURF_WET_ICE))
   const cold = at(12, 12);
-  cold.makeSlippery(TurfWet.Water, 100);
+  cold.makeSlippery(TurfWet.Water, 10000);
   cold.air.temperature = 200;
   cold.wetFloor.process();
   assert.ok(cold.isWet() & TurfWet.Ice, "frozen");
@@ -65,14 +65,14 @@ test("wet floor", async () => {
 
   // Drying: hot air dries it at once; MakeDry takes time off
   const hot = at(14, 14);
-  hot.makeSlippery(TurfWet.Water, 100);
+  hot.makeSlippery(TurfWet.Water, 10000);
   hot.air.temperature = 400;
   hot.wetFloor.process();
   assert.equal(hot.isWet(), TurfWet.Dry, "dried by the heat");
   assert.equal(hot.wetFloor, null);
   const mopped = at(15, 14);
-  mopped.makeSlippery(TurfWet.Water, 100);
-  mopped.makeDry(TurfWet.Water, true, 40);
+  mopped.makeSlippery(TurfWet.Water, 10000);
+  mopped.makeDry(TurfWet.Water, true, 4000);
   assert.equal(mopped.isWet(), TurfWet.Water, "still damp");
   mopped.makeDry(TurfWet.Water, true);
   assert.equal(mopped.isWet(), TurfWet.Dry, "dried");
@@ -81,7 +81,7 @@ test("wet floor", async () => {
   // No-slip floors, space, lava and chasms never get wet
   for (const path of ["/turf/open/floor/noslip", "/turf/open/lava"]) {
     const T = world.changeTurf(at(2, 15), path) as any;
-    T.makeSlippery(TurfWet.Lube, 100);
+    T.makeSlippery(TurfWet.Lube, 10000);
     assert.equal(T.isWet(), TurfWet.Dry, path);
   }
 

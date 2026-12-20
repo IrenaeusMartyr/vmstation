@@ -71,7 +71,7 @@ export class Door extends Machinery {
   /** sub_door: meant to go under another door */
   subDoor = false;
   closingLayer = CLOSED_DOOR_LAYER;
-  /** autoclose: whether it closes by itself, and (for plain doors) after how many deciseconds */
+  /** autoclose: whether it closes by itself, and (for plain doors) after how many milliseconds (true: spawn(TRUE), 100) */
   autoclose: boolean | number = false;
   /** safe: it detects things in its way and reopens, rather than crushing them */
   safe = true;
@@ -140,7 +140,7 @@ export class Door extends Machinery {
       if ((AM.isType("/mob/living/simple_animal/drone") || AM.isType("/mob/living/silicon/robot")) && AM.stat) return;
       if (AM instanceof Living) {
         // one airlock a second, so it can't be shock spam
-        if (world.time - AM.lastBumped <= 10) return;
+        if (world.time - AM.lastBumped <= 1000) return;
         AM.lastBumped = world.time;
         if (AM.restrained() && !this.checkAccess(null)) return;
         this.bumpopen(AM);
@@ -151,7 +151,7 @@ export class Door extends Machinery {
       const mecha = AM as Movable & { occupant: Mob | null; operationReqAccess?: number[] };
       if (this.density) {
         if (mecha.occupant) {
-          if (world.time - mecha.occupant.lastBumped <= 10) return;
+          if (world.time - mecha.occupant.lastBumped <= 1000) return;
           mecha.occupant.lastBumped = world.time;
         }
         if (mecha.occupant && (this.allowed(mecha.occupant) || this.checkAccessList(mecha.operationReqAccess ?? []))) void this.open();
@@ -260,7 +260,7 @@ export class Door extends Machinery {
     if (prob(severity * 10 - 20) && this.secondsElectrified === MACHINE_NOT_ELECTRIFIED) {
       this.secondsElectrified = MACHINE_ELECTRIFIED_PERMANENT;
       (this.shockedby ??= []).push(`[${timeStamp()}]EM Pulse`);
-      this.addTimer(() => this.unelectrify(), 300);
+      this.addTimer(() => this.unelectrify(), 30000);
     }
   }
 
@@ -289,8 +289,8 @@ export class Door extends Machinery {
   }
 
   /** sleep() */
-  protected sleep(ds: number) {
-    return new Promise<void>((r) => this.addTimer(r, ds));
+  protected sleep(ms: number) {
+    return new Promise<void>((r) => this.addTimer(r, ms));
   }
 
   /** open() */
@@ -300,16 +300,16 @@ export class Door extends Machinery {
     this.operating = true;
     void this.doAnimate("opening");
     this.opacity = false;
-    await this.sleep(5);
+    await this.sleep(500);
     this.density = false;
-    await this.sleep(5);
+    await this.sleep(500);
     this.layer = Number(initial<number>(this.type, "layer") ?? OPEN_DOOR_LAYER);
     this.updateIcon();
     this.opacity = false;
     this.operating = false;
     airUpdate(this);
     this.updateFreelookSight();
-    if (this.autoclose) this.addTimer(() => void this.close(), Number(this.autoclose));
+    if (this.autoclose) this.addTimer(() => void this.close(), this.autoclose === true ? 100 : this.autoclose);
     return true;
   }
 
@@ -321,7 +321,7 @@ export class Door extends Machinery {
       for (const M of this.getTurf()?.contents ?? []) {
         // something is blocking the door
         if (M.density && M !== this) {
-          if (this.autoclose) this.autocloseIn(60);
+          if (this.autoclose) this.autocloseIn(6000);
           return false;
         }
       }
@@ -329,9 +329,9 @@ export class Door extends Machinery {
     this.operating = true;
     void this.doAnimate("closing");
     this.layer = this.closingLayer;
-    await this.sleep(5);
+    await this.sleep(500);
     this.density = true;
-    await this.sleep(5);
+    await this.sleep(500);
     this.updateIcon();
     if (this.visible && !this.glass) this.opacity = true;
     this.operating = false;
@@ -345,7 +345,7 @@ export class Door extends Machinery {
   /** CheckForMobs(): someone in the way, and it opens again */
   async checkForMobs() {
     if (!this.getTurf()?.contents.some((c) => c instanceof Living)) return;
-    await this.sleep(1);
+    await this.sleep(100);
     void this.open();
   }
 
@@ -362,10 +362,10 @@ export class Door extends Machinery {
       } else if (L.isType("/mob/living/carbon/human")) {
         L.adjustBruteLoss(DOOR_CRUSH_DAMAGE);
         L.emote("scream");
-        L.paralyze(100);
+        L.paralyze(10000);
       } else if (L.isType("/mob/living/carbon/monkey")) {
         L.adjustBruteLoss(DOOR_CRUSH_DAMAGE);
-        L.paralyze(100);
+        L.paralyze(10000);
       } else L.adjustBruteLoss(DOOR_CRUSH_DAMAGE);
       world.events.emit("addSplatterFloor", L, location, false);
       log(LogCategory.Attack, `${this.name} at ${this.x},${this.y},${this.z} crushed ${L.userkey ?? "npc"}/${L.name}`);
@@ -549,7 +549,7 @@ export class Firedoor extends Door {
         return (async () => {
           C.playToolSound(this);
           user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts undoing ${escapeHtml(this.name)}'s bolts...</span>`, `<span class='notice'>You start unfastening ${escapeHtml(this.name)}'s floor bolts...</span>`);
-          if (!(await C.useTool(this, user, 50))) return true;
+          if (!(await C.useTool(this, user, 5000))) return true;
           this.playSound("sound/items/deconstruct.ogg", 50, true);
           user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} unfastens ${escapeHtml(this.name)}'s bolts.</span>`, `<span class='notice'>You undo ${escapeHtml(this.name)}'s floor bolts.</span>`);
           this.deconstruct(true);
@@ -575,7 +575,7 @@ export class Firedoor extends Door {
   override async tryToWeld(W: Item, user: Mob) {
     if (!W.toolStartCheck(user, 0)) return;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts ${this.welded ? "unwelding" : "welding"} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You start welding ${escapeHtml(this.name)}.</span>`);
-    if (await W.useTool(this, user, 40, 50)) {
+    if (await W.useTool(this, user, 4000, 50)) {
       this.welded = !this.welded;
       user.toChat(`<span class='danger'>${escapeHtml(user.name)} ${this.welded ? "welds" : "unwelds"} ${escapeHtml(this.name)}.</span>`);
       this.updateIcon();
@@ -708,7 +708,7 @@ export class Windoor extends Door {
   async openAndClose() {
     if (!(await this.open())) return;
     this.autoclose = true;
-    await this.sleep(this.checkAccess(null) ? 50 : 20);
+    await this.sleep(this.checkAccess(null) ? 5000 : 2000);
     // did someone change state while we slept?
     if (!this.density && this.autoclose) void this.close();
   }
@@ -770,7 +770,7 @@ export class Windoor extends Door {
     void this.doAnimate("opening");
     this.playSound("sound/machines/windowdoor.ogg", 100, true);
     this.iconState = `${this.baseState}open`;
-    await this.sleep(10);
+    await this.sleep(1000);
     this.density = false;
     airUpdate(this);
     this.updateFreelookSight();
@@ -791,7 +791,7 @@ export class Windoor extends Door {
     this.density = true;
     airUpdate(this);
     this.updateFreelookSight();
-    await this.sleep(10);
+    await this.sleep(1000);
     this.operating = false;
     return true;
   }
@@ -827,7 +827,7 @@ export class Windoor extends Door {
     this.flick(`${this.baseState}spark`);
     this.playSound("sparks", 75, true);
     void (async () => {
-      await this.sleep(6);
+      await this.sleep(600);
       this.operating = false;
       this.desc += "<BR><span class='warning'>Its access panel is smoking slightly.</span>";
       void this.open(2);
@@ -850,7 +850,7 @@ export class Windoor extends Door {
       if (I.toolBehaviour === "crowbar" && this.panelOpen && !this.density && !this.operating) {
         return (async () => {
           user.visibleMessage(`${escapeHtml(user.name)} removes the electronics from the ${escapeHtml(this.name)}.`, `<span class='notice'>You start to remove electronics from the ${escapeHtml(this.name)}...</span>`);
-          if (!(await I.useTool(this, user, 40, 50))) return true;
+          if (!(await I.useTool(this, user, 4000, 50))) return true;
           if (!(this.panelOpen && !this.density && !this.operating && this.loc)) return true;
           this.removeElectronics(user);
           return true;

@@ -22,7 +22,7 @@ test("lay down", async () => {
   let delay = 0;
   H.doAfter = async (ds: number) => ((delay = ds), true);
   await H.layDown();
-  assert.ok(!H.resting && delay === 10 && chat.includes("<span class='notice'>You get up.</span>"), "up after a second");
+  assert.ok(!H.resting && delay === 1000 && chat.includes("<span class='notice'>You get up.</span>"), "up after a second");
   chat.length = 0;
   H.setResting(true);
   assert.ok(H.resting && chat.length === 0, "silent by default");

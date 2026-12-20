@@ -32,7 +32,7 @@ export class Penlight extends Flashlight {
     if (T && T.contents.some((c) => c instanceof Living)) {
       // produce a holographic glow
       world.spawn<MedicalHolosign>("/obj/effect/temp_visual/medical_holosign", T).created(user);
-      this.holoCooldown = world.time + 100;
+      this.holoCooldown = world.time + 10000;
     }
   }
 }
@@ -40,7 +40,7 @@ export class Penlight extends Flashlight {
 /** /obj/effect/temp_visual/medical_holosign */
 export class MedicalHolosign extends TempVisual {
   override type = "/obj/effect/temp_visual/medical_holosign";
-  override duration = 30;
+  override duration = 3000;
   override initialize() {
     super.initialize();
     // make some noise!

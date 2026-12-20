@@ -133,7 +133,7 @@ async function beakerPanel(p: Player) {
     const grenadetype = await prompts.choose(p, "Grenade type", ["normal"]);
     if (!grenadetype) return;
     const grenadedata: Record<string, string> = {};
-    if (grenadetype === "normal") grenadedata["grenade-timer"] = String((await prompts.num(p, "Timer", "Timer (deciseconds):", 50)) ?? "");
+    if (grenadetype === "normal") grenadedata["grenade-timer"] = String((await prompts.num(p, "Timer", "Timer (milliseconds):", 5000)) ?? "");
     const containers: ContainerData[] = [];
     for (let i = 1; i <= 2; i++) {
       const C = await askContainer(p, `Container ${i}`);

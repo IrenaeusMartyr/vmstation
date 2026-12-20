@@ -85,7 +85,7 @@ export class JumpBoots extends Shoes {
   jumpdistance = 5;
   jumpspeed = 3;
   /** default 6 seconds between each dash */
-  rechargingRate = 60;
+  rechargingRate = 6000;
   /** time until next dash */
   rechargingTime = 0;
   private dashAction: ItemAction | null = null;
@@ -198,7 +198,7 @@ export class KindleKicks extends Shoes {
     if (this.active) return;
     this.active = true;
     this.randomLight();
-    this.addTimer(() => this.lightUp(), 5);
+    this.addTimer(() => this.lightUp(), 500);
   }
   private randomLight() {
     this.lightRange = 2;
@@ -210,7 +210,7 @@ export class KindleKicks extends Shoes {
     if (this.lightCycle < 15) {
       this.randomLight();
       this.lightCycle += 1;
-      this.addTimer(() => this.lightUp(), 5);
+      this.addTimer(() => this.lightUp(), 500);
     } else {
       this.lightRange = 0;
       this.lightCycle = 0;
@@ -238,7 +238,7 @@ export class CowboyBoots extends Shoes {
       occupant.forceMove(user.dropLocation());
       user.visibleMessage(`<span class='warning'>${e(user.name)} recoils as something slithers out of ${e(this.name)}.</span>`, `<span class='userdanger'> You feel a sudden stabbing pain in your ${pick(["foot", "toe", "ankle"])}!</span>`);
       // Is one second paralyze better here? I feel you would fall on your ass in some fashion.
-      user.knockdown(20);
+      user.knockdown(2000);
       user.applyDamage(5, "brute", pick(["r_leg", "l_leg"]));
       if (occupant.isType("/mob/living/simple_animal/hostile/retaliate/poison")) user.reagents.add("/datum/reagent/toxin", 7);
     }
@@ -261,7 +261,7 @@ export class CowboyBoots extends Shoes {
   }
   /** container_resist() */
   async containerResist(user: Living) {
-    if (!(await user.doAfter(10, user))) return;
+    if (!(await user.doAfter(1000, user))) return;
     user.forceMove(user.dropLocation());
     this.occupants = this.occupants.filter((o) => o !== user);
   }
@@ -289,7 +289,7 @@ export class OrangeShoes extends Shoes {
     if (H.type === "/obj/item/restraints/handcuffs" && !this.chained) {
       H.qdel();
       this.chained = 1;
-      this.slowdown = 15;
+      this.slowdown = 1500;
       this.iconState = "orange1";
       this.updateIcon();
     }

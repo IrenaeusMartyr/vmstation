@@ -8,7 +8,7 @@ import path from "node:path";
 process.env.VMSTATION_ENV = "testing";
 
 const ASSETS = path.resolve(import.meta.dirname, "../../client/public/assets");
-const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 
 test("seventeenth round", async () => {
   const { bootGame } = await import("../src/game/index");
@@ -46,7 +46,7 @@ test("seventeenth round", async () => {
 
   // Three seconds of holding on, at once
   const holdOn = async () => {
-    H.tickDoAfters(world.time + 50);
+    H.tickDoAfters(world.time + 5000);
     await sleep(0);
     await sleep(0);
   };

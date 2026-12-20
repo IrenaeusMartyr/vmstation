@@ -620,7 +620,7 @@ export class BoltSpawner extends Item {
     super.initialize();
     const t = this.getTurf();
     if (t) for (let i = 0; i < 5; i++) world.spawn("/obj/item/ammo_casing/caseless/crossbow", t);
-    this.addTimer(() => this.qdel(), 1);
+    this.addTimer(() => this.qdel(), 100);
   }
 }
 registerType("/obj/item/crossbow_bolt_spawner", BoltSpawner);
@@ -660,7 +660,7 @@ export class Bow extends HandLoaded {
   override type = "/obj/item/gun/ballistic/bow";
   readyToFire = false;
   drawSound = "sound/weapons/draw_bow.ogg";
-  slowdownWhenReady = 2;
+  slowdownWhenReady = 200;
   override updateIconState() {
     this.iconState = this.readyToFire ? "bow_firing" : this.chambered ? "bow_loaded" : "bow_unloaded";
     this.slowdown = this.readyToFire ? this.slowdownWhenReady : 0;
@@ -955,7 +955,7 @@ defineType("/obj/item/mop/broom", "/obj/item/mop", {
   force: 6,
   throwforce: 8,
   throwRange: 4,
-  mopspeed: 20,
+  mopspeed: 2000,
 });
 addStackRecipes("/obj/item/stack/sheet/mineral/wood", "wood_recipes", [{ title: "broom", result: "/obj/item/mop/broom", cost: 1 }]);
 defineType("/datum/chemical_reaction/soapification/two", "/datum/chemical_reaction/soapification", {
@@ -974,7 +974,7 @@ defineType("/obj/item/holosign_creator/mandate", "/obj/item/holosign_creator", {
   icon: `${DWARF_ICONS}/obj/device.dmi`,
   iconState: "mandate",
   holosignType: { $type: "/obj/structure/holosign/mandate" },
-  creationTime: 30,
+  creationTime: 3000,
   maxSigns: 1,
 });
 defineType("/obj/structure/holosign/mandate", "/obj/structure/holosign", {
@@ -1065,7 +1065,7 @@ defineType("/datum/map_template/ruin/lavaland/dwarf", "/datum/map_template/ruin/
 // ================= crafting (CAT_SMITH) =================
 const SMITH = "Blacksmithing";
 const recipe = (id: string, name: string, result: string, reqs: Record<string, number>, extra: Record<string, unknown> = {}) =>
-  defineType(`/datum/crafting_recipe/dwarf/${id}`, "/datum/crafting_recipe", { name, result: { $type: result }, reqs, time: 40, category: SMITH, ...extra });
+  defineType(`/datum/crafting_recipe/dwarf/${id}`, "/datum/crafting_recipe", { name, result: { $type: result }, reqs, time: 4000, category: SMITH, ...extra });
 const LOG = "/obj/item/grown/log";
 const LEATHER = "/obj/item/stack/sheet/leather";
 const METAL = "/obj/item/stack/sheet/metal";
@@ -1079,7 +1079,7 @@ recipe("pickaxe", "Smithed Pickaxe", "/obj/item/pickaxe/smithed_pickaxe", { [LOG
 recipe("shovel", "Smithed Shovel", "/obj/item/shovel/smithed_shovel", { [LOG]: 1, "/obj/item/mold_result/shovel_head": 1 }, part("shovel_head"));
 recipe("smith_armor", "Smithed Armor", "/obj/item/clothing/suit/armor/vest/dwarf", { [LEATHER]: 4, "/obj/item/mold_result/armor_plating": 1 }, part("armor_plating"));
 recipe("smith_helmet", "Smithed Helmet", "/obj/item/clothing/head/helmet/dwarf", { [LEATHER]: 2, "/obj/item/mold_result/helmet_plating": 1 }, part("helmet_plating"));
-recipe("bolts", "Crossbow Bolts(5)(Stand next to anvil)", "/obj/item/crossbow_bolt_spawner", { [METAL]: 10 }, { tools: ["/obj/machinery/anvil"], time: 10 });
+recipe("bolts", "Crossbow Bolts(5)(Stand next to anvil)", "/obj/item/crossbow_bolt_spawner", { [METAL]: 10 }, { tools: ["/obj/machinery/anvil"], time: 1000 });
 recipe("crossbow", "Smithed Crossbow", "/obj/item/gun/ballistic/automatic/speargun/crossbow", { [LEATHER]: 2, "/obj/item/mold_result/crossbow_base": 1 }, part("crossbow_base"));
 recipe("smeltery", "Fort-In-A-Box (Smeltery) (Stand next to anvil)", "/obj/item/survivalcapsule/fort_in_a_box/smeltery", { [METAL]: 10, [WOOD]: 5 }, { tools: ["/obj/machinery/anvil"] });
 recipe("throne_room", "Fort-In-A-Box (Throne Room)", "/obj/item/survivalcapsule/fort_in_a_box/throne_room", { "/obj/item/stack/sheet/mineral/gold": 50 });

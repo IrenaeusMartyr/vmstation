@@ -275,7 +275,7 @@ export class FugitiveCapture extends Machinery {
       user.toChat("<span class='warning'>This is not a wanted fugitive!</span>");
       return true;
     }
-    if (!(await user.doAfter(50, target))) return true;
+    if (!(await user.doAfter(5000, target))) return true;
     this.addPrisoner(target, fug);
     return true;
   }
@@ -421,7 +421,7 @@ class FugitivesEvent extends GhostRole {
 
     // So they can actually escape maint
     world.spawn("/obj/item/storage/toolbox/mechanical", landingTurf);
-    this.addTimer(() => void spawnHunters(), 10 * 60 * 10);
+    this.addTimer(() => void spawnHunters(), 10 * 60 * 1000);
     this.roleName = "fugitive hunter";
     return SpawnStatus.Successful;
   }

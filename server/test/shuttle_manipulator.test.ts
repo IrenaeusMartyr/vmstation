@@ -38,7 +38,7 @@ test("shuttle manipulator", async () => {
   const flier = SSshuttle.getShuttle("syndicate")!;
   flier.request("syndicate_ne");
   assert.equal(flier.mode, ShuttleMode.Igniting);
-  flier.setTimer(300);
+  flier.setTimer(30000);
   await act("fast_travel", { id: "syndicate" });
   assert.equal(flier.timeLeft(1), 50);
   assert.deepEqual(SSblackbox.feedbackData("shuttle_manipulator"), [flier.name]);

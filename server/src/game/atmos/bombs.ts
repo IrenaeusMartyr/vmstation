@@ -148,7 +148,7 @@ export class TransferValve extends Item implements PulseTarget, UIHost {
     this.toggle = false;
     this.toggleValve();
     // To stop a signal being spammed from a proxy sensor constantly going off or whatever
-    this.addTimer(() => (this.toggle = true), 5);
+    this.addTimer(() => (this.toggle = true), 500);
   }
 
   toggleValve() {
@@ -164,7 +164,7 @@ export class TransferValve extends Item implements PulseTarget, UIHost {
       messageAdmins(bombMessage);
       log(LogCategory.Game, bombMessage);
       this.mergeGases();
-      for (let i = 1; i <= 6; i++) this.addTimer(() => this.updateIcon(), 20 + (i - 1) * 10);
+      for (let i = 1; i <= 6; i++) this.addTimer(() => this.updateIcon(), 2000 + (i - 1) * 1000);
     } else if (this.valveOpen && this.tankOne && this.tankTwo) {
       this.splitGases();
       this.valveOpen = false;

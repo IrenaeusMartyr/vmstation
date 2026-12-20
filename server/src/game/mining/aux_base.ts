@@ -127,12 +127,12 @@ export class AuxBaseConsole extends Computer implements UIHost {
           this.launching = false;
           for (const c of world.instancesOf(AuxBaseConsole)) c.setMiningMode();
           updateUIs(this);
-        }, 100);
-      }, 50);
+        }, 10000);
+      }, 5000);
       return true;
     }
     if (action === "random" && !this.destinations().length) {
-      user.changeNextMove(2);
+      user.changeNextMove(200);
       const lvl = pick(world.levelsWithTrait("mining"));
       const lz = lvl ? lvl.turfs[Math.floor(Math.random() * lvl.turfs.length)] : null;
       if (!lz || !(lz.isType("/turf/closed/mineral") || lz.isType("/turf/open/floor/plating/asteroid"))) return user.toChat("<span class='warning'>Landing zone scan failed. Please try again.</span>"), true;
@@ -201,7 +201,7 @@ export class LandingDesignator extends AssaultPodDevice {
     user.toChat("<span class='notice'>You begin setting the landing zone parameters...</span>");
     this.setting = true;
     // a few seconds to cancel if you don't want to drop here
-    const ok = await user.doAfter(50, user);
+    const ok = await user.doAfter(5000, user);
     this.setting = false;
     if (!ok) return;
     const t = user.getTurf();
@@ -230,7 +230,7 @@ export class MiningShuttleBeacon extends Structure {
     if (this.anchored) return user.toChat("<span class='warning'>Landing zone already set.</span>"), true;
     if (this.antiSpamCd) return user.toChat(`<span class='warning'>${e(this.name)} is currently recalibrating. Please wait.</span>`), true;
     this.antiSpamCd = true;
-    this.addTimer(() => (this.antiSpamCd = false), 50);
+    this.addTimer(() => (this.antiSpamCd = false), 5000);
     const spot = this.getTurf();
     if (!spot || !onMining(spot)) return user.toChat("<span class='warning'>This device is only to be used in a mining zone.</span>"), true;
     const console = [...world.instancesOf(AuxBaseConsole)].find((c) => c.z === spot.z && Math.max(Math.abs(c.x - spot.x), Math.abs(c.y - spot.y)) <= this.consoleRange);

@@ -48,10 +48,10 @@ export const CUBEMONKEYS = new Set<Monkey>();
 
 const e = escapeHtml;
 const enum Mode { Idle, Hunt, Flee, Dispose }
-const FLEE_HEALTH = 50, ENEMY_VISION = 9, FLEE_VISION = 4, ITEM_SNATCH_DELAY = 25, SHENANIGAN_PROB = 5;
+const FLEE_HEALTH = 50, ENEMY_VISION = 9, FLEE_VISION = 4, ITEM_SNATCH_DELAY = 2500, SHENANIGAN_PROB = 5;
 const ATTACK_DISARM_PROB = 50, WEAPON_PROB = 20, RECRUIT_PROB = 25, SWITCH_TARGET_PROB = 25;
 const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 8, DISPOSE_FRUSTRATION_LIMIT = 16;
-const RESIST_PROB = 50, PULL_AGGRO_PROB = 5, HATRED_AMOUNT = 4, HATRED_REDUCTION_PROB = 25, BATTLE_SCREECH_COOLDOWN = 50;
+const RESIST_PROB = 50, PULL_AGGRO_PROB = 5, HATRED_AMOUNT = 4, HATRED_REDUCTION_PROB = 25, BATTLE_SCREECH_COOLDOWN = 5000;
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
@@ -264,13 +264,13 @@ export class Monkey extends Carbon {
         takeOverallDamage(this, 60, 60);
         this.damageClothes(200, "brute", "bomb");
         adjustEarDamageOf(this, 30, 120);
-        if (prob(70)) this.unconscious(200);
+        if (prob(70)) this.unconscious(20000);
         break;
       case 3:
         takeOverallDamage(this, 30, 0);
         this.damageClothes(50, "brute", "bomb");
         adjustEarDamageOf(this, 15, 60);
-        if (prob(50)) this.unconscious(160);
+        if (prob(50)) this.unconscious(16000);
         break;
     }
   }
@@ -320,7 +320,7 @@ export class Monkey extends Carbon {
   /** walk2derpless(): walk_to(src, target, 0, 5), a step every half second until the next Life() decides again */
   stepToward(a: Atom) {
     if (this.adjacent(a)) return;
-    this.walkTo(a, 0, 5);
+    this.walkTo(a, 0, 250);
   }
   shouldTarget(l: Living) {
     if (l === this || l.stat === Stat.Dead) return false;
@@ -532,7 +532,7 @@ export class Monkey extends Carbon {
               if (this.target && this.bodyDisposal && this.adjacent(this.bodyDisposal)) void (this.bodyDisposal as Atom & { mouseDrop(d: Atom, u: Mob): Promise<boolean> }).mouseDrop(this.target, this);
               this.disposingBody = false;
               this.backToIdle();
-            }, 5);
+            }, 500);
           } else {
             const d = this.dist(bin);
             this.frustration = d >= this.lastDist ? this.frustration + 1 : 0;
@@ -546,7 +546,7 @@ export class Monkey extends Carbon {
         const threats = world.mobsInView(this, FLEE_VISION).filter((m): m is Living => m instanceof Living && this.grudges.has(m));
         if (!threats.length) return this.backToIdle(), true;
         // walk_away(src, target, MONKEY_ENEMY_VISION, 5)
-        this.walkAway(threats[0], ENEMY_VISION, 5);
+        this.walkAway(threats[0], ENEMY_VISION, 250);
         return true;
       }
     }
@@ -600,8 +600,8 @@ export class Monkey extends Carbon {
           let damage = rand(5, 10);
           if (prob(40)) {
             damage = rand(10, 15);
-            if (this.unconsciousUntil - world.time < 100 && this.health > 0) {
-              this.unconscious(rand(200, 300));
+            if (this.unconsciousUntil - world.time < 10000 && this.health > 0) {
+              this.unconscious(rand(200, 300) * 100);
               this.visibleMessage(`<span class='danger'>${e(user.name)} knocks ${e(this.name)} out!</span>`, `<span class='userdanger'>${e(user.name)} knocks you out!</span>`, undefined, undefined, 5);
             }
           }
@@ -616,7 +616,7 @@ export class Monkey extends Carbon {
         if (this.unconsciousUntil > world.time) break;
         user.doAttackAnimation(this, null, "disarm");
         if (prob(25)) {
-          this.paralyze(40);
+          this.paralyze(4000);
           this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
           this.visibleMessage(`<span class='danger'>${e(user.name)} pushes ${e(this.name)} down!</span>`, `<span class='userdanger'>${e(user.name)} pushes you down!</span>`);
         } else if (this.dropItem(this.getActiveHeld())) {
@@ -643,7 +643,7 @@ export class Monkey extends Carbon {
 class MonkeySubsystem extends Subsystem {
   override name = "monkeys";
   /** SSmobs' wait: the AI runs in Life() */
-  override wait = 20;
+  override wait = 2000;
   override priority = 33;
   override fire() {
     for (const m of world.mobs) if (m instanceof Monkey) m.aiTick();

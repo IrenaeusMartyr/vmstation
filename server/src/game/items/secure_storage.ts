@@ -145,7 +145,7 @@ export class SecureStorage extends Storage {
   /** The locked attackby(): the service panel and the memory wires */
   async tamper(item: Item, user: Mob) {
     if (item.isTool("screwdriver")) {
-      if (await item.useTool(this, user, 20)) {
+      if (await item.useTool(this, user, 2000)) {
         this.open = !this.open;
         user.toChat(`<span class='notice'>You ${this.open ? "open" : "close"} the service panel.</span>`);
       }
@@ -159,7 +159,7 @@ export class SecureStorage extends Storage {
       }
       user.toChat("<span class='danger'>Now attempting to reset internal memory, please hold.</span>");
       this.lHacking = true;
-      if (await item.useTool(this, user, 400)) {
+      if (await item.useTool(this, user, 40000)) {
         user.toChat("<span class='danger'>Internal memory reset - lock has been disengaged.</span>");
         this.lSet = false;
       }

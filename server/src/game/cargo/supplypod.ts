@@ -59,20 +59,20 @@ export const POD_STYLES: readonly (readonly [string, string, string])[] = [
 ];
 
 /** The pods' initial() values, which the landing marker and the pod launcher compare against */
-export const POD_FALL_DURATION = 4;
+export const POD_FALL_DURATION = 400;
 export const POD_FALLING_SOUND = "sound/weapons/mortar_long_whistle.ogg";
 export const POD_FALLING_SOUND_LENGTH = 11;
 export const POD_SOUND_VOLUME = 80;
 /** The falling sound used when the landing is quicker than the long one */
 const SHORT_FALLING_SOUND = "sound/weapons/mortar_whistle.ogg";
-const SHORT_FALLING_SOUND_LENGTH = 3;
+const SHORT_FALLING_SOUND_LENGTH = 300;
 
 /** bodypart body_part flags: the pod only pops off limbs that are neither of these */
 const HEAD = 1 << 0;
 const CHEST = 1 << 1;
 
-/** sleep(): the rest of the proc waits this many deciseconds */
-const sleep = (ds: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ds));
+/** sleep(): the rest of the proc waits this many milliseconds */
+const sleep = (ms: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ms));
 
 /** Something that can hold a pod's delivery: the pod itself or its gondola (setOpened()/setClosed()) */
 interface PodHolder {
@@ -95,10 +95,10 @@ export class SupplyPod extends Closet {
   adminNamed = false;
   /** Deletes itself (in a shower of sparks) after landing */
   bluespace = false;
-  landingDelay = 30;
-  openingDelay = 30;
+  landingDelay = 3000;
+  openingDelay = 3000;
   /** How long after opening it leaves: deleting if bluespace, flying back up if reversing */
-  departureDelay = 30;
+  departureDelay = 3000;
   /** Brute damage to every mob under it when it lands */
   damage = 0;
   /** Everyone on the landing turf is stunned until it lands */
@@ -236,14 +236,14 @@ export class SupplyPod extends Closet {
           O.remove(M);
           O.forceMove(T);
           O.throwAt(destination, 2, 3);
-          await sleep(1);
+          await sleep(100);
         }
         for (const bodypart of [...M.bodyparts]) {
           const destination = T ? getEdgeTargetTurf(T, pick(ALL_DIRS)) : null;
           if (bodypart.dismemberable) {
             bodypart.dismember();
             bodypart.throwAt(destination, 2, 3);
-            await sleep(1);
+            await sleep(100);
           }
         }
       }
@@ -379,7 +379,7 @@ export function holdingFacility(): Turf[] {
 
 /** DPfall: the falling pod, coming in from 400 pixels out at an angle; a see-through pod shows its contents instead */
 function dropPodFalling(pod: SupplyPod, T: Turf, angle: number): void {
-  const duration = pod.fallDuration * 100;
+  const duration = pod.fallDuration;
   if (pod.style === PodStyle.Seethrough) {
     for (const O of pod.contents) world.fx({ kind: "flick", icon: O.icon, state: O.iconState, x: T.x, y: T.y, duration, fall: angle }, T);
   } else if (pod.style !== PodStyle.Invisible) world.fx({ kind: "flick", icon: pod.icon, state: `${pod.iconState}_falling`, x: T.x, y: T.y, duration, fall: angle }, T);
@@ -407,7 +407,7 @@ export class DropPodTarget extends Effect {
     // Mobs wait in the target, so they can see where they're about to land rather than sitting in nullspace
     for (const M of [...pod.contents]) if (M instanceof Living) M.forceMove(this);
     // You ain't going nowhere, kid
-    if (pod.effectStun) for (const M of [...(this.getTurf()?.contents ?? [])]) if (M instanceof Living) M.stun(pod.landingDelay + 10, true);
+    if (pod.effectStun) for (const M of [...(this.getTurf()?.contents ?? [])]) if (M instanceof Living) M.stun(pod.landingDelay + 1000, true);
     if (pod.effectStealth) this.iconState = "";
     // The default falling sound is a little long, so a landing quicker than it gets the short one
     if (pod.fallDuration === POD_FALL_DURATION && pod.landingDelay + pod.fallDuration < pod.fallingSoundLength) {
@@ -415,7 +415,7 @@ export class DropPodTarget extends Effect {
       pod.fallingSound = SHORT_FALLING_SOUND;
     }
     let soundStartTime = pod.landingDelay - pod.fallingSoundLength + pod.fallDuration;
-    if (soundStartTime < 0) soundStartTime = 1;
+    if (soundStartTime < 0) soundStartTime = 100;
     if (!pod.effectQuiet) this.addTimer(() => this.playSound(pod.fallingSound, pod.soundVolume, true, 6), soundStartTime);
     this.addTimer(() => this.beginLaunch(pod.effectCircle), pod.landingDelay);
   }

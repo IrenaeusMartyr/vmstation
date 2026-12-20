@@ -34,9 +34,9 @@ import type { BlobResource } from "./structures";
 import { mindOf } from "../../mind";
 import { cannotSendIC } from "../../speech";
 
-/** CLICK_CD_MELEE and CLICK_CD_RAPID, in deciseconds */
-const CLICK_CD_MELEE = 8;
-const CLICK_CD_RAPID = 2;
+/** CLICK_CD_MELEE and CLICK_CD_RAPID, in milliseconds */
+const CLICK_CD_MELEE = 800;
+const CLICK_CD_RAPID = 200;
 const INVISIBILITY_OBSERVER = 60;
 
 type ScreenObj = NonNullable<HudPacket["screenObjs"]>[number];
@@ -60,9 +60,9 @@ export class Overmind extends Mob {
   nodesRequired = 1;
   placed = 0;
   /** A minute to get its bearings before it may place the core */
-  manualplaceMinTime = 600;
+  manualplaceMinTime = 60000;
   /** Six minutes, as long as should be needed */
-  autoplaceMaxTime = 3600;
+  autoplaceMaxTime = 360000;
   blobsLegit = new Set<BlobStructure>();
   /** The biggest it got before dying */
   maxCount = 0;
@@ -156,7 +156,7 @@ export class Overmind extends Mob {
       setSecurityLevel("delta");
       this.maxBlobPoints = Infinity;
       this.blobPoints = Infinity;
-      this.addTimer(() => void this.victory(), 450);
+      this.addTimer(() => void this.victory(), 45000);
     } else if (!this.freeStrainRerolls && this.lastRerollTime + BLOB_REROLL_TIME < world.time) {
       this.toChat("<b><span class='big'><font color=\"#EE4000\">You have gained another free strain re-roll.</font></span></b>");
       this.freeStrainRerolls = 1;
@@ -167,7 +167,7 @@ export class Overmind extends Mob {
   /** victory(): the alarm, then everyone on the station who isn't blob dies into spores, and the station is blob */
   async victory() {
     soundToPlayingPlayers("sound/machines/alarm.ogg");
-    await new Promise<void>((resolve) => this.addTimer(resolve, 100));
+    await new Promise<void>((resolve) => this.addTimer(resolve, 10000));
     const stationZ = new Set(world.levelsWithTrait("station").map((l) => l.z));
     for (const L of [...world.mobs]) {
       if (!(L instanceof Living) || L.destroyed) continue;
@@ -277,8 +277,8 @@ export class Overmind extends Mob {
     }
     if (this.freeStrainRerolls) lines.push(["", `You have ${this.freeStrainRerolls} Free Strain Reroll${this.freeStrainRerolls === 1 ? "" : "s"} Remaining`]);
     if (!this.placed) {
-      if (this.manualplaceMinTime) lines.push(["Time Before Manual Placement", String(Math.max(Math.round((this.manualplaceMinTime - world.time) * 0.1 * 10) / 10, 0))]);
-      lines.push(["Time Before Automatic Placement", String(Math.max(Math.round((this.autoplaceMaxTime - world.time) * 0.1 * 10) / 10, 0))]);
+      if (this.manualplaceMinTime) lines.push(["Time Before Manual Placement", String(Math.max(Math.round((this.manualplaceMinTime - world.time) / 100) / 10, 0))]);
+      lines.push(["Time Before Automatic Placement", String(Math.max(Math.round((this.autoplaceMaxTime - world.time) / 100) / 10, 0))]);
     }
     return [{ name: "Status", lines }];
   }
@@ -298,7 +298,7 @@ export class Overmind extends Mob {
     }
     this.glideMs = 50;
     this.setLoc(NewLoc, true);
-    this.nextStep = world.time + 0.5;
+    this.nextStep = world.time + 50;
   }
   override canMove() {
     return true;
@@ -482,7 +482,7 @@ export class Overmind extends Mob {
     B.naut = true;
     this.toChat("<span class='notice'>You attempt to produce a blobbernaut.</span>");
     // Players must answer rapidly
-    const candidates = await pollGhostCandidates(`Do you want to play as a ${this.blobstrain.name} blobbernaut?`, SpecialRole.Blob, { beSpecialFlag: SpecialRole.Blob, pollTime: 50 });
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${this.blobstrain.name} blobbernaut?`, SpecialRole.Blob, { beSpecialFlag: SpecialRole.Blob, pollTime: 5000 });
     if (!candidates.length || B.destroyed) {
       this.toChat("<span class='warning'>You could not conjure a sentience for your blobbernaut. Your points have been refunded. Try again later.</span>");
       this.addPoints(40);

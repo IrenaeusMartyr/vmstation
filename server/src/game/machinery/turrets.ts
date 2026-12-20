@@ -31,8 +31,8 @@ import { sleep } from "../../engine/datum";
 
 export const TURRET_STUN = 0;
 export const TURRET_LETHAL = 1;
-const POPUP_ANIM_TIME = 5;
-const POPDOWN_ANIM_TIME = 5;
+const POPUP_ANIM_TIME = 500;
+const POPDOWN_ANIM_TIME = 500;
 const INVISIBILITY_OBSERVER = 60;
 const OBJ_LAYER = 3;
 const MOB_LAYER = 4;
@@ -69,8 +69,8 @@ export function turretProperties(gun: string): TurretProps {
     [out.lethal, out.lethalSound] = [out.stun, out.stunSound];
     out.baseIconState = "syndie";
   }
-  if (gun.startsWith("/obj/item/gun/energy/laser/bluetag")) Object.assign(out, { stun: "/obj/item/projectile/beam/lasertag/bluetag", lethal: "/obj/item/projectile/beam/lasertag/bluetag", baseIconState: "blue", shotDelay: 30, teamColor: "blue" });
-  if (gun.startsWith("/obj/item/gun/energy/laser/redtag")) Object.assign(out, { stun: "/obj/item/projectile/beam/lasertag/redtag", lethal: "/obj/item/projectile/beam/lasertag/redtag", baseIconState: "red", shotDelay: 30, teamColor: "red" });
+  if (gun.startsWith("/obj/item/gun/energy/laser/bluetag")) Object.assign(out, { stun: "/obj/item/projectile/beam/lasertag/bluetag", lethal: "/obj/item/projectile/beam/lasertag/bluetag", baseIconState: "blue", shotDelay: 3000, teamColor: "blue" });
+  if (gun.startsWith("/obj/item/gun/energy/laser/redtag")) Object.assign(out, { stun: "/obj/item/projectile/beam/lasertag/redtag", lethal: "/obj/item/projectile/beam/lasertag/redtag", baseIconState: "red", shotDelay: 3000, teamColor: "red" });
   return out;
 }
 
@@ -97,7 +97,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
   hasCover = true;
   cover: TurretCover | null = null;
   lastFired = 0;
-  shotDelay = 15;
+  shotDelay = 1500;
   checkRecords = true;
   criminals = true;
   authWeapons = false;
@@ -245,7 +245,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
       if (item.isTool("crowbar")) {
         // salvage what's left
         user.toChat("<span class='notice'>You begin prying the metal coverings off...</span>");
-        if (!(await item.useTool(this, user, 20))) return true;
+        if (!(await item.useTool(this, user, 2000))) return true;
         const t = this.getTurf();
         if (prob(70)) {
           this.storedGun?.forceMove(t);
@@ -305,7 +305,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     // six seconds for the traitor to get out of the area
     this.on = false;
     this.updateIcon();
-    this.addTimer(() => (this.on = true), 60);
+    this.addTimer(() => (this.on = true), 6000);
     return true;
   }
   override get empProtection() {
@@ -323,7 +323,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     this.removeControl();
     this.addTimer(() => {
       if (!this.on) this.on = true;
-    }, rand(60, 600));
+    }, rand(60, 600) * 100);
   }
   override takeDamage(amount: number, type: "brute" | "burn" = "brute", flag: Parameters<Machinery["takeDamage"]>[2] = "melee", sound = true) {
     const dealt = super.takeDamage(amount, type, flag, sound);
@@ -331,7 +331,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
       if (prob(30)) doSparks(5, false, this);
       if (this.on && !this.attacked && !this.emagged) {
         this.attacked = true;
-        this.addTimer(() => (this.attacked = false), 60);
+        this.addTimer(() => (this.attacked = false), 6000);
       }
     }
     return dealt;
@@ -485,7 +485,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     if (!this.anchored || this.raising || this.raised || this.stat & BROKEN) return;
     this.invisibility = 0;
     this.raising = true;
-    if (this.cover) world.fx({ kind: "flick", id: this.cover.id, state: "popup", duration: POPUP_ANIM_TIME * 100 }, this.cover);
+    if (this.cover) world.fx({ kind: "flick", id: this.cover.id, state: "popup", duration: POPUP_ANIM_TIME }, this.cover);
     await sleep(POPUP_ANIM_TIME);
     this.raising = false;
     if (this.cover) {
@@ -500,7 +500,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     if (this.raising || !this.raised || this.stat & BROKEN) return;
     this.layer = OBJ_LAYER;
     this.raising = true;
-    if (this.cover) world.fx({ kind: "flick", id: this.cover.id, state: "popdown", duration: POPDOWN_ANIM_TIME * 100 }, this.cover);
+    if (this.cover) world.fx({ kind: "flick", id: this.cover.id, state: "popdown", duration: POPDOWN_ANIM_TIME }, this.cover);
     await sleep(POPDOWN_ANIM_TIME);
     this.raising = false;
     if (this.cover) {
@@ -568,7 +568,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
       const other = this.teamColor === "blue" ? "red" : "blue";
       if (p.isType(`/obj/item/projectile/beam/lasertag/${other}tag`)) {
         this.on = false;
-        this.addTimer(() => (this.on = true), 100);
+        this.addTimer(() => (this.on = true), 10000);
       }
     }
     return r;
@@ -618,7 +618,7 @@ export class TurretCover extends Machinery {
     if (item.isTool("multitool") && !p.locked) return p.attackBy(item, user);
     // anything else hits the turret
     p.takeDamage(item.force, item.damtype === "fire" ? "burn" : "brute", "melee", true);
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     return true;
   }
   override emagAct(user: Mob | null) {
@@ -628,7 +628,7 @@ export class TurretCover extends Machinery {
     p.visibleMessage(`${e(p.name)} hums oddly...`);
     p.emagged = true;
     p.on = false;
-    p.addTimer(() => (p.on = true), 40);
+    p.addTimer(() => (p.on = true), 4000);
     return true;
   }
   override destroy() {
@@ -697,7 +697,7 @@ export class TurretFrame extends Machinery {
         }
         if (item.isTool("welder")) {
           say("You start to remove the turret's interior metal armor...");
-          if (item.toolStartCheck(user, 5) && (await item.useTool(this, user, 20, 50, 5))) {
+          if (item.toolStartCheck(user, 5) && (await item.useTool(this, user, 2000, 50, 5))) {
             this.buildStep = BOLTED;
             say("You remove the turret's interior metal armor.");
             world.spawn("/obj/item/stack/sheet/metal", this.getTurf(), { amount: 2 });
@@ -756,7 +756,7 @@ export class TurretFrame extends Machinery {
         if (item.isTool("welder")) {
           if (!item.toolStartCheck(user, 5)) return true;
           say("You begin to weld the turret's armor down...");
-          if (!(await item.useTool(this, user, 30, 50, 5))) return true;
+          if (!(await item.useTool(this, user, 3000, 50, 5))) return true;
           say("You weld the turret's armor down.");
           this.finish();
           return true;

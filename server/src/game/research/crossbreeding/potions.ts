@@ -59,7 +59,7 @@ class PeacePotion extends SlimePotion {
     }
     if (M !== user) M.visibleMessage(`<span class='danger'>${e(user.name)} starts to feed ${e(M.name)} a pacification potion!</span>`, `<span class='userdanger'>${e(user.name)} starts to feed you a pacification!</span>`);
     else M.visibleMessage(`<span class='danger'>${e(user.name)} starts to drink the pacification potion!</span>`, "<span class='danger'>You start to drink the pacification potion!</span>");
-    if (!(await user.doAfter(100, M))) return;
+    if (!(await user.doAfter(10000, M))) return;
     if (M !== user) user.toChat(`<span class='notice'>You feed ${e(M.name)} the pacification potion!</span>`);
     else user.toChat("<span class='warning'>You drink the pacification potion!</span>");
     if (M instanceof SimpleAnimal) M.traits.add(Trait.Pacifism, MAGIC_TRAIT);
@@ -90,7 +90,7 @@ class LovePotion extends SlimePotion {
       return super.attack(M, user);
     }
     M.visibleMessage(`<span class='danger'>${e(user.name)} starts to feed ${e(M.name)} a love potion!</span>`, `<span class='userdanger'>${e(user.name)} starts to feed you a love potion!</span>`);
-    if (!(await user.doAfter(50, M))) return;
+    if (!(await user.doAfter(5000, M))) return;
     user.toChat(`<span class='notice'>You feed ${e(M.name)} the love potion!</span>`);
     M.toChat(`<span class='notice'>You develop feelings for ${e(user.name)}, and anyone ${pThey(user)} like.</span>`);
     M.mind?.storeMemory(`You are in love with ${e(user.name)}.`);

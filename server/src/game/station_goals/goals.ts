@@ -140,18 +140,18 @@ export class MeteorShieldSatellite extends Satellite {
   killRange = 14;
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.tick(), 2);
+    this.addTimer(() => this.tick(), 200);
   }
   /** process() at speed_process: shoot down meteors in sight */
   tick() {
     if (this.destroyed) return;
-    this.addTimer(() => this.tick(), 2);
+    this.addTimer(() => this.tick(), 200);
     if (!this.active) return;
     for (const m of [...meteors]) {
       if (m.destroyed || m.z !== this.z || Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) > this.killRange) continue;
       if (!this.emagged && this.spaceLos(m)) {
         const mt = m.getTurf();
-        if (mt) beam(this, mt, "sat_beam", "icons/effects/beam", 5, this.killRange);
+        if (mt) beam(this, mt, "sat_beam", "icons/effects/beam", 500, this.killRange);
         m.qdel();
       }
     }

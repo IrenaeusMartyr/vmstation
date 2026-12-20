@@ -13,8 +13,8 @@ export const blobNodes: BlobNode[] = [];
 export const overminds = new Set<Overmind>();
 
 // __DEFINES/antagonists.dm
-/** BLOB_REROLL_TIME: a free strain reroll comes back after this many deciseconds */
-export const BLOB_REROLL_TIME = 2400;
+/** BLOB_REROLL_TIME: a free strain reroll comes back after this many milliseconds */
+export const BLOB_REROLL_TIME = 240000;
 /** BLOB_SPREAD_COST */
 export const BLOB_SPREAD_COST = 4;
 /** BLOB_ATTACK_REFUND: refunded when an expansion attacks instead of spreading */

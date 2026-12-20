@@ -185,7 +185,7 @@ class CookingOilReagent extends ConsumableReagent {
       M.playSound("sound/machines/fryer/deep_fryer_emerge.ogg", 25, true);
       // Tones down the spam from dipping into frying oil again and again
       M.traits.add(Trait.OilFried, "cooking_oil_react");
-      M.addTimer(() => M.traits.delete(Trait.OilFried, "cooking_oil_react"), 3);
+      M.addTimer(() => M.traits.delete(Trait.OilFried, "cooking_oil_react"), 300);
     }
     if (fryLoss) {
       M.adjustFireLoss(fryLoss);
@@ -198,7 +198,7 @@ class CookingOilReagent extends ConsumableReagent {
       return;
     }
     if (reacVolume >= 5) {
-      T.makeSlippery(TurfWet.Lube, 100, reacVolume * 15);
+      T.makeSlippery(TurfWet.Lube, 10000, reacVolume * 1500);
       T.name = `deep-fried ${T.name.replace(/^(deep-fried )+/, "")}`;
       T.addAtomColour(this.color, ColourPriority.Temporary);
     }
@@ -212,12 +212,12 @@ class SugarReagent extends ConsumableReagent {
 
   override overdoseStart(M: Carbon): void {
     M.toChat("<span class='userdanger'>You go into hyperglycaemic shock! Lay off the twinkies!</span>");
-    M.adjustSleeping(600);
+    M.adjustSleeping(60000);
     super.overdoseStart(M);
   }
 
   override overdoseProcess(M: Carbon): void {
-    M.adjustSleeping(40);
+    M.adjustSleeping(4000);
     super.overdoseProcess(M);
   }
 }
@@ -309,7 +309,7 @@ class FrostoilReagent extends ConsumableReagent {
     }
     if (reacVolume >= 1) { // Make Freezy Foam and anti-fire grenades!
       if (T instanceof OpenTurf) {
-        T.makeSlippery(TurfWet.Ice, 100, reacVolume * 10);
+        T.makeSlippery(TurfWet.Ice, 10000, reacVolume * 1000);
         if (T.air) {
           // Is less effective in high pressure/high heat capacity environments. More effective in low pressure.
           T.air.temperature -= MOLES_CELLSTANDARD * 100 * reacVolume / T.air.heatCapacity(); // reduces environment temperature by 5K per unit.
@@ -343,7 +343,7 @@ class CondensedcapsaicinReagent extends ConsumableReagent {
         M.blindEyes(2);
         M.confused = Math.max(M.confused, 3);
         M.damageoverlaytemp = 60;
-        M.paralyze(60);
+        M.paralyze(6000);
         return true;
       } else if (eyesCovered) { // Eye cover is better than mouth cover
         M.blurEyes(3);
@@ -357,7 +357,7 @@ class CondensedcapsaicinReagent extends ConsumableReagent {
         M.blindEyes(3);
         M.confused = Math.max(M.confused, 6);
         M.damageoverlaytemp = 75;
-        M.paralyze(100);
+        M.paralyze(10000);
       }
       M.updateDamageHud();
     }
@@ -446,7 +446,7 @@ class GarlicReagent extends ConsumableReagent {
     if (M instanceof Human && M.species?.id === "vampire") { // incapacitating but not lethal. Unfortunately, vampires cannot vomit.
       if (prob(Math.min(25, this.currentCycle))) {
         M.toChat("<span class='danger'>You can't get the scent of garlic out of your nose! You can barely think...</span>");
-        M.paralyze(10);
+        M.paralyze(1000);
         M.jitter(10);
       }
     } else if (M instanceof Human) {
@@ -483,7 +483,7 @@ class CornoilReagent extends ConsumableReagent {
     if (!(T instanceof OpenTurf)) {
       return;
     }
-    T.makeSlippery(TurfWet.Lube, 100, reacVolume * 20);
+    T.makeSlippery(TurfWet.Lube, 10000, reacVolume * 2000);
     const hotspot = T.contents.find((c) => c instanceof Hotspot);
     if (hotspot && T.air) {
       const lowertemp = removeAir(T, T.air.totalMoles());
@@ -633,7 +633,7 @@ class EntpolyReagent extends ConsumableReagent {
 
   override onMobLife(M: Carbon): void {
     if (this.currentCycle >= 10) {
-      M.unconscious(40);
+      M.unconscious(4000);
     }
     if (prob(20)) {
       M.losebreath += 4;

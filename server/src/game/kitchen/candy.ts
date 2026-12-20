@@ -12,8 +12,8 @@ import { ReagentMethod, REAGENTS_METABOLISM } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
 import { randomRgb } from "../util";
 
-/** How long a fabricated treat lasts on the floor, in deciseconds */
-const CYBORG_TREAT_LIFETIME = 1200;
+/** How long a fabricated treat lasts on the floor, in milliseconds */
+const CYBORG_TREAT_LIFETIME = 120000;
 
 export class Lollipop extends Snack {
   override type = "/obj/item/reagent_containers/food/snacks/lollipop";
@@ -21,7 +21,7 @@ export class Lollipop extends Snack {
   head: Overlay = { icon: "icons/obj/lollipop", state: "lollipop_head" };
   headcolor = "#000000";
   succDur = 180;
-  succInt = 100;
+  succInt = 10000;
   nextSucc = 0;
 
   override initialize() {

@@ -98,7 +98,7 @@ export class Epilepsy extends Mutation {
       owner.unconscious(200 * getMutationPower(this));
       owner.jitteriness = Math.max(owner.jitteriness, 1000 * getMutationPower(this));
       addMoodEvent(owner, "epilepsy", "/datum/mood_event/epilepsy");
-      this.addTimer(() => this.jitterLess(), 90);
+      this.addTimer(() => this.jitterLess(), 9000);
     }
   }
   jitterLess() {
@@ -223,7 +223,7 @@ export class Tourettes extends Mutation {
   override onLife() {
     const owner = this.owner!;
     if (prob(10 * getMutationSynchronizer(this)) && owner.stat === Stat.Conscious && !(owner.stunnedUntil > world.time)) {
-      owner.stun(200);
+      owner.stun(20000);
       if (rand(1, 3) === 1) runEmote(owner, "twitch", false);
       else owner.say(`${prob(50) ? ";" : ""}${pick(["SHIT", "PISS", "FUCK", "CUNT", "COCKSUCKER", "MOTHERFUCKER", "TITS"])}`);
       // A quick shake on the spot
@@ -234,7 +234,7 @@ export class Tourettes extends Mutation {
       owner.addTimer(() => {
         owner.pixelX = ox;
         owner.pixelY = oy;
-      }, 1);
+      }, 100);
     }
   }
 }
@@ -438,7 +438,7 @@ export class AcidFlesh extends Mutation {
     if (!prob(25)) return;
     if (world.time > this.msgcooldown) {
       owner.toChat("<span class='danger'>Your acid flesh bubbles...</span>");
-      this.msgcooldown = world.time + 200;
+      this.msgcooldown = world.time + 20000;
     }
     if (prob(15)) {
       owner.acidAct(rand(30, 50), 10);
@@ -512,7 +512,7 @@ export class ExtraStun extends Mutation {
       if (stun) owner.stunnedUntil = now + stun * 2;
       owner.updateMobility();
       owner.visibleMessage(`<span class='danger'>${e(owner.name)} tries to stand up, but trips!</span>`, "<span class='userdanger'>You trip over your own feet!</span>");
-      this.stunCooldown = world.time + 300;
+      this.stunCooldown = world.time + 30000;
     }
   }
 }
@@ -612,7 +612,7 @@ export class OlfactionSpell extends TargetedSpell {
   override type = `${SPELL}/targeted/olfaction`;
   override name = "Remember the Scent";
   override desc = "Get a scent off of the item you're currently holding to track it. With an empty hand, you'll track the scent you've remembered.";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   override clothesReq = false;
   override range = -1;
   override includeUser = true;
@@ -688,7 +688,7 @@ export class FirebreathSpell extends AimedSpell {
   override name = "Fire Breath";
   override desc = "You can breathe fire at a target.";
   override school = "evocation";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = false;
   override range = 20;
   override projectileType = "/obj/item/projectile/magic/aoe/fireball/firebreath";
@@ -759,7 +759,7 @@ export class VoidSpell extends SelfSpell {
   override desc = "A rare genome that attracts odd forces not usually observed. May sometimes pull you in randomly.";
   override school = "evocation";
   override clothesReq = false;
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override invocation = "DOOOOOOOOOOOOOOOOOOOOM!!!";
   override invocationType: Spell["invocationType"] = "shout";
   override actionIconState = "void_magnet";
@@ -834,7 +834,7 @@ export class MindreadSpell extends TargetedSpell {
   override type = `${SPELL}/targeted/mindread`;
   override name = "Mindread";
   override desc = "Read the target's mind.";
-  override chargeMax = 50;
+  override chargeMax = 5000;
   override range = 7;
   override clothesReq = false;
   override actionIconState = "mindread";
@@ -890,7 +890,7 @@ export class SnowSpell extends ConjureItem {
   override name = "Create Snow";
   override desc = "Concentrates cryokinetic forces to create snow, useful for snow-like construction.";
   override itemType = "/obj/item/stack/sheet/mineral/snow";
-  override chargeMax = 50;
+  override chargeMax = 5000;
   override deleteOld = false;
   override actionIconState = "snow";
 }
@@ -912,8 +912,8 @@ export class CryoSpell extends AimedSpell {
   override type = `${SPELL}/aimed/cryo`;
   override name = "Cryobeam";
   override desc = "This power fires a frozen bolt at a target.";
-  override chargeMax = 150;
-  override cooldownMin = 150;
+  override chargeMax = 15000;
+  override cooldownMin = 15000;
   override clothesReq = false;
   override range = 3;
   override projectileType = "/obj/item/projectile/temp/cryo";
@@ -947,7 +947,7 @@ export class ShockTouchSpell extends TouchSpell {
   override drawmessage = "You channel electricity into your hand.";
   override dropmessage = "You let the electricity from your hand dissipate.";
   override handPath = "/obj/item/melee/touch_attack/shock";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   override clothesReq = false;
   override actionIconState = "zap";
 }
@@ -1299,7 +1299,7 @@ export class LaserEyesMutation extends Mutation {
 
 /** LaserEyes(): a beam from the eyes */
 export function laserEyes(user: Living, A: Atom) {
-  user.changeNextMove(4);
+  user.changeNextMove(400);
   const T = user.getTurf();
   if (!T) return;
   const LE = world.spawn<Projectile>("/obj/item/projectile/beam", null);
@@ -1535,7 +1535,7 @@ defineStatus({
 
 defineStatus({
   id: "dna_melt",
-  duration: 600,
+  duration: 60000,
   statusType: "replace",
   alert: "dna_melt",
   apply(s) {
@@ -1550,9 +1550,9 @@ defineStatus({
 
 defineStatus({
   id: "go_away",
-  duration: 100,
+  duration: 10000,
   statusType: "replace",
-  tickInterval: 1,
+  tickInterval: 100,
   alert: "go_away",
   apply(s) {
     s.data.direction = pick([...CARDINALS]);
@@ -1560,7 +1560,7 @@ defineStatus({
   },
   tick(s) {
     const owner = s.owner;
-    owner.stunnedUntil = Math.max(owner.stunnedUntil, world.time) + 1;
+    owner.stunnedUntil = Math.max(owner.stunnedUntil, world.time) + 100;
     owner.updateMobility();
     const T = owner.getTurf()?.getStep(s.data.direction as number);
     if (T) owner.forceMove(T);
@@ -1654,13 +1654,13 @@ export function somethingHorrible(H: Human, ignoreStability = false) {
       world.spawn("/obj/effect/gibspawner/human", H.getTurf());
       H.setSpecies("skeleton");
       if (prob(90)) {
-        H.addTimer(() => H.death(), 30);
+        H.addTimer(() => H.death(), 3000);
         setSoul(H, false);
       }
       break;
     case 5:
       H.toChat("<span class='phobia'>LOOK UP!</span>");
-      H.addTimer(() => somethingHorribleMindmelt(H), 30);
+      H.addTimer(() => somethingHorribleMindmelt(H), 3000);
       break;
   }
 }
@@ -1673,5 +1673,5 @@ function somethingHorribleMindmelt(H: Human) {
   eyes.remove?.(H);
   eyes.qdel();
   H.visibleMessage(`<span class='notice'>${e(H.name)} looks up and their eyes melt away!</span>`, "<span class>='userdanger'>I understand now.</span>");
-  H.addTimer(() => H.adjustOrganLoss("brain", 200), 20);
+  H.addTimer(() => H.adjustOrganLoss("brain", 200), 2000);
 }

@@ -20,7 +20,7 @@
    "active": false,
    "tileOverlay": null,
    "canTrigger": true,
-   "triggerDelay": 10
+   "triggerDelay": 1000
   },
   "parent": "/obj/item"
  }

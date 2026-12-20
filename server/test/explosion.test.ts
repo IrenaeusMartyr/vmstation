@@ -159,7 +159,7 @@ test("explosions", async () => {
   assert.deepEqual(charges, ["/turf/open/space"].slice(0, charges.length), "an ordinary blast");
   const core = world.spawn<any>("/obj/item/bombcore/miniature", spot2(21));
   core.detonate();
-  await passTime(2);
+  await passTime(200);
   assert.ok(charges.includes("/obj/item/bombcore/miniature"), "the bomb is what set it off");
   assert.ok(!spot2(20).isType("/turf/closed/wall/mineral/plastitanium/explosive"), "gone, with its charge");
 });

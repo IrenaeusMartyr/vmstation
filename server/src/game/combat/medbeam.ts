@@ -42,7 +42,7 @@ export class MedBeam extends Gun {
   override type = "/obj/item/gun/medbeam";
   currentTarget: Living | null = null;
   lastCheck = 0;
-  checkDelay = 10;
+  checkDelay = 1000;
   maxRange = 8;
   active = false;
   currentBeam: Beam | null = null;
@@ -83,7 +83,7 @@ export class MedBeam extends Gun {
     if (!src) return;
     this.currentTarget = target;
     this.active = true;
-    this.currentBeam = beam(src, target, "medbeam", "icons/effects/beam", 6000, this.maxRange + 2, "/obj/effect/ebeam/medical");
+    this.currentBeam = beam(src, target, "medbeam", "icons/effects/beam", 600000, this.maxRange + 2, "/obj/effect/ebeam/medical");
   }
   override processFire(target: Atom, user: Mob) {
     if (user instanceof Living) addFingerprint(this, user);

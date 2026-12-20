@@ -47,7 +47,7 @@ test("library", async () => {
   mgmt.say = (m: string) => said.push(m);
   await mgmt.uiAct(u, "targetid", { id });
   assert.deepEqual(said, ["Printer unavailable. Please allow a short time before attempting to print."]);
-  mgmt.cooldown = world.time - 1;
+  mgmt.cooldown = world.time - 100;
 
   // Checking a book out: sanitised twice on the way in
   texts.push("Tom & Jerry", "Reader");

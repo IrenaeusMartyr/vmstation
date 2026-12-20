@@ -904,6 +904,6 @@ registerWindow("brig_timer", (c) => {
     h("h3", null, "Cell Timer ",
       h("button", { class: d.timing ? "selected" : "", onclick: () => c.act(d.timing ? "stop" : "start") }, d.timing ? "Stop" : "Start"), " ",
       h("button", { class: d.flash_charging ? "disabled" : "", onclick: () => c.act("flash") }, d.flash_charging ? "Recharging" : "Flash")),
-    h("div", { class: "row" }, time("<<", -600), " ", time("<", -100), " ", h("span", null, `${pad(d.minutes)}:${pad(d.seconds)}`), " ", time(">", 100), " ", time(">>", 600)),
+    h("div", { class: "row" }, time("<<", -60000), " ", time("<", -10000), " ", h("span", null, `${pad(d.minutes)}:${pad(d.seconds)}`), " ", time(">", 10000), " ", time(">>", 60000)),
     h("div", { class: "row" }, preset("short", "Short"), " ", preset("medium", "Medium"), " ", preset("long", "Long"))));
 });

@@ -8,10 +8,10 @@
    "dirs": 1,
    "frames": 4,
    "delay": [
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100,
+    100
    ]
   },
   "rock_Gibtonite_inactive": {

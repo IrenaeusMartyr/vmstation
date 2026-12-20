@@ -460,7 +460,7 @@ export class BankMachine extends Computer {
   siphoned = 0;
   radio: Radio | null = null;
   radioChannel = RADIO_CHANNEL_COMMON;
-  minimumTimeBetweenWarnings = 400;
+  minimumTimeBetweenWarnings = 40000;
   nextWarning = 0;
   private nextTick = 0;
   override initialize() {
@@ -519,7 +519,7 @@ export class BankMachine extends Computer {
   }
   tick() {
     if (!this.siphoning || world.time < this.nextTick) return;
-    this.nextTick = world.time + 20;
+    this.nextTick = world.time + 2000;
     if (!this.isOperational()) {
       this.say("Insufficient power. Halting siphon.");
       return this.endSiphon();
@@ -541,7 +541,7 @@ export class BankMachine extends Computer {
 // ---- processing ----
 class ConsoleSubsystem extends Subsystem {
   override name = "control consoles";
-  override wait = 20;
+  override wait = 2000;
   override priority = 20;
   override fire() {
     for (const cls of [ApcControlConsole, AiFixer, BankMachine]) for (const a of [...world.instancesOf<ApcControlConsole | AiFixer | BankMachine>(cls)]) a.tick();

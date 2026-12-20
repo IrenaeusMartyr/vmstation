@@ -32,10 +32,10 @@ export function caltropCrossed(parent: Atom, AM: Movable, minDamage = 0, maxDama
   if (H.hasTrait(Trait.LightStep)) damage *= 0.75;
   H.applyDamage(damage, "brute", zone);
   const now = world.time;
-  if ((cooldowns.get(parent) ?? 0) < now - 10) {
+  if ((cooldowns.get(parent) ?? 0) < now - 1000) {
     if (!H.incapacitated()) H.visibleMessage(`<span class='danger'>${e(H.name)} steps on ${e(parent.name)}.</span>`, `<span class='userdanger'>You step on ${e(parent.name)}!</span>`);
     else H.visibleMessage(`<span class='danger'>${e(H.name)} slides on ${e(parent.name)}!</span>`, `<span class='userdanger'>You slide on ${e(parent.name)}!</span>`);
     cooldowns.set(parent, now);
   }
-  H.paralyze(H.speciesId === "squid" ? 90 : 60);
+  H.paralyze(H.speciesId === "squid" ? 9000 : 6000);
 }

@@ -48,7 +48,7 @@ test("featurefix", async () => {
     M.client = p;
     // A click in the same tick as the last one (next_click starts at 0) is dropped, as in the original; a boot may
     // not have let the clock move yet
-    await passTime(0.5);
+    await passTime(50);
     clickOn(M, world.get(view.items[0].id)!, click);
     assert.ok(M.held.includes(things[0]), "took the first item");
     // An empty box puts it back, at the end
@@ -149,7 +149,7 @@ test("featurefix", async () => {
     const { db } = await import("../src/database/db");
     const { game } = await import("../src/game/hooks");
     await import("../src/game/index");
-    const expires = Date.now() + 3_600_000;
+    const expires = Date.now() + 360000000;
     await db.addBan({ kind: "server", role: "Server", reason: "griefing", userkey: "someoneelse", ip: "10.9.8.7", aUserkey: "anadmin", expires, roundId: 1 });
     const info = await game.banInfo("innocentkey", "10.9.8.7");
     assert.equal(info?.reason, "griefing");
@@ -335,7 +335,7 @@ test("featurefix", async () => {
     await new Promise((r) => setTimeout(r, 20));
     assert.ok(said.includes("<span class='notice'>You start feeling around for something...</span>"));
     for (let i = 0; i < 60 && !said.some((m) => m.includes("class='examine'")); i++) {
-      await passTime(1);
+      await passTime(100);
       for (const m of [...world.doAfters]) m.tickDoAfters(world.time);
     }
     assert.ok(said.some((m) => m.includes("class='examine'") && m.includes("paper")), "felt, then examined");
@@ -449,10 +449,10 @@ test("featurefix", async () => {
     assert.deepEqual(W.actions.map((a: any) => a.name), ["Toggle welding mask"], "the button shows in hand too");
     assert.ok(W.equipToSlot(mask, "wear_mask"));
     assert.equal(W.actions.length, 1, "one button, moved to the mask slot");
-    await passTime(0.5);
+    await passTime(50);
     assert.ok(W.screens.has("tint"), "the welding tint");
     W.actions[0].use(W);
-    await passTime(0.5);
+    await passTime(50);
     assert.ok(mask.up && mask.tint === 0 && !W.screens.has("tint"), "visor up");
     mask.attackSelf(W);
     assert.ok(!mask.up && mask.tint === 2, "and down again from the hand");
@@ -631,7 +631,7 @@ test("featurefix", async () => {
     target.userkey = "ff_target";
     // with the token the panel's data carries, as the client sends it
     handleInput(A, C2S.ui, { id: "adminverbs:panel", action: "invoke", params: { verb: "cmd_admin_godmode", id: target.id, admin_token: data.adminToken } });
-    await passTime(0.5);
+    await passTime(50);
     assert.ok(target.hasTrait(Trait.Godmode), "run on the target without asking");
     const nobody: any = new Player("ff_nobody", "FF Nobody", "ff-discord-nobody", null, null as any);
     nobody.openWindow = (w: any) => open.push(w);

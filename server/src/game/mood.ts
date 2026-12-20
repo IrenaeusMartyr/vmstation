@@ -248,7 +248,7 @@ world.events.on("livingRevive", (m: Living, fullHeal: boolean) => {
 
 class MoodSubsystem extends Subsystem {
   override name = "Mood";
-  override wait = 10;
+  override wait = 1000;
   override priority = 20;
   override fire() {
     for (const c of [...ALL]) {

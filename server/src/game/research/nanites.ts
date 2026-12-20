@@ -15,7 +15,7 @@ import { prompts } from "../input";
 import { clamp, pick, prob, rand } from "../util";
 import { investigateLog, InvestigateSubject } from "../investigate";
 
-export const NANITE_SYNC_DELAY = 300;
+export const NANITE_SYNC_DELAY = 30000;
 export const NANITE_PROGRAM_LIMIT = 20;
 export enum TimerType { Deactivate = 1, SelfDelete, Trigger, Reset }
 export const TIMER_NAMES: Record<TimerType, string> = { [TimerType.Deactivate]: "Deactivate", [TimerType.SelfDelete]: "Self-Delete", [TimerType.Trigger]: "Trigger", [TimerType.Reset]: "Reset Activation Timer" };
@@ -64,8 +64,8 @@ export class NaniteProgram extends Datum {
   canTrigger = false;
   /** Amount of nanites required to trigger */
   triggerCost = 0;
-  /** Deciseconds required between each trigger activation */
-  triggerCooldown = 50;
+  /** Milliseconds required between each trigger activation */
+  triggerCooldown = 5000;
   nextTrigger = 0;
   /** Counts up while active. Used for the timer and the activation delay */
   timerCounter = 0;
@@ -265,7 +265,7 @@ export class NaniteProgram extends Datum {
   /** What a console with this much scanning shows of it: nanite_ui_data()'s levels, all of it at 4 */
   uiData(scanLevel = 4) {
     const d: Record<string, unknown> = { name: this.name, desc: this.desc };
-    if (scanLevel >= 2) Object.assign(d, { activated: this.activated, useRate: this.useRate, canTrigger: this.canTrigger, triggerCost: this.triggerCost, triggerCooldown: this.triggerCooldown / 10 });
+    if (scanLevel >= 2) Object.assign(d, { activated: this.activated, useRate: this.useRate, canTrigger: this.canTrigger, triggerCost: this.triggerCost, triggerCooldown: this.triggerCooldown / 1000 });
     if (scanLevel >= 3) Object.assign(d, { activationDelay: this.activationDelay, timer: this.timer, timerType: TIMER_NAMES[this.timerType], extraSettings: this.extraSettings.map((name) => ({ name, value: this.getExtraSetting(name) })) });
     if (scanLevel >= 4) Object.assign(d, { activationCode: this.activationCode, deactivationCode: this.deactivationCode, killCode: this.killCode, triggerCode: this.triggerCode });
     return d;
@@ -501,7 +501,7 @@ export function loadNaniteDesigns() {
 /** SSnanites */
 class NaniteSubsystem extends Subsystem {
   override name = "Nanites";
-  override wait = 10;
+  override wait = 1000;
   override priority = 15;
   processing = new Set<Nanites>();
   override fire() {

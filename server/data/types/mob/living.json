@@ -172,7 +172,7 @@
    "iconRenderKey": "",
    "halScrewyhud": 0,
    "nextHallucination": 0,
-   "cprTime": 1,
+   "cprTime": 100,
    "damageoverlaytemp": 0,
    "drunkenness": 0,
    "stamRegenStartTime": 0,
@@ -240,7 +240,7 @@
    "altIcon": "icons/mob/alienleap.dmi",
    "leapOnClick": 0,
    "pounceCooldown": 0,
-   "pounceCooldownTime": 30,
+   "pounceCooldownTime": 3000,
    "customPixelXOffset": 0,
    "customPixelYOffset": 0,
    "sneaking": 0,
@@ -1283,8 +1283,8 @@
    "emitterhealth": 20,
    "emittermaxhealth": 20,
    "emitterregen": 0.25,
-   "emittercd": 50,
-   "emitteroverloadcd": 100,
+   "emittercd": 5000,
+   "emitteroverloadcd": 10000,
    "emittersemicd": false,
    "overloadVentcrawl": 0,
    "overloadBulletblock": 0,
@@ -1601,7 +1601,7 @@
    "attackSound": null,
    "friendly": "nuzzles",
    "environmentSmash": 0,
-   "speed": 1,
+   "speed": 100,
    "childtype": null,
    "nextScanTime": 0,
    "accessCard": null,
@@ -1821,7 +1821,7 @@
    "dataHudType": 2,
    "pathImageColor": "#FF0000",
    "lastfired": 0,
-   "shotDelay": 15,
+   "shotDelay": 1500,
    "lasercolor": "",
    "disabled": false,
    "threatlevel": 0,
@@ -1968,8 +1968,8 @@
    "pathImageColor": "#FF69B4",
    "honksound": "sound/items/bikehorn.ogg",
    "spamFlag": false,
-   "cooldowntime": 30,
-   "cooldowntimehorn": 10,
+   "cooldowntime": 3000,
+   "cooldowntimehorn": 1000,
    "targetLastloc": false,
    "lastFound": false,
    "threatlevel": false,
@@ -2787,7 +2787,7 @@
    "maxHealth": 50,
    "harmIntentDamage": 5,
    "density": true,
-   "speed": 1,
+   "speed": 100,
    "ventcrawler": 0,
    "faction": [
     "neutral",
@@ -2957,13 +2957,13 @@
    "environmentSmash": 1,
    "ranged": false,
    "rapid": 0,
-   "rapidFireDelay": 2,
+   "rapidFireDelay": 200,
    "dodging": false,
    "approachingTarget": false,
    "inMelee": false,
    "dodgeProb": 30,
    "sidestepPerCycle": 1,
-   "moveToDelay": 3,
+   "moveToDelay": 300,
    "friends": [],
    "emoteTaunt": [],
    "tauntChance": 0,
@@ -2971,7 +2971,7 @@
    "meleeQueueDistance": 4,
    "rangedMessage": "fires",
    "rangedCooldown": 0,
-   "rangedCooldownTime": 30,
+   "rangedCooldownTime": 3000,
    "rangedIgnoresVision": false,
    "checkFriendlyFire": 0,
    "retreatDistance": null,
@@ -2980,14 +2980,14 @@
    "visionRange": 9,
    "aggroVisionRange": 9,
    "searchObjects": 0,
-   "searchObjectsRegainTime": 30,
+   "searchObjectsRegainTime": 3000,
    "wantedObjects": [],
    "statAttack": 0,
    "statExclusive": false,
    "attackSame": 0,
    "targetsFrom": null,
    "attackAllObjects": false,
-   "losePatienceTimeout": 300
+   "losePatienceTimeout": 30000
   },
   "parent": "/mob/living/simple_animal"
  },
@@ -3058,7 +3058,7 @@
    "iconDead": "aliend_dead",
    "meleeDamageLower": 15,
    "meleeDamageUpper": 15,
-   "plantCooldown": 30,
+   "plantCooldown": 3000,
    "plantsOff": 0
   },
   "parent": "/mob/living/simple_animal/hostile/alien"
@@ -3108,7 +3108,7 @@
    "ranged": 1,
    "retreatDistance": 5,
    "minimumDistance": 5,
-   "moveToDelay": 4,
+   "moveToDelay": 400,
    "butcherResults": {
     "/obj/item/reagent_containers/food/snacks/meat/slab/xeno": 4,
     "/obj/item/stack/sheet/animalhide/xeno": 1
@@ -3121,8 +3121,8 @@
    "uniqueName": 0,
    "sterile": 1,
    "plantsOff": 0,
-   "eggCooldown": 30,
-   "plantCooldown": 30
+   "eggCooldown": 3000,
+   "plantCooldown": 3000
   },
   "parent": "/mob/living/simple_animal/hostile/alien"
  },
@@ -3134,7 +3134,7 @@
    "iconLiving": "alienq",
    "iconDead": "alienq_dead",
    "bubbleIcon": "alienroyal",
-   "moveToDelay": 4,
+   "moveToDelay": 400,
    "maxHealth": 400,
    "health": 400,
    "butcherResults": {
@@ -3219,17 +3219,17 @@
     "organic",
     "beast"
    ],
-   "moveToDelay": 20,
+   "moveToDelay": 2000,
    "projectiletype": {
     "$type": "/obj/item/projectile/temp/basilisk"
    },
    "projectilesound": "sound/weapons/pierce.ogg",
    "ranged": 1,
    "rangedMessage": "stares",
-   "rangedCooldownTime": 30,
+   "rangedCooldownTime": 3000,
    "throwMessage": "does nothing against the hard shell of",
    "visionRange": 2,
-   "speed": 3,
+   "speed": 300,
    "maxHealth": 200,
    "health": 200,
    "harmIntentDamage": 5,
@@ -3359,7 +3359,7 @@
     "spirit"
    ],
    "movementType": 2,
-   "moveToDelay": 5,
+   "moveToDelay": 500,
    "visionRange": 20,
    "aggroVisionRange": 20,
    "maxHealth": 40,
@@ -3393,7 +3393,7 @@
     "beast"
    ],
    "mouseOpacity": 1,
-   "moveToDelay": 5,
+   "moveToDelay": 500,
    "friendly": "floats near",
    "speakEmote": [
     "puffs"
@@ -3440,7 +3440,7 @@
    ],
    "visionRange": 2,
    "aggroVisionRange": 9,
-   "moveToDelay": 5,
+   "moveToDelay": 500,
    "friendly": "harmlessly rolls into",
    "maxHealth": 45,
    "health": 45,
@@ -3471,7 +3471,7 @@
      "$type": "/obj/item/stack/ore/uranium"
     }
    ],
-   "chaseTime": 100,
+   "chaseTime": 10000,
    "willBurrow": true
   },
   "parent": "/mob/living/simple_animal/hostile/asteroid"
@@ -3491,15 +3491,15 @@
     "beast"
    ],
    "mouseOpacity": 1,
-   "moveToDelay": 40,
+   "moveToDelay": 4000,
    "ranged": 1,
-   "rangedCooldownTime": 120,
+   "rangedCooldownTime": 12000,
    "friendly": "wails at",
    "speakEmote": [
     "bellows"
    ],
    "visionRange": 5,
-   "speed": 3,
+   "speed": 300,
    "maxHealth": 300,
    "health": 300,
    "harmIntentDamage": 0,
@@ -3561,7 +3561,7 @@
    "iconDead": "Goliath_dead",
    "maxHealth": 400,
    "health": 400,
-   "speed": 4,
+   "speed": 400,
    "preAttackIcon": "Goliath_preattack",
    "throwMessage": "does nothing to the rocky hide of the",
    "loot": [
@@ -3626,7 +3626,7 @@
    "turnsPerMove": 8,
    "objDamage": 0,
    "environmentSmash": 0,
-   "moveToDelay": 15,
+   "moveToDelay": 1500,
    "responseHelp": "pets",
    "responseDisarm": "gently pushes aside",
    "responseHarm": "squishes",
@@ -3712,11 +3712,11 @@
     "organic"
    ],
    "mouseOpacity": 2,
-   "moveToDelay": 14,
+   "moveToDelay": 1400,
    "ranged": 1,
    "visionRange": 5,
    "aggroVisionRange": 9,
-   "speed": 3,
+   "speed": 300,
    "maxHealth": 75,
    "health": 75,
    "harmIntentDamage": 5,
@@ -3729,7 +3729,7 @@
    "attackSound": "sound/weapons/pierce.ogg",
    "throwMessage": "falls right through the strange body of the",
    "rangedCooldown": 0,
-   "rangedCooldownTime": 20,
+   "rangedCooldownTime": 2000,
    "objDamage": 0,
    "environmentSmash": 0,
    "retreatDistance": 3,
@@ -3813,7 +3813,7 @@
    "iconDead": "dwarf_legion",
    "maxHealth": 60,
    "health": 60,
-   "speed": 2,
+   "speed": 200,
    "crusherDropMod": 20,
    "dwarfMob": true
   },
@@ -3840,10 +3840,10 @@
    "iconDead": "Hivelordbrood",
    "iconGib": "syndicate_gib",
    "mouseOpacity": 2,
-   "moveToDelay": 1,
+   "moveToDelay": 100,
    "friendly": "buzzes near",
    "visionRange": 10,
-   "speed": 3,
+   "speed": 300,
    "maxHealth": 1,
    "health": 1,
    "movementType": 2,
@@ -4052,10 +4052,10 @@
     "/obj/item/organ/regenerative_core/legion": 3,
     "/obj/effect/mob_spawn/human/corpse/damaged/legioninfested": 5
    },
-   "moveToDelay": 14,
+   "moveToDelay": 1400,
    "visionRange": 5,
    "aggroVisionRange": 9,
-   "speed": 3,
+   "speed": 300,
    "faction": [
     "mining"
    ],
@@ -4193,7 +4193,7 @@
     "$raw": "NEUTER"
    },
    "bossAbilities": [],
-   "pointRegenDelay": 1
+   "pointRegenDelay": 100
   },
   "parent": "/mob/living/simple_animal/hostile"
  },
@@ -4651,7 +4651,7 @@
    "meleeDamageLower": 25,
    "meleeDamageUpper": 25,
    "attacktext": "smashes their armored gauntlet into",
-   "speed": 2.5,
+   "speed": 250,
    "environmentSmash": 2,
    "attackSound": "sound/weapons/punch3.ogg",
    "statusFlags": 0,
@@ -4955,7 +4955,7 @@
    "responseHelp": "prods",
    "responseDisarm": "challenges",
    "responseHarm": "thumps",
-   "speed": 1,
+   "speed": 100,
    "meleeDamageLower": 15,
    "meleeDamageUpper": 18,
    "damageCoeff": {
@@ -5097,7 +5097,7 @@
     "$type": "/obj/screen/guardian/ToggleMode/Assassin"
    },
    "toggle": false,
-   "stealthcooldown": 160
+   "stealthcooldown": 16000
   },
   "parent": "/mob/living/simple_animal/hostile/guardian"
  },
@@ -5153,8 +5153,8 @@
    "meleeDamageUpper": 15,
    "ranged": 1,
    "rangedMessage": "charges",
-   "rangedCooldownTime": 40,
-   "speed": -1,
+   "rangedCooldownTime": 4000,
+   "speed": -100,
    "damageCoeff": {
     "brute": 0.6,
     "fire": 0.6,
@@ -5322,7 +5322,7 @@
    "projectiletype": {
     "$type": "/obj/item/projectile/guardian"
    },
-   "rangedCooldownTime": 1,
+   "rangedCooldownTime": 100,
    "projectilesound": "sound/effects/hit_on_shattered_glass.ogg",
    "ranged": 1,
    "range": 13,
@@ -5508,7 +5508,7 @@
    "minimumDistance": 10,
    "meleeDamageLower": 0,
    "meleeDamageUpper": 0,
-   "speed": -1,
+   "speed": -100,
    "objDamage": 0,
    "environmentSmash": 0
   },
@@ -5567,10 +5567,10 @@
     "$type": "/obj/item/projectile/leaper"
    },
    "projectilesound": "sound/weapons/pierce.ogg",
-   "rangedCooldownTime": 30,
+   "rangedCooldownTime": 3000,
    "pixelX": -16,
    "layer": 4.4,
-   "speed": 10,
+   "speed": 1000,
    "statAttack": 2,
    "robustSearching": 1,
    "hopping": false,
@@ -5596,16 +5596,16 @@
    "meleeDamageUpper": 30,
    "maxHealth": 300,
    "health": 300,
-   "speed": 1,
+   "speed": 100,
    "ranged": 1,
    "pixelX": -16,
-   "moveToDelay": 10,
+   "moveToDelay": 1000,
    "aggroVisionRange": 9,
    "speakEmote": [
     "chitters"
    ],
    "attackSound": "sound/weapons/bladeslice.ogg",
-   "rangedCooldownTime": 60,
+   "rangedCooldownTime": 6000,
    "projectiletype": {
     "$type": "/obj/item/projectile/mega_arachnid"
    },
@@ -5634,7 +5634,7 @@
    "meleeDamageUpper": 30,
    "pixelY": -8,
    "ranged": true,
-   "rangedCooldownTime": 10,
+   "rangedCooldownTime": 1000,
    "passFlags": 64,
    "robustSearching": true,
    "statAttack": 2,
@@ -5662,11 +5662,11 @@
    "pixelX": -16,
    "pixelY": -14,
    "minimumDistance": 3,
-   "moveToDelay": 20,
+   "moveToDelay": 2000,
    "visionRange": 9,
    "aggroVisionRange": 15,
    "ranged": true,
-   "rangedCooldownTime": 10,
+   "rangedCooldownTime": 1000,
    "projectiletype": {
     "$type": "/obj/item/projectile/seedling"
    },
@@ -5913,14 +5913,14 @@
    "speakEmote": [
     "roars"
    ],
-   "speed": 3,
-   "moveToDelay": 3,
+   "speed": 300,
+   "moveToDelay": 300,
    "projectiletype": {
     "$type": "/obj/item/projectile/kinetic/miner"
    },
    "projectilesound": "sound/weapons/kenetic_accel.ogg",
    "ranged": true,
-   "rangedCooldownTime": 16,
+   "rangedCooldownTime": 1600,
    "pixelX": -16,
    "crusherLoot": [
     {
@@ -5948,7 +5948,7 @@
    "medalType": "Blood-drunk Miner",
    "timeUntilNextTransform": 0,
    "dashing": false,
-   "dashCooldown": 15,
+   "dashCooldown": 1500,
    "guidance": false,
    "transformStopAttack": false,
    "deathmessage": "falls to the ground, decaying into glowing particles.",
@@ -5997,8 +5997,8 @@
    "armourPenetration": 40,
    "meleeDamageLower": 40,
    "meleeDamageUpper": 40,
-   "speed": 5,
-   "moveToDelay": 5,
+   "speed": 500,
+   "moveToDelay": 500,
    "retreatDistance": 5,
    "minimumDistance": 5,
    "rapidMelee": 8,
@@ -6019,7 +6019,7 @@
    "bloodVolume": 2000,
    "charging": false,
    "enrageTill": 0,
-   "enrageTime": 70,
+   "enrageTime": 7000,
    "revvingCharge": false,
    "gpsName": "Bloody Signal",
    "medalType": "Bubblegum",
@@ -6082,8 +6082,8 @@
    "armourPenetration": 40,
    "meleeDamageLower": 40,
    "meleeDamageUpper": 40,
-   "speed": 10,
-   "moveToDelay": 10,
+   "speed": 1000,
+   "moveToDelay": 1000,
    "ranged": true,
    "pixelX": -32,
    "delOnDeath": true,
@@ -6141,8 +6141,8 @@
    "armourPenetration": 40,
    "meleeDamageLower": 40,
    "meleeDamageUpper": 40,
-   "speed": 5,
-   "moveToDelay": 5,
+   "speed": 500,
+   "moveToDelay": 500,
    "ranged": true,
    "pixelX": -16,
    "crusherLoot": [
@@ -6279,10 +6279,10 @@
    "armourPenetration": 50,
    "meleeDamageLower": 15,
    "meleeDamageUpper": 15,
-   "speed": 10,
-   "moveToDelay": 10,
+   "speed": 1000,
+   "moveToDelay": 1000,
    "ranged": true,
-   "rangedCooldownTime": 40,
+   "rangedCooldownTime": 4000,
    "aggroVisionRange": 21,
    "loot": [
     {
@@ -6319,10 +6319,10 @@
    ],
    "burstRange": 3,
    "beamRange": 5,
-   "chaserSpeed": 3,
-   "chaserCooldown": 101,
-   "majorAttackCooldown": 60,
-   "arenaCooldown": 200,
+   "chaserSpeed": 300,
+   "chaserCooldown": 10100,
+   "majorAttackCooldown": 6000,
+   "arenaCooldown": 20000,
    "blinking": false,
    "timeoutTime": 15,
    "didReset": true,
@@ -6358,12 +6358,12 @@
    "armourPenetration": 50,
    "meleeDamageLower": 25,
    "meleeDamageUpper": 25,
-   "speed": 5,
+   "speed": 500,
    "ranged": true,
    "delOnDeath": true,
    "retreatDistance": 5,
    "minimumDistance": 5,
-   "rangedCooldownTime": 20,
+   "rangedCooldownTime": 2000,
    "gpsName": "Echoing Signal",
    "medalType": "Legion",
    "scoreType": "Legion Killed",
@@ -6424,9 +6424,9 @@
    "layer": 3.7,
    "AIStatus": 3,
    "swarmerSpawnCooldown": 0,
-   "swarmerSpawnCooldownAmt": 150,
+   "swarmerSpawnCooldownAmt": 15000,
    "callHelpCooldown": 0,
-   "callHelpCooldownAmt": 150
+   "callHelpCooldownAmt": 15000
   },
   "parent": "/mob/living/simple_animal/hostile/megafauna"
  },
@@ -6475,7 +6475,7 @@
    "faction": [
     "mimic"
    ],
-   "moveToDelay": 9,
+   "moveToDelay": 900,
    "goldCoreSpawnable": 1,
    "delOnDeath": 1
   },
@@ -6555,7 +6555,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "moveToDelay": 10,
+   "moveToDelay": 1000,
    "health": 125,
    "maxHealth": 125,
    "meleeDamageLower": 15,
@@ -6623,7 +6623,7 @@
    "iconState": "morph",
    "iconLiving": "morph",
    "iconDead": "morph_dead",
-   "speed": 2,
+   "speed": 200,
    "aIntent": "harm",
    "stopAutomatedMovement": 1,
    "statusFlags": 8,
@@ -6694,7 +6694,7 @@
    "environmentSmash": 0,
    "statAttack": 3,
    "mouseOpacity": 1,
-   "speed": 1,
+   "speed": 100,
    "ventcrawler": 2,
    "robustSearching": 1,
    "uniqueName": 1,
@@ -6892,7 +6892,7 @@
    "iconLiving": "mi-go",
    "iconDead": "mi-go-dead",
    "attacktext": "lacerates",
-   "speed": -0.5,
+   "speed": -50,
    "deathmessage": "wails as its form turns into a pulpy mush.",
    "deathsound": "sound/voice/hiss6.ogg"
   },
@@ -6985,7 +6985,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "speed": 1,
+   "speed": 100,
    "spacewalk": true
   },
   "parent": "/mob/living/simple_animal/hostile/pirate/melee"
@@ -6999,7 +6999,7 @@
    "projectilesound": "sound/weapons/laser.ogg",
    "ranged": 1,
    "rapid": 2,
-   "rapidFireDelay": 6,
+   "rapidFireDelay": 600,
    "retreatDistance": 5,
    "minimumDistance": 5,
    "projectiletype": {
@@ -7033,7 +7033,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "speed": 1,
+   "speed": 100,
    "spacewalk": true
   },
   "parent": "/mob/living/simple_animal/hostile/pirate/ranged"
@@ -7166,7 +7166,7 @@
    ],
    "busy": 0,
    "passFlags": 1,
-   "moveToDelay": 6,
+   "moveToDelay": 600,
    "ventcrawler": 2,
    "attacktext": "bites",
    "attackSound": "sound/weapons/bite.ogg",
@@ -7190,7 +7190,7 @@
    "meleeDamageLower": 10,
    "meleeDamageUpper": 20,
    "poisonPerBite": 5,
-   "moveToDelay": 5
+   "moveToDelay": 500
   },
   "parent": "/mob/living/simple_animal/hostile/poison/giant_spider"
  },
@@ -7229,11 +7229,11 @@
    "meleeDamageLower": 1,
    "meleeDamageUpper": 1,
    "poisonPerBite": 12,
-   "moveToDelay": 4,
+   "moveToDelay": 400,
    "poisonType": {
     "$type": "/datum/reagent/toxin/venom"
    },
-   "speed": 1,
+   "speed": 100,
    "goldCoreSpawnable": 0
   },
   "parent": "/mob/living/simple_animal/hostile/poison/giant_spider/hunter"
@@ -7331,8 +7331,8 @@
    "meleeDamageLower": 35,
    "meleeDamageUpper": 40,
    "poisonPerBite": 0,
-   "moveToDelay": 8,
-   "speed": 7,
+   "moveToDelay": 800,
+   "speed": 700,
    "statusFlags": 0,
    "mobSize": 3,
    "goldCoreSpawnable": 0,
@@ -7514,7 +7514,7 @@
    "aIntent": "harm",
    "maxHealth": 75,
    "health": 75,
-   "speed": 1,
+   "speed": 100,
    "harmIntentDamage": 8,
    "meleeDamageLower": 10,
    "meleeDamageUpper": 10,
@@ -7572,7 +7572,7 @@
    ],
    "maxHealth": 120,
    "health": 120,
-   "speed": -10,
+   "speed": -1000,
    "loot": [
     {
      "$type": "/obj/item/clothing/mask/gas/clown_hat"
@@ -7616,7 +7616,7 @@
    "maxHealth": 400,
    "health": 400,
    "pixelX": -16,
-   "speed": 2,
+   "speed": 200,
    "harmIntentDamage": 15,
    "meleeDamageLower": 15,
    "meleeDamageUpper": 20,
@@ -7658,7 +7658,7 @@
    ],
    "maxHealth": 500,
    "health": 500,
-   "speed": -2,
+   "speed": -200,
    "armourPenetration": 20,
    "attacktext": "steals the girlfriend of",
    "attackSound": "sound/items/airhorn2.ogg",
@@ -7695,7 +7695,7 @@
    ],
    "maxHealth": 400,
    "health": 400,
-   "speed": 5,
+   "speed": 500,
    "harmIntentDamage": 30,
    "meleeDamageLower": 20,
    "meleeDamageUpper": 40,
@@ -7739,7 +7739,7 @@
    "speakChance": 1,
    "maxHealth": 200,
    "health": 200,
-   "speed": -5,
+   "speed": -500,
    "harmIntentDamage": 5,
    "meleeDamageLower": 5,
    "meleeDamageUpper": 10,
@@ -7794,7 +7794,7 @@
    "ventcrawler": 2,
    "maxHealth": 140,
    "health": 140,
-   "speed": -5,
+   "speed": -500,
    "meleeDamageUpper": 15,
    "attacktext": "limply slaps",
    "objDamage": 5,
@@ -7822,7 +7822,7 @@
    "iconState": "honkling",
    "iconLiving": "honkling",
    "turnsPerMove": 1,
-   "speed": -10,
+   "speed": -1000,
    "harmIntentDamage": 1,
    "meleeDamageLower": 1,
    "meleeDamageUpper": 1,
@@ -7872,7 +7872,7 @@
    "maxHealth": 150,
    "health": 150,
    "pixelX": -16,
-   "speed": 10,
+   "speed": 1000,
    "harmIntentDamage": 5,
    "meleeDamageLower": 5,
    "attacktext": "YA-HONKs",
@@ -7942,7 +7942,7 @@
    "maxHealth": 130,
    "health": 130,
    "pixelX": -16,
-   "speed": -5,
+   "speed": -500,
    "harmIntentDamage": 10,
    "meleeDamageLower": 10,
    "meleeDamageUpper": 20,
@@ -7993,7 +7993,7 @@
    ],
    "health": 130,
    "mobSize": 3,
-   "speed": 20,
+   "speed": 2000,
    "attacktext": "bounces off of",
    "loot": [
     {
@@ -8563,7 +8563,7 @@
    "aIntent": "harm",
    "maxHealth": 40,
    "health": 40,
-   "speed": 1,
+   "speed": 100,
    "harmIntentDamage": 5,
    "meleeDamageLower": 15,
    "meleeDamageUpper": 15,
@@ -8639,7 +8639,7 @@
   "vars": {
    "name": "ice skeleton",
    "desc": "A reanimated skeleton protected by a thick sheet of natural ice armor. Looks slow, though.",
-   "speed": 5,
+   "speed": 500,
    "maxHealth": 75,
    "health": 75,
    "weatherImmunities": [
@@ -8714,7 +8714,7 @@
    "weatherImmunities": [
     "snow"
    ],
-   "speed": 2,
+   "speed": 200,
    "goldCoreSpawnable": 0,
    "speakChance": 1,
    "speak": [
@@ -8762,7 +8762,7 @@
    ],
    "responseHelp": "touches",
    "responseDisarm": "pushes",
-   "speed": -1,
+   "speed": -100,
    "maxHealth": 50000,
    "health": 50000,
    "healable": 0,
@@ -8968,7 +8968,7 @@
    "projectiletype": {
     "$type": "/obj/item/projectile/beam/disabler"
    },
-   "rangedCooldownTime": 20,
+   "rangedCooldownTime": 2000,
    "projectilesound": "sound/weapons/taser2.ogg",
    "loot": [
     {
@@ -9032,7 +9032,7 @@
   "vars": {
    "searchObjects": 1,
    "attackAllObjects": true,
-   "losePatienceTimeout": 150
+   "losePatienceTimeout": 15000
   },
   "parent": "/mob/living/simple_animal/hostile/swarmer/ai"
  },
@@ -9194,7 +9194,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "speed": 1,
+   "speed": 100,
    "spacewalk": true,
    "projectileDeflectChance": 50
   },
@@ -9255,7 +9255,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "speed": 1,
+   "speed": 100,
    "spacewalk": true,
    "projectileDeflectChance": 50
   },
@@ -9307,7 +9307,7 @@
  "/mob/living/simple_animal/hostile/syndicate/ranged/shotgun": {
   "vars": {
    "rapid": 2,
-   "rapidFireDelay": 6,
+   "rapidFireDelay": 600,
    "minimumDistance": 3,
    "iconState": "syndicate_shotgun",
    "iconLiving": "syndicate_shotgun",
@@ -9335,7 +9335,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "speed": 1,
+   "speed": 100,
    "spacewalk": true
   },
   "parent": "/mob/living/simple_animal/hostile/syndicate/ranged/shotgun"
@@ -9403,7 +9403,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "speed": 1,
+   "speed": 100,
    "spacewalk": true
   },
   "parent": "/mob/living/simple_animal/hostile/syndicate/ranged/smg"
@@ -9436,7 +9436,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "speed": 1,
+   "speed": 100,
    "spacewalk": true
   },
   "parent": "/mob/living/simple_animal/hostile/syndicate/ranged"
@@ -9485,7 +9485,7 @@
     "max_n2": 0
    },
    "minbodytemp": 0,
-   "speed": 1,
+   "speed": 100,
    "spacewalk": true
   },
   "parent": "/mob/living/simple_animal/hostile/syndicate"
@@ -9520,7 +9520,7 @@
    "faction": [
     "hostile"
    ],
-   "speed": 1,
+   "speed": 100,
    "maxHealth": 250,
    "health": 250,
    "mobSize": 3,
@@ -9791,7 +9791,7 @@
     "organic",
     "humanoid"
    ],
-   "speed": 1,
+   "speed": 100,
    "aIntent": "harm",
    "stopAutomatedMovement": 1,
    "statusFlags": 8,
@@ -9973,7 +9973,7 @@
     "r_arm",
     "r_leg"
    ],
-   "parrotSpeed": 5,
+   "parrotSpeed": 500,
    "parrotLastmove": null,
    "parrotStuck": 0,
    "parrotStuckThreshold": 10,
@@ -10758,7 +10758,7 @@
    "moveResist": 30000,
    "mobSize": 0,
    "passFlags": 21,
-   "speed": 1,
+   "speed": 100,
    "uniqueName": true,
    "hudPossible": [
     "23"
@@ -10868,7 +10868,7 @@
     "organic",
     "humanoid"
    ],
-   "speed": 1,
+   "speed": 100,
    "aIntent": "harm",
    "stopAutomatedMovement": 1,
    "statusFlags": 8,
@@ -11085,7 +11085,7 @@
    "meleeDamageUpper": 18,
    "health": 50,
    "maxHealth": 50,
-   "speed": 10,
+   "speed": 1000,
    "glideSize": 2,
    "doFootstep": true
   },

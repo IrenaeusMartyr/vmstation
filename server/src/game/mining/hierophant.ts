@@ -35,7 +35,7 @@ const SQUARES = "/obj/effect/temp_visual/hierophant/squares";
 const DIAGONALS = [5, 9, 6, 10] as const;
 /** HIEROPHANT_CLUB_CARDINAL_DAMAGE */
 const HIEROPHANT_CLUB_CARDINAL_DAMAGE = 30;
-const CLICK_CD_MELEE = 8;
+const CLICK_CD_MELEE = 800;
 /** The flash a vortex blast puts over its victim's screen: client.color #660099 */
 const VORTEX_FLASH = [0x66 / 255, 0, 0, 0, 0, 0, 0, 0, 0x99 / 255, 0, 0, 0];
 
@@ -81,7 +81,7 @@ export async function hierophantBurst(caster: Mob | null, original: Turf | null,
     const d = dist(original, T);
     if (d > lastDist) {
       lastDist = d;
-      await sleep(1 + Math.min(burstRange - lastDist, 12) * spreadSpeed);
+      await sleep(100 + Math.min(burstRange - lastDist, 12) * spreadSpeed);
     }
     spawnBlast(T, caster, false);
   }
@@ -154,12 +154,12 @@ export class HierophantBlast extends HierophantEffect {
     const T = this.getTurf();
     if (!T) return;
     T.playSound("sound/magic/blind.ogg", 125, true, -5);
-    await sleep(6);
+    await sleep(600);
     if (this.destroyed) return;
     this.bursting = true;
     this.doDamage(T);
-    // Slightly forgiving; the burst animation is 1.5 deciseconds
-    await sleep(1.3);
+    // Slightly forgiving; the burst animation is 150 ms
+    await sleep(130);
     this.bursting = false;
   }
 
@@ -222,8 +222,8 @@ export class HierophantChaser extends HierophantEffect {
   moving = 0;
   standardMovingBeforeRecalc = 4;
   tilesPerStep = 1;
-  /** Deciseconds between steps */
-  speed = 3;
+  /** Milliseconds between steps */
+  speed = 300;
   currentlySeeking = false;
   /** Whether its blasts spare the caster's faction */
   friendlyFireCheck = false;
@@ -232,7 +232,7 @@ export class HierophantChaser extends HierophantEffect {
 
   override initialize() {
     super.initialize();
-    this.addTimer(() => void this.seekTarget(), 1);
+    this.addTimer(() => void this.seekTarget(), 100);
   }
 
   /** get_target_dir(): towards the target, unless that would undo its last turn */
@@ -298,9 +298,9 @@ export class HierophantBeacon extends Effect {
       return true;
     }
     user.toChat("<span class='notice'>You start removing your hierophant beacon...</span>");
-    H.timer = world.time + 51;
+    H.timer = world.time + 5100;
     void H.prepareIconUpdate();
-    void user.doAfter(50, this).then((ok) => {
+    void user.doAfter(5000, this).then((ok) => {
       if (ok) {
         this.playSound("sound/magic/blind.ogg", 200, true, -4);
         world.spawn(`${TELEGRAPH}/teleport`, this.getTurf(), { caster: user });
@@ -327,13 +327,13 @@ export class Hierophant extends Megafauna {
   /** Range of its cross blasts' walls */
   beamRange = 5;
   /** How fast its chasers are now */
-  chaserSpeed = 3;
+  chaserSpeed = 300;
   /** The world.time its chasers come off cooldown (initially its base cooldown) */
-  chaserCooldown = 101;
+  chaserCooldown = 10100;
   /** Base cooldown for major attacks */
-  majorAttackCooldown = 60;
+  majorAttackCooldown = 6000;
   /** The world.time it may next make an arena (initially its base cooldown) */
-  arenaCooldown = 200;
+  arenaCooldown = 20000;
   /** Doing something that means standing still and not attacking */
   blinking = false;
   /** The beacon it returns to */
@@ -353,8 +353,8 @@ export class Hierophant extends Megafauna {
   }
 
   /** SLEEP_CHECK_DEATH() */
-  private async sleepCheckDeath(ds: number): Promise<boolean> {
-    await sleep(ds);
+  private async sleepCheckDeath(ms: number): Promise<boolean> {
+    await sleep(ms);
     return this.alive();
   }
 
@@ -368,7 +368,7 @@ export class Hierophant extends Megafauna {
   /** Back to its old colour, then its atom colours */
   private unpurple(oldcolor: string | null) {
     this.color = oldcolor;
-    this.addTimer(() => this.updateAtomColour(), 8);
+    this.addTimer(() => this.updateAtomColour(), 800);
   }
 
   override openFire(_t: Atom) {
@@ -381,14 +381,14 @@ export class Hierophant extends Megafauna {
 
     this.arenaTrap(target);
     // Lower cooldowns with more anger
-    this.rangedCooldown = world.time + Math.max(5, this.rangedCooldownTime - this.angerModifier * 0.75);
+    this.rangedCooldown = world.time + Math.max(500, this.rangedCooldownTime - this.angerModifier * 75);
 
     let targetSlowness = 0;
     const L = target instanceof Living ? target : null;
     if (L) targetSlowness += L.movementDelay();
-    if (this.client) targetSlowness += 1;
-    targetSlowness = Math.max(targetSlowness, 1);
-    this.chaserSpeed = Math.max(1, 3 - this.angerModifier * 0.04 + (targetSlowness - 1) * 0.5);
+    if (this.client) targetSlowness += 100;
+    targetSlowness = Math.max(targetSlowness, 100);
+    this.chaserSpeed = Math.max(100, 300 - this.angerModifier * 4 + (targetSlowness - 100) * 0.5);
 
     if (this.client) {
       switch (this.chosenAttack) {
@@ -441,7 +441,7 @@ export class Hierophant extends Megafauna {
     if (this.chaserCooldown < world.time) {
       // Chasers off cooldown: fire some
       const C = this.spawnChaser(target, this.chaserSpeed);
-      this.chaserCooldown = world.time + 101;
+      this.chaserCooldown = world.time + 10100;
       if ((prob(this.angerModifier) || target.adjacent(this)) && target !== this) {
         const OC = this.spawnChaser(target, this.chaserSpeed * 1.5);
         OC.moving = 4;
@@ -462,11 +462,11 @@ export class Hierophant extends Megafauna {
 
   /** blink_spam(): below half health, blinking at the target again and again; otherwise once */
   async blinkSpam(blinkCounter: number, targetSlowness: number, _crossCounter: number) {
-    this.rangedCooldown = world.time + Math.max(5, this.majorAttackCooldown - this.angerModifier * 0.75);
+    this.rangedCooldown = world.time + Math.max(500, this.majorAttackCooldown - this.angerModifier * 75);
     if (this.health < this.maxHealth * 0.5 && blinkCounter > 1) {
       this.visibleMessage("<span class='hierophant'>\"Mx ampp rsx iwgeti.\"</span>");
       const oldcolor = this.purple();
-      if (!(await this.sleepCheckDeath(6))) return;
+      if (!(await this.sleepCheckDeath(600))) return;
       while (this.target && !this.target.destroyed && blinkCounter) {
         // On the same tile as them after about a second, so it can stop
         if (this.loc === this.target.loc || this.loc === this.target) break;
@@ -474,38 +474,38 @@ export class Hierophant extends Megafauna {
         this.blinking = false;
         void this.blink(this.target);
         this.blinking = true;
-        if (!(await this.sleepCheckDeath(4 + targetSlowness))) return;
+        if (!(await this.sleepCheckDeath(400 + targetSlowness))) return;
       }
       this.unpurple(oldcolor);
-      if (!(await this.sleepCheckDeath(8))) return;
+      if (!(await this.sleepCheckDeath(800))) return;
       this.blinking = false;
     } else if (this.target) void this.blink(this.target);
   }
 
   /** cross_blast_spam(): cross after cross under the target */
   async crossBlastSpam(_blinkCounter: number, targetSlowness: number, crossCounter: number) {
-    this.rangedCooldown = world.time + Math.max(5, this.majorAttackCooldown - this.angerModifier * 0.75);
+    this.rangedCooldown = world.time + Math.max(500, this.majorAttackCooldown - this.angerModifier * 75);
     this.visibleMessage("<span class='hierophant'>\"Piezi mx rsalivi xs vyr.\"</span>");
     this.blinking = true;
     const oldcolor = this.purple();
-    if (!(await this.sleepCheckDeath(6))) return;
+    if (!(await this.sleepCheckDeath(600))) return;
     while (this.target && !this.target.destroyed && crossCounter) {
       crossCounter--;
       void this.blasts(this.target, prob(60) ? CARDINALS : DIAGONALS);
-      if (!(await this.sleepCheckDeath(6 + targetSlowness))) return;
+      if (!(await this.sleepCheckDeath(600 + targetSlowness))) return;
     }
     this.unpurple(oldcolor);
-    if (!(await this.sleepCheckDeath(8))) return;
+    if (!(await this.sleepCheckDeath(800))) return;
     this.blinking = false;
   }
 
   /** chaser_swarm(): a chaser each way after its targets, the main target last */
   async chaserSwarm(_blinkCounter: number, targetSlowness: number, _crossCounter: number) {
-    this.rangedCooldown = world.time + Math.max(5, this.majorAttackCooldown - this.angerModifier * 0.75);
+    this.rangedCooldown = world.time + Math.max(500, this.majorAttackCooldown - this.angerModifier * 75);
     this.visibleMessage("<span class='hierophant'>\"Mx gerrsx lmhi.\"</span>");
     this.blinking = true;
     const oldcolor = this.purple();
-    if (!(await this.sleepCheckDeath(6))) return;
+    if (!(await this.sleepCheckDeath(600))) return;
     const targets = this.listTargets();
     const cardinalCopy: number[] = [...CARDINALS];
     while (targets.length && cardinalCopy.length) {
@@ -522,11 +522,11 @@ export class Hierophant extends Megafauna {
       const C = this.spawnChaser(pickedtarget, this.chaserSpeed);
       C.moving = 3;
       C.movingDir = cardinalCopy.splice(Math.floor(Math.random() * cardinalCopy.length), 1)[0];
-      if (!(await this.sleepCheckDeath(8 + targetSlowness))) return;
+      if (!(await this.sleepCheckDeath(800 + targetSlowness))) return;
     }
-    this.chaserCooldown = world.time + 101;
+    this.chaserCooldown = world.time + 10100;
     this.unpurple(oldcolor);
-    if (!(await this.sleepCheckDeath(8))) return;
+    if (!(await this.sleepCheckDeath(800))) return;
     this.blinking = false;
   }
 
@@ -538,7 +538,7 @@ export class Hierophant extends Megafauna {
     else if (directions === DIAGONALS) world.spawn(`${TELEGRAPH}/diagonal`, T, { caster: this });
     else world.spawn(TELEGRAPH, T, { caster: this });
     T.playSound("sound/effects/bin_close.ogg", 200, true);
-    if (!(await this.sleepCheckDeath(2))) return;
+    if (!(await this.sleepCheckDeath(200))) return;
     spawnBlast(T, this, false);
     for (const d of directions) this.blastWall(T, d);
   }
@@ -557,7 +557,7 @@ export class Hierophant extends Megafauna {
     const T = victim?.getTurf();
     if (!(victim instanceof Mob) || victim.stat === Stat.Dead || !T || this.arenaCooldown > world.time) return;
     if ((T.area.isType("/area/ruin/unpowered/hierophant") || this.getTurf()?.area.isType("/area/ruin/unpowered/hierophant")) && victim !== this) return;
-    this.arenaCooldown = world.time + 200;
+    this.arenaCooldown = world.time + 20000;
     for (const d of CARDINALS) void this.arenaSquares(T, d);
     for (const t of rangeTurfs(11, T)) {
       if (dist(t, T) !== 11) continue;
@@ -575,7 +575,7 @@ export class Hierophant extends Megafauna {
       const HS = world.spawn(SQUARES, J);
       HS.dir = setDir;
       J = J?.getStep(setDir) ?? null;
-      if (!(await this.sleepCheckDeath(0.5))) return;
+      if (!(await this.sleepCheckDeath(50))) return;
     }
   }
 
@@ -591,26 +591,26 @@ export class Hierophant extends Megafauna {
     source.playSound("sound/machines/airlockopen.ogg", 200, true);
     this.blinking = true;
     // A short delay before it starts
-    if (!(await this.sleepCheckDeath(2))) return;
+    if (!(await this.sleepCheckDeath(200))) return;
     world.spawn(`${TELEGRAPH}/teleport`, T, { caster: this });
     world.spawn(`${TELEGRAPH}/teleport`, source, { caster: this });
     for (const t of rangeTurfs(1, T)) spawnBlast(t, this, false, { damage: 30 });
     for (const t of rangeTurfs(1, source)) spawnBlast(t, this, false, { damage: 30 });
     this.alpha = 0;
     world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: 0, ms: 200 }] }, this);
-    if (!(await this.sleepCheckDeath(1))) return;
+    if (!(await this.sleepCheckDeath(100))) return;
     this.visibleMessage(`<span class='hierophant_warning'>${e(this.name)} fades out!</span>`);
     this.density = false;
-    if (!(await this.sleepCheckDeath(2))) return;
+    if (!(await this.sleepCheckDeath(200))) return;
     this.forceMove(T);
-    if (!(await this.sleepCheckDeath(1))) return;
+    if (!(await this.sleepCheckDeath(100))) return;
     this.alpha = 255;
     world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: 0, ms: 0 }, { px: 0, py: 0, alpha: 255, ms: 200 }] }, this);
-    if (!(await this.sleepCheckDeath(1))) return;
+    if (!(await this.sleepCheckDeath(100))) return;
     this.density = true;
     this.visibleMessage(`<span class='hierophant_warning'>${e(this.name)} fades in!</span>`);
     // The blasts it made go off about now
-    if (!(await this.sleepCheckDeath(1))) return;
+    if (!(await this.sleepCheckDeath(100))) return;
     this.blinking = false;
   }
 
@@ -620,7 +620,7 @@ export class Hierophant extends Megafauna {
     if (!T) return;
     world.spawn(TELEGRAPH, T, { caster: this });
     T.playSound("sound/effects/bin_close.ogg", 200, true);
-    if (!(await this.sleepCheckDeath(2))) return;
+    if (!(await this.sleepCheckDeath(200))) return;
     for (const t of rangeTurfs(1, T)) spawnBlast(t, this, false);
   }
 
@@ -717,7 +717,7 @@ export class Hierophant extends Megafauna {
     if (target.stat !== Stat.Dead) {
       if (this.rangedCooldown <= world.time) {
         this.calculateRage();
-        this.rangedCooldown = world.time + Math.max(5, this.rangedCooldownTime - this.angerModifier * 0.75);
+        this.rangedCooldown = world.time + Math.max(500, this.rangedCooldownTime - this.angerModifier * 75);
         void this.burst(this.getTurf());
       } else {
         this.burstRange = 3;
@@ -821,12 +821,12 @@ class ToggleUnfriendlyFireAction extends ItemAction {
 export class HierophantClub extends Item {
   override type = "/obj/item/hierophant_club";
   /** The cooldown between its ranged attacks */
-  cooldownTime = 20;
+  cooldownTime = 2000;
   /** The cooldown between chasers */
-  chaserCooldown = 81;
+  chaserCooldown = 8100;
   /** The world.time its chasers come off cooldown */
   chaserTimer = 0;
-  chaserSpeed = 0.8;
+  chaserSpeed = 80;
   /** The world.time its cooldown ends */
   timer = 0;
   /** How long the cardinal blast's walls are */
@@ -909,18 +909,18 @@ export class HierophantClub extends Item {
 
   /** calculate_anger_mod(): stronger as the wielder is hurt */
   calculateAngerMod(user: Mob) {
-    this.chaserCooldown = 81;
-    this.cooldownTime = 20;
-    this.chaserSpeed = 0.8;
+    this.chaserCooldown = 8100;
+    this.cooldownTime = 2000;
+    this.chaserSpeed = 80;
     this.blastRange = 13;
     if (user instanceof Living) {
       const healthPercent = user.health / user.maxHealth;
       // Two tenths of a second for each missing 10% of health
-      this.chaserCooldown += Math.floor(healthPercent * 20);
+      this.chaserCooldown += Math.floor(healthPercent * 20) * 100;
       // One tenth of a second for each missing 10% of health
-      this.cooldownTime += Math.floor(healthPercent * 10);
+      this.cooldownTime += Math.floor(healthPercent * 10) * 100;
       // One tenth of a second faster for each missing 10% of health
-      this.chaserSpeed = Math.max(this.chaserSpeed + healthPercent, 0.5);
+      this.chaserSpeed = Math.max(this.chaserSpeed + healthPercent * 100, 50);
       // One more tile for each missing 10% of health
       this.blastRange -= Math.floor(healthPercent * 10);
     }
@@ -966,9 +966,9 @@ export class HierophantClub extends Item {
       return;
     }
     user.visibleMessage(`<span class='hierophant_warning'>${e(user.name)} starts fiddling with ${e(this.name)}'s pommel...</span>`, "<span class='notice'>You start detaching the hierophant beacon...</span>");
-    this.timer = world.time + 51;
+    this.timer = world.time + 5100;
     void this.prepareIconUpdate();
-    if ((await user.doAfter(50, user)) && !this.beacon) {
+    if ((await user.doAfter(5000, user)) && !this.beacon) {
       const T = user.getTurf();
       T?.playSound("sound/magic/blind.ogg", 200, true, -4);
       world.spawn(`${TELEGRAPH}/teleport`, T, { caster: user });
@@ -1012,12 +1012,12 @@ export class HierophantClub extends Item {
     this.teleporting = true;
     this.updateActionButtons();
     user.visibleMessage(`<span class='hierophant_warning'>${e(user.name)} starts to glow faintly...</span>`);
-    this.timer = world.time + 50;
+    this.timer = world.time + 5000;
     void this.prepareIconUpdate();
     beacon.iconState = "hierophant_tele_on";
     const TE1 = world.spawn(`${TELEGRAPH}/edge`, user.loc);
     const TE2 = world.spawn(`${TELEGRAPH}/edge`, beacon.loc);
-    if ((await user.doAfter(40, user)) && !user.destroyed && this.beacon) {
+    if ((await user.doAfter(4000, user)) && !user.destroyed && this.beacon) {
       const T = this.beacon.getTurf();
       const source = user.getTurf();
       if (!T || !source || isBlockedExcludingMobs(T)) {
@@ -1030,7 +1030,7 @@ export class HierophantClub extends Item {
       T.playSound("sound/magic/wand_teleport.ogg", 200, true);
       source.playSound("sound/machines/airlockopen.ogg", 200, true);
       // No walking away
-      if (!(await user.doAfter(3, user)) || user.destroyed || !this.beacon || this.beacon.destroyed) {
+      if (!(await user.doAfter(300, user)) || user.destroyed || !this.beacon || this.beacon.destroyed) {
         this.cancelTeleport(user.destroyed ? null : user);
         return;
       }
@@ -1048,7 +1048,7 @@ export class HierophantClub extends Item {
       // Everyone nearby comes along regardless
       for (const t of rangeTurfs(1, source)) for (const L of [...t.contents]) if (L instanceof Living) void this.teleportMob(source, L, T, user);
       // The blasts detonate about now
-      await sleep(6);
+      await sleep(600);
       if (this.beacon) this.beacon.iconState = "hierophant_tele_off";
     } else {
       TE1.qdel();
@@ -1067,17 +1067,17 @@ export class HierophantClub extends Item {
     if (!turfToTeleportTo || isBlockedExcludingMobs(turfToTeleportTo)) return;
     world.fx({ kind: "animate", id: M.id, offsets: [{ px: 0, py: 0, alpha: 0, ms: 200 }] }, M);
     M.alpha = 0;
-    await sleep(1);
+    await sleep(100);
     if (M.destroyed) return;
     M.visibleMessage(`<span class='hierophant_warning'>${e(M.name)} fades out!</span>`);
-    await sleep(2);
+    await sleep(200);
     if (M.destroyed) return;
     M.forceMove(turfToTeleportTo);
-    await sleep(1);
+    await sleep(100);
     if (M.destroyed) return;
     M.alpha = 255;
     world.fx({ kind: "animate", id: M.id, offsets: [{ px: 0, py: 0, alpha: 0, ms: 0 }, { px: 0, py: 0, alpha: 255, ms: 200 }] }, M);
-    await sleep(1);
+    await sleep(100);
     if (M.destroyed) return;
     M.visibleMessage(`<span class='hierophant_warning'>${e(M.name)} fades in!</span>`);
     if (user !== M) log(LogCategory.Attack, `${keyName(user)} teleported ${keyName(M)} from (${source.x},${source.y},${source.z})`);
@@ -1088,7 +1088,7 @@ export class HierophantClub extends Item {
     if (!T) return;
     world.spawn(`${TELEGRAPH}/cardinal`, T, { caster: user });
     T.playSound("sound/effects/bin_close.ogg", 200, true);
-    await sleep(2);
+    await sleep(200);
     spawnBlast(T, user, this.friendlyFireCheck, { damage: HIEROPHANT_CLUB_CARDINAL_DAMAGE, monsterDamageBoost: false });
     for (const d of CARDINALS) this.blastWall(T, d, user);
   }
@@ -1108,7 +1108,7 @@ export class HierophantClub extends Item {
     if (!T) return;
     world.spawn(TELEGRAPH, T, { caster: user });
     T.playSound("sound/effects/bin_close.ogg", 200, true);
-    await sleep(2);
+    await sleep(200);
     for (const t of rangeTurfs(1, T)) spawnBlast(t, user, this.friendlyFireCheck, { damage: 15 });
   }
 }

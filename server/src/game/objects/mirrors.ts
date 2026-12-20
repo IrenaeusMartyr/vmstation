@@ -89,7 +89,7 @@ export class Mirror extends Structure {
     if (user.intent === Intent.Harm) return false;
     if (!this.broken || !I.toolStartCheck(user, 0)) return true;
     user.toChat(`<span class='notice'>You begin repairing ${theName(e(this.name))}...</span>`);
-    if (await I.useTool(this, user, 10, 50)) {
+    if (await I.useTool(this, user, 1000, 50)) {
       user.toChat(`<span class='notice'>You repair ${theName(e(this.name))}.</span>`);
       this.broken = false;
       this.iconState = String(initial(this.type, "iconState") ?? "mirror");

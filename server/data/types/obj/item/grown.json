@@ -41,7 +41,7 @@
   "vars": {
    "desc": "A peel from a banana. Why is it beeping?",
    "seed": null,
-   "detTime": 50
+   "detTime": 5000
   },
   "parent": "/obj/item/grown/bananapeel"
  },

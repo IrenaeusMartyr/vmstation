@@ -114,7 +114,7 @@ export class BedsheetBin extends Structure {
       return false;
     }
     if (item.isTool("wrench")) {
-      void this.defaultUnfastenWrench(user, item, 5);
+      void this.defaultUnfastenWrench(user, item, 500);
       return false;
     }
     if (item.isTool("screwdriver")) {
@@ -135,7 +135,7 @@ export class BedsheetBin extends Structure {
   private async disassemble(tool: Item, user: Mob) {
     if (this.flags1 & NODECONSTRUCT_1) return;
     if (this.amount) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} must be empty first!</span>`);
-    if (!(await tool.useTool(this, user, 5, 50))) return;
+    if (!(await tool.useTool(this, user, 500, 50))) return;
     user.toChat(`<span class='notice'>You disassemble ${escapeHtml(this.name)}.</span>`);
     newStack("/obj/item/stack/rods", this.loc, 2);
     this.qdel();

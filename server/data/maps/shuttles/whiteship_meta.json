@@ -38,7 +38,7 @@
     "ah": [
       {"type": "/obj/machinery/door/airlock/external"},
       {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
-      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 250, "canMoveDockingPorts": 1, "dir": 2, "dwidth": 11, "height": 17, "id": "whiteship", "launchStatus": 0, "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "Salvage Ship", "portDirection": 8, "preferredDirection": 4, "width": 33}},
+      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 25000, "canMoveDockingPorts": 1, "dir": 2, "dwidth": 11, "height": 17, "id": "whiteship", "launchStatus": 0, "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "Salvage Ship", "portDirection": 8, "preferredDirection": 4, "width": 33}},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/shuttle/abandoned/crew"}
     ],

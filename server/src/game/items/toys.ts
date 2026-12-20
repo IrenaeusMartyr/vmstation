@@ -28,8 +28,8 @@ import type { HolodeckComputer } from "../machinery/holodeck";
 /** MAX_NAME_LEN */
 const MAX_NAME_LEN = 42;
 
-/** A wait in deciseconds, on the atom's timers */
-const sleep = (A: Atom, ds: number) => new Promise<void>((r) => A.addTimer(r, ds));
+/** A wait in milliseconds, on the atom's timers */
+const sleep = (A: Atom, ms: number) => new Promise<void>((r) => A.addTimer(r, ms));
 
 /** The mobs on the turfs within range of an atom, as for(var/mob/M in urange(range, src)) */
 function mobsInURange(A: Atom, range: number): Mob[] {
@@ -303,7 +303,7 @@ export class WindupToolbox extends Item {
     this.updateIcon();
     user.toChat(`<span class='warning'>You wind up ${e(this.name)}, it begins to rumble.</span>`);
     this.active = true;
-    this.addTimer(() => this.stopRumble(), 600);
+    this.addTimer(() => this.stopRumble(), 60000);
   }
   /** stopRumble() */
   stopRumble() {
@@ -362,7 +362,7 @@ export class PhoenixSnapPop extends SnapPop {
 /** /obj/effect/decal/cleanable/ash/snappop_phoenix: thirty seconds later, a new phoenix snap pop */
 export class PhoenixAsh extends Cleanable {
   override type = "/obj/effect/decal/cleanable/ash/snappop_phoenix";
-  respawnTime = 300;
+  respawnTime = 30000;
   override initialize() {
     super.initialize();
     this.addTimer(() => this.respawn(), this.respawnTime);
@@ -381,7 +381,7 @@ export class PhoenixAsh extends Cleanable {
 export class MechPrize extends Item {
   override type = "/obj/item/toy/prize";
   timer = 0;
-  cooldown = 30;
+  cooldown = 3000;
   quiet = false;
   override attackSelf(user: Mob) {
     if (this.timer < world.time) {
@@ -406,7 +406,7 @@ export class TalkingToy extends Item {
   cooldown = false;
   messages: string[] = ["I'm super generic!", "Mathematics class is of variable difficulty!"];
   span = "danger";
-  rechargeTime = 30;
+  rechargeTime = 3000;
   chattering = false;
   phomeme: string | null = null;
 
@@ -440,7 +440,7 @@ export class TalkingToy extends Item {
   async doToyTalk(user: Mob) {
     for (const message of this.generateMessages()) {
       this.toyTalk(user, message);
-      await sleep(this, 10);
+      await sleep(this, 1000);
     }
   }
 
@@ -462,7 +462,7 @@ export class ToyAI extends TalkingToy {
 /** /obj/item/toy/talking/codex_gigas: the lore of a devil it makes up on the spot */
 export class ToyCodexGigas extends TalkingToy {
   override type = "/obj/item/toy/talking/codex_gigas";
-  override rechargeTime = 60;
+  override rechargeTime = 6000;
   override activationMessage(user: Mob) {
     user.visibleMessage(`<span class='notice'>${e(user.name)} presses the button on ${e(this.name)}.</span>`, `<span class='notice'>You press the button on ${e(this.name)}.</span>`, "<span class='notice'>You hear a soft click.</span>");
   }
@@ -559,7 +559,7 @@ export class CardDeck extends Cards {
 
   /** attack_self(): a shuffle, once every five seconds */
   override attackSelf(user: Mob) {
-    if (this.cooldown < world.time - 50) {
+    if (this.cooldown < world.time - 5000) {
       this.shuffleCards();
       this.playSound("sound/items/cardshuffle.ogg", 50, true);
       user.visibleMessage(`${e(user.name)} shuffles the deck.`, "<span class='notice'>You shuffle the deck.</span>");
@@ -932,13 +932,13 @@ export class ToyNuke extends Item {
   override async attackSelf(user: Mob) {
     if (this.cooldown < world.time) {
       // 3 minutes
-      this.cooldown = world.time + 1800;
+      this.cooldown = world.time + 180000;
       user.visibleMessage(`<span class='warning'>${e(user.name)} presses a button on ${e(this.name)}.</span>`, `<span class='notice'>You activate ${e(this.name)}, it plays a loud noise!</span>`, "<span class='italics'>You hear the click of a button.</span>");
-      await sleep(this, 5);
+      await sleep(this, 500);
       this.iconState = "nuketoy";
       this.updateIcon();
       this.playSound("sound/machines/alarm.ogg", 100, false);
-      await sleep(this, 135);
+      await sleep(this, 13500);
       this.iconState = "nuketoycool";
       this.updateIcon();
       await sleep(this, this.cooldown - world.time);
@@ -946,7 +946,7 @@ export class ToyNuke extends Item {
       this.updateIcon();
     } else {
       const timeleft = this.cooldown - world.time;
-      user.toChat(`<span class='alert'>Nothing happens, and '</span>${Math.floor(timeleft / 10)}<span class='alert'>' appears on a small display.</span>`);
+      user.toChat(`<span class='alert'>Nothing happens, and '</span>${Math.floor(timeleft / 1000)}<span class='alert'>' appears on a small display.</span>`);
     }
   }
 }
@@ -958,7 +958,7 @@ export class MiniMeteor extends Item {
     const caught = super.throwImpact(hitAtom, TT);
     if (!caught) {
       this.playSound("sound/effects/meteorimpact.ogg", 40, true);
-      for (const M of mobsInURange(this, 10)) if (!M.stat && !M.isType("/mob/living/silicon/ai")) shakeCamera(M, 3, 1);
+      for (const M of mobsInURange(this, 10)) if (!M.stat && !M.isType("/mob/living/silicon/ai")) shakeCamera(M, 300, 1);
       this.qdel();
     }
     return caught;
@@ -972,15 +972,15 @@ export class RedButton extends Item {
   override async attackSelf(user: Mob) {
     if (this.cooldown < world.time) {
       // Sets cooldown at 30 seconds
-      this.cooldown = world.time + 300;
+      this.cooldown = world.time + 30000;
       user.visibleMessage(`<span class='warning'>${e(user.name)} presses the big red button.</span>`, "<span class='notice'>You press the button, it plays a loud noise!</span>", "<span class='italics'>The button clicks loudly.</span>");
       this.playSound("sound/effects/explosionfar.ogg", 50, false);
       for (const M of mobsInURange(this, 10)) {
         // Whoever's getting shaken is alive and not the AI
         if (!M.stat && !M.isType("/mob/living/silicon/ai")) {
           // Short delay to match up with the explosion sound
-          await sleep(this, 8);
-          shakeCamera(M, 2, 1);
+          await sleep(this, 800);
+          shakeCamera(M, 200, 1);
         }
       }
     } else user.toChat("<span class='alert'>Nothing happens.</span>");
@@ -1024,7 +1024,7 @@ export class ClockworkWatch extends Item {
   override attackSelf(user: Mob) {
     if (this.cooldown < world.time) {
       // 3 minutes
-      this.cooldown = world.time + 1800;
+      this.cooldown = world.time + 180000;
       user.visibleMessage(`<span class='warning'>${e(user.name)} rotates a cogwheel on ${e(this.name)}.</span>`, `<span class='notice'>You rotate a cogwheel on ${e(this.name)}, it plays a loud noise!</span>`, "<span class='italics'>You hear cogwheels turning.</span>");
       this.playSound("sound/magic/clockwork/ark_activation.ogg", 50, false);
     } else user.toChat("<span class='alert'>The cogwheels are already turning!</span>");
@@ -1046,18 +1046,18 @@ export class ToyXeno extends Item {
       return;
     }
     // 5 second cooldown
-    this.cooldown = world.time + 50;
+    this.cooldown = world.time + 5000;
     user.visibleMessage(`<span class='notice'>${e(user.name)} pulls back the string on ${e(this.name)}.</span>`);
     const base = String(initial(this.type, "iconState") ?? "toy_xeno");
     this.iconState = `${base}_used`;
     this.updateIcon();
-    await sleep(this, 5);
+    await sleep(this, 500);
     this.audibleMessage("<span class='danger'>Hiss!</span>");
     this.getTurf()?.playSound(pick(["sound/voice/hiss1.ogg", "sound/voice/hiss2.ogg", "sound/voice/hiss3.ogg", "sound/voice/hiss4.ogg"]), 50, true);
     this.addTimer(() => {
       this.iconState = base;
       this.updateIcon();
-    }, 45);
+    }, 4500);
   }
 }
 
@@ -1075,7 +1075,7 @@ export class ActionFigure extends Item {
   }
   override attackSelf(user: Mob) {
     if (this.cooldown <= world.time) {
-      this.cooldown = world.time + 50;
+      this.cooldown = world.time + 5000;
       user.toChat(`<span class='notice'>${e(this.name)} says "${e(this.toysay)}"</span>`);
       if (this.toysound) user.playSound(this.toysound, 20, true);
     }

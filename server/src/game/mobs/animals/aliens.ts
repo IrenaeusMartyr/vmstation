@@ -57,7 +57,7 @@ export class AlienMob extends HostileAnimal {
 export class AlienDrone extends AlienMob {
   override type = `${ALIEN}/drone`;
   /** initial(plant_cooldown) */
-  static readonly PLANT_COOLDOWN = 30;
+  static readonly PLANT_COOLDOWN = 3000;
   plantCooldown = AlienDrone.PLANT_COOLDOWN;
   plantsOff = 0;
 
@@ -77,8 +77,8 @@ export class AlienDrone extends AlienMob {
 export class AlienQueen extends AlienMob {
   override type = `${ALIEN}/queen`;
   /** initial(egg_cooldown) and initial(plant_cooldown) */
-  static readonly EGG_COOLDOWN = 30;
-  static readonly PLANT_COOLDOWN = 30;
+  static readonly EGG_COOLDOWN = 3000;
+  static readonly PLANT_COOLDOWN = 3000;
   sterile = 1;
   plantsOff = 0;
   eggCooldown = AlienQueen.EGG_COOLDOWN;
@@ -190,7 +190,7 @@ export class HivebotBeacon extends Structure {
     doSmoke(2, this);
     this.visibleMessage(`<span class='boldannounce'>${escapeHtml(this.name)} warps in!</span>`);
     this.playSound("sound/effects/empulse.ogg", 25, true);
-    this.addTimer(() => this.warpbots(), rand(10, 600));
+    this.addTimer(() => this.warpbots(), rand(10, 600) * 100);
   }
 
   private warpbots() {
@@ -201,7 +201,7 @@ export class HivebotBeacon extends Structure {
       this.visibleMessage(`<span class='boldannounce'>${escapeHtml(this.name)} warps out!</span>`);
       this.playSound("sound/effects/empulse.ogg", 25, true);
       this.qdel();
-    }, 100);
+    }, 10000);
   }
 }
 

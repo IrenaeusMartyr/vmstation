@@ -52,7 +52,7 @@ test("emotes", async () => {
   runEmote(human(2), "signal three", true);
   const surrenders = human(3);
   runEmote(surrenders, "surrender", true);
-  assert.ok(surrenders.paralyzedUntil > world.time + 150);
+  assert.ok(surrenders.paralyzedUntil > world.time + 15000);
   runEmote(surrenders, "dance", true);
   assert.ok(surrenders.said.some((m: string) => m.includes("You cannot dance while stunned!")));
   const faints = human(4);

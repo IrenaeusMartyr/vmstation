@@ -17,11 +17,11 @@ import { Living } from "../mobs/living";
 
 /** How long the dummy waits between steps, by the body temperature of whoever is inside */
 function creepDelay(bodytemperature: number) {
-  if (bodytemperature >= 300) return 10;
-  if (bodytemperature >= 295) return 13;
-  if (bodytemperature >= 280) return 16;
-  if (bodytemperature >= 260) return 20;
-  return 25;
+  if (bodytemperature >= 300) return 1000;
+  if (bodytemperature >= 295) return 1300;
+  if (bodytemperature >= 280) return 1600;
+  if (bodytemperature >= 260) return 2000;
+  return 2500;
 }
 
 /** /obj/item/chameleon */
@@ -114,7 +114,7 @@ export class ChameleonProjector extends Item {
     if (deleteDummy) dummy.qdel();
     this.activeDummy = null;
     this.canUse = false;
-    this.addTimer(() => (this.canUse = true), 50);
+    this.addTimer(() => (this.canUse = true), 5000);
   }
 
   ejectAll() {
@@ -191,13 +191,13 @@ export class ChameleonDummy extends Effect {
 
   /** relaymove(): no magical space movement, and slower the colder you are */
   relaymove(user: Mob, direction: number) {
-    if (this.loc?.isType("/turf/open/space") || !direction) return 0.5;
+    if (this.loc?.isType("/turf/open/space") || !direction) return 50;
     if (this.canMove < world.time) {
       const amount = creepDelay(user instanceof Living ? user.bodytemperature : 310);
       this.canMove = world.time + amount;
       this.step(direction);
     }
-    return 0.5;
+    return 50;
   }
 
   override destroy() {

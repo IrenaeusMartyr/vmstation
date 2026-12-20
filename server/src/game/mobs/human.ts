@@ -189,19 +189,19 @@ const CHANGELING_DRAIN = "drain";
 /** SCAN_REAGENTS in clothing_flags (items.ts ClothingFlag.ScanReagents) */
 const SCAN_REAGENTS = 1 << 9;
 /** CRAWLING_ADD_SLOWDOWN and SOFTCRIT_ADD_SLOWDOWN */
-const CRAWLING_ADD_SLOWDOWN = 4;
-const SOFTCRIT_ADD_SLOWDOWN = 2;
+const CRAWLING_ADD_SLOWDOWN = 400;
+const SOFTCRIT_ADD_SLOWDOWN = 200;
 
 export class Carbon extends Living {
   /** movement_delay(): a tighter grab, missing legs (and then arms), leg cuffs, crawling and soft crit all slow them down */
   override movementDelay(): number {
     const flightpack = (this.getSlot("back") as (Item & { flight?: boolean }) | null)?.flight;
-    let d = super.movementDelay() + this.grabState * (flightpack ? 3 : 1);
+    let d = super.movementDelay() + this.grabState * (flightpack ? 300 : 100);
     if (!this.getLegIgnore()) {
       const legs = this.getNumLegs();
-      d += 6 - 3 * legs;
+      d += 600 - 300 * legs;
       // Crawling is harder with fewer arms
-      if (!legs) d += 6 - 3 * this.getNumArms();
+      if (!legs) d += 600 - 300 * this.getNumArms();
       const cuffs = this.getSlot("legcuffed");
       if (cuffs) d += cuffs.slowdown;
     }
@@ -295,7 +295,7 @@ export class Carbon extends Living {
   }
 
   /** cpr_time: when someone last breathed into this body */
-  cprTime = 1;
+  cprTime = 100;
   /** internal_organs, set by medical/organs.ts (it imports us) */
   static internalOrgans: ((C: Carbon) => readonly CarbonOrgan[]) | null = null;
   /** getorganslot(): set by medical/organs.ts */
@@ -338,8 +338,8 @@ export class Carbon extends Living {
     if (!this.restrained()) return super.resistBuckle();
     this.changeNextMove(CLICK_CD_BREAKOUT);
     this.lastSpecial = world.time + CLICK_CD_BREAKOUT;
-    const buckleCd = this.handcuffed ? this.handcuffed.breakouttime : 600;
-    const minutes = Math.round(buckleCd / 600);
+    const buckleCd = this.handcuffed ? this.handcuffed.breakouttime : 60000;
+    const minutes = Math.round(buckleCd / 60000);
     this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} attempts to unbuckle ${pThem(this)}self!</span>`, `<span class='notice'>You attempt to unbuckle yourself... (This will take around ${minutes} minute${minutes === 1 ? "" : "s"}, and you need to stay still.)</span>`);
     void this.doAfter(buckleCd, this, { needHands: false }).then((ok) => {
       if (ok) {
@@ -352,10 +352,10 @@ export class Carbon extends Living {
   /** resist_fire(): stop, drop, and roll; five fire stacks off, and out if that was all of them three seconds later */
   override async resistFire() {
     this.adjustFireStacks(-5);
-    this.paralyze(60);
-    this.spin(32, 2);
+    this.paralyze(6000);
+    this.spin(3200, 200);
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} rolls on the floor, trying to put ${pThem(this)}self out!</span>`, "<span class='notice'>You stop, drop, and roll!</span>");
-    await sleep(30);
+    await sleep(3000);
     if (this.destroyed || this.fireStacks > 0) return;
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has successfully extinguished ${pThem(this)}self!</span>`, "<span class='notice'>You extinguish yourself.</span>");
     this.extinguish();
@@ -388,7 +388,7 @@ export class Carbon extends Living {
     } else if (cuffBreak === CuffBreak.Fast) {
       this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} is trying to break ${escapeHtml(I.name)}!</span>`);
       this.toChat(`<span class='notice'>You attempt to break ${escapeHtml(I.name)}... (This will take around 5 seconds and you need to stand still.)</span>`);
-      if (await this.doAfter(50, this, { needHands: false })) result = this.clearCuffs(I, cuffBreak);
+      if (await this.doAfter(5000, this, { needHands: false })) result = this.clearCuffs(I, cuffBreak);
       else this.toChat(`<span class='warning'>You fail to break ${escapeHtml(I.name)}!</span>`);
     } else result = this.clearCuffs(I, cuffBreak);
     I.itemFlags &= ~BEING_REMOVED;
@@ -489,7 +489,7 @@ export class Carbon extends Living {
         this.visibleMessage(`<span class='danger'>The ${escapeHtml(M.name)} has shocked ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(M.name)} has shocked you!</span>`);
         doSparks(5, true, this);
         const power = M.powerlevel + rand(0, 3);
-        this.paralyze(power * 20);
+        this.paralyze(power * 2000);
         if (this.stuttering < power) this.stuttering = power;
         if (prob(stunprob) && M.powerlevel >= 8) this.adjustFireLoss(M.powerlevel * rand(6, 10));
       }
@@ -530,12 +530,12 @@ export class Carbon extends Living {
       // the hug mood (the Friendly quirk's better ones) and the brain traumas' on_hug
       world.events.emit("hugged", this, M);
     }
-    this.adjustStun(-60);
-    this.adjustKnockdown(-60);
-    this.adjustUnconscious(-60);
-    this.adjustSleeping(-100);
-    this.adjustParalyzed(-60);
-    this.adjustImmobilized(-60);
+    this.adjustStun(-6000);
+    this.adjustKnockdown(-6000);
+    this.adjustUnconscious(-6000);
+    this.adjustSleeping(-10000);
+    this.adjustParalyzed(-6000);
+    this.adjustImmobilized(-6000);
     this.setResting(false);
     this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
   }
@@ -549,7 +549,7 @@ export class Carbon extends Living {
     const sting = Carbon.chosenStingOf(this);
     if (!sting) return false;
     void sting.tryToSting(this, A);
-    this.nextClick = world.time + 5;
+    this.nextClick = world.time + 500;
     return true;
   }
 
@@ -587,7 +587,7 @@ export class Carbon extends Living {
     const thrower = TT?.thrower as (Atom & { emagged?: boolean }) | null;
     const hurt = !(thrower?.isType("/mob/living/silicon/robot") && !thrower.emagged);
     if (hitAtom.density && hitAtom.isType("/turf") && hurt) {
-      this.paralyze(20);
+      this.paralyze(2000);
       takeBodypartDamage(this, 10, 0, 0, true, null, true);
     }
     if (hitAtom instanceof Carbon && hitAtom !== this) {
@@ -595,8 +595,8 @@ export class Carbon extends Living {
       if (hurt) {
         takeBodypartDamage(hitAtom, 10, 0, 0, true, null, true);
         takeBodypartDamage(this, 10, 0, 0, true, null, true);
-        hitAtom.paralyze(20);
-        this.paralyze(20);
+        hitAtom.paralyze(2000);
+        this.paralyze(2000);
         this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} crashes into ${escapeHtml(hitAtom.name)}, knocking them both over!</span>`, `<span class='userdanger'>You violently crash into ${escapeHtml(hitAtom.name)}!</span>`);
       }
       this.playSound("sound/weapons/punch1.ogg", 50, true);
@@ -969,13 +969,13 @@ export class Carbon extends Living {
     if (this.pulling instanceof Carbon && !illusion && source !== this.pulling) this.pulling.electrocuteAct(shockDamage * 0.75, this, 1, false, override, false, illusion, stun);
     if (this.pulledBy instanceof Carbon && !illusion && source !== this.pulledBy) this.pulledBy.electrocuteAct(shockDamage * 0.75, this, 1, false, override, false, illusion, stun);
     const shouldStun = (!teslaShock || siemensCoeff > 0.5) && stun;
-    if (shouldStun) this.paralyze(40);
+    if (shouldStun) this.paralyze(4000);
     this.jitteriness += 1000;
     this.stuttering += 2;
     this.addTimer(() => {
       this.jitteriness = Math.max(this.jitteriness - 990, 10);
-      if (shouldStun) this.paralyze(60);
-    }, 20);
+      if (shouldStun) this.paralyze(6000);
+    }, 2000);
     return dealt;
   }
   override dextrous = true;
@@ -1287,8 +1287,8 @@ export class Carbon extends Living {
       this.drowsyness = Math.max(this.drowsyness - resting, 0);
       this.blurEyes(2);
       if (prob(5)) {
-        this.adjustSleeping(20);
-        this.unconscious(100);
+        this.adjustSleeping(2000);
+        this.unconscious(10000);
       }
     }
     if (this.jitteriness) {
@@ -1303,18 +1303,19 @@ export class Carbon extends Living {
     if (this.druggy) this.adjustDrugginess(-1);
     if (this.drunkenness) Carbon.handleDrunkennessHook?.(this);
   }
-  /** Dizziness: the view lurches twice, three deciseconds each, further the dizzier they are, then back */
+  /** Dizziness: the view lurches twice, 300 ms each, further the dizzier they are, then back */
   private swayView() {
     const C = this.client;
     if (!C) return;
     const { dizziness } = this;
     const degrees = Math.PI / 180;
-    const amplitude = dizziness * (Math.sin(dizziness * world.time * degrees) + 1);
+    // The sway runs on deciseconds of world.time, as the original's
+    const amplitude = dizziness * (Math.sin(dizziness * (world.time / 100) * degrees) + 1);
     let swayedX = 0;
     let swayedY = 0;
     const lurch = () => {
-      const x = amplitude * Math.sin(dizziness * world.time * degrees);
-      const y = amplitude * Math.cos(dizziness * world.time * degrees);
+      const x = amplitude * Math.sin(dizziness * (world.time / 100) * degrees);
+      const y = amplitude * Math.cos(dizziness * (world.time / 100) * degrees);
       swayedX += x;
       swayedY += y;
       C.pixelX += x;
@@ -1322,11 +1323,11 @@ export class Carbon extends Living {
     };
     // On the clock rather than on us: the view comes back even if we are gone by then
     lurch();
-    globalProc.addTimer(lurch, 3);
+    globalProc.addTimer(lurch, 300);
     globalProc.addTimer(() => {
       C.pixelX -= swayedX;
       C.pixelY -= swayedY;
-    }, 6);
+    }, 600);
   }
 
   /** check_cremation(): burning with the chest at full damage, the limbs go one by one, then the head, then the rest to ash */
@@ -1922,7 +1923,7 @@ export class Carbon extends Living {
     if ((this.hasTrait(Trait.NoHunger) || this.hasTrait(Trait.ToxinLover)) && !force) return true;
     if (this.nutrition < 100 && !blood) {
       if (message) this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} dry heaves!</span>`, "<span class='userdanger'>You try to throw up, but there's nothing in your stomach!</span>");
-      if (stun) this.paralyze(200);
+      if (stun) this.paralyze(20000);
       return true;
     }
     if (this.isMouthCovered()) {
@@ -1935,7 +1936,7 @@ export class Carbon extends Living {
       this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws up!</span>`, "<span class='userdanger'>You throw up!</span>");
       world.events.emit("vomited", this, false);
     }
-    if (stun) this.paralyze(80);
+    if (stun) this.paralyze(8000);
     this.getTurf()?.playSound("sound/effects/splat.ogg", 50, true);
     let T = this.getTurf();
     if (!blood) {
@@ -1987,7 +1988,7 @@ const ONE_ATMOSPHERE = 101.325;
 const STOPSPRESSUREDAMAGE = 1 << 1;
 
 /** HUMAN_CARRY_SLOWDOWN */
-const HUMAN_CARRY_SLOWDOWN = 0.35;
+const HUMAN_CARRY_SLOWDOWN = 35;
 /** can_ride_typecache */
 const CAN_RIDE_HUMAN = ["/mob/living/carbon/human", "/mob/living/simple_animal/slime", "/mob/living/simple_animal/parrot"];
 /** How someone is carried: the angle they lie at, and the hands it takes on either side */
@@ -2046,7 +2047,7 @@ export class Human extends Carbon {
       const dmg = rand(M.force / 2, M.force);
       switch (M.damtype) {
         case "brute":
-          if (M.force > 20) this.unconscious(20);
+          if (M.force > 20) this.unconscious(2000);
           update = temp.receiveDamage(dmg, 0) || update;
           this.playSound("sound/weapons/punch4.ogg", 50, true);
           break;
@@ -2139,7 +2140,7 @@ export class Human extends Carbon {
     if (!dealt) return dealt;
     // A heart in cardiac arrest may start again (medical/internal_organs/heart.ts)
     world.events.emit("humanShocked", this, shockDamage, siemensCoeff, illusion);
-    this.electrocutionAnimation(40);
+    this.electrocutionAnimation(4000);
     return dealt;
   }
 
@@ -2452,7 +2453,7 @@ export class Human extends Carbon {
     if (robotic.length) this.toChat("<span class='userdanger'>You feel a sharp pain as your robotic limbs overload.</span>");
     for (const L of robotic) {
       L.receiveDamage(0, 10 / severity);
-      this.paralyze(200 / severity);
+      this.paralyze(20000 / severity);
     }
     return protection;
   }
@@ -2461,31 +2462,31 @@ export class Human extends Carbon {
   }
 
   /** Stun(): the species' spec_stun() first */
-  override stun(ds: number, ignoreCanstun = false) {
-    super.stun(this.species.specStun(this, ds), ignoreCanstun);
+  override stun(ms: number, ignoreCanstun = false) {
+    super.stun(this.species.specStun(this, ms), ignoreCanstun);
   }
   /** Knockdown() */
-  override knockdown(ds: number) {
-    super.knockdown(this.species.specStun(this, ds));
+  override knockdown(ms: number) {
+    super.knockdown(this.species.specStun(this, ms));
   }
   /** Paralyze() */
-  override paralyze(ds: number, ignoreCanstun = false) {
-    super.paralyze(this.species.specStun(this, ds), ignoreCanstun);
+  override paralyze(ms: number, ignoreCanstun = false) {
+    super.paralyze(this.species.specStun(this, ms), ignoreCanstun);
   }
   /** Immobilize() */
-  override immobilize(ds: number, ignoreCanstun = false) {
-    super.immobilize(this.species.specStun(this, ds), ignoreCanstun);
+  override immobilize(ms: number, ignoreCanstun = false) {
+    super.immobilize(this.species.specStun(this, ms), ignoreCanstun);
   }
   /** Unconscious(): TRAIT_HEAVY_SLEEPER makes it 25-30% longer */
-  override unconscious(ds: number) {
-    ds = this.species.specStun(this, ds);
-    if (this.hasTrait(Trait.HeavySleeper)) ds *= 1.25 + Math.random() * 0.05;
-    super.unconscious(ds);
+  override unconscious(ms: number) {
+    ms = this.species.specStun(this, ms);
+    if (this.hasTrait(Trait.HeavySleeper)) ms *= 1.25 + Math.random() * 0.05;
+    super.unconscious(ms);
   }
   /** Sleeping() */
-  override sleeping(ds: number, ignoreCanstun = false) {
-    if (this.hasTrait(Trait.HeavySleeper)) ds *= 1.25 + Math.random() * 0.05;
-    super.sleeping(ds, ignoreCanstun);
+  override sleeping(ms: number, ignoreCanstun = false) {
+    if (this.hasTrait(Trait.HeavySleeper)) ms *= 1.25 + Math.random() * 0.05;
+    super.sleeping(ms, ignoreCanstun);
   }
 
   /** reagent_check(): true when the species deals with the reagent itself */
@@ -3118,11 +3119,11 @@ export class Human extends Carbon {
         this.playSound("sound/weapons/pierce.ogg", 25, true, -1);
         const now = world.time;
         if (this.knockdownUntil > now && !this.isParalyzed()) {
-          this.paralyze(40);
+          this.paralyze(4000);
           log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} pinned ${this.userkey ?? "npc"}/${this.name}`);
           this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} has pinned ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} has pinned you down!</span>`);
         } else {
-          this.knockdown(30);
+          this.knockdown(3000);
           log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} tackled ${this.userkey ?? "npc"}/${this.name}`);
           this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} has tackled ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} has tackled you down!</span>`);
         }
@@ -3256,7 +3257,7 @@ export class Human extends Carbon {
     if (this.isMouthCovered()) return void this.toChat("<span class='warning'>Remove your mask first!</span>");
     // the original names the rescuer's pronoun here, not the patient's
     if (C.isMouthCovered()) return void this.toChat(`<span class='warning'>Remove ${pTheir(this)} mask first!</span>`);
-    if (C.cprTime >= world.time + 30) return;
+    if (C.cprTime >= world.time + 3000) return;
     this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} is trying to perform CPR on ${escapeHtml(C.name)}!</span>`, `<span class='notice'>You try to perform CPR on ${escapeHtml(C.name)}... Hold still!</span>`);
     if (!(await this.doMob(C))) return void this.toChat(`<span class='warning'>You fail to perform CPR on ${escapeHtml(C.name)}!</span>`);
     const theyBreathe = !C.hasTrait(Trait.NoBreath);
@@ -3488,14 +3489,14 @@ export class Human extends Carbon {
         }
         this.damageClothes(200 - bombArmor, "brute", "bomb");
         if (!earmuffs) adjustEarDamageOf(this, 30, 120);
-        if (prob(Math.max(70 - bombArmor * 0.5, 0))) this.unconscious(200);
+        if (prob(Math.max(70 - bombArmor * 0.5, 0))) this.unconscious(20000);
         break;
       case 3:
         bLoss = 30;
         if (bombArmor) bLoss = 15 * (2 - Math.round((bombArmor * 0.01) / 0.05) * 0.05);
         this.damageClothes(Math.max(50 - bombArmor, 0), "brute", "bomb");
         if (!earmuffs) adjustEarDamageOf(this, 15, 60);
-        if (prob(Math.max(50 - bombArmor * 0.5, 0))) this.unconscious(160);
+        if (prob(Math.max(50 - bombArmor * 0.5, 0))) this.unconscious(16000);
         break;
     }
     takeOverallDamage(this, bLoss, fLoss);
@@ -3615,7 +3616,7 @@ export class Human extends Carbon {
     if (!this.canBeFiremanned(target)) return this.toChat(`<span class='warning'>You can't fireman carry ${them} while they're standing!</span>`);
     this.visibleMessage(`<span class='notice'>${us} starts lifting ${them} onto their back...</span>`, `<span class='notice'>You start lifting ${them} onto your back...</span>`);
     // Second check to make sure they're still valid to be carried
-    if ((await this.doAfter(50, target)) && this.canBeFiremanned(target) && !this.incapacitated(false, true)) {
+    if ((await this.doAfter(5000, target)) && this.canBeFiremanned(target) && !this.incapacitated(false, true)) {
       this.buckleMob(target, true, true, null, { lying: 90, handsNeeded: 1 });
       return;
     }
@@ -3626,7 +3627,7 @@ export class Human extends Carbon {
     const us = escapeHtml(this.name), them = escapeHtml(target.name);
     if (!this.canPiggyback(target)) return (target as Mob).toChat(`<span class='warning'>You can't piggyback ride ${us} right now!</span>`);
     this.visibleMessage(`<span class='notice'>${them} starts to climb onto ${us}...</span>`);
-    if (!(await target.doAfter(15, this))) return this.visibleMessage(`<span class='warning'>${them} fails to climb onto ${us}!</span>`);
+    if (!(await target.doAfter(1500, this))) return this.visibleMessage(`<span class='warning'>${them} fails to climb onto ${us}!</span>`);
     if (!this.canPiggyback(target)) return;
     if (target.incapacitated(false, true) || this.incapacitated(false, true)) return target.visibleMessage(`<span class='warning'>${them} can't hang onto ${us}!</span>`);
     this.buckleMob(target, true, true, null, { targetHandsNeeded: 2 });
@@ -4190,13 +4191,13 @@ export class Human extends Carbon {
   /** bloody_hands: how many more things bare bloody hands will stain */
   bloodyHands = 0;
   /** suppress_bloodloss(): gauze and the like stop the bleeding for a while */
-  suppressBloodloss(ds: number) {
+  suppressBloodloss(ms: number) {
     if (this.bleedsuppress) return;
     this.bleedsuppress = true;
     this.addTimer(() => {
       this.bleedsuppress = false;
       if (this.stat !== Stat.Dead && this.bleedRate) this.toChat("<span class='warning'>The blood soaks through your bandage.</span>");
-    }, ds);
+    }, ms);
   }
   /** makeTrail(): nothing without blood, or while not bleeding, or bandaged */
   override makeTrail(targetTurf: Turf | null, start: Atom | null, direction: number) {
@@ -4236,7 +4237,7 @@ export class Human extends Carbon {
     } else if (v >= BLOOD_VOLUME_SURVIVE && v < BLOOD_VOLUME_BAD) {
       this.adjustOxyLoss(5 * ticks);
       if (prob(15)) {
-        this.unconscious(rand(20, 60));
+        this.unconscious(rand(20, 60) * 100);
         this.toChat(`<span class='warning'>You feel extremely ${word}.</span>`);
       }
     } else if (v < BLOOD_VOLUME_SURVIVE && !this.hasTrait(Trait.NoDeath)) {
@@ -4401,8 +4402,8 @@ class SpeciesHuman extends Human {
 }
 registerType("/mob/living/carbon/human/species", SpeciesHuman);
 
-/** POCKET_STRIP_DELAY: time taken (in deciseconds) to search somebody's pockets */
-export const POCKET_STRIP_DELAY = 40;
+/** POCKET_STRIP_DELAY: time taken (in milliseconds) to search somebody's pockets */
+export const POCKET_STRIP_DELAY = 4000;
 /** MASKINTERNALS: a mask a tank can be hooked up to */
 const MASKINTERNALS = 8;
 /** clothing_flags of what's worn */

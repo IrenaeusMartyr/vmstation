@@ -22,7 +22,7 @@
    "uv": false,
    "uvSuper": false,
    "uvCycles": 6,
-   "breakoutTime": 300
+   "breakoutTime": 30000
   },
   "parent": "/obj/machinery"
  },

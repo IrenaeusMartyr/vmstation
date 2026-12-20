@@ -51,7 +51,7 @@ test("resist", async () => {
   ready();
   H.resist();
   assert.ok(H.fireStacks <= 0 && H.paralyzedUntil > world.time && said("stop, drop, and roll"), "rolling");
-  await passTime(31);
+  await passTime(3100);
   assert.ok(!H.onFire && said("successfully extinguished"), "out");
   H.setParalyzed?.(0);
   H.paralyzedUntil = 0;

@@ -114,7 +114,7 @@ export class ClockworkSlab extends ClockworkItem {
   override dropped(user: Mob) {
     super.dropped(user);
     // dropped() comes before the slab leaves the slot, so check a moment later
-    this.addTimer(() => this.checkOnMob(user), 1);
+    this.addTimer(() => this.checkOnMob(user), 100);
   }
   override inhandOverlays(hand: "l" | "r") {
     const out = super.inhandOverlays(hand);
@@ -402,10 +402,10 @@ export class SigilTransgression extends Sigil {
     if (isCultist(l)) {
       l.toChat("<span class='heavy_brass'>\"Watch your step, wretch.\"</span>");
       l.adjustBruteLoss(10);
-      l.paralyze(80);
+      l.paralyze(8000);
     }
     l.visibleMessage(`<span class='warning'>${e(this.name)} appears around ${e(l.name)} in a burst of light!</span>`, `<span class='userdanger'>${flashed ? "An unseen force" : "The glowing sigil around you"} holds you in place!</span>`, undefined, l);
-    l.stun(40);
+    l.stun(4000);
     applyStatus(l, "belligerent");
     if (t) world.spawn("/obj/effect/temp_visual/ratvar/sigil/transgression", t);
     this.qdel();
@@ -419,7 +419,7 @@ export class SigilSubmission extends Sigil {
   override statAffected = Stat.Unconscious;
   override resistString = "glows faintly yellow";
   override sigilName = "Sigil of Submission";
-  convertTime = 80;
+  convertTime = 8000;
   override async sigilEffects(l: Living) {
     const t = this.getTurf();
     if (!t) return;
@@ -435,9 +435,9 @@ export class SigilSubmission extends Sigil {
       const poll = () => {
         if (this.destroyed || l.destroyed || l.getTurf() !== t) return resolve(false);
         if (world.time >= end) return resolve(true);
-        this.addTimer(poll, 1);
+        this.addTimer(poll, 100);
       };
-      this.addTimer(poll, 1);
+      this.addTimer(poll, 100);
     });
     if (!glow.destroyed) glow.qdel();
     this.color = oldColor;
@@ -457,7 +457,7 @@ export class SigilSubmission extends Sigil {
         cuffs.forceMove(t);
       }
     }
-    l.paralyze(50);
+    l.paralyze(5000);
     if (l instanceof Carbon) l.silent += 5;
     const message = `${this.sigilName} in ${e(t.area.name)} <span class='sevtug'>${isServant(l) ? "successfully converted" : "failed to convert"}</span>`;
     for (const m of world.mobs) {
@@ -522,7 +522,7 @@ export class SigilTransmission extends Sigil {
   async chargeCyborg(c: Cyborg) {
     if (!this.cyborgChecks(c)) return;
     c.toChat(`<span class='brass'>You start to charge from the ${this.sigilName}...</span>`);
-    if (!(await c.doAfter(50, this, { needHands: false })) || !this.cyborgChecks(c, true)) return;
+    if (!(await c.doAfter(5000, this, { needHands: false })) || !this.cyborgChecks(c, true)) return;
     const cell = c.cell!;
     const giving = Math.min(Math.floor((cell.maxcharge - cell.charge) / MIN_CLOCKCULT_POWER) * MIN_CLOCKCULT_POWER, clockState.power);
     if (adjustClockworkPower(-giving)) {
@@ -530,7 +530,7 @@ export class SigilTransmission extends Sigil {
       c.color = "#EC8A2D";
       applyStatus(c, POWER_REGEN, giving * 0.1);
       // animate(color = previous_color) fades it over ten seconds; update_atom_colour() settles it
-      c.addTimer(() => c.updateAtomColour(), 100);
+      c.addTimer(() => c.updateAtomColour(), 10000);
     }
   }
 }
@@ -542,7 +542,7 @@ world.events.on("clockPowerChanged", () => {
 const POWER_REGEN = "power_regen";
 defineStatus({
   id: POWER_REGEN,
-  duration: 100,
+  duration: 10000,
   alert: "power_regen",
   apply(s, perTick) {
     s.data.powerToGive = typeof perTick === "number" ? perTick : 0;
@@ -579,7 +579,7 @@ export class SigilVitality extends Sigil {
   private async replaceInactive(l: Living): Promise<void> {
     if (this.polled.has(l)) return;
     this.polled.add(l);
-    const candidates = await pollGhostCandidates(`Do you want to play as a ${l.name}, an inactive clock cultist?`, SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, pollTime: 50 });
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${l.name}, an inactive clock cultist?`, SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, pollTime: 5000 });
     this.polled.delete(l);
     if (!candidates.length || l.destroyed || l.client && !l.client.isAfk()) return;
     const C = pick(candidates);
@@ -595,7 +595,7 @@ export class SigilVitality extends Sigil {
   override async sigilEffects(l: Living) {
     if (this.active) return;
     this.alpha = 255;
-    await new Promise<void>((r) => this.addTimer(r, 10));
+    await new Promise<void>((r) => this.addTimer(r, 1000));
     const t = this.getTurf();
     let consumed = false;
     let cycle = 3;
@@ -648,7 +648,7 @@ export class SigilVitality extends Sigil {
         if (!used) break;
         if (!clockState.ratvarAwakens) clockState.vitality -= used;
       }
-      await new Promise<void>((r) => this.addTimer(r, 2));
+      await new Promise<void>((r) => this.addTimer(r, 200));
     }
     this.active = false;
     this.alpha = 75;
@@ -792,7 +792,7 @@ function wraithEyeDamage(s: StatusEffect) {
 defineStatus({
   id: "wraith_spectacles",
   duration: -1,
-  tickInterval: 20,
+  tickInterval: 2000,
   alert: "wraith_spectacles",
   alertDesc: wraithAlertDesc,
   apply(s) {
@@ -852,7 +852,7 @@ export class KindleBolt extends Projectile {
         target.playSound("sound/weapons/sear.ogg", 50, true);
       } else {
         target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes blaze with brilliant light!</span>`, "<span class='userdanger'>Your vision suddenly screams with white-hot light!</span>");
-        target.paralyze(15);
+        target.paralyze(1500);
         applyStatus(target, "kindle");
         target.flashAct(1, true);
         if (isCultist(target)) target.adjustFireLoss(15);
@@ -867,8 +867,8 @@ export class KindleBolt extends Projectile {
 // ---- status effects ----
 defineStatus({
   id: "belligerent",
-  duration: 70,
-  tickInterval: 1,
+  duration: 7000,
+  tickInterval: 100,
   statusType: "replace",
   alert: "belligerent",
   apply: (s) => belligerentToggle(s, true),
@@ -883,7 +883,7 @@ function belligerentToggle(s: StatusEffect, force = false) {
   const o = s.owner;
   if (!(o instanceof Carbon) || isServant(o) || antiMagicCheck(o, true, false, false, 0)) return false;
   if (force || o.moveIntent !== "walk") {
-    if (clockState.ratvarAwakens) o.paralyze(20);
+    if (clockState.ratvarAwakens) o.paralyze(2000);
     const dmg = isCultist(o) ? 10 : 2;
     o.applyDamage(dmg * 0.5, "burn", "l_leg");
     o.applyDamage(dmg * 0.5, "burn", "r_leg");
@@ -897,14 +897,14 @@ function belligerentToggle(s: StatusEffect, force = false) {
 }
 defineStatus({
   id: "vanguard",
-  duration: 200,
-  tickInterval: 5,
+  duration: 20000,
+  tickInterval: 500,
   statusType: "replace",
   alert: "vanguard",
   alertDesc(s) {
     const absorbed = s.owner.stunAbsorption.get("vanguard")?.absorbed ?? 0;
-    const desc = `You're absorbing stuns! 25% of all stuns taken will affect you after this effect ends.<br><b>${Math.floor(absorbed * 0.1)}</b> seconds of stuns held back.`;
-    return clockState.ratvarAwakens ? desc : `${desc}<br><b>${Math.floor(Math.min(absorbed * 0.025, 20))}</b> seconds of stun will affect you.`;
+    const desc = `You're absorbing stuns! 25% of all stuns taken will affect you after this effect ends.<br><b>${Math.floor(absorbed / 1000)}</b> seconds of stuns held back.`;
+    return clockState.ratvarAwakens ? desc : `${desc}<br><b>${Math.floor(Math.min(absorbed / 4000, 20))}</b> seconds of stun will affect you.`;
   },
   apply(s) {
     const o = s.owner;
@@ -919,7 +919,7 @@ defineStatus({
     const v = o.stunAbsorption.get("vanguard");
     let blocked = 0;
     if (v) {
-      blocked = Math.floor(Math.min(v.absorbed * 0.25, 400));
+      blocked = Math.floor(Math.min(v.absorbed * 0.25, 40000));
       v.endTime = 0;
     }
     if (o.stat === Stat.Dead) return;
@@ -928,7 +928,7 @@ defineStatus({
     if (!clockState.ratvarAwakens && blocked && !others) {
       o.paralyze(blocked);
       msg = "<span class='boldwarning'>The weight of the Vanguard's protection crashes down upon you!</span>";
-      if (blocked >= 300) {
+      if (blocked >= 30000) {
         msg += "<br><span class='userdanger'>You faint from the exertion!</span>";
         o.unconscious(blocked * 2);
       }
@@ -939,15 +939,15 @@ defineStatus({
 });
 defineStatus({
   id: "kindle",
-  duration: 100,
-  tickInterval: 5,
+  duration: 10000,
+  tickInterval: 500,
   alert: "kindle",
   apply(s) {
     s.data.oldHealth = s.owner.health;
   },
   tick(s) {
     const o = s.owner;
-    o.paralyze(15);
+    o.paralyze(1500);
     if (o instanceof Carbon) {
       o.silent = Math.max(2, o.silent);
       o.stuttering = Math.max(5, o.stuttering);
@@ -964,7 +964,7 @@ defineStatus({
 });
 defineStatus({
   id: "ichorial_stain",
-  duration: 600,
+  duration: 60000,
   alert: "ichorial_stain",
   examineText: "<span class='warning'>SUBJECTPRONOUN is drenched in thick, blue ichor!</span>",
   apply(s) {
@@ -992,7 +992,7 @@ class HatefulManaclesAbility extends SlabAbility {
       user.visibleMessage(`<span class='danger'>${e(user.name)} begins forming manacles around ${e(L.name)}'s wrists!</span>`, `<span class='neovgre_small'>You begin shaping replicant alloy into manacles around ${e(L.name)}'s wrists...</span>`, undefined, user);
       L.toChat(`<span class='userdanger'>${e(user.name)} begins forming manacles around your wrists!</span>`);
       this.inProgress = true;
-      void user.doMob(L, 30).then((ok) => {
+      void user.doMob(L, 3000).then((ok) => {
         this.inProgress = false;
         if (ok) {
           if (!(L.handcuffed instanceof ClockworkManacles)) {
@@ -1130,8 +1130,8 @@ class SentinelsCompromiseScripture extends RangedAbilityScripture {
 /** Abscond's client colour, #AF0AAF */
 const ABSCOND_PURPLE = [0xaf / 255, 0, 0, 0, 0x0a / 255, 0, 0, 0, 0xaf / 255, 0, 0, 0];
 /** animate(client, color = ..., time = ...) from wherever the view is now */
-function animateClientColour(m: Mob, from: number[] | null, to: number[] | null, ds: number) {
-  m.client?.sendFx({ kind: "color", colorSteps: [{ matrix: from, ms: 0 }, { matrix: to, ms: ds * 100 }] });
+function animateClientColour(m: Mob, from: number[] | null, to: number[] | null, ms: number) {
+  m.client?.sendFx({ kind: "color", colorSteps: [{ matrix: from, ms: 0 }, { matrix: to, ms }] });
 }
 
 /** Abscond: back to Reebe, with whatever's being pulled, for a price */
@@ -1147,7 +1147,7 @@ class AbscondScripture extends ClockworkScripture {
   }
   override recital() {
     this.clientColor = this.invoker.clientColours[0]?.colour ?? null;
-    animateClientColour(this.invoker, this.clientColor, ABSCOND_PURPLE, 50);
+    animateClientColour(this.invoker, this.clientColor, ABSCOND_PURPLE, 5000);
     return super.recital();
   }
   override scriptureEffects() {
@@ -1166,11 +1166,11 @@ class AbscondScripture extends ClockworkScripture {
       invoker.pulling!.forceMove(T!);
     }
     invoker.forceMove(T!);
-    animateClientColour(invoker, ABSCOND_PURPLE, this.clientColor, 25);
+    animateClientColour(invoker, ABSCOND_PURPLE, this.clientColor, 2500);
     return true;
   }
   override scriptureFail() {
-    if (this.invoker) animateClientColour(this.invoker, ABSCOND_PURPLE, this.clientColor, 10);
+    if (this.invoker) animateClientColour(this.invoker, ABSCOND_PURPLE, this.clientColor, 1000);
   }
 }
 /** Replicant: a new clockwork slab */

@@ -145,6 +145,6 @@ export class RndMachine extends Machinery {
     }
     const overlay = { icon: this.icon, state: `protolathe_${stackName}` };
     this.addOverlay(overlay);
-    this.addTimer(() => this.cutOverlay(overlay), 10);
+    this.addTimer(() => this.cutOverlay(overlay), 1000);
   }
 }

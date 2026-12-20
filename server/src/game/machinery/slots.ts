@@ -102,8 +102,8 @@ export function spawnChip(at: Turf | Mob, credits: number) {
 
 // ---- the slot machine (slotmachine.dm) ----
 const SPIN_PRICE = 5, SMALL_PRIZE = 400, BIG_PRIZE = 1000, JACKPOT = 10000;
-/** As always, deciseconds */
-const SPIN_TIME = 65, REEL_DEACTIVATE_DELAY = 7;
+/** As always, milliseconds */
+const SPIN_TIME = 6500, REEL_DEACTIVATE_DELAY = 700;
 const SEVEN = "7";
 /** Each symbol's weight on the reels. If people are winning too much, multiply every number in this list by 2 and see
  *  if they are still winning too much */
@@ -245,7 +245,7 @@ export class SlotMachine extends Computer implements UIHost {
     const spinner = this.addTimer(() => {
       this.reels.forEach((reel, i) => this.spinning[i] && (reel.unshift(turnReel()), reel.pop()));
       updateUIs(this);
-    }, 2, TimerFlag.Loop | TimerFlag.Stoppable);
+    }, 200, TimerFlag.Loop | TimerFlag.Stoppable);
     // The reels stop one after another, and the prize comes once the last has
     this.reels.forEach((_, i) => this.addTimer(() => (this.spinning[i] = false), SPIN_TIME - REEL_DEACTIVATE_DELAY * (this.reels.length - i)));
     this.addTimer(() => {

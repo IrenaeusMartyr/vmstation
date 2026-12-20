@@ -28,7 +28,7 @@ export interface SignalData {
   spans?: string[];
   /** signal.data["done"]: a broadcaster sent it out */
   done?: boolean;
-  /** network lag in deciseconds */
+  /** network lag in milliseconds */
   slow?: number;
   /** a message server hasn't passed it */
   reject?: boolean;
@@ -235,7 +235,7 @@ export class VocalSignal extends SubspaceSignal {
 
     // Make extra sure the virtualspeaker gets qdeleted
     const virt = this.virt;
-    virt.addTimer(() => virt.destroyed || virt.qdel(), 50);
+    virt.addTimer(() => virt.destroyed || virt.qdel(), 5000);
   }
 }
 

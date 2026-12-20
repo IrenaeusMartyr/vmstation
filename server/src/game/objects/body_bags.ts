@@ -84,7 +84,7 @@ export class FoldedBluespaceBag extends FoldedBodyBag {
     const name = e(this.name);
     user.toChat(`<span class='notice'>You claw at the fabric of ${name}, trying to tear it open...</span>`);
     holder()?.toChat(`<span class='warning'>Someone starts trying to break free of ${name}!</span>`);
-    if (!(await user.doAfter(200, this))) return void holder()?.toChat("<span class='warning'>The pressure subsides. It seems that they've stopped resisting...</span>");
+    if (!(await user.doAfter(20000, this))) return void holder()?.toChat("<span class='warning'>The pressure subsides. It seems that they've stopped resisting...</span>");
     if (this.loc) this.loc.visibleMessage(`<span class='warning'>${e(user.name)} suddenly appears in front of ${e(this.loc.name)}!</span>`, `<span class='userdanger'>${e(user.name)} breaks free of ${name}!</span>`);
     this.qdel();
   }

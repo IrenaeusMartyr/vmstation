@@ -489,7 +489,7 @@ export class UploadConsole extends Computer {
   /** current: the target of future law uploads */
   current: Silicon | null = null;
   override iconScreen = "command";
-  override timeToScrewdrive = 60;
+  override timeToScrewdrive = 6000;
 
   override initialize() {
     super.initialize();

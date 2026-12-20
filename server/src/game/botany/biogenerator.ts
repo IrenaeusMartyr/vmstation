@@ -158,7 +158,7 @@ export class Biogenerator extends Machinery implements UIHost {
     if (O.isType("/obj/item/disk/design_disk")) {
       user.visibleMessage(`${e(user.name)} begins to load the ${e(O.name)} in the ${e(this.name)}...`, `You begin to load a design from the ${e(O.name)}...`, "You hear the chatter of a floppy drive.");
       this.processing = true;
-      void user.doAfter(10, this).then((ok) => {
+      void user.doAfter(1000, this).then((ok) => {
         if (ok) {
           for (const B of (O as DesignDisk).blueprints) if (B && bioDesigns().has(B.id)) this.storedResearch.add(B.id);
         }

@@ -58,11 +58,11 @@ const PAGE_SOUNDS: ReadonlyMap<number, string> = new Map([
   [STATE_STATUSDISPLAY, "terminal_prompt_confirm"],
   [STATE_TOGGLE_EMERGENCY, "terminal_prompt"],
 ]);
-/** Deciseconds a console's board waits between messages to Central Command */
-const CC_COOLDOWN = 600;
+/** Milliseconds a console's board waits between messages to Central Command */
+const CC_COOLDOWN = 60000;
 /** COMMUNICATION_COOLDOWN and COMMUNICATION_COOLDOWN_AI */
-const COMMUNICATION_COOLDOWN = 300;
-const COMMUNICATION_COOLDOWN_AI = 300;
+const COMMUNICATION_COOLDOWN = 30000;
+const COMMUNICATION_COOLDOWN_AI = 30000;
 
 /** SScommunications: when the crew and the silicons may next announce */
 export const communications = { siliconMessageCooldown: 0, nonsiliconMessageCooldown: 0 };

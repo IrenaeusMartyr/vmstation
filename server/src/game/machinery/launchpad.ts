@@ -52,7 +52,7 @@ export class Launchpad extends Machinery {
   /** stationary: the briefcase's pad can't be taken apart */
   stationary = true;
   displayName = "Launchpad";
-  teleportSpeed = 35;
+  teleportSpeed = 3500;
   range = 15;
   /** if it's in the process of teleporting */
   teleporting = false;
@@ -300,7 +300,7 @@ export class BriefcasePad extends Launchpad {
     const usable = () => user instanceof Living && user.canUseTopic(this, true, user.isType("/mob/living/carbon/monkey"));
     if (!this.briefcase || !user.canHoldItems() || !usable()) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts closing ${e(this.name)}...</span>`, `<span class='notice'>You start closing ${e(this.name)}...</span>`);
-    if (!(await user.doAfter(30, this)) || !this.briefcase || this.closed) return;
+    if (!(await user.doAfter(3000, this)) || !this.briefcase || this.closed) return;
     user.putInHands(this.briefcase);
     // hides it from suitcase contents
     this.forceMove(null);
@@ -341,7 +341,7 @@ export class LaunchpadBriefcase extends Storage {
     if (!this.pad) return;
     addFingerprint(this, user);
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts setting down ${e(this.name)}...</span>`, `<span class='notice'>You start setting up ${e(this.pad.name)}...</span>`);
-    if (!(await user.doAfter(30, user)) || !this.pad || this.destroyed) return;
+    if (!(await user.doAfter(3000, user)) || !this.pad || this.destroyed) return;
     this.pad.forceMove(this.getTurf());
     this.pad.closed = false;
     user.transferItemTo(this, this.pad);

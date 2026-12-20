@@ -43,12 +43,12 @@ export type Phase = "lobby" | "setup" | "playing" | "ending";
 class TickerSubsystem extends Subsystem {
   override name = "ticker";
   /** The default wait: two seconds */
-  override wait = 20;
+  override wait = 2000;
   override priority = 10;
   phase: Phase = "lobby";
   /** start_at: the world.time the lobby countdown ends */
   startAt = 0;
-  /** timeLeft: deciseconds of lobby countdown left, null until the countdown starts; negative is delayed */
+  /** timeLeft: milliseconds of lobby countdown left, null until the countdown starts; negative is delayed */
   private timeLeft: number | null = null;
   /** start_immediately: an admin started the round now */
   startImmediately = false;
@@ -124,7 +124,7 @@ class TickerSubsystem extends Subsystem {
     rollSyndicateCodewords();
     // Uplink stock depends on the round's game mode
     setUplinkModeSource(() => this.mode?.type ?? null);
-    this.startAt = world.time + settings.server.lobbyCountdownSeconds * 10;
+    this.startAt = world.time + settings.server.lobbyCountdownSeconds * 1000;
     // let them know lobby has opened up
     for (const p of world.players) p.windowFlash(true);
     const ticker = this;
@@ -147,7 +147,7 @@ class TickerSubsystem extends Subsystem {
         this.broadcastLobby();
         // The server is closed: the countdown starts over once it opens, unless an admin starts the round or delayed it
         if (this.scheduleHold() && !this.startImmediately && (this.timeLeft ?? 0) >= 0) {
-          this.startAt = world.time + settings.server.lobbyCountdownSeconds * 10;
+          this.startAt = world.time + settings.server.lobbyCountdownSeconds * 1000;
           this.timeLeft = null;
           this.tipped = false;
           break;
@@ -159,7 +159,7 @@ class TickerSubsystem extends Subsystem {
         // Nobody's here: the countdown starts over for the first player, unless an admin starts the round
         if (this.holdEmptyLobby()) break;
         this.timeLeft -= this.wait;
-        if (this.timeLeft <= 300 && !this.tipped) {
+        if (this.timeLeft <= 30000 && !this.tipped) {
           this.sendTipOfTheRound();
           this.tipped = true;
         }
@@ -179,7 +179,7 @@ class TickerSubsystem extends Subsystem {
     return {
       inLobby: p.inLobby,
       phase: this.phase,
-      timeLeft: this.phase === "lobby" ? Math.max(0, Math.round(this.getTimeLeft() / 10)) : 0,
+      timeLeft: this.phase === "lobby" ? Math.max(0, Math.round(this.getTimeLeft() / 1000)) : 0,
       players: [...world.players].filter((x) => x.connected).length,
       ready: p.ready,
       readyState: p.ready ? "ready" : "notready",
@@ -288,11 +288,11 @@ class TickerSubsystem extends Subsystem {
       L.notransform = true;
       L.client?.sendFx({ kind: "splash", duration: 3000 });
     }
-    if (livings.length) globalProc.addTimer(() => livings.forEach((L) => (L.notransform = false)), 30, TimerFlag.ClientTime);
+    if (livings.length) globalProc.addTimer(() => livings.forEach((L) => (L.notransform = false)), 3000, TimerFlag.ClientTime);
     for (const fn of this.roundStartEvents.splice(0)) fn();
     this.roundStartTime = stationClock.roundStart = world.time;
-    if (gameOptions.randomizeShiftTime) stationClock.offset = rand(0, 23) * 36000;
-    else if (gameOptions.shiftTimeRealtime) stationClock.offset = new Date().getHours() * 36000 + new Date().getMinutes() * 600;
+    if (gameOptions.randomizeShiftTime) stationClock.offset = rand(0, 23) * 3_600_000;
+    else if (gameOptions.shiftTimeRealtime) stationClock.offset = new Date().getHours() * 3_600_000 + new Date().getMinutes() * 60_000;
     world.broadcast(`<span class='notice'><b>Welcome to ${escapeHtml(stationName())}, enjoy your stay!</b></span>`);
     this.phase = "playing";
     // The welcome sound, the holiday greetings and the station's starting state
@@ -332,7 +332,7 @@ class TickerSubsystem extends Subsystem {
     this.roundStartEvents = [];
     for (const p of ready) p.mind = null;
     this.phase = "lobby";
-    this.startAt = world.time + settings.server.lobbyCountdownSeconds * 10;
+    this.startAt = world.time + settings.server.lobbyCountdownSeconds * 1000;
     this.timeLeft = null;
     this.startImmediately = false;
     this.broadcastLobby();
@@ -503,7 +503,7 @@ class TickerSubsystem extends Subsystem {
     if (SSshuttle.emergency && SSshuttle.mode !== ShuttleMode.Escape) return;
     if (this.maprotatechecked) return;
     this.maprotatechecked = true;
-    if (!prob((world.time / 600) * settings.game.maprotateChanceDelta)) return;
+    if (!prob((world.time / 60_000) * settings.game.maprotateChanceDelta)) return;
     maprotate();
   }
 
@@ -517,7 +517,7 @@ class TickerSubsystem extends Subsystem {
     globalProc.addTimer(() => {
       this.readyForReboot = true;
       this.standardReboot();
-    }, 50);
+    }, 5000);
     // round_end_events, then declare_completion() (game/roundend.ts)
     emitEach("roundEnd");
     emitEach("declareCompletion");
@@ -541,7 +541,7 @@ class TickerSubsystem extends Subsystem {
   }
 
   /** Reboot(): after the delay, unless an admin holds the round end; admins rebooting skip the hold */
-  async reboot(reason: string, endString: string | null, delay = settings.server.roundEndCountdown * 10, skipDelay = false): Promise<void> {
+  async reboot(reason: string, endString: string | null, delay = settings.server.roundEndCountdown * 1000, skipDelay = false): Promise<void> {
     if (this.delayEnd && !skipDelay) {
       world.broadcast("<span class='boldannounce'>An admin has delayed the round end.</span>");
       return;
@@ -568,7 +568,7 @@ class TickerSubsystem extends Subsystem {
   holdEmptyLobby(): boolean {
     if (this.phase !== "lobby" || this.startImmediately || this.hasPlayers()) return false;
     if ((this.timeLeft ?? 0) >= 0) {
-      this.startAt = world.time + settings.server.lobbyCountdownSeconds * 10;
+      this.startAt = world.time + settings.server.lobbyCountdownSeconds * 1000;
       this.timeLeft = null;
       this.tipped = false;
     }
@@ -580,7 +580,7 @@ class TickerSubsystem extends Subsystem {
     return [...world.players].some((p) => p.connected && !p.inPanel);
   }
 
-  /** GetTimeLeft(): deciseconds until the round starts, negative when delayed */
+  /** GetTimeLeft(): milliseconds until the round starts, negative when delayed */
   getTimeLeft(): number {
     return this.timeLeft ?? Math.max(0, this.startAt - world.time);
   }
@@ -588,7 +588,7 @@ class TickerSubsystem extends Subsystem {
   /** The lobby's Time To Start: overdue, it's only waiting for players */
   private startsIn(): string {
     const left = this.getTimeLeft();
-    return left > 0 ? `${Math.round(left / 10)}s` : left < 0 ? "DELAYED" : "SOON";
+    return left > 0 ? `${Math.round(left / 1000)}s` : left < 0 ? "DELAYED" : "SOON";
   }
 
   /** SetTimeLeft() */
@@ -636,7 +636,7 @@ class TickerSubsystem extends Subsystem {
     const pad = (n: number) => String(n).padStart(2, "0");
     const now = new Date();
     out.push(["Server Time", `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`]);
-    const t = Math.floor(world.time / 10);
+    const t = Math.floor(world.time / 1000);
     out.push(["Round Time", `${pad(Math.floor(t / 3600) % 24)}:${pad(Math.floor((t % 3600) / 60))}:${pad(t % 60)}`]);
     out.push(["Station Time", stationTimeTimestamp(world.time)]);
     out.push(["Time Dilation", SStime_track.dilationText()]);

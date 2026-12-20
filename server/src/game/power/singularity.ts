@@ -62,10 +62,10 @@ enum FGState { Unsecured, Secured, Welded }
 function fieldShock(field: Machinery & { hasShocked: boolean }, user: Living) {
   const damage = Math.min(rand(30, 40), rand(30, 40));
   if (user instanceof Carbon) {
-    user.paralyze(300);
+    user.paralyze(30000);
     user.electrocuteAct(damage, field, 1);
   } else if (user instanceof Silicon) {
-    if (prob(20)) user.stun(40);
+    if (prob(20)) user.stun(4000);
     user.takeOverallDamage(0, damage);
     user.visibleMessage(
       `<span class='danger'>${escapeHtml(user.name)} was shocked by the ${escapeHtml(field.name)}!</span>`,
@@ -83,7 +83,7 @@ function bumpField(field: Machinery & { hasShocked: boolean }, AM: Movable) {
   if (T) doSparks(5, true, T);
   const away = AM.x === field.x && AM.y === field.y ? pick(ALLDIRS) : dirTo(field.x, field.y, AM.x, AM.y);
   AM.throwAt(getEdgeTargetTurf(AM, away), 200, 4);
-  field.addTimer(() => (field.hasShocked = false), 5);
+  field.addTimer(() => (field.hasShocked = false), 500);
 }
 /** What a field throws back besides the living */
 const isBulky = (m: Atom): m is Machinery => m instanceof Machinery || m instanceof Structure || m.isType("/obj/mecha");
@@ -235,13 +235,13 @@ export class FieldGenerator extends Field {
     const from = this.fgState;
     if (from === FGState.Secured) {
       user.visibleMessage(`${escapeHtml(user.name)} starts to weld ${name} to the floor.`, `<span class='notice'>You start to weld ${name} to the floor...</span>`, "<span class='italics'>You hear welding.</span>");
-      if ((await I.useTool(this, user, 20, 50)) && this.fgState === from) {
+      if ((await I.useTool(this, user, 2000, 50)) && this.fgState === from) {
         this.fgState = FGState.Welded;
         user.toChat("<span class='notice'>You weld the field generator to the floor.</span>");
       }
     } else {
       user.visibleMessage(`${escapeHtml(user.name)} starts to cut ${name} free from the floor.`, `<span class='notice'>You start to cut ${name} free from the floor...</span>`, "<span class='italics'>You hear welding.</span>");
-      if ((await I.useTool(this, user, 20, 50)) && this.fgState === from) {
+      if ((await I.useTool(this, user, 2000, 50)) && this.fgState === from) {
         this.fgState = FGState.Secured;
         user.toChat(`<span class='notice'>You cut ${name} free from the floor.</span>`);
       }
@@ -290,12 +290,12 @@ export class FieldGenerator extends Field {
       if (this.warmingUp <= 0 || this.active) return;
       this.warmingUp--;
       this.updateIcon();
-      this.addTimer(cool, 50);
+      this.addTimer(cool, 5000);
     };
     this.addTimer(() => {
       this.cleanup();
-      this.addTimer(cool, 50);
-    }, 1);
+      this.addTimer(cool, 5000);
+    }, 100);
   }
   turnOn() {
     this.active = FG.Charging;
@@ -304,9 +304,9 @@ export class FieldGenerator extends Field {
       this.warmingUp++;
       this.updateIcon();
       if (this.warmingUp >= 3) this.startFields();
-      else this.addTimer(warm, 50);
+      else this.addTimer(warm, 5000);
     };
-    this.addTimer(warm, 51);
+    this.addTimer(warm, 5100);
   }
   /** calc_power(): two watts and one for each field; without it the fields come down */
   calcPower(setPowerDraw = 0): boolean {
@@ -340,7 +340,7 @@ export class FieldGenerator extends Field {
     if (this.fgState !== FGState.Welded || !this.anchored) return this.turnOff();
     this.moveResist = Infinity;
     CARDINALS.forEach((d, i) => this.addTimer(() => this.setupField(d), i + 1));
-    this.addTimer(() => (this.active = FG.Online), 5);
+    this.addTimer(() => (this.active = FG.Online), 500);
   }
   /** setup_field(): a field to the nearest generator up to eight tiles that way, if nothing solid is between them */
   setupField(dir: number): boolean {
@@ -394,7 +394,7 @@ export class FieldGenerator extends Field {
     // Nobody is to let a singularity loose unnoticed
     let warn = true;
     for (const O of singularities) {
-      if (O.lastWarning && warn && world.time - O.lastWarning > 50) {
+      if (O.lastWarning && warn && world.time - O.lastWarning > 5000) {
         warn = false;
         const T = this.getTurf();
         messageAdmins(`A singulo exists and a containment field has failed at ${areaCoord(T)}.`);
@@ -435,7 +435,7 @@ export class Singularity extends Obj {
       if (times) {
         user.applyDamage(30, "brute", "head");
         if (T) world.spawn("/obj/effect/gibspawner/generic", T, { sourceMob: user });
-        user.addTimer(() => crush(times - 1), 1);
+        user.addTimer(() => crush(times - 1), 100);
         return;
       }
       world.ghostize(user, true);
@@ -455,7 +455,7 @@ export class Singularity extends Obj {
   allowedSize = STAGE.ONE;
   energy = 100;
   dissipate = 1;
-  dissipateDelay = 10;
+  dissipateDelay = 1000;
   dissipateTrack = 0;
   dissipateStrength = 1;
   moveSelf = 1;
@@ -661,7 +661,7 @@ export class Singularity extends Obj {
             m.toChat(`<span class='notice'>You look directly into the ${escapeHtml(this.name)}, good thing you had your protective eyewear on!</span>`);
             continue;
           }
-          m.stun(60);
+          m.stun(6000);
           m.visibleMessage(`<span class='danger'>${escapeHtml(m.name)} stares blankly at the ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>You look directly into the ${escapeHtml(this.name)} and feel weak.</span>`, undefined, m);
         }
         break;
@@ -898,7 +898,7 @@ export class PAPart extends Structure {
 /** particle_emitter.dm: the three that fire */
 export class PAEmitter extends PAPart {
   override type = "/obj/structure/particle_accelerator/particle_emitter";
-  fireDelay = 50;
+  fireDelay = 5000;
   lastShot = 0;
 
   setDelay(delay: number) {
@@ -1241,11 +1241,11 @@ export class AcceleratedParticle extends Effect {
   override density = false;
   movementRange = 10;
   energy = 10;
-  speed = 1;
+  speed = 100;
 
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.move(), 1);
+    this.addTimer(() => this.move(), 100);
   }
 
   override bump(A: Atom) {
@@ -1382,7 +1382,7 @@ export function teslaZap(source: Atom, zapRange = 3, power: number, teslaFlags =
   }
   // Alright, we've done our loop, now lets see if was anything interesting in range
   if (closestAtom) {
-    beam(source, closestAtom, `lightning${rand(1, 12)}`, "icons/effects/beam", 5, Infinity);
+    beam(source, closestAtom, `lightning${rand(1, 12)}`, "icons/effects/beam", 500, Infinity);
     if (!(teslaFlags & TESLA_ALLOW_DUPLICATES)) shockedTargets.add(closestAtom);
     const zapdir = source.getTurf() && closestAtom.getTurf() ? dirTo(source.x, source.y, closestAtom.x, closestAtom.y) : 0;
     if (zapdir) ret = zapdir;
@@ -1409,7 +1409,7 @@ export class EnergyBall extends Singularity {
   override currentSize = STAGE.TWO;
   override gravPull = 0;
   override energy = 0;
-  override dissipateDelay = 5;
+  override dissipateDelay = 500;
   /** attack_tk(): the brain goes, and the body with it */
   override attackTk(user: Mob) {
     if (!(user instanceof Carbon)) return;
@@ -1493,7 +1493,7 @@ export class EnergyBall extends Singularity {
     if (this.energy >= this.energyToRaise) {
       this.raiseThresholds();
       this.playSound("sound/magic/lightning_chargeup.ogg", 100, true, 30);
-      this.addTimer(() => this.newMiniBall(), 100);
+      this.addTimer(() => this.newMiniBall(), 10000);
     } else if (this.energy < this.energyToLower && this.orbiting.length) {
       this.energyToRaise /= 1.25;
       this.energyToLower = this.energyToRaise / 1.25 - 20;
@@ -1554,7 +1554,7 @@ export class TeslaCoil extends PowerMachine {
   teslaFlags = TESLA_MOB_DAMAGE | TESLA_OBJ_DAMAGE;
   powerLoss = 2;
   inputPowerMultiplier = 1;
-  zapCooldown = 100;
+  zapCooldown = 10000;
   lastZap = 0;
   /** The icon state prefix: coil, or the research coil's rpcoil */
   iconBase = "coil";
@@ -1572,7 +1572,7 @@ export class TeslaCoil extends PowerMachine {
   /** RefreshParts(): capacitors raise the power and shorten the zap interval */
   refreshParts() {
     let powerMultiplier = 0;
-    this.zapCooldown = 100;
+    this.zapCooldown = 10000;
     for (const C of Machinery.componentPartsOf(this)) {
       if (!C.isType("/obj/item/stock_parts/capacitor")) continue;
       const rating = Number(initial(C.type, "rating")) || 1;
@@ -1583,7 +1583,7 @@ export class TeslaCoil extends PowerMachine {
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (dist(this, user) <= 1 || user.isType("/mob/dead/observer")) l.push(`<span class='notice'>The status display reads: Power generation at <b>${this.inputPowerMultiplier * 100}%</b>.<br>Shock interval at <b>${this.zapCooldown * 0.1}</b> seconds.</span>`);
+    if (dist(this, user) <= 1 || user.isType("/mob/dead/observer")) l.push(`<span class='notice'>The status display reads: Power generation at <b>${this.inputPowerMultiplier * 100}%</b>.<br>Shock interval at <b>${this.zapCooldown / 1000}</b> seconds.</span>`);
     return l;
   }
   /** on_construction() */
@@ -1591,7 +1591,7 @@ export class TeslaCoil extends PowerMachine {
     if (this.anchored) this.connectToNetwork();
   }
   /** default_unfasten_wrench(): the icon follows, and it joins or leaves the grid */
-  override async defaultUnfastenWrench(user: Mob, I: Item, time = 20) {
+  override async defaultUnfastenWrench(user: Mob, I: Item, time = 2000) {
     const r = await super.defaultUnfastenWrench(user, I, time);
     if (r === SUCCESSFUL_UNFASTEN) {
       this.iconState = this.panelOpen ? `${this.iconBase}_open${this.anchored ? 1 : 0}` : `${this.iconBase}${this.anchored ? 1 : 0}`;
@@ -1638,7 +1638,7 @@ export class TeslaCoil extends PowerMachine {
     adjustDepartment(Department.Engineering, Math.min(powerProduced, this.payoutCap));
     // linked_techweb: the science techweb
     SSresearch.scienceTech.addPointType(TECHWEB_POINT_TYPE_DEFAULT, Math.min(powerProduced, this.payoutCap));
-    this.addTimer(() => this.resetShocked(), 10);
+    this.addTimer(() => this.resetShocked(), 1000);
     this.teslaBuckleCheck(power);
   }
   /** zap(): half the grid's power arcs out, on a cooldown */
@@ -1673,7 +1673,7 @@ export class GroundingRod extends PowerMachine {
     super.initialize();
     this.usePower = NO_POWER_USE;
   }
-  override async defaultUnfastenWrench(user: Mob, I: Item, time = 20) {
+  override async defaultUnfastenWrench(user: Mob, I: Item, time = 2000) {
     const r = await super.defaultUnfastenWrench(user, I, time);
     if (r === SUCCESSFUL_UNFASTEN) this.iconState = this.panelOpen ? `grounding_rod_open${this.anchored ? 1 : 0}` : `grounding_rod${this.anchored ? 1 : 0}`;
     return r;
@@ -1726,8 +1726,8 @@ export class BohTear extends Singularity {
   override initialize() {
     super.initialize();
     this.oldLoc = this.loc;
-    this.addTimer(() => this.forceMove(null), 50); // moveToNullspace(): vanishes after 5 seconds
-    this.addTimer(() => this.qdel(), 6000);
+    this.addTimer(() => this.forceMove(null), 5000); // moveToNullspace(): vanishes after 5 seconds
+    this.addTimer(() => this.qdel(), 600000);
   }
 
   /** retrieve_consumed_items() */
@@ -1781,7 +1781,7 @@ export class BohTear extends Singularity {
     user.toChat("<span class='userdanger'>You don't feel like you are real anymore.</span>");
     user.dustAnimation();
     user.spawnDust();
-    this.addTimer(() => this.consume(user), 5);
+    this.addTimer(() => this.consume(user), 500);
   }
 }
 

@@ -175,7 +175,7 @@ export class PaperPlane extends Item {
       this.visibleMessage(`<span class='danger'>The ${e(this.name)} hits ${e(H.name)} in the eye${eyes ? "" : " socket"}!</span>`);
       H.adjustBlurriness(6);
       eyes?.applyDamage(rand(6, 8));
-      H.paralyze(40);
+      H.paralyze(4000);
       H.emote("scream");
     }
     return false;

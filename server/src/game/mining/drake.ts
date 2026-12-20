@@ -59,7 +59,7 @@ export async function dragonFireLine(source: Atom, turfs: Turf[]) {
       hitList.add(M);
       M.takeDamage(45, "brute", "melee", true);
     }
-    await sleep(1.5);
+    await sleep(150);
   }
 }
 
@@ -80,8 +80,8 @@ export class AshDrake extends Megafauna {
   playerCooldown = 0;
 
   /** SLEEP_CHECK_DEATH(): sleeps, and whether it's still alive after */
-  protected async sleepCheckDeath(ds: number): Promise<boolean> {
-    await sleep(ds);
+  protected async sleepCheckDeath(ms: number): Promise<boolean> {
+    await sleep(ms);
     return !this.destroyed && this.stat !== Stat.Dead;
   }
 
@@ -126,14 +126,14 @@ export class AshDrake extends Megafauna {
   }
 
   /** lava_pools(): lava welling up around the target, a pool at a time */
-  async lavaPools(amount: number, delay = 0.8) {
+  async lavaPools(amount: number, delay = 80) {
     if (!this.target) return;
     this.target.visibleMessage("<span class='boldwarning'>Lava starts to pool up around you!</span>");
     while (amount > 0) {
       const target = this.target;
       if (!target || target.destroyed) break;
       // Longer reset time for the lava
-      world.spawn(LAVA_WARNING, pick(rangeTurfs(1, target)), { resetTime: 60 });
+      world.spawn(LAVA_WARNING, pick(rangeTurfs(1, target)), { resetTime: 6000 });
       amount--;
       if (!(await this.sleepCheckDeath(delay))) return;
     }
@@ -141,32 +141,32 @@ export class AshDrake extends Megafauna {
 
   /** lava_swoop(): pools and a swoop, then fire, or when badly hurt, a swoop into a lava arena */
   async lavaSwoop(amount = 30) {
-    if (this.health < this.maxHealth * 0.5) return this.swoopAttack(true, null, 60);
+    if (this.health < this.maxHealth * 0.5) return this.swoopAttack(true, null, 6000);
     void this.lavaPools(amount);
     // A longer cooldown until it gets reset below
-    await this.swoopAttack(false, this.target as Movable | null, 1000);
+    await this.swoopAttack(false, this.target as Movable | null, 100000);
     if (!(await this.sleepCheckDeath(0))) return;
     await this.fireCone();
     if (this.health < this.maxHealth * 0.5) {
-      if (!(await this.sleepCheckDeath(10))) return;
+      if (!(await this.sleepCheckDeath(1000))) return;
       await this.fireCone();
-      if (!(await this.sleepCheckDeath(10))) return;
+      if (!(await this.sleepCheckDeath(1000))) return;
       await this.fireCone();
     }
-    this.setRecoveryTime(40);
+    this.setRecoveryTime(4000);
   }
 
   /** mass_fire(): spirals of fire lines all around it */
   async massFire(spiralCount = 12, range = 15, times = 3) {
     if (!(await this.sleepCheckDeath(0))) return;
     for (let i = 1; i <= times; i++) {
-      this.setRecoveryTime(50);
+      this.setRecoveryTime(5000);
       this.playSound("sound/magic/fireball.ogg", 200, true);
       const increment = 360 / spiralCount;
       for (let j = 1; j <= spiralCount; j++) void this.fireLine(this.lineTarget(j * increment + (i * increment) / 2, range, this));
-      if (!(await this.sleepCheckDeath(25))) return;
+      if (!(await this.sleepCheckDeath(2500))) return;
     }
-    this.setRecoveryTime(30);
+    this.setRecoveryTime(3000);
   }
 
   /** lava_arena(): fire walls around the target, the inside basalt, then three waves of lava with a safe spot near each player */
@@ -188,7 +188,7 @@ export class AshDrake extends Megafauna {
       else indestructibleTurfs.push(T);
     }
     // Give them a bit of time to realize what attack is actually happening
-    if (!(await this.sleepCheckDeath(10))) return false;
+    if (!(await this.sleepCheckDeath(1000))) return false;
     const turfs = rangeTurfs(2, center);
     const turfSet = new Set(turfs);
     while (amount > 0) {
@@ -221,7 +221,7 @@ export class AshDrake extends Megafauna {
         else if (!T.isType("/turf/closed/indestructible")) world.spawn("/obj/effect/temp_visual/lava_safe", T);
       }
       amount--;
-      if (!(await this.sleepCheckDeath(24))) return false;
+      if (!(await this.sleepCheckDeath(2400))) return false;
     }
     // The attack finished completely
     return true;
@@ -230,14 +230,14 @@ export class AshDrake extends Megafauna {
   /** arena_escape_enrage(): run from its arena, and it heals, glows, speeds up and lets loose */
   async arenaEscapeEnrage() {
     if (!(await this.sleepCheckDeath(0))) return;
-    this.setRecoveryTime(80);
+    this.setRecoveryTime(8000);
     this.visibleMessage(`<span class='boldwarning'>${e(this.name)} starts to glow vibrantly as its wounds close up!</span>`);
     this.adjustBruteLoss(-250);
     this.addAtomColour("#ffff00", ColourPriority.Temporary);
     this.moveToDelay = this.moveToDelay / 2;
     this.lightRange = 10;
     // Run.
-    if (!(await this.sleepCheckDeath(10))) return;
+    if (!(await this.sleepCheckDeath(1000))) return;
     await this.massFire(20, 15, 3);
     const initial = resolvedVars(this.type);
     this.moveToDelay = Number(initial.moveToDelay ?? 3);
@@ -281,7 +281,7 @@ export class AshDrake extends Megafauna {
   }
 
   /** swoop_attack(): up into the sky, chasing its target as a shadow, then down on them, crushing the helpless and throwing the rest clear */
-  async swoopAttack(lavaArena = false, manualTarget: Movable | null = null, swoopCooldown = 30) {
+  async swoopAttack(lavaArena = false, manualTarget: Movable | null = null, swoopCooldown = 3000) {
     if (this.stat || this.swooping) return;
     if (manualTarget) this.target = manualTarget;
     if (!this.target) return;
@@ -305,7 +305,7 @@ export class AshDrake extends Megafauna {
     this.alpha = 204;
     this.resize = oldResize * 0.9;
     for (let i = 0; i < 3; i++) {
-      await sleep(1);
+      await sleep(100);
       // Hit and killed on the way up (the narrowing from the check above doesn't survive the sleep)
       const stat = this.stat as Stat;
       if (this.destroyed || stat === Stat.Dead) {
@@ -323,16 +323,16 @@ export class AshDrake extends Megafauna {
     this.swooping |= Swoop.Invulnerable;
     const oldMouseOpacity = this.mouseOpacity;
     this.mouseOpacity = 0;
-    if (!(await this.sleepCheckDeath(7))) return;
+    if (!(await this.sleepCheckDeath(700))) return;
 
     while (this.target && this.loc !== this.target.getTurf()) {
       const step = this.getTurf()?.getStep(dirTo(this.x, this.y, this.target.x, this.target.y));
       if (step) this.forceMove(step);
-      if (!(await this.sleepCheckDeath(0.5))) return;
+      if (!(await this.sleepCheckDeath(50))) return;
     }
 
     // It flies onto its target and rains fire down upon them
-    const descentTime = 10;
+    const descentTime = 1000;
     let lavaSuccess = true;
     if (lavaArena) lavaSuccess = await this.lavaArena();
 
@@ -371,7 +371,7 @@ export class AshDrake extends Megafauna {
     for (const M of world.mobsInView(this, 7)) world.fx({ kind: "shake", duration: 1500 }, M);
 
     this.density = true;
-    if (!(await this.sleepCheckDeath(1))) return;
+    if (!(await this.sleepCheckDeath(100))) return;
     this.swooping &= ~Swoop.Damageable;
     this.setRecoveryTime(swoopCooldown);
     if (!lavaSuccess) void this.arenaEscapeEnrage();
@@ -419,14 +419,14 @@ export class LesserDrake extends AshDrake {
   override altClickOn(A: Atom) {
     if (!("throwing" in A)) return;
     if (this.playerCooldown >= world.time) {
-      this.toChat(`<span class='warning'>You need to wait ${(this.playerCooldown - world.time) / 10} seconds before swooping again!</span>`);
+      this.toChat(`<span class='warning'>You need to wait ${(this.playerCooldown - world.time) / 1000} seconds before swooping again!</span>`);
       return;
     }
     void this.swoopAttack(false, A as Movable);
     // Fewer pools, but a longer delay between them
-    void this.lavaPools(10, 2);
+    void this.lavaPools(10, 200);
     // A separate cooldown, or it couldn't use its fire attacks
-    this.playerCooldown = world.time + 200;
+    this.playerCooldown = world.time + 20000;
   }
 }
 
@@ -460,7 +460,7 @@ export class SpaceDragon extends AshDrake {
 /** /obj/effect/temp_visual/lava_warning: the ground glows, then turns to lava for a while */
 export class LavaWarningEffect extends TempVisual {
   override type = LAVA_WARNING;
-  resetTime = 10;
+  resetTime = 1000;
   override exAct() {}
   override initialize() {
     super.initialize();
@@ -530,7 +530,7 @@ export class FallingFireball extends TempVisual {
     super.initialize();
     // The animation holds its height
     this.pixelZ = 0;
-    world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 270, ms: 0 }, { px: 0, py: 0, ms: this.duration * 100 }] }, this);
+    world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 270, ms: 0 }, { px: 0, py: 0, ms: this.duration }] }, this);
   }
 }
 
@@ -547,7 +547,7 @@ export class DragonFlight extends TempVisual {
     // Animated offsets are from its own pixel_x; pixel_z is the height
     const side = negative ? -1 : 1;
     world.fx({ kind: "animate", id: this.id, offsets: [{ px: side * DRAKE_SWOOP_HEIGHT * 0.1 - this.pixelX, py: DRAKE_SWOOP_HEIGHT * 0.15, ms: 300 }] }, this);
-    await sleep(3);
+    await sleep(300);
     if (this.destroyed) return;
     this.iconState = "swoop";
     world.fx({ kind: "animate", id: this.id, offsets: [{ px: side * DRAKE_SWOOP_HEIGHT - this.pixelX, py: DRAKE_SWOOP_HEIGHT, ms: 700 }] }, this);

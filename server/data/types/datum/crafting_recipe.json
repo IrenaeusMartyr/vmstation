@@ -2,7 +2,7 @@
  "/datum/crafting_recipe": {
   "vars": {
    "name": "",
-   "time": 30,
+   "time": 3000,
    "category": "",
    "subcategory": "",
    "alwaysAvailible": true
@@ -21,7 +21,7 @@
     "/obj/item/assembly/prox_sensor": 1,
     "/obj/item/clothing/head/hardhat/red": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Robots"
   },
   "parent": "/datum/crafting_recipe"
@@ -41,7 +41,7 @@
    "parts": {
     "/obj/item/reagent_containers/food/drinks/soda_cans": 1
    },
-   "time": 15,
+   "time": 1500,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -53,7 +53,7 @@
    "result": {
     "$type": "/obj/item/aicard/aispook"
    },
-   "time": 30,
+   "time": 3000,
    "tools": [
     "wirecutter"
    ],
@@ -72,7 +72,7 @@
    "result": {
     "$type": "/obj/item/aicard/aitater"
    },
-   "time": 30,
+   "time": 3000,
    "tools": [
     "wirecutter"
    ],
@@ -91,7 +91,7 @@
    "result": {
     "$type": "/obj/item/clothing/glasses/sunglasses/reagent"
    },
-   "time": 20,
+   "time": 2000,
    "tools": [
     "screwdriver",
     "wirecutter"
@@ -111,7 +111,7 @@
    "result": {
     "$type": "/obj/item/clothing/glasses/sunglasses"
    },
-   "time": 20,
+   "time": 2000,
    "tools": [
     "screwdriver",
     "wirecutter"
@@ -146,7 +146,7 @@
    "reqs": {
     "/obj/item/stack/sheet/animalhide/goliath_hide": 3
    },
-   "time": 50,
+   "time": 5000,
    "category": "Tribal"
   },
   "parent": "/datum/crafting_recipe"
@@ -161,7 +161,7 @@
     "/obj/item/restraints/handcuffs/cable": 1,
     "/obj/item/stack/sheet/metal": 6
    },
-   "time": 20,
+   "time": 2000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -173,7 +173,7 @@
    "result": {
     "$type": "/obj/item/clothing/suit/armor/bone"
    },
-   "time": 30,
+   "time": 3000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 6
    },
@@ -187,7 +187,7 @@
    "result": {
     "$type": "/obj/item/twohanded/fireaxe/boneaxe"
    },
-   "time": 50,
+   "time": 5000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 6,
     "/obj/item/stack/sheet/sinew": 3
@@ -202,7 +202,7 @@
    "result": {
     "$type": "/obj/item/clothing/accessory/skullcodpiece"
    },
-   "time": 20,
+   "time": 2000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 2,
     "/obj/item/stack/sheet/animalhide/goliath_hide": 1
@@ -217,7 +217,7 @@
    "result": {
     "$type": "/obj/item/kitchen/knife/combat/bone"
    },
-   "time": 20,
+   "time": 2000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 2
    },
@@ -231,7 +231,7 @@
    "result": {
     "$type": "/obj/item/twohanded/bonespear"
    },
-   "time": 30,
+   "time": 3000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 4,
     "/obj/item/stack/sheet/sinew": 1
@@ -246,7 +246,7 @@
    "result": {
     "$type": "/obj/item/clothing/accessory/talisman"
    },
-   "time": 20,
+   "time": 2000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 2,
     "/obj/item/stack/sheet/sinew": 1
@@ -258,7 +258,7 @@
  "/datum/crafting_recipe/bonfire": {
   "vars": {
    "name": "Bonfire",
-   "time": 60,
+   "time": 6000,
    "reqs": {
     "/obj/item/grown/log": 5
    },
@@ -275,7 +275,7 @@
    "result": {
     "$type": "/obj/item/clothing/gloves/bracer"
    },
-   "time": 20,
+   "time": 2000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 2,
     "/obj/item/stack/sheet/sinew": 1
@@ -290,7 +290,7 @@
    "result": {
     "$type": "/obj/item/banner/cargo/mundane"
    },
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/stack/rods": 2,
     "/obj/item/clothing/under/rank/cargo/tech": 1
@@ -313,7 +313,7 @@
    "tools": [
     "welder"
    ],
-   "time": 50,
+   "time": 5000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -325,7 +325,7 @@
    "result": {
     "$type": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
    },
-   "time": 10,
+   "time": 1000,
    "tools": [
     {
      "$type": "/obj/item/clothing/suit/hooded/chaplain_hoodie"
@@ -356,7 +356,7 @@
     "/obj/item/stock_parts/matter_bin": 1,
     "/obj/item/grenade/chem_grenade": 2
    },
-   "time": 30,
+   "time": 3000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -377,7 +377,7 @@
     "/obj/item/stock_parts/matter_bin": 1,
     "/obj/item/grenade/chem_grenade": 2
    },
-   "time": 50,
+   "time": 5000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -394,7 +394,7 @@
     "/obj/item/assembly/prox_sensor": 1,
     "/obj/item/bodypart/r_arm/robot": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Robots"
   },
   "parent": "/datum/crafting_recipe"
@@ -405,7 +405,7 @@
    "result": {
     "$type": "/obj/item/banner/command/mundane"
    },
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/stack/rods": 2,
     "/obj/item/clothing/under/rank/captain/parade": 1
@@ -423,7 +423,7 @@
    "reqs": {
     "/obj/item/stack/sheet/leather": 2
    },
-   "time": 45,
+   "time": 4500,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -441,7 +441,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 5,
+   "time": 500,
    "category": "Weaponry",
    "subcategory": "Ammunition"
   },
@@ -453,7 +453,7 @@
    "result": {
     "$type": "/obj/item/clothing/suit/hooded/cloak/drake"
    },
-   "time": 60,
+   "time": 6000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 10,
     "/obj/item/stack/sheet/sinew": 2,
@@ -472,7 +472,7 @@
    "reqs": {
     "/obj/item/stack/sheet/durathread": 1
    },
-   "time": 25,
+   "time": 2500,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -486,7 +486,7 @@
    "reqs": {
     "/obj/item/stack/sheet/durathread": 2
    },
-   "time": 40,
+   "time": 4000,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -500,7 +500,7 @@
    "reqs": {
     "/obj/item/stack/sheet/durathread": 2
    },
-   "time": 40,
+   "time": 4000,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -515,7 +515,7 @@
     "/obj/item/stack/sheet/durathread": 4,
     "/obj/item/stack/sheet/leather": 5
    },
-   "time": 40,
+   "time": 4000,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -529,7 +529,7 @@
    "reqs": {
     "/obj/item/stack/sheet/durathread": 4
    },
-   "time": 40,
+   "time": 4000,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -544,7 +544,7 @@
     "/obj/item/stack/sheet/durathread": 5,
     "/obj/item/stack/sheet/leather": 4
    },
-   "time": 50,
+   "time": 5000,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -571,7 +571,7 @@
     "welder",
     "screwdriver"
    ],
-   "time": 60,
+   "time": 6000,
    "category": "Robots"
   },
   "parent": "/datum/crafting_recipe"
@@ -582,7 +582,7 @@
    "result": {
     "$type": "/obj/item/banner/engineering/mundane"
    },
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/stack/rods": 2,
     "/obj/item/clothing/under/rank/engineering/engineer": 1
@@ -615,7 +615,7 @@
     "/obj/item/stack/sheet/cloth": 2,
     "/obj/item/stack/sheet/leather": 1
    },
-   "time": 20,
+   "time": 2000,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -629,7 +629,7 @@
    "reqs": {
     "/obj/item/stack/sheet/mineral/wood": 30
    },
-   "time": 50,
+   "time": 5000,
    "category": "Tribal"
   },
   "parent": "/datum/crafting_recipe"
@@ -640,7 +640,7 @@
    "result": {
     "$type": "/obj/item/match/firebrand"
    },
-   "time": 100,
+   "time": 10000,
    "reqs": {
     "/obj/item/stack/sheet/mineral/wood": 2
    },
@@ -666,7 +666,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 10,
+   "time": 1000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -678,7 +678,7 @@
    "result": {
     "$type": "/obj/item/organ/eyes/robotic/flashlight"
    },
-   "time": 10,
+   "time": 1000,
    "reqs": {
     "/obj/item/flashlight": 2,
     "/obj/item/restraints/handcuffs/cable": 1
@@ -699,7 +699,7 @@
     "/obj/item/assembly/prox_sensor": 1,
     "/obj/item/bodypart/r_arm/robot": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Robots"
   },
   "parent": "/datum/crafting_recipe"
@@ -847,7 +847,7 @@
  "/datum/crafting_recipe/food/baguette": {
   "vars": {
    "name": "Baguette",
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/datum/reagent/consumable/sodiumchloride": 1,
     "/datum/reagent/consumable/blackpepper": 1,
@@ -922,7 +922,7 @@
  "/datum/crafting_recipe/food/beans": {
   "vars": {
    "name": "Beans",
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/datum/reagent/consumable/ketchup": 5,
     "/obj/item/reagent_containers/food/snacks/grown/soybeans": 2
@@ -1764,7 +1764,7 @@
  },
  "/datum/crafting_recipe/food/cracker": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Cracker",
    "reqs": {
     "/datum/reagent/consumable/sodiumchloride": 1,
@@ -1840,7 +1840,7 @@
  },
  "/datum/crafting_recipe/food/dankpocket": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Dankpocket",
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
@@ -1855,7 +1855,7 @@
  },
  "/datum/crafting_recipe/food/donkpocket": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Donkpocket",
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
@@ -1886,7 +1886,7 @@
  },
  "/datum/crafting_recipe/food/donut": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Donut",
    "reqs": {
     "/datum/reagent/consumable/sugar": 1,
@@ -1901,7 +1901,7 @@
  },
  "/datum/crafting_recipe/food/donut/meat": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Meat donut",
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/meat/slab": 1,
@@ -2107,7 +2107,7 @@
  },
  "/datum/crafting_recipe/food/fortunecookie": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Fortune cookie",
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
@@ -2219,7 +2219,7 @@
  "/datum/crafting_recipe/food/garlicbread": {
   "vars": {
    "name": "Garlic Bread",
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/grown/garlic": 1,
     "/obj/item/reagent_containers/food/snacks/breadslice/plain": 1,
@@ -2641,7 +2641,7 @@
  "/datum/crafting_recipe/food/loadedbakedpotato": {
   "vars": {
    "name": "Loaded baked potato",
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/grown/potato": 1,
     "/obj/item/reagent_containers/food/snacks/cheesewedge": 1
@@ -2897,7 +2897,7 @@
  },
  "/datum/crafting_recipe/food/muffin": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Muffin",
    "reqs": {
     "/datum/reagent/consumable/milk": 5,
@@ -3182,7 +3182,7 @@
  },
  "/datum/crafting_recipe/food/plumphelmetbiscuit": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Plumphelmet biscuit",
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/pastrybase": 1,
@@ -3211,7 +3211,7 @@
  },
  "/datum/crafting_recipe/food/poppypretzel": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Poppy pretzel",
    "reqs": {
     "/obj/item/seeds/poppy": 1,
@@ -3227,7 +3227,7 @@
  "/datum/crafting_recipe/food/powercrepe": {
   "vars": {
    "name": "Powercrepe",
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/flatdough": 1,
     "/datum/reagent/consumable/milk": 1,
@@ -3841,7 +3841,7 @@
  "/datum/crafting_recipe/food/stuffedlegion": {
   "vars": {
    "name": "Stuffed legion",
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/meat/steak/goliath": 1,
     "/obj/item/organ/regenerative_core/legion": 1,
@@ -3857,7 +3857,7 @@
  },
  "/datum/crafting_recipe/food/sugarcookie": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Sugar cookie",
    "reqs": {
     "/datum/reagent/consumable/sugar": 5,
@@ -4119,7 +4119,7 @@
  },
  "/datum/crafting_recipe/food/waffles": {
   "vars": {
-   "time": 15,
+   "time": 1500,
    "name": "Waffles",
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/pastrybase": 2
@@ -4263,7 +4263,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 5,
+   "time": 500,
    "category": "Weaponry",
    "subcategory": "Ammunition"
   },
@@ -4275,7 +4275,7 @@
    "result": {
     "$type": "/obj/item/tank/jetpack/improvised"
    },
-   "time": 30,
+   "time": 3000,
    "reqs": {
     "/obj/item/tank/internals/oxygen": 2,
     "/obj/item/extinguisher": 1,
@@ -4297,7 +4297,7 @@
    "result": {
     "$type": "/obj/item/clothing/suit/ghost_sheet"
    },
-   "time": 5,
+   "time": 500,
    "tools": [
     "wirecutter"
    ],
@@ -4314,7 +4314,7 @@
    "result": {
     "$type": "/obj/item/bikehorn/golden"
    },
-   "time": 20,
+   "time": 2000,
    "reqs": {
     "/obj/item/stack/sheet/mineral/bananium": 5,
     "/obj/item/bikehorn": 1
@@ -4329,7 +4329,7 @@
    "result": {
     "$type": "/obj/item/clothing/suit/hooded/cloak/goliath"
    },
-   "time": 50,
+   "time": 5000,
    "reqs": {
     "/obj/item/stack/sheet/leather": 2,
     "/obj/item/stack/sheet/sinew": 2,
@@ -4350,7 +4350,7 @@
     "/obj/item/stack/sheet/metal": 6,
     "/obj/item/stack/sheet/animalhide/gondola": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -4362,7 +4362,7 @@
    "result": {
     "$type": "/obj/structure/guillotine"
    },
-   "time": 150,
+   "time": 15000,
    "reqs": {
     "/obj/item/stack/sheet/plasteel": 3,
     "/obj/item/stack/sheet/mineral/wood": 20,
@@ -4380,7 +4380,7 @@
  "/datum/crafting_recipe/headpike": {
   "vars": {
    "name": "Spike Head (Glass Spear)",
-   "time": 65,
+   "time": 6500,
    "reqs": {
     "/obj/item/twohanded/spear": 1,
     "/obj/item/bodypart/head": 1
@@ -4399,7 +4399,7 @@
  "/datum/crafting_recipe/headpikebone": {
   "vars": {
    "name": "Spike Head (Bone Spear)",
-   "time": 65,
+   "time": 6500,
    "reqs": {
     "/obj/item/twohanded/bonespear": 1,
     "/obj/item/bodypart/head": 1
@@ -4427,7 +4427,7 @@
     "/obj/item/assembly/prox_sensor": 1,
     "/obj/item/bikehorn": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Robots"
   },
   "parent": "/datum/crafting_recipe"
@@ -4438,7 +4438,7 @@
    "result": {
     "$type": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses"
    },
-   "time": 20,
+   "time": 2000,
    "tools": [
     "screwdriver",
     "wirecutter"
@@ -4458,7 +4458,7 @@
    "result": {
     "$type": "/obj/item/clothing/glasses/sunglasses"
    },
-   "time": 20,
+   "time": 2000,
    "tools": [
     "screwdriver",
     "wirecutter"
@@ -4476,7 +4476,7 @@
    "result": {
     "$type": "/obj/item/clothing/glasses/hud/health/sunglasses"
    },
-   "time": 20,
+   "time": 2000,
    "tools": [
     "screwdriver",
     "wirecutter"
@@ -4496,7 +4496,7 @@
    "result": {
     "$type": "/obj/item/clothing/glasses/sunglasses"
    },
-   "time": 20,
+   "time": 2000,
    "tools": [
     "screwdriver",
     "wirecutter"
@@ -4514,7 +4514,7 @@
    "result": {
     "$type": "/obj/item/clothing/glasses/hud/security/sunglasses"
    },
-   "time": 20,
+   "time": 2000,
    "tools": [
     "screwdriver",
     "wirecutter"
@@ -4534,7 +4534,7 @@
    "result": {
     "$type": "/obj/item/clothing/glasses/sunglasses"
    },
-   "time": 20,
+   "time": 2000,
    "tools": [
     "screwdriver",
     "wirecutter"
@@ -4561,7 +4561,7 @@
     "/obj/item/stack/packageWrap": 8,
     "/obj/item/pipe": 2
    },
-   "time": 50,
+   "time": 5000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -4582,7 +4582,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 5,
+   "time": 500,
    "category": "Weaponry",
    "subcategory": "Ammunition"
   },
@@ -4602,7 +4602,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 5,
+   "time": 500,
    "category": "Weaponry",
    "subcategory": "Ammunition"
   },
@@ -4623,7 +4623,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 100,
+   "time": 10000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -4647,7 +4647,7 @@
     "screwdriver",
     "wirecutter"
    ],
-   "time": 100,
+   "time": 10000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -4672,7 +4672,7 @@
     "/obj/item/twohanded/spear": 1,
     "/obj/item/grenade": 1
    },
-   "time": 15,
+   "time": 1500,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -4692,7 +4692,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 5,
+   "time": 500,
    "category": "Weaponry",
    "subcategory": "Ammunition"
   },
@@ -4708,7 +4708,7 @@
     "/obj/item/stack/sheet/animalhide/lizard": 1,
     "/obj/item/stack/sheet/leather": 1
    },
-   "time": 60,
+   "time": 6000,
    "category": "Clothing"
   },
   "parent": "/datum/crafting_recipe"
@@ -4719,7 +4719,7 @@
    "result": {
     "$type": "/obj/item/clothing/head/lizard"
    },
-   "time": 10,
+   "time": 1000,
    "reqs": {
     "/obj/item/organ/tail/lizard": 1
    },
@@ -4733,7 +4733,7 @@
    "result": {
     "$type": "/obj/item/clothing/head/lizard"
    },
-   "time": 10,
+   "time": 1000,
    "reqs": {
     "/obj/item/stack/sheet/animalhide/lizard": 1
    },
@@ -4744,7 +4744,7 @@
  "/datum/crafting_recipe/lizardwine": {
   "vars": {
    "name": "Lizard wine",
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/organ/tail/lizard": 1,
     "/datum/reagent/consumable/ethanol": 100
@@ -4769,7 +4769,7 @@
     "/obj/item/assembly/prox_sensor": 1,
     "/obj/item/bodypart/r_arm/robot": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Robots"
   },
   "parent": "/datum/crafting_recipe"
@@ -4780,7 +4780,7 @@
    "result": {
     "$type": "/obj/item/banner/medical/mundane"
    },
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/stack/rods": 2,
     "/obj/item/clothing/under/rank/medical": 1
@@ -4803,7 +4803,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 5,
+   "time": 500,
    "category": "Weaponry",
    "subcategory": "Ammunition"
   },
@@ -4822,7 +4822,7 @@
    "parts": {
     "/obj/item/reagent_containers/food/drinks/bottle": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -4834,7 +4834,7 @@
    "result": {
     "$type": "/obj/item/assembly/mousetrap"
    },
-   "time": 10,
+   "time": 1000,
    "reqs": {
     "/obj/item/stack/sheet/cardboard": 1,
     "/obj/item/stack/rods": 1
@@ -4849,7 +4849,7 @@
    "result": {
     "$type": "/obj/item/clothing/mask/mummy"
    },
-   "time": 10,
+   "time": 1000,
    "tools": [
     {
      "$type": "/obj/item/nullrod/egyptian"
@@ -4883,7 +4883,7 @@
    "reqs": {
     "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings": 5
    },
-   "time": 30,
+   "time": 3000,
    "category": "Tribal"
   },
   "parent": "/datum/crafting_recipe"
@@ -4891,7 +4891,7 @@
  "/datum/crafting_recipe/naturalpaper": {
   "vars": {
    "name": "Hand-Pressed Paper",
-   "time": 30,
+   "time": 3000,
    "reqs": {
     "/datum/reagent/water": 50,
     "/obj/item/stack/sheet/mineral/wood": 1
@@ -4917,7 +4917,7 @@
    "reqs": {
     "/obj/item/stack/sheet/bone": 2
    },
-   "time": 15,
+   "time": 1500,
    "category": "Tribal"
   },
   "parent": "/datum/crafting_recipe"
@@ -4928,7 +4928,7 @@
    "result": {
     "$type": "/obj/item/stack/sheet/paperframes/five"
    },
-   "time": 10,
+   "time": 1000,
    "reqs": {
     "/obj/item/stack/sheet/mineral/wood": 5,
     "/obj/item/paper": 20
@@ -4943,7 +4943,7 @@
    "result": {
     "$type": "/obj/item/storage/box/papersack"
    },
-   "time": 10,
+   "time": 1000,
    "reqs": {
     "/obj/item/paper": 5
    },
@@ -4961,7 +4961,7 @@
     "/obj/item/stack/rods": 1,
     "/obj/item/stack/sheet/cardboard": 2
    },
-   "time": 80,
+   "time": 8000,
    "category": "Misc"
   },
   "parent": "/datum/crafting_recipe"
@@ -4983,7 +4983,7 @@
     "screwdriver",
     "wirecutter"
    ],
-   "time": 50,
+   "time": 5000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -4995,7 +4995,7 @@
    "result": {
     "$type": "/obj/item/pressure_plate"
    },
-   "time": 5,
+   "time": 500,
    "reqs": {
     "/obj/item/stack/sheet/metal": 1,
     "/obj/item/stack/tile/plasteel": 1,
@@ -5020,7 +5020,7 @@
    "tools": [
     "screwdriver"
    ],
-   "time": 5,
+   "time": 500,
    "category": "Weaponry",
    "subcategory": "Ammunition"
   },
@@ -5029,7 +5029,7 @@
  "/datum/crafting_recipe/rake": {
   "vars": {
    "name": "Rake",
-   "time": 30,
+   "time": 3000,
    "reqs": {
     "/obj/item/stack/sheet/mineral/wood": 5
    },
@@ -5046,7 +5046,7 @@
    "result": {
     "$type": "/obj/item/twohanded/rcl/ghetto"
    },
-   "time": 40,
+   "time": 4000,
    "tools": [
     "welder",
     "screwdriver",
@@ -5065,7 +5065,7 @@
    "result": {
     "$type": "/obj/item/banner/science/mundane"
    },
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/stack/rods": 2,
     "/obj/item/clothing/under/rank/rnd/scientist": 1
@@ -5080,7 +5080,7 @@
    "result": {
     "$type": "/obj/vehicle/ridden/scooter"
    },
-   "time": 65,
+   "time": 6500,
    "reqs": {
     "/obj/item/stack/sheet/metal": 5,
     "/obj/item/stack/rods": 12
@@ -5105,7 +5105,7 @@
    "tools": [
     "welder"
    ],
-   "time": 60,
+   "time": 6000,
    "category": "Robots"
   },
   "parent": "/datum/crafting_recipe"
@@ -5116,7 +5116,7 @@
    "result": {
     "$type": "/obj/item/banner/security/mundane"
    },
-   "time": 40,
+   "time": 4000,
    "reqs": {
     "/obj/item/stack/rods": 2,
     "/obj/item/clothing/under/rank/security/officer": 1
@@ -5146,7 +5146,7 @@
    "result": {
     "$type": "/obj/vehicle/ridden/scooter/skateboard"
    },
-   "time": 60,
+   "time": 6000,
    "reqs": {
     "/obj/item/stack/sheet/metal": 5,
     "/obj/item/stack/rods": 10
@@ -5161,7 +5161,7 @@
    "result": {
     "$type": "/obj/item/clothing/head/helmet/skull"
    },
-   "time": 30,
+   "time": 3000,
    "reqs": {
     "/obj/item/stack/sheet/bone": 4
    },
@@ -5175,7 +5175,7 @@
    "result": {
     "$type": "/obj/item/reagent_containers/food/drinks/sillycup/smallcarton"
    },
-   "time": 10,
+   "time": 1000,
    "reqs": {
     "/obj/item/stack/sheet/cardboard": 1
    },
@@ -5197,7 +5197,7 @@
    "parts": {
     "/obj/item/shard": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -5209,7 +5209,7 @@
    "result": {
     "$type": "/obj/item/camera/spooky"
    },
-   "time": 15,
+   "time": 1500,
    "reqs": {
     "/obj/item/camera": 1,
     "/datum/reagent/water/holywater": 10
@@ -5232,7 +5232,7 @@
     "/obj/item/assembly/flash/handheld": 1,
     "/obj/item/shield/riot": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -5249,7 +5249,7 @@
     "/obj/item/stack/rods": 1,
     "/obj/item/assembly/igniter": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -5265,7 +5265,7 @@
     "/obj/item/organ/tail/lizard": 1,
     "/obj/item/stack/sheet/metal": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -5281,7 +5281,7 @@
     "/obj/item/organ/tail/lizard": 1,
     "/obj/item/stack/cable_coil": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -5299,7 +5299,7 @@
     "/obj/item/assembly/igniter": 1,
     "/obj/item/stack/ore/bluespace_crystal": 1
    },
-   "time": 40,
+   "time": 4000,
    "category": "Weaponry",
    "subcategory": "Weapons"
   },
@@ -5330,7 +5330,7 @@
     "/obj/item/stack/sheet/metal": 4,
     "/obj/item/stack/rods": 6
    },
-   "time": 100,
+   "time": 10000,
    "category": "Misc"
   },
   "parent": "/datum/crafting_recipe"
@@ -5338,7 +5338,7 @@
  "/datum/crafting_recipe/woodbucket": {
   "vars": {
    "name": "Wooden Bucket",
-   "time": 30,
+   "time": 3000,
    "reqs": {
     "/obj/item/stack/sheet/mineral/wood": 3
    },

@@ -31,7 +31,7 @@ test("ghost role spawners", async (t) => {
 
   await t.test("a corpse with a disease has it", async () => {
     world.spawn<any>("/obj/effect/mob_spawn/human/corpse/assistant/beesease_infection", at(8, 8));
-    await passTime(1.5);
+    await passTime(150);
     const corpse = at(8, 8).contents.find((o: any) => o.isType("/mob/living/carbon/human"));
     assert.equal(corpse.stat, Stat.Dead);
     assert.ok(diseasesOf(corpse).some((d: any) => d.name === "Beesease"), "infected");

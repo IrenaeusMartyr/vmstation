@@ -125,7 +125,7 @@ class BananiumMaterial extends Material {
   override onApplied(source: Atom, amount: number, materialFlags: number) {
     super.onApplied(source, amount, materialFlags);
     addSqueak(source, { "sound/items/bikehorn.ogg": 1 }, 50);
-    makeSlippery(source, Math.min(amount / 10, 80));
+    makeSlippery(source, Math.min(amount * 10, 8000));
   }
   override onRemoved(source: Atom, materialFlags: number) {
     super.onRemoved(source, materialFlags);

@@ -81,7 +81,7 @@ function recurseList(L: Record<string, FeedbackData>, keyList: string[], increme
 
 class BlackboxSubsystem extends Subsystem {
   override name = "blackbox";
-  override wait = 6000;
+  override wait = 600000;
   override priority = 80;
   private readonly feedback: FeedbackVariable[] = [];
   firstDeath: FirstDeath | null = null;
@@ -113,7 +113,7 @@ class BlackboxSubsystem extends Subsystem {
     if (SSticker.phase !== "playing" && SSticker.phase !== "ending") return;
     void this.checkPlayerCount(SSticker.roundId);
     // The first fire is at round start: skip it
-    if (settings.game.useExpTracking && (this.triggertime < 0 || world.time > this.triggertime + 3000)) {
+    if (settings.game.useExpTracking && (this.triggertime < 0 || world.time > this.triggertime + 300000)) {
       const { updateExp } = await import("./job_exp");
       updateExp(world.players, 10);
     }

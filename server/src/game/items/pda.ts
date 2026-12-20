@@ -46,7 +46,7 @@ export enum PdaScanner {
   Gas = 5,
 }
 /** 2 MINUTES */
-const PDA_SPAM_DELAY = 1200;
+const PDA_SPAM_DELAY = 120000;
 const T0C = 273.15;
 const PEN_FONT = "Verdana";
 
@@ -504,13 +504,13 @@ export class Pda extends Item implements UIHost {
         else if (C?.has(CART.ENGINE)) this.scanmode = PdaScanner.Halogen;
         break;
       case "Honk":
-        if (!(this.lastNoise && world.time < this.lastNoise + 20)) {
+        if (!(this.lastNoise && world.time < this.lastNoise + 2000)) {
           this.playSound("sound/items/bikehorn.ogg", 50, true);
           this.lastNoise = world.time;
         }
         break;
       case "Trombone":
-        if (!(this.lastNoise && world.time < this.lastNoise + 20)) {
+        if (!(this.lastNoise && world.time < this.lastNoise + 2000)) {
           this.playSound("sound/misc/sadtrombone.ogg", 50, true);
           this.lastNoise = world.time;
         }
@@ -647,7 +647,7 @@ export class Pda extends Item implements UIHost {
   async sendMessage(user: Mob, targets: (Atom | null)[], everyone = false) {
     let message = await this.msgInput(user);
     if (!message || !targets.length) return;
-    if ((this.lastText && world.time < this.lastText + 10) || (everyone && this.lastEveryone && world.time < this.lastEveryone + PDA_SPAM_DELAY)) return;
+    if ((this.lastText && world.time < this.lastText + 1000) || (everyone && this.lastEveryone && world.time < this.lastEveryone + PDA_SPAM_DELAY)) return;
     if (prob(1)) message += "\nSent from my PDA";
     const stringTargets: string[] = [];
     for (const P of targets) if (P instanceof Pda && P.owner && P.ownjob) stringTargets.push(`${P.owner} (${P.ownjob})`);

@@ -14,9 +14,9 @@ test("disposals and mail", async () => {
   const bins = [...world.atoms.values()].filter((a) => a instanceof D.DisposalBin && !(a instanceof D.DeliveryChute) && a.z === world.stationZ && (a as any).trunk) as any[];
   assert.ok(bins.length > 30, `box has bins with trunks (${bins.length})`);
   const run = async () => {
-    await passTime(17);
+    await passTime(1700);
     for (let i = 0; i < 600; i++) D.SSdisposals.fire();
-    await passTime(23);
+    await passTime(2300);
   };
   // Trash from the bar rides the loop to cargo's delivery office outlet (that's how box is plumbed)
   const bar = bins.find((b) => b.getTurf().area?.name === "Bar") ?? bins[0];

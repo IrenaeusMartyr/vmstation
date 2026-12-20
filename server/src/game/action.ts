@@ -103,7 +103,7 @@ export abstract class Action extends Datum {
     return this.isAvailable();
   }
 
-  /** A recharge under way, for the button: the deciseconds of it left and in all */
+  /** A recharge under way, for the button: the milliseconds of it left and in all */
   cooldownLeft(): { left: number; total: number } | null {
     return null;
   }
@@ -196,8 +196,8 @@ export abstract class CooldownAction extends Action {
 }
 
 /** "<b>[round(time/10, 0.1)]</b>": the seconds left, to a tenth */
-function cooldownText(ds: number) {
-  return `<b>${Math.round(ds) / 10}</b>`;
+function cooldownText(ms: number) {
+  return `<b>${Math.round(ms / 100) / 10}</b>`;
 }
 
 /** The item an item action belongs to: its sprite is the button, and clicking it is ui_action_click() */

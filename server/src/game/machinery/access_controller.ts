@@ -66,7 +66,7 @@ export class AccessButton extends DoorButtons {
     this.addTimer(() => {
       this.busy = false;
       this.updateIcon();
-    }, 20);
+    }, 2000);
     return true;
   }
   override updateIconState() {

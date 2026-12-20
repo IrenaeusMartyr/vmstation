@@ -38,12 +38,12 @@ export enum RoundConversion {
 }
 
 /** The intercept report arrives between one and three minutes into the round (waittime_l, waittime_h) */
-const INTERCEPT_DELAY_MIN = 600;
-const INTERCEPT_DELAY_MAX = 1800;
+const INTERCEPT_DELAY_MIN = 60000;
+const INTERCEPT_DELAY_MAX = 180000;
 /** STATION_GOAL_BUDGET */
 const STATION_GOAL_BUDGET = 1;
 /** ROUNDSTART_LOGOUT_REPORT_TIME: six minutes */
-const ROUNDSTART_LOGOUT_REPORT_TIME = 6000;
+const ROUNDSTART_LOGOUT_REPORT_TIME = 600000;
 
 import { currentRoundState } from "./round_state";
 import { daysUntilOldEnough } from "../player_age";
@@ -180,7 +180,7 @@ export abstract class GameMode extends Datum {
   /** post_setup(): everyone is on the station with their normal gear; the antagonists get their extras here */
   postSetup(report = !gameOptions.noInterceptReport): boolean {
     this.addTimer(() => displayRoundstartLogoutReport(), ROUNDSTART_LOGOUT_REPORT_TIME);
-    if (gameOptions.reopenRoundstartSuicideRoles) this.addTimer(() => reopenRoundstartSuicideRoles(), Math.max(gameOptions.reopenRoundstartSuicideRolesDelay, 30) * 10);
+    if (gameOptions.reopenRoundstartSuicideRoles) this.addTimer(() => reopenRoundstartSuicideRoles(), Math.max(gameOptions.reopenRoundstartSuicideRolesDelay, 30) * 1000);
     if (report) this.addTimer(() => this.sendIntercept(), rand(INTERCEPT_DELAY_MIN, INTERCEPT_DELAY_MAX));
     this.generateStationGoals();
     this.gamemodeReady = true;
@@ -271,7 +271,7 @@ export abstract class GameMode extends Datum {
     if (SSshuttle.mode === ShuttleMode.Escape) return RoundConversion.Converting;
     if (SSshuttle.mode === ShuttleMode.Call && SSshuttle.timeLeft(1) < EMERGENCY_CALL_TIME * 0.5) return RoundConversion.Converting;
     const timeCheck = gameOptions.midroundAntagTimeCheck;
-    if (world.time >= timeCheck * 600) {
+    if (world.time >= timeCheck * 60_000) {
       messageAdmins(`Convert_roundtype failed due to round length. Limit is ${timeCheck} minutes.`);
       return RoundConversion.None;
     }
@@ -285,7 +285,7 @@ export abstract class GameMode extends Datum {
     messageAdmins("The roundtype will be converted. If you have other plans for the station or feel the station is too messed up to inhabit, stop the creation of antags or end the round now.");
     log(LogCategory.Game, `Roundtype converted to ${replacement.name}`);
     // Somewhere between one and three minutes from now
-    await new Promise<void>((resolve) => this.addTimer(resolve, rand(600, 1800)));
+    await new Promise<void>((resolve) => this.addTimer(resolve, rand(600, 1800) * 100));
     if (!currentRoundState().roundInProgress()) {
       messageAdmins("Roundtype conversion cancelled, the game appears to have finished!");
       return RoundConversion.None;

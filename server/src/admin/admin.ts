@@ -411,13 +411,13 @@ registerUI("admin", async (p, action, params) => {
     case "delay": {
       // delay(): a new countdown in seconds, -1 for indefinite
       if (!p.mob) return;
-      const seconds = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.floor(SSticker.getTimeLeft() / 10));
+      const seconds = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.floor(SSticker.getTimeLeft() / 1000));
       if (SSticker.phase !== "lobby") {
         await prompts.alert(p.mob, "Too late... The game has already started!", "", ["OK"]);
         return;
       }
       if (!seconds) return;
-      const newtime = seconds * 10;
+      const newtime = seconds * 1000;
       SSticker.setTimeLeft(newtime);
       if (newtime < 0) {
         world.broadcast("<b>The game start has been delayed.</b>");
@@ -706,9 +706,9 @@ export async function smite(p: Player, target: Living) {
   switch (punishment) {
     case Punishment.Lightning: {
       const T = target.getTurf()?.getStep(NORTH)?.getStep(NORTH) ?? null;
-      if (T) beam(T, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 5);
+      if (T) beam(T, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 500);
       target.adjustFireLoss(75);
-      if (target instanceof Human) target.electrocutionAnimation(40);
+      if (target instanceof Human) target.electrocutionAnimation(4000);
       target.toChat("<span class='userdanger'>The gods have punished you for your sins!</span>");
       break;
     }
@@ -792,7 +792,7 @@ function bluespaceArtillery(p: Player, target: Living) {
   if (target.health <= 1) target.gib(true, true);
   else {
     target.adjustBruteLoss(Math.min(99, target.health - 1));
-    target.paralyze(400);
+    target.paralyze(40000);
     target.stuttering = 20;
   }
 }
@@ -834,7 +834,7 @@ addVerb({ name: "admin_smite_menu", label: "Smite", category: "hidden", rights: 
 
 // ---- console commands for the server operator ----
 addConsoleCommand({ name: "start", help: "start the round now", run: () => { SSticker.startImmediately = true; return "starting"; } });
-addConsoleCommand({ name: "delay", help: "delay <seconds> - set the round start countdown (-1 delays indefinitely)", run: (a) => { const n = Number(a[0]); if (!a[0] || !Number.isFinite(n)) return "usage: delay <seconds>"; SSticker.setTimeLeft(n * 10); return n < 0 ? "delayed" : `starting in ${n}s`; } });
+addConsoleCommand({ name: "delay", help: "delay <seconds> - set the round start countdown (-1 delays indefinitely)", run: (a) => { const n = Number(a[0]); if (!a[0] || !Number.isFinite(n)) return "usage: delay <seconds>"; SSticker.setTimeLeft(n * 1000); return n < 0 ? "delayed" : `starting in ${n}s`; } });
 addConsoleCommand({ name: "mode", help: "mode <name> - set next mode (secret, extended, traitor...)", run: (a) => { if (a[0] === "secret" || modeTags().includes(a[0])) { SSticker.modeChoice = a[0]; return `mode set to ${a[0]}`; } return `modes: secret ${modeTags().join(" ")}`; } });
 addConsoleCommand({ name: "endround", help: "end the round", run: () => { SSticker.endRound("Round ended from the server console."); } });
 addConsoleCommand({ name: "reboot", help: "reboot the world (restarts if run via build/run.sh)", run: () => { reboot(); return "rebooting"; } });

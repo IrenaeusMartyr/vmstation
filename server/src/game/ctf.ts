@@ -45,12 +45,12 @@ enum Team {
   Blue = "Blue",
 }
 /** 20 seconds */
-const FLAG_RETURN_TIME = 200;
+const FLAG_RETURN_TIME = 20000;
 /** 5 seconds */
-const INSTAGIB_RESPAWN = 50;
+const INSTAGIB_RESPAWN = 5000;
 /** 15 seconds */
-const DEFAULT_RESPAWN = 150;
-const AMMO_DROP_LIFETIME = 300;
+const DEFAULT_RESPAWN = 15000;
+const AMMO_DROP_LIFETIME = 30000;
 const CTF_REQUIRED_PLAYERS = 4;
 
 /** to_chat() everyone with a client standing in a CTF area */
@@ -392,7 +392,7 @@ class CtfDeagle extends AutomaticGun {
   override type = "/obj/item/gun/ballistic/automatic/pistol/deagle/ctf";
   override dropped(user: Mob) {
     super.dropped(user);
-    this.addTimer(() => floorVanish(this), 1);
+    this.addTimer(() => floorVanish(this), 100);
   }
 }
 registerType("/obj/item/gun/ballistic/automatic/pistol/deagle/ctf", CtfDeagle);
@@ -400,7 +400,7 @@ class CtfLaserRifle extends AutomaticGun {
   override type = "/obj/item/gun/ballistic/automatic/laser/ctf";
   override dropped(user: Mob) {
     super.dropped(user);
-    this.addTimer(() => floorVanish(this), 1);
+    this.addTimer(() => floorVanish(this), 100);
   }
 }
 registerType("/obj/item/gun/ballistic/automatic/laser/ctf", CtfLaserRifle);
@@ -408,7 +408,7 @@ class CtfMagazine extends RechargeMagazine {
   override type = "/obj/item/ammo_box/magazine/recharge/ctf";
   override dropped(user: Mob) {
     super.dropped(user);
-    this.addTimer(() => floorVanish(this), 1);
+    this.addTimer(() => floorVanish(this), 100);
   }
 }
 registerType("/obj/item/ammo_box/magazine/recharge/ctf", CtfMagazine);
@@ -464,7 +464,7 @@ export class CtfTrap extends Trap {
   team: string = Team.White;
   override initialize() {
     super.initialize();
-    this.timeBetweenTriggers = 1;
+    this.timeBetweenTriggers = 100;
     this.team = this.isType("/obj/structure/trap/ctf/red") ? Team.Red : this.isType("/obj/structure/trap/ctf/blue") ? Team.Blue : Team.White;
   }
   override examine() {
@@ -562,7 +562,7 @@ export class ControlPoint extends Machinery {
     return true;
   }
   async capture(user: Mob) {
-    if (!(await user.doAfter(30, this))) return;
+    if (!(await user.doAfter(3000, this))) return;
     for (const CTF of controllers()) {
       if (!CTF.ctfEnabled || !user.userkey || !CTF.teamMembers.includes(user.userkey)) continue;
       this.controlling = CTF;

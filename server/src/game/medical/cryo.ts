@@ -64,7 +64,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
   runningAnim = false;
   escapeInProgress = false;
   messageCooldown = 0;
-  breakoutTime = 300;
+  breakoutTime = 30000;
   fairMarketPrice = 10;
   uiKind = "cryo";
   uiSize: [number, number] = [400, 550];
@@ -183,7 +183,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
     const moved = picture.map((part) => ({ ...part, py: (part.py ?? 0) + step }));
     this.cryoOverlays = [...moved, { icon: this.icon, state: "cover-on", layer: COVER_LAYER }];
     this.changed();
-    this.addTimer(() => this.runAnim(animUp, moved, height + step), 7);
+    this.addTimer(() => this.runAnim(animUp, moved, height + step), 700);
   }
 
   // ---- open and close (machinery.dm open_machine/close_machine) ----
@@ -290,7 +290,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
   // ---- the occupant ----
   relaymove(user: Mob) {
     if (this.messageCooldown <= world.time) {
-      this.messageCooldown = world.time + 50;
+      this.messageCooldown = world.time + 5000;
       user.toChat(`<span class='warning'>${e(this.name)}'s door won't budge!</span>`);
     }
     return undefined;
@@ -313,7 +313,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
     if (L.incapacitated()) this.closeMachine(L);
     else {
       user.visibleMessage(`<b>${e(user.name)}</b> starts shoving ${e(L.name)} inside ${e(this.name)}.`, `<span class='notice'>You start shoving ${e(L.name)} inside ${e(this.name)}.</span>`);
-      if (await user.doAfter(25, L)) this.closeMachine(L);
+      if (await user.doAfter(2500, L)) this.closeMachine(L);
     }
     return true;
   }

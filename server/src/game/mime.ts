@@ -55,8 +55,8 @@ export class MimeWallSpell extends ConjureSpell {
   override summonType = ["/obj/effect/forcefield/mime"];
   override invocationType: Spell["invocationType"] = "emote";
   override invocationEmoteSelf = "<span class='notice'>You form a wall in front of yourself.</span>";
-  override summonLifespan = 300;
-  override chargeMax = 300;
+  override summonLifespan = 30000;
+  override chargeMax = 30000;
   override clothesReq = false;
   override antimagicAllowed = true;
   override range = 0;
@@ -79,8 +79,8 @@ export class MimeChairSpell extends ConjureSpell {
   override summonType = ["/obj/structure/chair/mime"];
   override invocationType: Spell["invocationType"] = "emote";
   override invocationEmoteSelf = "<span class='notice'>You conjure an invisible chair and sit down.</span>";
-  override summonLifespan = 250;
-  override chargeMax = 300;
+  override summonLifespan = 25000;
+  override chargeMax = 30000;
   override clothesReq = false;
   override antimagicAllowed = true;
   override range = 0;
@@ -113,8 +113,8 @@ export class MimeBoxSpell extends ConjureSpell {
   override summonType = ["/obj/item/storage/box/mime"];
   override invocationType: Spell["invocationType"] = "emote";
   override invocationEmoteSelf = "<span class='notice'>You conjure up an invisible box, large enough to store a few things.</span>";
-  override summonLifespan = 250;
-  override chargeMax = 300;
+  override summonLifespan = 25000;
+  override chargeMax = 30000;
   override clothesReq = false;
   override antimagicAllowed = true;
   override range = 0;
@@ -130,7 +130,7 @@ export class MimeBoxSpell extends ConjureSpell {
       if (!(B instanceof MimeBox)) continue;
       user.putInHands(B);
       B.alpha = 255;
-      B.addTimer(() => B.emptyStorage(), this.summonLifespan - 1);
+      B.addTimer(() => B.emptyStorage(), this.summonLifespan - 100);
     }
   }
   override click(user: Mob) {
@@ -148,7 +148,7 @@ export class MimeSpeakSpell extends TargetedSpell {
   override clothesReq = false;
   override humanReq = true;
   override antimagicAllowed = true;
-  override chargeMax = 3000;
+  override chargeMax = 300000;
   override range = -1;
   override includeUser = true;
   override actionIconState = "mime";
@@ -185,7 +185,7 @@ export class MimeForcewallSpell extends Forcewall {
   override wallType = "/obj/effect/forcefield/mime/advanced";
   override invocationType: Spell["invocationType"] = "emote";
   override invocationEmoteSelf = "<span class='notice'>You form a blockade in front of yourself.</span>";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override sound = null;
   override clothesReq = false;
   override antimagicAllowed = true;
@@ -205,7 +205,7 @@ export class FingerGunsSpell extends AimedSpell {
   override desc = "Shoot a mimed bullet from your fingers that stuns and does some damage.";
   override school = "mime";
   override panel = "Mime";
-  override chargeMax = 300;
+  override chargeMax = 30000;
   override clothesReq = false;
   override antimagicAllowed = true;
   override invocationType: Spell["invocationType"] = "emote";

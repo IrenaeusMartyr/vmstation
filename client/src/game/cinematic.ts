@@ -16,7 +16,6 @@ export interface CinematicStep {
 
 /** The screen's starting icon_state */
 const INITIAL_STATE = "station_intact";
-const DECISECOND = 100;
 
 const sheets = new Map<string, Promise<HTMLImageElement | null>>();
 const metas = new Map<string, Promise<DmiMeta | null>>();
@@ -49,13 +48,13 @@ export function preloadCinematic(icon = "icons/effects/station_explosion") {
   void loadSheet(icon);
 }
 
-/** When each frame of a flick starts, from the dmi's delays (deciseconds; 1 when unset) */
+/** When each frame of a flick starts, from the dmi's delays (milliseconds; 100 when unset) */
 function frameStarts(def: StateDef): number[] {
   const starts: number[] = [];
   let at = 0;
   for (let i = 0; i < def.frames; i++) {
     starts.push(at);
-    at += (def.delay?.[i] ?? 1) * DECISECOND;
+    at += def.delay?.[i] ?? 100;
   }
   starts.push(at); // the end
   return starts;

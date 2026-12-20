@@ -67,7 +67,7 @@ export class ExplosiveMine extends Mine {
 /** /obj/effect/mine/stun */
 export class StunMine extends Mine {
   override type = "/obj/effect/mine/stun";
-  stunTime = 80;
+  stunTime = 8000;
 
   protected override mineEffect(victim: Movable): void {
     if (victim instanceof Living) victim.paralyze(this.stunTime);
@@ -125,15 +125,15 @@ export class PickupMine extends Mine {
   }
 
   /** world.time based sleep() */
-  protected sleep(ds: number): Promise<void> {
-    return new Promise((resolve) => this.addTimer(resolve, ds));
+  protected sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => this.addTimer(resolve, ms));
   }
 }
 
 /** /obj/effect/mine/pickup/bloodbath: the Red Orb. Two minutes of a demon's delusions and a chainsaw that won't let go */
 export class Bloodbath extends PickupMine {
   override type = "/obj/effect/mine/pickup/bloodbath";
-  override duration = 1200;
+  override duration = 120000;
 
   /** Public, as the blood contract sets it off on its target directly */
   override async mineEffect(victim: Movable): Promise<void> {
@@ -155,10 +155,10 @@ export class Bloodbath extends PickupMine {
       colorSteps: [
         { matrix: PURE_RED, ms: 0 },
         { matrix: RED_SPLASH, ms: 1000, easeOut: true },
-        { matrix: null, ms: this.duration * 100 },
+        { matrix: null, ms: this.duration },
       ],
     });
-    await this.sleep(10 + this.duration);
+    await this.sleep(1000 + this.duration);
     victim.toChat("<span class='notice'>Your bloodlust seeps back into the bog of your subconscious and you regain self control.</span>");
     chainsaw.qdel();
     log(LogCategory.Attack, `${victim.userkey}/${victim.realName} exited a blood frenzy`);
@@ -180,7 +180,7 @@ export class HealingOrb extends PickupMine {
 /** /obj/effect/mine/pickup/speed: the Yellow Orb */
 export class SpeedOrb extends PickupMine {
   override type = "/obj/effect/mine/pickup/speed";
-  override duration = 300;
+  override duration = 30000;
 
   protected override async mineEffect(victim: Movable): Promise<void> {
     if (!(victim instanceof Carbon) || !victim.client) return;

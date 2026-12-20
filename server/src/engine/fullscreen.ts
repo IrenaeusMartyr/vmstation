@@ -65,7 +65,7 @@ export interface FullscreenScreen {
   type: Fullscreen;
   /** null when overlaid without one, which leaves the icon_state bare; a 0 is written out */
   severity: number | null;
-  /** Being animated out by clear_fullscreen(): the fade in deciseconds */
+  /** Being animated out by clear_fullscreen(): the fade in milliseconds */
   fade?: number;
 }
 

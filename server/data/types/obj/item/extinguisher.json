@@ -30,7 +30,7 @@
    },
    "resistanceFlags": 2,
    "maxWater": 50,
-   "lastUse": 1,
+   "lastUse": 100,
    "chem": {
     "$type": "/datum/reagent/water"
    },

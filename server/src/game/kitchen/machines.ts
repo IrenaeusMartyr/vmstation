@@ -41,7 +41,7 @@ export class Gibber extends Machinery {
   /** Needs cleaning (the bloody overlay) */
   dirty = false;
   /** gibtime: how long from starting until the meat comes out */
-  gibtime = 40;
+  gibtime = 4000;
   meatProduced = 0;
   /** ignore_clothing: upgraded manipulators can process people still wearing things */
   ignoreClothing = false;
@@ -52,7 +52,7 @@ export class Gibber extends Machinery {
   }
   /** RefreshParts() */
   refreshParts() {
-    this.gibtime = 40;
+    this.gibtime = 4000;
     this.meatProduced = 0;
     for (const P of componentParts(this)) {
       const rating = Number(resolvedVars(P.type).rating) || 1;
@@ -66,7 +66,7 @@ export class Gibber extends Machinery {
   override examine(user: Mob) {
     const l = super.examine(user);
     if (user.adjacent(this) || user.isType("/mob/dead/observer")) {
-      l.push(`<span class='notice'>The status display reads: Outputting <b>${this.meatProduced}</b> meat slab(s) after <b>${this.gibtime * 0.1}</b> seconds of processing.</span>`);
+      l.push(`<span class='notice'>The status display reads: Outputting <b>${this.meatProduced}</b> meat slab(s) after <b>${this.gibtime / 1000}</b> seconds of processing.</span>`);
       if (componentParts(this).some((M) => M.isType("/obj/item/stock_parts/manipulator") && (Number(resolvedVars(M.type).rating) || 1) >= 2)) l.push("<span class='notice'>Gibber has been upgraded to process inorganic materials.</span>");
     }
     return l;
@@ -91,7 +91,7 @@ export class Gibber extends Machinery {
   }
   relaymove() {
     this.goOut();
-    return 5;
+    return 500;
   }
   /** attack_hand(): a grab puts the pulled carbon in; otherwise it starts gibbing */
   override attackHand(user: Mob): boolean {
@@ -284,16 +284,16 @@ export class DeepFryHolder extends Snack {
     super.onConsume(eater, user);
   }
   /** fry(): how fried it looks depends on how long it was in */
-  fry(cookTime = 30) {
-    if (cookTime <= 15) {
+  fry(cookTime = 3000) {
+    if (cookTime <= 1500) {
       this.color = "#a66736";
       this.name = `lightly-fried ${this.name}`;
       this.desc = `${this.desc ?? ""} It's been lightly fried in a deep fryer.`;
-    } else if (cookTime <= 49) {
+    } else if (cookTime <= 4900) {
       this.color = "#673f18";
       this.name = `fried ${this.name}`;
       this.desc = `${this.desc ?? ""} It's been fried, increasing its tastiness value by ${Math.floor(Math.random() * 75) + 1}%.`;
-    } else if (cookTime <= 59) {
+    } else if (cookTime <= 5900) {
       this.color = "#3f1704";
       this.name = `deep-fried ${this.name}`;
       this.desc = `${this.desc ?? ""} Deep-fried to perfection.`;
@@ -378,12 +378,12 @@ export class DeepFryer extends Machinery {
       // Fried foods gain more of the oil thanks to space magic
       this.reagents.transferTo(this.frying.reagents, this.oilUse, this.frySpeed * 3);
       this.cookTime += this.frySpeed;
-      if (this.cookTime >= 30 && !this.fryingFried) {
+      if (this.cookTime >= 3000 && !this.fryingFried) {
         // Frying... frying... fried
         this.fryingFried = true;
         this.playSound("sound/machines/ding.ogg", 50, true);
         this.audibleMessage(`<span class='notice'>${e(this.name)} dings!</span>`);
-      } else if (this.cookTime >= 60 && !this.fryingBurnt) {
+      } else if (this.cookTime >= 6000 && !this.fryingBurnt) {
         this.fryingBurnt = true;
         this.visibleMessage(`<span class='warning'>${e(this.name)} emits an acrid smell!</span>`);
       }
@@ -420,8 +420,8 @@ export class DeepFryer extends Machinery {
       const permeability = 1 - ((C as Carbon & { getPermeabilityProtection?(zones: string[]): number }).getPermeabilityProtection?.(["head"]) ?? 0);
       C.applyDamage(Math.min(30 * permeability, this.reagents.total), "burn", "head");
       this.reagents.removeAll(this.reagents.total / 2);
-      C.paralyze(60);
-      user.changeNextMove(8);
+      C.paralyze(6000);
+      user.changeNextMove(800);
       return true;
     }
     return super.attackHand(user);

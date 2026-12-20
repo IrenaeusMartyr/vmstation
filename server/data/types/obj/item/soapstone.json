@@ -8,7 +8,7 @@
    "throwSpeed": 3,
    "throwRange": 5,
    "wClass": 1,
-   "toolSpeed": 50,
+   "toolSpeed": 5000,
    "remainingUses": 3
   },
   "parent": "/obj/item"

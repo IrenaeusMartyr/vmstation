@@ -37,7 +37,7 @@ test("infinite closet, fluff, disco ball", async () => {
   ball.attackHand(h);
   assert.ok(ball.turnedOn && ball.lightRange === 7);
   const first = ball.currentColor;
-  await passTime(7);
+  await passTime(700);
   assert.notEqual(ball.currentColor, first, "the colours change");
   ball.attackHand(h);
   assert.ok(!ball.turnedOn && ball.lightRange === 0);

@@ -58,7 +58,7 @@ export class AbductorTongue extends Tongue {
     if (!(T instanceof AbductorTongue)) return;
     if (T.mothership === this.mothership) user.toChat(`<span class='notice'>${e(this.name)} is already attuned to the same channel as your own.</span>`);
     user.visibleMessage(`<span class='notice'>${e(user.name)} holds ${e(this.name)} in their hands, and concentrates for a moment.</span>`, `<span class='notice'>You attempt to modify the attunation of ${e(this.name)}.</span>`);
-    if (await user.doAfter(15, this)) {
+    if (await user.doAfter(1500, this)) {
       user.toChat(`<span class='notice'>You attune ${e(this.name)} to your own channel.</span>`);
       this.mothership = T.mothership;
     }
@@ -152,12 +152,12 @@ export async function chatter(message: string, phomeme: string, A: Atom) {
   const mult = { papyrus: 0.5, griffin: 0.5, sans: 0.7, owl: 0.7 }[phomeme] ?? 1;
   for (const item of items) {
     if (typeof item === "string") {
-      if (item === "," || item === ":") await sleep(3);
-      if (item === "!" || item === "?" || item === ".") await sleep(6);
+      if (item === "," || item === ":") await sleep(300);
+      if (item === "!" || item === "?" || item === ".") await sleep(600);
       continue;
     }
     const length = Math.min(item, 10);
-    if (length === 0) await sleep(1);
+    if (length === 0) await sleep(100);
     A.playSound(`sound/chatter/${phomeme}_${length}.ogg`, 40, false, 3);
     await sleep((length + 1) * mult);
   }

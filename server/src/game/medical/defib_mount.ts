@@ -101,7 +101,7 @@ export class DefibMount extends Machinery {
       if (!this.clampsLocked) return user.toChat(`<span class='warning'>${e(this.name)}'s clamps are disengaged!</span>`), true;
       user.visibleMessage(`<span class='notice'>${e(user.name)} presses ${e(item.name)} into ${e(this.name)}'s ID slot...</span>`, `<span class='notice'>You begin overriding the clamps on ${e(this.name)}...</span>`);
       this.playSound("sound/machines/click.ogg", 50, true);
-      if (!(await user.doAfter(100, this)) || !this.clampsLocked) return true;
+      if (!(await user.doAfter(10000, this)) || !this.clampsLocked) return true;
       user.visibleMessage(`<span class='notice'>${e(user.name)} pulses ${e(item.name)}, and ${e(this.name)}'s clamps slide up.</span>`, `<span class='notice'>You override the locking clamps on ${e(this.name)}!</span>`);
       this.playSound("sound/machines/locktoggle.ogg", 50, true);
       this.clampsLocked = false;

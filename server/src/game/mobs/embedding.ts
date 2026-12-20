@@ -24,7 +24,7 @@ const DEFAULTS = {
   embedded_fall_pain_multiplier: 5,
   embedded_impact_pain_multiplier: 4,
   embedded_unsafe_removal_pain_multiplier: 8,
-  embedded_unsafe_removal_time: 30,
+  embedded_unsafe_removal_time: 3000,
   embedded_ignore_throwspeed_threshold: false,
 };
 type Embedding = typeof DEFAULTS;

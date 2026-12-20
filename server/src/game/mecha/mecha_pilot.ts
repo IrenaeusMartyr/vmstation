@@ -195,17 +195,17 @@ export class MechaPilot extends HostileAnimal {
           M.legOverloadMode = 0;
           M.defenseAction.activate(true);
           // 10 seconds of defense, then toggle off
-          M.addTimer(() => M.defenseAction.activate(false), 100);
+          M.addTimer(() => M.defenseAction.activate(false), 10000);
         }
       } else if (prob(this.retreatChance)) {
         // A speed boost if possible
         if (M.overloadAction && M.overloadAction.owner && !M.legOverloadMode) {
           M.overloadAction.activate(1);
           // 10 seconds of speeeeed, then toggle off
-          M.addTimer(() => M.overloadAction.activate(0), 100);
+          M.addTimer(() => M.overloadAction.activate(0), 10000);
         }
         this.retreatDistance = 50;
-        this.addTimer(() => (this.retreatDistance = 0), 100);
+        this.addTimer(() => (this.retreatDistance = 0), 10000);
       }
     }
     return undefined;
@@ -232,7 +232,8 @@ export class MechaPilot extends HostileAnimal {
 
   /** Goto(): in a mech, the mech walks there at its own pace */
   override goto(target: Atom, delay: number, minimumDistance: number) {
-    if (this.mecha) this.mecha.walkTo(target, minimumDistance, this.mecha.stepIn);
+    // walk_to()'s Lag counts ticks, and step_in is given in its place: half of it in milliseconds, as the ticks were
+    if (this.mecha) this.mecha.walkTo(target, minimumDistance, this.mecha.stepIn / 2);
     else super.goto(target, delay, minimumDistance);
   }
 

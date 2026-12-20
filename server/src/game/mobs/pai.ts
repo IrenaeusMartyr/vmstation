@@ -375,8 +375,8 @@ export class Pai extends Silicon {
   emitterhealth = 20;
   emittermaxhealth = 20;
   emitterregen = 0.25;
-  emittercd = 50;
-  emitteroverloadcd = 100;
+  emittercd = 5000;
+  emitteroverloadcd = 10000;
   emittersemicd = false;
 
   brightnessPower = 5;
@@ -408,7 +408,7 @@ export class Pai extends Silicon {
     this.aiPDA.ownjob = "pAI Messenger";
     this.aiPDA.name = `${this.realName} (${this.aiPDA.ownjob})`;
     this.emittersemicd = true;
-    this.addTimer(() => this.emittercool(), 600);
+    this.addTimer(() => this.emittercool(), 60000);
   }
 
   override destroy() {
@@ -662,7 +662,7 @@ export class Pai extends Silicon {
 
   override empAct(severity: number) {
     this.takeHoloDamage(50 / severity);
-    this.paralyze(400 / severity);
+    this.paralyze(40000 / severity);
     this.silent = Math.max(30 / severity, this.silent);
     if (this.holoform) this.foldIn(true);
   }
@@ -676,11 +676,11 @@ export class Pai extends Silicon {
         break;
       case 2:
         this.foldIn(true);
-        this.paralyze(400);
+        this.paralyze(40000);
         break;
       case 3:
         this.foldIn(true);
-        this.paralyze(200);
+        this.paralyze(20000);
         break;
     }
   }
@@ -701,7 +701,7 @@ export class Pai extends Silicon {
           this.addTimer(() => {
             this.foldIn();
             if (this.card && user.putInHands(this.card, false)) user.visibleMessage(`<span class='notice'>${e(user.name)} promptly scoops up ${pTheir(user)} pAI's card.</span>`);
-          }, 10);
+          }, 1000);
         } else {
           this.visibleMessage(`<span class='danger'>${e(user.name)} stomps on ${e(this.name)}!.</span>`);
           this.takeHoloDamage(2);
@@ -1313,8 +1313,8 @@ interface PaiCandidate {
 /** SSpai.candidates */
 export const paiCandidates: PaiCandidate[] = [];
 let ghostSpam = false;
-/** spam_delay, deciseconds */
-const SPAM_DELAY = 100;
+/** spam_delay, milliseconds */
+const SPAM_DELAY = 10000;
 
 /** check_ready(): submitted, and still a ghost */
 function checkReady(C: PaiCandidate): PaiCandidate | null {

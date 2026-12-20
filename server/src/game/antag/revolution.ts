@@ -28,8 +28,8 @@ import { pick } from "../util";
 import type { Mind } from "../mind";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
 
-/** How often, in deciseconds, the team looks for new heads to target and revolutionaries to promote */
-const HEAD_UPDATE_PERIOD = 300;
+/** How often, in milliseconds, the team looks for new heads to target and revolutionaries to promote */
+const HEAD_UPDATE_PERIOD = 30000;
 
 /** /datum/antagonist/rev */
 export class Revolutionary extends AntagDatum {
@@ -157,7 +157,7 @@ export class Revolutionary extends AntagDatum {
         current.silent = Math.max(current.silent, 5);
         current.flashAct(1, true);
       }
-      current.stun(100);
+      current.stun(10000);
     }
     revMind.addAntagDatum(new Revolutionary(), this.revTeam);
     revMind.specialRole = SpecialRole.Rev;
@@ -183,7 +183,7 @@ export class Revolutionary extends AntagDatum {
     log(LogCategory.Attack, `${this.userkey} has been deconverted from the revolution by ${deconverter?.userkey ?? "nobody"}!`);
     if (borged) messageAdmins(`${this.userkey} has been borged while being a ${this.name}`);
     owner.specialRole = null;
-    if (owner.current instanceof Carbon) owner.current.unconscious(100);
+    if (owner.current instanceof Carbon) owner.current.unconscious(10000);
     owner.removeAntagDatum(this.constructor as typeof Revolutionary);
   }
 }

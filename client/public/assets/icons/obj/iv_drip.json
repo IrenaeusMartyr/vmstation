@@ -13,8 +13,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "donating": {
@@ -22,8 +22,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "injectidle": {

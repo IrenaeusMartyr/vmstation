@@ -15360,7 +15360,7 @@
       {"type": "/area/hydroponics"}
     ],
     "bbb": [
-      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"sloganDelay": 700}},
+      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"sloganDelay": 70000}},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/neutral"},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},

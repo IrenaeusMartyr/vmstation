@@ -26,7 +26,7 @@ test("throwing", async () => {
   // Run the flight the way SSthrowing does
   const fly = (AM: any) => {
     for (let n = 0; AM.throwing && n < 100; n++) {
-      world.time += 0.5;
+      world.time += 50;
       AM.throwing.tick();
     }
   };

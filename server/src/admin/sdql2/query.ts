@@ -59,8 +59,8 @@ const SDQL2_OPTIONS_DEFAULT = Sdql2Option.SelectOutputSkipNulls;
 /** CHECK_TICK's TICK_LIMIT_RUNNING, and CHECK_TICK_HIGH_PRIORITY's limit, as parts of a tick */
 const TICK_LIMIT_RUNNING = 0.8;
 const TICK_LIMIT_HIGH_PRIORITY = 0.95;
-/** REALTIMEOFDAY, in deciseconds */
-const realtimeofday = () => Date.now() / 100;
+/** REALTIMEOFDAY, in milliseconds */
+const realtimeofday = () => Date.now();
 
 /** The SDQL2_STAGE_SWITCH_CHECK's CRASH(): the query stops where it is */
 class Sdql2Crash extends Error {}
@@ -1047,7 +1047,7 @@ export async function sdql2QueryWorld(usr: Player | null, queryText: string, log
         selectorsUsed ||= query.whereSwitched;
         for (const ref of query.selectRefs?.keys() ?? []) combinedRefs.add(ref);
         running.splice(running.indexOf(query), 1);
-        if (!(query.options & Sdql2Option.DoNotAutogc)) query.addTimer(() => query.qdel(), 50);
+        if (!(query.options & Sdql2Option.DoNotAutogc)) query.addTimer(() => query.qdel(), 5000);
         if (sequential && waitingQueue.length) {
           finished = false;
           start(waitingQueue.shift()!);

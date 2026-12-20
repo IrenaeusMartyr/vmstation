@@ -17,7 +17,7 @@ import { Reagents } from "./reagents/holder";
 import { ReagentMethod } from "./reagents/reagent";
 import { GlassContainer } from "./reagents/containers";
 import { Intent } from "../engine/mob";
-import { capitalize, paperPlain, pThem, pTheyre, prob, rand, stationClock, stationTimeDs, theName } from "./util";
+import { capitalize, paperPlain, pThem, pTheyre, prob, rand, stationClock, stationTimeMs, theName } from "./util";
 import { distance } from "../engine/movable";
 import { timeStamp } from "./investigate";
 import { AIEye } from "./silicon/ai_eye";
@@ -243,13 +243,13 @@ world.events.on("cleanAct", (a: Atom, strength: number) => {
 
 /** station_time_timestamp(): station time as hh:mm:ss */
 function stationTimestamp() {
-  const t = Math.floor(stationTimeDs() / 10);
+  const t = Math.floor(stationTimeMs() / 1000);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}`;
 }
 /** get_timestamp(): the seconds again, of the game clock */
 function getTimestamp() {
-  return `:${String(Math.floor((world.time + stationClock.offset) / 10) % 60).padStart(2, "0")}`;
+  return `:${String(Math.floor((world.time + stationClock.offset) / 1000) % 60).padStart(2, "0")}`;
 }
 
 // ---- the forensic scanner ----
@@ -274,7 +274,7 @@ export class ForensicScanner extends Item {
     if (!this.log.length || this.scanning) return user.toChat("<span class='notice'>The scanner has no logs or is in use.</span>");
     this.scanning = true;
     user.toChat("<span class='notice'>Printing report, please wait...</span>");
-    this.addTimer(() => this.printReport(), 100);
+    this.addTimer(() => this.printReport(), 10000);
   }
   printReport() {
     const paper = world.spawn<Item & { info: string }>("/obj/item/paper", this.getTurf());
@@ -321,7 +321,7 @@ export class ForensicScanner extends Item {
         if (R.type === "/datum/reagent/blood" && data?.bloodDNA && data.bloodType) blood.set(data.bloodDNA, data.bloodType);
       }
     }
-    const sleep = () => new Promise<void>((r) => globalProc.addTimer(r, 30));
+    const sleep = () => new Promise<void>((r) => globalProc.addTimer(r, 3000));
     let foundSomething = false;
     this.addLog(`<B>${stationTimestamp()}${getTimestamp()} - ${e(targetName)}</B>`, `**${stationTimestamp()}${getTimestamp()} - ${paperPlain(targetName)}**`, false);
     if (fingerprints.length) {
@@ -499,7 +499,7 @@ export class Rag extends GlassContainer {
       }
     } else if (this.loc === user) {
       user.visibleMessage(`${e(user.name)} starts to wipe down ${e(A.name)} with ${e(this.name)}!`, `<span class='notice'>You start to wipe down ${e(A.name)} with ${e(this.name)}...</span>`);
-      if (!(await user.doAfter(30, A))) return;
+      if (!(await user.doAfter(3000, A))) return;
       user.visibleMessage(`${e(user.name)} finishes wiping off ${e(A.name)}!`, `<span class='notice'>You finish wiping off ${e(A.name)}.</span>`);
       world.events.emit("cleanAct", A, CLEAN_MEDIUM);
     }

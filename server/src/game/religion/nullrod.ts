@@ -144,7 +144,7 @@ export class PossessedBlade extends NullRod {
     }
     user.toChat("You attempt to wake the spirit of the blade...");
     this.possessed = true;
-    const candidates = await pollGhostCandidates(`Do you want to play as the spirit of ${user.realName}'s blade?`, SpecialRole.PAI, { pollTime: 100, ignoreCategory: "possessed_blade" });
+    const candidates = await pollGhostCandidates(`Do you want to play as the spirit of ${user.realName}'s blade?`, SpecialRole.PAI, { pollTime: 10000, ignoreCategory: "possessed_blade" });
     if (!candidates.length) {
       user.toChat("The blade is dormant. Maybe you can try again later.");
       this.possessed = false;
@@ -236,7 +236,7 @@ export class TribalKnife extends NullRod {
   }
 
   process() {
-    this.slowdown = rand(-2, 2);
+    this.slowdown = rand(-2, 2) * 100;
   }
 }
 

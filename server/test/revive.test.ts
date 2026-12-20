@@ -128,7 +128,7 @@ test("revive, dead chat, dreams and bedsheets", async (t) => {
     const h = human(25, 5);
     const said: string[] = [];
     h.toChat = (m: string) => void said.push(m);
-    h.sleeping(6000);
+    h.sleeping(600000);
     assert.equal(h.stat, Stat.Unconscious);
     for (let i = 0; i < 200 && !said.some((m) => m.includes("you see")); i++) world.events.emit("handleDreams", h);
     assert.ok(said.some((m) => m.includes("<i>... you see ...</i>")));

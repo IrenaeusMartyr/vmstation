@@ -75,7 +75,7 @@ export class SacrificialAltar extends Structure {
 /** The healing fountain: a dose of god's blood, then it dries up for three minutes */
 export class HealingFountain extends Structure {
   override type = "/obj/structure/healingfountain";
-  timeBetweenUses = 1800;
+  timeBetweenUses = 180000;
   lastProcess = 0;
   override attackHand(user: Mob) {
     if (!(user instanceof Living)) return false;
@@ -98,7 +98,7 @@ export class Loom extends Structure {
   override type = "/obj/structure/loom";
   override async attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench")) {
-      await this.defaultUnfastenWrench(user, item, 5);
+      await this.defaultUnfastenWrench(user, item, 500);
       return true;
     }
     if (await this.weave(item, user)) return true;
@@ -214,7 +214,7 @@ export class SpiritBoard extends Structure {
     if (!LETTERS.includes(letter) || !m.adjacent(this) || this.nextUse > world.time) return;
     this.planchette = letter;
     log(LogCategory.Game, `${m.userkey} picked a letter on ${this.name}, which was "${letter}".`);
-    this.nextUse = world.time + rand(30, 50);
+    this.nextUse = world.time + rand(30, 50) * 100;
     this.lastuser = m.userkey;
     // the blind message is the same, because not everyone brings night vision to seances
     const msg = `<span class='notice'>The planchette slowly moves... and stops at the letter "${letter}".</span>`;
@@ -254,7 +254,7 @@ export class LifeCandle extends Structure {
   private pending = new Set<string>();
   mobType = "/mob/living/carbon/human";
   outfit: unknown = null;
-  respawnTime = 50;
+  respawnTime = 5000;
   respawnSound = "sound/magic/staff_animation.ogg";
   override attackHand(user: Mob) {
     if (!user.userkey) return false;

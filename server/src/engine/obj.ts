@@ -297,7 +297,7 @@ export class Obj extends Movable {
     this.objFlags |= BEING_SHOCKED;
     const powerBounced = power / 2;
     Obj.teslaZap(this, 3, powerBounced, teslaFlags, shockedTargets);
-    this.addTimer(() => this.resetShocked(), 10);
+    this.addTimer(() => this.resetShocked(), 1000);
   }
 
   /** tesla_buckle_check(): whoever is buckled to it takes the shock (only coils and rods call it) */
@@ -580,8 +580,8 @@ export class Obj extends Movable {
     return SUCCESSFUL_UNFASTEN;
   }
 
-  /** default_unfasten_wrench(): (un)secure it with a wrench over `time` deciseconds */
-  async defaultUnfastenWrench(user: Mob, I: Item, time = 20): Promise<number> {
+  /** default_unfasten_wrench(): (un)secure it with a wrench over `time` milliseconds */
+  async defaultUnfastenWrench(user: Mob, I: Item, time = 2000): Promise<number> {
     if (this.flags1 & NODECONSTRUCT_1 || !I.isTool("wrench")) return CANT_UNFASTEN;
     const can = this.canBeUnfastenWrench(user);
     if (!can || can === FAILED_UNFASTEN) return can;

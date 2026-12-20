@@ -260,7 +260,7 @@ addVerb({ name: "add_memory", label: "Add Note", category: "IC", run: async (p, 
   }
   const msg = typeof a.text === "string" ? a.text : await prompts.text(M, "Add Note", "", MAX_MESSAGE_LEN);
   if (!msg || !M.mind || world.time < (nextNote.get(M) ?? 0)) return;
-  nextNote.set(M, world.time + 50);
+  nextNote.set(M, world.time + 5000);
   M.mind.storeMemory(sanitize(msg.slice(0, MAX_MESSAGE_LEN - 1)));
 } });
 addVerb({ name: "colorooc", label: "Set Your OOC Color", category: "Preferences", available: (p) => p.checkRights(R_ADMIN), run: (p) => void colorOoc(p) });

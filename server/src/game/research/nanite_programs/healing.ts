@@ -16,8 +16,8 @@ import { NaniteProgram, registerProgram } from "../nanites";
 const BODYTEMP_NORMAL = 310.15;
 const TEMPERATURE_DAMAGE_COEFFICIENT = 1.5;
 const BLOOD_VOLUME_SAFE = 475;
-/** How long after death the nanites can still bring a host back, in deciseconds */
-const DEFIB_WINDOW = 1800;
+/** How long after death the nanites can still bring a host back, in milliseconds */
+const DEFIB_WINDOW = 180000;
 const MAX_REVIVE_DAMAGE = 180;
 
 /** Heals every damaged limb of one kind, or a simpler body as a whole */
@@ -137,7 +137,7 @@ class Defib extends NaniteProgram {
   override trigger() {
     if (!super.trigger()) return false;
     notifyGhostCloning(this.host, "Your heart is being defibrillated by nanites. Re-enter your corpse if you want to be revived!");
-    this.addTimer(() => this.charge(), 50);
+    this.addTimer(() => this.charge(), 5000);
     return true;
   }
   private checkRevivable(C: Carbon) {
@@ -152,7 +152,7 @@ class Defib extends NaniteProgram {
   }
   private charge() {
     this.host.playSound("sound/machines/defib_charge.ogg", 50, false);
-    this.addTimer(() => this.zap(), 30);
+    this.addTimer(() => this.zap(), 3000);
   }
   private zap() {
     const C = this.host;

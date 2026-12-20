@@ -33,8 +33,8 @@ import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 import type { CardDeck } from "../items/toys";
 
-const HOLODECK_CD = 25;
-const HOLODECK_DMG_CD = 500;
+const HOLODECK_CD = 2500;
+const HOLODECK_DMG_CD = 50000;
 /** holoitems do not burn */
 const HOLO_RESISTANCE = LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF;
 /** Vars that /DuplicateObject never copies */
@@ -248,7 +248,7 @@ export class HolodeckComputer extends Computer implements UIHost {
     if (on) {
       if (this.lastProgram && this.lastProgram !== this.offlineProgram) {
         const last = this.lastProgram;
-        this.addTimer(() => this.loadProgram(last, true), 25);
+        this.addTimer(() => this.loadProgram(last, true), 2500);
       }
       this.active = true;
     } else {
@@ -291,7 +291,7 @@ export class HolodeckComputer extends Computer implements UIHost {
     this.spawned = copyContentsTo(A, this.linked, true, !this.emagged);
     for (const S of this.spawned) if (S instanceof Machinery || S instanceof Structure) S.flags1 |= NODECONSTRUCT_1;
     this.effects = [];
-    this.addTimer(() => this.finishSpawn(), 30);
+    this.addTimer(() => this.finishSpawn(), 3000);
   }
   finishSpawn() {
     const added: Atom[] = [];
@@ -311,7 +311,7 @@ export class HolodeckComputer extends Computer implements UIHost {
   derez(O: Atom, silent = true, forced = false) {
     if (O && this.emagged && !this.stat && !forced) {
       if ((O instanceof Mob || O.loc instanceof Mob) && prob(50)) {
-        this.addTimer(() => this.derez(O, silent), 50);
+        this.addTimer(() => this.derez(O, silent), 5000);
         return;
       }
     }
@@ -443,7 +443,7 @@ export class Dodgeball extends BeachBall {
     this.playSound("sound/items/dodgeball.ogg", 50, true);
     hit.applyDamage(10, "stamina");
     if (prob(5)) {
-      hit.paralyze(60);
+      hit.paralyze(6000);
       this.visibleMessage(`<span class='danger'>${e(hit.name)} is knocked right off ${hit.gender === "female" ? "her" : hit.gender === "male" ? "his" : "their"} feet!</span>`);
     }
     return false;

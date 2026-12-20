@@ -64,13 +64,13 @@ export class TraitorMode extends GameMode {
   }
 
   override postSetup(): boolean {
-    for (const traitor of this.preTraitors) this.addTimer(() => traitor.addAntagDatum(this.newTraitorDatum(traitor)), rand(10, 100));
+    for (const traitor of this.preTraitors) this.addTimer(() => traitor.addAntagDatum(this.newTraitorDatum(traitor)), rand(10, 100) * 100);
     // Block latejoiners from getting exchange objectives
     if (!this.exchangeBlue) this.exchangeBlocked = true;
     super.postSetup();
     // Not ready until every traitor has their role
     this.gamemodeReady = false;
-    this.addTimer(() => (this.gamemodeReady = true), 101);
+    this.addTimer(() => (this.gamemodeReady = true), 10100);
     return true;
   }
 

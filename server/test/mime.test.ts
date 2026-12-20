@@ -12,7 +12,7 @@ test("mime", async () => {
   const { world } = await import("../src/engine/world");
   const S = await import("../src/game/spells/spell");
   await bootGame();
-  world.time = 100000;
+  world.time = 10000000;
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
   const mime = world.spawn<any>("/mob/living/carbon/human", floor);
@@ -43,7 +43,7 @@ test("mime", async () => {
   // The chair: conjured and sat in
   S.mindAddSpell(mime, S.createSpell(`${SPELL}/aoe_turf/conjure/mime_chair`));
   spell("aoe_turf/conjure/mime_chair").click(mime);
-  await passTime(0.5);
+  await passTime(50);
   assert.ok(mime.buckledTo?.isType("/obj/structure/chair/mime"), "sitting on nothing");
   mime.buckledTo.unbuckleMob(mime);
 

@@ -1640,7 +1640,7 @@
    "name": "xeno egg delivery",
    "icon": "icons/mob/alien.dmi",
    "iconState": "egg_growing",
-   "announcementTime": 1200
+   "announcementTime": 120000
   },
   "parent": "/obj/effect/spawner"
  },

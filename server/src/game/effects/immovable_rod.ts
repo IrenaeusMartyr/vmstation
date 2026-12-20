@@ -1,4 +1,4 @@
-// The immovable rod (modules/events/immovable_rod.dm): it flies straight across the z-level a tile every decisecond,
+// The immovable rod (modules/events/immovable_rod.dm): it flies straight across the z-level a tile every 100 ms,
 // smashing anything dense in its path and running people through, and is deleted once it reaches its destination or
 // leaves the level. An aimed rod heads for its target first. A Research Director can suplex it, and a rod-form wizard
 // is thrown out of it. The wizard's rod (rod_form.dm) carries its wizard, goes only so far, and bounces off antimagic.
@@ -48,8 +48,8 @@ export class ImmovableRod extends Effect {
     this.destination = pending?.end ?? null;
     this.specialTarget = pending?.aimedAt ?? null;
     const special = this.specialTarget?.getTurf();
-    if (special && special.z === this.zOriginal) this.walkTowards(this.specialTarget, 1);
-    else if (this.destination && this.destination.z === this.zOriginal) this.walkTowards(this.destination, 1);
+    if (special && special.z === this.zOriginal) this.walkTowards(this.specialTarget, 50);
+    else if (this.destination && this.destination.z === this.zOriginal) this.walkTowards(this.destination, 50);
   }
   /** Moved() */
   override afterMove(oldLoc: Atom | null, dir: number) {
@@ -61,7 +61,7 @@ export class ImmovableRod extends Effect {
   completeTrajectory() {
     this.specialTarget = null;
     this.destination = edgeTarget(this, this.dir);
-    this.walkTowards(this.destination, 1);
+    this.walkTowards(this.destination, 50);
   }
   override exAct() {}
 
@@ -102,7 +102,7 @@ export class ImmovableRod extends Effect {
     if (this.wizard) {
       user.visibleMessage(`<span class='boldwarning'>${e(this.name)} transforms into ${e(this.wizard.name)} as ${e(user.name)} suplexes them!</span>`, `<span class='warning'>As you grab ${e(this.name)}, it suddenly turns into ${e(this.wizard.name)} as you suplex them!</span>`);
       this.wizard.toChat(`<span class='boldwarning'>You're suddenly jolted out of rod-form as ${e(user.name)} somehow manages to grab you, slamming you into the ground!</span>`);
-      this.wizard.stun(60);
+      this.wizard.stun(6000);
       this.wizard.adjustBruteLoss(25);
       this.qdel();
     } else {

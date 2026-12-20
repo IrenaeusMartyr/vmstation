@@ -130,7 +130,7 @@ export class HumanRide extends LivingRide {
   }
   forceDismount(M: Living) {
     this.carrier.unbuckleMob(M);
-    M.paralyze(60);
+    M.paralyze(6000);
     const it = escapeHtml(this.carrier.name), them = Living.pronounThem(this.carrier);
     M.visibleMessage(`<span class='warning'>${it} pushes ${escapeHtml(M.name)} off of ${them}!</span>`, `<span class='warning'>${it} pushes you off of ${them}!</span>`);
   }
@@ -174,7 +174,7 @@ export class CyborgRide extends LivingRide {
     const it = escapeHtml(C.name);
     M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} is thrown clear of ${it}!</span>`, `<span class='warning'>You're thrown clear of ${it}!</span>`);
     M.throwAt(target, 14, 5, C);
-    M.paralyze(60);
+    M.paralyze(6000);
   }
 }
 

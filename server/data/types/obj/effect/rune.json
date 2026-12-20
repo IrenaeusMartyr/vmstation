@@ -14,7 +14,7 @@
    "invocation": "Aiy ele-mayo!",
    "reqCultists": 1,
    "runeInUse": false,
-   "scribeDelay": 40,
+   "scribeDelay": 4000,
    "scribeDamage": 0.1,
    "invokeDamage": 0,
    "reqKeyword": 0
@@ -32,7 +32,7 @@
    "pixelY": -32,
    "color": "#7D1717",
    "reqCultists": 3,
-   "scribeDelay": 100
+   "scribeDelay": 10000
   },
   "parent": "/obj/effect/rune"
  },
@@ -111,7 +111,7 @@
    "iconState": "rune_large",
    "pixelX": -32,
    "pixelY": -32,
-   "scribeDelay": 500,
+   "scribeDelay": 50000,
    "scribeDamage": 40.1,
    "used": false
   },

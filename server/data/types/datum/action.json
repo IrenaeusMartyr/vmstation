@@ -586,7 +586,7 @@
    "iconIcon": "icons/mob/actions/actions_animal.dmi",
    "backgroundIconState": "bg_clock",
    "buttonIconState": "coffer",
-   "cooldownTime": 50
+   "cooldownTime": 5000
   },
   "parent": "/datum/action/cooldown"
  },
@@ -596,7 +596,7 @@
    "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
    "buttonIconState": "cough",
    "desc": "Force the host you are following to cough with extra force, spreading your infection to those within two meters of your host even if your transmissibility is low.<br>Cooldown: 10 seconds",
-   "cooldownTime": 100
+   "cooldownTime": 10000
   },
   "parent": "/datum/action/cooldown"
  },
@@ -606,7 +606,7 @@
    "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
    "buttonIconState": "infect",
    "desc": "Cause the host you are following to excrete an infective substance from their pores, causing all objects touching their skin to transmit your infection to anyone who touches them for the next 30 seconds.<br>Cooldown: 40 seconds",
-   "cooldownTime": 400
+   "cooldownTime": 40000
   },
   "parent": "/datum/action/cooldown"
  },
@@ -616,7 +616,7 @@
    "iconIcon": "icons/mob/actions/actions_minor_antag.dmi",
    "buttonIconState": "sneeze",
    "desc": "Force the host you are following to sneeze with extra force, spreading your infection to any victims in a 4 meter cone in front of your host even if your transmissibility is low.<br>Cooldown: 20 seconds",
-   "cooldownTime": 200
+   "cooldownTime": 20000
   },
   "parent": "/datum/action/cooldown"
  },
@@ -627,7 +627,7 @@
    "iconIcon": "icons/mob/actions/actions_animal.dmi",
    "buttonIconState": "riot",
    "backgroundIconState": "bg_clock",
-   "cooldownTime": 80
+   "cooldownTime": 8000
   },
   "parent": "/datum/action/cooldown"
  },
@@ -637,7 +637,7 @@
    "checkFlags": 8,
    "buttonIconState": "vomit",
    "iconIcon": "icons/mob/animal.dmi",
-   "cooldownTime": 250
+   "cooldownTime": 25000
   },
   "parent": "/datum/action/cooldown"
  },

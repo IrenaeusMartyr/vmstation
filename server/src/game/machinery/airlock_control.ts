@@ -101,9 +101,9 @@ export abstract class EmbeddedController extends Machinery implements UIHost {
     const command = String(params.command ?? action);
     if (this.program) {
       this.program.receiveUserCommand(command);
-      this.addTimer(() => this.program?.process(), 5);
+      this.addTimer(() => this.program?.process(), 500);
     }
-    this.addTimer(() => updateUIs(this), 5);
+    this.addTimer(() => updateUIs(this), 500);
     return true;
   }
   override process(seconds: number) {

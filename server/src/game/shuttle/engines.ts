@@ -15,7 +15,7 @@ enum EngineState {
   Welded,
 }
 /** ENGINE_WELDTIME */
-const WELD_TIME = 200;
+const WELD_TIME = 20000;
 
 /** /obj/structure/shuttle/engine */
 export class ShuttleEngine extends Structure {
@@ -32,7 +32,7 @@ export class ShuttleEngine extends Structure {
     return super.canBeUnfastenWrench(user, silent);
   }
 
-  override async defaultUnfastenWrench(user: Mob, I: Item, time = 20): Promise<number> {
+  override async defaultUnfastenWrench(user: Mob, I: Item, time = 2000): Promise<number> {
     const result = await super.defaultUnfastenWrench(user, I, time);
     if (result === SUCCESSFUL_UNFASTEN) this.state = this.anchored ? EngineState.Wrenched : EngineState.Unwrenched;
     return result;

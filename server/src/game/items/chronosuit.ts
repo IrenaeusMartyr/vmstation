@@ -51,8 +51,8 @@ export class ChronoSuit extends Clothing {
   activating = false;
   activated = false;
   teleporting = false;
-  /** Deciseconds between toggles */
-  readonly cooldowntime = 50;
+  /** Milliseconds between toggles */
+  readonly cooldowntime = 5000;
   private cooldown = 0;
   /** phase_timer_id */
   private phaseTimer: TimerId | null = null;
@@ -128,8 +128,8 @@ export class ChronoSuit extends Clothing {
     this.phaseTimer = null;
   }
 
-  private nextPhase(fn: () => void, deciseconds: number): void {
-    this.phaseTimer = this.addTimer(fn, deciseconds, TimerFlag.Stoppable);
+  private nextPhase(fn: () => void, milliseconds: number): void {
+    this.phaseTimer = this.addTimer(fn, milliseconds, TimerFlag.Stoppable);
   }
 
   /** finish_chronowalk() */
@@ -173,21 +173,21 @@ export class ChronoSuit extends Clothing {
     }
     user.extinguish();
     for (const I of [user.getActiveHeld(), user.getInactiveHeld()]) if (I) this.holdFast(I);
-    user.changeNextMove(8 + phaseInDs);
+    user.changeNextMove(800 + phaseInDs);
     user.notransform = true;
     user.anchored = true;
     // Stunned for as long as the walk takes
     user.stunnedUntil = Infinity;
     user.updateMobility();
     user.color = CHRONO_BLUE;
-    this.nextPhase(() => this.phase2(user, toTurf, phaseInDs), 3);
+    this.nextPhase(() => this.phase2(user, toTurf, phaseInDs), 300);
   }
 
   /** phase_2(): fading out of time */
   private phase2(user: Human, toTurf: Turf, phaseInDs: number): void {
     if (!this.teleporting || !this.activated) return this.finishChronowalk(user, toTurf);
     user.alpha = 0;
-    this.nextPhase(() => this.phase3(user, toTurf, phaseInDs), 2);
+    this.nextPhase(() => this.phase3(user, toTurf, phaseInDs), 200);
   }
 
   /** phase_3(): across, slowly coming back */
@@ -203,7 +203,7 @@ export class ChronoSuit extends Clothing {
   private phase4(user: Human, toTurf: Turf): void {
     if (!this.teleporting || !this.activated) return this.finishChronowalk(user, toTurf);
     user.color = "#ffffff";
-    this.nextPhase(() => this.finishChronowalk(user, toTurf), 3);
+    this.nextPhase(() => this.finishChronowalk(user, toTurf), 300);
   }
 
   /** process(): once the view stops moving, walk to it */
@@ -277,7 +277,7 @@ export class ChronoSuit extends Clothing {
       if (user.slots.wear_suit === this) {
         if (hardLanding) {
           user.electrocuteAct(35, this, 1, true);
-          user.paralyze(200);
+          user.paralyze(20000);
         }
         if (!silent) {
           user.toChat("<br>root@ChronosuitMK4# chronowalk4 --stop<br>");
@@ -313,8 +313,8 @@ export class ChronosCam extends Effect {
   chronosuit: ChronoSuit | null = null;
   /** When the view last moved, plus the time it has to sit still before the walk */
   phaseTime = 0;
-  /** Deciseconds the view has to stay put */
-  readonly phaseTimeLength = 3;
+  /** Milliseconds the view has to stay put */
+  readonly phaseTimeLength = 300;
 
   override initialize(): void {
     super.initialize();

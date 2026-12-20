@@ -107,7 +107,7 @@ test("contractor", async () => {
   // Wait for the pod to land
   let pod: any = null;
   for (let i = 0; i < 80 && !pod; i++) {
-    await passTime(1);
+    await passTime(100);
     pod = [...world.instancesOf(ExtractionPod)].find((p: any) => p.loc && p.opened);
   }
   assert.ok(pod, "the extraction pod landed and opened");

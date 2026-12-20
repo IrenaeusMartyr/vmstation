@@ -318,7 +318,7 @@ export class MachineFrame extends Structure {
           const c = item as Stack;
           if (c.amount < 5) return user.toChat("<span class='warning'>You need five lengths of cable to wire the frame!</span>"), true;
           say("You start to add cables to the frame...");
-          if (!(await user.doAfter(20, this)) || this.frameState !== 1 || !c.use(5)) return true;
+          if (!(await user.doAfter(2000, this)) || this.frameState !== 1 || !c.use(5)) return true;
           say("You add cables to the frame.");
           this.frameState = 2;
           this.updateIcon();
@@ -326,7 +326,7 @@ export class MachineFrame extends Structure {
         }
         if (item.isTool("screwdriver") && !this.anchored) {
           user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} disassembles the frame.</span>`, "<span class='notice'>You start to disassemble the frame...</span>", "You hear banging and clanking.");
-          if (!(await item.useTool(this, user, 40, 50)) || this.frameState !== 1) return true;
+          if (!(await item.useTool(this, user, 4000, 50)) || this.frameState !== 1) return true;
           say("You disassemble the frame.");
           spawnStack("/obj/item/stack/sheet/metal", this.getTurf(), 5);
           this.qdel();
@@ -406,14 +406,14 @@ export class MachineFrame extends Structure {
   }
   async wrench(item: Item, user: Mob) {
     user.toChat(`<span class='notice'>You start ${this.anchored ? "un" : ""}securing ${escapeHtml(this.name)}...</span>`);
-    if (!(await item.useTool(this, user, 40, 75))) return;
+    if (!(await item.useTool(this, user, 4000, 75))) return;
     this.anchored = !this.anchored;
     user.toChat(`<span class='notice'>You ${this.anchored ? "" : "un"}secure ${escapeHtml(this.name)}.</span>`);
   }
   /** Original: the RPED dumps whatever fits, best parts first */
   rped(r: PartReplacer, user: Mob) {
     // The bluespace RPED works at range, with a beam to show for it
-    if (!user.adjacent(this)) beam(user, this, "rped_upgrade", "icons/effects/beam", 5);
+    if (!user.adjacent(this)) beam(user, this, "rped_upgrade", "icons/effects/beam", 500);
     const pool = [...r.contents].filter((c): c is Item => c instanceof Item).sort((a, b) => (Number(initial(b.type, "rating")) || 0) - (Number(initial(a.type, "rating")) || 0));
     let any = false;
     for (const path of Object.keys(this.req)) {
@@ -488,7 +488,7 @@ export class ComputerFrame extends Structure {
       case 0:
         if (item.isTool("wrench")) {
           say("You start wrenching the frame into place...");
-          if (!(await item.useTool(this, user, 20, 50)) || this.frameState !== 0) return true;
+          if (!(await item.useTool(this, user, 2000, 50)) || this.frameState !== 0) return true;
           say("You wrench the frame into place.");
           this.anchored = true;
           set(1);
@@ -496,7 +496,7 @@ export class ComputerFrame extends Structure {
         }
         if (item.isTool("welder")) {
           say("You start deconstructing the frame...");
-          if (!(await item.useTool(this, user, 20, 50)) || this.frameState !== 0) return true;
+          if (!(await item.useTool(this, user, 2000, 50)) || this.frameState !== 0) return true;
           say("You deconstruct the frame.");
           spawnStack("/obj/item/stack/sheet/metal", this.getTurf(), 5);
           this.qdel();
@@ -506,7 +506,7 @@ export class ComputerFrame extends Structure {
       case 1:
         if (item.isTool("wrench") && !this.circuit) {
           say("You start to unfasten the frame...");
-          if (!(await item.useTool(this, user, 20, 50))) return true;
+          if (!(await item.useTool(this, user, 2000, 50))) return true;
           say("You unfasten the frame.");
           this.anchored = false;
           set(0);
@@ -544,7 +544,7 @@ export class ComputerFrame extends Structure {
           const c = item as Stack;
           if (c.amount < 5) return user.toChat("<span class='warning'>You need five lengths of cable to wire the frame!</span>"), true;
           say("You start adding cables to the frame...");
-          if (!(await user.doAfter(20, this)) || this.frameState !== 2 || !c.use(5)) return true;
+          if (!(await user.doAfter(2000, this)) || this.frameState !== 2 || !c.use(5)) return true;
           say("You add cables to the frame.");
           set(3);
           return true;
@@ -562,7 +562,7 @@ export class ComputerFrame extends Structure {
           if (g.amount < 2) return user.toChat("<span class='warning'>You need two sheets of glass for this!</span>"), true;
           this.playSound("sound/items/deconstruct.ogg", 50, true);
           say("You start to put in the glass panel...");
-          if (!(await user.doAfter(20, this)) || this.frameState !== 3 || !g.use(2)) return true;
+          if (!(await user.doAfter(2000, this)) || this.frameState !== 3 || !g.use(2)) return true;
           say("You put in the glass panel.");
           set(4);
           return true;
@@ -698,7 +698,7 @@ export class PartReplacer extends Storage implements PartReplacerLike {
     if (!(T instanceof Machinery) || !T.circuit) return super.preAttack(T, user, params);
     if (user.adjacent(T)) {
       // no TK upgrading.
-      if (this.worksFromDistance) beam(user, T, "rped_upgrade", "icons/effects/beam", 5);
+      if (this.worksFromDistance) beam(user, T, "rped_upgrade", "icons/effects/beam", 500);
       T.exchangeParts(user, this);
       return false;
     }
@@ -709,7 +709,7 @@ export class PartReplacer extends Storage implements PartReplacerLike {
   override afterAttack(T: Atom, user: Mob, adjacent: boolean, params?: Record<string, unknown>) {
     if (adjacent || !(T instanceof Machinery) || !T.circuit) return super.afterAttack(T, user, adjacent, params);
     if (this.worksFromDistance) {
-      beam(user, T, "rped_upgrade", "icons/effects/beam", 5);
+      beam(user, T, "rped_upgrade", "icons/effects/beam", 500);
       T.exchangeParts(user, this);
       return;
     }

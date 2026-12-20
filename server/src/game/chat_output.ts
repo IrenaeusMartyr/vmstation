@@ -144,7 +144,7 @@ export function chatOutputOf(p: Player): ChatOutput {
 /** SSping: every three seconds a "pang" (or a "softPang" for whoever's idled three seconds) to every loaded chat */
 class PingSubsystem extends Subsystem {
   name = "Ping";
-  override wait = 30;
+  override wait = 3000;
   fire() {
     for (const C of world.clients()) {
       if (!C.connected) continue;

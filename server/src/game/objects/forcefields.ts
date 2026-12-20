@@ -15,8 +15,8 @@ import type { Bloodbath } from "./mines";
 export class Forcefield extends Effect {
   override type = "/obj/effect/forcefield";
   override density = true;
-  /** Deciseconds it lasts; 0 for a permanent one */
-  timeleft = 300;
+  /** Milliseconds it lasts; 0 for a permanent one */
+  timeleft = 30000;
 
   override initialize() {
     super.initialize();

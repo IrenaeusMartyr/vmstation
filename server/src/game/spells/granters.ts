@@ -41,7 +41,7 @@ export class Granter extends Book {
   /** turn_page() */
   async turnPage(user: Mob): Promise<boolean> {
     world.playSound(user.getTurf()!, pick(["sound/effects/pageturn1.ogg", "sound/effects/pageturn2.ogg", "sound/effects/pageturn3.ogg"]), 30, true);
-    if (await user.doAfter(50, user)) {
+    if (await user.doAfter(5000, user)) {
       user.toChat(this.remarks.length ? `<span class='notice'>${e(pick(this.remarks))}</span>` : "<span class='notice'>You keep reading...</span>");
       return true;
     }
@@ -78,7 +78,7 @@ export class Granter extends Book {
         return false;
       }
     }
-    if (await user.doAfter(50, user)) this.onReadingFinished(user);
+    if (await user.doAfter(5000, user)) this.onReadingFinished(user);
     this.reading = false;
     return true;
   }
@@ -204,7 +204,7 @@ class ForcewallBook extends SpellGranter {
     super.recoil(user);
     user.toChat("<span class='warning'>You suddenly feel very solid!</span>");
     if (user instanceof Living) {
-      user.stun(40);
+      user.stun(4000);
       petrify(user, 30);
     }
   }
@@ -217,7 +217,7 @@ class KnockBook extends SpellGranter {
   override recoil(user: Mob) {
     super.recoil(user);
     user.toChat("<span class='warning'>You're knocked down!</span>");
-    if (user instanceof Living) user.paralyze(40);
+    if (user instanceof Living) user.paralyze(4000);
   }
 }
 class BarnyardBook extends SpellGranter {

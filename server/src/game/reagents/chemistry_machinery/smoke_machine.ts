@@ -85,7 +85,7 @@ export class SmokeMachine extends Machinery implements UIHost {
       }
     }
     if (I.isTool("wrench")) {
-      return this.defaultUnfastenWrench(user, I, 40).then((r) => {
+      return this.defaultUnfastenWrench(user, I, 4000).then((r) => {
         this.on = false;
         return r ? true : super.attackBy(I, user, params);
       });

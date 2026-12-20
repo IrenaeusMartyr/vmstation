@@ -44,11 +44,11 @@ export class FuguExpand extends InnateAction {
     F.throwMessage = "is absorbed by the girth of the";
     F.retreatDistance = null;
     F.minimumDistance = 1;
-    F.moveToDelay = 6;
+    F.moveToDelay = 600;
     F.environmentSmash = ENVIRONMENT_SMASH_WALLS;
     F.mobSize = MOB_SIZE_LARGE;
-    F.speed = 1;
-    F.addTimer(() => F.deflate(), 100);
+    F.speed = 100;
+    F.addTimer(() => F.deflate(), 10000);
   }
 }
 
@@ -72,7 +72,7 @@ export class Fugu extends AsteroidMob {
   }
 
   override life(seconds: number) {
-    if (!this.wumbo) this.inflateCooldown = Math.max(this.inflateCooldown - 1, 0);
+    if (!this.wumbo) this.inflateCooldown = Math.max(this.inflateCooldown - 100, 0);
     if (this.target && this.aiStatus === AIStatus.On) this.E?.activate();
     super.life(seconds);
   }
@@ -101,8 +101,8 @@ export class Fugu extends AsteroidMob {
     this.throwMessage = "is avoided by the";
     this.retreatDistance = 9;
     this.minimumDistance = 9;
-    this.moveToDelay = 2;
-    this.inflateCooldown = 4;
+    this.moveToDelay = 200;
+    this.inflateCooldown = 400;
     this.environmentSmash = 0;
     this.mobSize = MOB_SIZE_SMALL;
     this.speed = 0;

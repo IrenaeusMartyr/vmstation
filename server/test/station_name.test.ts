@@ -60,7 +60,7 @@ test("station name", async () => {
   answer("Honk World");
   banner.attackSelf(cap);
   await settle();
-  await passTime(2);
+  await passTime(200);
   assert.equal(sn.stationName(), "Honk World");
   assert.equal(banner.name, "banner of Honk World");
   assert.ok(banner.used);

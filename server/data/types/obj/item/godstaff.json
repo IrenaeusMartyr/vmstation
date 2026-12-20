@@ -8,7 +8,7 @@
    "righthandFile": "icons/mob/inhands/weapons/staves_righthand.dmi",
    "conversionColor": "#ffffff",
    "staffcooldown": 0,
-   "staffwait": 30
+   "staffwait": 3000
   },
   "parent": "/obj/item"
  },

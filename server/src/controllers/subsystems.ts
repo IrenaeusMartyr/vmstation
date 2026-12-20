@@ -20,7 +20,7 @@ export const SStimer = Master.add(new TimerSubsystem());
 /** Moves mobs while their player holds a direction key. No prediction, server says where you are */
 class InputSubsystem extends Subsystem {
   override name = "input";
-  override wait = 0.5;
+  override wait = 50;
   override priority = 1;
   override fire() {
     const now = world.time;
@@ -37,7 +37,7 @@ class InputSubsystem extends Subsystem {
 
 class DoAfterSubsystem extends Subsystem {
   override name = "do_after";
-  override wait = 0.5;
+  override wait = 50;
   override priority = 2;
   override fire() {
     const now = world.time;
@@ -48,7 +48,7 @@ class DoAfterSubsystem extends Subsystem {
 /** SSthrowing (controllers/subsystem/throwing.dm): every tick, each throw in flight moves on */
 class ThrowingSubsystem extends Subsystem {
   override name = "throwing";
-  override wait = 0.5;
+  override wait = 50;
   override priority = 25;
   override fire() {
     for (const AM of [...world.flying]) {
@@ -78,7 +78,7 @@ class MachinesSubsystem extends ProcessingSubsystem {
   /** makepowernets(), registered by the power code */
   makePowernets: () => void = () => {};
   constructor() {
-    super("machines", 20, 40);
+    super("machines", 2000, 40);
   }
   override init() {
     this.makePowernets();
@@ -86,7 +86,7 @@ class MachinesSubsystem extends ProcessingSubsystem {
   }
   override fire() {
     for (const PN of [...this.powernets]) PN.reset();
-    const seconds = this.wait * 0.1;
+    const seconds = this.wait / 1000;
     // currentrun[currentrun.len], then len--: the newest machine goes first. On a grid that is short of power this is
     // who gets it, as each machine takes what those before it left
     const currentrun = [...this.processing];
@@ -112,16 +112,16 @@ class MachinesSubsystem extends ProcessingSubsystem {
 }
 export const SSmachines = Master.add(new MachinesSubsystem());
 /** SSobj: process() every two seconds (welders, cigarettes, burning things, smoke) */
-export const SSobj = Master.add(new ProcessingSubsystem("objects", 20, 41));
+export const SSobj = Master.add(new ProcessingSubsystem("objects", 2000, 41));
 /** SSprocessing: process() every second (datums that tick on their own, like internal affairs agents) */
-export const SSprocessing = Master.add(new ProcessingSubsystem("processing", 10, 43));
+export const SSprocessing = Master.add(new ProcessingSubsystem("processing", 1000, 43));
 /** Really fast stuff every 0.2s (beams, conveyor belts) */
-export const SSfastprocess = Master.add(new ProcessingSubsystem("fastprocess", 2, 42));
+export const SSfastprocess = Master.add(new ProcessingSubsystem("fastprocess", 200, 42));
 
 /** mobs Life() every 2 seconds */
 class MobsSubsystem extends Subsystem {
   override name = "mobs";
-  override wait = 20;
+  override wait = 2000;
   override priority = 30;
   override fire() {
     for (const m of [...world.mobs]) {
@@ -147,7 +147,7 @@ export const SSmobs = Master.add(new MobsSubsystem());
 /** Sends everyone their frame at the end of every tick. Runs LAST */
 class NetworkSubsystem extends Subsystem {
   override name = "network";
-  override wait = 0.5;
+  override wait = 50;
   override priority = 1000;
   override fire() {
     const clients = world.clients();

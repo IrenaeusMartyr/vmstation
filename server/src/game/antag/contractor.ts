@@ -184,7 +184,7 @@ export class SyndicateContract {
     const pointsToCheck = departmentBudgets.CAR ?? 0;
     departmentBudgets.CAR = pointsToCheck - Math.min(pointsToCheck, this.ransom);
     priorityAnnounce("One of your crew was captured by a rival organisation - we've needed to pay their ransom to bring them back. As is policy we've taken a portion of the station's funds to offset the overall cost.", "", "sound/ai/attention", null, "Nanotrasen Asset Protection");
-    await sleep(30);
+    await sleep(3000);
     if (this.status !== ContractStatus.Complete) return;
     const H = this.contract.owner?.current;
     const C = H instanceof Human ? H.getIdCard() : null;
@@ -205,19 +205,19 @@ export class SyndicateContract {
       M.confused += 10;
       M.blurEyes(5);
       M.toChat("<span class='warning'>You feel strange...</span>");
-      await sleep(60);
+      await sleep(6000);
       M.toChat("<span class='warning'>That pod did something to you...</span>");
       M.dizziness = Math.max(M.dizziness, 35);
-      await sleep(65);
+      await sleep(6500);
       M.toChat("<span class='warning'>Your head pounds... It feels like it's going to burst out your skull!</span>");
       M.flashAct();
       M.confused += 20;
       M.blurEyes(3);
-      await sleep(30);
+      await sleep(3000);
       M.toChat("<span class='warning'>Your head pounds...</span>");
-      await sleep(100);
+      await sleep(10000);
       M.flashAct();
-      M.unconscious(200);
+      M.unconscious(20000);
       M.toChat("<span class='reallybig hypnophrase'>A million voices echo in your head... <i>\"Your mind held many valuable secrets - we thank you for providing them. Your value is expended, and you will be ransomed back to your station. We always get paid, so it's only a matter of time before we ship you back...\"</i></span>");
       M.blurEyes(10);
       M.dizziness = Math.max(M.dizziness, 15);
@@ -320,7 +320,7 @@ class ContractorPartnerItem extends ContractorItem {
   override async handlePurchase(hub: ContractorHub, user: Living): Promise<boolean> {
     if (!(await super.handlePurchase(hub, user))) return false;
     user.toChat("<span class='notice'>The uplink vibrates quietly, connecting to nearby agents...</span>");
-    const candidates = await pollGhostCandidates(`Do you want to play as the Contractor Support Unit for ${user.realName}?`, SpecialRole.PAI, { pollTime: 100, ignoreCategory: "contractor_support" });
+    const candidates = await pollGhostCandidates(`Do you want to play as the Contractor Support Unit for ${user.realName}?`, SpecialRole.PAI, { pollTime: 10000, ignoreCategory: "contractor_support" });
     if (candidates.length) {
       this.spawnContractorPartner(user, pick(candidates));
       return true;

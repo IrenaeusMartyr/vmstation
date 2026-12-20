@@ -29,7 +29,7 @@ import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../inves
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const CARDINALS = [1, 2, 4, 8];
-/** world.time in deciseconds */
+/** world.time in milliseconds */
 const now = () => world.time;
 
 export class HydroTray extends Machinery {
@@ -50,7 +50,7 @@ export class HydroTray extends Machinery {
   plantHealth = 0;
   lastproduce = 0;
   lastcycle = 0;
-  cycledelay = 200;
+  cycledelay = 20000;
   harvest = 0;
   myseed: Seed | null = null;
   rating = 1;
@@ -305,7 +305,7 @@ export class HydroTray extends Machinery {
     this.addTimer(() => {
       this.updateIcon();
       this.visibleMessage(`<span class='warning'>${e(old)} suddenly mutates into ${e(this.myseed?.plantname ?? "something")}!</span>`);
-    }, 5);
+    }, 500);
   }
   /** mutateweed(): mutagen on a weedy tray gives a strange weed */
   mutateweed(user: Mob | null) {
@@ -322,7 +322,7 @@ export class HydroTray extends Machinery {
       this.addTimer(() => {
         this.updateIcon();
         this.visibleMessage(`<span class='warning'>The mutated weeds in ${e(this.name)} spawn some ${e(this.myseed?.plantname ?? "weeds")}!</span>`);
-      }, 5);
+      }, 500);
     } else user?.toChat(`<span class='warning'>The few weeds in ${e(this.name)} seem to react, but only for a moment...</span>`);
   }
   plantdies() {
@@ -587,7 +587,7 @@ export class HydroTray extends Machinery {
   async dig(O: Item, user: Mob) {
     if (!this.myseed && !this.weedlevel) return void user.toChat(`<span class='warning'>${e(this.name)} doesn't have any plants or weeds!</span>`);
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts digging out ${e(this.name)}'s plants...</span>`, `<span class='notice'>You start digging out ${e(this.name)}'s plants...</span>`);
-    const ok = await O.useTool(this, user, 50, 50);
+    const ok = await O.useTool(this, user, 5000, 50);
     if (!ok && (this.myseed || this.weedlevel)) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)} digs out the plants in ${e(this.name)}!</span>`, `<span class='notice'>You dig out all of ${e(this.name)}'s plants!</span>`);
     if (this.myseed) {

@@ -107,7 +107,7 @@ export class DualSaber extends TwoHanded {
     for (const dir of [1, 2, 4, 8, 4, 2, 1, 2, 4, 8, 4, 2]) {
       user.dir = dir;
       if (dir === 8) user.emote("flip");
-      await sleep(1);
+      await sleep(100);
     }
   }
 
@@ -474,7 +474,7 @@ export class BoStaff extends TwoHanded {
     addFingerprint(this, user);
     if (user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
       user.toChat(`<span class='warning'>You club yourself over the head with ${e(this.name)}.</span>`);
-      user.paralyze(60);
+      user.paralyze(6000);
       if (user instanceof Human) user.applyDamage(2 * this.force, "brute", "head");
       else if (user instanceof Carbon) takeBodypartDamage(user, 2 * this.force);
       else user.adjustBruteLoss(2 * this.force);
@@ -497,13 +497,13 @@ export class BoStaff extends TwoHanded {
     H.adjustStaminaLoss(rand(13, 20));
     if (prob(10)) {
       H.visibleMessage(`<span class='warning'>${e(H.name)} collapses!</span>`, "<span class='userdanger'>Your legs give out!</span>");
-      H.paralyze(80);
+      H.paralyze(8000);
     }
     if (H.getStaminaLoss() && H.sleepingUntil <= world.time) {
       const totalHealth = H.health - H.getStaminaLoss();
       if (totalHealth <= HEALTH_THRESHOLD_CRIT && !H.stat) {
         H.visibleMessage(`<span class='warning'>${e(user.name)} delivers a heavy hit to ${e(H.name)}'s head, knocking ${pThem(H)} out cold!</span>`, `<span class='userdanger'>${e(user.name)} knocks you unconscious!</span>`);
-        H.setSleeping(600);
+        H.setSleeping(60000);
         H.adjustOrganLoss("brain", 15, 150);
       }
     }

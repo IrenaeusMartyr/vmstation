@@ -145,8 +145,8 @@
    "sentienceType": 4,
    "baseHealthAdd": 5,
    "baseDamageAdd": 1,
-   "baseSpeedAdd": 1,
-   "baseCooldownAdd": 10
+   "baseSpeedAdd": 100,
+   "baseCooldownAdd": 1000
   },
   "parent": "/obj/item/slimepotion/slime/sentience"
  },

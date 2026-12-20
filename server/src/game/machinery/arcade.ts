@@ -85,8 +85,8 @@ const GAME_ODDS: Record<string, number> = {
   "/obj/item/circuitboard/computer/arcade/amputation": 2,
 };
 
-/** A deciseconds' wait, as sleep() */
-const sleep = (A: Atom, ds: number) => new Promise<void>((resolve) => A.addTimer(resolve, ds));
+/** A wait in milliseconds, as sleep() */
+const sleep = (A: Atom, ms: number) => new Promise<void>((resolve) => A.addTimer(resolve, ms));
 
 /** /obj/machinery/computer/arcade */
 export class Arcade extends Computer implements UIHost {
@@ -224,7 +224,7 @@ export class BattleArcade extends Arcade {
         this.sfx("hit");
         this.updateUIs();
         if (this.turtle > 0) this.turtle--;
-        await sleep(this, 10);
+        await sleep(this, 1000);
         this.enemyHp -= attackamt;
         await this.arcadeAction(user);
       } else if (action === "heal") {
@@ -235,7 +235,7 @@ export class BattleArcade extends Arcade {
         this.sfx("heal");
         this.updateUIs();
         this.turtle++;
-        await sleep(this, 10);
+        await sleep(this, 1000);
         this.playerMp -= pointamt;
         this.playerHp += healamt;
         this.blocked = true;
@@ -249,7 +249,7 @@ export class BattleArcade extends Arcade {
         this.playerMp += chargeamt;
         if (this.turtle > 0) this.turtle--;
         this.updateUIs();
-        await sleep(this, 10);
+        await sleep(this, 1000);
         await this.arcadeAction(user);
       }
     }
@@ -305,7 +305,7 @@ export class BattleArcade extends Arcade {
       this.updateUIs();
       if (this.playerMp <= 0) {
         this.gameover = true;
-        await sleep(this, 10);
+        await sleep(this, 1000);
         this.temp = "You have been drained! GAME OVER";
         this.sfx("lose");
         if (this.objFlags & EMAGGED && user instanceof Living) user.gib();
@@ -628,10 +628,10 @@ export class OrionTrail extends Arcade {
               this.playSound("sound/effects/supermatter.ogg", 100, true);
               this.say(`A miniature black hole suddenly appears in front of ${this.name}, devouring ${usr.name} alive!`);
               // you can't run :^)
-              if (usr instanceof Living) usr.stun(200, true);
+              if (usr instanceof Living) usr.stun(20000, true);
               const S = world.spawn<Atom>("/obj/singularity/academy", usr.loc);
-              this.addTimer(() => this.say(`${S.name} winks out, just as suddenly as it appeared.`), 50);
-              S.addTimer(() => S.qdel(), 50);
+              this.addTimer(() => this.say(`${S.name} winks out, just as suddenly as it appeared.`), 5000);
+              S.addTimer(() => S.qdel(), 5000);
             }
           } else {
             this.event = null;
@@ -803,20 +803,20 @@ export class OrionTrail extends Arcade {
         if (severity === 1) usr.toChat("<span class='userdanger'>You suddenly feel slightly nauseated.</span>");
         if (severity === 2) {
           usr.toChat("<span class='userdanger'>You suddenly feel extremely nauseated and hunch over until it passes.</span>");
-          if (usr instanceof Living) usr.stun(60);
+          if (usr instanceof Living) usr.stun(6000);
         }
         // you didn't pray hard enough
         if (severity >= 3) {
           usr.toChat("<span class='warning'>An overpowering wave of nausea consumes over you. You hunch over, your stomach's contents preparing for a spectacular exit.</span>");
-          if (usr instanceof Living) usr.stun(100);
-          await sleep(this, 30);
+          if (usr instanceof Living) usr.stun(10000);
+          await sleep(this, 3000);
           M.vomit?.(10, false, true, 5);
         }
         break;
       }
       case OrionEvent.Flux:
         if (prob(75)) {
-          if (usr instanceof Living) usr.paralyze(60);
+          if (usr instanceof Living) usr.paralyze(6000);
           this.say(`A sudden gust of powerful wind slams ${usr.name} into the floor!`);
           if (usr instanceof Living) usr.takeBodypartDamage(25);
           this.playSound("sound/weapons/genhit.ogg", 100, true);
@@ -829,7 +829,7 @@ export class OrionTrail extends Arcade {
           for (const F of this.orange1()) if (F.isType("/turf/open/floor")) F.scrapeAway();
           this.say(`Something slams into the floor around ${this.name}, exposing it to space!`);
           if (this.hull) {
-            await sleep(this, 10);
+            await sleep(this, 1000);
             this.say(`A new floor suddenly appears around ${this.name}. What the hell?`);
             this.playSound("sound/weapons/genhit.ogg", 100, true);
             for (const T of this.orange1()) if (T.isType("/turf/open/space")) T.placeOnTop("/turf/open/floor/plating");
@@ -847,7 +847,7 @@ export class OrionTrail extends Arcade {
         this.food = rand(10, 80) / rand(1, 2);
         this.fuel = rand(10, 60) / rand(1, 2);
         if (this.electronics) {
-          await sleep(this, 10);
+          await sleep(this, 1000);
           if (oldfuel > this.fuel && oldfood > this.food) this.audibleMessage(`<span class='danger'>${e(this.name)} lets out a somehow reassuring chime.</span>`);
           else if (oldfuel < this.fuel || oldfood < this.food) this.audibleMessage(`<span class='danger'>${e(this.name)} lets out a somehow ominous chime.</span>`);
           this.food = oldfood;
@@ -1154,13 +1154,13 @@ export class OrionShip extends Item {
     this.visibleMessage(`<span class='notice'>${e(this.name)} softly beeps and whirs to life!</span>`);
     this.playSound("sound/machines/defib_SaftyOn.ogg", 25, true);
     this.say(`This is ship ID #${rand(1, 1000)} to Orion Port Authority. We're coming in for landing, over.`);
-    await sleep(this, 20);
+    await sleep(this, 2000);
     this.visibleMessage(`<span class='warning'>${e(this.name)} begins to vibrate...</span>`);
     this.say("Uh, Port? Having some issues with our reactor, could you check it out? Over.");
-    await sleep(this, 30);
+    await sleep(this, 3000);
     this.say("Oh, God! Code Eight! CODE EIGHT! IT'S GONNA BL-");
     this.playSound("sound/machines/buzz-sigh.ogg", 25, true);
-    await sleep(this, 3.6);
+    await sleep(this, 360);
     this.visibleMessage(`<span class='userdanger'>${e(this.name)} explodes!</span>`);
     explosion(this.getTurf(), 2, 4, 8, null, true, false, 16);
     this.qdel();
@@ -1183,7 +1183,7 @@ class AmputationArcade extends Arcade {
     const cUser = user;
     if (!cUser.getBodypart("l_arm") && !cUser.getBodypart("r_arm")) return;
     cUser.toChat("<span class='warning'>You move your hand towards the machine, and begin to hesitate as a bloodied guillotine emerges from inside of it...</span>");
-    if (await cUser.doAfter(50, this)) {
+    if (await cUser.doAfter(5000, this)) {
       cUser.toChat("<span class='userdanger'>The guillotine drops on your arm, and the machine sucks it in!</span>");
       this.playSound("sound/weapons/slice.ogg", 25, true, -1);
       let whichHand = "l_arm";

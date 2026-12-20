@@ -27,7 +27,7 @@ export class Timestop extends Effect {
   immune = new Set<Atom>();
   target: Atom | null = null;
   freezerange = 2;
-  duration = 140;
+  duration = 14000;
   chronofield: Chronofield | null = null;
   checkAntiMagic = false;
   checkHoly = false;
@@ -133,7 +133,7 @@ export class Chronofield extends AdvancedField {
   }
 
   override process() {
-    for (const m of this.frozenMobs) m.stun(20, true);
+    for (const m of this.frozenMobs) m.stun(2000, true);
     super.process();
   }
 
@@ -144,7 +144,7 @@ export class Chronofield extends AdvancedField {
 
   private freezeMob(L: Living) {
     this.frozenMobs.add(L);
-    L.stun(20, true);
+    L.stun(2000, true);
     // Stops them mid-path, even the stun immune
     L.walk(0);
     if (L instanceof SimpleAnimal) L.toggleAi(AIStatus.Off);
@@ -164,7 +164,7 @@ const NEGATIVE_ZONE = colourMatrix([-1, 0, 0, 0, 0, -1, 0, 0, 0, 0, -1, 0, 0, 0,
 export class WizardTimestop extends Timestop {
   override type = "/obj/effect/timestop/wizard";
   override checkAntiMagic = true;
-  override duration = 100;
+  override duration = 10000;
 }
 
 /** Is this atom frozen in time */

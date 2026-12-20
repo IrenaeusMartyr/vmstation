@@ -346,7 +346,7 @@ export class Valve extends BinaryComponent {
     this.addTimer(() => {
       this.toggle(user);
       this.switching = false;
-    }, 10);
+    }, 1000);
   }
   /** reconcile_air(): an open valve joins the pipelines on both sides */
   override reconcileLinks(PL: Pipeline[]) {
@@ -475,7 +475,7 @@ export class DualPortVent extends BinaryComponent {
     if ("set_input_pressure" in d) this.inputPressureMin = clamp(n(d.set_input_pressure), 0, ONE_ATMOSPHERE * 50);
     if ("set_output_pressure" in d) this.outputPressureMax = clamp(n(d.set_output_pressure), 0, ONE_ATMOSPHERE * 50);
     if ("set_external_pressure" in d) this.externalPressureBound = clamp(n(d.set_external_pressure), 0, ONE_ATMOSPHERE * 50);
-    this.addTimer(() => this.broadcastStatus(), 2);
+    this.addTimer(() => this.broadcastStatus(), 200);
     if (!("status" in d)) this.updateIcon();
   }
 }

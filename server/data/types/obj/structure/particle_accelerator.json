@@ -51,7 +51,7 @@
    "desc": "This launches the Alpha particles, might not want to stand near this end.",
    "icon": "icons/obj/machines/particle_accelerator.dmi",
    "iconState": "none",
-   "fireDelay": 50,
+   "fireDelay": 5000,
    "lastShot": 0
   },
   "parent": "/obj/structure/particle_accelerator"

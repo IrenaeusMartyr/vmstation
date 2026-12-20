@@ -100,11 +100,11 @@ class Concussion extends BrainTrauma {
         break;
       case 10:
         o.toChat("<span class='notice'>You forget for a moment what you were doing.</span>");
-        o.stun(20);
+        o.stun(2000);
         break;
       case 11:
         o.toChat("<span class='warning'>You faint.</span>");
-        o.unconscious(80);
+        o.unconscious(8000);
         break;
     }
   }
@@ -137,7 +137,7 @@ class MuscleWeakness extends BrainTrauma {
     const I = o.getActiveHeld();
     if (prob(fallChance) && !o.lying) {
       o.toChat("<span class='warning'>Your leg gives out!</span>");
-      o.paralyze(35);
+      o.paralyze(3500);
     } else if (I) {
       const dropChance = 1 + I.wClass;
       if (prob(dropChance) && o.dropItem(I)) o.toChat(`<span class='warning'>You drop ${e(I.name)}!</span>`);
@@ -166,10 +166,10 @@ class NervousCough extends BrainTrauma {
     if (prob(5)) {
       // The original's span has notice='warning' in place of class
       o.toChat(`<span notice='warning'>${pick(["You have a coughing fit!", "You can't stop coughing!"])}</span>`);
-      o.immobilize(20);
+      o.immobilize(2000);
       o.emote("cough", false);
-      o.addTimer(() => o.emote("cough", false), 6);
-      o.addTimer(() => o.emote("cough", false), 12);
+      o.addTimer(() => o.emote("cough", false), 600);
+      o.addTimer(() => o.emote("cough", false), 1200);
     }
     o.emote("cough", false);
   }
@@ -308,7 +308,7 @@ export class Phobia extends BrainTrauma {
     // is_blind()
     if (o.eyeBlind || o.hasTrait(Trait.Blind)) return;
     if (world.time <= this.nextCheck || world.time <= this.nextScare) return;
-    this.nextCheck = world.time + 50;
+    this.nextCheck = world.time + 5000;
     const seen = world.view(o, 7);
     if (this.triggerObjs?.length) {
       for (const O of seen) {
@@ -345,7 +345,7 @@ export class Phobia extends BrainTrauma {
       const reg = triggerRegex(word);
       if (!reg.test(hearing.raw)) continue;
       // To react after the chat message
-      this.addTimer(() => this.freakOut(null, word), 10);
+      this.addTimer(() => this.freakOut(null, word), 1000);
       this.heardTrigger = reg;
       break;
     }
@@ -373,7 +373,7 @@ export class Phobia extends BrainTrauma {
   /** freak_out() */
   private freakOut(reason: Atom | null, triggerWord?: string) {
     const o = this.owner!;
-    this.nextScare = world.time + 120;
+    this.nextScare = world.time + 12000;
     if (o.stat === Stat.Dead) return;
     const message = pick(["spooks you to the bone", "shakes you up", "terrifies you", "sends you into a panic", "sends chills down your spine"]);
     if (reason) o.toChat(`<span class='userdanger'>Seeing ${e(reason.name)} ${message}!</span>`);
@@ -382,7 +382,7 @@ export class Phobia extends BrainTrauma {
     switch (rand(1, 4)) {
       case 1:
         o.toChat("<span class='warning'>You are paralyzed with fear!</span>");
-        o.stun(70);
+        o.stun(7000);
         o.jitter(8);
         break;
       case 2:

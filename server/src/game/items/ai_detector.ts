@@ -66,7 +66,7 @@ export class AIDetector extends Multitool {
   override type = "/obj/item/multitool/ai_detect";
   trackCooldown = 0;
   /** How often it checks for proximity */
-  trackDelay = 10;
+  trackDelay = 1000;
   detectState = Proximity.None;
   /** Glows red when inside */
   rangealert = 8;

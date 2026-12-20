@@ -6,7 +6,7 @@ import { AbstractEffect } from "../effects/effects";
 /** RIPPLE_LAYER */
 const RIPPLE_LAYER = 5.1;
 /** How often the fade-in steps its alpha up (the original tweens it on the client) */
-const FADE_STEP = 5;
+const FADE_STEP = 500;
 
 export class Ripple extends AbstractEffect {
   override type = "/obj/effect/abstract/ripple";
@@ -24,7 +24,7 @@ export class Ripple extends AbstractEffect {
     this.alpha = 0;
   }
 
-  /** animate(alpha = 255, time = timeLeft), then the icon's own animation stopped after 8 deciseconds */
+  /** animate(alpha = 255, time = timeLeft), then the icon's own animation stopped after 800 ms */
   startFade(timeLeft: number) {
     if (timeLeft <= 0) this.alpha = 255;
     for (let t = FADE_STEP; t < timeLeft + FADE_STEP; t += FADE_STEP) {
@@ -35,7 +35,7 @@ export class Ripple extends AbstractEffect {
     }
     this.addTimer(() => {
       this.iconState = "medi_holo_no_anim";
-    }, 8);
+    }, 800);
   }
 }
 

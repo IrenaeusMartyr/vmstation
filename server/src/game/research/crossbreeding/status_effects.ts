@@ -28,7 +28,7 @@ const MOVESPEED_ID_TARFOOT = "TARFOOT";
 
 defineStatus({
   id: "rainbow_protection",
-  duration: 100,
+  duration: 10000,
   alert: "rainbow_protection",
   apply: (s) => {
     s.owner.traits.add(Trait.Godmode);
@@ -47,7 +47,7 @@ defineStatus({
 
 defineStatus({
   id: "slimeskin",
-  duration: 300,
+  duration: 30000,
   alert: "slimeskin",
   apply: (s) => {
     s.data.originalcolor = s.owner.color;
@@ -179,7 +179,7 @@ defineStatus({
 
 defineStatus({
   id: "bloodchill",
-  duration: 100,
+  duration: 10000,
   alert: "bloodchill",
   apply: (s) => void s.owner.addMovespeedModifier("bloodchilled", 3),
   tick: (s) => {
@@ -190,7 +190,7 @@ defineStatus({
 
 defineStatus({
   id: "bonechill",
-  duration: 80,
+  duration: 8000,
   alert: "bonechill",
   apply: (s) => void s.owner.addMovespeedModifier("bonechilled", 3),
   tick: (s) => {
@@ -215,7 +215,7 @@ defineStatus({
 defineStatus({
   id: "firecookie",
   statusType: "replace",
-  duration: 100,
+  duration: 10000,
   apply: (s) => {
     s.owner.traits.add(Trait.ResistCold, "firecookie");
     s.owner.adjustBodytemperature(110);
@@ -226,11 +226,11 @@ defineStatus({
 defineStatus({
   id: "watercookie",
   statusType: "replace",
-  duration: 100,
+  duration: 10000,
   apply: (s) => void s.owner.traits.add(Trait.NoSlipWater, "watercookie"),
   tick: (s) => {
     const U = s.owner.getTurf();
-    if (U) for (const T of world.turfsInRange(U, 1)) if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 10, 5);
+    if (U) for (const T of world.turfsInRange(U, 1)) if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 1000, 500);
   },
   remove: (s) => void s.owner.traits.delete(Trait.NoSlipWater, "watercookie"),
 });
@@ -238,7 +238,7 @@ defineStatus({
 defineStatus({
   id: "metalcookie",
   statusType: "replace",
-  duration: 100,
+  duration: 10000,
   apply: (s) => {
     if (s.owner instanceof Human) s.owner.physiology.bruteMod *= 0.9;
   },
@@ -250,7 +250,7 @@ defineStatus({
 defineStatus({
   id: "sparkcookie",
   statusType: "replace",
-  duration: 300,
+  duration: 30000,
   apply: (s) => {
     if (s.owner instanceof Human) {
       s.data.originalCoeff = s.owner.physiology.siemensCoeff;
@@ -266,7 +266,7 @@ defineStatus({
 defineStatus({
   id: "toxincookie",
   statusType: "replace",
-  duration: 600,
+  duration: 60000,
   apply: (s) => void s.owner.traits.add(Trait.ToxinLover, "toxincookie"),
   remove: (s) => void s.owner.traits.delete(Trait.ToxinLover, "toxincookie"),
 });
@@ -279,7 +279,7 @@ defineStatus({
 defineStatus({
   id: "timecookie",
   statusType: "replace",
-  duration: 600,
+  duration: 60000,
   apply: (s) => {
     if (s.owner instanceof Human) s.data.duration = -1;
   },
@@ -288,7 +288,7 @@ defineStatus({
 defineStatus({
   id: "lovecookie",
   statusType: "replace",
-  duration: 300,
+  duration: 30000,
   tick: (s) => {
     if (s.owner.stat !== Stat.Conscious) return;
     if (s.owner instanceof Carbon && s.owner.handcuffed) return;
@@ -305,7 +305,7 @@ defineStatus({
 defineStatus({
   id: "tarcookie",
   statusType: "replace",
-  duration: 100,
+  duration: 10000,
   tick: (s) => {
     const U = s.owner.getTurf();
     if (U) for (const L of [...world.inRange(U, 1)]) if (L instanceof Human && L !== s.owner) applyStatus(L, "tarfoot");
@@ -315,7 +315,7 @@ defineStatus({
 defineStatus({
   id: "tarfoot",
   statusType: "replace",
-  duration: 30,
+  duration: 3000,
   apply: (s) => void s.owner.addMovespeedModifier(MOVESPEED_ID_TARFOOT, 0.5, ON_FOOT),
   remove: (s) => s.owner.removeMovespeedModifier(MOVESPEED_ID_TARFOOT),
 });
@@ -325,7 +325,7 @@ const spooked = new Set<Living>();
 defineStatus({
   id: "spookcookie",
   statusType: "replace",
-  duration: 300,
+  duration: 30000,
   apply: (s) => {
     spooked.add(s.owner);
     s.owner.changed();
@@ -345,7 +345,7 @@ game.viewerAppearance = (viewer, target, ap) => {
 defineStatus({
   id: "peacecookie",
   statusType: "replace",
-  duration: 100,
+  duration: 10000,
   tick: (s) => {
     const U = s.owner.getTurf();
     if (U) for (const L of [...world.inRange(U, 1)]) if (L instanceof Living) applyStatus(L, "plur");
@@ -355,7 +355,7 @@ defineStatus({
 defineStatus({
   id: "plur",
   statusType: "replace",
-  duration: 30,
+  duration: 3000,
   apply: (s) => void s.owner.traits.add(Trait.Pacifism, "peacecookie"),
   remove: (s) => void s.owner.traits.delete(Trait.Pacifism, "peacecookie"),
 });
@@ -363,7 +363,7 @@ defineStatus({
 defineStatus({
   id: "adamantinecookie",
   statusType: "replace",
-  duration: 100,
+  duration: 10000,
   apply: (s) => {
     if (s.owner instanceof Human) s.owner.physiology.burnMod *= 0.9;
   },
@@ -374,8 +374,8 @@ defineStatus({
 
 // ---- the stabilized extracts' helpers ----
 
-defineStatus({ id: "stabilizedbluespacecooldown", duration: 1200 });
-defineStatus({ id: "brokenpeace", duration: 1200 });
+defineStatus({ id: "stabilizedbluespacecooldown", duration: 120000 });
+defineStatus({ id: "brokenpeace", duration: 120000 });
 
 /** pinkdamagetracker: the damage a creature at peace with a stabilized pink extract's holder has taken */
 defineStatus({

@@ -170,7 +170,7 @@ class FalseArmbladeSting extends ChangelingSting {
     target.putInHands(blade);
     target.visibleMessage(`<span class='warning'>A grotesque blade forms around ${e(target.name)}'s arm!</span>`, "<span class='userdanger'>Your arm twists and mutates, transforming into a horrific monstrosity!</span>", "<span class='italics'>You hear organic matter ripping and tearing!</span>");
     target.playSound("sound/effects/blobattack.ogg", 30, true);
-    target.addTimer(() => this.removeFake(target, blade), 600);
+    target.addTimer(() => this.removeFake(target, blade), 60000);
     return true;
   }
 
@@ -260,7 +260,7 @@ class HallucinationSting extends ChangelingSting {
     logSting(user, target, "LSD sting");
     target.addTimer(() => {
       target.hallucination = Math.max(90, target.hallucination);
-    }, rand(300, 600));
+    }, rand(300, 600) * 100);
     return true;
   }
 }

@@ -227,7 +227,7 @@ export class SimpleAnimal extends Living {
   makeBabies(): SimpleAnimal | null {
     const species = typePath(this.animalSpecies);
     if (this.gender !== "female" || this.stat || this.nextScanTime > world.time || !this.childtype || !species || !currentRoundState().roundInProgress()) return null;
-    this.nextScanTime = world.time + 400;
+    this.nextScanTime = world.time + 40000;
     const alone = true;
     let partner: Mob | null = null;
     const children = 0;
@@ -323,7 +323,7 @@ export class SimpleAnimal extends Living {
   }
 
   /** speed: added to the movement delay */
-  speed = 1;
+  speed = 100;
   override movementDelay() {
     return super.movementDelay() + this.speed;
   }
@@ -504,7 +504,7 @@ export class SimpleAnimal extends Living {
   attackedSound = "punch";
   override attackHand(user: Mob) {
     if (!(user instanceof Living)) return false;
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     switch (user.intent) {
       case Intent.Help:
         if (this.health > 0) {
@@ -675,8 +675,8 @@ export class SimpleAnimal extends Living {
 /** Set by combat/weapons.ts, so simple animals can shoot without importing the gun code */
 export const combatHooks: { fireProjectile: ((type: string, from: Turf, target: Atom, firer: Mob | null) => unknown) | null } = { fireProjectile: null };
 
-/** SSnpcpool.wait, in deciseconds: the time between hostile AI decisions */
-const NPCPOOL_WAIT = 20;
+/** SSnpcpool.wait, in milliseconds: the time between hostile AI decisions */
+const NPCPOOL_WAIT = 2000;
 /** The things any hostile mob notices in its vision range besides mobs (hostile_machines) */
 const HOSTILE_MACHINES = ["/obj/machinery/porta_turret", "/obj/mecha", "/obj/structure/destructible/clockwork/ocular_warden"];
 /** Whether any of them (mobs/hostile_machines.ts) is within range of T (anywhere in a tile's reach, held or not), a superset of what the
@@ -710,7 +710,7 @@ export class HostileAnimal extends SimpleAnimal {
   /** Shots per volley */
   rapid = 0;
   /** Time between rapid fire shots */
-  rapidFireDelay = 2;
+  rapidFireDelay = 200;
   dodging = false;
   /** Closing in, so it dodges */
   approachingTarget = false;
@@ -723,7 +723,7 @@ export class HostileAnimal extends SimpleAnimal {
   projectilesound: string | null = null;
   casingtype: string | null = null;
   /** Delay for the automated movement, in ticks */
-  moveToDelay = 3;
+  moveToDelay = 300;
   friends = new Set<Atom>();
   emoteTaunt: string[] = [];
   tauntChance = 0;
@@ -735,7 +735,7 @@ export class HostileAnimal extends SimpleAnimal {
   rangedMessage = "fires";
   /** world.time of the next ranged attack */
   rangedCooldown = 0;
-  rangedCooldownTime = 30;
+  rangedCooldownTime = 3000;
   /** Fires at a target it can't see, if it smashes its way about */
   rangedIgnoresVision = false;
   /** Holds fire when a friend is in the line */
@@ -756,7 +756,7 @@ export class HostileAnimal extends SimpleAnimal {
   private initialSearchObjects = 0;
   private searchObjectsTimerId: TimerId | null = null;
   /** The delay before it regains its old search_objects after being attacked */
-  searchObjectsRegainTime = 30;
+  searchObjectsRegainTime = 3000;
   /** The object types it goes after with search_objects, subtypes included */
   wantedObjects: string[] = [];
   /** The worst state a mob can be in for it to still go after it, with robust searching */
@@ -769,7 +769,7 @@ export class HostileAnimal extends SimpleAnimal {
   attackAllObjects = false;
   private losePatienceTimerId: TimerId | null = null;
   /** Gives up on a target it hasn't managed to attack in this long (stuck) */
-  losePatienceTimeout = 300;
+  losePatienceTimeout = 30000;
 
   override initialize() {
     super.initialize();
@@ -822,7 +822,7 @@ export class HostileAnimal extends SimpleAnimal {
         // For more than one, they're spread equally
         const sidestepDelay = NPCPOOL_WAIT / this.sidestepPerCycle;
         for (let i = 1; i <= this.sidestepPerCycle; i++) this.addTimer(() => this.sidestep(), (i - 1) * sidestepDelay);
-      } else this.addTimer(() => this.sidestep(), rand(1, NPCPOOL_WAIT)); // Otherwise random, to keep players guessing
+      } else this.addTimer(() => this.sidestep(), rand(1, NPCPOOL_WAIT / 100) * 100); // Otherwise random, to keep players guessing
     }
     return r;
   }
@@ -1022,7 +1022,7 @@ export class HostileAnimal extends SimpleAnimal {
         return true;
       }
       // Too close: run. Otherwise get to the minimum distance, so they're chased
-      if (this.retreatDistance !== null && targetDistance <= this.retreatDistance) this.walkAway(t, this.retreatDistance, this.moveToDelay);
+      if (this.retreatDistance !== null && targetDistance <= this.retreatDistance) this.walkAway(t, this.retreatDistance, this.moveToDelay / 2);
       else this.goto(t, this.moveToDelay, this.minimumDistance);
       if (this.target) {
         if (this.from.loc?.isTurf() && this.target.adjacent(this.from)) this.meleeAction();
@@ -1055,7 +1055,8 @@ export class HostileAnimal extends SimpleAnimal {
   /** Goto(): walk_to(), dodging on the way if it's the target */
   goto(target: Atom, delay: number, minimumDistance: number) {
     this.approachingTarget = target === this.target;
-    this.walkTo(target, minimumDistance, delay);
+    // walk_to()'s Lag counts ticks, and move_to_delay is given in its place: half of it in milliseconds, as the ticks were
+    this.walkTo(target, minimumDistance, delay / 2);
   }
 
   /** adjustHealth(): hurt, it forgets the object it was after, wakes up, and may change targets */
@@ -1399,7 +1400,7 @@ export class Pet extends SimpleAnimal {
 /** SSnpcpool: every awake simple animal without a player moves, acts and talks */
 class NpcPoolSubsystem extends Subsystem {
   override name = "npcpool";
-  override wait = 20;
+  override wait = 2000;
   override priority = 32;
   override fire() {
     for (const SA of world.mobs) {
@@ -1419,7 +1420,7 @@ Master.add(new NpcPoolSubsystem());
 /** SSidlenpcpool: idling simple animals still wander, and check whether to wake up */
 class IdleNpcPoolSubsystem extends Subsystem {
   override name = "idlenpcpool";
-  override wait = 60;
+  override wait = 6000;
   override priority = 33;
   override fire() {
     for (const SA of world.mobs) {

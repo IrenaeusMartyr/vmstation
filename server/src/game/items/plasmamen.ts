@@ -16,8 +16,8 @@ import { Crayon } from "./crayons";
 import { Human } from "../mobs/human";
 import { pThem } from "../util";
 
-/** Deciseconds between automatic extinguishes */
-const EXTINGUISH_COOLDOWN = 100;
+/** Milliseconds between automatic extinguishes */
+const EXTINGUISH_COOLDOWN = 10000;
 /** The jumpsuit's full load of charges, which a refill cartridge restores */
 const UNDER_EXTINGUISHES = 5;
 
@@ -124,7 +124,7 @@ export class PlasmamanHelmet extends Helmet {
     super.attackBy(item, user);
     if (item instanceof Crayon) {
       user.toChat("You start drawing a smiley face on the helmet's visor..");
-      if (await user.doAfter(25, this)) {
+      if (await user.doAfter(2500, this)) {
         this.smile = true;
         this.smileColor = item.paintColor ?? "";
         user.toChat("You draw a smiley on the helmet visor.");

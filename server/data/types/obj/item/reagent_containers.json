@@ -114,7 +114,7 @@
    "mode": 1,
    "chargeCost": 50,
    "chargeTick": 0,
-   "rechargeTime": 5,
+   "rechargeTime": 500,
    "bypassProtection": 0,
    "reagentList": [],
    "reagentIds": [
@@ -158,7 +158,7 @@
     20
    ],
    "chargeCost": 20,
-   "rechargeTime": 3,
+   "rechargeTime": 300,
    "acceptsReagentUpgrades": false,
    "reagentIds": [
     {
@@ -249,7 +249,7 @@
     20
    ],
    "chargeCost": 20,
-   "rechargeTime": 3,
+   "rechargeTime": 300,
    "acceptsReagentUpgrades": false,
    "reagentIds": [
     {
@@ -386,7 +386,7 @@
    "desc": "An experimental piece of Syndicate technology used to produce powerful restorative nanites used to very quickly restore injuries of all types. Also metabolizes potassium iodide, for radiation poisoning, and morphine, for offense.",
    "iconState": "borghypo_s",
    "chargeCost": 20,
-   "rechargeTime": 2,
+   "rechargeTime": 200,
    "reagentIds": [
     {
      "$type": "/datum/reagent/medicine/syndicate_nanites"
@@ -427,7 +427,7 @@
    "itemState": "waterbackpackatmos",
    "wClass": 4,
    "slotFlags": 1024,
-   "slowdown": 1,
+   "slowdown": 100,
    "actionsTypes": [
     {
      "$type": "/datum/action/item_action/activate_injector"
@@ -6751,7 +6751,7 @@
    },
    "headcolor": "#000000",
    "succDur": 180,
-   "succInt": 100,
+   "succInt": 10000,
    "nextSucc": 0,
    "tastes": {
     "candy": 1
@@ -13269,7 +13269,7 @@
    "canFillFromContainer": true,
    "applyType": 4,
    "applyMethod": "spray",
-   "selfDelay": 30,
+   "selfDelay": 3000,
    "squirtMode": 0,
    "squirtAmount": 5,
    "customPrice": 40
@@ -13535,7 +13535,7 @@
    "volume": 40,
    "applyType": 4,
    "applyMethod": "apply",
-   "selfDelay": 30,
+   "selfDelay": 3000,
    "dissolvable": false
   },
   "parent": "/obj/item/reagent_containers/pill"
@@ -13784,7 +13784,7 @@
     "$type": "/datum/reagent/space_cleaner"
    },
    "lastGenerate": 0,
-   "generateDelay": 10
+   "generateDelay": 1000
   },
   "parent": "/obj/item/reagent_containers/spray/chemsprayer"
  },
@@ -14013,7 +14013,7 @@
     "$type": "/datum/reagent/water"
    },
    "lastGenerate": 0,
-   "generateDelay": 10,
+   "generateDelay": 1000,
    "canFillFromContainer": false
   },
   "parent": "/obj/item/reagent_containers/spray/waterflower"
@@ -14030,7 +14030,7 @@
     "$type": "/datum/reagent/clf3"
    },
    "generateAmount": 1,
-   "generateDelay": 40
+   "generateDelay": 4000
   },
   "parent": "/obj/item/reagent_containers/spray/waterflower/cyborg"
  },

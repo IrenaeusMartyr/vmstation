@@ -82,7 +82,7 @@ export class GibtoniteDeposit extends Mineral {
     let T: Turf = this;
     while (T instanceof GibtoniteDeposit && T.stage === ACTIVE && T.detTime > 0 && T.mineralAmt >= 1) {
       T.detTime--;
-      await new Promise<void>((resolve) => globalProc.addTimer(resolve, 5));
+      await new Promise<void>((resolve) => globalProc.addTimer(resolve, 500));
       T = world.turfAt(this.x, this.y, this.z) ?? T;
     }
     if (T instanceof GibtoniteDeposit && T.stage === ACTIVE && T.detTime <= 0 && T.mineralAmt >= 1) {
@@ -132,7 +132,7 @@ export class GibtoniteDeposit extends Mineral {
     if (this.destroyed) return;
     const flags = this.deferChange ? ChangeTurfFlag.DeferChange : 0;
     const T = this.scrapeAway(1, flags);
-    T.addTimer(() => T.afterChange(0), 1, TimerFlag.Unique, "AfterChange");
+    T.addTimer(() => T.afterChange(0), 100, TimerFlag.Unique, "AfterChange");
   }
 }
 
@@ -151,7 +151,7 @@ class GibtoniteWires extends ExplosiveWires {
 export class GibtoniteOre extends TwoHanded {
   override type = "/obj/item/twohanded/required/gibtonite";
   primed = false;
-  detTime = 100;
+  detTime = 10000;
   quality = QUALITY_LOW;
   attacher = "UNKNOWN";
   /** Only once an igniter is attached */

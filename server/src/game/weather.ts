@@ -55,21 +55,21 @@ export class Weather extends Datum {
   desc = "";
   /** Shown in chat to foreshadow the weather */
   telegraphMessage = "";
-  /** Deciseconds from the telegraph until the weather begins */
-  telegraphDuration = 300;
+  /** Milliseconds from the telegraph until the weather begins */
+  telegraphDuration = 30000;
   telegraphSound: string | null = null;
   telegraphOverlay: string | null = null;
   weatherMessage = "";
-  /** Deciseconds the main stage lasts, rolled between the bounds at the telegraph */
-  weatherDuration = 1200;
-  weatherDurationLower = 1200;
-  weatherDurationUpper = 1500;
+  /** Milliseconds the main stage lasts, rolled between the bounds at the telegraph */
+  weatherDuration = 120000;
+  weatherDurationLower = 120000;
+  weatherDurationUpper = 150000;
   weatherSound: string | null = null;
   weatherOverlay: string | null = null;
   weatherColor: string | null = null;
   endMessage = "";
-  /** Deciseconds the wind-down overlay shows before the weather ends */
-  endDuration = 300;
+  /** Milliseconds the wind-down overlay shows before the weather ends */
+  endDuration = 30000;
   endSound: string | null = null;
   endOverlay: string | null = null;
   /** The type of area affected, and area types left out of it */
@@ -348,7 +348,7 @@ function pickWeight(weights: Map<string, number>): string {
 
 class WeatherSubsystem extends Subsystem {
   override name = "Weather";
-  override wait = 10;
+  override wait = 1000;
   readonly processing = new Set<Weather>();
   /** Each level that can get random weather, while it's waiting for its next, with the weights of what can come */
   readonly eligibleZlevels = new Map<number, Map<string, number>>();
@@ -396,7 +396,7 @@ class WeatherSubsystem extends Subsystem {
       this.runWeather(W, [z]);
       this.eligibleZlevels.delete(z);
       const v = resolvedVars(W);
-      const randTime = rand(3000, 6000);
+      const randTime = rand(3000, 6000) * 100;
       // Around five to ten minutes between storms
       this.addTimer(() => this.makeEligible(z, possibleWeather), randTime + Number(v.weatherDurationUpper), TimerFlag.Unique, `makeEligible:${z}`);
       this.nextHitByZlevel.set(z, world.time + randTime + Number(v.telegraphDuration));

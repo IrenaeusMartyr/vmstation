@@ -39,7 +39,7 @@
    },
    "recentlyExperimented": 0,
    "badThingCoeff": 0,
-   "resetTime": 15,
+   "resetTime": 1500,
    "cloneMode": false,
    "itemReactions": [],
    "validItems": []
@@ -349,7 +349,7 @@
    "currentTemp": 0,
    "heatGen": 100,
    "heatingPower": 40000,
-   "delay": 5,
+   "delay": 500,
    "tempToleranceLow": 0,
    "tempToleranceHigh": 293.15,
    "tempPenaltyCoefficient": 0.5,

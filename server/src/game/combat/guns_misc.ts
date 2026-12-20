@@ -130,7 +130,7 @@ export class Blowgun extends SyringeGun {
   override type = "/obj/item/gun/syringe/blowgun";
   override processFire(target: Atom, user: Mob, message = true, params: Record<string, unknown> | null = null, zoneOverride: string | null = "", bonusSpread = 0) {
     this.visibleMessage(`<span class='danger'>${e(user.name)} starts aiming with a blowgun!</span>`);
-    void user.doAfter(25, this).then((ok) => {
+    void user.doAfter(2500, this).then((ok) => {
       if (!ok) return;
       if (user instanceof Living) {
         user.adjustStaminaLoss(20);
@@ -183,7 +183,7 @@ export class DnaInjectorSpring extends AmmoCasing {
 /** /obj/item/gun/chem: synthesises its own darts and fills them from its tank */
 export class ChemGun extends Gun {
   override type = "/obj/item/gun/chem";
-  timePerSyringe = 250;
+  timePerSyringe = 25000;
   syringesLeft = 4;
   maxSyringes = 4;
   lastSynth = 0;
@@ -267,7 +267,7 @@ export class GrenadeLauncherGun extends Gun {
     F.active = true;
     F.iconState = `${initial(F.type, "iconState")}_active`;
     user.loc?.playSound("sound/weapons/armbomb.ogg", 75, true, -3);
-    F.addTimer(() => F.prime(), 15);
+    F.addTimer(() => F.prime(), 1500);
   }
 }
 

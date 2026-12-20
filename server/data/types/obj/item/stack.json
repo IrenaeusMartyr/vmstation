@@ -144,7 +144,7 @@
    "maxIntegrity": 40,
    "novariants": false,
    "itemFlags": 128,
-   "selfDelay": 50
+   "selfDelay": 5000
   },
   "parent": "/obj/item/stack"
  },
@@ -157,7 +157,7 @@
    "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
    "healBrute": 40,
-   "selfDelay": 20,
+   "selfDelay": 2000,
    "grindResults": {
     "/datum/reagent/medicine/styptic_powder": 10
    }
@@ -174,7 +174,7 @@
    "singularName": "medical gauze",
    "iconState": "gauze",
    "stopBleeding": 1800,
-   "selfDelay": 20,
+   "selfDelay": 2000,
    "maxAmount": 12
   },
   "parent": "/obj/item/stack/medical"
@@ -208,7 +208,7 @@
    "lefthandFile": "icons/mob/inhands/equipment/medical_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/equipment/medical_righthand.dmi",
    "healBurn": 40,
-   "selfDelay": 20,
+   "selfDelay": 2000,
    "grindResults": {
     "/datum/reagent/medicine/silver_sulfadiazine": 10
    }

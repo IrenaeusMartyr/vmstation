@@ -77,7 +77,7 @@ test("welding tool", async () => {
   const ex = world.spawn<any>("/obj/item/weldingtool/experimental", null);
   ex.reagents.remove(FUEL, 10);
   const before = ex.getFuel();
-  ex.nextrefueltick = world.time - 1;
+  ex.nextrefueltick = world.time - 100;
   ex.process();
   assert.equal(ex.getFuel(), before + 1, "a unit of fuel");
   assert.ok(ex.canOffProcess, "it keeps processing off");

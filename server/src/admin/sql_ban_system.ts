@@ -138,7 +138,7 @@ export async function banPanel(p: Player, a: BanPanelArgs = {}) {
   const playerKey = a.playerKey ?? "";
   const playerIp = a.playerIp ?? "";
   const playerCid = a.playerCid ?? "";
-  const duration = a.duration === undefined ? 1440 : a.duration;
+  const duration = a.duration === undefined ? 144000 : a.duration;
   const role = a.role ?? null;
   const editId = a.editId ?? null;
   const panelHeight = editId ? 240 : 620;
@@ -434,7 +434,7 @@ async function createBan(p: Player, a: CreateBanArgs) {
   const interval: Interval = (INTERVALS as readonly string[]).includes(a.interval) ? (a.interval as Interval) : "MINUTE";
   // no DisplayTimeText because our duration is of variable interval type
   let timeMessage = `${duration} ${interval.toLowerCase()}`;
-  if ((duration ?? 0) > 1) timeMessage += "s";
+  if ((duration ?? 0) > 100) timeMessage += "s";
   const roles = a.rolesToBan;
   const noteReason = `Banned from ${bannedFromText(roles)} ${duration === null ? "permanently" : `for ${timeMessage}`} - ${a.reason}`;
   const clientsOnline = [...world.players];
@@ -538,7 +538,7 @@ export async function unbanPanel(p: Player, playerKey: string | null = null, adm
       const target = banTargetString(bKey, ban.ip, ban.computerid ?? null);
       out.push(`<div class='banbox'><div class='header ${ban.unbannedTime ? "unbanned" : "banned"}'><b>${e(target)}</b>${ban.appliesToAdmins ? " <b>ADMIN</b>" : ""} banned by <b>${e(aKey)}</b> from <b>${e(role)}</b> on <b>${sqlTime(ban.bantime)}</b> during round <b>#${ban.roundId}</b>.<br>`);
       if (!ban.expires) out.push("<b>Permanent ban</b>.");
-      else out.push(`Duration of <b>${displayTimeText((duration ?? 0) * 600)}</b>, <b>${expired ? "expired" : "expires"}</b> on <b>${sqlTime(ban.expires)}</b>.`);
+      else out.push(`Duration of <b>${displayTimeText((duration ?? 0) * 60_000)}</b>, <b>${expired ? "expired" : "expires"}</b> on <b>${sqlTime(ban.expires)}</b>.`);
       if (ban.unbannedTime) out.push(`<br>Unbanned by <b>${e(unbanKey ?? "")}</b> on <b>${sqlTime(ban.unbannedTime)}</b> during round <b>#${ban.unbannedRoundId ?? 0}</b>.`);
       out.push(`</div><div class='container'><div class='reason'>${e(ban.reason)}</div><div class='edit'>`);
       if (!expired && !ban.unbannedTime) {
@@ -756,7 +756,7 @@ export async function isBanned(key: string, userkey: string, address: string, is
       }
     }
     let expires = "This is a permanent ban.";
-    if (i.expires) expires = ` The ban is for ${displayTimeText(Math.round((i.expires - i.bantime) / 60_000) * 600)} and expires on ${sqlTime(i.expires)} (server time).`;
+    if (i.expires) expires = ` The ban is for ${displayTimeText(Math.round((i.expires - i.bantime) / 60_000) * 60_000)} and expires on ${sqlTime(i.expires)} (server time).`;
     const bKey = (i.userkey && (await db.playerKey(i.userkey))) ?? i.userkey ?? "";
     const aKey = (await db.playerKey(i.aUserkey)) ?? i.aUserkey;
     const desc = `You, or another user of this computer or connection (${bKey}) is banned from playing here.

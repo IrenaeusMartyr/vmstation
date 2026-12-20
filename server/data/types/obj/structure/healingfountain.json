@@ -7,7 +7,7 @@
    "iconState": "fountain",
    "anchored": true,
    "density": true,
-   "timeBetweenUses": 1800,
+   "timeBetweenUses": 180000,
    "lastProcess": 0
   },
   "parent": "/obj/structure"

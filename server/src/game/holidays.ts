@@ -56,14 +56,14 @@ const SPECIAL: Record<string, (dd: number, mm: number, yy: number, ww: number, d
   "/datum/holiday/programmers": (dd, mm, yy) => mm === 9 && dd === (yy % 4 === 0 ? 12 : 13),
   // The last full week of July
   // Calibrated against the start and end of Ramadan in 2000, like the original
-  "/datum/holiday/ramadan": (_a, _b, _c, _d, _e, now) => Math.floor(((realtime(now) - 285984000) / 864000) % 354.373435326843) === 0,
-  "/datum/holiday/ramadan/end": (_a, _b, _c, _d, _e, now) => Math.floor(((realtime(now) - 312768000) / 864000) % 354.373435326843) === 0,
+  "/datum/holiday/ramadan": (_a, _b, _c, _d, _e, now) => Math.floor(((realtime(now) - 28_598_400_000) / 86_400_000) % 354.373435326843) === 0,
+  "/datum/holiday/ramadan/end": (_a, _b, _c, _d, _e, now) => Math.floor(((realtime(now) - 31_276_800_000) / 86_400_000) % 354.373435326843) === 0,
   "/datum/holiday/friday_thirteenth": (dd, _mm, _yy, _ww, ddd) => dd === 13 && ddd === "Fri",
   // EasterDate(), a day early to a day late
   "/datum/holiday/easter": (_a, _b, _c, _d, _e, now) => isEasterTime(now),
 };
-/** BYOND world.realtime: deciseconds since 2000-01-01 */
-const realtime = (d: Date) => (d.getTime() - Date.UTC(2000, 0, 1)) / 100;
+/** BYOND world.realtime, in milliseconds: since 2000-01-01 */
+const realtime = (d: Date) => d.getTime() - Date.UTC(2000, 0, 1);
 function holidayDefs(): HolidayDef[] {
   return subtypesOf("/datum/holiday").map((path) => {
     const v = resolvedVars(path) as Record<string, unknown>;
@@ -279,7 +279,7 @@ export class SantaBag extends Storage {
   }
   regenerate() {
     if (this.destroyed) return;
-    this.addTimer(() => this.regenerate(), rand(300, 600));
+    this.addTimer(() => this.regenerate(), rand(300, 600) * 100);
     // get(loc, /mob)
     let m = this.loc;
     while (m && !(m instanceof Mob)) m = m.loc;
@@ -510,7 +510,7 @@ class SantaEvent extends RoundEvent {
     void this.findSanta();
   }
   private async findSanta() {
-    const candidates = await pollGhostCandidates("Santa is coming to town! Do you want to be Santa?", null, { pollTime: 150 });
+    const candidates = await pollGhostCandidates("Santa is coming to town! Do you want to be Santa?", null, { pollTime: 15000 });
     const starts = landmarks("/obj/effect/landmark/blobstart");
     if (!candidates.length || !starts.length) return;
     const C = pick(candidates);

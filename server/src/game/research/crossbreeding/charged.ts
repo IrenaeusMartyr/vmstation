@@ -190,7 +190,7 @@ class ChargedGold extends ChargedExtract {
 
   protected override doEffect(user: Mob) {
     user.visibleMessage(`<span class='warning'>${e(this.name)} starts shuddering violently!</span>`);
-    this.addTimer(() => SSobj.processing.add(this), 50);
+    this.addTimer(() => SSobj.processing.add(this), 5000);
   }
 
   process() {
@@ -216,7 +216,7 @@ class ChargedOil extends ChargedExtract {
   override type = "/obj/item/slimecross/charged/oil";
   protected override doEffect(user: Mob) {
     user.visibleMessage(`<span class='danger'>${e(this.name)} begins to shake with rapidly increasing force!</span>`);
-    this.addTimer(() => this.boom(), 50);
+    this.addTimer(() => this.boom(), 5000);
   }
 
   private boom() {

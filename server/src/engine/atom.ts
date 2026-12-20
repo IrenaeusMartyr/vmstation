@@ -300,7 +300,7 @@ export class Atom extends Datum {
   flick(state: string, ms?: number) {
     world.fx({ kind: "flick", id: this.id, state, duration: ms }, this);
   }
-  /** flick_overlay_view(): an overlay shown for this many deciseconds */
+  /** flick_overlay_view(): an overlay shown for this many milliseconds */
   flickOverlay(o: Overlay, duration: number) {
     this.addOverlay(o);
     this.addTimer(() => this.cutOverlay(o), duration);
@@ -609,7 +609,7 @@ export class Atom extends Datum {
   /** relaymove()'s default: whoever is buckled to this, or inside it, tried to move */
   refuseMove(user: Mob): void {
     if (this.buckleMessageCooldown > world.time) return;
-    this.buckleMessageCooldown = world.time + 50;
+    this.buckleMessageCooldown = world.time + 5000;
     user.toChat(`<span class='warning'>You can't move while buckled to ${escapeHtml(this.name)}!</span>`);
   }
   /** AltClick(): list the contents of its tile in the stat panel, if that tile is in reach */
@@ -715,7 +715,7 @@ export class Atom extends Datum {
   attackHulk(user: Mob, doesAttackAnimation = false): boolean {
     world.events.emit("hulkAttacked", this, user);
     if (doesAttackAnimation) {
-      user.changeNextMove(8);
+      user.changeNextMove(800);
       logCombat(user, this, "punched", "hulk powers");
       user.doAttackAnimation(this, null, "smash");
     }
@@ -827,7 +827,7 @@ export class Atom extends Datum {
    * without gravity sends it bouncing back off after a moment
    */
   hitby(AM: Movable, _skipcatch = false, _hitpush = true, _blocked = false, _TT: ThrownThing | null = null): boolean {
-    if (this.density && !Atom.gravityCheck(this)) this.addTimer(() => this.hitbyReact(AM), 2);
+    if (this.density && !Atom.gravityCheck(this)) this.addTimer(() => this.hitbyReact(AM), 200);
     return false;
   }
   /** hitby_react(): what hit us steps back the way it came */

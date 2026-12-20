@@ -47,7 +47,7 @@ test("hostile AI", async () => {
   assert.equal(carp.target, human);
   assert.equal(carp.visionRange, carp.aggroVisionRange);
   carp.handleAutomatedAction();
-  for (let i = 0; i < 30 && !carp.adjacent(human); i++) await wait(1);
+  for (let i = 0; i < 30 && !carp.adjacent(human); i++) await wait(100);
   assert.ok(carp.adjacent(human), "walked up to them");
   const before = human.getBruteLoss();
   carp.handleAutomatedAction();
@@ -98,7 +98,7 @@ test("hostile AI", async () => {
   assert.ok(carp.canAttack(human2));
   carp.searchObjectsRegainTime = 1;
   carp.loseSearchObjects();
-  await wait(3);
+  await wait(300);
   assert.equal(carp.searchObjects, 0, "back to its initial search_objects");
   carp.qdel();
   human2.qdel();
@@ -107,7 +107,7 @@ test("hostile AI", async () => {
   const rock = world.spawn<any>("/obj/structure/statue", at(0));
   rock.anchored = true;
   rock.walkTo(at(3), 0, 1);
-  for (let i = 0; i < 20 && rock.x !== at(3).x; i++) await wait(1);
+  for (let i = 0; i < 20 && rock.x !== at(3).x; i++) await wait(100);
   assert.equal(rock.x, at(3).x, "walked to the end");
   rock.walk(0);
   rock.qdel();

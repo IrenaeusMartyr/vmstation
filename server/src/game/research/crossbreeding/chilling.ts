@@ -186,7 +186,7 @@ class ChillingBluespace extends ChillingExtract {
       if (!S) return;
       S.data.target = user;
     }
-    if (await user.doAfter(100, this)) {
+    if (await user.doAfter(10000, this)) {
       user.toChat(`<span class='notice'>${e(this.name)} shatters as it tears a hole in reality, snatching the linked individuals from the void!</span>`);
       for (const M of this.allies) removeStatus(M, "slime_recall");
     } else {
@@ -223,7 +223,7 @@ class ChillingSepia extends ChillingExtract {
     if (user instanceof Living) this.allies.delete(user); // support class
     const T = world.spawn<Timestop>("/obj/effect/timestop", user.getTurf());
     T.freezerange = 2;
-    T.duration = 300;
+    T.duration = 30000;
     for (const A of this.allies) T.immune.add(A);
     super.doEffect(user);
   }
@@ -308,7 +308,7 @@ class ChillingOil extends ChillingExtract {
   override type = "/obj/item/slimecross/chilling/oil";
   protected override doEffect(user: Mob) {
     user.visibleMessage(`<span class='danger'>${e(this.name)} begins to shake with muted intensity!</span>`);
-    this.addTimer(() => this.boom(), 50);
+    this.addTimer(() => this.boom(), 5000);
   }
 
   private boom() {

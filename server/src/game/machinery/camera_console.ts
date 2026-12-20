@@ -117,7 +117,7 @@ export class CameraConsole extends Computer {
     }
     this.watchers.set(user, C);
     this.usePowerOnce(50);
-    this.addTimer(() => void this.useCameraConsole(user), 5);
+    this.addTimer(() => void this.useCameraConsole(user), 500);
   }
 
   /** get_available_cameras(): the cameras on our networks, by tag; off-station consoles only see their level */

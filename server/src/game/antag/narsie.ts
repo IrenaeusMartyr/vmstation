@@ -76,7 +76,7 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
   if (a instanceof Observer) {
     const old = a.color;
     a.color = "#960000";
-    a.addTimer(() => (a.color = old), 10);
+    a.addTimer(() => (a.color = old), 1000);
     return true;
   }
   if (a instanceof Living) return narsieActLiving(a);
@@ -100,7 +100,7 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
     if (!a.destroyed) {
       const previouscolor = a.color;
       a.color = "#960000";
-      a.addTimer(() => void (a.color = previouscolor), 8);
+      a.addTimer(() => void (a.color = previouscolor), 800);
     }
     return true;
   }
@@ -116,7 +116,7 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
 }
 
 /** From the alarm to the ending: 12 seconds, which tests don't wait out */
-const CULT_ENDING_DELAY = 120;
+const CULT_ENDING_DELAY = 12000;
 
 /** /mob/living/narsie_act(): a soul for the Geometer, and a Harvester (or a body for the hungry constructs) */
 function narsieActLiving(l: Living): boolean {
@@ -222,7 +222,7 @@ export class Narsie extends Singularity {
     for (const m of world.mobsInView(this, this.consumeRange)) {
       if (!(m instanceof Carbon) || m.stat !== Stat.Conscious || isCultist(m)) continue;
       m.toChat(`<span class='cult small'>You feel conscious thought crumble away in an instant as you gaze upon ${e(this.name)}...</span>`);
-      m.stun(60);
+      m.stun(6000);
     }
   }
   /** Cultists are rewarded with being devoured first; then everyone else; then a ghost to follow */
@@ -280,7 +280,7 @@ export class NarsieLarge extends Narsie {
       this.moveSelf = 1;
       this.icon = icon;
       this.iconState = "";
-    }, 11);
+    }, 1100);
   }
 }
 
@@ -313,15 +313,15 @@ export class CultNarsie extends NarsieLarge {
     void this.beginTheEnd();
   }
   async beginTheEnd() {
-    await sleep(50);
+    await sleep(5000);
     priorityAnnounce("An acausal dimensional event has been detected in your sector. Event has been flagged EXTINCTION-CLASS. Directing all available assets toward simulating solutions. SOLUTION ETA: 60 SECONDS.", "Central Command Higher Dimensional Affairs", "sound/misc/airraid.ogg");
-    await sleep(500);
+    await sleep(50000);
     priorityAnnounce("Simulations on acausal dimensional event complete. Deploying solution package now. Deployment ETA: ONE MINUTE. ", "Central Command Higher Dimensional Affairs");
-    await sleep(50);
+    await sleep(5000);
     setSecurityLevel("delta");
     SSshuttle.registerHostileEnvironment(this);
     SSshuttle.lockdown = true;
-    await sleep(600);
+    await sleep(60000);
     if (this.resolved) return;
     this.resolved = true;
     soundToPlayingPlayers("sound/machines/alarm.ogg");

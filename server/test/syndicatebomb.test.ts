@@ -48,21 +48,21 @@ test("syndicate bomb", async () => {
   // Pulsing activate starts it; again, it hesitates once
   B.wires.pulse(W.WIRE_ACTIVATE);
   assert.ok(B.active && SSfastprocess.processing.has(B));
-  assert.equal(B.detonationTimer, world.time + 900);
+  assert.equal(B.detonationTimer, world.time + 90000);
   assert.equal(B.iconState, "syndicate-bomb-active-wires");
   B.wires.pulse(W.WIRE_ACTIVATE);
-  assert.equal(B.detonationTimer, world.time + 1000);
+  assert.equal(B.detonationTimer, world.time + 100000);
   assert.ok(B.delayedlittle);
   B.wires.pulse(W.WIRE_ACTIVATE);
-  assert.equal(B.detonationTimer, world.time + 1000, "only once");
+  assert.equal(B.detonationTimer, world.time + 100000, "only once");
   B.wires.pulse(W.WIRE_DELAY);
-  assert.equal(B.detonationTimer, world.time + 1300);
+  assert.equal(B.detonationTimer, world.time + 130000);
   assert.ok(B.delayedbig);
   // Proceed: a long fuse jumps to a minute
   B.wires.pulse(W.WIRE_PROCEED);
-  assert.equal(B.detonationTimer, world.time + 600);
+  assert.equal(B.detonationTimer, world.time + 60000);
   B.wires.pulse(W.WIRE_PROCEED);
-  assert.equal(B.detonationTimer, world.time + 500, "21 to 60 seconds: ten off");
+  assert.equal(B.detonationTimer, world.time + 50000, "21 to 60 seconds: ten off");
   // Wrenching it while live: locked
   chat.length = 0;
   h.putInActiveHand(wrench);
@@ -144,11 +144,11 @@ test("syndicate bomb", async () => {
   live.activate();
   const button = hold("/obj/item/syndicatedetonator");
   // timer < world.time: at round start (world.time 0) the button isn't ready yet
-  button.timer = world.time - 1;
+  button.timer = world.time - 100;
   chat.length = 0;
   button.attackSelf(h);
   assert.ok(E.openPanel && E.wires.isAllCut() && E.payload === null && E.timerSet === 120, `empty: panel ${E.openPanel} allcut ${E.wires.isAllCut()} payload ${E.payload?.type} timer ${E.timerSet}`);
-  assert.equal(live.detonationTimer, world.time + 50);
+  assert.equal(live.detonationTimer, world.time + 5000);
   chat.length = 0;
   button.attackSelf(h);
   assert.equal(chat.length, 0, "cooldown");

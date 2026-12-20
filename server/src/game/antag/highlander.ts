@@ -56,7 +56,7 @@ export class HighlanderClaymore extends Item {
     super.initialize();
     this.itemFlags |= NODROP;
     this.lightRange = 3;
-    this.addTimer(() => this.tick(), 20);
+    this.addTimer(() => this.tick(), 2000);
   }
   /** process(): no hiding, no bleeding out, and no existing outside a highlander's hand */
   tick() {
@@ -68,7 +68,7 @@ export class HighlanderClaymore extends Item {
       this.qdel();
       return;
     }
-    this.addTimer(() => this.tick(), 20);
+    this.addTimer(() => this.tick(), 2000);
   }
   /** pickup(): the power of Scotland */
   onPickup(user: Mob) {
@@ -248,7 +248,7 @@ export function onlyOne(p: Player | null) {
   }
   messageAdmins(`${p?.userkey ?? "?"} used THERE CAN BE ONLY ONE!`);
   log(LogCategory.Admin, `${p?.userkey ?? "?"} used THERE CAN BE ONLY ONE.`);
-  globalProc.addTimer(() => void import("../shuttle/emergency").then(({ SSshuttle }) => SSshuttle.request(null, "", false)), 50);
+  globalProc.addTimer(() => void import("../shuttle/emergency").then(({ SSshuttle }) => SSshuttle.request(null, "", false)), 5000);
 }
 // AttemptLateSpawn(): latejoiners are Scottish too, once it has begun
 world.events.on("latejoin", (h: Human) => {
@@ -262,6 +262,6 @@ export function onlyOneDelayed(p: Player | null) {
   for (const pl of world.players) if (pl.mob && !pl.mob.isType("/mob/dead")) pl.toChat("<span class='userdanger'>Bagpipes begin to blare. You feel Scottish pride coming over you.</span>");
   messageAdmins(`${p?.userkey ?? "?"} used (delayed) THERE CAN BE ONLY ONE!`);
   log(LogCategory.Admin, `${p?.userkey ?? "?"} used delayed THERE CAN BE ONLY ONE.`);
-  globalProc.addTimer(() => onlyOne(p), 420);
+  globalProc.addTimer(() => onlyOne(p), 42000);
 }
 registerAntag(Highlander);

@@ -13,7 +13,7 @@
    "heavy": 0,
    "meteorsound": "sound/effects/meteorimpact.ogg",
    "threat": 0,
-   "lifetime": 1800,
+   "lifetime": 180000,
    "timerid": null,
    "meteordrop": [
     {

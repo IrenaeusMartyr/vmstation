@@ -33,11 +33,11 @@ test("slippery", async () => {
   assert.ok(S.isSlippery(pda));
   const walker = mk(9);
   walker.moveIntent = "walk";
-  assert.equal(S.slip(walker, 120, pda, S.NO_SLIP_WHEN_WALKING), false, "walking past the clown PDA is safe");
+  assert.equal(S.slip(walker, 12000, pda, S.NO_SLIP_WHEN_WALKING), false, "walking past the clown PDA is safe");
 
   const booted = mk(12);
   const shoes = world.spawn<any>("/obj/item/clothing/shoes/galoshes", at(12, 5));
   booted.equipToSlot(shoes, "shoes", true);
-  assert.equal(S.slip(booted, 40, peel, 0), false, "galoshes keep you up");
-  assert.equal(S.slip(booted, 40, peel, S.GALOSHES_DONT_HELP), !hasGravity(at(12, 5)) ? false : true, "except for the stuff galoshes don't help with");
+  assert.equal(S.slip(booted, 4000, peel, 0), false, "galoshes keep you up");
+  assert.equal(S.slip(booted, 4000, peel, S.GALOSHES_DONT_HELP), !hasGravity(at(12, 5)) ? false : true, "except for the stuff galoshes don't help with");
 });

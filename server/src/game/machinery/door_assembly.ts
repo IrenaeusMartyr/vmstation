@@ -185,7 +185,7 @@ export class DoorAssembly extends Structure {
       if (this.mineral) {
         const mineralPath = `/obj/item/stack/sheet/mineral/${this.mineral}`;
         user.visibleMessage(`${e(user.name)} welds the ${e(this.mineral)} plating off the airlock assembly.`, `You start to weld the ${e(this.mineral)} plating off the airlock assembly...`);
-        if (await W.useTool(this, user, 40, 50)) {
+        if (await W.useTool(this, user, 4000, 50)) {
           user.toChat(`<span class='notice'>You weld the ${e(this.mineral)} plating off.</span>`);
           world.spawn(mineralPath, this.loc, { amount: 2 });
           const PA = world.spawn<DoorAssembly>(pathOf(this.previousAssembly) ?? "/obj/structure/door_assembly", this.loc);
@@ -193,7 +193,7 @@ export class DoorAssembly extends Structure {
         }
       } else if (this.glass) {
         user.visibleMessage(`${e(user.name)} welds the glass panel out of the airlock assembly.`, "You start to weld the glass panel out of the airlock assembly...");
-        if (await W.useTool(this, user, 40, 50)) {
+        if (await W.useTool(this, user, 4000, 50)) {
           user.toChat("<span class='notice'>You weld the glass panel out.</span>");
           if (this.heatProofFinished) {
             world.spawn("/obj/item/stack/sheet/rglass", this.getTurf());
@@ -203,7 +203,7 @@ export class DoorAssembly extends Structure {
         }
       } else if (!this.anchored) {
         user.visibleMessage(`<span class='warning'>${e(user.name)} disassembles the airlock assembly.</span>`, "You start to disassemble the airlock assembly...");
-        if (await W.useTool(this, user, 40, 50)) {
+        if (await W.useTool(this, user, 4000, 50)) {
           user.toChat("<span class='notice'>You disassemble the airlock assembly.</span>");
           this.deconstruct(true);
         }
@@ -216,7 +216,7 @@ export class DoorAssembly extends Structure {
         const doorCheck = !this.loc?.contents.some((D) => D instanceof Door && !(D as Door & { subDoor?: boolean }).subDoor);
         if (doorCheck) {
           user.visibleMessage(`${e(user.name)} secures the airlock assembly to the floor.`, "<span class='notice'>You start to secure the airlock assembly to the floor...</span>", "<span class='italics'>You hear wrenching.</span>");
-          if (await W.useTool(this, user, 40, 100)) {
+          if (await W.useTool(this, user, 4000, 100)) {
             if (this.anchored) return true;
             user.toChat("<span class='notice'>You secure the airlock assembly.</span>");
             this.anchored = true;
@@ -224,7 +224,7 @@ export class DoorAssembly extends Structure {
         } else user.toChat("There is another door here!");
       } else {
         user.visibleMessage(`${e(user.name)} unsecures the airlock assembly from the floor.`, "<span class='notice'>You start to unsecure the airlock assembly from the floor...</span>", "<span class='italics'>You hear wrenching.</span>");
-        if (await W.useTool(this, user, 40, 100)) {
+        if (await W.useTool(this, user, 4000, 100)) {
           if (!this.anchored) return true;
           user.toChat("<span class='notice'>You unsecure the airlock assembly.</span>");
           this.anchored = false;
@@ -235,7 +235,7 @@ export class DoorAssembly extends Structure {
     if (W.isType("/obj/item/stack/cable_coil") && this.state === AIRLOCK_ASSEMBLY_NEEDS_WIRES && this.anchored) {
       if (!W.toolStartCheck(user, 1)) return true;
       user.visibleMessage(`${e(user.name)} wires the airlock assembly.`, "<span class='notice'>You start to wire the airlock assembly...</span>");
-      if (await W.useTool(this, user, 40, 0, 1)) {
+      if (await W.useTool(this, user, 4000, 0, 1)) {
         if (this.state !== AIRLOCK_ASSEMBLY_NEEDS_WIRES) return true;
         this.state = AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS;
         user.toChat("<span class='notice'>You wire the airlock assembly.</span>");
@@ -244,7 +244,7 @@ export class DoorAssembly extends Structure {
     }
     if (W.isTool("wirecutter") && this.state === AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS) {
       user.visibleMessage(`${e(user.name)} cuts the wires from the airlock assembly.`, "<span class='notice'>You start to cut the wires from the airlock assembly...</span>");
-      if (await W.useTool(this, user, 40, 100)) {
+      if (await W.useTool(this, user, 4000, 100)) {
         if (this.state !== AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS) return true;
         user.toChat("<span class='notice'>You cut the wires from the airlock assembly.</span>");
         world.spawn("/obj/item/stack/cable_coil", user.getTurf(), { amount: 1 });
@@ -255,7 +255,7 @@ export class DoorAssembly extends Structure {
     if (W instanceof AirlockElectronics && this.state === AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS) {
       W.playToolSound(this, 100);
       user.visibleMessage(`${e(user.name)} installs the electronics into the airlock assembly.`, "<span class='notice'>You start to install electronics into the airlock assembly...</span>");
-      if (await user.doAfter(40, this)) {
+      if (await user.doAfter(4000, this)) {
         if (this.state !== AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS) return true;
         if (!user.transferItemTo(W, this)) return true;
         user.toChat("<span class='notice'>You install the airlock electronics.</span>");
@@ -266,7 +266,7 @@ export class DoorAssembly extends Structure {
     }
     if (W.isTool("crowbar") && this.state === AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER) {
       user.visibleMessage(`${e(user.name)} removes the electronics from the airlock assembly.`, "<span class='notice'>You start to remove electronics from the airlock assembly...</span>");
-      if (await W.useTool(this, user, 40, 100)) {
+      if (await W.useTool(this, user, 4000, 100)) {
         if (this.state !== AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER) return true;
         user.toChat("<span class='notice'>You remove the airlock electronics.</span>");
         this.state = AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS;
@@ -286,7 +286,7 @@ export class DoorAssembly extends Structure {
       if (!this.glass && (G.isType("/obj/item/stack/sheet/rglass") || G.isType("/obj/item/stack/sheet/glass"))) {
         this.playSound("sound/items/crowbar.ogg", 100, true);
         user.visibleMessage(`${e(user.name)} adds ${e(G.name)} to the airlock assembly.`, `<span class='notice'>You start to install ${e(G.name)} into the airlock assembly...</span>`);
-        if (await user.doAfter(40, this)) {
+        if (await user.doAfter(4000, this)) {
           if (G.amount < 1 || this.glass) return true;
           if (G.type === "/obj/item/stack/sheet/rglass") {
             user.toChat(`<span class='notice'>You install ${e(G.name)} windows into the airlock assembly.</span>`);
@@ -304,7 +304,7 @@ export class DoorAssembly extends Structure {
           if (G.amount >= 2) {
             this.playSound("sound/items/crowbar.ogg", 100, true);
             user.visibleMessage(`${e(user.name)} adds ${e(G.name)} to the airlock assembly.`, `<span class='notice'>You start to install ${e(G.name)} into the airlock assembly...</span>`);
-            if (await user.doAfter(40, this)) {
+            if (await user.doAfter(4000, this)) {
               if (G.amount < 2 || this.mineral) return true;
               user.toChat(`<span class='notice'>You install ${e(M)} plating into the airlock assembly.</span>`);
               G.use(2);
@@ -320,7 +320,7 @@ export class DoorAssembly extends Structure {
     }
     if (W.isTool("screwdriver") && this.state === AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER) {
       user.visibleMessage(`${e(user.name)} finishes the airlock.`, "<span class='notice'>You start finishing the airlock...</span>");
-      if (await W.useTool(this, user, 40, 100)) {
+      if (await W.useTool(this, user, 4000, 100)) {
         if (this.loc && this.state === AIRLOCK_ASSEMBLY_NEEDS_SCREWDRIVER) this.finish(user);
       }
       return true;

@@ -23,7 +23,7 @@ test("xenobiology", async () => {
   s.death();
   s.forceMove(proc);
   proc.attackHand(u);
-  await passTime(52);
+  await passTime(5200);
   assert.ok(count("/obj/item/slime_extract/metal") >= 2, "two metal cores");
 
   // potions

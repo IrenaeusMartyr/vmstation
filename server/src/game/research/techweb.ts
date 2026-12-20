@@ -570,7 +570,7 @@ export function techwebItemPointCheck(itemType: string) {
 
 class ResearchSubsystem extends Subsystem {
   override name = "Research";
-  override wait = 10;
+  override wait = 1000;
   override priority = 10; // FIRE_PRIORITY_RESEARCH
   techwebNodes = new Map<string, TechwebNode>();
   techwebDesigns = new Map<string, Design>();
@@ -632,7 +632,7 @@ class ResearchSubsystem extends Subsystem {
     if (this.lastIncome !== null) {
       const incomeTimeDifference = world.time - this.lastIncome;
       this.scienceTech.lastBitcoins = bitcoins; // Doesn't take tick drift into account
-      for (const i in bitcoins) bitcoins[i] *= incomeTimeDifference / 10;
+      for (const i in bitcoins) bitcoins[i] *= incomeTimeDifference / 1000;
       this.scienceTech.addPointList(bitcoins);
     }
     this.lastIncome = world.time;

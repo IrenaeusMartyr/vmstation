@@ -218,10 +218,10 @@ export class Medbot extends Bot {
   /** process_scan(): a living patient who needs treatment, greeted (no more than every thirty seconds) */
   override processScan(H: Atom): Atom | null {
     if (!(H instanceof Carbon) || H.stat === Stat.Dead) return null;
-    if (H === this.oldpatient && world.time < this.lastFound + 200) return null;
+    if (H === this.oldpatient && world.time < this.lastFound + 20000) return null;
     if (!this.assessPatient(H)) return null;
     this.lastFound = world.time;
-    if (this.lastNewpatientSpeak + 300 < world.time) {
+    if (this.lastNewpatientSpeak + 30000 < world.time) {
       this.voiced({ [`Hey, ${H.name}! Hold on, I'm coming.`]: "sound/voice/medbot/coming.ogg", [`Wait ${H.name}! I want to help!`]: "sound/voice/medbot/help.ogg", [`${H.name}, you appear to be injured!`]: "sound/voice/medbot/injured.ogg" }, 0);
       this.lastNewpatientSpeak = world.time;
     }
@@ -413,7 +413,7 @@ export class Medbot extends Bot {
     const patient = this.patient;
     C.visibleMessage(`<span class='danger'>${e(this.name)} is trying to inject ${e(patient?.name ?? C.name)}!</span>`, `<span class='userdanger'>${e(this.name)} is trying to inject you!</span>`);
     let failed = false;
-    if (patient && (await this.doMob(patient, 30))) {
+    if (patient && (await this.doMob(patient, 3000))) {
       if (this.dist(patient) <= 1 && this.on && this.assessPatient(patient)) {
         if (reagentId === "internal_beaker") {
           const glass = this.reagentGlass;
@@ -462,7 +462,7 @@ export class Medbot extends Bot {
     if (this.declareCooldown > world.time) return;
     const location = this.getTurf()?.area.name ?? "";
     this.botSpeak(`Medical emergency! ${critPatient ? e(critPatient.name) : "A patient"} is in critical condition at ${e(location)}!`, this.radioChannel);
-    this.declareCooldown = world.time + 200;
+    this.declareCooldown = world.time + 20000;
   }
 }
 

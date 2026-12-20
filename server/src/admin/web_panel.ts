@@ -168,7 +168,7 @@ const sentData = new WeakMap<Player, string>();
 /** Keeps the open panels up to date, and lets go of whoever has stopped being an admin */
 class PanelSubsystem extends Subsystem {
   override name = "Admin Panels";
-  override wait = 20;
+  override wait = 2000;
   override fire() {
     for (const p of [...world.panels]) {
       if (!p.rank && !p.holdRank) {

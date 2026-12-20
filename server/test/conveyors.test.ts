@@ -24,7 +24,7 @@ test("conveyors", async () => {
   assert.equal(belt.movedir, 1, "running north");
   const box = world.spawn<any>("/obj/item/storage/toolbox", floor);
   belt.process();
-  await passTime(2);
+  await passTime(200);
   assert.equal(box.loc, world.turfAt(floor.x, floor.y + 1, floor.z), "the belt moved the toolbox along");
   // Off, then reverse
   sw.attackHand(u);

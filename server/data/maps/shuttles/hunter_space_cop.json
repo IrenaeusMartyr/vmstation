@@ -15,7 +15,7 @@
     "ac": [
       {"type": "/obj/structure/fans/tiny"},
       {"type": "/obj/docking_port/stationary", "vars": {"dir": 4, "dwidth": 3, "height": 12, "id": "huntership_home", "name": "Deep Space", "width": 7}},
-      {"type": "/obj/docking_port/mobile", "vars": {"dir": 4, "dwidth": 3, "height": 12, "id": "huntership", "name": "hunter shuttle", "rechargeTime": 1800, "width": 7}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dir": 4, "dwidth": 3, "height": 12, "id": "huntership", "name": "hunter shuttle", "rechargeTime": 180000, "width": 7}},
       {"type": "/obj/machinery/door/poddoor/shutters", "vars": {"id": "Interpolship"}},
       {"type": "/turf/open/floor/mineral/titanium/blue"},
       {"type": "/area/shuttle/hunter"}

@@ -116,7 +116,7 @@ export class Hud {
   set(d: HudPacket) {
     const now = performance.now();
     this.cooldowns.clear();
-    for (const a of d.actions ?? []) if (a.unavailable && a.cooldown && a.cooldown.total > 0) this.cooldowns.set(a.id, { end: now + a.cooldown.left * 100, total: a.cooldown.total * 100 });
+    for (const a of d.actions ?? []) if (a.unavailable && a.cooldown && a.cooldown.total > 0) this.cooldowns.set(a.id, { end: now + a.cooldown.left, total: a.cooldown.total });
     // Every hud packet is complete, and replaces the last: what the old mob had and the new one doesn't send (a dead
     // body's eye_blurry under a ghost's hud, its screen objects) goes with it
     this.data = { ...d };
@@ -672,7 +672,7 @@ export class Hud {
       if (f.color) img.setTint(parseInt(f.color.slice(1), 16));
       if (f.alpha !== undefined) img.setAlpha(f.alpha / 255);
       // clear_fullscreen(animated): alpha to 0 over that time
-      if (f.fade) this.scene.tweens.add({ targets: img, alpha: 0, duration: f.fade * 100 });
+      if (f.fade) this.scene.tweens.add({ targets: img, alpha: 0, duration: f.fade });
       this.screens.push(img);
       const delays = def.delay ?? [];
       let frame = 0;
@@ -680,9 +680,9 @@ export class Hud {
         frame = (frame + 1) % def.frames;
         if (!img.active) return;
         img.setFrame(frameIndex(def, SOUTH, frame));
-        this.screenTimers.push(this.scene.time.delayedCall(Math.max(50, (delays[frame] ?? 1) * 100), step));
+        this.screenTimers.push(this.scene.time.delayedCall(Math.max(50, delays[frame] ?? 100), step));
       };
-      if (def.frames > 1) this.screenTimers.push(this.scene.time.delayedCall(Math.max(50, (delays[0] ?? 1) * 100), step));
+      if (def.frames > 1) this.screenTimers.push(this.scene.time.delayedCall(Math.max(50, delays[0] ?? 100), step));
     });
   }
 

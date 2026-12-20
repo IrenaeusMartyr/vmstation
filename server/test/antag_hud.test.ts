@@ -81,7 +81,7 @@ test("antag HUDs", async () => {
   const newTom = human("Tom Traitor");
   const oldTom = tom;
   tom.mind.transferTo(newTom);
-  world.time += 25;
+  world.time += 2500;
   toggleComboHud(player);
   assert.equal(icon(admin, newTom), null, "blanked by the missing team icon");
   assert.ok(antagHud(AntagHudKind.Traitor).shows(admin, newTom), "though in the HUD");
@@ -121,7 +121,7 @@ test("antag HUDs", async () => {
   app.allowRename = false;
   app.moveToLair = false;
   // Re-joined by create_wiz_team() within ADD_HUD_TO_COOLDOWN, the wizard would wait it out
-  world.time += 25;
+  world.time += 2500;
   wiz.createWizTeam();
   app.wizTeam = wiz.wizTeam;
   wiz.wizTeam!.addMember(mindOf(appBody));

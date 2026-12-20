@@ -9,7 +9,7 @@
    "connected": null,
    "locked": false,
    "dir": 2,
-   "breakoutTime": 600
+   "breakoutTime": 60000
   },
   "parent": "/obj/structure"
  },

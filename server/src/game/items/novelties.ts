@@ -86,7 +86,7 @@ export class PicketSign extends Item {
     return true;
   }
   override attackSelf(user: Mob) {
-    if (this.lastWave + 20 >= world.time) return;
+    if (this.lastWave + 2000 >= world.time) return;
     this.lastWave = world.time;
     user.visibleMessage(`<span class='warning'>${e(user.name)} waves around ${this.label ? `the "${e(this.label)}" sign` : "blank sign"}.</span>`);
     user.changeNextMove(CLICK_CD_MELEE);

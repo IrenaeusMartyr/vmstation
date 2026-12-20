@@ -45,7 +45,7 @@ export class Fence extends Structure {
     if (this.holeSize >= LARGE_HOLE) return user.toChat("<span class='notice'>This fence has too much cut out of it already.</span>"), true;
     const stage = this.holeSize;
     user.visibleMessage(`<span class='danger'>${e(user.name)} starts cutting through ${e(this.name)} with ${e(item.name)}.</span>`, `<span class='danger'>You start cutting through ${e(this.name)} with ${e(item.name)}.</span>`);
-    void user.doAfter(100 * (item.toolspeed ?? 1), this).then((ok) => {
+    void user.doAfter(10000 * (item.toolspeed ?? 1), this).then((ok) => {
       if (!ok || stage !== this.holeSize) return;
       this.holeSize++;
       if (this.holeSize === MEDIUM_HOLE) {

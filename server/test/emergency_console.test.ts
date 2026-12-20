@@ -14,7 +14,7 @@ test("emergency shuttle console", async () => {
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
   const con = world.spawn<any>("/obj/machinery/computer/emergency_shuttle", here);
   SSshuttle.mode = ShuttleMode.Docked;
-  SSshuttle.timer = world.time + 1800;
+  SSshuttle.timer = world.time + 180000;
   const head = (name: string, heads = true) => {
     const h = world.spawn<any>("/mob/living/carbon/human", here);
     h.toChat = () => {};
@@ -33,7 +33,7 @@ test("emergency shuttle console", async () => {
   assert.equal(con.authorized.length, 1, "repealed");
   con.uiAct(bob, "authorize");
   con.uiAct(head("Carol"), "authorize");
-  assert.ok(SSshuttle.timer - world.time <= 100, "launching in ten seconds");
+  assert.ok(SSshuttle.timer - world.time <= 10000, "launching in ten seconds");
   SSshuttle.fire();
   assert.equal(SSshuttle.mode, ShuttleMode.Igniting);
   assert.ok(con.enginesStarted);
@@ -41,9 +41,9 @@ test("emergency shuttle console", async () => {
   // An emag on a fresh docking
   const con2 = world.spawn<any>("/obj/machinery/computer/emergency_shuttle", here);
   SSshuttle.mode = ShuttleMode.Docked;
-  SSshuttle.timer = world.time + 1800;
+  SSshuttle.timer = world.time + 180000;
   con2.emagAct(null);
-  assert.ok(con2.consoleEmagged && SSshuttle.timer - world.time <= 100, "emagged launch");
+  assert.ok(con2.consoleEmagged && SSshuttle.timer - world.time <= 10000, "emagged launch");
   assert.ok(con2.uiData().html.includes("SYSTEM ERROR"));
   assert.equal(con2.authorized.length, 10, "ten made-up heads of staff");
   assert.deepEqual(SSshuttle.emergency!.movementForce, { KNOCKDOWN: 60, THROW: 20 }, "seatbelts won't save anyone");

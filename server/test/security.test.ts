@@ -13,7 +13,7 @@ process.env.VMSTATION_ENV = "testing";
 // A real environment variable beats the settings files: the comms key for the cross-server checks
 process.env.VMSTATION_COMMS_KEY = "security-test-comms-key";
 
-const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 const count = (s: string, ch: string) => s.split(ch).length - 1;
 
 test("security: secrets, sign-in, sessions, addresses and logs", async () => {
@@ -32,7 +32,7 @@ test("security: secrets, sign-in, sessions, addresses and logs", async () => {
   assert.match(envFile, /^VMSTATION_SESSION_SECRET=\s*$/m, ".env ships no session secret");
   const boot = (sessionSecret: string) =>
     spawnSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", "await import('./src/config.ts')"], {
-      cwd: serverDir, encoding: "utf8", timeout: 60_000,
+      cwd: serverDir, encoding: "utf8", timeout: 6000000,
       env: { ...process.env, NODE_ENV: "production", VMSTATION_ENV: "production", VMSTATION_SESSION_SECRET: sessionSecret },
     });
   for (const bad of ["", "change-me-in-.env.local", "short"]) {

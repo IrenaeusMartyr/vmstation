@@ -21,7 +21,7 @@ const e = escapeHtml;
 
 export class Revolver extends BallisticGun {
   override type = "/obj/item/gun/ballistic/revolver";
-  spinDelay = 10;
+  spinDelay = 1000;
   recentSpin = 0;
   override chamberRound(spinCylinder = true) {
     if (spinCylinder) this.chambered = this.magazine!.getRound(true);
@@ -97,7 +97,7 @@ export class DetectiveRevolver extends Revolver {
         user.visibleMessage(`<span class='danger'>${e(this.name)} goes off!</span>`, `<span class='userdanger'>${e(this.name)} goes off in your face!</span>`);
         return true;
       }
-      if (await I.useTool(this, user, 30)) {
+      if (await I.useTool(this, user, 3000)) {
         if (mag.ammoCount()) {
           user.toChat("<span class='warning'>You can't modify it!</span>");
           return true;
@@ -115,7 +115,7 @@ export class DetectiveRevolver extends Revolver {
         user.visibleMessage(`<span class='danger'>${e(this.name)} goes off!</span>`, `<span class='userdanger'>${e(this.name)} goes off in your face!</span>`);
         return true;
       }
-      if (await I.useTool(this, user, 30)) {
+      if (await I.useTool(this, user, 3000)) {
         if (mag.ammoCount()) {
           user.toChat("<span class='warning'>You can't modify it!</span>");
           return false;
@@ -230,7 +230,7 @@ export class ReverseRevolver extends Revolver {
       user.emote("scream");
       if (user instanceof Living) {
         user.dropAllHeld();
-        user.paralyze(80);
+        user.paralyze(8000);
       }
     }
     return false;

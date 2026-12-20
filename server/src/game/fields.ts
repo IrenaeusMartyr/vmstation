@@ -18,7 +18,7 @@ import { AbstractEffect } from "./effects/effects";
 import { addForcedGravity } from "./power/gravity";
 
 /** SSfields: the fields that process, every 0.2 seconds */
-export const SSfields = Master.add(new ProcessingSubsystem("Fields", 2, 30));
+export const SSfields = Master.add(new ProcessingSubsystem("Fields", 200, 30));
 
 /** Field shapes */
 export enum FieldShape {

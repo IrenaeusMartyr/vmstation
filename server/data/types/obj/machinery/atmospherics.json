@@ -798,7 +798,7 @@
    "radioChannel": "Medical",
    "runningAnim": false,
    "escapeInProgress": false,
-   "breakoutTime": 300,
+   "breakoutTime": 30000,
    "fairMarketPrice": 10,
    "paymentDepartment": "MED"
   },

@@ -157,7 +157,7 @@ export class ED209Assembly extends BotAssembly {
         if (W.isType("/obj/item/stack/cable_coil") && W instanceof Stack) {
           if (W.amount < 1) return void user.toChat("<span class='warning'>You need one length of cable to wire the ED-209!</span>"), true;
           user.toChat(`<span class='notice'>You start to wire ${e(this.name)}...</span>`);
-          void user.doAfter(40, this).then((ok) => {
+          void user.doAfter(4000, this).then((ok) => {
             if (!ok || W.amount < 1 || this.buildStep !== 6) return;
             W.use(1);
             user.toChat(`<span class='notice'>You wire ${e(this.name)}.</span>`);
@@ -180,7 +180,7 @@ export class ED209Assembly extends BotAssembly {
       case 8:
         if (W.isTool("screwdriver")) {
           user.toChat("<span class='notice'>You start attaching the gun to the frame...</span>");
-          void W.useTool(this, user, 40, 100).then((ok) => {
+          void W.useTool(this, user, 4000, 100).then((ok) => {
             if (!ok || this.buildStep !== 8) return;
             this.name = `armed ${this.name}`;
             user.toChat("<span class='notice'>The gun is now securely fastened to the frame.</span>");
@@ -316,7 +316,7 @@ export class HonkbotAssembly extends BotAssembly {
         S.name = this.createdName;
         // Only long enough to hear the first ping
         S.spamFlag = true;
-        S.addTimer(() => S.reactPing(), 5);
+        S.addTimer(() => S.reactPing(), 500);
         S.bikehorn = I.type;
         I.qdel();
         this.qdel();

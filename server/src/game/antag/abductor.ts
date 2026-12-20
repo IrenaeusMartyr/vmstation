@@ -438,9 +438,9 @@ export class AbductorVest extends Clothing {
     const tick = () => {
       if (this.destroyed) return;
       this.combatCooldown++;
-      if (this.combatCooldown < 10) this.addTimer(tick, 20);
+      if (this.combatCooldown < 10) this.addTimer(tick, 2000);
     };
-    this.addTimer(tick, 20);
+    this.addTimer(tick, 2000);
   }
   override destroy() {
     for (const C of abductorConsoles) if (C.vest === this) C.vest = null;
@@ -512,7 +512,7 @@ export class AbductorGizmo extends AbductorItem {
   async prepare(target: Atom, user: Mob) {
     if (Math.max(Math.abs(target.x - user.x), Math.abs(target.y - user.y)) > 1 || target.z !== user.z) return void user.toChat("<span class='warning'>You need to be next to the specimen to prepare it for transport!</span>");
     user.toChat(`<span class='notice'>You begin preparing ${e(target.name)} for transport...</span>`);
-    if (await user.doAfter(100, target)) {
+    if (await user.doAfter(10000, target)) {
       this.marked = target instanceof Living ? target : null;
       user.toChat(`<span class='notice'>You finish preparing ${e(target.name)} for transport.</span>`);
     }
@@ -674,7 +674,7 @@ export class AbductorBaton extends AbductorItem {
   stunAttack(L: Living, user: Mob) {
     (L as Living & { lastattacker?: string; lastattackeruserkey?: string | null }).lastattacker = (user as Living).realName;
     (L as Living & { lastattackeruserkey?: string | null }).lastattackeruserkey = user.userkey;
-    L.paralyze(140);
+    L.paralyze(14000);
     L.stuttering = Math.max(L.stuttering, 7);
     world.events.emit("minorShock", L);
     L.visibleMessage(`<span class='danger'>${e(user.name)} has stunned ${e(L.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} has stunned you with ${e(this.name)}!</span>`);
@@ -692,7 +692,7 @@ export class AbductorBaton extends AbductorItem {
       }
       L.visibleMessage(`<span class='danger'>${e(user.name)} has induced sleep in ${e(L.name)} with ${e(this.name)}!</span>`, "<span class='userdanger'>You suddenly feel very drowsy!</span>");
       this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
-      L.sleeping(1200);
+      L.sleeping(120000);
       log(LogCategory.Attack, `${user.userkey}/${user.name} put ${L.userkey ?? "npc"}/${L.name} to sleep with an advanced baton`);
     } else {
       if (antiMagicCheck(L, false, false, true, 0)) {
@@ -712,7 +712,7 @@ export class AbductorBaton extends AbductorItem {
     if (C.getNumArms(false) >= 2 || C.getArmIgnore()) {
       this.playSound("sound/weapons/cablecuff.ogg", 30, true, -2);
       C.visibleMessage(`<span class='danger'>${e(user.name)} begins restraining ${e(C.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} begins shaping an energy field around your hands!</span>`);
-      if ((await user.doMob(C, 30)) && (C.getNumArms(false) >= 2 || C.getArmIgnore())) {
+      if ((await user.doMob(C, 3000)) && (C.getNumArms(false) >= 2 || C.getArmIgnore())) {
         if (!C.handcuffed) {
           const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", null);
           C.cuffHands(cuffs);
@@ -782,7 +782,7 @@ export class AbductorMachineBeacon extends Item {
     user.visibleMessage(`<span class='notice'>${e(user.name)} places down ${e(this.name)} and activates it.</span>`, `<span class='notice'>You place down ${e(this.name)} and activate it.</span>`);
     user.dropItem(this);
     this.playSound("sound/machines/terminal_alert.ogg", 50);
-    this.addTimer(() => this.trySpawnMachine(), 30);
+    this.addTimer(() => this.trySpawnMachine(), 3000);
   }
   trySpawnMachine() {
     const T = this.loc;

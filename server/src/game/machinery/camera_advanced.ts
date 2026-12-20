@@ -124,7 +124,7 @@ export class RemoteEye extends Mob {
       const step = t && world.turfAt(t.x + dx, t.y + dy, t.z);
       if (step) this.setEyeLoc(step, true);
     }
-    this.cooldown = world.time + 5;
+    this.cooldown = world.time + 500;
     this.sprint = this.acceleration ? Math.min(this.sprint + 0.5, maxSprint) : initial;
   }
 

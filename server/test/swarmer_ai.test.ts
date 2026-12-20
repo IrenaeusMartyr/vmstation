@@ -11,7 +11,7 @@ test("swarmer AI", async () => {
   const { world } = await import("../src/engine/world");
   const AI = await import("../src/game/antag/swarmer_ai");
   await bootGame();
-  world.time = Math.max(world.time, 1000);
+  world.time = Math.max(world.time, 100000);
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) {
     if (!t || t.density || !t.isType("/turf/open/floor") || t.isBlocked()) continue;

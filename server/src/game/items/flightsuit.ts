@@ -39,14 +39,14 @@ export class FlightPack extends Item {
   override type = "/obj/item/flightpack";
   suit: FlightSuit | null = null;
   wearer: Human | null = null;
-  slowdownGround = 1;
+  slowdownGround = 100;
   slowdownAir = 0;
   flight = false;
   powersetting = 1;
   powersettingHigh = 3;
   overrideSafe = false;
   boost = false;
-  boostSpeed = 2;
+  boostSpeed = 200;
   boostMaxcharge = 30;
   boostCharge = 30;
   boostPower = 50;
@@ -381,7 +381,7 @@ export class FlightPack extends Item {
         this.adjustMomentum(0, 0, 10);
       }
       w.visibleMessage(`<span class='warning'>${e(w.name)}'s flight suit crashes into the ground!</span>`);
-      if (knockdown) w.knockdown(80);
+      if (knockdown) w.knockdown(8000);
     }
     this.momentumX = this.momentumY = 0;
     this.calculateMomentumSpeed();
@@ -420,7 +420,7 @@ export class FlightPack extends Item {
     if (this.overrideSafe) return this.disableFlight(true);
     this.usermessage("Warning: Velocity too high to safely disengage. Retry to confirm emergency shutoff.", "boldwarning");
     this.overrideSafe = true;
-    this.addTimer(() => (this.overrideSafe = false), 50);
+    this.addTimer(() => (this.overrideSafe = false), 5000);
     return false;
   }
   land() {
@@ -541,8 +541,8 @@ export class FlightPack extends Item {
 
 class FlightpackSubsystem extends Subsystem {
   name = "Flightpacks";
-  /** SS_TICKER: two ticks of half a decisecond */
-  override wait = 1;
+  /** SS_TICKER: two ticks of 50 ms */
+  override wait = 100;
   packs = new Set<FlightPack>();
   fire() {
     for (const p of this.packs) if (!p.destroyed && p.wearer) p.process();
@@ -565,7 +565,7 @@ export class FlightShoes extends Shoes {
 // ---- the suit ----
 export class FlightSuit extends Hardsuit {
   override type = "/obj/item/clothing/suit/space/hardsuit/flightsuit";
-  lockedStripDelay = 80;
+  lockedStripDelay = 8000;
   pack: FlightPack | null = null;
   shoes: FlightShoes | null = null;
   user: Human | null = null;

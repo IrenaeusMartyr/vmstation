@@ -187,7 +187,7 @@ function stepDef(path: string): StepDef {
     implements: implementsList,
     acceptHand: !!v.acceptHand,
     acceptAnyItem: !!v.acceptAnyItem,
-    time: Number(v.time ?? 10),
+    time: Number(v.time ?? 1000),
     repeatable: !!v.repeatable,
     chemsNeeded: ((v.chemsNeeded as unknown[]) ?? []).map(pathOf).filter((x): x is string => !!x),
     requireAllChems: v.requireAllChems === undefined ? true : !!v.requireAllChems,

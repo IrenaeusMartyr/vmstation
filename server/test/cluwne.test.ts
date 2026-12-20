@@ -18,7 +18,7 @@ test("cluwne ban", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", t);
   const msgs: string[] = [];
   const said: string[] = [];
-  const base: any = { cluwneUntil: Date.now() + 60_000, mob: h, inPanel: false, muted: 0, prefs: { actionButtonsScreenLocs: {} }, queueHud() {}, send() {}, sendSound() {}, playSoundLocal() {}, openWindow() {}, notify() {}, userkey: "honk", key: "honk", isAdmin: () => false, toChat: (m: string) => msgs.push(m) };
+  const base: any = { cluwneUntil: Date.now() + 6000000, mob: h, inPanel: false, muted: 0, prefs: { actionButtonsScreenLocs: {} }, queueHud() {}, send() {}, sendSound() {}, playSoundLocal() {}, openWindow() {}, notify() {}, userkey: "honk", key: "honk", isAdmin: () => false, toChat: (m: string) => msgs.push(m) };
   const p: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => undefined), set: (o, k, v) => ((o[k] = v), true) });
   h.client = p;
   h.say = (m: string) => said.push(m);
@@ -63,7 +63,7 @@ test("cluwne ban", async () => {
   const horn = h.getActiveHeld();
   assert.ok(horn && horn.name === "cursed airhorn hand");
   horn.meleeAttackChain(h, door, {});
-  await passTime(0.5);
+  await passTime(50);
   assert.ok(!door.density || door.operating, "the airlock opens");
   // Genetics can't cure it
   getDNA(h).addMutation("/datum/mutation/human/clumsy");

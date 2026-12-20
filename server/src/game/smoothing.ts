@@ -147,7 +147,7 @@ export function smoothIcon(A: Atom) {
 /** SSicon_smooth */
 class IconSmoothSubsystem extends Subsystem {
   override name = "Icon Smoothing";
-  override wait = 1;
+  override wait = 100;
   override priority = 35;
   /** Initialize(): everything the maps placed, all at once */
   override init() {

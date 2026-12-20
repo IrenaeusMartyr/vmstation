@@ -39,7 +39,7 @@ export class VoiceAnalyzer extends Assembly {
   hear(speaker: Atom, text: string) {
     if (speaker === this || !text) return;
     if (this.listening) return this.recordSpeech(speaker, text);
-    if (this.check(speaker, text)) this.addTimer(() => this.pulse(), 10);
+    if (this.check(speaker, text)) this.addTimer(() => this.pulse(), 1000);
   }
   recordSpeech(speaker: Atom, text: string) {
     switch (this.voiceMode) {
@@ -55,7 +55,7 @@ export class VoiceAnalyzer extends Assembly {
         this.say("Your voice pattern is saved.");
         break;
       case 4:
-        this.addTimer(() => this.pulse(), 10);
+        this.addTimer(() => this.pulse(), 1000);
     }
   }
   check(speaker: Atom, text: string) {
@@ -237,7 +237,7 @@ export class InfraredEmitter extends Assembly {
     if (!this.secured || !this.on || this.nextActivate > world.time) return;
     this.pulse(false);
     this.beep(3);
-    this.nextActivate = world.time + 30;
+    this.nextActivate = world.time + 3000;
   }
   override altClick(user: Mob) {
     const host = this.pair ?? this;
@@ -300,10 +300,10 @@ export class Mousetrap extends Assembly {
       if (!target.hasTrait(Trait.PiercImmune)) {
         if (kind === "feet" && !target.slots.shoes) {
           target.applyDamage(1, "brute", pick(["l_leg", "r_leg"]));
-          target.paralyze(60);
+          target.paralyze(6000);
         } else if (kind !== "feet" && !target.slots.gloves) {
           target.applyDamage(1, "brute", kind === "l_hand" ? "l_arm" : "r_arm");
-          target.stun(60);
+          target.stun(6000);
         }
       }
     } else if (target?.isType("/mob/living/simple_animal/mouse") && target instanceof Living) {
@@ -312,7 +312,7 @@ export class Mousetrap extends Assembly {
     } else if (target?.isType("/mob/living/simple_animal/hostile/rat") && target instanceof Living) {
       this.visibleMessage("<span class='boldannounce'>Clink!</span>");
       target.applyDamage(5);
-      target.stun(10);
+      target.stun(1000);
     }
     this.playSound("sound/effects/snap.ogg", 50, true);
     this.armed = false;

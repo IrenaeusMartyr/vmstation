@@ -67,8 +67,8 @@ export class Experimentor extends RndMachine implements UIHost {
   trackedRuntime: Mob | null = null;
   /** Malfunctions get rarer by this many percent */
   badThingCoeff = 0;
-  /** Deciseconds between experiments */
-  resetTime = 15;
+  /** Milliseconds between experiments */
+  resetTime = 1500;
   cloneMode = false;
   /** Each item type's secret reaction */
   readonly itemReactions = new Map<string, number>();
@@ -101,14 +101,14 @@ export class Experimentor extends RndMachine implements UIHost {
   refreshParts() {
     const parts = componentParts(this);
     const rating = (i: Item) => Number(resolvedVars(i.type).rating ?? 1) || 1;
-    for (const M of parts) if (M.isType("/obj/item/stock_parts/manipulator") && this.resetTime > 0 && this.resetTime - rating(M) >= 1) this.resetTime -= rating(M);
+    for (const M of parts) if (M.isType("/obj/item/stock_parts/manipulator") && this.resetTime > 0 && this.resetTime - rating(M) >= 100) this.resetTime -= rating(M);
     for (const M of parts) if (M.isType("/obj/item/stock_parts/scanning_module")) this.badThingCoeff += rating(M) * 2;
     for (const M of parts) if (M.isType("/obj/item/stock_parts/micro_laser")) this.badThingCoeff += rating(M);
   }
 
   override examine(user: Mob) {
     const out = super.examine(user);
-    if (user.adjacent(this) || user.isType("/mob/dead/observer")) user.toChat(`<span class='notice'>The status display reads: Malfunction probability reduced by <b>${this.badThingCoeff}%</b>.<br>Cooldown interval between experiments at <b>${this.resetTime * 0.1}</b> seconds.</span>`);
+    if (user.adjacent(this) || user.isType("/mob/dead/observer")) user.toChat(`<span class='notice'>The status display reads: Malfunction probability reduced by <b>${this.badThingCoeff}%</b>.<br>Cooldown interval between experiments at <b>${this.resetTime / 1000}</b> seconds.</span>`);
     return out;
   }
 
@@ -600,8 +600,8 @@ export class Relic extends Item {
   realName = "defined object";
   revealed = false;
   realProc: (typeof RELIC_PROCS)[number] | null = null;
-  /** Deciseconds */
-  cooldownMax = 60;
+  /** Milliseconds */
+  cooldownMax = 6000;
   cooldown = false;
   override initialize() {
     super.initialize();
@@ -613,7 +613,7 @@ export class Relic extends Item {
     if (this.revealed) return;
     this.revealed = true;
     this.name = this.realName;
-    this.cooldownMax = rand(60, 300);
+    this.cooldownMax = rand(60, 300) * 100;
     this.realProc = pick([...RELIC_PROCS]);
   }
   override attackSelf(user: Mob) {
@@ -676,12 +676,12 @@ export class Relic extends Item {
     // QDEL_LIST_IN
     globalProc.addTimer(() => {
       for (const R of dupes) R.qdel();
-    }, rand(10, 100));
+    }, rand(10, 100) * 100);
     this.warnAdmins(user, "Rapid duplicator", false);
   }
   explode(user: Mob) {
     user.toChat(`<span class='danger'>${e(this.name)} begins to heat up!</span>`);
-    this.addTimer(() => this.doExplode(user), rand(35, 100));
+    this.addTimer(() => this.doExplode(user), rand(35, 100) * 100);
   }
   private doExplode(user: Mob) {
     if (this.loc !== user) return;
@@ -694,7 +694,7 @@ export class Relic extends Item {
   }
   teleport(user: Mob) {
     user.toChat(`<span class='notice'>${e(this.name)} begins to vibrate!</span>`);
-    this.addTimer(() => this.doTheTeleport(user), rand(10, 30));
+    this.addTimer(() => this.doTheTeleport(user), rand(10, 30) * 100);
   }
   private doTheTeleport(user: Mob) {
     const userturf = user.getTurf()!;

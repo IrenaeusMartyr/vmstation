@@ -15,7 +15,7 @@ test("MiniStation", async () => {
   const { cameranet } = await import("../src/game/silicon/cameranet");
   await bootGame();
   // The mapload timers (the silo link and the like) run a tick later
-  await passTime(3);
+  await passTime(300);
   const all = (type: string) => [...world.atoms.values()].filter((a: any) => a.type === type && a.z === world.stationZ) as any[];
   const one = (type: string) => {
     const found = all(type);

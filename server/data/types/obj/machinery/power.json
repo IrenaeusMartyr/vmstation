@@ -195,9 +195,9 @@
    "iconStateUnderpowered": "emitter_+u",
    "active": false,
    "powered": false,
-   "fireDelay": 100,
-   "maximumFireDelay": 100,
-   "minimumFireDelay": 20,
+   "fireDelay": 10000,
+   "maximumFireDelay": 10000,
+   "minimumFireDelay": 2000,
    "lastShot": 0,
    "shotNumber": 0,
    "state": 0,
@@ -793,7 +793,7 @@
    "teslaFlags": 12,
    "powerLoss": 2,
    "inputPowerMultiplier": 1,
-   "zapCooldown": 100,
+   "zapCooldown": 10000,
    "lastZap": 0
   },
   "parent": "/obj/machinery/power"

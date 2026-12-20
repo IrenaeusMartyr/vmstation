@@ -52,7 +52,7 @@ test("emergency shuttle", async () => {
   assert.equal(SSshuttle.timeLeft(1), 12000);
   assert.equal(SSshuttle.emergencyCallAmount, 1);
   // A recall flies home in the time it had flown
-  SSshuttle.timer -= 2000;
+  SSshuttle.timer -= 200000;
   SSshuttle.cancel(null);
   assert.equal(SSshuttle.mode, ShuttleMode.Recall);
   assert.equal(SSshuttle.timeLeft(1), 2000);
@@ -65,7 +65,7 @@ test("emergency shuttle", async () => {
   assert.equal(SSshuttle.timeLeft(1), 3000);
   // Too late to recall on red with under a quarter of the call time left
   assert.equal(SSshuttle.canRecall(), true);
-  SSshuttle.setTimer(1000);
+  SSshuttle.setTimer(100000);
   assert.equal(SSshuttle.canRecall(), false);
   reset();
 

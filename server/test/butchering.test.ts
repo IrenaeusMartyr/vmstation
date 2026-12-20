@@ -7,7 +7,7 @@ import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
-const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 
 /** An open floor with clear floor `n` tiles all around it */
 function clearSquare(world: any, n: number): any {
@@ -129,7 +129,7 @@ test("butchering and jousting", async () => {
   assert.ok(getButchering(chainsaw)!.butcheringEnabled, "running");
   // ---- the mech drill while attached ----
   const drill = world.spawn<any>("/obj/item/mecha_parts/mecha_equipment/drill", null);
-  assert.ok(getButchering(drill) && !getButchering(drill)!.butcheringEnabled && getButchering(drill)!.speed === 50, "detached, disabled");
+  assert.ok(getButchering(drill) && !getButchering(drill)!.butcheringEnabled && getButchering(drill)!.speed === 5000, "detached, disabled");
   const ripley = world.spawn<any>("/obj/mecha/working/ripley", at(-2, -2));
   drill.attach(ripley);
   assert.ok(getButchering(drill)!.butcheringEnabled, "attached");

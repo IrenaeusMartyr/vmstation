@@ -27,7 +27,7 @@ test("shuttle status displays and examine text", async () => {
   assert.ok(SSshuttle.emergency, "an emergency shuttle");
   d.shuttleId = SSshuttle.emergency!.id;
   SSshuttle.mode = ShuttleMode.Call;
-  SSshuttle.timer = world.time + 6000;
+  SSshuttle.timer = world.time + 600000;
   d.process();
   assert.match(d.maptext, /\|-ETA-\n\d\d:\d\d$/);
   assert.ok(d.examine(h).some((l: string) => l.includes(SSshuttle.emergency!.name) && l.includes("ETA: ")), d.examine(h).join("|"));

@@ -31,7 +31,7 @@ test("luminescents", async () => {
   assert.equal(sp.currentExtract, x);
   await sp.extractMinor.pulse();
   assert.ok(h.held.some((i: any) => i?.isType("/obj/item/stack/sheet/glass")), "spat out glass");
-  assert.equal(sp.extractCooldown, world.time + 150, "cooldown from the activation");
+  assert.equal(sp.extractCooldown, world.time + 15000, "cooldown from the activation");
   // on cooldown, nothing happens
   const before = here.contents.length + h.held.filter(Boolean).length;
   sp.extractMajor.isAvailable() && (await sp.extractMajor.pulse());

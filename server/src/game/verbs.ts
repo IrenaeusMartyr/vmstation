@@ -207,7 +207,7 @@ addVerb({ name: "mob_sleep", label: "Sleep", category: "IC", available: (p) => p
     L.toChat("<span class='warning'>You are already sleeping!</span>");
     return;
   }
-  if ((await prompts.alert(L, "You sure you want to sleep for a while?", "Sleep", ["Yes", "No"])) === "Yes") L.setSleeping(400);
+  if ((await prompts.alert(L, "You sure you want to sleep for a while?", "Sleep", ["Yes", "No"])) === "Yes") L.setSleeping(40000);
   L.updateMobility();
 } });
 addVerb({ name: "resist", label: "Resist", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).resist() });

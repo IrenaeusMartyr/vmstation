@@ -117,7 +117,7 @@ test("views and sounds", async () => {
   assert.ok(lp.sounds.some((s: any) => s.file.toLowerCase().includes("approachingtg")), "Approaching");
   assert.ok(newbie.buckledTo, "buckled into a seat");
   sh.check();
-  assert.ok(sh.timeLeft(1) <= 55 && sh.timeLeft(1) > 0, "on approach");
+  assert.ok(sh.timeLeft(1) <= 5500 && sh.timeLeft(1) > 0, "on approach");
   sh.timer = -1;
   sh.check();
   assert.ok(!sh.inTransit() && sh.z === homeZ && newbie.z === homeZ, "docked with the new arrival");

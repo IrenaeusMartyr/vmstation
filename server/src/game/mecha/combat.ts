@@ -22,7 +22,7 @@ const INVISIBILITY_MAXIMUM = INVISIBILITY_ABSTRACT;
 /** MINIMUM_USEFUL_LIGHT_RANGE */
 const MINIMUM_USEFUL_LIGHT_RANGE = 1.4;
 
-const sleep = (ds: number) => new Promise<void>((r) => globalProc.addTimer(r, ds));
+const sleep = (ms: number) => new Promise<void>((r) => globalProc.addTimer(r, ms));
 
 /** new path; path.attach(src) */
 function attachNew(M: Mecha, path: string) {
@@ -524,12 +524,12 @@ export class DurandShield extends Obj {
       this.lightRange = MINIMUM_USEFUL_LIGHT_RANGE;
       this.lightPower = 5;
       this.lightColor = "#00FFFF";
-      await sleep(3);
+      await sleep(300);
       this.iconState = "shield";
     } else {
       this.flick("shield_drop");
       this.playSound("sound/mecha/mech_shield_drop.ogg", 50, false);
-      await sleep(5);
+      await sleep(500);
       this.lightRange = 0;
       this.iconState = "shield_null";
       // no showing on right-click

@@ -39,7 +39,7 @@ test("the limb grower grows synthetic limbs from synthflesh", async () => {
 
   assert.equal(g.uiAct(h, "make", { id: arm.id }), true);
   assert.ok(g.busy, "growing");
-  await passTime(36);
+  await passTime(3600);
   assert.ok(!g.busy, "done");
   const limb = here.contents.find((c: any) => c.type?.startsWith("/obj/item/bodypart") && c.name === "synthetic lizard left arm");
   assert.ok(limb, "a synthetic lizard arm");

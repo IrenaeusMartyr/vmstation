@@ -7,6 +7,7 @@ export interface StateDef {
   offset: number;
   dirs: number;
   frames: number;
+  /** Each frame's delay, in milliseconds */
   delay?: number[];
   loop?: number;
   rewind?: number;
@@ -193,7 +194,7 @@ export function findState(meta: DmiMeta, state: string): StateDef | undefined {
 /** How long one pass of a state's animation takes, in ms (flick() plays exactly this long) */
 export function animLength(def: StateDef): number {
   if (def.frames <= 1) return 100;
-  const delays = (def.delay ?? []).map((d) => Math.max(0.5, d) * 100);
+  const delays = (def.delay ?? []).map((d) => Math.max(50, d));
   while (delays.length < def.frames) delays.push(100);
   let total = delays.slice(0, def.frames).reduce((a, d) => a + d, 0);
   if (def.rewind) for (let i = def.frames - 2; i > 0; i--) total += delays[i];
@@ -203,7 +204,7 @@ export function animLength(def: StateDef): number {
 /** frame number at a point in time (ms since the animation started) */
 export function frameAt(def: StateDef, elapsedMs: number, oneShot: boolean): number {
   if (def.frames <= 1) return 0;
-  const delays = (def.delay ?? []).map((d) => Math.max(0.5, d) * 100);
+  const delays = (def.delay ?? []).map((d) => Math.max(50, d));
   while (delays.length < def.frames) delays.push(100);
   const seq: number[] = [];
   for (let i = 0; i < def.frames; i++) seq.push(i);

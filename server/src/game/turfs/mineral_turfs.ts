@@ -55,7 +55,7 @@ export class UraniumWall extends Wall {
   active = false;
   /** radiate(): a pulse, then the uranium walls about it join in */
   radiate() {
-    if (this.active || world.time <= this.lastEvent + 15) return;
+    if (this.active || world.time <= this.lastEvent + 1500) return;
     this.active = true;
     radiationPulse(this, 40);
     for (const T of world.turfsInRange(this, 1)) if (T !== this && T instanceof UraniumWall) T.radiate();
@@ -82,7 +82,7 @@ export class UraniumFloor extends MineralFloor {
   active = false;
   /** radiate() */
   radiate() {
-    if (this.active || world.time <= this.lastEvent + 15) return;
+    if (this.active || world.time <= this.lastEvent + 1500) return;
     this.active = true;
     radiationPulse(this, 10);
     for (const T of world.turfsInRange(this, 1)) if (T !== this && T instanceof UraniumFloor) T.radiate();
@@ -173,12 +173,12 @@ export class BananiumFloor extends MineralFloor {
   honk() {
     if ((nextHonk.get(this) ?? 0) >= world.time) return;
     this.playSound("sound/items/bikehorn.ogg", 50, true);
-    nextHonk.set(this, world.time + 20);
+    nextHonk.set(this, world.time + 2000);
   }
   squeak() {
     if ((nextHonk.get(this) ?? 0) >= world.time) return;
     this.playSound("clownstep", 50, true);
-    nextHonk.set(this, world.time + 10);
+    nextHonk.set(this, world.time + 1000);
   }
   override entered(thing: Movable, old: Atom | null) {
     super.entered(thing, old);
@@ -203,7 +203,7 @@ export class WoodWall extends Wall {
     if (item.sharpness && item.force) {
       let duration = (48 / item.force) * 2;
       if (item.isType("/obj/item/hatchet") || item.isType("/obj/item/twohanded/fireaxe")) duration /= 4;
-      void user.doAfter(duration * 10, this).then((ok) => {
+      void user.doAfter(duration * 1000, this).then((ok) => {
         if (ok && !this.destroyed && this.isType("/turf/closed/wall/mineral/wood")) this.dismantleWall(false, false);
       });
       return true;

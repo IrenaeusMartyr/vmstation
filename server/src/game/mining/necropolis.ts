@@ -49,7 +49,7 @@ export class SpawnerComponent {
   constructor(
     readonly parent: Atom,
     public mobTypes: string[],
-    /** spawn_time: deciseconds between spawns */
+    /** spawn_time: milliseconds between spawns */
     public spawnTime: number,
     public faction: string[],
     public spawnText: string,
@@ -91,8 +91,8 @@ export class Spawner extends Structure {
   override density = true;
   override maxIntegrity = 100;
   maxMobs = 5;
-  /** spawn_time: deciseconds between spawns */
-  spawnTime = 300;
+  /** spawn_time: milliseconds between spawns */
+  spawnTime = 30000;
   mobTypes: unknown = ["/mob/living/simple_animal/hostile/carp"];
   spawnText = "emerges from";
   faction: unknown = ["hostile"];
@@ -118,7 +118,7 @@ export class Spawner extends Structure {
 /** SSprocessing for the spawner components */
 class SpawnerSubsystem extends Subsystem {
   name = "Spawners";
-  override wait = 10;
+  override wait = 1000;
   spawners = new Set<SpawnerComponent>();
   fire() {
     for (const S of this.spawners) {
@@ -184,7 +184,7 @@ export class Collapse extends Effect {
     this.visibleMessage("<span class='boldannounce'>The tendril writhes in fury as the earth around it begins to crack and break apart! Get back!</span>");
     this.visibleMessage("<span class='warning'>Something falls free of the tendril!</span>");
     this.playSound("sound/effects/tendril_destroyed.ogg", 200, false, 50);
-    this.addTimer(() => this.collapse(), 50);
+    this.addTimer(() => this.collapse(), 5000);
   }
   /** collapse(): cameras shake, and everything open within two tiles becomes a lavaland chasm */
   collapse() {
@@ -300,7 +300,7 @@ export class ImmortalityTalisman extends Item {
   override attackSelf(user: Mob) {
     if (this.cooldown < world.time) {
       SSblackbox.recordFeedback(FeedbackType.Amount, "immortality_talisman_uses", 1);
-      this.cooldown = world.time + 600;
+      this.cooldown = world.time + 60000;
       const hole = world.spawn<ImmortalityHole>("/obj/effect/immortality_talisman", user.getTurf());
       hole.vanish(user);
     } else user.toChat(`<span class='warning'>${e(this.name)} is not ready yet!</span>`);
@@ -320,7 +320,7 @@ export class ImmortalityHole extends Effect {
     (user as Mob & { notransform?: boolean }).notransform = true;
     if (user instanceof Living) user.traits.add(Trait.Godmode, "immortality_talisman");
     this.canDestroy = false;
-    this.addTimer(() => this.unvanish(user), 100);
+    this.addTimer(() => this.unvanish(user), 10000);
   }
   unvanish(user: Mob) {
     if (user instanceof Living) user.traits.delete(Trait.Godmode);
@@ -375,7 +375,7 @@ export class GhostSword extends Item {
     user.toChat("<span class='notice'>You call out for aid, attempting to summon spirits to your side.</span>");
     const help = `<a href='#' data-action='ui' data-ui='ghost' data-act='follow' data-id='${this.id}'>(Click to help)</a>`;
     notifyGhosts(`${escapeHtml(user.name)} is raising ${pTheir(user)} ${escapeHtml(this.name)}, calling for your help!`, { enterLink: help, source: user, action: "orbit", ignoreKey: "spectral_blade" });
-    this.summonCooldown = world.time + 600;
+    this.summonCooldown = world.time + 60000;
   }
 
   process() {

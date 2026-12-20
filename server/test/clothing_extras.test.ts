@@ -94,7 +94,7 @@ test("clothing and status extras", async (t) => {
     const borg = world.spawn<any>("/mob/living/silicon/robot/modules/syndicate/saboteur", at(8));
     borg.doAfter = async () => true;
     // The module gives it its name once it is in
-    await passTime(0.5);
+    await passTime(50);
     const projector = world.spawn<any>("/obj/item/borg_chameleon", borg);
     const name = borg.name;
     projector.attackSelf(borg);

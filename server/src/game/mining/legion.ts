@@ -90,9 +90,9 @@ export class LegionBoss extends Megafauna {
     this.minimumDistance = 0;
     this.speed = 0;
     this.charging = true;
-    this.addTimer(() => this.resetCharge(), 60);
+    this.addTimer(() => this.resetCharge(), 6000);
     const L = this.target;
-    if (!(L instanceof Living) || L.stat !== Stat.Dead) this.addTimer(() => this.throwThyself(), 20);
+    if (!(L instanceof Living) || L.stat !== Stat.Dead) this.addTimer(() => this.throwThyself(), 2000);
   }
 
   /** throw_thyself() */
@@ -155,7 +155,7 @@ export class LegionBoss extends Megafauna {
     this.ranged = 1;
     this.retreatDistance = 5;
     this.minimumDistance = 5;
-    this.speed = 2;
+    this.speed = 200;
     this.charging = false;
   }
 
@@ -228,10 +228,10 @@ export class LegionTurret extends Structure {
   override type = "/obj/structure/legionturret";
   /** What it actually fires */
   projectileType = "/obj/item/projectile/beam/legion";
-  /** Deciseconds until it aims */
-  initialFiringTime = 18;
-  /** Deciseconds between the tracer and the shot */
-  shotDelay = 8;
+  /** Milliseconds until it aims */
+  initialFiringTime = 1800;
+  /** Milliseconds between the tracer and the shot */
+  shotDelay = 800;
   /** Whom it won't shoot */
   faction: string[] = ["mining"];
 
@@ -271,7 +271,7 @@ export class LegionTurret extends Structure {
     ouchie.firer = this;
     ouchie.fire(angle);
     this.playSound("sound/effects/bin_close.ogg", 100, true);
-    this.addTimer(() => this.qdel(), 5);
+    this.addTimer(() => this.qdel(), 500);
   }
 }
 
@@ -313,13 +313,13 @@ export class StormStaff extends Item {
       log(LogCategory.Game, `${user.name} (${keyName(user)}) has summoned ${A.name} at ${userArea.name} (${userTurf.x},${userTurf.y},${userTurf.z})`);
       if ((user as Mob & { mind?: { specialRole?: string | null } | null }).mind?.specialRole) messageAdminsHtml(`${e(A.name)} has been summoned in ${e(userArea.name)} (${userTurf.x},${userTurf.y},${userTurf.z}) by ${e(keyName(user))}, a non-antagonist`);
       A.areaType = userArea.type;
-      A.telegraphDuration = 100;
-      A.endDuration = 100;
+      A.telegraphDuration = 10000;
+      A.endDuration = 10000;
     }
     user.visibleMessage(`<span class='warning'>${e(user.name)} holds ${e(this.name)} skywards as red lightning crackles into the sky!</span>`, `<span class='notice'>You hold ${e(this.name)} skyward, calling down a terrible storm!</span>`);
     user.playSound("sound/magic/staff_change.ogg", 200, false);
     A.telegraph();
-    this.stormCooldown = world.time + 200;
+    this.stormCooldown = world.time + 20000;
     return true;
   }
 }

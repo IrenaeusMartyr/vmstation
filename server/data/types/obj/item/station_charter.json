@@ -8,7 +8,7 @@
    "used": false,
    "nameType": "station",
    "responseTimerId": null,
-   "approvalTime": 600
+   "approvalTime": 60000
   },
   "parent": "/obj/item"
  },

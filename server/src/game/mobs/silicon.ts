@@ -88,7 +88,7 @@ const POWER_RESTORATION_START = 1;
 const POWER_RESTORATION_SEARCH_APC = 2;
 const POWER_RESTORATION_APC_FOUND = 3;
 /** CALL_BOT_COOLDOWN */
-const CALL_BOT_COOLDOWN = 900;
+const CALL_BOT_COOLDOWN = 90000;
 
 // ---- the core display (ai.dm pick_icon, GLOB.ai_core_display_screens) ----
 export const AI_CORE_DISPLAY_SCREENS = [":thinking:", "Alien", "Angel", "Banned", "Bliss", "Blue", "Clown", "Database", "Dorf", "Firewall", "Fuzzy", "Gentoo", "Glitchman", "Gondola", "Goon", "Hades", "Heartline", "Helios", "House", "Inverted", "Matrix", "Monochrome", "Murica", "Nanotrasen", "Not Malf", "President", "Random", "Rainbow", "Red", "Red October", "Static", "Syndicat Meow", "Text", "Too Deep", "Triumvirate", "Triumvirate-M", "Weird"];
@@ -134,8 +134,8 @@ export function nearCamera(M: Living) {
 /** A silicon's lawset: the /datum/ai_laws port */
 export type Laws = AiLaws;
 
-/** Deciseconds between a silicon moving and its camera following on the network */
-const SILICON_CAMERA_BUFFER = 10;
+/** Milliseconds between a silicon moving and its camera following on the network */
+const SILICON_CAMERA_BUFFER = 1000;
 
 export class Silicon extends Living {
   /** sec_hud, med_hud and d_hud: what Sensor Augmentation shows */
@@ -168,7 +168,7 @@ export class Silicon extends Living {
           if (!(M instanceof Living)) continue;
           M.visibleMessage(`<span class='boldwarning'>${escapeHtml(M.name)} is knocked off of ${escapeHtml(this.name)}!</span>`);
           this.unbuckleMob(M);
-          M.paralyze(40);
+          M.paralyze(4000);
         }
       }
     }
@@ -271,7 +271,7 @@ export class Silicon extends Living {
     if (prob(damage)) {
       for (const N of [...this.buckledMobs]) {
         if (!(N instanceof Living)) continue;
-        N.paralyze(20);
+        N.paralyze(2000);
         this.unbuckleMob(N);
         N.visibleMessage(
           `<span class='boldwarning'>${escapeHtml(N.name)} is knocked off of ${escapeHtml(this.name)} by ${escapeHtml(M.name)}!</span>`,
@@ -350,7 +350,7 @@ export class Silicon extends Living {
       this.alarmsToClear = [];
       for (const k of Object.keys(this.alarmTypesShow)) this.alarmTypesShow[k] = 0;
       for (const k of Object.keys(this.alarmTypesClear)) this.alarmTypesClear[k] = 0;
-    }, 30);
+    }, 3000);
   }
   /** triggerAlarm(): silicons other than the AI ignore them unless they override this */
   triggerAlarm(_cls: string, _A: Area, _O: unknown, _source: Atom): boolean {
@@ -527,7 +527,7 @@ export class Silicon extends Living {
     for (const M of [...this.buckledMobs]) {
       if (!(M instanceof Living) || !prob(severity * 50)) continue;
       this.unbuckleMob(M);
-      M.paralyze(40);
+      M.paralyze(4000);
       M.visibleMessage(`<span class='boldwarning'>${escapeHtml(M.name)} is thrown off of ${escapeHtml(this.name)}!</span>`);
     }
     this.flashAct(1, false, true);
@@ -581,29 +581,29 @@ export class Silicon extends Living {
     const say = (t: string) => speak(this, `${this.radiomod} ${t}`);
     say("Current Active Laws:");
     let number = 1;
-    await sleep(10);
+    await sleep(1000);
     for (let i = 0; i < (L.devillaws?.length ?? 0); i++) {
       if (force || this.devillawcheck[i] === "Yes") {
         say(`666. ${L.devillaws![i]}`);
-        await sleep(10);
+        await sleep(1000);
       }
     }
     if (L.zeroth && (force || this.lawcheck[0] === "Yes")) {
       say(`0. ${L.zeroth}`);
-      await sleep(10);
+      await sleep(1000);
     }
     for (let i = 0; i < (L.hacked?.length ?? 0); i++) {
       const law = L.hacked![i];
       if (law.length && (force || this.hackedcheck[i] === "Yes")) {
         say(`${ionnum()}. ${law}`);
-        await sleep(10);
+        await sleep(1000);
       }
     }
     for (let i = 0; i < L.ion.length; i++) {
       const law = L.ion[i];
       if (law.length && (force || this.ioncheck[i] === "Yes")) {
         say(`${ionnum()}. ${law}`);
-        await sleep(10);
+        await sleep(1000);
       }
     }
     for (const law of L.inherent) {
@@ -611,7 +611,7 @@ export class Silicon extends Living {
       if (force || this.lawcheck[number] === "Yes") {
         say(`${number}. ${law}`);
         number++;
-        await sleep(10);
+        await sleep(1000);
       }
     }
     for (const law of L.supplied) {
@@ -619,7 +619,7 @@ export class Silicon extends Living {
       if (this.lawcheck.length >= number + 1 && (force || this.lawcheck[number] === "Yes")) {
         say(`${number}. ${law}`);
         number++;
-        await sleep(10);
+        await sleep(1000);
       }
     }
   }
@@ -1018,7 +1018,7 @@ export class AI extends Silicon implements SpeechComposer {
     // Uploaded to an exosuit: client/Move() relays to remote_control before AIMove()
     if (this.remoteControl) return super.relayMove(dir);
     this.aiMove(dir);
-    this.nextStep = world.time + 0.5;
+    this.nextStep = world.time + 50;
   }
 
   /** client/AIMove(): each keypress moves the eye a step per 20 sprint, accelerating while the keys are held */
@@ -1036,7 +1036,7 @@ export class AI extends Silicon implements SpeechComposer {
       const step = world.turfAt(t.x + dx, t.y + dy, t.z);
       if (step) eye.setEyeLoc(step);
     }
-    this.cooldown = world.time + 5;
+    this.cooldown = world.time + 500;
     if (this.acceleration) this.sprint = Math.min(this.sprint + 0.5, maxSprint);
     else this.sprint = initial;
     if (!this.tracking) this.cameraFollow = null;
@@ -1164,7 +1164,7 @@ export class AI extends Silicon implements SpeechComposer {
   override clickOn(A: Atom, params: ClickParams) {
     const now = world.time;
     if (now <= this.nextClick) return;
-    this.nextClick = now + 1;
+    this.nextClick = now + 100;
     if (!this.canInteractWith(A)) return;
     if (this.multicamOn) {
       const T = A.getTurf();
@@ -1437,14 +1437,14 @@ export class AI extends Silicon implements SpeechComposer {
   /** start_RestorePowerRoutine(): find the APC and hack its power port to bring the power back */
   async startRestorePowerRoutine() {
     this.toChat("Backup battery online. Scanners, camera, and radio interface offline. Beginning fault-detection.");
-    await sleep(50);
+    await sleep(5000);
     let T = this.getTurf();
     let AIarea = T?.area;
     if (AIarea?.powerEquip && T && !T.isType("/turf/open/space")) return void this.aiRestorePower();
     this.toChat("Fault confirmed: missing external power. Shutting down main control system to save power.");
-    await sleep(20);
+    await sleep(2000);
     this.toChat("Emergency control system online. Verifying connection to power network.");
-    await sleep(50);
+    await sleep(5000);
     T = this.getTurf();
     if (!T || T.isType("/turf/open/space")) {
       this.toChat("Unable to verify! No power connection detected!");
@@ -1452,7 +1452,7 @@ export class AI extends Silicon implements SpeechComposer {
       return;
     }
     this.toChat("Connection verified. Searching for APC in power network.");
-    await sleep(50);
+    await sleep(5000);
     for (let PRP = 1; PRP <= 4; PRP++) {
       if (this.destroyed || !this.aiRestorePowerRoutine) return;
       T = this.getTurf();
@@ -1477,16 +1477,16 @@ export class AI extends Silicon implements SpeechComposer {
           break;
         case 4:
           this.toChat("Transfer complete. Forcing APC to execute program.");
-          await sleep(50);
+          await sleep(5000);
           this.toChat("Receiving control information from APC.");
-          await sleep(2);
+          await sleep(200);
           this.apcOverride = true;
           openUI(this, theAPC as Machinery & UIHost);
           this.apcOverride = false;
           this.aiRestorePowerRoutine = POWER_RESTORATION_APC_FOUND;
           break;
       }
-      await sleep(50);
+      await sleep(5000);
     }
   }
 
@@ -1535,7 +1535,7 @@ export class AI extends Silicon implements SpeechComposer {
     this.blindEyes(1);
     this.updateSight();
     this.toChat("You've lost power!");
-    this.addTimer(() => void this.startRestorePowerRoutine(), 20);
+    this.addTimer(() => void this.startRestorePowerRoutine(), 2000);
   }
 
   // ---- tracking (tracking.dm) ----
@@ -1615,7 +1615,7 @@ export class AI extends Silicon implements SpeechComposer {
           this.tracking = false;
           return;
         }
-        globalProc.addTimer(step, 10);
+        globalProc.addTimer(step, 1000);
         return;
       }
       cameraticks = 0;
@@ -1626,7 +1626,7 @@ export class AI extends Silicon implements SpeechComposer {
         this.cameraFollow = null;
         return;
       }
-      globalProc.addTimer(step, 10);
+      globalProc.addTimer(step, 1000);
     };
     step();
   }
@@ -1802,7 +1802,7 @@ export class AI extends Silicon implements SpeechComposer {
     }
     world.events.emit("aiDied", this);
     this.shutOffDoomsdayDevice();
-    if (this.explosive) globalProc.addTimer(() => explosion(this.getTurf(), 3, 6, 12, 15), 10);
+    if (this.explosive) globalProc.addTimer(() => explosion(this.getTurf(), 3, 6, 12, 15), 1000);
     if (this.userkey) world.events.emit("aiStatusDisplays", "bsod");
     const card = this.loc;
     if (card?.isType("/obj/item/aicard/aitater")) card.iconState = "aitater-404";
@@ -2177,7 +2177,7 @@ export class Cyborg extends Silicon {
     if (W.slotFlags & SLOT_HEAD && this.hatOffset !== Infinity && user.intent === Intent.Help && !isBlacklistedBorgHat(W)) {
       user.toChat(`<span class='notice'>You begin to place ${e(W.name)} on ${e(this.name)}'s head...</span>`);
       this.toChat(`<span class='notice'>${e(user.name)} is placing ${e(W.name)} on your head...</span>`);
-      void user.doAfter(30, this).then((ok) => {
+      void user.doAfter(3000, this).then((ok) => {
         if (ok && temporarilyRemove(user, W, true)) this.placeOnHead(W);
       });
       return true;
@@ -2185,7 +2185,7 @@ export class Cyborg extends Silicon {
     // only sparks if real damage is dealt
     if (W.force && W.damtype !== "stamina" && this.stat !== Stat.Dead) doSparks(5, false, this);
     if (W.isTool("welder") && (user.intent !== Intent.Harm || user === this)) {
-      user.changeNextMove(8);
+      user.changeNextMove(800);
       if (!this.getBruteLoss()) {
         user.toChat(`<span class='warning'>${e(this.name)} is already in good condition!</span>`);
         return true;
@@ -2195,7 +2195,7 @@ export class Cyborg extends Silicon {
       void (async () => {
         if (this === user) {
           user.toChat("<span class='notice'>You start fixing yourself...</span>");
-          if (!(await W.useTool(this, user, 50))) return;
+          if (!(await W.useTool(this, user, 5000))) return;
         }
         this.adjustBruteLoss(-30);
         this.updateHealth();
@@ -2205,13 +2205,13 @@ export class Cyborg extends Silicon {
       return true;
     }
     if (W.isType("/obj/item/stack/cable_coil") && this.wiresexposed) {
-      user.changeNextMove(8);
+      user.changeNextMove(800);
       const coil = W as Stack;
       if (this.getFireLoss() > 0 || this.toxLoss > 0) {
         void (async () => {
           if (this === user) {
             user.toChat("<span class='notice'>You start fixing yourself...</span>");
-            if (!(await user.doAfter(50, this))) return;
+            if (!(await user.doAfter(5000, this))) return;
           }
           if (coil.use(1)) {
             this.adjustFireLoss(-30);
@@ -2278,7 +2278,7 @@ export class Cyborg extends Silicon {
         return true;
       }
       user.toChat(`<span class='notice'>You start to unfasten ${e(this.name)}'s securing bolts...</span>`);
-      void W.useTool(this, user, 50, 50).then((ok) => {
+      void W.useTool(this, user, 5000, 50).then((ok) => {
         if (!ok || this.cell) return;
         user.visibleMessage(`${e(user.name)} deconstructs ${e(this.name)}!`, `<span class='notice'>You unfasten the securing bolts, and ${e(this.name)} falls to pieces!</span>`);
         this.deconstruct();
@@ -2501,7 +2501,7 @@ export class Cyborg extends Silicon {
   }
 
   /** update_headlamp(): forced off (and on cooldown) when out of it or out of power */
-  updateHeadlamp(turnOff = false, cooldown = 100) {
+  updateHeadlamp(turnOff = false, cooldown = 10000) {
     this.lightRange = 0;
     if (this.lampIntensity && (turnOff || this.stat || this.lowPowerMode)) {
       this.toChat("<span class='danger'>Your headlamp has been deactivated.</span>");
@@ -3165,7 +3165,7 @@ export class Cyborg extends Silicon {
   override clickOn(A: Atom, params: ClickParams) {
     const now = world.time;
     if (now <= this.nextClick) return;
-    this.nextClick = now + 1;
+    this.nextClick = now + 100;
     if (this.checkClickIntercept(params, A)) return;
     if (this.stat || this.lockcharge || this.isParalyzed() || this.stunnedUntil > now || this.unconsciousUntil > now) return;
     if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);
@@ -3502,10 +3502,10 @@ export class Cyborg extends Silicon {
     super.empAct(severity);
     switch (severity) {
       case 1:
-        this.stun(160);
+        this.stun(16000);
         break;
       case 2:
-        this.stun(60);
+        this.stun(6000);
         break;
     }
   }
@@ -3530,7 +3530,7 @@ export class Cyborg extends Silicon {
       return true;
     }
     user.toChat(`<span class='notice'>You emag ${escapeHtml(this.name)}'s interface.</span>`);
-    this.emagCooldown = world.time + 100;
+    this.emagCooldown = world.time + 10000;
     if (this.isServantOfRatvar()) {
       this.toChat(`<span class='nezbere'>"${Cyborg.textToRatvar("You will serve Engine above all else")}!"</span>\n<span class='danger'>ALERT: Subversion attempt denied.</span>`);
       log(LogCategory.Game, `${keyName(user)} attempted to emag cyborg ${keyName(this)}, but they serve only Ratvar.`);
@@ -3551,26 +3551,26 @@ export class Cyborg extends Silicon {
     }
     this.setEmagged(true);
     // Borgs were getting into trouble because they would attack the emagger before the new laws were shown
-    this.setStun(60);
+    this.setStun(6000);
     this.lawupdate = false;
     this.connectedAi = null;
     messageAdmins(`${keyName(user)} emagged cyborg ${keyName(this)}.  Laws overridden.`);
     log(LogCategory.Game, `${keyName(user)} emagged cyborg ${keyName(this)}.  Laws overridden.`);
     logLawChange(`${user.name}(${user.userkey ?? ""}) emagged ${this.name}(${this.userkey ?? ""})`);
     void (async () => {
-      const sleep = (ds: number) => new Promise<void>((r) => this.addTimer(r, ds));
+      const sleep = (ms: number) => new Promise<void>((r) => this.addTimer(r, ms));
       this.toChat("<span class='danger'>ALERT: Foreign software detected.</span>");
-      await sleep(5);
+      await sleep(500);
       this.toChat("<span class='danger'>Initiating diagnostics...</span>");
-      await sleep(20);
+      await sleep(2000);
       this.toChat("<span class='danger'>SynBorg v1.7 loaded.</span>");
-      await sleep(5);
+      await sleep(500);
       this.toChat("<span class='danger'>LAW SYNCHRONISATION ERROR</span>");
-      await sleep(5);
+      await sleep(500);
       this.toChat("<span class='danger'>Would you like to send a report to NanoTraSoft? Y/N</span>");
-      await sleep(10);
+      await sleep(1000);
       this.toChat("<span class='danger'>&gt; N</span>");
-      await sleep(20);
+      await sleep(2000);
       this.toChat("<span class='danger'>ERRORERRORERROR</span>");
       this.toChat(`<span class='danger'>ALERT: ${escapeHtml(user.realName)} is your new master. Obey your new laws and ${pTheir(user)} commands.</span>`);
       this.laws = AiLaws.create("/datum/ai_laws/syndicate_override");
@@ -3628,7 +3628,7 @@ export class SyndicateCyborg extends Cyborg {
   override initialize() {
     super.initialize();
     this.laws = AiLaws.create("/datum/ai_laws/syndicate_override");
-    this.addTimer(() => this.showPlaystyle(), 5);
+    this.addTimer(() => this.showPlaystyle(), 500);
   }
   /** show_playstyle() */
   showPlaystyle() {
@@ -3656,7 +3656,7 @@ export function selectActiveAiWithFewestBorgs(): AI | null {
 export function robotize(H: Human, deleteItems = false, transferAfter = true): Cyborg | null {
   if (H.notransform) return null;
   H.notransform = true;
-  H.paralyze(1);
+  H.paralyze(100);
   for (const W of H.allItems()) {
     if (deleteItems) W.qdel();
     else H.dropItemToGround(W);

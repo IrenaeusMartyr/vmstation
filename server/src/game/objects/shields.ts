@@ -108,7 +108,7 @@ export class ShieldGen extends Machinery {
       const coil = item as Item & { amount: number; use(n: number): boolean };
       if (coil.amount < 1) return user.toChat(`<span class='warning'>You need one length of cable to repair ${escapeHtml(this.name)}!</span>`), true;
       user.toChat("<span class='notice'>You begin to replace the wires...</span>");
-      if (!(await user.doAfter(30, this))) return true;
+      if (!(await user.doAfter(3000, this))) return true;
       if (coil.amount < 1) return true;
       coil.use(1);
       this.stat &= ~BROKEN;
@@ -233,7 +233,7 @@ export class Reflector extends Structure {
         return true;
       }
       user.visibleMessage(`${escapeHtml(user.name)} starts to dismantle ${theName(this.name)}.`, `<span class='notice'>You start to dismantle ${theName(this.name)}...</span>`);
-      if (await W.useTool(this, user, 80, 50)) {
+      if (await W.useTool(this, user, 8000, 50)) {
         user.toChat(`<span class='notice'>You dismantle ${theName(this.name)}.</span>`);
         const T = this.getTurf();
         world.spawn(this.framebuildstacktype, T, { amount: this.framebuildstackamount });
@@ -257,7 +257,7 @@ export class Reflector extends Structure {
     const hear = "<span class='italics'>You hear welding.</span>";
     if (this.objIntegrity < this.maxIntegrity) {
       user.visibleMessage(`${who} starts to repair ${it}.`, `<span class='notice'>You begin repairing ${it}...</span>`, hear);
-      if (await W.useTool(this, user, 40, 40)) {
+      if (await W.useTool(this, user, 4000, 40)) {
         this.objIntegrity = this.maxIntegrity;
         user.visibleMessage(`${who} has repaired ${it}.`, `<span class='notice'>You finish repairing ${it}.</span>`);
       }
@@ -265,7 +265,7 @@ export class Reflector extends Structure {
     }
     const weld = !this.anchored;
     user.visibleMessage(`${who} starts to ${weld ? `weld ${it} to` : `cut ${it} free from`} the floor.`, `<span class='notice'>You start to ${weld ? `weld ${it} to` : `cut ${it} free from`} the floor...</span>`, hear);
-    if (await W.useTool(this, user, 20, 50)) {
+    if (await W.useTool(this, user, 2000, 50)) {
       this.anchored = weld;
       user.toChat(`<span class='notice'>You ${weld ? `weld ${it} to` : `cut ${it} free from`} the floor.</span>`);
     }

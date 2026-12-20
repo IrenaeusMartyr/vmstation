@@ -14,7 +14,7 @@ const e = escapeHtml;
 
 export class Swapper extends Item {
   override type = "/obj/item/swapper";
-  cooldown = 300;
+  cooldown = 30000;
   private nextUse = 0;
   linkedSwapper: Swapper | null = null;
 
@@ -68,7 +68,7 @@ export class Swapper extends Item {
       linked.loc.toChat(`<span class='notice'>${e(linked.name)} starts buzzing.</span>`);
     }
     this.nextUse = world.time + this.cooldown; // only the one used goes on cooldown
-    this.addTimer(() => this.swap(), 25);
+    this.addTimer(() => this.swap(), 2500);
   }
 
   override examine(user: Mob): string[] {

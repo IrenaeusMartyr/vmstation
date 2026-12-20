@@ -296,7 +296,7 @@ export class ClonePod extends Machinery {
     this.iconState = "pod_1";
     this.maimClone(H);
     for (const t of POD_TRAITS) H.traits.add(t, CLONING_POD_TRAIT);
-    H.unconscious(80);
+    H.unconscious(8000);
     return H;
   }
 
@@ -315,14 +315,14 @@ export class ClonePod extends Machinery {
   private async horrifyingSound() {
     for (let i = 0; i < 5; i++) {
       this.playSound(pick(["sound/hallucinations/growl1.ogg", "sound/hallucinations/growl2.ogg", "sound/hallucinations/growl3.ogg"]), 100, true);
-      await this.sleep(1);
+      await this.sleep(100);
     }
-    await this.sleep(10);
+    await this.sleep(1000);
     this.playSound("sound/hallucinations/wail.ogg", 100, true);
   }
 
-  private sleep(ds: number) {
-    return new Promise<void>((resolve) => this.addTimer(resolve, ds));
+  private sleep(ms: number) {
+    return new Promise<void>((resolve) => this.addTimer(resolve, ms));
   }
 
   /** process(): grow the clone and attach its parts, then let it out; eject on power loss, death or unpaid bills */
@@ -359,7 +359,7 @@ export class ClonePod extends Machinery {
         this.goOut();
         log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} after suiciding.`);
       } else if (M.cloneLoss > 100 - this.healLevel) {
-        M.unconscious(80);
+        M.unconscious(8000);
         M.adjustCloneLoss(-((this.speedCoeff / 2) * gameOptions.damageMultiplier));
         // The default cloner shouldn't make incomplete clones
         const progress = CLONE_INITIAL_DAMAGE - M.getCloneLoss() + (100 - MINIMUM_HEAL_LEVEL);
@@ -543,7 +543,7 @@ export class ClonePod extends Machinery {
     this.playSound("sound/machines/warning-buzzer.ogg", 50, false);
     M.client?.sendSound({ file: "sound/hallucinations/veryfar_noise", volume: 100, channel: "50", wait: true });
     log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} destroyed within ${this.name} at ${this.areaCoord()} due to malfunction.`);
-    M.addTimer(() => M.qdel(), 40);
+    M.addTimer(() => M.qdel(), 4000);
   }
 
   relaymove(user: Mob) {
@@ -624,7 +624,7 @@ export class ExperimentalClonePod extends ClonePod {
 
   /** pollCandidatesForMob(): a ghost volunteers for the defective clone, then it settles as any clone does */
   private async pollForClone(H: Human, clonename: string, factions: string[]) {
-    let candidates = await pollGhostCandidates(`Do you want to play as ${clonename}'s defective clone?`, null, { pollTime: 100, ignoreCategory: "defective_clone" });
+    let candidates = await pollGhostCandidates(`Do you want to play as ${clonename}'s defective clone?`, null, { pollTime: 10000, ignoreCategory: "defective_clone" });
     if (H.destroyed || !H.loc) candidates = [];
     if (candidates.length) pick(candidates).setMob(H);
     if (this.grabGhostWhen === GrabGhostWhen.Fresh) {
@@ -943,7 +943,7 @@ export class CloningConsole extends Computer implements UIHost {
           this.loading = false;
           updateUIs(this);
           this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
-        }, 20);
+        }, 2000);
         break;
       }
       // No locking an open scanner
@@ -1321,7 +1321,7 @@ export class PrototypeCloningConsole extends Computer implements UIHost {
         this.loading = false;
         updateUIs(this);
         this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
-      }, 20);
+      }, 2000);
     } else if (action === "lock" && S && S.isOperational()) {
       // No locking an open scanner
       if (!S.locked && S.occupant) {

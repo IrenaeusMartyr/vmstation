@@ -7,7 +7,7 @@ import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 const SPELL = "/obj/effect/proc_holder/spell";
-const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 
 test("wizard spells", async () => {
   const { bootGame } = await import("../src/game/index");

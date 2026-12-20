@@ -78,8 +78,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "pirateranged": {
@@ -92,8 +92,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "piratespaceranged": {
@@ -101,8 +101,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "faceless": {
@@ -135,8 +135,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "syndicate_pistol": {
@@ -169,8 +169,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "syndicate_space_pistol": {
@@ -203,8 +203,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "syndicate_stormtrooper_pistol": {

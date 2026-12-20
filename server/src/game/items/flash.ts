@@ -24,7 +24,7 @@ const FLASH_LIGHT_POWER = 3;
 const FLASH_LIGHT_RANGE = 3.8;
 
 /** flash_lighting_fx(): a moment of bright light */
-export function flashLightingFx(A: Atom, range = FLASH_LIGHT_RANGE, power = FLASH_LIGHT_POWER, color = "#ffffff", duration = 2) {
+export function flashLightingFx(A: Atom, range = FLASH_LIGHT_RANGE, power = FLASH_LIGHT_POWER, color = "#ffffff", duration = 200) {
   const T = A.getTurf();
   if (!T) return;
   const glow = world.spawn<Item>("/obj/effect/dummy/lighting_obj", T);
@@ -73,7 +73,7 @@ export class Flash extends Assembly {
     if (this.burntOut) this.attachedOverlays.push("flashburnt");
     if (flash) {
       this.attachedOverlays.push(this.flashingOverlay);
-      this.addTimer(() => this.flashIcon(false), 5);
+      this.addTimer(() => this.flashIcon(false), 500);
     }
     this.updateIcon();
     this.pair?.updateIcon();
@@ -104,8 +104,8 @@ export class Flash extends Assembly {
 
   /** flash_recharge(): a charge back for every interval seconds since the last use, then the chance to burn out */
   flashRecharge(interval = 10) {
-    const decisecondsPassed = world.time - this.lastUsed;
-    for (let seconds = decisecondsPassed / 10; seconds >= interval; seconds -= interval) this.timesUsed--;
+    const msPassed = world.time - this.lastUsed;
+    for (let seconds = msPassed / 1000; seconds >= interval; seconds -= interval) this.timesUsed--;
     this.lastUsed = world.time;
     this.timesUsed = Math.max(0, this.timesUsed);
     // The more often it's used in a short span, the likelier it burns out
@@ -174,7 +174,7 @@ export class Flash extends Assembly {
           user.toChat(`<span class='danger'>You blind ${e(M.name)} with the flash!</span>`);
           M.toChat(`<span class='userdanger'>${e(user.name)} blinds you with the flash!</span>`);
         } else M.toChat(`<span class='userdanger'>You are blinded by ${e(this.name)}!</span>`);
-        M.paralyze(rand(80, 120));
+        M.paralyze(rand(80, 120) * 100);
       } else if (user) {
         this.visibleMessage(`<span class='disarm'>${e(user.name)} fails to blind ${e(M.name)} with the flash!</span>`);
         user.toChat(`<span class='warning'>You fail to blind ${e(M.name)} with the flash!</span>`);
@@ -195,7 +195,7 @@ export class Flash extends Assembly {
     if (M instanceof Silicon) {
       log(LogCategory.Attack, `${user.userkey ?? "?"}/${user.name} flashed ${M.userkey ?? "npc"}/${M.name} with ${this.name}`);
       this.flashIcon(true);
-      M.paralyze(rand(80, 120));
+      M.paralyze(rand(80, 120) * 100);
       const diff = 5 * CONFUSION_STACK_MAX_MULTIPLIER - M.confused;
       M.confused += Math.min(5, diff);
       M.flashAct(1, false, true);
@@ -259,7 +259,7 @@ export class CyborgFlash extends Flash {
 /** /obj/item/assembly/flash/armimplant: the photon projector, which overheats rather than burning out */
 export class ArmImplantFlash extends Flash {
   override type = "/obj/item/assembly/flash/armimplant";
-  flashcd = 20;
+  flashcd = 2000;
   overheat = false;
   /** The arm implant it lives in */
   implant: (Item & { owner?: Mob | null; retract?(): void }) | null = null;
@@ -289,7 +289,7 @@ export class HypnoticFlash extends Flash {
   override type = "/obj/item/assembly/flash/hypnotic";
   override flashingOverlay = "flash-hypno";
   override lightColour = "#ffc0cb";
-  override cooldown = 20;
+  override cooldown = 2000;
   override burnOut() {}
   override flashCarbon(M: Living, user: Mob | null, _power = 15, targeted = true, genericMessage = false) {
     if (!(M instanceof Carbon)) return;

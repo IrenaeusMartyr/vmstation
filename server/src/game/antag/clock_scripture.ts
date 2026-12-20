@@ -83,8 +83,8 @@ export abstract class ClockworkScripture {
   invocations: string[] = [];
   /** If the invocation's words are being spoken */
   chanting = false;
-  /** How long the ritual takes to chant, in deciseconds */
-  channelTime = 10;
+  /** How long the ritual takes to chant, in milliseconds */
+  channelTime = 1000;
   /** How much power it takes to invoke */
   powerCost = 5;
   /** Shown for scripture with an extra power cost; POWERCOST is replaced by it */
@@ -274,8 +274,8 @@ export abstract class ChanneledScripture extends ClockworkScripture {
   chantInvocations: string[] = ["AYY LMAO"];
   /** Times the chant is spoken */
   chantAmount = 5;
-  /** Deciseconds between each time the chant is spoken aloud */
-  chantInterval = 10;
+  /** Milliseconds between each time the chant is spoken aloud */
+  chantInterval = 1000;
 
   override checkOffstationPenalty() {
     const penalised = super.checkOffstationPenalty();
@@ -399,7 +399,7 @@ export class SlabAbility extends ProcHolder {
   override removeRangedAbility(msg: string | null = null) {
     super.removeRangedAbility(msg);
     this.finished = true;
-    this.addTimer(() => this.qdel(), 6);
+    this.addTimer(() => this.qdel(), 600);
   }
   override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom): boolean {
     if (super.interceptClickOn(caller, params, target) || this.inProgress) return true;
@@ -445,14 +445,14 @@ export abstract class RangedAbilityScripture extends ClockworkScripture {
     invoker.updateInhands();
     const endTime = world.time + this.timeoutTime;
     let progbar = this.timeoutTime > 0;
-    if (progbar) invoker.client?.sendProgress(slab.id, this.timeoutTime * 100);
+    if (progbar) invoker.client?.sendProgress(slab.id, this.timeoutTime);
     const t = invoker.getTurf();
     while (!slab.destroyed && slab.slabAbility && !slab.slabAbility.finished && (slab.slabAbility.inProgress || !this.timeoutTime || world.time <= endTime) && (this.allowMobility || (this.canRecite() && t === invoker.getTurf()))) {
       if (progbar && slab.slabAbility.inProgress) {
         invoker.client?.sendProgress(slab.id, 0);
         progbar = false;
       }
-      await sleep(1);
+      await sleep(100);
     }
     if (progbar) invoker.client?.sendProgress(slab.id, 0);
     let successful = false;

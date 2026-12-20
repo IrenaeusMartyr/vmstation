@@ -81,7 +81,7 @@ export abstract class ProcHolder extends Datum implements ClickIntercept {
   isAvailable(_m: Mob): boolean {
     return true;
   }
-  /** A recharge under way, for the button: the deciseconds of it left and in all */
+  /** A recharge under way, for the button: the milliseconds of it left and in all */
   cooldownLeft(): { left: number; total: number } | null {
     return null;
   }
@@ -196,8 +196,8 @@ export abstract class Spell extends ProcHolder {
   school = "evocation";
   /** "recharge", "charges", or "holdervar" (it costs the caster something) */
   chargeType: "recharge" | "charges" | "holdervar" = "recharge";
-  /** The recharge time in deciseconds, or the starting charges */
-  chargeMax = 100;
+  /** The recharge time in milliseconds, or the starting charges */
+  chargeMax = 10000;
   /** Counts up to chargeMax while recharging, or down as charges are spent */
   chargeCounter = 0;
   stillRechargingMsg = "<span class='notice'>The spell is still recharging.</span>";
@@ -256,7 +256,7 @@ export abstract class Spell extends ProcHolder {
   override isAvailable(m: Mob) {
     return this.canCast(m);
   }
-  /** Recharging: the charge counts up a decisecond a decisecond to charge_max */
+  /** Recharging: the charge counts up in step with game time to charge_max */
   override cooldownLeft() {
     if (this.chargeType !== "recharge" || !this.recharging || this.chargeCounter >= this.chargeMax || this.chargeMax <= 0) return null;
     return { left: this.chargeMax - this.chargeCounter, total: this.chargeMax };
@@ -383,11 +383,11 @@ export abstract class Spell extends ProcHolder {
     if (T && this.sound) world.playSound(T, this.sound, 50, true);
   }
 
-  /** process(): a decisecond of charge every decisecond */
+  /** process(): a millisecond of charge every millisecond */
   process() {
     if (this.recharging && this.chargeType === "recharge" && this.chargeCounter < this.chargeMax) {
       // Processes five times a second instead of ten
-      this.chargeCounter += 2;
+      this.chargeCounter += 200;
       if (this.chargeCounter >= this.chargeMax) {
         this.chargeCounter = this.chargeMax;
         this.recharging = false;
@@ -517,7 +517,7 @@ export abstract class Spell extends ProcHolder {
   statLine(): [string, string] {
     switch (this.chargeType) {
       case "recharge":
-        return [`${this.chargeCounter / 10}/${this.chargeMax / 10}`, this.name];
+        return [`${this.chargeCounter / 1000}/${this.chargeMax / 1000}`, this.name];
       case "charges":
         return [`${this.chargeCounter}/${this.chargeMax}`, this.name];
       default:
@@ -633,8 +633,8 @@ export class BasicHeal extends SelfSpell {
   override desc = "Heals a small amount of brute and burn damage.";
   override humanReq = true;
   override clothesReq = false;
-  override chargeMax = 100;
-  override cooldownMin = 50;
+  override chargeMax = 10000;
+  override cooldownMin = 5000;
   override invocation = "Victus sano!";
   override invocationType: Spell["invocationType"] = "whisper";
   override school = "restoration";

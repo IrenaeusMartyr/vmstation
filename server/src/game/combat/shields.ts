@@ -57,7 +57,7 @@ export class Shield extends Item {
   override attackBy(item: Item, user: Mob) {
     if (!this.isType("/obj/item/shield/riot")) return super.attackBy(item, user);
     if (item.isType("/obj/item/melee/baton")) {
-      if (this.cooldown < world.time - 25) {
+      if (this.cooldown < world.time - 2500) {
         user.visibleMessage(`<span class='warning'>${e(user.name)} bashes ${e(this.name)} with ${e(item.name)}!</span>`);
         user.playSound("sound/effects/shieldbash.ogg", 50, true);
         this.cooldown = world.time;
@@ -178,7 +178,7 @@ export class FlashShield extends Shield {
       }
       user.toChat("You begin to replace the bulb.");
       void (async () => {
-        if (!(await user.doAfter(20, user))) return;
+        if (!(await user.doAfter(2000, user))) return;
         if (item.burntOut || item.destroyed) return;
         this.playSound("sound/items/deconstruct.ogg", 50, true);
         this.embeddedFlash?.qdel();

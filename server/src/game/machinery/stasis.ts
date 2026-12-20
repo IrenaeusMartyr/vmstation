@@ -15,7 +15,7 @@ import { checkNapViolations } from "../economy";
 import { rand } from "../util";
 import type { Movable } from "../../engine/movable";
 
-const TOGGLE_COOLDOWN = 50;
+const TOGGLE_COOLDOWN = 5000;
 
 /** IS_IN_STASIS(mob) */
 export const inStasis = (m: Living) => m.stasisFrom !== null;

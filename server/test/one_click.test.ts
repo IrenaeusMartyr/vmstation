@@ -127,6 +127,6 @@ test("one click antag and ert", async () => {
     SSticker.mode = new ExtendedMode();
     await handleUIAction(admin, "oneclick", "make", { antag: "traitors" });
   }
-  await passTime(0.5);
+  await passTime(50);
   assert.ok(h.mind?.hasAntagDatum(Traitor), "made a traitor");
 });

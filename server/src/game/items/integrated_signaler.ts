@@ -54,7 +54,7 @@ export class IntegratedSignaler extends Item {
 
   /** send_activation() */
   sendActivation(user: Mob) {
-    if (this.lastTransmission && world.time < this.lastTransmission + 5) return;
+    if (this.lastTransmission && world.time < this.lastTransmission + 500) return;
     this.lastTransmission = world.time;
     const T = this.getTurf();
     logSignaler(`${user.userkey ?? user.name} used ${this.name} @ location ${T ? `(${T.x},${T.y},${T.z})` : "(nullspace)"} : ${formatFrequency(this.frequency)}/${this.code}`);

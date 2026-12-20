@@ -10,7 +10,7 @@
    "iconState": "glowshroom",
    "layer": 2.08,
    "maxIntegrity": 30,
-   "delay": 1200,
+   "delay": 120000,
    "floor": 0,
    "generation": 1,
    "spreadIntoAdjacentChance": 60,

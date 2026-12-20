@@ -574,7 +574,7 @@
       {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
       {"type": "/obj/effect/mapping_helpers/airlock/locked"},
       {"type": "/obj/machinery/door/airlock/external", "vars": {"idTag": "caravanpirate_bolt_port"}},
-      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 150, "dir": 2, "dwidth": 14, "height": 13, "id": "caravanpirate", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "Pirate Cutter", "portDirection": 8, "preferredDirection": 4, "width": 22}},
+      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 15000, "dir": 2, "dwidth": 14, "height": 13, "id": "caravanpirate", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "Pirate Cutter", "portDirection": 8, "preferredDirection": 4, "width": 22}},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/shuttle/caravan/pirate"}
     ],

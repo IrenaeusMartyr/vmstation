@@ -12,7 +12,7 @@ export enum RcdMode {
 export const RCD_UPGRADE_FRAMES = 1;
 export const RCD_UPGRADE_SIMPLE_CIRCUITS = 2;
 
-/** rcd_vals(): the mode passed on to rcd_act(), the delay in deciseconds and the matter it costs */
+/** rcd_vals(): the mode passed on to rcd_act(), the delay in milliseconds and the matter it costs */
 export interface RcdVals {
   mode: number;
   delay: number;

@@ -40,9 +40,9 @@ export function ignite(o: Structure, heat: number) {
   const burn = () => {
     if (o.destroyed) return;
     o.takeDamage(10, "burn", "fire", false);
-    o.addTimer(burn, 10);
+    o.addTimer(burn, 1000);
   };
-  o.addTimer(burn, 10);
+  o.addTimer(burn, 1000);
 }
 
 // ---- mineral_doors.dm ----
@@ -102,7 +102,7 @@ export class MineralDoor extends Structure {
     if (this.isSwitchingStates || !this.anchored) return;
     if (user instanceof Living) {
       const M = user;
-      if (world.time - M.lastBumped <= 60) return;
+      if (world.time - M.lastBumped <= 6000) return;
       if (M.client) {
         if (M instanceof Carbon) {
           if (!(M as Carbon & { handcuffed?: Item | null }).handcuffed) await this.switchState();
@@ -121,7 +121,7 @@ export class MineralDoor extends Structure {
     this.playSound(this.openSound, 100, true);
     this.opacity = false;
     this.flick(`${this.baseIconState}opening`);
-    await new Promise<void>((r) => this.addTimer(() => r(), 10));
+    await new Promise<void>((r) => this.addTimer(() => r(), 1000));
     this.density = false;
     this.doorOpened = true;
     this.layer = 2.7;
@@ -138,7 +138,7 @@ export class MineralDoor extends Structure {
     this.isSwitchingStates = true;
     this.playSound(this.closeSound, 100, true);
     this.flick(`${this.baseIconState}closing`);
-    await new Promise<void>((r) => this.addTimer(() => r(), 10));
+    await new Promise<void>((r) => this.addTimer(() => r(), 1000));
     this.density = true;
     this.opacity = !this.isTransparent();
     this.doorOpened = false;
@@ -152,7 +152,7 @@ export class MineralDoor extends Structure {
   }
   override async attackBy(I: Item, user: Mob): Promise<boolean> {
     if (I.isTool("wrench")) {
-      await this.defaultUnfastenWrench(user, I, 40);
+      await this.defaultUnfastenWrench(user, I, 4000);
       // setAnchored(): unsecured, it doesn't block sight
       this.opacity = this.anchored ? !this.doorOpened && !this.isTransparent() : false;
       return true;
@@ -171,7 +171,7 @@ export class MineralDoor extends Structure {
   async pickaxeDoor(user: Mob, I: Item): Promise<boolean> {
     if (!(user instanceof Living) || !I.isTool("mining")) return false;
     user.toChat(`<span class='notice'>You start digging ${e(this.name)}...</span>`);
-    if (await I.useTool(this, user, 40, 50)) {
+    if (await I.useTool(this, user, 4000, 50)) {
       user.toChat("<span class='notice'>You finish digging.</span>");
       this.deconstruct(true);
     }
@@ -184,7 +184,7 @@ export class MineralDoor extends Structure {
       return true;
     }
     user.visibleMessage(`${e(user.name)} starts to weld apart ${e(this.name)}!`, `<span class='notice'>You start welding apart ${e(this.name)}.</span>`);
-    if (!(await I.useTool(this, user, 60, 50, 5))) {
+    if (!(await I.useTool(this, user, 6000, 50, 5))) {
       user.toChat(`<span class='warning'>You failed to weld apart ${e(this.name)}!</span>`);
       return true;
     }
@@ -199,7 +199,7 @@ export class MineralDoor extends Structure {
       return true;
     }
     user.visibleMessage(`${e(user.name)} starts to pry apart ${e(this.name)}!`, `<span class='notice'>You start prying apart ${e(this.name)}.</span>`);
-    if (!(await I.useTool(this, user, 60, 50))) {
+    if (!(await I.useTool(this, user, 6000, 50))) {
       user.toChat(`<span class='warning'>You failed to pry apart ${e(this.name)}!</span>`);
       return true;
     }
@@ -300,7 +300,7 @@ export class PlasticFlaps extends Structure {
       const uraction = this.anchored ? `unscrew ${e(this.name)} from ` : `screw ${e(this.name)} to`;
       user.visibleMessage(`<span class='warning'>${e(user.name)} ${action} the floor.</span>`, `<span class='notice'>You start to ${uraction} the floor...</span>`, "You hear rustling noises.");
       const was = this.anchored;
-      if (await W.useTool(this, user, 100, 100, 0, () => this.anchored === was)) {
+      if (await W.useTool(this, user, 10000, 100, 0, () => this.anchored === was)) {
         this.anchored = !this.anchored;
         user.toChat(`<span class='notice'> You ${this.anchored ? "unscrew" : "screw"} ${e(this.name)} from the floor.</span>`);
       }
@@ -308,7 +308,7 @@ export class PlasticFlaps extends Structure {
     }
     if (W.isTool("wirecutter") && !this.anchored) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} cuts apart ${e(this.name)}.</span>`, `<span class='notice'>You start to cut apart ${e(this.name)}.</span>`, "You hear cutting.");
-      if (await W.useTool(this, user, 50, 100)) {
+      if (await W.useTool(this, user, 5000, 100)) {
         if (this.anchored) return true;
         user.toChat(`<span class='notice'>You cut apart ${e(this.name)}.</span>`);
         world.spawn("/obj/item/stack/sheet/plastic/five", this.loc);

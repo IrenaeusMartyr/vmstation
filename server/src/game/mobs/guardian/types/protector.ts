@@ -28,7 +28,7 @@ class ProtectorGuardian extends Guardian {
 
   override toggleMode() {
     if (this.cooldown > world.time) return;
-    this.cooldown = world.time + 10;
+    this.cooldown = world.time + 1000;
     if (this.toggle) {
       this.meleeDamageLower = initialOf<number>(this, "meleeDamageLower");
       this.meleeDamageUpper = initialOf<number>(this, "meleeDamageUpper");
@@ -39,7 +39,7 @@ class ProtectorGuardian extends Guardian {
     } else {
       this.meleeDamageLower = 2;
       this.meleeDamageUpper = 2;
-      this.speed = 1;
+      this.speed = 100;
       this.damageCoeff = { brute: 0.05, fire: 0.05, tox: 0.05, clone: 0.05, stamina: 0, oxy: 0.05 }; // damage? what's damage?
       this.toChat("<span class='danger'><B>You switch to protection mode.</span></B>");
       this.toggle = true;

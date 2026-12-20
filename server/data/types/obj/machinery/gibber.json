@@ -14,7 +14,7 @@
    },
    "operating": false,
    "dirty": false,
-   "gibtime": 40,
+   "gibtime": 4000,
    "meatProduced": 0,
    "ignoreClothing": false
   },

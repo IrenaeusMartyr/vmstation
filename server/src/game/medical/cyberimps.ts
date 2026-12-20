@@ -129,7 +129,7 @@ export class AntiDrop extends BrainImp {
 
 export class AntiStun extends BrainImp {
   override type = "/obj/item/organ/cyberimp/brain/anti_stun";
-  stunCapAmount = 40;
+  stunCapAmount = 4000;
   private clearAt = 0;
   /** on_signal(): a stun of any kind, cleared four seconds later (the timer restarts with each new stun) */
   onStunned() {
@@ -185,7 +185,7 @@ export class NutrimentPump extends CyberImp {
     this.synthesizing = true;
     owner.toChat("<span class='notice'>You feel less hungry...</span>");
     owner.nutrition += 50;
-    this.addTimer(() => (this.synthesizing = false), 50);
+    this.addTimer(() => (this.synthesizing = false), 5000);
   }
   override empAct(severity: number) {
     if (!this.owner) return;
@@ -204,7 +204,7 @@ export class Reviver extends CyberImp {
     const owner = this.owner as Human | null;
     if (!owner) return;
     if (this.reviving) {
-      if (owner.stat === Stat.Unconscious) this.addTimer(() => this.heal(), 30);
+      if (owner.stat === Stat.Unconscious) this.addTimer(() => this.heal(), 3000);
       else {
         this.cooldown = world.time + this.reviveCost;
         this.reviving = false;
@@ -241,7 +241,7 @@ export class Reviver extends CyberImp {
     const o = this.owner;
     if (!o) return;
     if (this.reviving) this.reviveCost += 200;
-    else this.cooldown += 200;
+    else this.cooldown += 20000;
     if (o.stat !== Stat.Dead && prob(50 / severity) && canHeartattack(o)) {
       setHeartattack(o, true);
       o.toChat("<span class='userdanger'>You feel a horrible agony in your chest!</span>");

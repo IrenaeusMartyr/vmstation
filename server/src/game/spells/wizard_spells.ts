@@ -108,14 +108,14 @@ export class SpellProjectile extends MagicBolt {
 export class MagicMissileProjectile extends SpellProjectile {
   override type = "/obj/item/projectile/magic/spell/magic_missile";
   override range = 20;
-  override speed = 5;
+  override speed = 500;
   override triggerRange = 0;
   override linger = true;
   override nodamage = false;
-  override paralyze = 60;
+  override paralyze = 6000;
   override hitsound = "sound/magic/mm_hit.ogg";
   override trail = true;
-  override trailLifespan = 5;
+  override trailLifespan = 500;
   override trailIconState = "magicmd";
   override onHit(target: Atom, blocked = 0): BulletAct | false {
     const r = super.onHit(target, blocked);
@@ -152,8 +152,8 @@ export class ProjectileSpell extends TargetedSpell {
   projHoming = true;
   projInsubstantial = false;
   projTriggerRange = 0;
-  projLifespan = 15;
-  projStepDelay = 1;
+  projLifespan = 1500;
+  projStepDelay = 100;
   ignoreFactions: string[] = [];
   checkAntimagic = true;
   checkHoly = false;
@@ -213,12 +213,12 @@ export class MagicMissile extends ProjectileSpell {
   override name = "Magic Missile";
   override desc = "This spell fires several, slow moving, magic projectiles at nearby targets.";
   override school = "evocation";
-  override chargeMax = 200;
+  override chargeMax = 20000;
   override clothesReq = true;
   override invocation = "FORTI GY AMA";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 7;
-  override cooldownMin = 60;
+  override cooldownMin = 6000;
   override maxTargets = 0;
   override projType = "/obj/item/projectile/magic/spell/magic_missile";
   override actionIconState = "magicm";
@@ -320,11 +320,11 @@ export class LightningBoltSpell extends AimedSpell {
   override name = "Lightning Bolt";
   override desc = "Fire a lightning bolt at your foes! It will jump between targets, but can't knock them down.";
   override school = "evocation";
-  override chargeMax = 200;
+  override chargeMax = 20000;
   override clothesReq = true;
   override invocation = "UN'LTD P'WAH";
   override invocationType: Spell["invocationType"] = "shout";
-  override cooldownMin = 30;
+  override cooldownMin = 3000;
   override baseIconState = "lightning";
   override actionIconState = "lightning0";
   override sound = "sound/magic/lightningbolt.ogg";
@@ -339,12 +339,12 @@ export class FireballSpell extends AimedSpell {
   override name = "Fireball";
   override desc = "This spell fires an explosive fireball at a target.";
   override school = "evocation";
-  override chargeMax = 60;
+  override chargeMax = 6000;
   override clothesReq = false;
   override invocation = "ONI SOMA";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 20;
-  override cooldownMin = 20;
+  override cooldownMin = 2000;
   override projectileType = "/obj/item/projectile/magic/aoe/fireball";
   override baseIconState = "fireball";
   override actionIconState = "fireball0";
@@ -363,18 +363,18 @@ export class SpellCards extends AimedSpell {
   override name = "Spell Cards";
   override desc = "Blazing hot rapid-fire homing cards. Send your foes to the shadow realm with their mystical power!";
   override school = "evocation";
-  override chargeMax = 50;
+  override chargeMax = 5000;
   override clothesReq = false;
   override invocation = "Sigi'lu M'Fan 'Tasia";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 40;
-  override cooldownMin = 10;
+  override cooldownMin = 1000;
   override projectileAmount = 5;
   override projectilesPerFire = 7;
   override projectileType = "/obj/item/projectile/spellcard";
   override baseIconState = "spellcard";
   override actionIconState = "spellcard0";
-  override rangedClickcdOverride = 1;
+  override rangedClickcdOverride = 100;
   projectileInitialSpreadAmount = 30;
   projectileLocationSpreadAmount = 12;
   // The original gives its caster a lockon_aiming component for the cards to home in on, but nothing ever tells the
@@ -402,7 +402,7 @@ export class GeneticSpell extends TargetedSpell {
   activeOn = new Set<Carbon>();
   traits: string[] = [];
   mutations: string[] = [];
-  duration = 100;
+  duration = 10000;
   override cast(targets: Atom[], user: Mob | null) {
     this.playMagSound(user);
     for (const target of targets) {
@@ -587,13 +587,13 @@ export class Blink extends TurfTeleport {
   override name = "Blink";
   override desc = "This spell randomly teleports you a short distance.";
   override school = "abjuration";
-  override chargeMax = 20;
+  override chargeMax = 2000;
   override clothesReq = true;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
   override range = -1;
   override includeUser = true;
-  override cooldownMin = 5;
+  override cooldownMin = 500;
   override smokeSpread = 1;
   override smokeAmt = 0;
   override innerTeleRadius = 0;
@@ -605,7 +605,7 @@ export class Blink extends TurfTeleport {
 export class CultBlink extends Blink {
   override type = `${SPELL}/targeted/turf_teleport/blink/cult`;
   override name = "quickstep";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   // The original sets clothes_req twice, and the second one stands
   override clothesReq = true;
 }
@@ -684,13 +684,13 @@ export class TeleportSpell extends AreaTeleport {
   override name = "Teleport";
   override desc = "This spell teleports you to an area of your selection.";
   override school = "abjuration";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = true;
   override invocation = "SCYAR NILA";
   override invocationType: Spell["invocationType"] = "shout";
   override range = -1;
   override includeUser = true;
-  override cooldownMin = 200;
+  override cooldownMin = 20000;
   override actionIconState = "teleport";
   override smokeSpread = 1;
   override smokeAmt = 2;
@@ -757,8 +757,8 @@ export class LinkWorlds extends ConjureSpell {
   override desc = "A whole new dimension for you to play with! They won't be happy about it, though.";
   override invocation = "WTF";
   override clothesReq = false;
-  override chargeMax = 600;
-  override cooldownMin = 200;
+  override chargeMax = 60000;
+  override cooldownMin = 20000;
   override summonType = ["/obj/structure/spawner/nether"];
   override summonAmt = 1;
   override range = 1;
@@ -768,12 +768,12 @@ export class Timestop extends ConjureSpell {
   override type = `${SPELL}/aoe_turf/conjure/timestop`;
   override name = "Stop Time";
   override desc = "This spell stops time for everyone except for you, allowing you to move freely while your enemies and even projectiles are frozen.";
-  override chargeMax = 500;
+  override chargeMax = 50000;
   override clothesReq = true;
   override invocation = "TOKI YO TOMARE";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 0;
-  override cooldownMin = 100;
+  override cooldownMin = 10000;
   override summonAmt = 1;
   override actionIconState = "time";
   override summonType = ["/obj/effect/timestop/wizard"];
@@ -783,7 +783,7 @@ export class SummonCarp extends ConjureSpell {
   override name = "Summon Carp";
   override desc = "This spell conjures a simple carp.";
   override school = "conjuration";
-  override chargeMax = 1200;
+  override chargeMax = 120000;
   override clothesReq = true;
   override invocation = "NOUK FHUNMM SACP RISSKA";
   override invocationType: Spell["invocationType"] = "shout";
@@ -796,7 +796,7 @@ export class Artificer extends ConjureSpell {
   override name = "Artificer";
   override desc = "This spell conjures a construct which may be controlled by Shades.";
   override school = "conjuration";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
@@ -810,7 +810,7 @@ export class SummonCreatures extends ConjureSpell {
   override name = "Summon Creature Swarm";
   override desc = "This spell tears the fabric of reality, allowing horrific daemons to spill forth.";
   override school = "conjuration";
-  override chargeMax = 1200;
+  override chargeMax = 120000;
   override clothesReq = false;
   override invocation = "IA IA";
   override invocationType: Spell["invocationType"] = "shout";
@@ -823,7 +823,7 @@ export class SummonCreaturesCult extends SummonCreatures {
   override type = `${SPELL}/aoe_turf/conjure/creature/cult`;
   override name = "Summon Creatures (DANGEROUS)";
   override clothesReq = true;
-  override chargeMax = 5000;
+  override chargeMax = 500000;
   override summonAmt = 2;
 }
 
@@ -839,8 +839,8 @@ export class ConjureItem extends TargetedSpell {
   item: Item | null = null;
   itemType = "/obj/item/banhammer";
   override school = "conjuration";
-  override chargeMax = 150;
-  override cooldownMin = 10;
+  override chargeMax = 15000;
+  override cooldownMin = 1000;
   /** Delete the last one if it's still around */
   deleteOld = true;
   override cast(targets: Atom[]) {
@@ -872,7 +872,7 @@ export class SpellPacketSpell extends ConjureItem {
   override desc = "Forged from eldrich energies, a packet of pure power, known as a spell packet will appear in your hand, that when thrown will stun the target.";
   override clothesReq = true;
   override itemType = "/obj/item/spellpacket/lightningbolt";
-  override chargeMax = 10;
+  override chargeMax = 1000;
   override actionIconState = "thrownlightning";
   override cast(targets: Atom[]) {
     super.cast(targets);
@@ -904,15 +904,15 @@ export class Mutate extends GeneticSpell {
   override name = "Mutate";
   override desc = "This spell causes you to turn into a hulk and gain laser vision for a short while.";
   override school = "transmutation";
-  override chargeMax = 400;
+  override chargeMax = 40000;
   override clothesReq = true;
   override invocation = "BIRUZ BENNAR";
   override invocationType: Spell["invocationType"] = "shout";
   override range = -1;
   override includeUser = true;
   override mutations = ["/datum/mutation/human/laser_eyes", "/datum/mutation/human/hulk"];
-  override duration = 300;
-  override cooldownMin = 300;
+  override duration = 30000;
+  override cooldownMin = 30000;
   override actionIconState = "mutate";
   override sound = "sound/magic/mutate.ogg";
 }
@@ -923,13 +923,13 @@ export class SmokeSpell extends TargetedSpell {
   override name = "Smoke";
   override desc = "This spell spawns a cloud of choking smoke at your location.";
   override school = "conjuration";
-  override chargeMax = 120;
+  override chargeMax = 12000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
   override range = -1;
   override includeUser = true;
-  override cooldownMin = 20;
+  override cooldownMin = 2000;
   override smokeSpread = 2;
   override smokeAmt = 4;
   override actionIconState = "smoke";
@@ -937,7 +937,7 @@ export class SmokeSpell extends TargetedSpell {
 export class LesserSmoke extends SmokeSpell {
   override type = `${SPELL}/targeted/smoke/lesser`;
   override desc = "This spell spawns a small cloud of choking smoke at your location.";
-  override chargeMax = 360;
+  override chargeMax = 36000;
   override cooldownMin = 0;
   override smokeSpread = 1;
   override smokeAmt = 2;
@@ -947,13 +947,13 @@ export class DisableTech extends EmplosionSpell {
   override type = `${SPELL}/targeted/emplosion/disable_tech`;
   override name = "Disable Tech";
   override desc = "This spell disables all weapons, cameras and most other technology in range.";
-  override chargeMax = 400;
+  override chargeMax = 40000;
   override clothesReq = true;
   override invocation = "NEC CANTIO";
   override invocationType: Spell["invocationType"] = "shout";
   override range = -1;
   override includeUser = true;
-  override cooldownMin = 200;
+  override cooldownMin = 20000;
   override empHeavy = 6;
   override empLight = 10;
   override sound = "sound/magic/disable_tech.ogg";
@@ -965,12 +965,12 @@ export class BlindSpell extends TriggerSpell {
   override name = "Blind";
   override desc = "This spell temporarily blinds a single target.";
   override school = "transmutation";
-  override chargeMax = 300;
+  override chargeMax = 30000;
   override clothesReq = false;
   override invocation = "STI KALY";
   override invocationType: Spell["invocationType"] = "whisper";
   override message = "<span class='notice'>Your eyes cry out in pain!</span>";
-  override cooldownMin = 50;
+  override cooldownMin = 5000;
   override startingSpells = [`${SPELL}/targeted/inflict_handler/blind`, `${SPELL}/targeted/genetic/blind`];
   override actionIconState = "blind";
 }
@@ -983,7 +983,7 @@ export class InflictBlind extends InflictHandler {
 export class GeneticBlind extends GeneticSpell {
   override type = `${SPELL}/targeted/genetic/blind`;
   override mutations = ["/datum/mutation/human/blind"];
-  override duration = 300;
+  override duration = 30000;
   override sound = "sound/magic/blind.ogg";
 }
 
@@ -992,19 +992,19 @@ export class Repulse extends AoeTurfSpell {
   override type = `${SPELL}/aoe_turf/repulse`;
   override name = "Repulse";
   override desc = "This spell throws everything around the user away.";
-  override chargeMax = 400;
+  override chargeMax = 40000;
   override clothesReq = true;
   override invocation = "GITTAH WEIGH";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 5;
-  override cooldownMin = 150;
+  override cooldownMin = 15000;
   override selectionType: Spell["selectionType"] = "view";
   override sound = "sound/magic/repulse.ogg";
   maxthrow = 5;
   sparklePath = "/obj/effect/temp_visual/gravpush";
   antiMagic = true;
   override actionIconState = "repulse";
-  override cast(targets: Atom[], user: Mob | null, stunAmt = 40) {
+  override cast(targets: Atom[], user: Mob | null, stunAmt = 4000) {
     if (!user) return;
     this.playMagSound(user);
     const thrownatoms: Movable[] = [];
@@ -1018,7 +1018,7 @@ export class Repulse extends AoeTurfSpell {
       const distfromcaster = Math.max(Math.abs(user.x - AM.x), Math.abs(user.y - AM.y));
       if (distfromcaster === 0) {
         if (AM instanceof Living) {
-          AM.paralyze(100);
+          AM.paralyze(10000);
           AM.adjustBruteLoss(5);
           AM.toChat(`<span class='userdanger'>You're slammed into the floor by ${e(user.name)}!</span>`);
         }
@@ -1040,11 +1040,11 @@ export class SpaceDragonRepulse extends Repulse {
   override name = "Tail Sweep";
   override desc = "Throw back attackers with a sweep of your tail.";
   override sound = "sound/magic/tail_swing.ogg";
-  override chargeMax = 150;
+  override chargeMax = 15000;
   override clothesReq = false;
   override antimagicAllowed = true;
   override range = 1;
-  override cooldownMin = 150;
+  override cooldownMin = 15000;
   override invocationType: Spell["invocationType"] = "none";
   override sparklePath = "/obj/effect/temp_visual/dir_setting/tailsweep";
   override actionIcon = "icons/mob/actions/actions_xeno";
@@ -1054,9 +1054,9 @@ export class SpaceDragonRepulse extends Repulse {
   override cast(targets: Atom[], user: Mob | null) {
     if (user instanceof Carbon) {
       user.playSound("sound/effects/hit_punch.ogg", 80, true, 1);
-      (user as Carbon & { spin?(d: number, s: number): void }).spin?.(6, 1);
+      (user as Carbon & { spin?(d: number, s: number): void }).spin?.(600, 100);
     }
-    super.cast(targets, user, 60);
+    super.cast(targets, user, 6000);
   }
 }
 export class XenoRepulse extends Repulse {
@@ -1064,11 +1064,11 @@ export class XenoRepulse extends Repulse {
   override name = "Tail Sweep";
   override desc = "Throw back attackers with a sweep of your tail.";
   override sound = "sound/magic/tail_swing.ogg";
-  override chargeMax = 150;
+  override chargeMax = 15000;
   override clothesReq = false;
   override antimagicAllowed = true;
   override range = 2;
-  override cooldownMin = 150;
+  override cooldownMin = 15000;
   override invocationType: Spell["invocationType"] = "none";
   override sparklePath = "/obj/effect/temp_visual/dir_setting/tailsweep";
   override actionIcon = "icons/mob/actions/actions_xeno";
@@ -1078,9 +1078,9 @@ export class XenoRepulse extends Repulse {
   override cast(targets: Atom[], user: Mob | null) {
     if (user instanceof Carbon) {
       user.playSound("sound/voice/hiss5.ogg", 80, true, 1);
-      (user as Carbon & { spin?(d: number, s: number): void }).spin?.(6, 1);
+      (user as Carbon & { spin?(d: number, s: number): void }).spin?.(600, 100);
     }
-    super.cast(targets, user, 60);
+    super.cast(targets, user, 6000);
   }
 }
 
@@ -1088,7 +1088,7 @@ export class SacredFlame extends TargetedSpell {
   override type = `${SPELL}/targeted/sacred_flame`;
   override name = "Sacred Flame";
   override desc = "Makes everyone around you more flammable, and lights yourself on fire.";
-  override chargeMax = 60;
+  override chargeMax = 6000;
   override clothesReq = false;
   override invocation = "FI'RAN DADISKO";
   override invocationType: Spell["invocationType"] = "shout";
@@ -1114,12 +1114,12 @@ export class Knock extends AoeTurfSpell {
   override name = "Knock";
   override desc = "This spell opens nearby doors and closets.";
   override school = "transmutation";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   override clothesReq = false;
   override invocation = "AULIE OXIN FIERA";
   override invocationType: Spell["invocationType"] = "whisper";
   override range = 3;
-  override cooldownMin = 20;
+  override cooldownMin = 2000;
   override actionIconState = "knock";
   override cast(targets: Atom[], user: Mob | null) {
     user?.client?.sendSound({ file: "sound/magic/knock.ogg", volume: 100 });
@@ -1158,7 +1158,7 @@ export class Forcewall extends TargetedSpell {
   override name = "Forcewall";
   override desc = "Create a magical barrier that only you can pass through.";
   override school = "transmutation";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   override clothesReq = false;
   override invocation = "TARCOL MINTI ZHERI";
   override invocationType: Spell["invocationType"] = "shout";
@@ -1166,7 +1166,7 @@ export class Forcewall extends TargetedSpell {
   override actionIconState = "shield";
   override range = -1;
   override includeUser = true;
-  override cooldownMin = 50;
+  override cooldownMin = 5000;
   wallType = "/obj/effect/forcefield/wizard";
   override cast(_targets: Atom[], user: Mob | null) {
     const T = user?.getTurf();
@@ -1194,7 +1194,7 @@ export class SpellJaunt extends Effect {
   override density = false;
   reappearing = false;
   movedelay = 0;
-  movespeed = 2;
+  movespeed = 200;
   override initialize() {
     super.initialize();
     this.invisibility = 60;
@@ -1227,16 +1227,16 @@ export class EtherealJaunt extends TargetedSpell {
   override name = "Ethereal Jaunt";
   override desc = "This spell turns your form ethereal, temporarily making you invisible and able to pass through walls.";
   override school = "transmutation";
-  override chargeMax = 300;
+  override chargeMax = 30000;
   override clothesReq = true;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
   override range = -1;
-  override cooldownMin = 100;
+  override cooldownMin = 10000;
   override includeUser = true;
   override nonabstractReq = true;
-  jauntDuration = 50;
-  jauntInTime = 5;
+  jauntDuration = 5000;
+  jauntInTime = 500;
   jauntInType = "/obj/effect/temp_visual/wizard";
   jauntOutType = "/obj/effect/temp_visual/wizard/out";
   override actionIconState = "jaunt";
@@ -1264,10 +1264,10 @@ export class EtherealJaunt extends TargetedSpell {
     mobloc = holder.getTurf();
     if (!mobloc) return;
     this.jauntSteam(mobloc);
-    target.immobilize(25, true);
+    target.immobilize(2500, true);
     holder.reappearing = true;
     world.playSound(mobloc, "sound/magic/ethereal_exit.ogg", 50, true, -1);
-    await sleep(25 - this.jauntInTime);
+    await sleep(2500 - this.jauntInTime);
     world.spawn(this.jauntInType, mobloc, { dir: holder.dir });
     target.dir = holder.dir;
     await sleep(this.jauntInTime);
@@ -1283,7 +1283,7 @@ export class EtherealJaunt extends TargetedSpell {
   jauntSteam(mobloc: Turf) {
     for (let i = 0; i < 10; i++) {
       const s = world.spawn("/obj/effect/particle_effect/steam", mobloc);
-      s.addTimer(() => s.qdel(), 20);
+      s.addTimer(() => s.qdel(), 2000);
     }
   }
 }
@@ -1295,12 +1295,12 @@ export class Charge extends TargetedSpell {
   override name = "Charge";
   override desc = "This spell can be used to recharge a variety of things in your hands, from magical artifacts to electrical components. A creative wizard can even use it to grant magical power to a fellow magic user.";
   override school = "transmutation";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = false;
   override invocation = "DIRI CEL";
   override invocationType: Spell["invocationType"] = "whisper";
   override range = -1;
-  override cooldownMin = 400;
+  override cooldownMin = 40000;
   override includeUser = true;
   override actionIconState = "charge";
   override cast(targets: Atom[]) {
@@ -1489,7 +1489,7 @@ export class FleshToStoneTouch extends TouchAttack {
       M.toChat("<span class='warning'>You feel your flesh turn to stone for a moment, then revert back!</span>");
       return this.spend(user);
     }
-    M.stun(40);
+    M.stun(4000);
     petrify(M);
     this.spend(user);
   }
@@ -1561,9 +1561,9 @@ export class Disintegrate extends TouchSpell {
   override desc = "This spell charges your hand with vile energy that can be used to violently explode victims.";
   override handPath = "/obj/item/melee/touch_attack/disintegrate";
   override school = "evocation";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = true;
-  override cooldownMin = 200;
+  override cooldownMin = 20000;
   override actionIconState = "gib";
 }
 export class FleshToStone extends TouchSpell {
@@ -1572,9 +1572,9 @@ export class FleshToStone extends TouchSpell {
   override desc = "This spell charges your hand with the power to turn victims into inert statues for a long period of time.";
   override handPath = "/obj/item/melee/touch_attack/fleshtostone";
   override school = "transmutation";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = true;
-  override cooldownMin = 200;
+  override cooldownMin = 20000;
   override actionIconState = "statue";
   override sound = "sound/magic/fleshtostone.ogg";
 }
@@ -1586,12 +1586,12 @@ export class TeslaBlast extends TargetedSpell {
   override name = "Tesla Blast";
   override desc = "Charge up a tesla arc and release it at a random nearby target! You can move freely while it charges. The arc jumps between targets and can knock them down.";
   override chargeType: Spell["chargeType"] = "recharge";
-  override chargeMax = 300;
+  override chargeMax = 30000;
   override clothesReq = true;
   override invocation = "UN'LTD P'WAH!";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 7;
-  override cooldownMin = 30;
+  override cooldownMin = 3000;
   override selectionType: Spell["selectionType"] = "view";
   override randomTarget = true;
   ready = false;
@@ -1606,7 +1606,7 @@ export class TeslaBlast extends TargetedSpell {
     user.toChat("<span class='notice'>You start gathering the power.</span>");
     user.addOverlay(this.halo);
     world.playSound(user.getTurf()!, "sound/magic/lightning_chargeup.ogg", 50, false);
-    if (await user.doMob(user, 100, { uninterruptible: true })) {
+    if (await user.doMob(user, 10000, { uninterruptible: true })) {
       if (this.ready && this.castCheck(true, user)) this.chooseTargets(user);
       else this.revertCastQuiet(user);
     } else this.revertCastQuiet(user);
@@ -1633,12 +1633,12 @@ export class TeslaBlast extends TargetedSpell {
       return this.reset(user);
     }
     world.playSound(user.getTurf()!, "sound/magic/lightningbolt.ogg", 50, true);
-    beam(user, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 5);
+    beam(user, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 500);
     this.bolt(user, target, 30, 5, user);
     this.reset(user);
   }
   bolt(origin: Mob, target: Living, boltEnergy: number, bounces: number, user: Mob) {
-    beam(origin, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 5);
+    beam(origin, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 500);
     const current = target;
     if (antiMagicCheck(current)) {
       current.playSound("sound/magic/lightningshock.ogg", 50, true, -1);
@@ -1671,14 +1671,14 @@ export class MindTransfer extends TargetedSpell {
   override name = "Mind Transfer";
   override desc = "This spell allows the user to switch bodies with a target.";
   override school = "transmutation";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = false;
   override invocation = "GIN'YU CAPAN";
   override invocationType: Spell["invocationType"] = "whisper";
   override range = 1;
-  override cooldownMin = 200;
-  unconsciousAmountCaster = 400;
-  unconsciousAmountVictim = 400;
+  override cooldownMin = 20000;
+  unconsciousAmountCaster = 40000;
+  unconsciousAmountVictim = 40000;
   override actionIconState = "mindswap";
   override cast(targets: Atom[], user: Mob | null) {
     if (user instanceof Living) this.swap(targets, user);

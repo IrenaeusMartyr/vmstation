@@ -25,7 +25,7 @@
    ],
    "activationDamageType": null,
    "lastUseTimer": 0,
-   "cooldownAdd": 30,
+   "cooldownAdd": 3000,
    "affectedTargets": [],
    "activationSound": "sound/effects/break_stone.ogg"
   },
@@ -43,7 +43,7 @@
   "vars": {
    "observerDesc": "This crystal generates a projectile when activated.",
    "activationMethod": "touch",
-   "cooldownAdd": 50,
+   "cooldownAdd": 5000,
    "generatedProjectile": {
     "$type": "/obj/item/projectile/beam/emitter"
    }
@@ -81,7 +81,7 @@
   "vars": {
    "observerDesc": "This crystal \"refreshes\" items that it affects, rendering them as new.",
    "activationMethod": "touch",
-   "cooldownAdd": 50,
+   "cooldownAdd": 5000,
    "activationSound": "sound/magic/timeparadox2.ogg"
   },
   "parent": "/obj/machinery/anomalous_crystal"
@@ -90,7 +90,7 @@
   "vars": {
    "observerDesc": "This crystal warps the area around it to a theme.",
    "activationMethod": "touch",
-   "cooldownAdd": 200,
+   "cooldownAdd": 20000,
    "terrainTheme": "winter",
    "NewFlora": [],
    "florachance": 8

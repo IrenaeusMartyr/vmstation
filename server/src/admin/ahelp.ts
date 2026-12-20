@@ -26,7 +26,7 @@ import { hrefToken } from "./holder";
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
 /** The ahelp verb comes back this long after a ticket is opened (2 minutes) */
-const ADMINHELP_COOLDOWN = 1200;
+const ADMINHELP_COOLDOWN = 120000;
 const FOURSPACES = "&nbsp;&nbsp;&nbsp;&nbsp;";
 
 export const enum AhelpState {
@@ -97,7 +97,7 @@ const findStealthKeyOf = (C: Player) => findStealthKey(C) ?? C.userkey;
 const timeStamp = () => new Date().toTimeString().slice(0, 8);
 /** gameTimestamp(): the round time of a world.time */
 const gameTimestamp = (wtime: number) => {
-  const s = Math.floor(wtime / 10);
+  const s = Math.floor(wtime / 1000);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 };
@@ -250,7 +250,7 @@ export class AdminHelp {
     this.state = AhelpState.Resolved;
     ahelpTickets.listInsert(this);
     const C = this.initiator;
-    if (C) globalProc.addTimer(() => giveAdminhelpVerb(C), 50);
+    if (C) globalProc.addTimer(() => giveAdminhelpVerb(C), 5000);
     this.addInteraction(`<font color='green'>Resolved by ${keyName}.</font>`, usr);
     C?.toChat("<span class='adminhelp'>Your ticket has been resolved by an admin. The Adminhelp verb will be returned to you shortly.</span>");
     if (!silent) {

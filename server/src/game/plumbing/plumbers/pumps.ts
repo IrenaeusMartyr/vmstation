@@ -51,7 +51,7 @@ export class LiquidPump extends PowerMachine {
   }
 
   /** Please note that the component has a hook in the parent call, which handles activating and deactivating */
-  override async defaultUnfastenWrench(user: Mob, I: Item, time = 20): Promise<number> {
+  override async defaultUnfastenWrench(user: Mob, I: Item, time = 2000): Promise<number> {
     const r = await super.defaultUnfastenWrench(user, I, time);
     if (r === SUCCESSFUL_UNFASTEN) {
       this.geyser = null;

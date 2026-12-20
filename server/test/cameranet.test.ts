@@ -45,7 +45,7 @@ test("camera net", async () => {
   assert.equal(detector.detectState, "_red", "the eye is on screen");
   assert.equal(detector.iconState, "multitool", "and it still looks like a multitool");
   eye.setEyeLoc(at(2, 7));
-  world.time += 20;
+  world.time += 2000;
   detector.process();
   assert.equal(detector.detectState, "_yellow", "near");
   eye.setEyeLoc(at(10, 7));
@@ -62,7 +62,7 @@ test("camera net", async () => {
 
   // Moving with acceleration covers more ground
   ai.sprint = 50;
-  ai.cooldown = world.time + 10;
+  ai.cooldown = world.time + 1000;
   const before = eye.x;
   ai.aiMove(4);
   assert.equal(eye.x, before + 3, "three steps at full sprint");
@@ -91,7 +91,7 @@ test("camera net", async () => {
   spy.putInActiveHand(bug);
   cam.cTag = "Test Cam";
   // The list is only rebuilt ten seconds into the round
-  if (world.time <= 100) world.time = 101;
+  if (world.time <= 10000) world.time = 10100;
   cam.stat = 0;
   const listing = bug.uiData().html as string;
   assert.ok(listing.includes("Test Cam"), listing);
@@ -100,7 +100,7 @@ test("camera net", async () => {
   assert.ok((bug.uiData().html as string).includes("[Disable]"));
   bug.attackSelf(spy);
   bug.uiAct(spy, "topic", { view: cam.id });
-  await passTime(7);
+  await passTime(700);
   assert.equal(spy.eye, cam, "looking through it");
   bug.uiAct(spy, "topic", { monitor: cam.id });
   assert.ok((bug.uiData().html as string).startsWith("Analyzing Camera 'Test Cam'"));
@@ -109,7 +109,7 @@ test("camera net", async () => {
   bug.qdel();
   spy.resetPerspective(null);
   for (const c of cameranet.chunks.values()) c.update();
-  await passTime(1);
+  await passTime(100);
 
   // Cutting its wires (panel open) turns it off; the chunk catches up when it updates
   const h = world.spawn<any>("/mob/living/carbon/human", at(8, 6));
@@ -132,7 +132,7 @@ test("camera net", async () => {
   cam.attackBy(prox, h);
   assert.ok(cam.isMotion(), "motion sensitive");
   // Something walking past starts the motion clock
-  world.time = 1000;
+  world.time = 100000;
   const walker = world.spawn<any>("/mob/living/carbon/human", at(9, 8));
   walker.move?.(2);
   if (!cam.detectTime) cam.hasProximity(walker);

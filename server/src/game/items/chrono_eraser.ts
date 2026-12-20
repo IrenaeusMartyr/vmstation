@@ -204,7 +204,7 @@ export class ChronoField extends Structure {
       this.erase(target);
       return PROCESS_KILL;
     }
-    target.unconscious(80);
+    target.unconscious(8000);
     if (target.loc !== this) target.forceMove(this);
     this.updateErasing();
     if (this.gun?.fieldCheck(this)) this.tickstokill--;

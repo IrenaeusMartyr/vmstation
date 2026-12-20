@@ -118,7 +118,7 @@ class PizzaPack extends SupplyPack {
       P.qdel();
       PizzaPack.anomalousBoxProvided = true;
       log(LogCategory.Game, "An anomalous pizza box was provided in a pizza crate at during cargo delivery");
-      if (prob(50)) globalProc.addTimer(() => this.anomalousPizzaReport(), rand(300, 1800));
+      if (prob(50)) globalProc.addTimer(() => this.anomalousPizzaReport(), rand(300, 1800) * 100);
       else messageAdmins("An anomalous pizza box was silently created with no command report in a pizza crate delivery.");
       break;
     }

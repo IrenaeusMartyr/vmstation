@@ -913,7 +913,7 @@ game.statTabs = (p: Player) => statTabsFor(p);
 /** Keeps orbiting ghosts glued to what they're orbiting */
 class GhostSubsystem extends Subsystem {
   override name = "orbit";
-  override wait = 1;
+  override wait = 100;
   override priority = 60;
   override fire() {
     for (const m of world.mobs) if (m instanceof Observer && m.orbiting) m.followOrbit();

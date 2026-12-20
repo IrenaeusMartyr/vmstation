@@ -46,7 +46,7 @@ test("mech models", async () => {
   await dur.mouseDrop(h, h);
   dur.dir = 1;
   button("Toggle an energy shield that blocks all attacks from the faced direction at a heavy power cost.").use(h);
-  await passTime(12);
+  await passTime(1200);
   assert.ok(dur.defenseMode, "grid up");
   // prehit() checks from the Durand's own tile, so every projectile meets the shield while it's up
   assert.equal(dur.projectilePrehit(), dur.shield, "shots meet the shield");

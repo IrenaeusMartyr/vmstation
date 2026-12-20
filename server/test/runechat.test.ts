@@ -40,7 +40,7 @@ test("runechat", async () => {
   assert.equal(m.target, a.id);
   assert.equal(m.text, "Hello there", "the words alone, unquoted");
   assert.equal(m.color, R.colorizeString("Alice"));
-  assert.equal(m.lifespan, 50);
+  assert.equal(m.lifespan, 5000);
   assert.ok(!m.classes.includes("small"));
   // The same name always makes the same colour, and a pastel one
   assert.equal(R.colorizeString("Alice"), R.colorizeString("Alice"));

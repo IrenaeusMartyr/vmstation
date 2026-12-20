@@ -109,7 +109,7 @@ export class BarSign extends Sign {
     user?.toChat("<span class='notice'>You load an illegal barsign into the memory buffer...</span>");
     this.addTimer(() => {
       if (!this.destroyed && !this.broken) this.chosen = this.setSign(signDef("/datum/barsign/hiddensigns/syndibarsign"));
-    }, 100);
+    }, 10000);
     return true;
   }
 }

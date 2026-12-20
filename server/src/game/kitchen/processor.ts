@@ -37,7 +37,7 @@ function processorRecipes(): FoodProcessorProcess[] {
     .filter((p) => p !== "/datum/food_processor_process/mob")
     .map((p) => {
       const v = resolvedVars(p);
-      return { input: pathOf(v.input) ?? "", output: pathOf(v.output), time: Number(v.time ?? 40), requiredMachine: pathOf(v.requiredMachine) ?? "/obj/machinery/processor" };
+      return { input: pathOf(v.input) ?? "", output: pathOf(v.output), time: Number(v.time ?? 4000), requiredMachine: pathOf(v.requiredMachine) ?? "/obj/machinery/processor" };
     });
   return recipes;
 }

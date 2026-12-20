@@ -23,7 +23,7 @@ export class MalfUpgrade extends Item {
     super.afterAttack(ai, user, proximity);
     if (!(ai instanceof AI)) return;
     if (ai.malfPicker) {
-      ai.malfPicker.processingTime += 50;
+      ai.malfPicker.processingTime += 5000;
       ai.toChat(`<span class='userdanger'>${e(user.name)} has attempted to upgrade you with combat software that you already possess. You gain 50 points to spend on Malfunction Modules instead.</span>`);
     } else {
       ai.toChat(`<span class='userdanger'>${e(user.name)} has upgraded you with combat software!</span>`);

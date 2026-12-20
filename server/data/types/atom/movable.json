@@ -25,7 +25,7 @@
    "inertiaDir": 0,
    "inertiaMoving": 0,
    "inertiaNextMove": 0,
-   "inertiaMoveDelay": 5,
+   "inertiaMoveDelay": 500,
    "passFlags": 0,
    "movingDiagonally": 0,
    "glideSize": 8,

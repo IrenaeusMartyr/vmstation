@@ -18,7 +18,7 @@ import { theName } from "../util";
 const e = escapeHtml;
 
 // ---- table frames ----
-/** What each sheet makes out of a frame, what the player needs one of, and how long it takes (deciseconds) */
+/** What each sheet makes out of a frame, what the player needs one of, and how long it takes (milliseconds) */
 export type TableRecipe = readonly [sheet: string, table: string, need: string, time: number];
 
 export class TableFrame extends Structure {
@@ -28,13 +28,13 @@ export class TableFrame extends Structure {
 
   protected recipes(): readonly TableRecipe[] {
     return [
-      ["/obj/item/stack/sheet/plasteel", "/obj/structure/table/reinforced", "plasteel sheet", 50],
-      ["/obj/item/stack/sheet/metal", "/obj/structure/table", "metal sheet", 20],
-      ["/obj/item/stack/sheet/glass", "/obj/structure/table/glass", "glass sheet", 20],
-      ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable", "silver sheet", 20],
-      ["/obj/item/stack/tile/carpet/black", "/obj/structure/table/wood/fancy/black", "black carpet sheet", 20],
-      ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/fancy", "carpet sheet", 20],
-      ["/obj/item/stack/tile/bronze", "/obj/structure/table/bronze", "bronze sheet", 20],
+      ["/obj/item/stack/sheet/plasteel", "/obj/structure/table/reinforced", "plasteel sheet", 5000],
+      ["/obj/item/stack/sheet/metal", "/obj/structure/table", "metal sheet", 2000],
+      ["/obj/item/stack/sheet/glass", "/obj/structure/table/glass", "glass sheet", 2000],
+      ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable", "silver sheet", 2000],
+      ["/obj/item/stack/tile/carpet/black", "/obj/structure/table/wood/fancy/black", "black carpet sheet", 2000],
+      ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/fancy", "carpet sheet", 2000],
+      ["/obj/item/stack/tile/bronze", "/obj/structure/table/bronze", "bronze sheet", 2000],
     ];
   }
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
@@ -46,7 +46,7 @@ export class TableFrame extends Structure {
   private async disassemble(I: Item, user: Mob): Promise<boolean> {
     user.toChat(`<span class='notice'>You start disassembling ${e(this.name)}...</span>`);
     I.playToolSound(this);
-    if (await I.useTool(this, user, 30, 0)) {
+    if (await I.useTool(this, user, 3000, 0)) {
       this.playSound("sound/items/deconstruct.ogg", 50, true);
       this.deconstruct(true);
     }
@@ -87,8 +87,8 @@ class WoodTableFrame extends TableFrame {
   override type = "/obj/structure/table_frame/wood";
   protected override recipes(): readonly TableRecipe[] {
     return [
-      ["/obj/item/stack/sheet/mineral/wood", "/obj/structure/table/wood", "wood sheet", 20],
-      ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/poker", "carpet sheet", 20],
+      ["/obj/item/stack/sheet/mineral/wood", "/obj/structure/table/wood", "wood sheet", 2000],
+      ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/poker", "carpet sheet", 2000],
       ...super.recipes(),
     ];
   }
@@ -99,8 +99,8 @@ class AlienTableFrame extends TableFrame {
   override type = "/obj/structure/table_frame/abductor";
   protected override recipes(): readonly TableRecipe[] {
     return [
-      ["/obj/item/stack/sheet/mineral/abductor", "/obj/structure/table/abductor", "alien alloy sheet", 50],
-      ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable/abductor", "sheet of silver", 50],
+      ["/obj/item/stack/sheet/mineral/abductor", "/obj/structure/table/abductor", "alien alloy sheet", 5000],
+      ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable/abductor", "sheet of silver", 5000],
     ];
   }
 }
@@ -125,7 +125,7 @@ export class KitchenSpikeFrame extends Structure {
     if (I.isTool("welder")) {
       if (!I.toolStartCheck(user, 0)) return true;
       user.toChat(`<span class='notice'>You begin cutting ${theName(this.name)} apart...</span>`);
-      if (await I.useTool(this, user, 50, 50)) {
+      if (await I.useTool(this, user, 5000, 50)) {
         this.visibleMessage(`<span class='notice'>${e(user.name)} slices apart ${theName(this.name)}.</span>`, `<span class='notice'>You cut ${theName(this.name)} apart with ${theName(I.name)}.</span>`, "<span class='italics'>You hear welding.</span>");
         newStack("/obj/item/stack/sheet/metal", this.loc, 4);
         this.qdel();

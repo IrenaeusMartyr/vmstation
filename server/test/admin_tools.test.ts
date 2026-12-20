@@ -120,7 +120,7 @@ test("admin tools", async () => {
   answers = ["Yes"];
   await holderTopic(admin, { monkeyone: REF(bob) });
   const spot = bob.loc;
-  await passTime(25);
+  await passTime(2500);
   assert.ok(bob.destroyed && spot.contents.some((A: any) => A.isType("/mob/living/carbon/monkey")), "a monkey in his place");
 
   // Borg panel opens on a cyborg
@@ -163,6 +163,6 @@ test("admin tools", async () => {
   answers = ["Yes"];
   runVerb(admin, "cmd_admin_robotize", { id: carl.id });
   await settle();
-  await passTime(0.5);
+  await passTime(50);
   assert.ok(carl.destroyed || [...world.instancesOf((await import("../src/engine/mob")).Mob)].some((m: any) => m.isType("/mob/living/silicon/robot") && m !== borg));
 });

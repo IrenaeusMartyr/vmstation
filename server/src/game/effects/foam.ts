@@ -54,7 +54,7 @@ export class Foam extends Effect {
     super.initialize();
     SSfastprocess.processing.add(this);
     this.playSound("sound/effects/bubbles2.ogg", 80, true, -3);
-    if (this.slipperyFoam) makeSlippery(this, 100);
+    if (this.slipperyFoam) makeSlippery(this, 10000);
   }
   override destroy() {
     SSfastprocess.processing.delete(this);
@@ -83,7 +83,7 @@ export class Foam extends Effect {
   /** flick("[icon_state]-disolve") and QDEL_IN(src, 5) */
   protected dissolve() {
     this.flick(`${this.iconState}-disolve`);
-    this.addTimer(() => this.qdel(), 5);
+    this.addTimer(() => this.qdel(), 500);
   }
 
   process() {
@@ -323,7 +323,7 @@ export class FoamedMetal extends Structure {
   }
   override attackHand(user: Mob): boolean {
     if (super.attackHand(user)) return true;
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     user.doAttackAnimation(this, null, "punch");
     user.toChat(`<span class='warning'>You hit the ${escapeHtml(this.name)} but bounce off it!</span>`);
     this.playSound("sound/weapons/tap.ogg", 100, true);

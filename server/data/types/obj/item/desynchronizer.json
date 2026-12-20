@@ -14,8 +14,8 @@
     "/datum/material/iron": 250,
     "/datum/material/glass": 500
    },
-   "maxDuration": 3000,
-   "duration": 300,
+   "maxDuration": 300000,
+   "duration": 30000,
    "lastUse": 0,
    "nextUse": 0
   },

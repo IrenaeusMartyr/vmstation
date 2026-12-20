@@ -15,7 +15,7 @@ import type { Picture } from "../items/camera";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
-const PLACE_SPEED = 37;
+const PLACE_SPEED = 3700;
 /** contraband.dmi, where the placing animation lives for every poster, the printed ones included */
 const CONTRABAND_ICON = "icons/obj/contraband";
 type PosterVars = { name?: string; desc?: string; iconState?: string; posterItemName?: string; posterItemDesc?: string; posterItemIconState?: string; ruined?: boolean; neverRandom?: boolean };
@@ -202,7 +202,7 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
   user.unequip(item, true);
   item.qdel();
   d.forceMove(target);
-  world.fx({ kind: "flick", id: d.id, icon: CONTRABAND_ICON, state: "poster_being_set", duration: PLACE_SPEED * 100 }, d);
+  world.fx({ kind: "flick", id: d.id, icon: CONTRABAND_ICON, state: "poster_being_set", duration: PLACE_SPEED }, d);
   d.playSound("sound/items/poster_being_created.ogg", 100, true);
   void user.doAfter(PLACE_SPEED, target).then((ok) => {
     if (d.destroyed) return;

@@ -36,8 +36,8 @@ export class GulagTeleporter extends Machinery {
   override stateOpen = false;
   locked = false;
   messageCooldown = 0;
-  /** Deciseconds to kick the door open from inside */
-  breakoutTime = 600;
+  /** Milliseconds to kick the door open from inside */
+  breakoutTime = 60000;
   jumpsuitType = "/obj/item/clothing/under/rank/prisoner";
   shoesType = "/obj/item/clothing/shoes/sneakers/orange";
   reclaimer(): GulagReclaimer | null {
@@ -83,7 +83,7 @@ export class GulagTeleporter extends Machinery {
     if (user.stat !== Stat.Conscious) return;
     if (this.locked) {
       if (this.messageCooldown <= world.time) {
-        this.messageCooldown = world.time + 50;
+        this.messageCooldown = world.time + 5000;
         user.toChat(`<span class='warning'>${e(this.name)}'s door won't budge!</span>`);
       }
       return;
@@ -139,7 +139,7 @@ export class GulagConsole extends PrisonerComputer implements UIHost {
   uiSize: [number, number] = [455, 440];
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.scanMachinery(), 1);
+    this.addTimer(() => this.scanMachinery(), 100);
   }
   scanMachinery() {
     this.teleporter = this.findTeleporter();
@@ -222,7 +222,7 @@ export class GulagConsole extends PrisonerComputer implements UIHost {
         return true;
       case "teleport":
         if (!tp || !this.beacon) return false;
-        this.addTimer(() => this.teleport(user), 5);
+        this.addTimer(() => this.teleport(user), 500);
         return true;
     }
     return false;
@@ -245,7 +245,7 @@ export class GulagConsole extends PrisonerComputer implements UIHost {
     tp.handlePrisoner(id, this.record(prisoner));
     this.playSound("sound/weapons/emitter.ogg", 50, true);
     prisoner.forceMove(beacon.getTurf());
-    prisoner.paralyze(40);
+    prisoner.paralyze(4000);
     prisoner.toChat("<span class='warning'>The teleportation makes you a little dizzy.</span>");
     doSparks(3, true, prisoner);
     this.playSound("sparks", 50, true);

@@ -107,7 +107,7 @@ test("thirty-fifth round", async () => {
   // ---- the empty lobby waits with its countdown at full, and goes as soon as someone is there ----
   const phase = SSticker.phase;
   SSticker.phase = "lobby";
-  SSticker.setTimeLeft(50);
+  SSticker.setTimeLeft(5000);
   assert.equal(SSticker.holdEmptyLobby(), true, "nobody here: the world waits");
   assert.equal(Master.idle(), false, "except under the automated tests, which need its clock");
   assert.equal(SSticker.getTimeLeft(), settings.server.lobbyCountdownSeconds * 10, "and the countdown is back at full");
@@ -127,7 +127,7 @@ test("thirty-fifth round", async () => {
   SSshuttle.emergencyNoRecall = false;
   SSshuttle.fire();
   assert.equal(SSshuttle.emergencyNoRecall, false, "just started: not yet");
-  world.time += 600;
+  world.time += 60000;
   SSshuttle.fire();
   assert.equal(SSshuttle.emergencyNoRecall, true, "a minute empty: called, and the recall jammed");
   SSshuttle.emergencyNoRecall = false;

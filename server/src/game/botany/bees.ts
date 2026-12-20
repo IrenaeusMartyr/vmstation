@@ -33,7 +33,7 @@ const BEE_IDLE_ROAMING = 70;
 const BEE_IDLE_GOHOME = 0;
 const BEE_PROB_GOHOME = 35;
 const BEE_PROB_GOROAM = 5;
-const BEE_TRAY_RECENT_VISIT = 200;
+const BEE_TRAY_RECENT_VISIT = 20000;
 const BEE_DEFAULT_COLOUR = "#e5e500";
 const BEE_POLLINATE_YIELD_CHANCE = 33;
 const BEE_POLLINATE_PEST_CHANCE = 33;
@@ -269,7 +269,7 @@ export class ShortBee extends Bee {
   override type = "/mob/living/simple_animal/hostile/poison/bees/short";
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.stat !== Stat.Dead && this.death(), 500);
+    this.addTimer(() => this.stat !== Stat.Dead && this.death(), 50000);
   }
 }
 

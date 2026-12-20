@@ -29,9 +29,9 @@ const OBSESSED_TRAUMA = "/datum/brain_trauma/special/obsessed";
 /** How far the obsession can be and still count as near */
 const OBSESSION_VIEW_RANGE = 7;
 /** Three minutes away and the voices get angry */
-const TIME_AWAY_SEVERE = 1800;
+const TIME_AWAY_SEVERE = 180000;
 /** How long each Life() tick counts for */
-const LIFE_TICK = 20;
+const LIFE_TICK = 2000;
 
 /** The objectives the voices choose three from */
 enum ObsessionTask {
@@ -114,15 +114,15 @@ class JealousObjective extends AssassinateObjective {
 /** /datum/objective/spendtime: time near the obsession, counted down by the trauma */
 export class SpendTimeObjective extends Objective {
   override name = "spendtime";
-  /** Deciseconds still to spend */
-  timer = 1800;
+  /** Milliseconds still to spend */
+  timer = 180000;
   private rolled = false;
 
   override updateExplanationText(): void {
     // Admins can set their own
     if (!this.rolled) {
       this.rolled = true;
-      this.timer += pick([-600, 0]);
+      this.timer += pick([-60000, 0]);
     }
     const creeper = creeperOf(this.owner);
     if (this.target?.current && creeper?.trauma) {
@@ -361,12 +361,12 @@ function socialInteraction(owner: Carbon): boolean {
       return true;
     case 3:
       owner.toChat("<span class='userdanger'>You feel your heart lurching in your chest...</span>");
-      owner.stun(20);
+      owner.stun(2000);
       owner.client?.sendFx({ kind: "shake", duration: 1500 } as never);
       return false;
     default:
       owner.toChat("<span class='warning'>You faint.</span>");
-      owner.unconscious(80);
+      owner.unconscious(8000);
       return true;
   }
 }

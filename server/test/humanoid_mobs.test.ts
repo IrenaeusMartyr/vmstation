@@ -101,7 +101,7 @@ test("humanoid and retaliating mobs", async () => {
   // The banana clown drops peels about it
   const clownana = world.spawn<any>("/mob/living/simple_animal/hostile/retaliate/clown/banana", floor);
   clownana.bananaTime = 1;
-  world.time = Math.max(world.time, 10);
+  world.time = Math.max(world.time, 1000);
   clownana.life(2);
   assert.ok(clownana.bananaTime > world.time, "rescheduled");
   clownana.qdel();
@@ -140,9 +140,9 @@ test("humanoid and retaliating mobs", async () => {
   goose.feed(nice);
   assert.equal(nice.loc, floor, "refused");
   assert.ok(goose.goosevomit.trigger());
-  await wait(14);
+  await wait(1400);
   assert.ok(goose.vomiting);
-  await wait(30);
+  await wait(3000);
   assert.equal(goose.vomiting, false);
   assert.ok(!goose.contents.includes(gross), "brought it back up");
   goose.qdel();

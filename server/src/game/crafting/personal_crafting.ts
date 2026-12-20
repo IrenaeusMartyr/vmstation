@@ -77,7 +77,7 @@ export function craftingRecipes(): CraftingRecipe[] {
       blacklist: (Array.isArray(v.blacklist) ? v.blacklist : []).map(pathOf).filter((p): p is string => !!p),
       result: pathOf(v.result),
       tools: (Array.isArray(v.tools) ? v.tools : []).map((t) => pathOf(t) ?? String(t)),
-      time: Number(v.time ?? 30),
+      time: Number(v.time ?? 3000),
       parts: assoc(v.parts),
       chemCatalysts: assoc(v.chemCatalysts),
       category: String(v.category ?? Category.None),

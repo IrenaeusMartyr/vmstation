@@ -42,7 +42,7 @@ export class MannedTurret extends Machinery {
   projectileType = "/obj/item/projectile/bullet/manned_turret";
   rateOfFire = 1;
   numberOfShots = 40;
-  cooldownDuration = 90;
+  cooldownDuration = 9000;
   target: Atom | null = null;
   targetTurf: Turf | null = null;
   warned = false;

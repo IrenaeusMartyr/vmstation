@@ -154,7 +154,7 @@ class SplitBodyAction extends InnateAction {
     if (!isSlimeperson(H)) return;
     H.visibleMessage(`<span class='notice'>${e(H.name)} gains a look of concentration while standing perfectly still.</span>`, "<span class='notice'>You focus intently on moving your body while standing perfectly still...</span>");
     H.notransform = true;
-    if (await H.doAfter(60, H, { needHands: false })) {
+    if (await H.doAfter(6000, H, { needHands: false })) {
       if (H.bloodVolume >= BLOOD_VOLUME_SLIME_SPLIT) this.makeDupe();
       else H.toChat("<span class='warning'>...but there is not enough of you to go around! You must attain more mass to split!</span>");
     } else H.toChat("<span class='warning'>...but fail to stand perfectly still!</span>");
@@ -407,7 +407,7 @@ class LinkMindsAction extends InnateAction {
     const target = H.pulling;
     H.toChat(`<span class='notice'>You begin linking ${e(target.name)}'s mind to yours...</span>`);
     target.toChat("<span class='warning'>You feel a foreign presence within your mind...</span>");
-    if (await H.doAfter(60, target)) {
+    if (await H.doAfter(6000, target)) {
       if (H.pulling !== target || H.grabState < GRAB_AGGRESSIVE) return;
       if (this.species.linkMob(target)) H.toChat(`<span class='notice'>You connect ${e(target.name)}'s mind to your slime link!</span>`);
       else {

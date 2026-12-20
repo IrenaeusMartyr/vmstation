@@ -37,7 +37,7 @@ test("flight suit", async () => {
   // Drifting carries you
   const x0 = h.x;
   pack.momentumDrift();
-  await passTime(0.5);
+  await passTime(50);
   const { Master } = await import("../src/controllers/master");
   for (let i = 0; i < 20; i++) Master.tick();
   assert.ok(h.x > x0, "drifted east");

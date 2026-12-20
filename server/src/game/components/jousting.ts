@@ -17,14 +17,14 @@ export class Jousting {
   /** tiles before this code gets into effect */
   minTileCharge = 2;
   currentTileCharge = 0;
-  /** deciseconds */
-  movementResetTolerance = 2;
+  /** milliseconds */
+  movementResetTolerance = 200;
   unmountedDamageBoostPerTile = 0;
   unmountedKnockdownChancePerTile = 0;
   unmountedKnockdownTime = 0;
   mountedDamageBoostPerTile = 2;
   mountedKnockdownChancePerTile = 20;
-  mountedKnockdownTime = 20;
+  mountedKnockdownTime = 2000;
   /** whether this only works if the attacker is riding a mob, rather than anything they can buckle to */
   requiresMobRiding = true;
   /** kinda defeats the point of jousting if you're not mounted but whatever */

@@ -46,7 +46,7 @@ test("the drone shell dispenser's board, from research to a working dispenser an
   imprinter.remoteMats.matContainer.insertAmountMat(10_000, "/datum/material/glass");
   assert.ok(imprinter.userTryPrintId("drone_dispenser", 1, null), "printing starts");
   const printed = () => imprinterAt.contents.find((c: any) => c.isType("/obj/item/circuitboard/machine/drone_dispenser"));
-  for (let i = 0; i < 100 && !printed(); i++) await passTime(1);
+  for (let i = 0; i < 100 && !printed(); i++) await passTime(100);
   const board = printed();
   assert.ok(board, "the board comes out");
   assert.equal(board.name, "Drone Shell Dispenser (Machine Board)");

@@ -629,7 +629,7 @@
    "keyThirdPerson": "flaps",
    "message": "flaps their wings.",
    "restraintCheck": true,
-   "wingTime": 20
+   "wingTime": 2000
   },
   "parent": "/datum/emote/living"
  },
@@ -639,7 +639,7 @@
    "keyThirdPerson": "aflaps",
    "message": "flaps their wings ANGRILY!",
    "restraintCheck": true,
-   "wingTime": 10
+   "wingTime": 1000
   },
   "parent": "/datum/emote/living/flap"
  },

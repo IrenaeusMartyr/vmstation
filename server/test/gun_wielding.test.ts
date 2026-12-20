@@ -39,7 +39,7 @@ test("gun wielding", async () => {
   shooter.intent = Intent.Harm;
   const roundsA = a.magazine.storedAmmo.length, roundsB = b.magazine.storedAmmo.length;
   a.afterAttack(at(5, 15), shooter, false);
-  await passTime(3);
+  await passTime(300);
   assert.equal(a.magazine.storedAmmo.length, roundsA - 1, "the first pistol fired");
   assert.equal(b.magazine.storedAmmo.length, roundsB - 1, "and the second one with it");
 });

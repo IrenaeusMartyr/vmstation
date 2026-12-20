@@ -70,7 +70,7 @@ test("wizard summons", async () => {
   await crawl(demon, crawlSpell);
   assert.ok(ws.isBloodcrawling(demon), "sunk");
   // bloodcrawl_swallow(): three crunches, three seconds apart
-  for (let i = 0; i < 200 && !victim.destroyed; i++) await passTime(0.5);
+  for (let i = 0; i < 200 && !victim.destroyed; i++) await passTime(50);
   assert.ok(victim.destroyed, "devoured");
   assert.equal(demon.getBruteLoss(), 0, "fully healed");
 

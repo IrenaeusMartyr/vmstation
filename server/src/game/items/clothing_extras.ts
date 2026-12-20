@@ -28,7 +28,7 @@ import { prompts } from "../input";
 import { registerUI } from "../ui";
 import { pick, prob, theName } from "../util";
 
-const CLICK_CD_RAPID = 2;
+const CLICK_CD_RAPID = 200;
 const CLOTHING_TRAIT = "clothing";
 /** The item's name at the start of a sentence */
 const capName = (I: Item) => {
@@ -306,7 +306,7 @@ export class DetectiveHat extends Clothing {
     if (this.candyCooldown >= world.time) return void user.toChat("<span class='warning'>You just took a candy corn! You should wait a couple minutes, lest you burn through your stash.</span>");
     user.putInHands(world.spawn<Item>("/obj/item/reagent_containers/food/snacks/candy_corn", this.getTurf()));
     user.toChat("You slip a candy corn from your hat.");
-    this.candyCooldown = world.time + 1200;
+    this.candyCooldown = world.time + 120000;
   }
 }
 

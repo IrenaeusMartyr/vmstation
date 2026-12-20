@@ -138,7 +138,7 @@ export class TransformerCountdown extends Countdown {
     const T = this.attachedTo as (Atom & { cooldown: boolean; cooldownTimer: number }) | null;
     if (!T?.isType("/obj/machinery/transformer")) return null;
     if (!T.cooldown) return null;
-    return `${Math.round(Math.max(0, (T.cooldownTimer - world.time) / 10))}`;
+    return `${Math.round(Math.max(0, (T.cooldownTimer - world.time) / 1000))}`;
   }
 }
 
@@ -157,7 +157,7 @@ export class AnomalyCountdown extends Countdown {
   override getValue() {
     const A = this.attachedTo as (Atom & { deathTime: number }) | null;
     if (!A?.isType("/obj/effect/anomaly")) return null;
-    return Math.round(Math.max(0, (A.deathTime - world.time) / 10));
+    return Math.round(Math.max(0, (A.deathTime - world.time) / 1000));
   }
 }
 
@@ -166,7 +166,7 @@ export class HourglassCountdown extends Countdown {
   override getValue() {
     const H = this.attachedTo as (Atom & { finishTime: number | null }) | null;
     if (!H?.isType("/obj/item/hourglass")) return null;
-    return Math.round(Math.max(0, ((H.finishTime ?? 0) - world.time) / 10));
+    return Math.round(Math.max(0, ((H.finishTime ?? 0) - world.time) / 1000));
   }
 }
 

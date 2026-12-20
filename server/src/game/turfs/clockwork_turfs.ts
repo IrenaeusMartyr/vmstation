@@ -131,7 +131,7 @@ export class ClockworkFloor extends Floor {
     if (this.isOwnBaseturf()) return true;
     user.visibleMessage(`<span class='notice'>${e(user.name)} begins slowly prying up ${e(this.name)}...</span>`, `<span class='notice'>You begin painstakingly prying up ${e(this.name)}...</span>`);
     return (async () => {
-      if (await I.useTool(this, user, 70, 80)) {
+      if (await I.useTool(this, user, 7000, 80)) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} pries up ${e(this.name)}!</span>`, `<span class='notice'>You pry up ${e(this.name)}!</span>`);
         this.makePlating();
       }
@@ -160,7 +160,7 @@ export class ClockworkFloor extends Floor {
     this.addTimer(() => {
       this.color = previouscolor;
       this.updateAtomColour();
-    }, 8);
+    }, 800);
   }
 }
 
@@ -204,7 +204,7 @@ export class ClockworkWall extends Wall {
     this.addTimer(() => {
       this.color = previouscolor;
       this.updateAtomColour();
-    }, 8);
+    }, 800);
   }
 
   /** dismantle_wall(): scraped away before what's on it is ejected */
@@ -261,7 +261,7 @@ export class ClockworkWall extends Wall {
       this.heated = true;
       // Lower numbers are tougher
       this.hardness = -100;
-      this.slicingDuration = 150;
+      this.slicingDuration = 15000;
       if (this.realappearance) this.realappearance.color = "#FFC3C3";
     } else {
       this.name = initial<string>(this.type, "name") ?? "clockwork wall";
@@ -338,7 +338,7 @@ export class ClockSpawnRoom extends IndestructibleOpenTurf {
       L.visibleMessage(`<span class='warning'>${e(L.name)} appears in a flash of red!</span>`, `<span class='bold cult'>sas'so c'arta forbici</span><br><span class='danger'>You're yanked away from ${e(this.name)}!</span>`);
       this.playSound("sound/magic/enter_blood.ogg", 50, true);
       L.playSound("sound/magic/exit_blood.ogg", 50, true);
-      flashColor(L, "#C80000", 10);
+      flashColor(L, "#C80000", 1000);
     }
     return any;
   }

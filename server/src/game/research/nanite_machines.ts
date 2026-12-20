@@ -375,7 +375,7 @@ const CHAMBER_STATE = "nanite_chamber";
 /** What the two chambers have in common: the bolts, the door, and getting in and out of it */
 abstract class BaseNaniteChamber extends Machinery {
   locked = false;
-  breakoutTime = 1200;
+  breakoutTime = 120000;
   busy = false;
   busyIconState = "";
   messageCooldown = 0;
@@ -440,7 +440,7 @@ abstract class BaseNaniteChamber extends Machinery {
   relaymove(user: Mob) {
     if (!user.stat && !this.locked) return void this.openMachine();
     if (this.messageCooldown > world.time) return;
-    this.messageCooldown = world.time + 50;
+    this.messageCooldown = world.time + 5000;
     user.toChat(`<span class='warning'>${e(this.name)}'s door won't budge!</span>`);
   }
 
@@ -517,15 +517,15 @@ export class NaniteChamber extends BaseNaniteChamber {
 
   /** inject_nanites() and complete_injection() */
   injectNanites() {
-    this.operate([[0, "Initializing injection protocol...", "raising"], [20, "Analyzing host bio-structure...", "active"], [40, "Priming nanites...", "active"], [70, "Injecting...", "active"], [110, "Activating nanites...", "falling"]], 130, (occupant) => void addNanites(occupant, 100));
+    this.operate([[0, "Initializing injection protocol...", "raising"], [20, "Analyzing host bio-structure...", "active"], [40, "Priming nanites...", "active"], [70, "Injecting...", "active"], [110, "Activating nanites...", "falling"]], 13000, (occupant) => void addNanites(occupant, 100));
   }
   /** install_program() and complete_installation() */
   installProgram(NP: NaniteProgram) {
-    this.operate([[0, "Initializing installation protocol...", "raising"], [20, "Connecting to nanite framework...", "active"], [35, "Installing program...", "falling"]], 55, (occupant) => void naniteOf(occupant)?.addProgram(NP.copy()));
+    this.operate([[0, "Initializing installation protocol...", "raising"], [20, "Connecting to nanite framework...", "active"], [35, "Installing program...", "falling"]], 5500, (occupant) => void naniteOf(occupant)?.addProgram(NP.copy()));
   }
   /** uninstall_program() and complete_uninstallation() */
   uninstallProgram(NP: NaniteProgram) {
-    this.operate([[0, "Initializing uninstallation protocol...", "raising"], [20, "Connecting to nanite framework...", "active"], [35, "Uninstalling program...", "falling"]], 55, () => NP.qdel());
+    this.operate([[0, "Initializing uninstallation protocol...", "raising"], [20, "Connecting to nanite framework...", "active"], [35, "Uninstalling program...", "falling"]], 5500, () => NP.qdel());
   }
 }
 
@@ -657,9 +657,9 @@ export class PublicNaniteChamber extends BaseNaniteChamber {
     const lockedState = this.locked;
     this.locked = true;
     this.setBusy(true, `${CHAMBER_STATE}_raising`);
-    this.addTimer(() => this.setBusy(true, `${CHAMBER_STATE}_active`), 20);
-    this.addTimer(() => this.setBusy(true, `${CHAMBER_STATE}_falling`), 60);
-    this.addTimer(() => this.completeInjection(lockedState, attacker), 80);
+    this.addTimer(() => this.setBusy(true, `${CHAMBER_STATE}_active`), 2000);
+    this.addTimer(() => this.setBusy(true, `${CHAMBER_STATE}_falling`), 6000);
+    this.addTimer(() => this.completeInjection(lockedState, attacker), 8000);
   }
   /** complete_injection() */
   completeInjection(lockedState: boolean, attacker: Living | null) {
@@ -677,7 +677,7 @@ export class PublicNaniteChamber extends BaseNaniteChamber {
   /** close_machine(): three seconds for whoever was shoved in to get out before the injection starts */
   override closeMachine(user: Movable | null = null, attacker: Living | null = null): boolean {
     if (!super.closeMachine(user)) return false;
-    this.addTimer(() => this.tryInjectNanites(attacker), 30);
+    this.addTimer(() => this.tryInjectNanites(attacker), 3000);
     return true;
   }
   protected override shut(user: Mob) {

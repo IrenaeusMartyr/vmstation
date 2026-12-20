@@ -192,7 +192,7 @@ export class MechOverloadMode extends MechaAction {
     if (c.legOverloadMode) {
       c.legOverloadMode = 1;
       c.bumpsmash = 1;
-      c.stepIn = Math.min(1, Math.floor(c.stepIn / 2));
+      c.stepIn = Math.min(100, Math.floor(c.stepIn / 2));
       c.stepEnergyDrain = Math.max(c.overloadStepEnergyDrainMin, c.stepEnergyDrain * c.legOverloadCoeff);
       c.occupantMessage("<span class='danger'>You enable leg actuators overload.</span>");
     } else {

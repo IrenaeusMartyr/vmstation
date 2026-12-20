@@ -264,7 +264,7 @@ ${cartLink("+", { choice: "Signal Code", scode: 5 })}<br>`;
         this.menu += "<BR><B>Supply shuttle</B><BR>";
         this.menu += "Location: ";
         const supply = supplyShuttle();
-        if (supply?.mode === ShuttleMode.Call) this.menu += `Moving to ${!isStationLevel(supply.z) ? "station" : "CentCom"} (${supply.timeLeft(600)} Mins)`;
+        if (supply?.mode === ShuttleMode.Call) this.menu += `Moving to ${!isStationLevel(supply.z) ? "station" : "CentCom"} (${supply.timeLeft(60_000)} Mins)`;
         else this.menu += `At ${supply && !isStationLevel(supply.z) ? "CentCom" : "station"}`;
         this.menu += "<BR>Current approved orders: <BR><ol>";
         for (const SO of cargo.shoppinglist) this.menu += `<li>#${SO.id} - ${e(SO.pack.name)} approved by ${e(SO.orderer ?? "")} ${SO.reason ? `(${e(SO.reason)})` : ""}</li>`;

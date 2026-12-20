@@ -42,10 +42,10 @@ test("devices", async () => {
   user.putInHands(desync);
   desync.attackSelf(user);
   assert.ok(user.loc.isType("/obj/effect/abstract/sync_holder"), "desynchronized");
-  world.time += 50;
+  world.time += 5000;
   desync.attackSelf(user);
   assert.equal(user.loc, at(5, 5), "back");
-  assert.equal(desync.nextUse, world.time + 50, "recharge as long as the desync");
+  assert.equal(desync.nextUse, world.time + 5000, "recharge as long as the desync");
   user.dropItem(desync);
 
   // The pressure plate: hidden under a tile it arms, and a step on it signals
@@ -173,7 +173,7 @@ test("devices", async () => {
   radlaser.intensity = 1;
   radlaser.attack(near, user);
   assert.ok(radlaser.used && radlaser.iconState === "health1");
-  await passTime(3);
+  await passTime(300);
   assert.ok(near.radiation === 0, "a little radiation is shrugged off by the skin");
   radlaser.uiAct(user, "topic", { radint: 50 });
   assert.equal(radlaser.intensity, 20);

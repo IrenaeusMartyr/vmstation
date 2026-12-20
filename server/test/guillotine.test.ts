@@ -31,7 +31,7 @@ test("the guillotine", async () => {
 
   exec.intent = "harm";
   g.attackHand(exec);
-  await passTime(12);
+  await passTime(1200);
   assert.ok(traitor.missingLimbs.has("head"), "beheaded");
   assert.equal(g.killCount, 1);
   assert.equal(g.blade, "dropped");
@@ -39,7 +39,7 @@ test("the guillotine", async () => {
 
   // raise and sharpen
   g.attackHand(exec);
-  await passTime(11);
+  await passTime(1100);
   assert.equal(g.blade, "raised");
   const stone = world.spawn<any>("/obj/item/sharpener", here);
   await g.attackBy(stone, exec);

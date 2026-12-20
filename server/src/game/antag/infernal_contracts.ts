@@ -31,9 +31,9 @@ const HULK = "/datum/mutation/human/hulk";
 const XRAY = "/datum/mutation/human/thermal/x_ray";
 /** Every contract's small print */
 const FATE = "I understand that upon my demise, my soul shall fall into the infernal hells, and my body may not be resurrected, cloned, or otherwise brought back to life.  I also understand that this will prevent my brain from being used in an MMI.";
-/** How long the dead have to think about a resurrection, in deciseconds */
-const REVIVAL_ANSWER_TIME = 200;
-const REVIVAL_COOLDOWN = 300;
+/** How long the dead have to think about a resurrection, in milliseconds */
+const REVIVAL_ANSWER_TIME = 20000;
+const REVIVAL_COOLDOWN = 30000;
 
 export class InfernalContract extends Paper {
   override type = "/obj/item/paper/contract/infernal";
@@ -288,7 +288,7 @@ export class ReviveContract extends InfernalContract {
       M.fakeFire();
       // Revival contracts are always signed in blood
       this.fulfillContract(M, true);
-      M.addTimer(() => M.fakeFireExtinguish(), 5);
+      M.addTimer(() => M.fakeFireExtinguish(), 500);
     }
     this.addTimer(() => {
       this.cooldown = false;

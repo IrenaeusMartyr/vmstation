@@ -15,7 +15,7 @@
    "mobType": {
     "$type": "/mob/living/carbon/human"
    },
-   "respawnTime": 50,
+   "respawnTime": 5000,
    "respawnSound": "sound/magic/staff_animation.ogg"
   },
   "parent": "/obj/structure"

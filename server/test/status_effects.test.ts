@@ -37,7 +37,7 @@ test("status effects", async () => {
   const out = { text: "obey the clown" };
   world.events.emit("modifyHeard", h, user, out);
   assert.ok(!S.hasStatus(h, "trance"), "trance ends on hearing");
-  await passTime(12);
+  await passTime(1200);
   const hyp: any = T.traumasOf(h).find((x: any) => x.type === "/datum/brain_trauma/hypnosis");
   assert.ok(hyp && hyp.hypnoticPhrase === "obey the clown");
   assert.ok(h.hudData().alerts.some((a: any) => a.id === "hypnosis" && a.desc.includes("obey the clown")));

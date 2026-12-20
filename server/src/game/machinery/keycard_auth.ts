@@ -83,7 +83,7 @@ export class KeycardAuth extends Machinery implements UIHost {
       this.event = null;
       this.waiting = false;
       updateUIs(this);
-    }, 20);
+    }, 2000);
   }
   lightUp(source: KeycardAuth) {
     this.iconState = "auth_on";
@@ -93,7 +93,7 @@ export class KeycardAuth extends Machinery implements UIHost {
       this.iconState = "auth_off";
       this.eventSource = null;
       updateUIs(this);
-    }, 20);
+    }, 2000);
   }
   /** The second swipe landed: do the thing */
   triggerEvent(confirmer: Mob) {

@@ -114,7 +114,7 @@ export function handleSpamPrevention(p: Player, message: string, muteType: Mute)
   const cache = p.totalMessageCount;
   if (p.totalCountReset <= world.time) {
     p.totalMessageCount = 0;
-    p.totalCountReset = world.time + 50;
+    p.totalCountReset = world.time + 5000;
   }
   if (cache >= SPAM_TRIGGER_AUTOMUTE * 2) {
     p.totalMessageCount = 0;

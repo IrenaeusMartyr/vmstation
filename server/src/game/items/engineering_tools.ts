@@ -76,7 +76,7 @@ export class Inducer extends Item {
     user.visibleMessage(`${e(user.name)} starts recharging ${e(target.name)} with ${e(this.name)}.`, `<span class='notice'>You start recharging ${e(target.name)} with ${e(this.name)}.</span>`);
     let any = false;
     while (c.charge < c.maxcharge) {
-      if (!(await user.doAfter(10, user)) || !this.cell?.charge) break;
+      if (!(await user.doAfter(1000, user)) || !this.cell?.charge) break;
       any = true;
       this.induce(c);
       doSparks(1, false, target);

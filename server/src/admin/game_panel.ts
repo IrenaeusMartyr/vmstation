@@ -730,10 +730,10 @@ function toggleRespawn(p: Player) {
 /** delay() */
 async function delay(p: Player) {
   if (!p.mob) return;
-  let newtime = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.floor(SSticker.getTimeLeft() / 10));
+  let newtime = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.floor(SSticker.getTimeLeft() / 1000));
   if (SSticker.phase !== "lobby") return void (await prompts.alert(p.mob, "Too late... The game has already started!", "", ["OK"]));
   if (!newtime) return;
-  newtime *= 10;
+  newtime *= 1000;
   SSticker.setTimeLeft(newtime);
   if (newtime < 0) {
     world.broadcast("<b>The game start has been delayed.</b>");

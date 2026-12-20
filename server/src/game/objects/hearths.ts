@@ -43,7 +43,7 @@ export class Showcase extends Structure {
       return true;
     }
     if (item.isTool("crowbar") && this.deconstructionState === SCREWDRIVERED) {
-      if (await item.useTool(this, user, 20, 100)) {
+      if (await item.useTool(this, user, 2000, 100)) {
         user.toChat("<span class='notice'>You start to crowbar the showcase apart...</span>");
         world.spawn("/obj/item/stack/sheet/metal", this.getTurf()!, { amount: 4 });
         this.qdel();
@@ -64,11 +64,11 @@ export class Showcase extends Structure {
 }
 
 // ---- fireplaces ----
-const LOG_BURN_TIMER = 150, PAPER_BURN_TIMER = 5, MAXIMUM_BURN_TIMER = 3000;
+const LOG_BURN_TIMER = 150, PAPER_BURN_TIMER = 500, MAXIMUM_BURN_TIMER = 300000;
 export class Fireplace extends Structure {
   override type = "/obj/structure/fireplace";
   lit = false;
-  /** Deciseconds of fuel waiting to burn */
+  /** Milliseconds of fuel waiting to burn */
   fuelAdded = 0;
   /** The world.time the flames die at */
   flameExpiry = 0;
@@ -83,11 +83,11 @@ export class Fireplace extends Structure {
   burnTimeRemaining() {
     return this.lit ? Math.max(0, (this.flameExpiry - world.time)) : Math.max(0, this.fuelAdded);
   }
-  adjustFuel(ds: number) {
+  adjustFuel(ms: number) {
     if (this.lit) {
-      this.flameExpiry += ds * 100;
+      this.flameExpiry += ms * 100;
       if (this.burnTimeRemaining() > MAXIMUM_BURN_TIMER) this.flameExpiry = world.time + MAXIMUM_BURN_TIMER;
-    } else this.fuelAdded = Math.max(0, Math.min(MAXIMUM_BURN_TIMER, this.fuelAdded + ds));
+    } else this.fuelAdded = Math.max(0, Math.min(MAXIMUM_BURN_TIMER, this.fuelAdded + ms));
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/stack/sheet/mineral/wood")) {
@@ -158,7 +158,7 @@ export class Fireplace extends Structure {
   }
   flameLevel() {
     const t = this.burnTimeRemaining();
-    return t < 500 ? 0 : t < 1000 ? 1 : t < 1500 ? 2 : t < 2000 ? 3 : 4;
+    return t < 50000 ? 0 : t < 100000 ? 1 : t < 150000 ? 2 : t < 200000 ? 3 : 4;
   }
   adjustLight() {
     this.lightColor = "#FAA019";
@@ -189,7 +189,7 @@ export class Bonfire extends Structure {
   }
   override initialize() {
     super.initialize();
-    if (this.isType("/obj/structure/bonfire/prelit")) this.addTimer(() => this.startBurning(), 1);
+    if (this.isType("/obj/structure/bonfire/prelit")) this.addTimer(() => this.startBurning(), 100);
   }
   override destroy() {
     SSobj.processing.delete(this);
@@ -238,7 +238,7 @@ export class Bonfire extends Structure {
     return true;
   }
   async dismantle(user: Mob) {
-    if (!(await user.doAfter(50, this)) || this.destroyed) return;
+    if (!(await user.doAfter(5000, this)) || this.destroyed) return;
     for (let i = 0; i < 5; i++) {
       const log = world.spawn<Item>("/obj/item/grown/log", this.loc);
       log.pixelX += rand(1, 4);
@@ -329,7 +329,7 @@ export class Holohoop extends Structure {
     if (pulled instanceof Living && user.intent === Intent.Grab && user instanceof Living) {
       if (user.grabState < GRAB_AGGRESSIVE) return user.toChat("<span class='warning'>You need a better grip to do that!</span>"), true;
       pulled.forceMove(this.getTurf());
-      pulled.paralyze(100);
+      pulled.paralyze(10000);
       this.visibleMessage(`<span class='danger'>${e(user.name)} dunks ${e(pulled.name)} into ${e(this.name)}!</span>`);
       user.stopPulling();
       return true;

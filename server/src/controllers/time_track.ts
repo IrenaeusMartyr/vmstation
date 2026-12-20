@@ -19,7 +19,7 @@ class TimeTrackSubsystem extends Subsystem {
   }
 
   override name = "Time Tracking";
-  override wait = 600;
+  override wait = 60000;
   private timeDilationCurrent = 0;
   private timeDilationAvgFast = 0;
   private timeDilationAvg = 0;
@@ -30,8 +30,8 @@ class TimeTrackSubsystem extends Subsystem {
   private lastTickTickcount = 0;
 
   override fire() {
-    // REALTIMEOFDAY, in deciseconds
-    const currentRealtime = Date.now() / 100;
+    // REALTIMEOFDAY, in milliseconds
+    const currentRealtime = Date.now();
     const currentByondtime = world.time;
     const currentTickcount = world.time / TICK_LAG;
     if (!this.firstRun) {

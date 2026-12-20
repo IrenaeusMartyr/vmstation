@@ -20,7 +20,7 @@ const CULT = "icons/mob/actions/actions_cult";
 
 export class LesserConstruct extends Artificer {
   override type = `${SPELL}/aoe_turf/conjure/construct/lesser`;
-  override chargeMax = 1800;
+  override chargeMax = 180000;
   override actionIcon = CULT;
   override actionIconState = "artificer";
   override actionBackgroundIconState = "bg_demon";
@@ -28,7 +28,7 @@ export class LesserConstruct extends Artificer {
 export class LesserConstructCult extends LesserConstruct {
   override type = `${SPELL}/aoe_turf/conjure/construct/lesser/cult`;
   override clothesReq = true;
-  override chargeMax = 2500;
+  override chargeMax = 250000;
 }
 
 export class AreaConversion extends AoeTurfSpell {
@@ -36,7 +36,7 @@ export class AreaConversion extends AoeTurfSpell {
   override name = "Area Conversion";
   override desc = "This spell instantly converts a small area around you.";
   override school = "transmutation";
-  override chargeMax = 50;
+  override chargeMax = 5000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
@@ -56,7 +56,7 @@ export class SummonCultFloor extends ConjureSpell {
   override name = "Summon Cult Floor";
   override desc = "This spell constructs a cult floor.";
   override school = "conjuration";
-  override chargeMax = 20;
+  override chargeMax = 2000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
@@ -71,7 +71,7 @@ export class SummonCultWall extends ConjureSpell {
   override name = "Summon Cult Wall";
   override desc = "This spell constructs a cult wall.";
   override school = "conjuration";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
@@ -86,7 +86,7 @@ export class GreaterConstruction extends SummonCultWall {
   override type = `${SPELL}/aoe_turf/conjure/wall/reinforced`;
   override name = "Greater Construction";
   override desc = "This spell constructs a reinforced metal wall.";
-  override chargeMax = 300;
+  override chargeMax = 30000;
   override summonType = ["/turf/closed/wall/r_wall"];
 }
 export class SummonSoulstone extends ConjureSpell {
@@ -94,7 +94,7 @@ export class SummonSoulstone extends ConjureSpell {
   override name = "Summon Soulstone";
   override desc = "This spell reaches into Nar'Sie's realm, summoning one of the legendary fragments across time and space.";
   override school = "conjuration";
-  override chargeMax = 2400;
+  override chargeMax = 240000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
@@ -107,7 +107,7 @@ export class SummonSoulstone extends ConjureSpell {
 export class SummonSoulstoneCult extends SummonSoulstone {
   override type = `${SPELL}/aoe_turf/conjure/soulstone/cult`;
   override clothesReq = true;
-  override chargeMax = 3600;
+  override chargeMax = 360000;
 }
 export class SummonSoulstoneNoncult extends SummonSoulstone {
   override type = `${SPELL}/aoe_turf/conjure/soulstone/noncult`;
@@ -123,7 +123,7 @@ export class CultShield extends Forcewall {
   override name = "Shield";
   override desc = "This spell creates a temporary forcefield to shield yourself and allies from incoming fire.";
   override school = "transmutation";
-  override chargeMax = 400;
+  override chargeMax = 40000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
@@ -138,24 +138,24 @@ export class PhaseShift extends EtherealJaunt {
   override name = "Phase Shift";
   override desc = "This spell allows you to pass through walls.";
   override school = "transmutation";
-  override chargeMax = 250;
+  override chargeMax = 25000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
   override range = -1;
   override includeUser = true;
-  override jauntDuration = 50;
+  override jauntDuration = 5000;
   override actionIcon = CULT;
   override actionIconState = "phaseshift";
   override actionBackgroundIconState = "bg_demon";
-  override jauntInTime = 12;
+  override jauntInTime = 1200;
   override jauntInType = "/obj/effect/temp_visual/dir_setting/wraith";
   override jauntOutType = "/obj/effect/temp_visual/dir_setting/wraith/out";
   override jauntSteam() {}
 }
 export class PhaseShiftGolem extends PhaseShift {
   override type = `${SPELL}/targeted/ethereal_jaunt/shift/golem`;
-  override chargeMax = 800;
+  override chargeMax = 80000;
   override jauntInType = "/obj/effect/temp_visual/dir_setting/cult/phase";
   override jauntOutType = "/obj/effect/temp_visual/dir_setting/cult/phase/out";
 }
@@ -165,7 +165,7 @@ export class LesserMagicMissile extends MagicMissile {
   override name = "Lesser Magic Missile";
   override desc = "This spell fires several, slow moving, magic projectiles at nearby targets.";
   override school = "evocation";
-  override chargeMax = 400;
+  override chargeMax = 40000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
@@ -189,13 +189,13 @@ export class ParalysingSmoke extends SmokeSpell {
   override name = "Paralysing Smoke";
   override desc = "This spell spawns a cloud of paralysing smoke.";
   override school = "conjuration";
-  override chargeMax = 200;
+  override chargeMax = 20000;
   override clothesReq = false;
   override invocation = "none";
   override invocationType: Spell["invocationType"] = "none";
   override range = -1;
   override includeUser = true;
-  override cooldownMin = 20;
+  override cooldownMin = 2000;
   override smokeSpread = 3;
   override smokeAmt = 4;
   override actionIconState = "smoke";
@@ -208,7 +208,7 @@ export class AbyssalGaze extends TargetedSpell {
   override type = `${SPELL}/targeted/abyssal_gaze`;
   override name = "Abyssal Gaze";
   override desc = "This spell instills a deep terror in your target, temporarily chilling and blinding it.";
-  override chargeMax = 750;
+  override chargeMax = 75000;
   override range = 5;
   override includeUser = false;
   override selectionType: Spell["selectionType"] = "range";
@@ -236,7 +236,7 @@ export class AbyssalGaze extends TargetedSpell {
     playSoundLocal(target, target.getTurf(), "sound/hallucinations/i_see_you1.ogg", 50, true);
     playSoundLocal(user, user.getTurf(), "sound/effects/ghost2.ogg", 50, true);
     target.becomeBlind(ABYSSAL_GAZE_BLIND);
-    this.addTimer(() => target.cureBlind(ABYSSAL_GAZE_BLIND), 40);
+    this.addTimer(() => target.cureBlind(ABYSSAL_GAZE_BLIND), 4000);
     target.bodytemperature -= 200;
   }
 }
@@ -245,7 +245,7 @@ export class Dominate extends TargetedSpell {
   override type = `${SPELL}/targeted/dominate`;
   override name = "Dominate";
   override desc = "This spell dominates the mind of a lesser creature to the will of Nar'Sie, allying it only to her direct followers.";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override range = 7;
   override includeUser = false;
   override selectionType: Spell["selectionType"] = "range";
@@ -297,7 +297,7 @@ export class GauntletEcho extends DumbfireProjectileSpell {
   override name = "Gauntlet Echo";
   override desc = "Channels energy into your gauntlet - firing its essence forward in a slow moving, yet devastating, attack.";
   override projType = "/obj/item/projectile/magic/spell/juggernaut";
-  override chargeMax = 350;
+  override chargeMax = 35000;
   override clothesReq = false;
   override actionIcon = CULT;
   override actionIconState = "cultfist";
@@ -309,13 +309,13 @@ export class JuggernautProjectile extends SpellProjectile {
   override type = "/obj/item/projectile/magic/spell/juggernaut";
   override damage = 30;
   override damageType = "brute" as const;
-  override knockdown = 50;
+  override knockdown = 5000;
   override hitsound = "sound/weapons/punch3.ogg";
   override triggerRange = 0;
   override checkHoly = true;
   override ignoredFactions = ["cult"];
   override range = 15;
-  override speed = 7;
+  override speed = 700;
   override initialize() {
     super.initialize();
     this.alpha = 180;

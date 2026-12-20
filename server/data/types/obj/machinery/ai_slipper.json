@@ -21,7 +21,7 @@
    },
    "uses": 20,
    "cooldown": 0,
-   "cooldownTime": 100,
+   "cooldownTime": 10000,
    "reqAccess": [
     16
    ]

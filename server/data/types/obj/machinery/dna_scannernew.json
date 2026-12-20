@@ -24,7 +24,7 @@
     "$type": "/obj/item/circuitboard/machine/clonescanner"
    },
    "locked": false,
-   "breakoutTime": 1200
+   "breakoutTime": 120000
   },
   "parent": "/obj/machinery"
  }

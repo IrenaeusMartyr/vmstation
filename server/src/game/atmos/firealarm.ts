@@ -24,7 +24,7 @@ import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 
 /** The length of FireAlarm.ogg, near enough */
-const FIREALARM_COOLDOWN = 67;
+const FIREALARM_COOLDOWN = 6700;
 /** BODYTEMP_COLD_DAMAGE_LIMIT */
 const COLD_LIMIT = 260.15;
 
@@ -77,7 +77,7 @@ export function firealert(area: FireArea, source: unknown) {
     processor = {
       // area/process(): every 10 seconds, shut anything somebody pried open
       process: () => {
-        if ((area.firedoorsLastClosedOn ?? 0) + 100 < world.time) modifyFiredoors(area, false);
+        if ((area.firedoorsLastClosedOn ?? 0) + 10000 < world.time) modifyFiredoors(area, false);
       },
       get destroyed() {
         return area.destroyed;
@@ -104,7 +104,7 @@ export function burglarAlert(area: FireArea, trigger: unknown) {
   for (const S of [...world.mobs]) {
     if (!S.isType("/mob/living/silicon")) continue;
     const silicon = S as typeof S & { triggerAlarm(c: string, A: Area, O: unknown, src: unknown): boolean; cancelAlarm(c: string, A: Area, src: unknown): boolean };
-    if (silicon.triggerAlarm("Burglar", area, area.cameras, trigger)) globalProc.addTimer(() => silicon.cancelAlarm("Burglar", area, trigger), 600);
+    if (silicon.triggerAlarm("Burglar", area, area.cameras, trigger)) globalProc.addTimer(() => silicon.cancelAlarm("Burglar", area, trigger), 60000);
   }
 }
 
@@ -129,7 +129,7 @@ export class FireAlarm extends Machinery {
     super.singularityPull(S, currentSize);
   }
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
-    if (this.buildstage === 0 && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
+    if (this.buildstage === 0 && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 2000, cost: 1 };
     return false;
   }
   override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
@@ -293,7 +293,7 @@ export class FireAlarm extends Machinery {
         if (this.objIntegrity < this.maxIntegrity) {
           if (!(w as Item & { isOn?: () => boolean }).isOn?.()) return false;
           user.toChat(`<span class='notice'>You begin repairing ${me}...</span>`);
-          if (await w.useTool(this, user, 40, 50)) {
+          if (await w.useTool(this, user, 4000, 50)) {
             this.objIntegrity = this.maxIntegrity;
             user.toChat(`<span class='notice'>You repair ${me}.</span>`);
           }
@@ -338,7 +338,7 @@ export class FireAlarm extends Machinery {
           }
           if (w.isTool("crowbar")) {
             user.visibleMessage(`${escapeHtml(user.name)} removes the electronics from ${me}.`, "<span class='notice'>You start prying out the circuit...</span>");
-            if ((await w.useTool(this, user, 20, 50)) && this.buildstage === 1) {
+            if ((await w.useTool(this, user, 2000, 50)) && this.buildstage === 1) {
               if (this.stat & BROKEN) {
                 user.toChat("<span class='notice'>You remove the destroyed circuit.</span>");
                 this.stat &= ~BROKEN;

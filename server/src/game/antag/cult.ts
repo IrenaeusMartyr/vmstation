@@ -78,7 +78,7 @@ export function addCultist(cultMind: Mind | null, stun = false, equip = false, c
   const newCultist = new Cultist();
   newCultist.giveEquipment = equip;
   if (!cultMind.addAntagDatum(newCultist, cultTeam)) return false;
-  if (stun && cultMind.current instanceof Living) cultMind.current.unconscious(100);
+  if (stun && cultMind.current instanceof Living) cultMind.current.unconscious(10000);
   return true;
 }
 
@@ -89,7 +89,7 @@ export function removeCultist(cultMind: Mind | null, silent = false, stun = fals
   if (!cultDatum) return false;
   cultDatum.silent = silent;
   cultDatum.onRemoval();
-  if (stun && cultMind.current instanceof Living) cultMind.current.unconscious(100);
+  if (stun && cultMind.current instanceof Living) cultMind.current.unconscious(10000);
   return true;
 }
 
@@ -192,7 +192,7 @@ export class CultTeam extends AntagTeam {
         if (!current) continue;
         current.client?.sendSound({ file: "sound/hallucinations/i_see_you2.ogg", volume: 100 });
         current.toChat("<span class='cultlarge'>The veil weakens as your cult grows, your eyes begin to glow...</span>");
-        this.addTimer(() => this.rise(current), 200);
+        this.addTimer(() => this.rise(current), 20000);
       }
       this.cultRisen = true;
     }
@@ -202,7 +202,7 @@ export class CultTeam extends AntagTeam {
         if (!current) continue;
         current.client?.sendSound({ file: "sound/hallucinations/im_here1.ogg", volume: 100 });
         current.toChat("<span class='cultlarge'>Your cult is ascendent and the red harvest approaches - you cannot hide your true nature for much longer!!");
-        this.addTimer(() => this.ascend(current), 200);
+        this.addTimer(() => this.ascend(current), 20000);
       }
       this.cultAscendent = true;
     }

@@ -59,7 +59,7 @@ export { BulletAct } from "../../engine/atom";
 // Radiation (__DEFINES/radiation.dm)
 export const RAD_MOB_KNOCKDOWN = 2000;
 export const RAD_MOB_KNOCKDOWN_PROB = 1;
-export const RAD_MOB_KNOCKDOWN_AMOUNT = 3;
+export const RAD_MOB_KNOCKDOWN_AMOUNT = 300;
 export const RAD_MOB_VOMIT = 2000;
 export const RAD_MOB_VOMIT_PROB = 1;
 export const RAD_MOB_MUTATE = 1250;

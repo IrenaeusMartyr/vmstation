@@ -50,7 +50,7 @@ class TimefreezeCamera extends Camera {
     if (!this.used) {
       const T = world.spawn<Timestop>("/obj/effect/timestop", target.getTurf());
       T.freezerange = 2;
-      T.duration = 50;
+      T.duration = 5000;
       T.immune.add(user);
       this.used = true;
       this.desc = "This camera has seen better days.";
@@ -82,7 +82,7 @@ class Rationpack extends Snack {
 
   /** Nobody likes rationpacks. Nobody. */
   override checkLiked(fraction: number, M: Mob) {
-    if (this.lastCheckTime + 50 < world.time) {
+    if (this.lastCheckTime + 5000 < world.time) {
       if (M instanceof Human && M.mind && !M.hasTrait(Trait.Ageusia)) {
         // No disgust, though. It's just not good tasting.
         M.toChat("<span class='notice'>That didn't taste very good...</span>");

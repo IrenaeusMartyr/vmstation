@@ -21,7 +21,7 @@ class ChaosGuardian extends Guardian {
 
   override attackTarget(t: Atom): boolean {
     const r = super.attackTarget(t);
-    if (r && t instanceof Human && t !== this.summoner) void halDelusion(t, "custom", 200, false, { icon: this.icon, state: this.iconState, name: "" });
+    if (r && t instanceof Human && t !== this.summoner) void halDelusion(t, "custom", 20000, false, { icon: this.icon, state: this.iconState, name: "" });
     return r;
   }
 

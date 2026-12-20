@@ -9,8 +9,8 @@ type Steps = NonNullable<FxPacket["offsets"]>;
  * line, the sprite's offset and turn. The first step puts it at the top at once; the last comes back there a full turn
  * later, which the first step's turn then takes back by a circle, so each lap starts again without spinning back
  */
-export function orbitSteps(radius: number, clockwise: boolean, lapDs: number, segments = 36): Steps {
-  const ms = (lapDs * 100) / segments;
+export function orbitSteps(radius: number, clockwise: boolean, lapMs: number, segments = 36): Steps {
+  const ms = lapMs / segments;
   const way = clockwise ? 1 : -1;
   const step = (i: number) => {
     const a = (2 * Math.PI * i) / segments;

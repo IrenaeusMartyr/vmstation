@@ -23,8 +23,8 @@ export enum TurfWet {
 }
 /** ALL */
 export const WET_ALL = 0xffffff;
-/** MAXIMUM_WET_TIME: five minutes, in deciseconds */
-export const MAXIMUM_WET_TIME = 3000;
+/** MAXIMUM_WET_TIME: five minutes, in milliseconds */
+export const MAXIMUM_WET_TIME = 300000;
 
 const ALLOWED_TYPES = [TurfWet.Water, TurfWet.Lube, TurfWet.Ice, TurfWet.Permafrost, TurfWet.Superlube];
 
@@ -40,7 +40,7 @@ class WetFloorsSubsystem extends ProcessingSubsystem {
   readonly timeRatio = 15;
   constructor() {
     // FIRE_PRIORITY_WET_FLOORS
-    super("wet_floors", 10, 20);
+    super("wet_floors", 1000, 20);
   }
 }
 export const SSwetFloors = Master.add(new WetFloorsSubsystem());
@@ -49,7 +49,7 @@ export const SSwetFloors = Master.add(new WetFloorsSubsystem());
 export class WetFloor {
   highestStrength = TurfWet.Dry;
   private lubeFlags = 0;
-  /** In deciseconds, keyed by the kind of wet */
+  /** In milliseconds, keyed by the kind of wet */
   private readonly timeLeft = new Map<TurfWet, number>();
   currentOverlay: Overlay | null = null;
   private permanent = false;
@@ -62,7 +62,7 @@ export class WetFloor {
     this.permanent = permanent;
     if (!this.permanent) SSwetFloors.processing.add(this);
     // GC after initialization
-    parent.addTimer(() => this.gc(), 1);
+    parent.addTimer(() => this.gc(), 100);
     this.lastProcess = world.time;
   }
 

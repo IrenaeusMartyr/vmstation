@@ -104,7 +104,7 @@ export class Symptom {
   /** Start(): not instantly on infection */
   start(_A: AdvanceDisease): boolean {
     if (this.neutered) return false;
-    this.nextActivation = world.time + rand(this.symptomDelayMin * 10, this.symptomDelayMax * 10);
+    this.nextActivation = world.time + rand(this.symptomDelayMin * 10, this.symptomDelayMax * 10) * 100;
     return true;
   }
   end(_A: AdvanceDisease): boolean {
@@ -114,7 +114,7 @@ export class Symptom {
   activate(_A: AdvanceDisease): boolean {
     if (this.neutered) return false;
     if (world.time < this.nextActivation) return false;
-    this.nextActivation = world.time + rand(this.symptomDelayMin * 10, this.symptomDelayMax * 10);
+    this.nextActivation = world.time + rand(this.symptomDelayMin * 10, this.symptomDelayMax * 10) * 100;
     return true;
   }
   onStageChange(_newStage: number, _A: AdvanceDisease): boolean {

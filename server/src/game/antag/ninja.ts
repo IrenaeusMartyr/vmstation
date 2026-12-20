@@ -89,8 +89,8 @@ export class NinjaSuit extends Clothing {
   /** Energy each ntick, and the extra while cloaked */
   sCost = 5;
   sAcost = 25;
-  /** Deciseconds per step of the boot and shutdown, and how long hacking takes */
-  sDelay = 40;
+  /** Milliseconds per step of the boot and shutdown, and how long hacking takes */
+  sDelay = 4000;
   /** Radium per adrenaline boost */
   aTransfer = 20;
   aMaxamount = 7;
@@ -116,7 +116,7 @@ export class NinjaSuit extends Clothing {
   randomizeParam() {
     this.sCost = rand(1, 20);
     this.sAcost = rand(20, 100);
-    this.sDelay = rand(10, 100);
+    this.sDelay = rand(10, 100) * 100;
     this.sBombs = rand(5, 20);
     this.aBoost = rand(1, 7);
   }
@@ -182,7 +182,7 @@ export class NinjaSuit extends Clothing {
     this.nHood.itemFlags |= NODROP;
     this.nShoes = H.slots.shoes;
     this.nShoes.itemFlags |= NODROP;
-    this.nShoes.slowdown--;
+    this.nShoes.slowdown -= 100;
     this.nGloves = H.slots.gloves;
     this.nGloves.itemFlags |= NODROP;
     return true;
@@ -202,12 +202,12 @@ export class NinjaSuit extends Clothing {
   unlockSuit() {
     this.affecting = null;
     this.itemFlags &= ~NODROP;
-    this.slowdown = 1;
+    this.slowdown = 100;
     this.iconState = "s-ninja";
     if (this.nHood) this.nHood.itemFlags &= ~NODROP;
     if (this.nShoes) {
       this.nShoes.itemFlags &= ~NODROP;
-      this.nShoes.slowdown++;
+      this.nShoes.slowdown += 100;
     }
     if (this.nGloves) {
       this.nGloves.iconState = "s-ninja";
@@ -330,7 +330,7 @@ export class NinjaSuit extends Clothing {
       this.cell!.charge = 0;
       this.cancelStealth();
     }
-    if (!this.destroyed) this.addTimer(() => this.ntick(), 10);
+    if (!this.destroyed) this.addTimer(() => this.ntick(), 1000);
   }
 
   /** ninjacost(): true if the ability can't go ahead. The energy is spent before the other checks */
@@ -379,7 +379,7 @@ export class NinjaSuit extends Clothing {
     this.aBoost--;
     H.toChat(`<span class='notice'>There are <B>${this.aBoost}</B> adrenaline boosts remaining.</span>`);
     this.sCoold = 3;
-    this.addTimer(() => this.ninjaboostAfter(), 70);
+    this.addTimer(() => this.ninjaboostAfter(), 7000);
   }
   private ninjaboostAfter() {
     const H = this.affecting;
@@ -414,7 +414,7 @@ export class NinjaSuit extends Clothing {
     // Nets through walls would be cheesy
     if (getLine(HT, CT).some((T) => T.density)) return void H.toChat("<span class='warning'>You may not use an energy net through solid obstacles!</span>");
     if (this.ninjacost(200, NinjaCheck.StealthCancel)) return;
-    beam(H, C, "n_beam", "icons/effects/beam", 15);
+    beam(H, C, "n_beam", "icons/effects/beam", 1500);
     H.say("Get over here!");
     const E = world.spawn<EnergyNet>("/obj/structure/energy_net", CT);
     E.affecting = C as Living;
@@ -608,7 +608,7 @@ async function drainLoop(target: Atom, S: NinjaSuit, H: Human, G: NinjaGloves, a
       drain = S.cell!.maxcharge - S.cell!.charge;
       maxcapacity = true;
     }
-    if (!(await H.doAfter(10, needTarget ? target : null))) break;
+    if (!(await H.doAfter(1000, needTarget ? target : null))) break;
     if (sparkAt) doSparks(5, true, sparkAt);
     target.getTurf()?.playSound("sparks", 50, true);
     take(drain);
@@ -662,7 +662,7 @@ async function ninjadrainAct(A: Atom, S: NinjaSuit, H: Human, G: NinjaGloves): P
   }
   if (A instanceof Cell) {
     if (!A.charge) return 0;
-    if (!G.candrain || !(await H.doAfter(30, A))) return 0;
+    if (!G.candrain || !(await H.doAfter(3000, A))) return 0;
     const got = A.charge;
     if (sc.charge + got > sc.maxcharge) sc.charge = sc.maxcharge;
     else sc.give(got);
@@ -679,7 +679,7 @@ async function ninjadrainAct(A: Atom, S: NinjaSuit, H: Human, G: NinjaGloves): P
     while (G.candrain && !maxcapacity && !A.destroyed) {
       const drain = Math.floor(rand(G.mindrain, G.maxdrain) / 2);
       let drained = 0;
-      if (!PN || !(await H.doAfter(10, A))) break;
+      if (!PN || !(await H.doAfter(1000, A))) break;
       drained = Math.min(drain, A.delayedSurplus());
       A.addDelayedload(drained);
       // With no power on the net, the APCs pay
@@ -739,7 +739,7 @@ export class EnergyNet extends Structure {
 
   /** START_PROCESSING(SSobj): every two seconds */
   startProcessing() {
-    this.addTimer(() => this.process(), 20);
+    this.addTimer(() => this.process(), 2000);
   }
 
   process() {
@@ -800,7 +800,7 @@ export class EnergyKatana extends Item {
   override type = "/obj/item/energy_katana";
   dashToggled = true;
   /** /datum/action/innate/dash/ninja: three charges, one back every three seconds, no recharge sound */
-  jaunt = new Dash(this, { charges: 3, maxCharges: 3, chargeRate: 30, rechargeSound: null, phaseIn: "/obj/effect/temp_visual/dir_setting/ninja/phase", phaseOut: "/obj/effect/temp_visual/dir_setting/ninja/phase/out" });
+  jaunt = new Dash(this, { charges: 3, maxCharges: 3, chargeRate: 3000, rechargeSound: null, phaseIn: "/obj/effect/temp_visual/dir_setting/ninja/phase", phaseOut: "/obj/effect/temp_visual/dir_setting/ninja/phase/out" });
 
   override attackSelf(user: Mob) {
     this.dashToggled = !this.dashToggled;

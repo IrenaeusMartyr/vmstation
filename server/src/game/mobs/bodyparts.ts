@@ -25,8 +25,8 @@ import { messageAdmins } from "../announce";
 
 /** DAMAGE_PRECISION */
 export const DAMAGE_PRECISION = 0.1;
-/** Deciseconds after a blow to the stamina before it starts to come back */
-const STAMINA_REGEN_BLOCK_TIME = 10 * 10;
+/** Milliseconds after a blow to the stamina before it starts to come back */
+const STAMINA_REGEN_BLOCK_TIME = 10 * 1000;
 export const BODYPART_ORGANIC = 1;
 export const BODYPART_ROBOTIC = 2;
 export const BODYPART_NOT_DISABLED = 0;
@@ -278,7 +278,7 @@ export class Bodypart extends Item {
     }
     this.playSound("sound/weapons/slice.ogg", 50, true, -1);
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} begins to cut open ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You begin to cut open ${escapeHtml(this.name)}...</span>`);
-    if (await user.doAfter(54, this)) this.dropOrgans(user, true);
+    if (await user.doAfter(5400, this)) this.dropOrgans(user, true);
     return true;
   }
 

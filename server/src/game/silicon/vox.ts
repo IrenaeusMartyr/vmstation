@@ -8,7 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { Living } from "../mobs/living";
 
 /** VOX_DELAY: a minute between announcements */
-export const VOX_DELAY = 600;
+export const VOX_DELAY = 60000;
 
 let sounds: Record<string, string> | null = null;
 /** GLOB.vox_sounds: word -> sound file (server/data/vm/vox_sounds.json, generated from vox_sounds.dm) */

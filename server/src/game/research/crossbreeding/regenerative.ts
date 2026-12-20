@@ -79,7 +79,7 @@ class RegenerativeBlue extends RegenerativeExtract {
       const T = target.getTurf();
       // Only open floors get wet: anywhere else the original runtimes
       if (!(T instanceof OpenTurf)) return false;
-      T.makeSlippery(TurfWet.Water, 10, 5);
+      T.makeSlippery(TurfWet.Water, 1000, 500);
       target.visibleMessage("<span class='warning'>The milky goo in the extract gets all over the floor!</span>");
     }
   }

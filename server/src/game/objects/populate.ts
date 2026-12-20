@@ -157,7 +157,7 @@ export function populate(into: Container): boolean {
   r.exec(programs()[owner], owner);
   if (r.deleteMe) {
     // Emergency closets: 1% just aren't there. We wait a tick so the map loader is done with us
-    into.addTimer(() => into.qdel(), 1);
+    into.addTimer(() => into.qdel(), 100);
     return false;
   }
   return true;

@@ -139,7 +139,7 @@ export class Cow extends SimpleAnimal {
     if (!this.stat && M.intent === Intent.Disarm && this.iconState !== this.iconDead) {
       M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} tips over ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You tip over ${escapeHtml(this.name)}.</span>`);
       this.toChat(`<span class='userdanger'>You are tipped over by ${escapeHtml(M.name)}!</span>`);
-      this.paralyze(60, true);
+      this.paralyze(6000, true);
       this.iconState = this.iconDead;
       this.addTimer(() => {
         if (this.stat || !M) return;
@@ -160,7 +160,7 @@ export class Cow extends SimpleAnimal {
             internal = "You resign yourself to your fate.";
         }
         this.visibleMessage(`<span class='notice'>${external}</span>`, `<span class='revennotice'>${internal}</span>`);
-      }, rand(20, 50));
+      }, rand(20, 50) * 100);
       return true;
     }
     return super.attackHand(M);

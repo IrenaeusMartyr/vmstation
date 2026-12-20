@@ -30,7 +30,7 @@ test("atmos control consoles", async () => {
   assert.equal(!!injector.on, !was, "injector toggled by radio");
   con.uiAct(u, "pressure", { value: 2000 });
   assert.equal(vent.internalPressureBound, 2000, "vent set by radio");
-  await passTime(3);
+  await passTime(300);
   assert.equal(con.uiData().input.on, !was, "the console heard the injector's status");
   const mon = [...world.atoms.values()].find((a) => a instanceof A.AtmosControl && !(a instanceof A.TankControl)) as any;
   if (mon) assert.ok(mon.uiData().sensors.length >= 3, "the big monitor sees several tanks");

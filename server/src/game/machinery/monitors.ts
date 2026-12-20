@@ -202,7 +202,7 @@ export class PowerMonitor extends Computer implements UIHost {
   localApc: Apc | null = null;
   history: { supply: number[]; demand: number[] } = { supply: [], demand: [] };
   recordSize = 60;
-  recordInterval = 50;
+  recordInterval = 5000;
   nextRecord = 0;
   /** Hides the monitor (on ruins and CentCom) from PDAs */
   isSecretMonitor = false;
@@ -281,7 +281,7 @@ export class PowerMonitor extends Computer implements UIHost {
 export function powerMonitorData(net: Powernet | null, history: { supply: number[]; demand: number[] }, recordSize: number, recordInterval: number) {
   const data: Record<string, unknown> = {
     stored: recordSize,
-    interval: recordInterval / 10,
+    interval: recordInterval / 1000,
     attached: !!net,
     history: { supply: [...history.supply], demand: [...history.demand] },
     areas: [] as unknown[],

@@ -26,7 +26,7 @@ const e = escapeHtml;
 export class AiSlipper extends Machinery {
   override type = "/obj/machinery/ai_slipper";
   uses = 20;
-  cooldownTime = 100;
+  cooldownTime = 10000;
   readyAt = 0;
   override examine(user: Mob) {
     const out = super.examine(user);
@@ -47,7 +47,7 @@ export class AiSlipper extends Machinery {
   interact(user: Mob) {
     if (!this.allowed(user)) return user.toChat("<span class='danger'>Access denied.</span>"), true;
     if (!this.uses) return user.toChat(`<span class='warning'>${e(this.name)} is out of foam and cannot be activated!</span>`), true;
-    if (world.time < this.readyAt) return user.toChat(`<span class='warning'>${e(this.name)} cannot be activated for <b>${Math.ceil((this.readyAt - world.time) / 10)} seconds</b>!</span>`), true;
+    if (world.time < this.readyAt) return user.toChat(`<span class='warning'>${e(this.name)} cannot be activated for <b>${Math.ceil((this.readyAt - world.time) / 1000)} seconds</b>!</span>`), true;
     world.spawn("/obj/effect/particle_effect/foam", this.getTurf());
     this.uses--;
     user.toChat(`<span class='notice'>You activate ${e(this.name)}. It now has <b>${this.uses}</b> uses of foam remaining.</span>`);
@@ -272,7 +272,7 @@ export class CardboardCutout extends Item {
     const make = LOOKS[look];
     const c = this.pendingCrayon;
     if (!make || !c || c.destroyed || this.pushedOver) return;
-    void user.doAfter(10, this).then((ok) => {
+    void user.doAfter(1000, this).then((ok) => {
       if (!ok || this.destroyed) return;
       c.useCharges(user, 1);
       c.checkEmpty(user);

@@ -19,7 +19,7 @@ interface PollOptions {
   gametypeCheck?: GameMode | null;
   /** be_special_flag: only those who opted into this role are asked */
   beSpecialFlag?: string | null;
-  /** poll_time: how long the question stays up, in deciseconds */
+  /** poll_time: how long the question stays up, in milliseconds */
   pollTime?: number;
   /** ignore_category: those ignoring it this round (GLOB.poll_ignore) aren't asked, and the question offers to */
   ignoreCategory?: string | null;
@@ -33,7 +33,7 @@ export function pollGhostCandidates(question: string, jobbanType: string | null,
 
 /** pollCandidates(): whoever of the group answered yes in time, wasn't banned from the role and is still in the same mob */
 export async function pollCandidates(question: string, jobbanType: string | null, options: PollOptions, group: Player[]): Promise<Player[]> {
-  const { gametypeCheck = null, beSpecialFlag = null, pollTime = 300, ignoreCategory = null, flashwindow = true } = options;
+  const { gametypeCheck = null, beSpecialFlag = null, pollTime = 30000, ignoreCategory = null, flashwindow = true } = options;
   const result = new Set<Player>();
   const asked = new Map<Player, Player["mob"]>();
   const ends = world.time + pollTime;

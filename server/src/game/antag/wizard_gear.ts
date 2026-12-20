@@ -32,7 +32,7 @@ export class Mjolnir extends TwoHanded {
   override forceUnwielded = 5;
   override forceWielded = 25;
   shock(target: Living) {
-    target.stun(60);
+    target.stun(6000);
     const t = target.getTurf();
     if (t) for (let i = 0; i < 5; i++) world.spawn("/obj/effect/particle_effect/sparks/electricity", t);
     target.visibleMessage(`<span class='danger'>${e(target.name)} was shocked by ${e(this.name)}!</span>`, "<span class='userdanger'>You feel a powerful shock course through your body sending you flying!</span>", "<span class='italics'>You hear a heavy electrical crack!</span>", target);
@@ -76,7 +76,7 @@ export class SingularityHammer extends TwoHanded {
   recharge() {
     if (this.destroyed) return;
     if (this.charged < 5) this.charged++;
-    this.addTimer(() => this.recharge(), 20);
+    this.addTimer(() => this.recharge(), 2000);
   }
   vortex(pull: Atom, wielder: Mob) {
     const t = pull.getTurf();
@@ -87,7 +87,7 @@ export class SingularityHammer extends TwoHanded {
         if (a instanceof Human) {
           const boots = a.slots.shoes as (Item & { magpulse?: boolean }) | null;
           if (boots?.isType("/obj/item/clothing/shoes/magboots") && boots.magpulse) continue;
-          a.paralyze(20);
+          a.paralyze(2000);
         } else if (a.anchored) continue;
         for (let i = 0; i < 3; i++) stepToward(a, t);
       }
@@ -110,8 +110,8 @@ export class ShieldedHardsuit extends Hardsuit {
   override type = "/obj/item/clothing/suit/space/hardsuit/shielded";
   currentCharges = 3;
   maxCharges = 3;
-  /** Deciseconds after a hit before recharging starts */
-  rechargeDelay = 200;
+  /** Milliseconds after a hit before recharging starts */
+  rechargeDelay = 20000;
   rechargeRate = 1;
   rechargeAt = 0;
   shieldState = "shield-old";
@@ -221,7 +221,7 @@ export class PaperRobe extends Clothing {
     this.addTimer(() => {
       this.robeCharge = true;
       usr.toChat(`<span class='notice'>The robe hums, its internal magic supply restored.</span>`);
-    }, 30);
+    }, 3000);
   }
 }
 registerType("/obj/item/clothing/suit/wizrobe/paper", PaperRobe);

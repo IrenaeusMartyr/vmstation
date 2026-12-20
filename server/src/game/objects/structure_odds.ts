@@ -16,7 +16,7 @@ import { rand } from "../util";
 
 async function patchWithPaper(o: MineralDoor, item: Item, user: Mob) {
   user.visibleMessage(`${e(user.name)} starts to patch the holes in ${e(o.name)}.`, `<span class='notice'>You start patching some of the holes in ${e(o.name)}!</span>`);
-  if (!(await user.doAfter(20, o))) return;
+  if (!(await user.doAfter(2000, o))) return;
   o.objIntegrity = Math.min(o.objIntegrity + 4, o.maxIntegrity);
   item.qdel();
   user.visibleMessage(`${e(user.name)} patches some of the holes in ${e(o.name)}.`, `<span class='notice'>You patch some of the holes in ${e(o.name)}!</span>`);

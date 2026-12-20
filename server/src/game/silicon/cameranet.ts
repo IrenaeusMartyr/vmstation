@@ -9,8 +9,8 @@ import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
 
 export const CHUNK_SIZE = 16;
-/** UPDATE_BUFFER: 2.5 seconds (in deciseconds) between updates of a watched chunk */
-const UPDATE_BUFFER = 25;
+/** UPDATE_BUFFER: 2.5 seconds (in milliseconds) between updates of a watched chunk */
+const UPDATE_BUFFER = 2500;
 
 export const USE_STATIC_NONE = 0;
 export const USE_STATIC_TRANSPARENT = 1;

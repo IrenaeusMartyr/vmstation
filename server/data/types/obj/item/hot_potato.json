@@ -10,7 +10,7 @@
    "iconOff": "potato",
    "iconOn": "potato_active",
    "activationTime": 0,
-   "timer": 600,
+   "timer": 60000,
    "showTimer": false,
    "reusable": false,
    "sticky": true,

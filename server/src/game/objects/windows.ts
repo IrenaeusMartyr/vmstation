@@ -42,7 +42,7 @@ export class Window extends Structure {
   reinf = false;
   /** heat_resistance: degrees over 0C before a fire damages it */
   heatResistance = 800;
-  deconSpeed = 30;
+  deconSpeed = 3000;
   fulltile = false;
   glassType = "/obj/item/stack/sheet/glass";
   glassAmount = 1;
@@ -81,7 +81,7 @@ export class Window extends Structure {
 
   // ---- the RCD and the gods ----
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
-    if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 20, cost: 5 };
+    if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 2000, cost: 5 };
     return false;
   }
   override rcdAct(user: Mob, rcd: Rcd) {
@@ -198,7 +198,7 @@ export class Window extends Structure {
     }
     if (!I.toolStartCheck(user, 0)) return false;
     user.toChat(`<span class='notice'>You begin repairing ${it}...</span>`);
-    if (await I.useTool(this, user, 40, 50)) {
+    if (await I.useTool(this, user, 4000, 50)) {
       this.objIntegrity = this.maxIntegrity;
       this.updateNearbyIcons();
       user.toChat(`<span class='notice'>You repair ${it}.</span>`);
@@ -376,7 +376,7 @@ export class PaperFrame extends Window {
   }
   private async patch(W: Item, user: Mob): Promise<boolean> {
     user.visibleMessage(`${e(user.name)} starts to patch the holes in ${e(this.name)}.`);
-    if (await user.doAfter(20, this)) {
+    if (await user.doAfter(2000, this)) {
       this.objIntegrity = Math.min(this.objIntegrity + 4, this.maxIntegrity);
       W.qdel();
       user.visibleMessage(`${e(user.name)} patches some of the holes in ${e(this.name)}.`);

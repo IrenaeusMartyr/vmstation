@@ -512,8 +512,8 @@ export class DecayCloset extends Closet {
   autoDestroy = true;
   override initialize() {
     super.initialize();
-    if (this.autoDestroy) this.addTimer(() => this.bustOpen(), 3000);
-    this.addTimer(() => this.magiclyLock(), 5);
+    if (this.autoDestroy) this.addTimer(() => this.bustOpen(), 300000);
+    this.addTimer(() => this.magiclyLock(), 500);
   }
   private magiclyLock() {
     if (!this.welded) return;
@@ -527,20 +527,20 @@ export class DecayCloset extends Closet {
     if (!super.open(user)) return false;
     // check if we used the magic icon at all before giving it the lesser magic icon
     if (this.iconState === this.magicIcon) this.unmagify();
-    else this.addTimer(() => this.decay(), 150);
+    else this.addTimer(() => this.decay(), 15000);
     return true;
   }
   private unmagify() {
     this.iconState = this.weakenedIcon;
     this.updateIcon();
-    this.addTimer(() => this.decay(), 150);
+    this.addTimer(() => this.decay(), 15000);
     this.iconWelded = "welded";
   }
   /** decay(): animate(src, alpha = 0, time = 30) */
   private decay() {
     const from = this.alpha, steps = 6;
     for (let i = 1; i <= steps; i++) this.addTimer(() => (this.alpha = Math.round(from * (1 - i / steps))), (30 * i) / steps);
-    this.addTimer(() => this.qdel(), 30);
+    this.addTimer(() => this.qdel(), 3000);
   }
 }
 export class FlyingBolt extends MagicBolt {
@@ -590,7 +590,7 @@ export class AntimagicBolt extends MagicBolt {
 }
 defineStatus({
   id: "antimagic",
-  duration: 100,
+  duration: 10000,
   examineText: "<span class='notice'>They seem to be covered in a dull, grey aura.</span>",
   apply(s) {
     s.owner.visibleMessage(`<span class='notice'>${escapeHtml(s.owner.name)} is coated with a dull aura!</span>`);
@@ -945,7 +945,7 @@ export class CopyMimic extends HostileAnimal {
   override attackTarget(t: Atom): boolean {
     const r = super.attackTarget(t);
     if (this.knockdownPeople && r && prob(15) && t instanceof Carbon) {
-      t.paralyze(40);
+      t.paralyze(4000);
       t.visibleMessage(`<span class='danger'>${escapeHtml(capitalize(theName(this.name)))} knocks down ${escapeHtml(theName(t.name))}!</span>`, `<span class='userdanger'>${escapeHtml(capitalize(theName(this.name)))} knocks you down!</span>`);
     }
     return r;

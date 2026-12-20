@@ -688,8 +688,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    10.0,
-    1.0
+    1000,
+    100
    ]
   },
   "hair_drillhairextended": {

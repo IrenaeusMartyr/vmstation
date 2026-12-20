@@ -294,7 +294,7 @@ export class Guardian extends HostileAnimal {
     if (this.loc === S) {
       this.forceMove(S.loc);
       world.spawn("/obj/effect/temp_visual/guardian/phase", this.loc);
-      this.cooldown = world.time + 10;
+      this.cooldown = world.time + 1000;
       this.resetPerspective(null);
       return true;
     }
@@ -307,7 +307,7 @@ export class Guardian extends HostileAnimal {
     if (!S || this.loc === S || (this.cooldown > world.time && !forced)) return false;
     world.spawn("/obj/effect/temp_visual/guardian/phase/out", this.loc);
     this.forceMove(S);
-    this.cooldown = world.time + 10;
+    this.cooldown = world.time + 1000;
     return true;
   }
 
@@ -454,7 +454,7 @@ async function guardianReset(L: Living) {
     return;
   }
   L.toChat(`<span class='holoparasite'>You attempt to reset <font color="${G.nameDatum.colour}"><b>${e(G.realName)}</b></font>'s personality...</span>`);
-  const candidates = await pollGhostCandidates(`Do you want to play as ${L.realName}'s ${G.realName}?`, ROLE_PAI, { pollTime: 100 });
+  const candidates = await pollGhostCandidates(`Do you want to play as ${L.realName}'s ${G.realName}?`, ROLE_PAI, { pollTime: 10000 });
   if (!candidates.length) {
     L.toChat(`<span class='holoparasite'>There were no ghosts willing to take control of <font color="${G.nameDatum.colour}"><b>${e(G.realName)}</b></font>. Looks like you're stuck with it for now.</span>`);
     return;
@@ -537,7 +537,7 @@ export class GuardianCreator extends Item {
     }
     this.used = true;
     user.toChat(this.useMessage);
-    const candidates = await pollGhostCandidates(`Do you want to play as the ${this.mobName} of ${user.realName}?`, ROLE_PAI, { pollTime: 100, ignoreCategory: POLL_IGNORE_HOLOPARASITE });
+    const candidates = await pollGhostCandidates(`Do you want to play as the ${this.mobName} of ${user.realName}?`, ROLE_PAI, { pollTime: 10000, ignoreCategory: POLL_IGNORE_HOLOPARASITE });
     if (candidates.length) {
       const C = pick(candidates);
       await this.spawnGuardian(user, C.userkey);

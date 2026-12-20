@@ -31,10 +31,10 @@ const IDENTITY: ScreenMatrix = [1, 0, 0, 1];
 /** The last transform sent to each mob's screen, so skewium can stack on it */
 const screenTransforms = new WeakMap<Living, ScreenMatrix>();
 
-/** Animates the mob's map planes to `matrix` over `ds` deciseconds, then sways between it and `back` if given */
-function transformScreen(M: Living, matrix: ScreenMatrix, ds: number, back?: ScreenMatrix): void {
+/** Animates the mob's map planes to `matrix` over `ms` milliseconds, then sways between it and `back` if given */
+function transformScreen(M: Living, matrix: ScreenMatrix, ms: number, back?: ScreenMatrix): void {
   screenTransforms.set(M, matrix);
-  M.client?.sendFx({ kind: "screen", matrix, back, duration: ds * 100 });
+  M.client?.sendFx({ kind: "screen", matrix, back, duration: ms });
 }
 
 /** matrix(degrees, MATRIX_ROTATE): BYOND turns clockwise */
@@ -319,9 +319,9 @@ class ChloralhydrateReagent extends ToxinReagent {
       M.confused += 2;
       M.drowsyness += 2;
     } else if (this.currentCycle >= 10 && this.currentCycle <= 50) {
-      M.sleeping(40);
+      M.sleeping(4000);
     } else if (this.currentCycle >= 51) {
-      M.sleeping(40);
+      M.sleeping(4000);
       M.adjustToxLoss((this.currentCycle - 50) * REM, false);
     }
     super.onMobLife(M);
@@ -335,9 +335,9 @@ class FakebeerReagent extends ToxinReagent {
 
   override onMobLife(M: Carbon): void {
     if (this.currentCycle >= 1 && this.currentCycle <= 50) {
-      M.sleeping(40);
+      M.sleeping(4000);
     } else if (this.currentCycle >= 51) {
-      M.sleeping(40);
+      M.sleeping(4000);
       M.adjustToxLoss((this.currentCycle - 50) * REM, false);
     }
     super.onMobLife(M);
@@ -459,7 +459,7 @@ class FentanylReagent extends ToxinReagent {
       world.events.emit("moodEvent", M, "smacked out", "narcotic_heavy", this.name);
     }
     if (this.currentCycle >= 18) {
-      M.sleeping(40);
+      M.sleeping(4000);
     }
     super.onMobLife(M);
   }
@@ -476,7 +476,7 @@ class CyanideReagent extends ToxinReagent {
     }
     if (prob(8)) {
       M.toChat("You feel horrendously weak!");
-      M.stun(40);
+      M.stun(4000);
       M.adjustToxLoss(2 * REM, false);
     }
     super.onMobLife(M);
@@ -526,7 +526,7 @@ class InitropidrilReagent extends ToxinReagent {
     if (prob(25)) {
       const pickedOption = rand(1, 3);
       if (pickedOption === 1) {
-        C.paralyze(60);
+        C.paralyze(6000);
       } else if (pickedOption === 2) {
         C.losebreath += 10;
         C.adjustOxyLoss(rand(5, 25), false);
@@ -553,7 +553,7 @@ class PancuroniumReagent extends ToxinReagent {
 
   override onMobLife(M: Carbon): void {
     if (this.currentCycle >= 10) {
-      M.stun(40);
+      M.stun(4000);
     }
     if (prob(20)) {
       M.losebreath += 4;
@@ -569,7 +569,7 @@ class SodiumThiopentalReagent extends ToxinReagent {
 
   override onMobLife(M: Carbon): void {
     if (this.currentCycle >= 10) {
-      M.sleeping(40);
+      M.sleeping(4000);
     }
     M.adjustStaminaLoss(10 * REM, false);
     super.onMobLife(M);
@@ -583,7 +583,7 @@ class SulfonalReagent extends ToxinReagent {
 
   override onMobLife(M: Carbon): void {
     if (this.currentCycle >= 22) {
-      M.sleeping(40);
+      M.sleeping(4000);
     }
     super.onMobLife(M);
   }
@@ -664,7 +664,7 @@ class CurareReagent extends ToxinReagent {
 
   override onMobLife(M: Carbon): void {
     if (this.currentCycle >= 11) {
-      M.paralyze(60);
+      M.paralyze(6000);
     }
     M.adjustOxyLoss(1 * REM, false);
     super.onMobLife(M);
@@ -695,7 +695,7 @@ class RotatiumReagent extends ToxinReagent {
     if (M.client) {
       if (this.currentCycle >= 20 && this.currentCycle % 20 === 0) {
         const degrees = Math.min(Math.floor(this.currentCycle / 20), 89); // By this point the player is probably puking and quitting anyway
-        transformScreen(M, rotation(degrees), 5, rotation(-degrees));
+        transformScreen(M, rotation(degrees), 500, rotation(-degrees));
       }
     }
     super.onMobLife(M);
@@ -703,7 +703,7 @@ class RotatiumReagent extends ToxinReagent {
 
   override onMobEndMetabolize(M: Living): void {
     if (M?.client) {
-      transformScreen(M, IDENTITY, 5);
+      transformScreen(M, IDENTITY, 500);
     }
     super.onMobEndMetabolize(M);
   }
@@ -724,7 +724,7 @@ class SkewiumReagent extends ToxinReagent {
           const [a, b, d, e] = screenTransforms.get(M) ?? IDENTITY;
           newmatrix = [skew[0] * a + skew[1] * d, skew[0] * b + skew[1] * e, skew[2] * a + skew[3] * d, skew[2] * b + skew[3] * e];
         }
-        transformScreen(M, newmatrix, 5, [-newmatrix[0], -newmatrix[1], -newmatrix[2], -newmatrix[3]]);
+        transformScreen(M, newmatrix, 500, [-newmatrix[0], -newmatrix[1], -newmatrix[2], -newmatrix[3]]);
       }
     }
     super.onMobLife(M);
@@ -732,7 +732,7 @@ class SkewiumReagent extends ToxinReagent {
 
   override onMobEndMetabolize(M: Living): void {
     if (M?.client) {
-      transformScreen(M, IDENTITY, 5);
+      transformScreen(M, IDENTITY, 500);
     }
     super.onMobEndMetabolize(M);
   }
@@ -810,14 +810,14 @@ class DelayedReagent extends ToxinReagent {
   override type = "/datum/reagent/toxin/delayed";
   actualMetaboliztionRate = REAGENTS_METABOLISM;
   actualToxpwr = 5;
-  delay = 30;
+  delay = 3000;
 
   override onMobLife(M: Carbon): void {
     if (this.currentCycle > this.delay) {
       this.holder!.remove(this.type, this.actualMetaboliztionRate * M.metabolismEfficiency);
       M.adjustToxLoss(this.actualToxpwr * REM, false);
       if (prob(10)) {
-        M.paralyze(20);
+        M.paralyze(2000);
       }
     }
     super.onMobLife(M);

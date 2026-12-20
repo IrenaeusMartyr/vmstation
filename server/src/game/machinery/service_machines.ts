@@ -27,8 +27,8 @@ export class TicketMachine extends Machinery {
   currentNumber = 0;
   /** Past this the numbers don't fit, and it has to be refilled */
   maxNumber = 999;
-  /** Deciseconds between tickets, so the clown can't take the whole roll at once */
-  cooldown = 50;
+  /** Milliseconds between tickets, so the clown can't take the whole roll at once */
+  cooldown = 5000;
   ready = true;
   override initialize() {
     super.initialize();
@@ -67,7 +67,7 @@ export class TicketMachine extends Machinery {
     if (this.ticketNumber >= this.maxNumber) return user.toChat(`<span class='notice'>${e(this.name)} refuses ${e(item.name)}!, perhaps it's already full?.</span>`), true;
     if (item.isType("/obj/item/hand_labeler_refill")) {
       user.toChat(`<span class='notice'>You start to refill ${e(this.name)}'s ticket holder (doing this will reset its ticket count!).</span>`);
-      if (!(await user.doAfter(30, this))) return true;
+      if (!(await user.doAfter(3000, this))) return true;
       user.toChat(`<span class='notice'>You insert ${e(item.name)} into ${e(this.name)} as it whirrs nondescriptly.</span>`);
       item.qdel();
       this.ticketNumber = this.currentNumber = 0;
@@ -76,7 +76,7 @@ export class TicketMachine extends Machinery {
     } else if (item instanceof TicketStub) {
       user.toChat(`<span class='warning'>You start to cram ${e(item.name)} into ${e(this.name)}'s recycling bin.</span>`);
       // A slight delay, so they don't throw their ticket away by accident and move to the BACK OF THE LINE
-      if (await user.doAfter(20, this)) item.qdel();
+      if (await user.doAfter(2000, this)) item.qdel();
     }
     return true;
   }
@@ -177,7 +177,7 @@ abstract class Painter extends Machinery {
   protected async weld(tool: Item, user: Mob) {
     if (!tool.toolStartCheck(user, 0)) return;
     user.visibleMessage(`${e(user.name)} ${this.repairing} ${e(this.name)}.`, `<span class='notice'>You begin repairing ${e(this.name)}...</span>`, "<span class='italics'>You hear welding.</span>");
-    if (!(await tool.useTool(this, user, 40, 50)) || !(this.stat & BROKEN)) return;
+    if (!(await tool.useTool(this, user, 4000, 50)) || !(this.stat & BROKEN)) return;
     user.toChat(`<span class='notice'>You repair ${e(this.name)}.</span>`);
     this.stat &= ~BROKEN;
     this.objIntegrity = this.maxIntegrity;

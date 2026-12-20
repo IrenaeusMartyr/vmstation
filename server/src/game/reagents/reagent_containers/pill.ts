@@ -44,7 +44,7 @@ export class Pill extends ReagentContainer {
     const makesMeThink = pick(jsonStrings<{ redpill_questions: string[] }>("redpill.json").redpill_questions);
     // you take the red pill - you stay in Wonderland, and I show you how deep the rabbit hole goes
     if (this.iconState === "pill4" && prob(5)) {
-      await new Promise<void>((r) => this.addTimer(r, 50));
+      await new Promise<void>((r) => this.addTimer(r, 5000));
       M.toChat(`<span class='notice'>${makesMeThink}</span>`);
     }
     const into = (M as Mob & { reagents?: Reagents | null }).reagents;

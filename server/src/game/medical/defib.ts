@@ -230,7 +230,7 @@ export class Defibrillator extends Item {
 
   /** cooldowncheck(): five seconds to recharge */
   cooldownCheck() {
-    this.addTimer(() => this.finishCharging(), 50);
+    this.addTimer(() => this.finishCharging(), 5000);
   }
 
   /** finish_charging() */
@@ -278,8 +278,8 @@ export class Paddles extends TwoHanded {
   /** Works through suits and with no safety */
   combat = false;
   grabGhost = false;
-  /** How long dead is too long, in deciseconds */
-  tlimit = DEFIB_TIME_LIMIT * 10;
+  /** How long dead is too long, in milliseconds */
+  tlimit = DEFIB_TIME_LIMIT * 1000;
 
   override initialize() {
     super.initialize();
@@ -425,7 +425,7 @@ export class Paddles extends TwoHanded {
     return true;
   }
 
-  /** How long they've been dead, in deciseconds */
+  /** How long they've been dead, in milliseconds */
   private deadFor(H: Living) {
     return (world.time - H.timeOfDeath);
   }
@@ -448,7 +448,7 @@ export class Paddles extends TwoHanded {
     this.busy = true;
     M.visibleMessage(`<span class='danger'>${e(user.name)} has touched ${e(M.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} has touched ${e(M.name)} with ${e(this.name)}!</span>`);
     M.adjustStaminaLoss(50);
-    M.paralyze(100);
+    M.paralyze(10000);
     M.updateHealth();
     this.playSound("sound/machines/defib_zap.ogg", 50, true, -1);
     M.emote("gasp");
@@ -460,7 +460,7 @@ export class Paddles extends TwoHanded {
     this.busy = false;
     this.updateIcon();
     if (this.reqDefib) this.defib?.cooldownCheck();
-    else this.recharge(60);
+    else this.recharge(6000);
   }
 
   /** do_harm(): overcharged into a heart attack, with the safety off */
@@ -470,13 +470,13 @@ export class Paddles extends TwoHanded {
     user.visibleMessage(`<span class='warning'>${e(user.name)} begins to place ${e(this.name)} on ${e(H.name)}'s chest.</span>`, `<span class='warning'>You overcharge the paddles and begin to place them onto ${e(H.name)}'s chest...</span>`);
     this.busy = true;
     this.updateIcon();
-    if (await user.doAfter(30, H)) {
+    if (await user.doAfter(3000, H)) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} places ${e(this.name)} on ${e(H.name)}'s chest.</span>`, `<span class='warning'>You place ${e(this.name)} on ${e(H.name)}'s chest and begin to charge them.</span>`);
       this.playSound("sound/machines/defib_charge.ogg", 50, false);
       if (this.reqDefib) this.defib?.getTurf()?.audibleMessage(`<span class='warning'>The ${e(this.speaker)} lets out an urgent beep and lets out a steadily rising hum...</span>`);
       else user.audibleMessage(`<span class='warning'>${e(this.name)} let out an urgent beep.</span>`);
       // Takes longer due to overcharging
-      if (await user.doAfter(30, H)) {
+      if (await user.doAfter(3000, H)) {
         if (H.stat === Stat.Dead) {
           user.toChat(`<span class='warning'>${e(H.name)} is dead.</span>`);
           this.playSound("sound/machines/defib_failed.ogg", 50, false);
@@ -495,7 +495,7 @@ export class Paddles extends TwoHanded {
         }
         H.applyDamage(50, "burn", "chest");
         log(LogCategory.Attack, `${user.userkey ?? user.name} overloaded the heart of ${H.userkey ?? H.name} with ${this.speaker}`);
-        H.paralyze(100);
+        H.paralyze(10000);
         H.jitter(100);
         if (this.reqDefib) {
           this.defib?.deductCharge(this.revivecost);
@@ -503,7 +503,7 @@ export class Paddles extends TwoHanded {
         }
         this.busy = false;
         this.updateIcon();
-        if (!this.reqDefib) this.recharge(60);
+        if (!this.reqDefib) this.recharge(6000);
         if (this.reqDefib) this.defib?.cooldownCheck();
       }
     }
@@ -517,13 +517,13 @@ export class Paddles extends TwoHanded {
     this.busy = true;
     this.updateIcon();
     // Time for people to step away before it goes off
-    if (await user.doAfter(30, H)) {
+    if (await user.doAfter(3000, H)) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} places ${e(this.name)} on ${e(H.name)}'s chest.</span>`, `<span class='warning'>You place ${e(this.name)} on ${e(H.name)}'s chest.</span>`);
       this.playSound("sound/machines/defib_charge.ogg", 75, false);
       const tplus = this.deadFor(H);
       const heart = getOrgan(H, "heart");
       // A short delay to shock for dramatic effect; five seconds in all
-      if (await user.doAfter(20, H)) {
+      if (await user.doAfter(2000, H)) {
         const buzz = (text: string) => `<span class='warning'>${e(this.speaker)} buzzes: ${text}</span>`;
         for (const carried of H.contents) {
           if (!carried.isType("/obj/item/clothing/suit/space")) continue;
@@ -589,7 +589,7 @@ export class Paddles extends TwoHanded {
           }
           this.updateIcon();
           if (this.reqDefib) this.defib?.cooldownCheck();
-          else this.recharge(60);
+          else this.recharge(6000);
         } else if (!getOrgan(H, "heart")) {
           user.visibleMessage(buzz("Patient's heart is missing. Operation aborted."));
           this.playSound("sound/machines/defib_failed.ogg", 50, false);

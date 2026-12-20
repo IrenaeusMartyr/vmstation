@@ -15,7 +15,7 @@ test("random map objects", async () => {
     if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { here = t; break; }
   }
   const shelf = world.spawn<any>("/obj/structure/bookcase/random", here);
-  await passTime(1);
+  await passTime(100);
   assert.match(shelf.iconState, /^book-\d$/, "a bookcase sprite, not the placeholder");
   const manuals = world.spawn<any>("/obj/structure/bookcase/manuals/engineering", here);
   assert.ok(manuals.contents.length >= 4 && manuals.iconState === "book-5", "stocked with manuals");

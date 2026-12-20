@@ -16,7 +16,7 @@
    "activePowerUsage": 300,
    "cloudId": 1,
    "locked": false,
-   "breakoutTime": 1200,
+   "breakoutTime": 120000,
    "busy": false,
    "messageCooldown": 0
   },

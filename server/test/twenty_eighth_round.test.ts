@@ -18,49 +18,49 @@ test("twenty-eighth round: game time", async () => {
   // ---- SStimer ----
   assert.ok(Master.subsystems.some((s) => s.name === "Timer"), "timers have a subsystem of their own");
   const ran: string[] = [];
-  globalProc.addTimer(() => ran.push("a"), 5);
-  globalProc.addTimer(() => ran.push("b"), 5);
-  globalProc.addTimer(() => ran.push("c"), 2);
+  globalProc.addTimer(() => ran.push("a"), 500);
+  globalProc.addTimer(() => ran.push("b"), 500);
+  globalProc.addTimer(() => ran.push("c"), 200);
   assert.deepEqual(ran, [], "nothing runs before its time");
-  await passTime(5);
+  await passTime(500);
   assert.deepEqual(ran, ["c", "a", "b"], "due timers run by world.time, those due together in the order they were made");
 
   let loops = 0;
-  const loop = globalProc.addTimer(() => loops++, 2, TimerFlag.Loop | TimerFlag.Stoppable);
-  await passTime(10);
+  const loop = globalProc.addTimer(() => loops++, 200, TimerFlag.Loop | TimerFlag.Stoppable);
+  await passTime(1000);
   assert.ok(loops >= 5, "a looping timer comes round every two deciseconds");
   deltimer(loop);
   const stopped = loops;
-  await passTime(10);
+  await passTime(1000);
   assert.equal(loops, stopped, "and stops when deleted");
 
-  const long = globalProc.addTimer(() => {}, 100, TimerFlag.Stoppable);
+  const long = globalProc.addTimer(() => {}, 10000, TimerFlag.Stoppable);
   const left = timeleft(long)!;
-  assert.ok(left > 99 && left <= 100, "timeleft() is in deciseconds of game time");
+  assert.ok(left > 9900 && left <= 10000, "timeleft() is in milliseconds of game time");
   deltimer(long);
 
   let woke = false;
-  void sleep(10).then(() => (woke = true));
+  void sleep(1000).then(() => (woke = true));
   await new Promise((r) => setImmediate(r));
   assert.equal(woke, false, "sleep() waits for game time to pass");
-  await passTime(10);
+  await passTime(1000);
   assert.equal(woke, true, "and wakes once it has");
 
   // ---- cooldowns and delays ----
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density));
   const H = world.spawn<any>("/mob/living/carbon/human", here);
-  H.paralyze(20);
-  assert.equal(H.paralyzedUntil - world.time, 20, "a stun runs to a world.time");
-  H.changeNextMove(8);
-  assert.equal(H.nextMove - world.time, 8 * H.nextMoveModifier, "the click cooldown too");
+  H.paralyze(2000);
+  assert.equal(H.paralyzedUntil - world.time, 2000, "a stun runs to a world.time");
+  H.changeNextMove(800);
+  assert.equal(H.nextMove - world.time, 800 * H.nextMoveModifier, "the click cooldown too");
   H.paralyzedUntil = 0;
   const tool = world.spawn<any>("/obj/item/screwdriver", here);
   H.putInHands(tool);
   let done: boolean | null = null;
-  void H.doAfter(10, null).then((r: boolean) => (done = r));
+  void H.doAfter(1000, null).then((r: boolean) => (done = r));
   H.tickDoAfters(world.time);
   assert.equal(done, null, "a do_after isn't over before its time");
-  await passTime(10);
+  await passTime(1000);
   H.tickDoAfters(world.time);
   await new Promise((r) => setImmediate(r));
   assert.equal(done, true, "and is once world.time reaches it");
@@ -79,7 +79,7 @@ test("twenty-eighth round: game time", async () => {
   assert.deepEqual([SSevents.frequencyLower, SSevents.frequencyUpper], [1800, 6000], "random events every three to ten minutes, in deciseconds");
   SSevents.reschedule();
   const wait = SSevents.nextEvent - world.time;
-  assert.ok(wait >= 1800 && wait <= 6000, "the next is picked for a world.time in that window");
+  assert.ok(wait >= 180000 && wait <= 600000, "the next is picked for a world.time in that window");
   const wizard = SSevents.wizardMode;
   SSevents.summonEvents();
   assert.deepEqual([SSevents.frequencyLower, SSevents.frequencyUpper, SSevents.wizardMode], [600, 3000, !wizard], "Summon Events: every one to five minutes");
@@ -93,7 +93,7 @@ test("twenty-eighth round: game time", async () => {
   const lines = new Map(SSticker.statLines());
   assert.match(lines.get("Server Time") ?? "", /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/, "the server's clock");
   const [hh, mm, ss] = (lines.get("Round Time") ?? "").split(":").map(Number);
-  assert.ok(Math.abs(hh * 3600 + mm * 60 + ss - Math.floor(world.time / 10)) <= 1, "worldtime2text(), the game's clock");
+  assert.ok(Math.abs(hh * 3600 + mm * 60 + ss - Math.floor(world.time / 1000)) <= 1, "worldtime2text(), the game's clock");
   assert.equal(lines.get("Station Time"), stationTimeTimestamp(world.time));
   assert.match(lines.get("Time Dilation") ?? "", /^-?\d+% AVG:\(-?\d+%, -?\d+%, -?\d+%\)$/);
 

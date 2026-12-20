@@ -37,7 +37,7 @@ test("weather", async () => {
   const lava = SSweather.runWeather("/datum/weather/floor_is_lava");
   assert.equal(lava.stage, WeatherStage.Startup);
   assert.equal(lava.telegraphDuration, 150);
-  assert.ok(lava.weatherDuration >= 300 && lava.weatherDuration <= 600, "rolled between the bounds");
+  assert.ok(lava.weatherDuration >= 30000 && lava.weatherDuration <= 60000, "rolled between the bounds");
   assert.ok(lava.impactedAreas.has(hall.area));
   assert.ok(![...lava.impactedAreas].some((a: any) => a.isType("/area/space")), "space is protected");
   // The stages run on the datum's own timers; the test steps through them
@@ -97,7 +97,7 @@ test("weather", async () => {
       const analyzer = world.spawn<any>("/obj/item/analyzer", outside);
       miner.putInActiveHand(analyzer);
       analyzer.altClick(miner);
-      await passTime(0.5);
+      await passTime(50);
       assert.ok(said.some((m) => /The next (ash storm|emberfall) will hit in/.test(m)), said.join("|"));
       miner.qdel();
     }

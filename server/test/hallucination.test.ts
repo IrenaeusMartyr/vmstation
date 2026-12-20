@@ -67,10 +67,10 @@ test("hallucinations", async () => {
   // Chat-style hallucinations from the person next to you
   chat.length = 0;
   hal.hallucinate(victim, "chat");
-  await passTime(0.5);
+  await passTime(50);
   assert.ok(chat.some((m) => m.includes(other.name) || m.includes("[Common]")), `heard something: ${chat.join(" | ")}`);
   assert.ok(runechat.length, "and saw it over their head");
   void far;
   // Let the slower ones play out (and fail loudly if they throw)
-  await passTime(150);
+  await passTime(15000);
 });

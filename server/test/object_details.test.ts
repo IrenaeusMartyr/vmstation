@@ -79,7 +79,7 @@ test("object details", async (t) => {
 
   await t.test("a petrified person looks like themselves, and comes out of an animated statue", () => {
     const h = human(16, 3);
-    assert.ok(petrify(h, 100));
+    assert.ok(petrify(h, 10000));
     const S = h.loc as PetrifiedStatue;
     assert.equal(S.name, `statue of ${h.name}`);
     assert.ok(S.overlays.length > 0 && S.color?.startsWith("matrix:"));

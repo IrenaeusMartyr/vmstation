@@ -82,8 +82,8 @@ const DETONATION_RADS = 200;
 const DETONATION_HALLUCINATION = 600;
 const WARNING_DELAY = 60;
 const CRITICAL_TEMPERATURE = 10000;
-const SUPERMATTER_COUNTDOWN_TIME = 300;
-const SUPERMATTER_ACCENT_SOUND_MIN_COOLDOWN = 20;
+const SUPERMATTER_COUNTDOWN_TIME = 30000;
+const SUPERMATTER_ACCENT_SOUND_MIN_COOLDOWN = 2000;
 const hallucinationRange = (p: number) => Math.min(7, Math.floor(p ** 0.25));
 
 export const SUPERMATTER_ERROR = -1, SUPERMATTER_INACTIVE = 0, SUPERMATTER_NORMAL = 1, SUPERMATTER_NOTIFY = 2, SUPERMATTER_WARNING = 3, SUPERMATTER_DANGER = 4, SUPERMATTER_EMERGENCY = 5, SUPERMATTER_DELAMINATING = 6;
@@ -138,7 +138,7 @@ export class Supermatter extends PowerMachine {
   emergencyAlert = "CRYSTAL DELAMINATION IMMINENT.";
   explosionPoint = 900;
   explosionPower = 35;
-  /** REALTIMEOFDAY of the last radio warning, in deciseconds */
+  /** The world.time of the last radio warning (the original's REALTIMEOFDAY), in milliseconds */
   lastwarning = 0;
   /** The crystal's number on the monitors */
   uid = 1;
@@ -262,7 +262,7 @@ export class Supermatter extends PowerMachine {
     this.causalityField = true;
     this.updateIcon();
     this.smSay(`${this.emergencyAlert} The supermatter has reached critical integrity failure. Emergency causality destabilization field has been activated.`, false);
-    for (let i = SUPERMATTER_COUNTDOWN_TIME; i >= 0; i -= 10) {
+    for (let i = SUPERMATTER_COUNTDOWN_TIME; i >= 0; i -= 1000) {
       if (this.destroyed) return;
       if (this.damage < this.explosionPoint) {
         this.smSay(`${this.safeAlert} Failsafe has been disengaged.`, false);
@@ -271,12 +271,12 @@ export class Supermatter extends PowerMachine {
         this.finalCountdown = false;
         return;
       }
-      if (i % 50 !== 0 && i > 50) {
-        await sleep(10);
+      if (i % 5000 !== 0 && i > 5000) {
+        await sleep(1000);
         continue;
       }
-      this.smSay(i > 50 ? `${i / 10} seconds remain before gravitational resonance cascade.` : `${i / 10}...`, false);
-      await sleep(10);
+      this.smSay(i > 5000 ? `${i / 1000} seconds remain before gravitational resonance cascade.` : `${i / 1000}...`, false);
+      await sleep(1000);
     }
     if (!this.destroyed) this.explode();
   }
@@ -334,7 +334,7 @@ export class Supermatter extends PowerMachine {
     if (this.lastAccentSound < world.time && prob(20)) {
       const aggression = Math.min((this.damage / 800) * (this.power / 2500), 1) * 100;
       this.playSound(this.damage >= 300 ? "smdelam" : "smcalm", Math.max(50, aggression), false, 10);
-      this.lastAccentSound = world.time + Math.max(SUPERMATTER_ACCENT_SOUND_MIN_COOLDOWN, Math.floor((100 - aggression) * 5));
+      this.lastAccentSound = world.time + Math.max(SUPERMATTER_ACCENT_SOUND_MIN_COOLDOWN, Math.floor((100 - aggression) * 5) * 100);
     }
     const env = airOf(turf);
     let removed: GasMixture | null = null;
@@ -420,7 +420,7 @@ export class Supermatter extends PowerMachine {
 
     if (this.damage > this.warningPoint) {
       const now = world.time;
-      if ((now - this.lastwarning) / 10 >= WARNING_DELAY) {
+      if ((now - this.lastwarning) / 1000 >= WARNING_DELAY) {
         this.alarm();
         if (this.damage > this.emergencyPoint) {
           this.smSay(`${this.emergencyAlert} Integrity: ${this.getIntegrity()}%`, false);
@@ -432,7 +432,8 @@ export class Supermatter extends PowerMachine {
           }
         } else if (this.damage >= this.damageArchived) {
           this.smSay(`${this.warningAlert} Integrity: ${this.getIntegrity()}%`, true);
-          this.lastwarning = now - WARNING_DELAY * 5;
+          // The original takes WARNING_DELAY * 5 deciseconds off
+          this.lastwarning = now - WARNING_DELAY * 500;
         } else {
           this.smSay(`${this.safeAlert} Integrity: ${this.getIntegrity()}%`, true);
           this.lastwarning = now;
@@ -556,7 +557,7 @@ export class Supermatter extends PowerMachine {
     }
     if (w instanceof SupermatterScalpel) {
       user.toChat(`<span class='notice'>You carefully begin to scrape ${e(this.name)} with ${e(w.name)}...</span>`);
-      if (!(await w.useTool(this, user, 60, 100))) return true;
+      if (!(await w.useTool(this, user, 6000, 100))) return true;
       if (!w.usesLeft) return user.toChat(`<span class='warning'>You fail to extract a sliver from ${e(this.name)}! ${e(w.name)} isn't sharp enough anymore.</span>`), true;
       user.toChat(`<span class='danger'>You extract a sliver from ${e(this.name)}. ${e(this.name)} begins to react violently!</span>`);
       world.spawn("/obj/item/nuke_core/supermatter_sliver", this.dropLocation());
@@ -575,7 +576,7 @@ export class Supermatter extends PowerMachine {
   }
 
   override async wrenchAct(user: Mob, tool: Item) {
-    if (this.moveable) await this.defaultUnfastenWrench(user, tool, 20);
+    if (this.moveable) await this.defaultUnfastenWrench(user, tool, 2000);
     return true;
   }
 
@@ -627,7 +628,7 @@ export class Supermatter extends PowerMachine {
         // You can't knock down someone who is already knocked down or has immunity to gravity
         if (m.incapacitated() || m.lying || m.mobNegatesGravity()) return;
         m.visibleMessage(`<span class='danger'>${e(m.name)} is suddenly knocked down, as if their ${getNumLegs(m) === 1 ? "leg had" : "legs have"} been pulled out from underneath them!</span>`, "<span class='userdanger'>A sudden gravitational pulse knocks you down!</span>", "<span class='italics'>You hear a thud.</span>");
-        m.paralyze(40);
+        m.paralyze(4000);
       } else for (let i = 0; i < 4; i++) stepTowards(m, center);
     }
   }
@@ -637,9 +638,9 @@ export class Supermatter extends PowerMachine {
     const turfs = [...world.turfsInRange(this, range)].filter((t) => t !== this.getTurf());
     if (!turfs.length) return;
     const t = pick(turfs);
-    if (kind === "flux") spawnAnomaly<FluxAnomaly>("/obj/effect/anomaly/flux", t, 300).explosive = false;
-    else if (kind === "grav") spawnAnomaly("/obj/effect/anomaly/grav", t, 250);
-    else spawnAnomaly("/obj/effect/anomaly/pyro", t, 200);
+    if (kind === "flux") spawnAnomaly<FluxAnomaly>("/obj/effect/anomaly/flux", t, 30000).explosive = false;
+    else if (kind === "grav") spawnAnomaly("/obj/effect/anomaly/grav", t, 25000);
+    else spawnAnomaly("/obj/effect/anomaly/pyro", t, 20000);
   }
 
   /** supermatter_zap(): an arc to someone nearby (one time in five), else a machine, else a structure, and on */
@@ -661,7 +662,7 @@ export class Supermatter extends PowerMachine {
       }
     }
     if (!target) return zapstart.dir;
-    beam(zapstart, target, "nzcrentrs_power", "icons/effects/beam", 5);
+    beam(zapstart, target, "nzcrentrs_power", "icons/effects/beam", 500);
     if (kind === "mob") (target as Living).electrocuteAct(rand(5, 10), "Supermatter Discharge Bolt", 1, false, false, false, false, false);
     if (prob(15)) {
       this.zap(target, 5, power / 2);
@@ -707,9 +708,9 @@ export class Emitter extends PowerMachine {
   active = false;
   /** the original var/powered: had enough power for the last shot */
   beamPowered = false;
-  fireDelay = 100;
-  maximumFireDelay = 100;
-  minimumFireDelay = 20;
+  fireDelay = 10000;
+  maximumFireDelay = 10000;
+  minimumFireDelay = 2000;
   lastShot = -Infinity;
   shotNumber = 0;
   state = EMITTER_UNWRENCHED;
@@ -743,9 +744,9 @@ export class Emitter extends PowerMachine {
   refreshParts() {
     const lasers = partRating(this, "/obj/item/stock_parts/micro_laser") || 1;
     const manips = partRating(this, "/obj/item/stock_parts/manipulator") || 1;
-    this.maximumFireDelay = 120 - 20 * lasers;
-    this.minimumFireDelay = 24 - 4 * lasers;
-    this.fireDelay = 120 - 20 * lasers;
+    this.maximumFireDelay = 12000 - 2000 * lasers;
+    this.minimumFireDelay = 2400 - 400 * lasers;
+    this.fireDelay = 12000 - 2000 * lasers;
     if (!this.isType("/obj/machinery/power/emitter/ctf")) this.activePowerUsage = 350 - 50 * manips;
   }
   /** should_have_node(): only once it's welded down */
@@ -754,7 +755,7 @@ export class Emitter extends PowerMachine {
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (dist(user, this) <= 1 || user.isType("/mob/dead")) l.push(`<span class='notice'>The status display reads: Emitting one beam each <b>${this.fireDelay * 0.1}</b> seconds.<br>Power consumption at <b>${this.activePowerUsage}W</b>.</span>`);
+    if (dist(user, this) <= 1 || user.isType("/mob/dead")) l.push(`<span class='notice'>The status display reads: Emitting one beam each <b>${this.fireDelay / 1000}</b> seconds.<br>Power consumption at <b>${this.activePowerUsage}W</b>.</span>`);
     return l;
   }
   override updateIconState() {
@@ -850,7 +851,7 @@ export class Emitter extends PowerMachine {
     if (!this.manual) {
       this.lastShot = world.time;
       if (this.shotNumber < 3) {
-        this.fireDelay = 20;
+        this.fireDelay = 2000;
         this.shotNumber++;
       } else {
         this.fireDelay = rand(this.minimumFireDelay, this.maximumFireDelay);
@@ -871,7 +872,7 @@ export class Emitter extends PowerMachine {
     }
     return super.canBeUnfastenWrench(user, silent);
   }
-  override async defaultUnfastenWrench(user: Mob, I: Item, time = 20): Promise<number> {
+  override async defaultUnfastenWrench(user: Mob, I: Item, time = 2000): Promise<number> {
     const r = await super.defaultUnfastenWrench(user, I, time);
     if (r === SUCCESSFUL_UNFASTEN) this.state = this.anchored ? EMITTER_WRENCHED : EMITTER_UNWRENCHED;
     return r;
@@ -887,7 +888,7 @@ export class Emitter extends PowerMachine {
     const welding = this.state === EMITTER_WRENCHED;
     user.visibleMessage(`${e(user.name)} starts to ${welding ? "weld" : "cut"} the ${e(this.name)} ${welding ? "to" : "free from"} the floor.`, `<span class='notice'>You start to ${welding ? "weld" : "cut"} ${e(this.name)} ${welding ? "to" : "free from"} the floor...</span>`, "<span class='italics'>You hear welding.</span>");
     const from = this.state;
-    if (!(await tool.useTool(this, user, 20, 50)) || this.state !== from) return true;
+    if (!(await tool.useTool(this, user, 2000, 50)) || this.state !== from) return true;
     this.state = welding ? EMITTER_WELDED : EMITTER_WRENCHED;
     user.toChat(`<span class='notice'>You ${welding ? "weld" : "cut"} ${e(this.name)} ${welding ? "to" : "free from"} the floor.</span>`);
     if (this.state === EMITTER_WELDED) this.connectToNetwork();
@@ -1092,7 +1093,7 @@ export class RadCollector extends PowerMachine {
     }
     return super.canBeUnfastenWrench(user, silent);
   }
-  override async defaultUnfastenWrench(user: Mob, I: Item, time = 20): Promise<number> {
+  override async defaultUnfastenWrench(user: Mob, I: Item, time = 2000): Promise<number> {
     const r = await super.defaultUnfastenWrench(user, I, time);
     if (r === SUCCESSFUL_UNFASTEN) {
       if (this.anchored) this.connectToNetwork();

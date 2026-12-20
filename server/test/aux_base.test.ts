@@ -74,7 +74,7 @@ test("the auxiliary base", async () => {
   assert.ok(publicDock && !docks.has("mining_public"), "the mining shuttles can't use the base's bay yet");
   world.changeTurf(spot, "/turf/closed/mineral/volcanic/lava_land_surface");
   auxConsole.uiAct(user, "move", { dest: lzId });
-  await passTime(160);
+  await passTime(16000);
   assert.equal(base!.currentDock, lzId, "landed");
   assert.equal(base!.z, lava.z);
   assert.ok(!base!.underlying.get(`${spot.x},${spot.y}`)?.type.startsWith("/turf/closed/mineral"), "the rock it landed on is dug away");

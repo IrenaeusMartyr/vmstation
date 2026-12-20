@@ -39,7 +39,7 @@ test("washing machine", async () => {
   WM.altClick(h);
   assert.ok(WM.busy && WM.iconState === "wm_running_0");
   for (const until = Date.now() + 25000; Date.now() < until && WM.busy; ) {
-    await passTime(1);
+    await passTime(100);
   }
   assert.ok(!WM.busy, "the cycle ran");
   assert.ok(hide.destroyed && WM.contents.some((c: any) => c.isType("/obj/item/stack/sheet/wetleather") && c.amount === 3), "wet leather, as many");

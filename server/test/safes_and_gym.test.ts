@@ -66,7 +66,7 @@ test("safes, gym equipment and the mop bucket", async () => {
   lifter.attackHand(u);
   assert.equal(u.getTurf(), at(4), "on the machine");
   assert.ok(lifter.objFlags & 2, "in use");
-  for (let i = 0; i < 100 && lifter.objFlags & 2; i++) await passTime(1);
+  for (let i = 0; i < 100 && lifter.objFlags & 2; i++) await passTime(100);
   assert.ok(!(lifter.objFlags & 2) && heard.some((m) => /stronger|world|robust|indestructible/.test(m)), "done");
 
   // The mop bucket wets a mop

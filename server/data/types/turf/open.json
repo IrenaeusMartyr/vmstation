@@ -106,7 +106,7 @@
  },
  "/turf/open/floor/bluespace": {
   "vars": {
-   "slowdown": -1,
+   "slowdown": -100,
    "iconState": "bluespace",
    "desc": "Through a series of micro-teleports these tiles let people move at incredible speeds.",
    "floorTile": {
@@ -521,7 +521,7 @@
    "planetaryAtmos": true,
    "floorTile": null,
    "initialGasMix": "o2=22;n2=82;TEMP=180",
-   "slowdown": 2,
+   "slowdown": 200,
    "bulletSizzle": true,
    "footstep": "sand",
    "barefootstep": "sand",
@@ -548,7 +548,7 @@
  },
  "/turf/open/floor/grass/snow/safe": {
   "vars": {
-   "slowdown": 1.5,
+   "slowdown": 150,
    "planetaryAtmos": false
   },
   "parent": "/turf/open/floor/grass/snow"
@@ -690,7 +690,7 @@
    "desc": "Looks cold.",
    "icon": "icons/turf/snow.dmi",
    "iconState": "snow",
-   "slowdown": 2,
+   "slowdown": 200,
    "bulletSizzle": true,
    "bulletBounceSound": null,
    "tiledDirt": false
@@ -1048,7 +1048,7 @@
     "noslip-scorched1",
     "noslip-scorched2"
    ],
-   "slowdown": -0.3
+   "slowdown": -30
   },
   "parent": "/turf/open/floor"
  },
@@ -1474,7 +1474,7 @@
     }
    ],
    "layer": 2.03,
-   "slowdown": 1
+   "slowdown": 100
   },
   "parent": "/turf/open/floor/plating/ashplanet"
  },
@@ -1510,7 +1510,7 @@
    "name": "wet rocky ground",
    "smooth": null,
    "iconState": "wateryrock",
-   "slowdown": 2,
+   "slowdown": 200,
    "footstep": "floor",
    "barefootstep": "hardbarefoot",
    "clawfootstep": "hardclaw",
@@ -1665,7 +1665,7 @@
    "iconState": "snow",
    "iconPlating": "snow",
    "initialGasMix": "o2=22;n2=82;TEMP=180",
-   "slowdown": 2,
+   "slowdown": 200,
    "environmentType": "snow",
    "flags1": 0,
    "planetaryAtmos": true,
@@ -1869,7 +1869,7 @@
    "baseturfs": {
     "$type": "/turf/open/floor/plating/ice"
    },
-   "slowdown": 1,
+   "slowdown": 100,
    "attachmentHoles": false,
    "bulletSizzle": true,
    "footstep": "floor",
@@ -2016,7 +2016,7 @@
  },
  "/turf/open/floor/sepia": {
   "vars": {
-   "slowdown": 2,
+   "slowdown": 200,
    "iconState": "sepia",
    "desc": "Time seems to flow very slowly around these tiles.",
    "floorTile": {
@@ -2266,7 +2266,7 @@
    "baseturfs": {
     "$type": "/turf/open/lava"
    },
-   "slowdown": 2,
+   "slowdown": 200,
    "lightRange": 2,
    "lightPower": 0.75,
    "lightColor": "#C48A18",
@@ -2293,7 +2293,7 @@
    "baseturfs": {
     "$type": "/turf/open/lava/plasma"
    },
-   "slowdown": 2,
+   "slowdown": 200,
    "lightRange": 3,
    "lightPower": 0.75,
    "lightColor": "#952CF4"
@@ -2443,7 +2443,7 @@
    },
    "initialGasMix": "LAVALAND_ATMOS",
    "planetaryAtmos": true,
-   "slowdown": 1,
+   "slowdown": 100,
    "bulletSizzle": true,
    "bulletBounceSound": null,
    "footstep": "water",

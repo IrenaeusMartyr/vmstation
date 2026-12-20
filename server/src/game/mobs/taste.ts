@@ -34,11 +34,11 @@ function getTasteSensitivity(L: Living): number {
 function taste(L: Living, from: Reagents): void {
   const now = world.time;
   const last = lastTaste.get(L);
-  if (last && last.time + 50 >= now) return;
+  if (last && last.time + 5000 >= now) return;
   let textOutput = from.tasteMessage(getTasteSensitivity(L));
   if (L.hallucination > 50 && prob(25)) textOutput = pick(HALLUCINATED_TASTES);
   // Not the same message over and over again: give it a bit of a buffer
-  if (!last || textOutput !== last.text || last.time + 100 < now) {
+  if (!last || textOutput !== last.text || last.time + 10000 < now) {
     L.toChat(`<span class='notice'>You can taste ${escapeHtml(textOutput)}.</span>`);
     lastTaste.set(L, { time: now, text: textOutput });
   }

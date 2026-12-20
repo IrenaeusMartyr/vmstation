@@ -32,7 +32,7 @@ import { prompts } from "../input";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { addFingerprint, addHiddenprint } from "../forensics";
 
-const HOLOPAD_MAX_DIAL_TIME = 200;
+const HOLOPAD_MAX_DIAL_TIME = 20000;
 const HOLORECORD_MAX_LENGTH = 200;
 const HOLOPAD_PASSIVE_POWER_USAGE = 1;
 const HOLOGRAM_POWER_USAGE = 2;
@@ -530,7 +530,7 @@ export class Holopad extends Machinery implements UIHost {
     if (!this.isOperational()) return false;
     switch (action) {
       case "AIrequest":
-        if (this.lastRequest + 200 < world.time) {
+        if (this.lastRequest + 20000 < world.time) {
           this.lastRequest = world.time;
           this.screen = HolopadScreen.AIRequested;
           const area = this.getTurf()?.area.name ?? "Unknown";
@@ -858,7 +858,7 @@ export class Holopad extends Machinery implements UIHost {
     let currentDelay = 0;
     for (const entry of record.entries) if (entry[0] === HoloRecordCommand.Delay) currentDelay += entry[1];
     const timeDelta = world.time - this.recordStart - currentDelay;
-    if (timeDelta >= 1) record.entries.push([HoloRecordCommand.Delay, timeDelta]);
+    if (timeDelta >= 100) record.entries.push([HoloRecordCommand.Delay, timeDelta]);
     record.entries.push([HoloRecordCommand.Say, message]);
     if (record.entries.length >= HOLORECORD_MAX_LENGTH) this.recordStop();
   }

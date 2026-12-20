@@ -77,7 +77,7 @@
    "weak": 2,
    "medium": 0.8,
    "heavy": 0.4,
-   "delay": 7,
+   "delay": 700,
    "popup": false,
    "active": false
   },
@@ -91,7 +91,7 @@
    "weak": 16,
    "medium": 8,
    "heavy": 4,
-   "delay": 70
+   "delay": 7000
   },
   "parent": "/obj/item/implant/explosive"
  },
@@ -226,7 +226,7 @@
    "name": "tracking implant",
    "desc": "Track with this.",
    "activated": false,
-   "lifespanPostmortem": 6000,
+   "lifespanPostmortem": 600000,
    "allowTeleport": true
   },
   "parent": "/obj/item/implant"
@@ -235,7 +235,7 @@
   "vars": {
    "name": "TRAC implant",
    "desc": "A smaller tracking implant that supplies power for only a few minutes.",
-   "lifespan": 3000,
+   "lifespan": 300000,
    "allowTeleport": false
   },
   "parent": "/obj/item/implant/tracking"

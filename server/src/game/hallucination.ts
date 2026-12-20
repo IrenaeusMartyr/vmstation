@@ -89,7 +89,7 @@ game.viewerAppearance = (viewer, target, ap) => {
   return out;
 };
 
-const shakeCamera = (m: Mob, duration: number) => m.client?.sendFx({ kind: "shake", duration: duration * 100 } as never);
+const shakeCamera = (m: Mob, duration: number) => m.client?.sendFx({ kind: "shake", duration } as never);
 
 /** pick_list_replacements(HAL_LINES_FILE, key) */
 const halLine = (key: string) => pickListReplacements("hallucination.json", key);
@@ -217,9 +217,9 @@ class DangerHal extends HalEffect {
       void halFire(thing);
     } else if (this.kind === "chasm") {
       thing.toChat("<span class='userdanger'>You fall into the chasm!</span>");
-      thing.paralyze(40);
-      this.addTimer(() => thing.toChat("<span class='notice'>It's surprisingly shallow.</span>"), 15);
-      this.addTimer(() => this.qdel(), 30);
+      thing.paralyze(4000);
+      this.addTimer(() => thing.toChat("<span class='notice'>It's surprisingly shallow.</span>"), 1500);
+      this.addTimer(() => this.qdel(), 3000);
     } else void halShock(thing);
   }
   process() {
@@ -309,7 +309,7 @@ export async function halSounds(t: Living, type?: string) {
     case "airlock": play("sound/machines/airlock.ogg", 30); break;
     case "airlock pry":
       play("sound/machines/airlock_alien_prying.ogg", 100);
-      await sleep(50);
+      await sleep(5000);
       play("sound/machines/airlockforced.ogg", 30);
       break;
     case "console": play("sound/machines/terminal_prompt.ogg", 25); break;
@@ -328,20 +328,20 @@ export async function halSounds(t: Living, type?: string) {
           play("sound/mecha/mechturn.ogg", 40);
           dir = pick(CARDINALS);
         }
-        await sleep(10);
+        await sleep(1000);
       }
       break;
     }
     case "wall decon":
       play("sound/items/welder.ogg", 50);
-      await sleep(105);
+      await sleep(10500);
       play("sound/items/welder2.ogg", 50);
-      await sleep(15);
+      await sleep(1500);
       play("sound/items/ratchet.ogg", 50);
       break;
     case "door hack":
       play("sound/items/screwdriver.ogg", 50);
-      await sleep(rand(40, 80));
+      await sleep(rand(40, 80) * 100);
       play("sound/machines/airlockforced.ogg", 30);
       break;
   }
@@ -356,7 +356,7 @@ export async function halWeirdSounds(t: Living, type?: string) {
     case "phone":
       for (let i = 0; i < 4; i++) {
         play(src, "sound/weapons/ring.ogg", 15);
-        if (i < 3) await sleep(25);
+        if (i < 3) await sleep(2500);
       }
       break;
     case "hyperspace": play(null, "sound/effects/hyperspace_begin.ogg", 50); break;
@@ -367,9 +367,9 @@ export async function halWeirdSounds(t: Living, type?: string) {
     case "creepy": play(src, pick(["sound/effects/ghost.ogg", "sound/effects/ghost2.ogg", "sound/effects/heart_beat.ogg", "sound/effects/screech.ogg", "sound/hallucinations/behind_you1.ogg", "sound/hallucinations/behind_you2.ogg", "sound/hallucinations/far_noise.ogg", "sound/hallucinations/growl1.ogg", "sound/hallucinations/growl2.ogg", "sound/hallucinations/growl3.ogg", "sound/hallucinations/im_here1.ogg", "sound/hallucinations/im_here2.ogg", "sound/hallucinations/i_see_you1.ogg", "sound/hallucinations/i_see_you2.ogg", "sound/hallucinations/look_up1.ogg", "sound/hallucinations/look_up2.ogg", "sound/hallucinations/over_here1.ogg", "sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg", "sound/hallucinations/turn_around1.ogg", "sound/hallucinations/turn_around2.ogg", "sound/hallucinations/veryfar_noise.ogg", "sound/hallucinations/wail.ogg"]), 50, true); break;
     case "tesla":
       play(src, "sound/magic/lightningbolt.ogg", 35, true);
-      await sleep(30);
+      await sleep(3000);
       play(src, "sound/magic/lightningbolt.ogg", 65, true);
-      await sleep(30);
+      await sleep(3000);
       play(src, "sound/magic/lightningbolt.ogg", 100, true);
       break;
   }
@@ -380,7 +380,7 @@ async function halBattle(t: Living, type?: string) {
   const src = randomFarTurf(t);
   const kind = type ?? pick(["laser", "disabler", "esword", "gun", "stunprod", "harmbaton", "bomb"]);
   const play = (f: string, v: number, vary = true) => playSoundLocal(t, src, f, v, vary);
-  const later = (f: string, v: number) => t.addTimer(() => play(f, v), rand(5, 10));
+  const later = (f: string, v: number) => t.addTimer(() => play(f, v), rand(5, 10) * 100);
   const shots = async (fire: string, hit: string, miss: string, n: [number, number], downAt: number, downChance: number, hitChance = 50) => {
     let hits = 0;
     for (let i = 0, k = rand(...n); i < k; i++) {
@@ -389,7 +389,7 @@ async function halBattle(t: Living, type?: string) {
         later(hit, 25);
         hits++;
       } else later(miss, 25);
-      await sleep(rand(4, 10));
+      await sleep(rand(4, 10) * 100);
       if (hits >= downAt && prob(downChance)) {
         play("bodyfall", 25);
         break;
@@ -405,29 +405,29 @@ async function halBattle(t: Living, type?: string) {
       for (let i = 1, n = rand(4, 8); i <= n; i++) {
         play("sound/weapons/blade1.ogg", 50);
         if (i === 4) play("bodyfall", 25);
-        await sleep(rand(8, 14));
+        await sleep(rand(8, 14) * 100);
       }
       play("sound/weapons/saberoff.ogg", 15);
       break;
     case "stunprod":
       play("sound/weapons/egloves.ogg", 40);
       play("bodyfall", 25);
-      await sleep(20);
+      await sleep(2000);
       play("sound/weapons/cablecuff.ogg", 15);
       break;
     case "harmbaton":
       play("sound/weapons/egloves.ogg", 40);
       play("bodyfall", 25);
-      await sleep(20);
+      await sleep(2000);
       for (let i = 0, n = rand(5, 12); i < n; i++) {
         play("swing_hit", 50);
-        await sleep(rand(8, 12));
+        await sleep(rand(8, 12) * 100);
       }
       break;
     case "bomb":
       for (let i = 0, n = rand(3, 11); i < n; i++) {
         play("sound/items/timer.ogg", 25, false);
-        await sleep(15);
+        await sleep(1500);
       }
       break;
   }
@@ -456,18 +456,18 @@ function halDangerflash(t: Living, type?: string) {
   d.addTimer(() => {
     s.halimage = false;
     d.qdel();
-  }, rand(200, 450));
+  }, rand(200, 450) * 100);
 }
 
 /** hudscrew: the health doll says you're dying, or dead, or fine */
 async function halHudscrew(t: Living, kind?: Screwyhud) {
   setScrewyhud(t, kind || pick(["crit", "dead", "healthy"] as const));
-  await sleep(rand(100, 250));
+  await sleep(rand(100, 250) * 100);
   setScrewyhud(t, "");
 }
 
 /** fake_alert: an alert that isn't true */
-async function halFakeAlert(t: Living, specific?: string, duration = 150) {
+async function halFakeAlert(t: Living, specific?: string, duration = 15000) {
   let kind = specific ?? pick(["not_enough_oxy", "not_enough_tox", "not_enough_co2", "too_much_oxy", "too_much_co2", "too_much_tox", "newlaw", "nutrition", "charge", "gravity", "fire", "locked", "hacked", "temphot", "tempcold", "pressure"]);
   let alert = kind;
   if (kind === "nutrition") alert = prob(50) ? "fat" : "starving";
@@ -494,7 +494,7 @@ export async function halStationMessage(t: Living, msg?: string) {
     case "ratvar":
       playSoundLocal(t, t, "sound/machines/clockcult/ark_deathrattle.ogg", 50);
       playSoundLocal(t, t, "sound/effects/clockcult_gateway_disrupted.ogg", 50);
-      await sleep(27);
+      await sleep(2700);
       playSoundLocal(t, t, "sound/effects/explosion_distant.ogg", 50);
       break;
     case "shuttle dock": announce("Priority Announcement", "The Emergency Shuttle has docked with the station. You have 3 minutes to board the Emergency Shuttle.", "sound/ai/shuttledock.ogg"); break;
@@ -518,7 +518,7 @@ async function halFakeFlood(t: Living) {
   const img = (x: Turf) => imgs.push(addImage(t, { on: x, overlay: { icon: "icons/effects/atmospherics", state: "plasma", layer: 50, alpha } }));
   img(center);
   for (let radius = 1; radius <= 10; radius++) {
-    await sleep(20);
+    await sleep(2000);
     if (t.destroyed) break;
     // Expand(): thicker, and one tile further
     alpha = Math.min(alpha + 50, 255);
@@ -575,14 +575,14 @@ async function halBolts(t: Living, doorNumber = rand(0, 4)) {
     (lock as FakeDoorLock & { img?: ViewerImage }).img = addImage(t, { on: a, overlay: { icon: of, state: "lights_bolts", layer: 0.2 } });
     playSoundLocal(t, a.getTurf(), "sound/machines/boltsdown.ogg", 30);
     locks.push(lock);
-    await sleep(rand(4, 12));
+    await sleep(rand(4, 12) * 100);
   }
-  await sleep(100);
+  await sleep(10000);
   for (const lock of locks) {
     removeImage(t, (lock as FakeDoorLock & { img?: ViewerImage }).img);
     if (lock.airlock) playSoundLocal(t, lock.airlock.getTurf(), "sound/machines/boltsup.ogg", 30);
     lock.qdel();
-    await sleep(rand(4, 12));
+    await sleep(rand(4, 12) * 100);
   }
 }
 
@@ -609,7 +609,7 @@ async function halItemsOther(t: Living, itemType?: string) {
   // The baton's sparks play backwards
   if (sound) playSoundLocal(t, h, sound, vol ?? 35, true, item === "baton" ? { frequency: -1 } : {});
   const img = addImage(t, { on: h, overlay: { icon: `${file}_${side}hand`, state, layer: 30 } });
-  await sleep(rand(150, 250));
+  await sleep(rand(150, 250) * 100);
   if (item === "esword" || item === "dual_esword") playSoundLocal(t, h, "sound/weapons/saberoff.ogg", 35, true);
   if (item === "armblade") playSoundLocal(t, h, "sound/effects/blobattack.ogg", 30, true);
   removeImage(t, img);
@@ -625,7 +625,7 @@ const DELUSIONS: Record<string, [string, string, string]> = {
   zombie: ["icons/mob/human", "zombie", "Zombie"],
   demon: ["icons/mob/mob", "daemon", "Demon"],
 };
-export async function halDelusion(t: Living, forceKind?: string, duration = 300, skipNearby = true, custom?: { icon: string; state: string; name: string }) {
+export async function halDelusion(t: Living, forceKind?: string, duration = 30000, skipNearby = true, custom?: { icon: string; state: string; name: string }) {
   const kind = forceKind ?? pick(Object.keys(DELUSIONS));
   const nearby = skipNearby ? new Set(world.mobsInView(t, 7)) : new Set<Mob>();
   const imgs: ViewerImage[] = [];
@@ -643,7 +643,7 @@ export async function halDelusion(t: Living, forceKind?: string, duration = 300,
 }
 
 /** self_delusion: you're a monkey now. Or a corgi, or a cyborg */
-export async function halSelfDelusion(t: Living, forceKind?: string, duration = 300, wabbajack = true, custom?: { icon: string; state: string }) {
+export async function halSelfDelusion(t: Living, forceKind?: string, duration = 30000, wabbajack = true, custom?: { icon: string; state: string }) {
   const kind = forceKind ?? pick(["monkey", "corgi", "carp", "skeleton", "demon", "zombie", "robot"]);
   const table: Record<string, [string, string]> = { monkey: ["icons/mob/monkey", "monkey1"], carp: ["icons/mob/animal", "carp"], corgi: ["icons/mob/pets", "corgi"], skeleton: ["icons/mob/human", "skeleton"], zombie: ["icons/mob/human", "zombie"], demon: ["icons/mob/mob", "daemon"], robot: ["icons/mob/robots", "robot"] };
   const [icon, state] = kind === "custom" && custom ? [custom.icon, custom.state] : table[kind] ?? table.monkey;
@@ -679,7 +679,7 @@ async function halItems(t: Living) {
   s.halitem = true;
   fakeHudItems.set(t, { slot: pick(free), icon, state, name });
   t.updateHud();
-  await sleep(rand(150, 350));
+  await sleep(rand(150, 350) * 100);
   fakeHudItems.delete(t);
   s.halitem = false;
   t.updateHud();
@@ -703,7 +703,7 @@ async function halHusks(t: Living) {
   const overlay: Overlay = r === 4 ? { icon: "icons/mob/alien", state: "alienother", layer: 2.5 } : { icon: "icons/mob/human", state: "husk", layer: 2.5 };
   s.halbody = true;
   const img = addImage(t, { on: at, overlay });
-  await sleep(rand(30, 50));
+  await sleep(rand(30, 50) * 100);
   removeImage(t, img);
   s.halbody = false;
 }
@@ -725,20 +725,20 @@ async function halFire(t: Living) {
     while (stage > 0) {
       stage--;
       updateTemp();
-      await sleep(30);
+      await sleep(3000);
     }
   };
-  await sleep(20);
+  await sleep(2000);
   for (let i = 0; i < 3; i++) {
     if (t.fireStacks <= 0) return clear();
     stage++;
     updateTemp();
-    await sleep(30);
+    await sleep(3000);
   }
   for (let i = 0, n = rand(5, 10); i < n; i++) {
     if (t.fireStacks <= 0) return clear();
     t.adjustStaminaLoss(15);
-    await sleep(20);
+    await sleep(2000);
   }
   return clear();
 }
@@ -750,13 +750,13 @@ async function halShock(t: Living) {
   t.toChat("<span class='userdanger'>You feel a powerful shock course through your body!</span>");
   playSoundLocal(t, t.getTurf(), "sparks", 100, true);
   t.adjustStaminaLoss(50);
-  t.stun(40);
+  t.stun(4000);
   t.jitteriness += 1000;
   t.addTimer(() => {
     t.jitteriness = Math.max(t.jitteriness - 990, 10);
-    t.paralyze(60);
-  }, 20);
-  await sleep(40);
+    t.paralyze(6000);
+  }, 2000);
+  await sleep(4000);
   removeImage(t, black);
   removeImage(t, dark);
 }
@@ -764,18 +764,18 @@ async function halShock(t: Living) {
 /** death: you died. Or did you? */
 export async function halDeath(t: Living) {
   setScrewyhud(t, "dead");
-  t.paralyze(300);
+  t.paralyze(30000);
   t.silent += 10;
   const area = t.getTurf()?.area?.name ?? "somewhere";
   t.toChat(`<span class='deadsay'><b>${e(t.realName || t.name)}</b> has died at <b>${e(area)}</b>.</span>`);
   if (prob(50)) {
     const ghosts = [...world.players].map((p) => p.mob).filter((m): m is Observer => m instanceof Observer);
     const fake = ghosts.length ? pick(ghosts) : t;
-    await sleep(rand(20, 50));
+    await sleep(rand(20, 50) * 100);
     const line = pick(["rip", "why did i just drop dead?", `hey ${firstName(t)}`, "git gud", "you too?", "is the AI rogue?", `i${prob(50) ? " really" : ""} hate ${pick(["blood cult", "clock cult", "revenants", "this round", "this", "myself", "admins", "you"])}`]);
     t.toChat(`<span class='deadsay'><b>DEAD: ${e(fake.name)}</b> says, "${e(line)}"</span>`);
   }
-  await sleep(rand(70, 90));
+  await sleep(rand(70, 90) * 100);
   setScrewyhud(t, "");
   t.paralyzedUntil = 0;
   t.silent = 0;
@@ -794,24 +794,24 @@ async function halOhYeah(t: Living) {
   playSoundLocal(t, wall, "sound/effects/meteorimpact.ogg", 150, true);
   const bubblegum = spawnHal(wall, t, "icons/mob/lavaland/96x96megafauna", "bubblegum", { name: "Bubblegum", px: -32, layer: 4.5 });
   try {
-    await sleep(10);
+    await sleep(1000);
     let charged = false;
     for (let i = 0; i < 40 && bubblegum && bubblegum.getTurf() !== landing && alive(t); i++) {
       bubblegum.stepTowards(landing);
       playSoundLocal(t, bubblegum.getTurf(), "sound/effects/meteorimpact.ogg", 150, true);
-      shakeCamera(t, 2);
+      shakeCamera(t, 200);
       if (!charged && dist(bubblegum, t) <= 1) {
         charged = true;
-        t.paralyze(80);
+        t.paralyze(8000);
         t.adjustStaminaLoss(40);
         const away = t.getTurf()?.getStep(dirTo(bubblegum.x, bubblegum.y, t.x, t.y));
         if (away && !away.density) t.step(dirTo(bubblegum.x, bubblegum.y, t.x, t.y));
-        shakeCamera(t, 4);
+        shakeCamera(t, 400);
         t.visibleMessage(`<span class='warning'>${e(t.name)} jumps backwards, falling on the ground!</span>`, `<span class='userdanger'>${e(bubblegum.name)} slams into you!</span>`);
       }
-      await sleep(2);
+      await sleep(200);
     }
-    await sleep(30);
+    await sleep(3000);
   } finally {
     removeImage(t, broken);
     removeImage(t, rune);
@@ -830,24 +830,24 @@ async function halXenoAttack(t: Living) {
     xeno.changed();
     for (let i = 0; i < 7 && xeno.getTurf() !== to.getTurf() && dist(xeno, to) > 0; i++) {
       xeno.stepTowards(to);
-      await sleep(1);
+      await sleep(100);
       if (to === t && dist(xeno, t) <= 0) break;
     }
     Object.assign(xeno, { icon: "icons/mob/alien", iconState: "alienh_pounce", pixelX: 0, pixelY: 0 });
     xeno.changed();
     if (to === t && dist(xeno, t) <= 1 && alive(t)) {
-      t.paralyze(100);
+      t.paralyze(10000);
       t.visibleMessage(`<span class='danger'>${e(t.name)} flails around wildly.</span>`, `<span class='userdanger'>${e(xeno.name)} pounces on you!</span>`);
     }
   };
   try {
-    await sleep(10);
+    await sleep(1000);
     await leap(t);
-    await sleep(10);
+    await sleep(1000);
     await leap(pump);
-    await sleep(10);
+    await sleep(1000);
     t.toChat(`<span class='notice'>${e(xeno.name)} begins climbing into the ventilation system...</span>`);
-    await sleep(30);
+    await sleep(3000);
     t.toChat(`<span class='notice'>${e(xeno.name)} scrambles into the ventilation ducts!</span>`);
   } finally {
     xeno.qdel();
@@ -909,7 +909,7 @@ world.events.on("metabolize", (m: Mob) => {
   if (!c.hallucination || c.hallucination <= 0) return;
   c.hallucination = Math.max(0, c.hallucination - 1);
   if (world.time < (nextHallucination.get(c) ?? 0)) return;
-  nextHallucination.set(c, world.time + rand(100, 600));
+  nextHallucination.set(c, world.time + rand(100, 600) * 100);
   hallucinate(c, undefined, false);
 });
 

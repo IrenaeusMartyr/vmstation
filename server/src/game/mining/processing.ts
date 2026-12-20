@@ -440,7 +440,7 @@ export class OreBox extends Structure implements UIHost {
   }
 
   override async crowbarAct(user: Mob, I: Item) {
-    if (await I.useTool(this, user, 50, 50)) {
+    if (await I.useTool(this, user, 5000, 50)) {
       user.visibleMessage(`${e(user.name)} pries ${e(this.theName())} apart.`, `<span class='notice'>You pry apart ${e(this.theName())}.</span>`, "<span class='italics'>You hear splitting wood.</span>");
       this.deconstructBy(true, user);
     }
@@ -605,7 +605,7 @@ export class Mint extends MineralMachine implements UIHost {
       this.coinsToProduce--;
       this.newCoins++;
       this.updateUsrDialog();
-      await new Promise<void>((r) => this.addTimer(r, 5));
+      await new Promise<void>((r) => this.addTimer(r, 500));
       if (this.destroyed) return;
     }
     this.iconState = "coinpress0";

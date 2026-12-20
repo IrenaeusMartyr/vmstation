@@ -10,14 +10,14 @@ import { CloseCode } from "@vmstation/shared";
 
 class ServerMaintSubsystem extends Subsystem {
   override name = "Server Tasks";
-  override wait = 60;
+  override wait = 6000;
   override fire(): void {
     if (!settings.game.kickInactive || SSticker.phase !== "playing") return;
     const afkPeriod = settings.game.afkPeriod;
     for (const C of [...world.players]) {
       if (!C.conn || C.rank || !C.isAfk(afkPeriod * 1000) || SSticker.queuedPlayers.includes(C)) continue;
       log(LogCategory.Access, `AFK: ${C.userkey}`);
-      const reason = `You have been inactive for more than ${displayTimeText(afkPeriod * 10)} and have been disconnected.`;
+      const reason = `You have been inactive for more than ${displayTimeText(afkPeriod * 1000)} and have been disconnected.`;
       C.toChat(`<span class='userdanger'>${reason}</span>`);
       C.send("kicked", { reason, banned: false });
       C.conn.leave(CloseCode.Kicked);

@@ -194,7 +194,7 @@
    "lightColor": "#FAE48C",
    "statAffected": 2,
    "resistString": "glows faintly yellow",
-   "convertTime": 80,
+   "convertTime": 8000,
    "deleteOnFinish": true,
    "sigilName": "Sigil of Submission",
    "glowType": {
@@ -266,7 +266,7 @@
    "lightColor": "#6A4D2F",
    "sender": true,
    "bothWays": false,
-   "lifetime": 25,
+   "lifetime": 2500,
    "uses": 1
   },
   "parent": "/obj/effect/clockwork"

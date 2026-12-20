@@ -29,7 +29,7 @@ test("movement speed and arm implants", async (t) => {
   const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 
   await t.test("walking, running, floors and simple animals", () => {
-    assert.ok(gameOptions.runDelay === 1 && gameOptions.walkDelay === 4);
+    assert.ok(gameOptions.runDelay === 100 && gameOptions.walkDelay === 400);
     const H = person(5, 5);
     close(H.movementDelay(), 1);
     H.moveIntent = "walk";

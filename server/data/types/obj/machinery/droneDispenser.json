@@ -17,8 +17,8 @@
    "glassCost": 1000,
    "powerUsed": 1000,
    "mode": "ready",
-   "cooldownTime": 1800,
-   "productionTime": 30,
+   "cooldownTime": 180000,
+   "productionTime": 3000,
    "dispenseType": {
     "$type": "/obj/item/drone_shell"
    },
@@ -51,7 +51,7 @@
    "metalCost": 0,
    "glassCost": 0,
    "powerUsed": 0,
-   "cooldownTime": 10,
+   "cooldownTime": 1000,
    "dispenseType": {
     "$type": "/mob/living/simple_animal/hostile/hivebot"
    },
@@ -97,7 +97,7 @@
    "iconCreating": "offcenter",
    "metalCost": 0,
    "glassCost": 0,
-   "cooldownTime": 300,
+   "cooldownTime": 30000,
    "maximumIdle": 0,
    "dispenseType": {
     "$type": "/obj/effect/mob_spawn/swarmer"
@@ -120,7 +120,7 @@
    "dispenseType": {
     "$type": "/obj/item/drone_shell/syndrone"
    },
-   "cooldownTime": 100,
+   "cooldownTime": 10000,
    "endCreateMessage": "dispenses a suspicious drone shell.",
    "startingAmount": 25000,
    "circuit": null

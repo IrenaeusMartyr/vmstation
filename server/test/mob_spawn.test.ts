@@ -35,7 +35,7 @@ test("mob spawners", async () => {
   // It spawns on a timer; under load that can take a while
   let corpse: any = null;
   for (let i = 0; i < 50 && !corpse; i++) {
-    await passTime(1);
+    await passTime(100);
     corpse = [...world.mobs].slice(before).find((m: any) => m.getTurf?.() === floor);
   }
   assert.ok(corpse, "a body");

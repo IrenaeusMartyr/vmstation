@@ -473,7 +473,7 @@ export class Mulebot extends Bot implements UIHost {
     }
   }
 
-  /** handle_automated_action(): a number of steps set by its motor wires, two deciseconds apart */
+  /** handle_automated_action(): a number of steps set by its motor wires, 200 ms apart */
   override handleAutomatedAction(): boolean {
     if (!this.hasPower()) {
       this.on = false;
@@ -485,7 +485,7 @@ export class Mulebot extends Bot implements UIHost {
     if (numSteps) {
       this.processBot();
       numSteps--;
-      if (this.mode !== BotMode.Idle) for (let i = 1; i <= numSteps; i++) this.addTimer(() => this.processBot(), 2 * i);
+      if (this.mode !== BotMode.Idle) for (let i = 1; i <= numSteps; i++) this.addTimer(() => this.processBot(), 200 * i);
     }
     return true;
   }
@@ -548,7 +548,7 @@ export class Mulebot extends Bot implements UIHost {
             this.buzz(SIGH);
             this.mode = BotMode.WaitForNav;
             this.blockcount = 0;
-            this.addTimer(() => this.processBlocked(next), 20);
+            this.addTimer(() => this.processBlocked(next), 2000);
           }
         }
         return;
@@ -651,7 +651,7 @@ export class Mulebot extends Bot implements UIHost {
       else if (!this.paicard) {
         log(LogCategory.Attack, `${this.name} knocked down ${obs.userkey ?? "npc"}/${obs.name}`);
         this.visibleMessage(`<span class='danger'>${e(this.name)} knocks over ${e(obs.name)}!</span>`);
-        obs.paralyze(160);
+        obs.paralyze(16000);
       }
     }
     return super.bump(obs);

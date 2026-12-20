@@ -3090,7 +3090,7 @@
       {"type": "/area/medical/morgue"}
     ],
     "akx": [
-      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"sloganDelay": 700}},
+      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"sloganDelay": 70000}},
       {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
       {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
       {"type": "/turf/open/floor/plasteel"},

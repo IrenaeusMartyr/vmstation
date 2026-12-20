@@ -155,7 +155,7 @@ export class Bible extends HollowBook {
     if (user.hasTrait(Trait.Clumsy) && prob(50)) {
       user.toChat(`<span class='danger'>${e(this.name)} slips out of your hand and hits your head.</span>`);
       takeBodypartDamage(user, 10);
-      user.unconscious(400);
+      user.unconscious(40000);
       return;
     }
     if (!isHolyPerson(user)) {
@@ -249,7 +249,7 @@ export class Bible extends HollowBook {
   private async exorciseSword(sword: CultBastard, user: Mob): Promise<void> {
     user.toChat(`<span class='notice'>You begin to exorcise ${e(sword.name)}.</span>`);
     this.playSound("sound/hallucinations/veryfar_noise.ogg", 40, true);
-    if (!(await user.doAfter(40, sword))) {
+    if (!(await user.doAfter(4000, sword))) {
       return;
     }
     this.playSound("sound/effects/pray_chaplain.ogg", 60, true);
@@ -274,7 +274,7 @@ export class Bible extends HollowBook {
     }
     user.toChat(`<span class='notice'>You begin to exorcise ${e(SS.name)}.</span>`);
     this.playSound("sound/hallucinations/veryfar_noise.ogg", 40, true);
-    if (!(await user.doAfter(40, SS))) {
+    if (!(await user.doAfter(4000, SS))) {
       return;
     }
     this.playSound("sound/effects/pray_chaplain.ogg", 60, true);

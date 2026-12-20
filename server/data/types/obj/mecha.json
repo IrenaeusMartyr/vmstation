@@ -15,7 +15,7 @@
    "ruinMecha": false,
    "canMove": 0,
    "occupant": null,
-   "stepIn": 10,
+   "stepIn": 1000,
    "dirIn": 2,
    "normalStepEnergyDrain": 10,
    "stepEnergyDrain": 10,
@@ -71,12 +71,12 @@
    "maxEquip": 3,
    "stepsound": "sound/mecha/mechstep.ogg",
    "turnsound": "sound/mecha/mechturn.ogg",
-   "meleeCooldown": 10,
+   "meleeCooldown": 1000,
    "meleeCanHit": 1,
    "siliconPilot": false,
-   "enterDelay": 40,
-   "exitDelay": 20,
-   "destructionSleepDuration": 20,
+   "enterDelay": 4000,
+   "exitDelay": 2000,
+   "destructionSleepDuration": 2000,
    "enclosed": true,
    "siliconIconState": null,
    "isCurrentlyEjecting": false,
@@ -129,13 +129,13 @@
    "zoomMode": false,
    "smoke": 5,
    "smokeReady": 1,
-   "smokeCooldown": 100,
+   "smokeCooldown": 10000,
    "phasing": false,
    "phasingEnergyDrain": 200,
    "phaseState": "",
    "strafe": false,
    "nextsmash": 0,
-   "smashcooldown": 3,
+   "smashcooldown": 300,
    "occupantSightFlags": 0,
    "hudPossible": {
     "$raw": "list (DIAG_STAT_HUD, DIAG_BATT_HUD, DIAG_MECH_HUD, DIAG_TRACK_HUD)"
@@ -163,8 +163,8 @@
     "acid": 100
    },
    "mousePointer": "icons/mecha/mecha_mouse.dmi",
-   "destructionSleepDuration": 40,
-   "exitDelay": 40
+   "destructionSleepDuration": 4000,
+   "exitDelay": 4000
   },
   "parent": "/obj/mecha"
  },
@@ -173,7 +173,7 @@
    "desc": "An aging combat exosuit utilized by the Nanotrasen corporation. Originally developed to combat hostile alien lifeforms.",
    "name": " Durand",
    "iconState": "durand",
-   "stepIn": 4,
+   "stepIn": 400,
    "dirIn": 1,
    "maxIntegrity": 400,
    "deflectChance": 20,
@@ -202,7 +202,7 @@
    "desc": "A lightweight, security exosuit. Popular among private and corporate security.",
    "name": " Gygax",
    "iconState": "gygax",
-   "stepIn": 3,
+   "stepIn": 300,
    "dirIn": 1,
    "maxIntegrity": 250,
    "deflectChance": 5,
@@ -258,7 +258,7 @@
     "$type": "/obj/structure/mecha_wreckage/gygax/dark"
    },
    "maxEquip": 4,
-   "destructionSleepDuration": 20
+   "destructionSleepDuration": 2000
   },
   "parent": "/obj/mecha/combat/gygax"
  },
@@ -271,7 +271,7 @@
    "desc": "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!",
    "name": " H.O.N.K",
    "iconState": "honker",
-   "stepIn": 3,
+   "stepIn": 300,
    "maxIntegrity": 140,
    "deflectChance": 60,
    "internalDamageThreshold": 60,
@@ -345,7 +345,7 @@
    "desc": "Heavy-duty, combat exosuit, developed after the Durand model. Rarely found among civilian populations.",
    "name": " Marauder",
    "iconState": "marauder",
-   "stepIn": 5,
+   "stepIn": 500,
    "maxIntegrity": 500,
    "deflectChance": 25,
    "armor": {
@@ -398,7 +398,7 @@
     "$type": "/obj/structure/mecha_wreckage/mauler"
    },
    "maxEquip": 5,
-   "destructionSleepDuration": 20
+   "destructionSleepDuration": 2000
   },
   "parent": "/obj/mecha/combat/marauder"
  },
@@ -417,7 +417,7 @@
    "internalsReqAccess": [
     103
    ],
-   "stepIn": 3,
+   "stepIn": 300,
    "maxIntegrity": 550,
    "wreckage": {
     "$type": "/obj/structure/mecha_wreckage/seraph"
@@ -433,7 +433,7 @@
    "desc": "This is a Phazon exosuit. The pinnacle of scientific research and pride of Nanotrasen, it uses cutting edge bluespace technology and expensive materials.",
    "name": " Phazon",
    "iconState": "phazon",
-   "stepIn": 2,
+   "stepIn": 200,
    "dirIn": 2,
    "stepEnergyDrain": 3,
    "maxIntegrity": 200,
@@ -467,7 +467,7 @@
    "desc": "A silent, fast, and nigh-invisible miming exosuit. Popular among mimes and mime assassins.",
    "name": " reticence",
    "iconState": "reticence",
-   "stepIn": 2,
+   "stepIn": 200,
    "dirIn": 1,
    "maxIntegrity": 100,
    "deflectChance": 3,
@@ -522,7 +522,7 @@
    "desc": "These exosuits are developed and produced by Vey-Med. (&copy; All rights reserved).",
    "name": " Odysseus",
    "iconState": "odysseus",
-   "stepIn": 2,
+   "stepIn": 200,
    "maxTemperature": 15000,
    "maxIntegrity": 120,
    "wreckage": {
@@ -546,9 +546,9 @@
    "name": " APLU MK-I \"Ripley\"",
    "iconState": "ripley",
    "siliconIconState": "ripley-empty",
-   "stepIn": 1.5,
-   "fastPressureStepIn": 1.5,
-   "slowPressureStepIn": 2.0,
+   "stepIn": 150,
+   "fastPressureStepIn": 150,
+   "slowPressureStepIn": 200,
    "maxTemperature": 20000,
    "maxIntegrity": 200,
    "lightsPower": 7,
@@ -579,8 +579,8 @@
    "cargoCapacity": 15,
    "hides": 0,
    "enclosed": false,
-   "enterDelay": 10,
-   "exitDelay": 10,
+   "enterDelay": 1000,
+   "exitDelay": 1000,
    "opacity": false
   },
   "parent": "/obj/mecha/working"
@@ -590,9 +590,9 @@
    "desc": "OH SHIT IT'S THE DEATHSQUAD WE'RE ALL GONNA DIE",
    "name": " DEATH-RIPLEY",
    "iconState": "deathripley",
-   "fastPressureStepIn": 2,
-   "slowPressureStepIn": 3,
-   "stepIn": 4,
+   "fastPressureStepIn": 200,
+   "slowPressureStepIn": 300,
+   "stepIn": 400,
    "opacity": true,
    "lightsPower": 7,
    "wreckage": {
@@ -600,7 +600,7 @@
    },
    "stepEnergyDrain": 0,
    "enclosed": true,
-   "enterDelay": 40,
+   "enterDelay": 4000,
    "siliconIconState": null
   },
   "parent": "/obj/mecha/working/ripley"
@@ -618,9 +618,9 @@
    "iconState": "firefighter",
    "maxTemperature": 65000,
    "maxIntegrity": 250,
-   "fastPressureStepIn": 2,
-   "slowPressureStepIn": 4,
-   "stepIn": 4,
+   "fastPressureStepIn": 200,
+   "slowPressureStepIn": 400,
+   "stepIn": 400,
    "resistanceFlags": 35,
    "lightsPower": 7,
    "armor": {
@@ -639,7 +639,7 @@
     "$type": "/obj/structure/mecha_wreckage/ripley/firefighter"
    },
    "enclosed": true,
-   "enterDelay": 40,
+   "enterDelay": 4000,
    "siliconIconState": null,
    "opacity": true
   },
@@ -658,9 +658,9 @@
    "desc": "Autonomous Power Loader Unit MK-II. This prototype Ripley is refitted with a pressurized cabin, trading its prior speed for atmospheric protection",
    "name": " APLU MK-II \"Ripley\"",
    "iconState": "ripleymkii",
-   "fastPressureStepIn": 2,
-   "slowPressureStepIn": 4,
-   "stepIn": 4,
+   "fastPressureStepIn": 200,
+   "slowPressureStepIn": 400,
+   "stepIn": 400,
    "armor": {
     "melee": 40,
     "bullet": 20,
@@ -676,7 +676,7 @@
     "$type": "/obj/structure/mecha_wreckage/ripley/mkii"
    },
    "enclosed": true,
-   "enterDelay": 40,
+   "enterDelay": 4000,
    "siliconIconState": null,
    "opacity": true
   },

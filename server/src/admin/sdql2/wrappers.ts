@@ -9,6 +9,7 @@ import { Atom } from "../../engine/atom";
 import { Turf } from "../../engine/turf";
 import { Movable, distance } from "../../engine/movable";
 import { world } from "../../engine/world";
+import { TICK_LAG } from "../../engine/datum";
 import { isSubtype, typeExists } from "../../engine/typetree";
 import { block } from "../../game/procedural_mapping";
 import { userkey, pick, prob, rand } from "../../game/util";
@@ -313,23 +314,23 @@ export function _list_swap(L: unknown[], Index1: number, Index2: number) {
 }
 
 export function _walk(ref: Movable, dir: number, lag = 0) {
-  ref.walk(dir, lag);
+  ref.walk(dir, lag * TICK_LAG);
 }
 
 export function _walk_towards(ref: Movable, trg: Atom | null, lag = 0) {
-  ref.walkTowards(trg, lag);
+  ref.walkTowards(trg, lag * TICK_LAG);
 }
 
 export function _walk_to(ref: Movable, trg: Atom | null, min = 0, lag = 0) {
-  ref.walkTo(trg, min, lag);
+  ref.walkTo(trg, min, lag * TICK_LAG);
 }
 
 export function _walk_away(ref: Movable, trg: Atom | null, max = 5, lag = 0) {
-  ref.walkAway(trg, max, lag);
+  ref.walkAway(trg, max, lag * TICK_LAG);
 }
 
 export function _walk_rand(ref: Movable, lag = 0) {
-  ref.walkRand(lag);
+  ref.walkRand(lag * TICK_LAG);
 }
 
 export function _step(ref: Movable, dir: number) {

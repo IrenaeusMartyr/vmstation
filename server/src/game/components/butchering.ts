@@ -13,8 +13,8 @@ import { prob } from "../util";
 
 /** /datum/component/butchering */
 export class Butchering {
-  /** time in deciseconds taken to butcher something */
-  speed = 80;
+  /** time in milliseconds taken to butcher something */
+  speed = 8000;
   /** percentage effectiveness; numbers above 100 yield extra drops */
   effectiveness = 100;
   /** percentage increase to bonus item chance */

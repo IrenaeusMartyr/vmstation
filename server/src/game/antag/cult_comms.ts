@@ -30,7 +30,7 @@ import { Cultist, CultMaster, CultTeam, EldergodObjective, SacrificeObjective, i
 
 const e = escapeHtml;
 /** CULT_POLL_WAIT: no Master in the round's first four minutes */
-export const CULT_POLL_WAIT = 2400;
+export const CULT_POLL_WAIT = 240000;
 const ABOVE_MOB_LAYER = 4.1;
 /** get_dist() */
 const getDist = (a: Turf, b: Turf) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -166,7 +166,7 @@ export async function pollCultists(nominee: Living, team: CultTeam): Promise<boo
     current.client?.sendSound({ file: "sound/hallucinations/im_here1.ogg", volume: 100 });
     current.toChat(`<span class='cultlarge'>Acolyte ${e(nominee.name)} has asserted that ${pTheyre(nominee)} worthy of leading the cult. A vote will be called shortly.</span>`);
   }
-  await sleep(100);
+  await sleep(10000);
   const askedCultists: Mob[] = [];
   for (const B of team.members) {
     const current = B.current;
@@ -233,7 +233,7 @@ export class FinalReckoning extends MasterAction {
         owner.toChat("<span class='warning'>You need more space to summon your cult!</span>");
         return;
       }
-      if (!(await owner.doAfter(30, owner))) return;
+      if (!(await owner.doAfter(3000, owner))) return;
       for (const B of antag.cultTeam.members) {
         const current = B.current;
         if (!current || current.stat === Stat.Dead) continue;
@@ -258,7 +258,7 @@ export class FinalReckoning extends MasterAction {
             if (current.loc instanceof Soulstone) current.loc.releaseShades(owner);
             current.dir = SOUTH;
             world.spawn("/obj/effect/temp_visual/cult/blood", final);
-            current.addTimer(() => reckon(current, final), 10);
+            current.addTimer(() => reckon(current, final), 1000);
           }
         }
       }
@@ -318,7 +318,7 @@ export class MasterCultMark extends MasterAction {
   override desc = "Marks a target for the cult.";
   override buttonIconState = "cult_mark";
   cooldown = 0;
-  readonly baseCooldown = 1200;
+  readonly baseCooldown = 120000;
   readonly CM = new CultMarkHolder(this);
 
   override isAvailable(): boolean {
@@ -383,7 +383,7 @@ class CultMarkHolder extends ProcHolder {
     announceBloodTarget(team, user);
     owner?.updateHud();
     this.removeRangedAbility("<span class='cult'>The marking rite is complete! It will last for 90 seconds.</span>");
-    team.bloodTargetResetTimer = globalProc.addTimer(() => resetBloodTarget(team), 900, TimerFlag.Stoppable);
+    team.bloodTargetResetTimer = globalProc.addTimer(() => resetBloodTarget(team), 90000, TimerFlag.Stoppable);
     return false;
   }
 
@@ -399,7 +399,7 @@ export class GhostMark extends CultAction {
   override desc = "Marks whatever you are orbitting - for the entire cult to track.";
   override buttonIconState = "cult_mark";
   cooldown = 0;
-  readonly baseCooldown = 600;
+  readonly baseCooldown = 60000;
 
   /** A spirit whose body has left the cult loses the button */
   override isAvailable(): boolean {
@@ -464,7 +464,7 @@ export class MasterPulse extends MasterAction {
   override iconIcon = "icons/mob/actions/actions_spells";
   override buttonIconState = "arcane_barrage";
   cooldown = 0;
-  readonly baseCooldown = 150;
+  readonly baseCooldown = 15000;
   throwing = false;
   throwee: Movable | null = null;
   readonly PM = new PulseHolder(this);
@@ -534,7 +534,7 @@ class PulseHolder extends ProcHolder {
     if (!from || !to || getDist(from, to) >= 16) return false;
     // No volume given, so the sound plays at none
     target.playSound("sound/magic/exit_blood.ogg", 0);
-    beam(throwee, target, "sendbeam", "icons/effects/beam", 4);
+    beam(throwee, target, "sendbeam", "icons/effects/beam", 400);
     throwee.forceMove(to);
     world.spawn("/obj/effect/temp_visual/cult/sparks", to, { dir: user.dir });
     action.throwing = false;

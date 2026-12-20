@@ -31,10 +31,10 @@ export class Beam extends Datum {
     public target: Atom,
     public icon = "icons/effects/beam",
     public iconState = "b_beam",
-    time = 50,
+    time = 5000,
     public maxDistance = 10,
     public segmentType = "/obj/effect/ebeam",
-    public sleepTime = 3,
+    public sleepTime = 300,
   ) {
     super();
     this.originOld = origin.getTurf();
@@ -122,7 +122,7 @@ export class Beam extends Datum {
 }
 
 /** Atom/Beam(): draw a beam from `origin` to `target` */
-export function beam(origin: Atom, target: Atom, iconState = "b_beam", icon = "icons/effects/beam", time = 50, maxDistance = 10, segmentType = "/obj/effect/ebeam", sleepTime = 3): Beam {
+export function beam(origin: Atom, target: Atom, iconState = "b_beam", icon = "icons/effects/beam", time = 5000, maxDistance = 10, segmentType = "/obj/effect/ebeam", sleepTime = 300): Beam {
   const b = new Beam(origin, target, icon, iconState, time, maxDistance, segmentType, sleepTime);
   b.start();
   return b;

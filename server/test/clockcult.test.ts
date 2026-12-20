@@ -125,7 +125,7 @@ test("clockwork cult", async () => {
   assert.ok(cuffs.destroyed, "the manacles came apart");
 
   // Abscond: home to Reebe, once the slab has finished with the manacles
-  for (let i = 0; i < 60 && slab.busy; i++) await passTime(0.5);
+  for (let i = 0; i < 60 && slab.busy; i++) await passTime(50);
   hold();
   const fx: any[] = [];
   s.client = new Proxy({ sendFx: (f: any) => fx.push(f), clickIntercept: null, prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
@@ -153,7 +153,7 @@ test("clockwork cult", async () => {
 
   // The Ark: countdown, activation, the rifts
   const ark = cc.clockState.ark!;
-  ark.finalCountdown(1);
+  ark.finalCountdown(100);
   assert.ok(cc.clockState.servantsActive && ark.secondsUntilActivation === 60);
   for (let i = 0; i < 60; i++) ark.second();
   assert.equal(ark.secondsUntilActivation, -1, "the countdown ran out");

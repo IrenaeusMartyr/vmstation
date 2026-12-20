@@ -8,7 +8,7 @@
    "opacity": 0,
    "mouseOpacity": 0,
    "phaseTime": 0,
-   "phaseTimeLength": 3
+   "phaseTimeLength": 300
   },
   "parent": "/obj/effect"
  }

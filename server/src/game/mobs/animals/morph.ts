@@ -24,8 +24,8 @@ import { log, LogCategory } from "../../../log";
 import { pick, pickNTake, prob } from "../../util";
 import { mindOf } from "../../mind";
 
-/** MORPH_COOLDOWN, in deciseconds */
-const MORPH_COOLDOWN = 50;
+/** MORPH_COOLDOWN, in milliseconds */
+const MORPH_COOLDOWN = 5000;
 
 export const MORPH_PLAYSTYLE = "<span class='big bold'>You are a morph,</span></b> an abomination of science created primarily with changeling cells. You may take the form of anything nearby by shift-clicking it. This process will alert any nearby observers, and can only be performed once every five seconds. While morphed, you move faster, but do less damage. In addition, anyone within three tiles will note an uncanny wrongness if examining you. You can attack any item or dead creature to consume it - creatures will restore your health. Finally, you can restore yourself to your original form while morphed by shift-clicking yourself.</b>";
 
@@ -36,7 +36,7 @@ export class Morph extends HostileAnimal {
   eatWhileDisguised = false;
   form: Movable | null = null;
   morphTime = 0;
-  private baseSpeed = 2;
+  private baseSpeed = 200;
   /** The copied thing's appearance at the moment of the change, its name included */
   private disguise: Appearance | null = null;
   override initialize() {
@@ -138,7 +138,7 @@ export class Morph extends HostileAnimal {
     if (t instanceof Living) {
       // Eat corpses to regen health
       if (t.stat === Stat.Dead) {
-        void this.doAfter(30, t).then((ok) => {
+        void this.doAfter(3000, t).then((ok) => {
           if (ok && this.eat(t)) this.adjustHealth(-50);
         });
         return false;
@@ -146,7 +146,7 @@ export class Morph extends HostileAnimal {
     } else if (t instanceof Item) {
       // Eat items just to be annoying
       if (!t.anchored) {
-        void this.doAfter(20, t).then((ok) => {
+        void this.doAfter(2000, t).then((ok) => {
           if (ok) this.eat(t);
         });
         return false;

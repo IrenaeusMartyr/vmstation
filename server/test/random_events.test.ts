@@ -26,7 +26,7 @@ test("random events", async () => {
   const loanControl = { id: "shuttle_loan", name: "Shuttle Loan", path: "/datum/round_event_control/shuttle_loan", fallbackWeight: 10, event: RoundEvent };
   SSticker.roundStartTime = world.time;
   assert.ok(!SSevents.canSpawnEvent(loanControl, 0, ""), "too early");
-  SSticker.roundStartTime = world.time - 8 * 600;
+  SSticker.roundStartTime = world.time - 8 * 60_000;
   assert.ok(SSevents.canSpawnEvent(loanControl, 0, ""), "after seven minutes");
   SSevents.counts.set("shuttle_loan", 1);
   assert.ok(!SSevents.canSpawnEvent(loanControl, 0, ""), "only once a round");

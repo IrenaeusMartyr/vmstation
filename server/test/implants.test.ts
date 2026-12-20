@@ -213,6 +213,6 @@ test("implants, prisoner console, slots", async () => {
   assert.equal(slots.balance, 100);
   slots.uiAct(sec, "spin");
   assert.equal(slots.balance, 95);
-  await passTime(70);
+  await passTime(7000);
   assert.ok(!slots.working, "done spinning");
 });

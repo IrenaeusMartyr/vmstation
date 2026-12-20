@@ -99,7 +99,7 @@ export class ManiaMotor extends ClockworkPowered {
   }
   tick() {
     if (!this.active || world.time < this.nextProcess) return;
-    this.nextProcess = world.time + 20;
+    this.nextProcess = world.time + 2000;
     if (!this.tryUsePower(this.maniaCost)) return void this.forcedDisable(false);
     const eff = this.efficiencyMod();
     for (const h of world.mobsInView(this, 7)) {
@@ -117,7 +117,7 @@ const POWERLOSS_MESSAGES: [string, boolean][] = [["\"Oh, the id**ts di***t s***e
 defineStatus({
   id: "maniamotor",
   duration: -1,
-  tickInterval: 10,
+  tickInterval: 1000,
   statusType: "multiple",
   apply(s, motor) {
     s.data.motor = motor;
@@ -173,7 +173,7 @@ defineStatus({
         o.toChat(`<span class='sevtug${span}'>"${e(text2ratvar("You are mine and his, now."))}"</span>`);
         if (addServant(o)) log(LogCategory.Attack, `${o.userkey}/${o.name}'s conversion was done with a Mania Motor`);
       }
-      o.unconscious(100);
+      o.unconscious(10000);
       return;
     }
     if (prob(severity * 0.15)) o.toChat(`<span class='sevtug${span}'>"${e(text2ratvar(pick(MANIA_MESSAGES)))}"</span>`);
@@ -255,7 +255,7 @@ registerUI("clockobelisk", (p, action, params) => {
     if (o.active) return user.toChat(`<span class='warning'>${e(o.name)} is already sustaining a gateway!</span>`);
     if (!user.canSpeak()) return user.toChat("<span class='warning'>You need to be able to speak to open a gateway!</span>");
     if (!o.tryUsePower(o.gatewayCost)) return user.toChat(`<span class='warning'>${e(o.name)} lacks the power to open a gateway!</span>`);
-    void procureGateway(o, user, Math.round(100 * o.efficiencyMod()), Math.round(5 * o.efficiencyMod()), true).then((ok) => {
+    void procureGateway(o, user, Math.round(100 * o.efficiencyMod()) * 100, Math.round(5 * o.efficiencyMod()), true).then((ok) => {
       if (ok) {
         o.tick();
         if (!o.active) {
@@ -280,7 +280,7 @@ export class HeraldsBeacon extends ClockworkStructure {
   private nextSecond = 0;
   tick() {
     if (world.time < this.nextSecond) return;
-    this.nextSecond = world.time + 10;
+    this.nextSecond = world.time + 1000;
     if (!this.available) {
       if (!clockModeActive() || clockState.ratvarApproaches || this.timeRemaining <= 0) return;
       this.available = true;
@@ -424,7 +424,7 @@ export class EminenceSpire extends ClockworkStructure {
     hierophantMessage(who === "self" ? `<span class='brass'><b>${e(user.name)} nominates themselves as the Eminence!</b> You may object by interacting with the eminence spire. The vote will otherwise pass in 30 seconds.</span>` : `<span class='brass'><b>${e(user.name)} proposes selecting an Eminence from ghosts!</b> You may object by interacting with the eminence spire. The vote will otherwise pass in 30 seconds.</span>`);
     chime("sound/machines/clockcult/ocularwarden-target.ogg");
     const id = ++this.timer;
-    this.addTimer(() => id === this.timer && void this.kingmaker(), 300);
+    this.addTimer(() => id === this.timer && void this.kingmaker(), 30000);
   }
   reset(msg: string) {
     hierophantMessage(msg);
@@ -454,7 +454,7 @@ export class EminenceSpire extends ClockworkStructure {
     } else {
       this.kingmaking = true;
       hierophantMessage("<span class='brass'><b>The eminence spire is now selecting a ghost to be the Eminence...</b></span>");
-      const candidates = await pollGhostCandidates("Would you like to play as the servants' Eminence?", SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, pollTime: 100 });
+      const candidates = await pollGhostCandidates("Would you like to play as the servants' Eminence?", SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, pollTime: 10000 });
       this.kingmaking = false;
       if (!candidates.length) return this.reset("<span class='brass'><b>No ghosts accepted the offer!</b> The eminence spire has been reset.</span>");
       this.visibleMessage(`<span class='warning'>A blast of white-hot light spirals from ${e(this.name)} in waves!</span>`);
@@ -515,14 +515,14 @@ export class Eminence extends Mob {
       if (!t) return this.toChat("<span class='warning'>There is no Ark!</span>");
       this.forceMove(t);
       playSoundLocal(this, null, "sound/magic/magic_missile.ogg", 50, true);
-      flashColor(this, "#AF0AAF", 25);
+      flashColor(this, "#AF0AAF", 2500);
     });
     add("eminence_station", "Warp to Station", "warp_down", () => {
       if (!isReebe(this.z)) return this.toChat("<span class='warning'>You're already on the station!</span>");
       const spot = pick(landmarks("/obj/effect/landmark/event_spawn"))?.getTurf();
       if (spot) this.forceMove(spot);
       playSoundLocal(this, null, "sound/magic/magic_missile.ogg", 50, true);
-      flashColor(this, "#AF0AAF", 25);
+      flashColor(this, "#AF0AAF", 2500);
     });
     add("eminence_recall", "Mass Recall", "Spatial Gateway", () => this.massRecall());
   }
@@ -550,14 +550,14 @@ export class Eminence extends Mob {
           dest.playSound("sound/machines/clockcult/ark_damage.ogg", 75, false);
           this.lastFailedTurf = dest;
         }
-        if (world.time - this.lastWarning >= 30) {
+        if (world.time - this.lastWarning >= 3000) {
           this.lastWarning = world.time;
           this.toChat("<span class='warning'>This turf is consecrated and can't be crossed!</span>");
         }
         return;
       }
       if (dest.area.isType("/area/chapel")) {
-        if (world.time - this.lastWarning >= 30) {
+        if (world.time - this.lastWarning >= 3000) {
           this.lastWarning = world.time;
           this.toChat("<span class='warning'>The Chapel is hallowed ground under a heretical deity, and can't be accessed!</span>");
         }
@@ -778,7 +778,7 @@ export class Repeater extends TrapTrigger {
   }
   tick() {
     if (!this.running || world.time < this.next) return;
-    this.next = world.time + 10;
+    this.next = world.time + 1000;
     this.activate();
     this.playSound("sound/items/screwdriver2.ogg", 25, false);
   }
@@ -822,7 +822,7 @@ export class BrassSkewer extends ClockTrap {
   override destroy() {
     const l = this.impaled;
     if (l instanceof Carbon) {
-      l.paralyze(100);
+      l.paralyze(10000);
       l.visibleMessage(`<span class='warning'>${e(l.name)} is maimed as the skewer shatters while still in ${pTheir(l)} body!</span>`);
       l.adjustBruteLoss(15);
     }
@@ -855,8 +855,8 @@ export class BrassSkewer extends ClockTrap {
         if (victim.stat === Stat.Conscious) {
           victim.visibleMessage(`<span class='boldwarning'>A massive brass spike erupts from the ground, rending ${e(victim.name)}'s chassis but shattering into pieces!</span>`, "<span class='userdanger'>A massive brass spike rips through your chassis and bursts into shrapnel in your casing!</span>", undefined, victim);
           victim.adjustBruteLoss(50);
-          victim.stun(20);
-          this.addTimer(() => this.destroyed || this.takeDamage(this.maxIntegrity), 1);
+          victim.stun(2000);
+          this.addTimer(() => this.destroyed || this.takeDamage(this.maxIntegrity), 100);
         }
       } else {
         victim.visibleMessage(`<span class='boldwarning'>A massive brass spike erupts from the ground, impaling ${e(victim.name)}!</span>`, "<span class='userdanger'>A massive brass spike rams through your chest, hoisting you into the air!</span>", undefined, victim);
@@ -900,7 +900,7 @@ export class BrassSkewer extends ClockTrap {
       if (this.wiggling) return;
       M.visibleMessage(`<span class='warning'>${u} starts wriggling off of ${it}!</span>`, `<span class='danger'>You start agonizingly working your way off of ${it}...</span>`);
       this.wiggling = true;
-      const ok = await M.doAfter(300, M, { needHands: false });
+      const ok = await M.doAfter(30000, M, { needHands: false });
       this.wiggling = false;
       if (!ok) {
         M.visibleMessage(`<span class='warning'>${u} slides back down ${it}!</span>`);
@@ -911,7 +911,7 @@ export class BrassSkewer extends ClockTrap {
       }
     } else {
       user.visibleMessage(`<span class='danger'>${u} starts tenderly lifting ${m} off of ${it}...</span>`, `<span class='danger'>You start tenderly lifting ${m} off of ${it}...</span>`);
-      if (!(await user.doAfter(60, M))) {
+      if (!(await user.doAfter(6000, M))) {
         M.visibleMessage(`<span class='warning'>${m} painfully slides back down ${it}.</span>`);
         M.emote("moan");
         return;
@@ -919,7 +919,7 @@ export class BrassSkewer extends ClockTrap {
     }
     if (M.buckledTo !== this) return;
     M.visibleMessage(`<span class='danger'>${m} comes free of ${it} with a squelching pop!</span>`, `<span class='boldannounce'>You come free of ${it}!</span>`);
-    M.paralyze(30);
+    M.paralyze(3000);
     M.playSound("sound/misc/desceration-03.ogg", 50, true);
     this.unbuckleMob(M);
   }
@@ -1089,9 +1089,9 @@ export class Marauder extends ClockworkMob {
   }
   tick() {
     if (this.stat === Stat.Dead) return;
-    this.speed = !clockState.ratvarAwakens && this.health / this.maxHealth <= 0.4 ? 1 : clockState.ratvarAwakens ? -1 : 0;
+    this.speed = !clockState.ratvarAwakens && this.health / this.maxHealth <= 0.4 ? 100 : clockState.ratvarAwakens ? -1 : 0;
     if (this.shieldHealth < this.maxShieldHealth && world.time >= this.shieldRegen) {
-      this.shieldRegen = world.time + 200;
+      this.shieldRegen = world.time + 20000;
       this.shieldHealth++;
       this.toChat(`<span class='neovgre'>Your shield has recovered, <b>${this.shieldHealth}</b> blocks remaining!</span>`);
       playSoundLocal(this, this, "shatter", 75, true, { frequency: -1 });
@@ -1122,7 +1122,7 @@ export class Marauder extends ClockworkMob {
       this.visibleMessage(`<span class='warning'>${e(this.name)}'s shield breaks from deflecting the attack!</span>`, "<span class='boldwarning'>Your shield breaks! Give it some time to recover...</span>", undefined, this);
       this.playSound("shatter", 100, true);
     }
-    this.shieldRegen = world.time + 200;
+    this.shieldRegen = world.time + 20000;
     return true;
   }
   override death(gibbed = false) {
@@ -1194,7 +1194,7 @@ export class TauntingTrail extends ClockworkStructure {
   override debris: [string, number][] = [];
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.destroyed || this.qdel(), 15);
+    this.addTimer(() => this.destroyed || this.qdel(), 1500);
   }
   override canPass() {
     return true;
@@ -1246,9 +1246,9 @@ class ClockworkObeliskScripture extends CreateObjectScripture {
   static override readonly path = "/datum/clockwork_scripture/create_object/clockwork_obelisk";
 }
 /** How long a marauder summoning strains the Hierophant Network, and how much slower each one makes the next */
-const MARAUDER_SCRIPTURE_SCALING_THRESHOLD = 600;
-const MARAUDER_SCRIPTURE_SCALING_TIME = 20;
-const MARAUDER_SCRIPTURE_SCALING_MAX = 300;
+const MARAUDER_SCRIPTURE_SCALING_THRESHOLD = 60000;
+const MARAUDER_SCRIPTURE_SCALING_TIME = 2000;
+const MARAUDER_SCRIPTURE_SCALING_MAX = 30000;
 /** Clockwork Marauder: a shell for a well-rounded frontline fighter */
 class ClockworkMarauderScripture extends ConstructScripture {
   static override readonly path = "/datum/clockwork_scripture/create_object/construct/clockwork_marauder";

@@ -194,7 +194,7 @@
       {"type": "/obj/machinery/door/airlock/security/glass"},
       {"type": "/obj/structure/fans/tiny"},
       {"type": "/obj/docking_port/stationary", "vars": {"dwidth": 11, "height": 16, "id": "pirateship_home", "name": "Deep Space", "width": 17}},
-      {"type": "/obj/docking_port/mobile", "vars": {"dheight": 3, "dwidth": 3, "height": 13, "id": "huntership", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "hunter shuttle", "rechargeTime": 1800, "width": 15}},
+      {"type": "/obj/docking_port/mobile", "vars": {"dheight": 3, "dwidth": 3, "height": 13, "id": "huntership", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "hunter shuttle", "rechargeTime": 180000, "width": 15}},
       {"type": "/turf/open/floor/mineral/plastitanium/red"},
       {"type": "/area/shuttle/hunter"}
     ],

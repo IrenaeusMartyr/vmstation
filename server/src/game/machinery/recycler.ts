@@ -20,7 +20,7 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Stack } from "../items/items";
 
-const SAFETY_COOLDOWN = 100;
+const SAFETY_COOLDOWN = 10000;
 const ratingOf = (I: Item) => Number((I as Item & { rating?: number }).rating ?? initial(I.type, "rating")) || 1;
 const RECYCLABLE = ["/datum/material/iron", "/datum/material/glass", "/datum/material/silver", "/datum/material/plasma", "/datum/material/gold", "/datum/material/diamond", "/datum/material/plastic", "/datum/material/uranium", "/datum/material/bananium", "/datum/material/titanium", "/datum/material/bluespace"];
 
@@ -40,7 +40,7 @@ export class Recycler extends Machinery {
   protected creating = false;
 
   override initialize() {
-    addButchering(this, 1, this.amountProduced, this.amountProduced / 5);
+    addButchering(this, 100, this.amountProduced, this.amountProduced / 5);
     this.matContainer = new MaterialContainer(this, RECYCLABLE, Infinity, false, null, null, null, true);
     super.initialize();
     this.updateIcon();
@@ -205,7 +205,7 @@ export class Recycler extends Machinery {
       for (const I of equipped) if (L.dropItemToGround(I)) this.eat(I, false);
     }
     // Instantly lie down, also go unconscious from the pain, before you die
-    L.unconscious(100);
+    L.unconscious(10000);
     L.adjustBruteLoss(this.crushDamage);
   }
 }

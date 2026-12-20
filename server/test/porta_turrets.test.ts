@@ -38,7 +38,7 @@ test("portable turrets", async () => {
   assert.ok(t.assessPerp(user) >= 4, "armed without authorization");
   // it pops up and shoots
   t.process(2);
-  await passTime(7);
+  await passTime(700);
   assert.ok(t.raised, "popped up");
   assert.equal(t.cover.iconState, "openTurretCover");
 

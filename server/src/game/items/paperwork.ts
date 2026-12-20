@@ -170,7 +170,7 @@ export class Paper extends Item implements UIHost {
     if (M === user) user.toChat(`<span class='notice'>You wipe off the lipstick with ${sheet}.</span>`);
     else {
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} begins to wipe ${name}'s lipstick off with ${sheet}.</span>`, `<span class='notice'>You begin to wipe off ${name}'s lipstick...</span>`);
-      if (!(await user.doAfter(10, M))) return;
+      if (!(await user.doAfter(1000, M))) return;
       user.visibleMessage(`${escapeHtml(user.name)} wipes ${name}'s lipstick off with ${sheet}.`, `<span class='notice'>You wipe off ${name}'s lipstick.</span>`);
     }
     M.lipStyle = null;
@@ -183,7 +183,7 @@ export class Paper extends Item implements UIHost {
     if (this.rigged && !this.spamFlag) {
       this.spamFlag = true;
       this.loc?.playSound("sound/items/bikehorn.ogg", 50, true);
-      this.addTimer(() => (this.spamFlag = false), 20);
+      this.addTimer(() => (this.spamFlag = false), 2000);
     }
   }
   override attackBy(item: Item, user: Mob) {
@@ -287,7 +287,7 @@ export class Book extends Item implements UIHost {
   dat = "";
   /** dat of every other book: what was written or bound into it, in paper's markup */
   content = "";
-  /** due_date: game time in deciseconds */
+  /** due_date: game time in milliseconds */
   dueDate = 0;
   /** who wrote the thing; a pen or the library computer changes it, nothing sets it by itself */
   author = "";
@@ -385,7 +385,7 @@ export class Book extends Item implements UIHost {
     }
     if (I.isType("/obj/item/kitchen/knife") || I.isTool("wirecutter")) {
       user.toChat(`<span class='notice'>You begin to carve out ${escapeHtml(this.title)}...</span>`);
-      if (await user.doAfter(30, this)) {
+      if (await user.doAfter(3000, this)) {
         user.toChat(`<span class='notice'>You carve out the pages from ${escapeHtml(this.title)}! You didn't want to read it anyway.</span>`);
         const B = world.spawn<Item & { title: string }>("/obj/item/storage/book", null);
         B.name = this.name;
@@ -470,14 +470,14 @@ export class Bookcase extends Structure {
   override async attackBy(I: Item, user: Mob): Promise<boolean> {
     if (this.state === 0) {
       if (I.isTool("wrench")) {
-        if (await I.useTool(this, user, 20, 50)) {
+        if (await I.useTool(this, user, 2000, 50)) {
           user.toChat("<span class='notice'>You wrench the frame into place.</span>");
           this.anchored = true;
           this.state = 1;
         }
       }
       if (I.isTool("crowbar")) {
-        if (await I.useTool(this, user, 20, 50)) {
+        if (await I.useTool(this, user, 2000, 50)) {
           user.toChat("<span class='notice'>You pry the frame apart.</span>");
           this.deconstruct(true);
         }

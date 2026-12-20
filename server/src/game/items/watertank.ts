@@ -259,11 +259,11 @@ export class AtmosNozzle extends Extinguisher implements TankNozzle {
       user.toChat("<span class='warning'>There's already resin here!</span>");
       return;
     }
-    if (this.metalSynthesisCooldown < 5) {
+    if (this.metalSynthesisCooldown < 500) {
       const F = world.spawn<Foam>("/obj/effect/particle_effect/foam/metal/resin", target);
       F.amount = 0;
       this.metalSynthesisCooldown++;
-      this.addTimer(() => this.metalSynthesisCooldown--, 100);
+      this.addTimer(() => this.metalSynthesisCooldown--, 10000);
     } else user.toChat("<span class='warning'>Resin foam mix is still being synthesized...</span>");
   }
   /** The resin launcher: a container flies five tiles at the target and bursts into foam */
@@ -284,10 +284,10 @@ export class AtmosNozzle extends Extinguisher implements TankNozzle {
     this.playSound("sound/items/syringeproj.ogg", 40, true);
     for (let a = 0; a < 5; a++) {
       stepTowards(A, target, true);
-      await new Promise<void>((r) => this.addTimer(r, 2));
+      await new Promise<void>((r) => this.addTimer(r, 200));
     }
     A.smoke();
-    this.addTimer(() => (this.resinCooldown = false), 100);
+    this.addTimer(() => (this.resinCooldown = false), 10000);
   }
 }
 

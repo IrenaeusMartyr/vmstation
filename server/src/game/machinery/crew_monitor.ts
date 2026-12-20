@@ -12,8 +12,8 @@ import { monitored } from "../research/nanites";
 import { openUI, type UIHost } from "../ui";
 import { Computer } from "./computer";
 
-/** SENSORS_UPDATE_PERIOD: how often the sensor data updates, in deciseconds */
-const SENSORS_UPDATE_PERIOD = 100;
+/** SENSORS_UPDATE_PERIOD: how often the sensor data updates, in milliseconds */
+const SENSORS_UPDATE_PERIOD = 10000;
 const SENSOR_LIVING = 1;
 const SENSOR_VITALS = 2;
 const SENSOR_COORDS = 3;

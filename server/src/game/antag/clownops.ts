@@ -52,7 +52,7 @@ export class BananiumBomb extends SyndicateNuke {
 }
 /** Everyone on the level: clown suit, shoes and mask stuck on, the clown mutation and coulrophobia */
 function clownify(h: Human) {
-  h.stun(10);
+  h.stun(1000);
   for (const [slot, path] of [["w_uniform", "/obj/item/clothing/under/rank/civilian/clown"], ["shoes", "/obj/item/clothing/shoes/clown_shoes"], ["wear_mask", "/obj/item/clothing/mask/gas/clown_hat"]] as const) {
     const old = h.slots[slot];
     if (old && !h.dropItem(old)) continue;
@@ -72,7 +72,7 @@ export class BananiumSword extends EnergySword {
   nextTromboneAllowed = 0;
   override initialize() {
     super.initialize();
-    makeSlippery(this, 60, GALOSHES_DONT_HELP);
+    makeSlippery(this, 6000, GALOSHES_DONT_HELP);
     setSlipperyEnabled(this, this.active);
   }
   /** ignition_effect(): it lights nothing */
@@ -89,24 +89,24 @@ export class BananiumSword extends EnergySword {
   override suicideAct(user: Mob): SuicideDamage {
     if (!this.active) this.transformWeapon(user, true);
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is ${pick([`slitting ${pTheir(user)} stomach open with`, "falling on"])} ${e(this.name)}! It looks like ${pTheyre(user)} trying to commit seppuku, but the blade slips off of ${pThem(user)} harmlessly!</span>`);
-    if (user instanceof Living) slip(user, 60, this, GALOSHES_DONT_HELP);
+    if (user instanceof Living) slip(user, 6000, this, GALOSHES_DONT_HELP);
     return SuicideDamage.Shame;
   }
   override attack(target: Mob, user: Mob) {
     if (user.playerOnHelpIntent) return;
     const r = super.attack(target, user);
-    if (this.active) slip(target, 60, this, GALOSHES_DONT_HELP);
+    if (this.active) slip(target, 6000, this, GALOSHES_DONT_HELP);
     return r;
   }
   /** throw_impact(): lit, it slips whoever it hits */
   override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
     const caught = super.throwImpact(hit, TT);
-    if (this.active && hit instanceof Living) slip(hit, 60, this, GALOSHES_DONT_HELP);
+    if (this.active && hit instanceof Living) slip(hit, 6000, this, GALOSHES_DONT_HELP);
     return caught;
   }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof BananiumSword && world.time > this.nextTromboneAllowed) {
-      this.nextTromboneAllowed = world.time + 50;
+      this.nextTromboneAllowed = world.time + 5000;
       user.toChat("You slap the two swords together. Sadly, they do not seem to fit.");
       this.playSound("sound/misc/sadtrombone.ogg", 50, false);
       return true;
@@ -121,7 +121,7 @@ export class BananiumShield extends EnergyShield {
   override type = "/obj/item/shield/energy/bananium";
   override initialize() {
     super.initialize();
-    makeSlippery(this, 60, GALOSHES_DONT_HELP);
+    makeSlippery(this, 6000, GALOSHES_DONT_HELP);
     setSlipperyEnabled(this, false);
     this.onForce = 0;
     this.onThrowforce = 0;
@@ -139,9 +139,9 @@ export class BananiumShield extends EnergyShield {
   override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
     if (!this.active) return super.throwImpact(hit, TT);
     const caught = hit.hitby(this, false, false, false, TT);
-    if (hit instanceof Carbon && !caught) slip(hit, 60, this, GALOSHES_DONT_HELP);
+    if (hit instanceof Carbon && !caught) slip(hit, 6000, this, GALOSHES_DONT_HELP);
     const thrower = this.thrownBy;
-    if (thrower && !caught) this.addTimer(() => this.throwAt(thrower, this.throwRange + 2, this.throwSpeed, null, true), 1);
+    if (thrower && !caught) this.addTimer(() => this.throwAt(thrower, this.throwRange + 2, this.throwSpeed, null, true), 100);
     return false;
   }
 }
@@ -150,7 +150,7 @@ registerType("/obj/item/shield/energy/bananium", BananiumShield);
 // ---- the bombanana peel: slippery, and it's a minibomb ----
 export class BombananaPeel extends GrownItem {
   override type = "/obj/item/grown/bananapeel/bombanana";
-  detTime = 50;
+  detTime = 5000;
   /** Whether the minibomb inside has gone off already */
   private bombSpent = false;
   /** suicide_act(): the minibomb inside primes with no delay */
@@ -210,14 +210,14 @@ export class BananaShoes extends ClownShoes {
       this.maxRecharge = 3000;
       this.rechargeRate = 34;
       this.bananium = this.maxRecharge;
-      this.addTimer(() => this.recharge(), 20);
+      this.addTimer(() => this.recharge(), 2000);
     }
     if (this.alwaysNoslip) this.clothingFlags |= 16;
     this.updateIcon();
   }
   recharge() {
     if (this.destroyed) return;
-    this.addTimer(() => this.recharge(), 20);
+    this.addTimer(() => this.recharge(), 2000);
     if (this.bananium < this.maxRecharge) this.bananium += Math.min(this.rechargeRate, this.maxRecharge - this.bananium);
   }
   override updateIconState() {

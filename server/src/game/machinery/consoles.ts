@@ -526,7 +526,7 @@ export class SecurityRecordsConsole extends RecordsConsole implements UIHost {
     dataCore.securityPrintCount++;
     const count = dataCore.securityPrintCount;
     this.playSound("sound/items/poster_being_created.ogg", 100, true);
-    await this.sleep(30);
+    await this.sleep(3000);
     let info = `<CENTER><B>Security Record - (SR-${count})</B></CENTER><BR>${this.generalPrintout()}`;
     let name: string;
     if (this.active2 && dataCore.security.includes(this.active2)) {
@@ -572,7 +572,7 @@ export class SecurityRecordsConsole extends RecordsConsole implements UIHost {
     if (!info) return;
     this.playSound("sound/items/poster_being_created.ogg", 100, true);
     this.printing = true;
-    await this.sleep(30);
+    await this.sleep(3000);
     // Make sure the record still exists
     if (this.active1 && dataCore.general.includes(this.active1)) {
       const photo = photoOf(this.active1, "photo_front");
@@ -600,7 +600,7 @@ export class SecurityRecordsConsole extends RecordsConsole implements UIHost {
   private async printPhoto(picture: Picture | null, personName: string) {
     if (this.printing) return;
     this.printing = true;
-    await this.sleep(20);
+    await this.sleep(2000);
     const P = world.spawn<Photo>("/obj/item/photo", this.getTurf());
     if (picture) P.setPicture({ ...picture, name: personName, desc: `The photo on file for ${personName}.`, caption: "" }, true, true);
     P.pixelX = rand(-10, 10);
@@ -608,8 +608,8 @@ export class SecurityRecordsConsole extends RecordsConsole implements UIHost {
     this.printing = false;
   }
 
-  private sleep(ds: number) {
-    return new Promise<void>((resolve) => this.addTimer(resolve, ds));
+  private sleep(ms: number) {
+    return new Promise<void>((resolve) => this.addTimer(resolve, ms));
   }
 
   /** "Edit Field": false when a prompt's answer is refused */
@@ -1188,7 +1188,7 @@ export class MedicalRecordsConsole extends RecordsConsole implements UIHost {
     dataCore.medicalPrintCount++;
     const count = dataCore.medicalPrintCount;
     this.playSound("sound/items/poster_being_created.ogg", 100, true);
-    await new Promise<void>((resolve) => this.addTimer(resolve, 30));
+    await new Promise<void>((resolve) => this.addTimer(resolve, 3000));
     let info = `<CENTER><B>Medical Record - (MR-${count})</B></CENTER><BR>${this.generalPrintout()}`;
     let name: string;
     if (this.active2 && dataCore.medical.includes(this.active2)) {

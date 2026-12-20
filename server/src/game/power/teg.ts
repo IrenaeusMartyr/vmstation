@@ -185,7 +185,7 @@ export class Teg extends PowerMachine {
     this.addTimer(() => {
       this.findCircs();
       this.updateIcon();
-    }, 1);
+    }, 100);
   }
   /** find_circs(): one either side, facing in */
   findCircs() {

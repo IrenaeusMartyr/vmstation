@@ -20,7 +20,7 @@ import { ACCESS } from "../../access";
 import { log, LogCategory } from "../../../log";
 import { pick, prob } from "../../util";
 
-/** AmountParalyzed() and IsStun(), in deciseconds */
+/** AmountParalyzed() and IsStun(), in milliseconds */
 const amountParalyzed = (L: Living) => Math.max(0, (L.paralyzedUntil - world.time));
 const isStun = (L: Living) => L.stunnedUntil > world.time;
 
@@ -54,7 +54,7 @@ export class ED209 extends Bot {
   override pathImageColor = "#FF0000";
 
   lastfired = 0;
-  shotDelay = 15;
+  shotDelay = 1500;
   /** "" for the real thing, "b" or "r" for the lasertag editions */
   lasercolor = "";
   /** It won't search for, shoot at or chase targets (a tagged lasertag bot) */
@@ -88,12 +88,12 @@ export class ED209 extends Bot {
     pendingName = pendingLasercolor = "";
     this.iconState = `${this.lasercolor}ed209${this.on ? 1 : 0}`;
     this.setWeapon();
-    // The detective's access and the lasertag setup come three deciseconds later
+    // The detective's access and the lasertag setup come 300 ms later
     this.addTimer(() => {
       this.addJobAccess("Detective");
       if (this.lasercolor) {
         // Longer shot delay because JESUS CHRIST
-        this.shotDelay = 6;
+        this.shotDelay = 600;
         // Don't actively target people set to arrest, and don't even try to cuff
         this.checkRecords = false;
         this.arrestType = true;
@@ -102,7 +102,7 @@ export class ED209 extends Bot {
         if (this.lasercolor === "b" && this.name === "ED-209 Security Robot") this.name = pick(["BLUE BALLER", "SANIC", "BLUE KILLDEATH MURDERBOT"]);
         if (this.lasercolor === "r" && this.name === "ED-209 Security Robot") this.name = pick(["RED RAMPAGE", "RED ROVER", "RED KILLDEATH MURDERBOT"]);
       }
-    }, 3);
+    }, 300);
   }
 
   override baseIconState() {
@@ -231,7 +231,7 @@ export class ED209 extends Bot {
         this.addTimer(() => {
           this.disabled = false;
           this.iconState = `${this.lasercolor}ed2091`;
-        }, 100);
+        }, 10000);
         return BulletAct.Hit;
       }
       if (P.isType("/obj/item/projectile/beam/laser") || P.isType("/obj/item/projectile/bullet")) {
@@ -285,13 +285,13 @@ export class ED209 extends Bot {
             return true;
           }
           const olddist = this.dist(T);
-          this.walkTo(T, 1, 4);
+          this.walkTo(T, 1, 200);
           if (this.dist(T) >= olddist) this.frustration++;
           else this.frustration = 0;
         } else this.backToIdle();
         break;
       case BotMode.PrepArrest:
-        if (!target || !this.adjacent(target) || !target.loc?.isTurf() || amountParalyzed(target) < 40) {
+        if (!target || !this.adjacent(target) || !target.loc?.isTurf() || amountParalyzed(target) < 4000) {
           this.backToHunt();
           return true;
         }
@@ -320,7 +320,7 @@ export class ED209 extends Bot {
           this.backToIdle();
           return true;
         }
-        if (!this.adjacent(target) || !target.loc?.isTurf() || (target.loc !== this.targetLastloc && amountParalyzed(target) < 40)) {
+        if (!this.adjacent(target) || !target.loc?.isTurf() || (target.loc !== this.targetLastloc && amountParalyzed(target) < 4000)) {
           this.backToHunt();
           return true;
         }
@@ -366,7 +366,7 @@ export class ED209 extends Bot {
     const criteria = this.judgementCriteria();
     for (const C of world.mobsInView(this, 7)) {
       if (!(C instanceof Carbon) || C.stat || C.handcuffed) continue;
-      if (C.name === this.oldtargetName && world.time < this.lastFound + 100) continue;
+      if (C.name === this.oldtargetName && world.time < this.lastFound + 10000) continue;
       this.threatlevel = assessThreat(C, criteria, this.lasercolor, checkForWeapons);
       if (!this.threatlevel || this.threatlevel < 4) continue;
       this.target = C;
@@ -478,9 +478,9 @@ export class ED209 extends Bot {
   stunAttack(C: Carbon) {
     this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
     this.iconState = `${this.lasercolor}ed209-c`;
-    this.addTimer(() => (this.iconState = `${this.lasercolor}ed209${this.on ? 1 : 0}`), 2);
+    this.addTimer(() => (this.iconState = `${this.lasercolor}ed209${this.on ? 1 : 0}`), 200);
     let threat = 5;
-    C.paralyze(100);
+    C.paralyze(10000);
     C.stuttering = 5;
     if (C instanceof Human) threat = assessThreat(C, this.judgementCriteria(), "", checkForWeapons);
     log(LogCategory.Attack, `${this.name} stunned ${C.userkey ?? "npc"}/${C.name}`);
@@ -500,7 +500,7 @@ export class ED209 extends Bot {
         applyZipties(C);
         this.backToIdle();
       }
-    }, 60);
+    }, 6000);
   }
 
   /** check_nap_violations(): false if the target can't pay for their arrest or detention */

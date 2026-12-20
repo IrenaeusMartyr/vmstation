@@ -65,9 +65,9 @@ export class Movable extends Atom {
   anchored = false;
   /** speech_span: the span this always talks in */
   speechSpan: string | null = null;
-  /** Deciseconds between steps. Mobs set this from their speed */
-  moveDelay = 1;
-  /** Last time (ms) we moved, used for glide timing */
+  /** Milliseconds between steps. Mobs set this from their speed */
+  moveDelay = 100;
+  /** world.time (ms) we last moved, used for glide timing */
   lastMoveTime = 0;
   /** How long the client should take to slide us to the new tile (ms). 0 = teleport */
   glideMs = 0;
@@ -119,12 +119,12 @@ export class Movable extends Atom {
   /** pass_flags: what kind of stuff we can slip through (tables, glass, grilles) */
   passFlags = 0;
   // Space drift (atoms_movable.dm inertia vars): the direction it keeps moving in, where it was when it last
-  // drifted, whether it is drifting right now, and when it drifts next (every inertia_move_delay deciseconds)
+  // drifted, whether it is drifting right now, and when it drifts next (every inertia_move_delay milliseconds)
   inertiaDir = 0;
   inertiaLastLoc: Atom | null = null;
   inertiaMoving = false;
   inertiaNextMove = 0;
-  inertiaMoveDelay = 5;
+  inertiaMoveDelay = 500;
   /** weight-ish for throwing, items override */
   throwSpeed = 2;
   throwRange = 7;
@@ -275,7 +275,10 @@ export class Movable extends Atom {
   // ---- BYOND's walk procs: one movement loop per movable, a new walk replacing the last. Like BYOND's step procs,
   // they move anchored things too ----
   private walkToken = 0;
-  /** walk(Ref, Dir, Lag): a step in a direction every Lag ticks; a Dir of 0 stops any walk */
+  /**
+   * walk(Ref, Dir, Lag): a step in a direction every `lag` milliseconds (at least a tick); a Dir of 0 stops any walk.
+   * The original's Lag counts ticks, so a Lag of 4 is a lag of 200 here
+   */
   walk(dir: number, lag = 0) {
     this.walkLoop(dir ? () => void this.step(dir, true) : null, lag);
   }
@@ -291,22 +294,22 @@ export class Movable extends Atom {
   walkTowards(target: Atom | null, lag = 0) {
     this.walkLoop(target ? () => (target.destroyed ? false : void this.stepTowards(target)) : null, lag);
   }
-  /** walk_rand(Ref, Lag): a random step every Lag ticks */
+  /** walk_rand(Ref, Lag): a random step every `lag` milliseconds */
   walkRand(lag = 0) {
     this.walkLoop(() => void this.stepRand(), lag);
   }
-  /** The loop behind the walk procs: `move` runs every lag ticks until it returns false or another walk starts */
+  /** The loop behind the walk procs: `move` runs every `lag` milliseconds until it returns false or another walk starts */
   private walkLoop(move: (() => boolean | void) | null, lag: number) {
     const token = ++this.walkToken;
     if (!move) return;
     const tick = () => {
       if (token !== this.walkToken || this.destroyed) return;
       // Gliding across the time until the next step, as BYOND does for walking movables
-      this.glideMs = Math.max(TICK_LAG, lag * TICK_LAG) * 100;
+      this.glideMs = Math.max(TICK_LAG, lag);
       if (move() === false) return;
-      this.addTimer(tick, lag * TICK_LAG);
+      this.addTimer(tick, lag);
     };
-    this.addTimer(tick, lag * TICK_LAG);
+    this.addTimer(tick, lag);
   }
   /** step_to(Ref, Trg, Min): a step toward the target unless already within Min, around an obstacle if need be */
   stepTo(target: Atom, min = 0): boolean {
@@ -722,8 +725,8 @@ export class Movable extends Atom {
     const T = thrower as (Atom & { lastMove?: number; client?: unknown; nextStep?: number; movementDelay?(): number }) | null;
     if (T?.lastMove && T.client && (T.nextStep ?? 0) >= world.time + TICK_LAG * 2) {
       let userMomentum = T.movementDelay?.() || TICK_LAG;
-      // From deciseconds per tile to tiles per decisecond, as throw_at uses
-      userMomentum = 1 / userMomentum;
+      // From milliseconds per tile to the throw speed's tiles per THROW_SPEED_MS
+      userMomentum = THROW_SPEED_MS / userMomentum;
       if (dirTo(T.x, T.y, target.x, target.y) & this.lastMove) {
         // Moving towards the target: the full momentum
       } else if (dirTo(target.x, target.y, T.x, T.y) & this.lastMove) {
@@ -871,6 +874,11 @@ export class Movable extends Atom {
 
 /** SSthrowing's wait, in ticks */
 const THROWING_WAIT = 1;
+/**
+ * A throw speed counts tiles per this many milliseconds: the original's throw_speed is tiles per decisecond, and the
+ * game's throw speeds keep their numbers
+ */
+export const THROW_SPEED_MS = 100;
 /** MAX_THROWING_DIST: five z-levels on the default width */
 const MAX_THROWING_DIST = 1280;
 /** MAX_TICKS_TO_MAKE_UP: how many missed ticks a throw catches up on at once */
@@ -946,7 +954,7 @@ export class ThrownThing {
     // Catches anything that moved onto its tile while it waited
     if (this.distTravelled && this.hitcheck()) return void this.finalize();
     this.lastMove = world.time;
-    let tilesToMove = Math.ceil(Math.min((world.time + TICK_LAG - this.startTime + this.delayedTime) * this.speed - (this.distTravelled ? this.distTravelled : -1), this.speed * MAX_TICKS_TO_MAKE_UP) * (TICK_LAG * THROWING_WAIT));
+    let tilesToMove = Math.ceil(Math.min(((world.time + TICK_LAG - this.startTime + this.delayedTime) / THROW_SPEED_MS) * this.speed - (this.distTravelled ? this.distTravelled : -1), this.speed * MAX_TICKS_TO_MAKE_UP) * ((TICK_LAG * THROWING_WAIT) / THROW_SPEED_MS));
     while (tilesToMove-- > 0) {
       const here = AM.loc as Turf;
       if ((this.distTravelled >= this.maxrange || here === this.targetTurf) && Atom.gravityCheck(AM)) return void this.finalize();

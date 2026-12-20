@@ -52,7 +52,7 @@ export function slip(m: Mob, knockdown: number, source: Atom | null, lube = 0, p
     m.knockdown(knockdown);
     if (paralyze) m.paralyze(paralyze);
     m.stopPulling();
-  } else m.knockdown(20);
+  } else m.knockdown(2000);
   if (buckled) {
     buckled.unbuckleMob(m);
     lube |= SLIDE_ICE;
@@ -108,7 +108,7 @@ world.events.on("atomSpawned", (a: Atom) => {
   // material/bananium on_applied(): anything made of it
   const mats = (a as Atom & { materials?: Record<string, number> }).materials;
   const amount = mats ? Number(mats[BANANIUM] ?? mats.bananium ?? 0) : 0;
-  if (amount > 0) makeSlippery(a, Math.min(amount / 10, 80));
+  if (amount > 0) makeSlippery(a, Math.min(amount * 10, 8000));
 });
 
 /** clown PDA AfterSlip(): honk charges for the clown cartridge, unless it's the owner falling over */

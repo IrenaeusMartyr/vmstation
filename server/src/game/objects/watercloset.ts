@@ -105,7 +105,7 @@ export class Toilet extends Structure {
   private async giveSwirlie(GM: Living, user: Living) {
     GM.visibleMessage(`<span class='danger'>${e(user.name)} starts to give ${e(GM.name)} a swirlie!</span>`, `<span class='userdanger'>${e(user.name)} starts to give you a swirlie...</span>`);
     this.swirlie = GM;
-    const done = await user.doAfter(30, this);
+    const done = await user.doAfter(3000, this);
     this.swirlie = null;
     if (!done || GM.destroyed) return;
     GM.visibleMessage(`<span class='danger'>${e(user.name)} gives ${e(GM.name)} a swirlie!</span>`, `<span class='userdanger'>${e(user.name)} gives you a swirlie!</span>`, "<span class='italics'>You hear a toilet flushing.</span>");
@@ -117,7 +117,7 @@ export class Toilet extends Structure {
     if (I.isTool("crowbar")) {
       user.toChat(`<span class='notice'>You start to ${this.cistern ? "replace the lid on the cistern" : "lift the lid off the cistern"}...</span>`);
       this.playSound("sound/effects/stonedoor_openclose.ogg", 50, true);
-      if (await I.useTool(this, user, 30, 0)) {
+      if (await I.useTool(this, user, 3000, 0)) {
         user.visibleMessage(`${e(user.name)} ${this.cistern ? "replaces the lid on the cistern" : "lifts the lid off the cistern"}!`, `<span class='notice'>You ${this.cistern ? "replace the lid on the cistern" : "lift the lid off the cistern"}!</span>`, "<span class='italics'>You hear grinding porcelain.</span>");
         this.cistern = !this.cistern;
         this.updateIcon();
@@ -151,7 +151,7 @@ export class UrinalCake extends Snack {
   override attackSelf(user: Mob) {
     user.visibleMessage(`<span class='notice'>${e(user.name)} squishes ${the(this)}!</span>`, `<span class='notice'>You squish ${the(this)}.</span>`, "<i>You hear a squish.</i>");
     this.iconState = "urinalcake_squish";
-    this.addTimer(() => (this.iconState = "urinalcake"), 8);
+    this.addTimer(() => (this.iconState = "urinalcake"), 800);
   }
 }
 registerType("/obj/item/reagent_containers/food/snacks/urinalcake", UrinalCake);
@@ -208,7 +208,7 @@ export class Urinal extends Structure {
   override async screwdriverAct(user: Mob, I: Item) {
     user.toChat(`<span class='notice'>You start to ${this.exposed ? "screw the cap back into place" : "unscrew the cap to the drain protector"}...</span>`);
     this.playSound("sound/effects/stonedoor_openclose.ogg", 50, true);
-    if (await I.useTool(this, user, 20, 0)) {
+    if (await I.useTool(this, user, 2000, 0)) {
       user.visibleMessage(`${e(user.name)} ${this.exposed ? "screws the cap back into place" : "unscrew the cap to the drain protector"}!`, `<span class='notice'>You ${this.exposed ? "screw the cap back into place" : "unscrew the cap on the drain"}!</span>`, "<span class='italics'>You hear metal and squishing noises.</span>");
       this.exposed = !this.exposed;
     }
@@ -242,7 +242,7 @@ export class Sink extends Structure {
     const part = face ? "face" : "hands";
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts washing ${pTheir(user)} ${part}...</span>`, `<span class='notice'>You start washing your ${part}...</span>`);
     this.busy = true;
-    const done = await user.doAfter(40, this);
+    const done = await user.doAfter(4000, this);
     this.busy = false;
     if (!done) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)} washes ${pTheir(user)} ${part} using ${the(this)}.</span>`, `<span class='notice'>You wash your ${part} using ${the(this)}.</span>`);
@@ -302,7 +302,7 @@ export class Sink extends Structure {
   private async washItem(O: Item, user: Mob): Promise<boolean> {
     user.toChat(`<span class='notice'>You start washing ${the(O)}...</span>`);
     this.busy = true;
-    const done = await user.doAfter(40, this);
+    const done = await user.doAfter(4000, this);
     this.busy = false;
     if (!done || O.destroyed) return true;
     world.events.emit("cleanAct", O, CLEAN_STRENGTH_BLOOD);
@@ -338,7 +338,7 @@ export class Puddle extends Sink {
   }
   /** The splash lasts until whoever is washing has finished */
   private async settle() {
-    while (this.busy && !this.destroyed) await new Promise<void>((done) => this.addTimer(done, 5));
+    while (this.busy && !this.destroyed) await new Promise<void>((done) => this.addTimer(done, 500));
     this.iconState = "puddle";
   }
   override deconstruct(_disassembled = true) {
@@ -401,7 +401,7 @@ export class Shower extends Machinery {
     } else {
       this.soundloop?.stop();
       const T = this.loc;
-      if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 50, 10);
+      if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 5000, 1000);
     }
     return true;
   }
@@ -413,7 +413,7 @@ export class Shower extends Machinery {
 
   override async wrenchAct(user: Mob, I: Item) {
     user.toChat(`<span class='notice'>You begin to adjust the temperature valve with ${the(I)}...</span>`);
-    if (await I.useTool(this, user, 50, 0)) {
+    if (await I.useTool(this, user, 5000, 0)) {
       this.currentTemperature = NEXT_TEMPERATURE[this.currentTemperature];
       user.visibleMessage(`<span class='notice'>${e(user.name)} adjusts the shower with ${the(I)}.</span>`, `<span class='notice'>You adjust the shower with ${the(I)} to ${this.currentTemperature} temperature.</span>`);
       log(LogCategory.Attack, `${user.userkey ?? user.name} has wrenched a shower at ${this.x},${this.y},${this.z} to ${this.currentTemperature}.`);
@@ -439,11 +439,11 @@ export class Shower extends Machinery {
     if (!mist && steaming()) {
       this.addTimer(() => {
         if (!this.findMist() && steaming() && this.loc) world.spawn("/obj/effect/mist", this.loc);
-      }, 50);
+      }, 5000);
     } else if (mist && !steaming()) {
       this.addTimer(() => {
         if (!steaming()) this.findMist()?.qdel();
-      }, 250);
+      }, 25000);
     }
   }
 

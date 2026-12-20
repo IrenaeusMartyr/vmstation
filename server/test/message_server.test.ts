@@ -50,7 +50,7 @@ test("message server and monitor", async () => {
   server.updatePower();
   answers.push("anyone?");
   // a PDA sends one message a second
-  await passTime(10);
+  await passTime(1000);
   await a.createMessage(user, b);
   assert.ok(!b.tnote.includes("anyone?"), "not delivered without the server");
   assert.ok(told.some((m) => m.includes("ERROR: Server isn't responding.")));
@@ -59,9 +59,9 @@ test("message server and monitor", async () => {
 
   // A plain messaging server calibrates for fifteen minutes, and logs nothing until it's done
   const fresh = world.spawn<any>("/obj/machinery/telecomms/message_server", floor);
-  assert.equal(fresh.calibrating, world.time + 9000);
+  assert.equal(fresh.calibrating, world.time + 900000);
   assert.match(fresh.pdaMsgs[0].message, /System calibration started/);
-  world.time += 9000;
+  world.time += 900000;
   fresh.process(2);
   assert.equal(fresh.calibrating, 0);
   assert.equal(fresh.pdaMsgs[1].message, "This is an automated message. The messaging system is functioning correctly.");

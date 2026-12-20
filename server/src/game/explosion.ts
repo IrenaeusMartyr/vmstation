@@ -42,7 +42,7 @@ const BOMBCAP_MULTIPLIERS: Record<string, number> = { mining: 2, reebe: 0.5 };
 /** /datum/effect_system/explosion: the fireball, a spray of burning particles, and maybe smoke */
 function explosionEffect(location: Turf, smoke: boolean) {
   const E = world.spawn("/obj/effect/explosion", location);
-  E.addTimer(() => E.qdel(), 10);
+  E.addTimer(() => E.qdel(), 1000);
   for (let i = 1; i <= 10; i++) {
     const P = world.spawn("/obj/effect/particle_effect/expl_particles", location) as Atom & { step?(d: number): boolean };
     const direct = pick([1, 2, 4, 8, 5, 6, 9, 10]);
@@ -52,11 +52,11 @@ function explosionEffect(location: Turf, smoke: boolean) {
       if (P.destroyed) return;
       if (j++ >= stepsAmt) return P.qdel();
       P.step?.(direct);
-      P.addTimer(tick, 1);
+      P.addTimer(tick, 100);
     };
     tick();
   }
-  if (smoke) globalProc.addTimer(() => new SmokeSpread().setUp(2, location).start(), 5);
+  if (smoke) globalProc.addTimer(() => new SmokeSpread().setUp(2, location).start(), 500);
 }
 
 /** spiral_range_turfs(): every turf within a square range, nearest rings first */

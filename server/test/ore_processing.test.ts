@@ -73,7 +73,7 @@ test("ore processing line", async () => {
   furnace.qdel();
   // With no furnace beside it the console goes
   const lonely = world.spawn<any>("/obj/machinery/mineral/processing_unit_console", at(-1, 0));
-  await passTime(0.5);
+  await passTime(50);
   const { Master } = await import("../src/controllers/master");
   for (let i = 0; i < 5; i++) Master.tick();
   assert.ok(lonely.destroyed);

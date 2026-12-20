@@ -7,9 +7,9 @@ import { messageAdmins } from "../game/announce";
 import { log, LogCategory } from "../log";
 import type { Player } from "./player";
 
-/** world.time is in deciseconds */
-const SECOND = 10;
-const MINUTE = 600;
+/** world.time is in milliseconds */
+const SECOND = 1000;
+const MINUTE = 60000;
 
 interface Clicks {
   minute: number;

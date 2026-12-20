@@ -124,7 +124,7 @@ export class GeigerCounter extends Item {
     if (!this.emagged) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} scans ${e(target.name)} with ${e(this.name)}.</span>`, `<span class='notice'>You scan ${e(target.name)}'s radiation levels with ${e(this.name)}...</span>`);
       // Let's not have spamming GetAllContents
-      this.addTimer(() => this.scan(target, user), 20, TimerFlag.Unique, `scan_${target.id}_${user.id}`);
+      this.addTimer(() => this.scan(target, user), 2000, TimerFlag.Unique, `scan_${target.id}_${user.id}`);
       return;
     }
     user.visibleMessage(`<span class='notice'>${e(user.name)} scans ${e(target.name)} with ${e(this.name)}.</span>`, `<span class='danger'>You project ${e(this.name)}'s stored radiation into ${e(target.name)}!</span>`);
@@ -149,7 +149,7 @@ export class GeigerCounter extends Item {
     if (!this.emagged) return false;
     if (this.scanning) return user.toChat(`<span class='warning'>Turn off ${e(this.name)} before you perform this action!</span>`), true;
     user.visibleMessage(`<span class='notice'>${e(user.name)} unscrews ${e(this.name)}'s maintenance panel and begins fiddling with its innards...</span>`, `<span class='notice'>You begin resetting ${e(this.name)}...</span>`);
-    if (!(await tool.useTool(this, user, 40, 50))) return true;
+    if (!(await tool.useTool(this, user, 4000, 50))) return true;
     user.visibleMessage(`<span class='notice'>${e(user.name)} refastens ${e(this.name)}'s maintenance panel!</span>`, `<span class='notice'>You reset ${e(this.name)} to its factory settings!</span>`);
     this.emagged = false;
     this.radiationCount = 0;

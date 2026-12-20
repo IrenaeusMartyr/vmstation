@@ -113,7 +113,7 @@ export class TkGrab extends Item {
       const T = target.getTurf();
       if (T) this.focus.throwAt(T, 10, 1, user);
     }
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     this.updateIcon();
   }
   /** attack(): it doesn't hit anyone itself */

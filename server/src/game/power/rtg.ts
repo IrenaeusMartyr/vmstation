@@ -71,7 +71,7 @@ export class VoidCore extends Rtg {
     teslaZap(this, 5, this.powerGen * 0.05);
     const t = this.getTurf();
     // A global timer, so the blast still comes if the core itself is destroyed first
-    globalProc.addTimer(() => explosion(t, 2, 3, 4, 8), 100);
+    globalProc.addTimer(() => explosion(t, 2, 3, 4, 8), 10000);
   }
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);

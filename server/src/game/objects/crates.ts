@@ -142,7 +142,7 @@ export class TrashBin extends Crate {
     this.addTimer(() => {
       this.playSound(this.closeSound, 15, true, -3);
       this.updateIcon();
-    }, 13);
+    }, 1300);
   }
 }
 registerType("/obj/structure/closet/crate/bin", TrashBin);

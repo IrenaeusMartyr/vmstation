@@ -69,7 +69,7 @@ test("check antagonists", async () => {
   const mode = GM.pickMode("revolution") as any;
   SSticker.mode = mode;
   SSticker.phase = "playing" as any;
-  SSticker.roundStartTime = world.time - 1250;
+  SSticker.roundStartTime = world.time - 125000;
 
   // A traitor, a changeling, a devil, a revolution with a captain to overthrow, and a nuclear team
   const traitor = makeTraitor(human("Tom Traitor"))!;

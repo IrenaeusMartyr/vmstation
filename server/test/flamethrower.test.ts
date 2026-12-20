@@ -68,7 +68,7 @@ test("flamethrower", async () => {
   const before = tank.air.get("plasma");
   user.activeHand = user.held.indexOf(F);
   F.afterAttack(target, user, false);
-  await passTime(6);
+  await passTime(600);
   assert.ok(tank.air.get("plasma") < before * 0.9, "plasma spent along the line");
   const step1 = here.getStep(4);
   assert.ok(step1.air?.get?.("plasma") > 0 || step1.contents.some((a: any) => a.isType("/obj/effect/hotspot")), "set alight");

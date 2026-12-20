@@ -19,7 +19,7 @@ export class TrailFollow {
   active = false;
   destroyed = false;
   autoProcess = true;
-  qdelInTime = 10;
+  qdelInTime = 1000;
   fadetype = "ion_fade";
   fade = true;
   nogravRequired = false;
@@ -82,7 +82,7 @@ export class TrailFollow {
 export class IonTrail extends TrailFollow {
   protected override effectType = "/obj/effect/particle_effect/ion_trails";
   override nogravRequired = true;
-  override qdelInTime = 20;
+  override qdelInTime = 2000;
 }
 
 /** /datum/effect_system/trail_follow/ion/flight: drawn by the flight pack, facing the way its wearer does */

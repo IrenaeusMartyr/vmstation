@@ -504,8 +504,8 @@
    "verbSay": "rattles",
    "shaking": false,
    "onCooldown": false,
-   "shakeTime": 50,
-   "cooldownTime": 100
+   "shakeTime": 5000,
+   "cooldownTime": 10000
   },
   "parent": "/obj/item/toy"
  },
@@ -518,8 +518,8 @@
  },
  "/obj/item/toy/eightball/haunted": {
   "vars": {
-   "shakeTime": 150,
-   "cooldownTime": 1800,
+   "shakeTime": 15000,
+   "cooldownTime": 180000,
    "flags1": 8
   },
   "parent": "/obj/item/toy/eightball"
@@ -978,7 +978,7 @@
    "icon": "icons/obj/toy.dmi",
    "iconState": "ripleytoy",
    "timer": 0,
-   "cooldown": 30,
+   "cooldown": 3000,
    "quiet": 0
   },
   "parent": "/obj/item/toy"
@@ -1174,7 +1174,7 @@
     "Mathematics class is of variable difficulty!"
    ],
    "span": "danger",
-   "rechargeTime": 30,
+   "rechargeTime": 3000,
    "chattering": false
   },
   "parent": "/obj/item/toy"
@@ -1196,7 +1196,7 @@
    "lefthandFile": "icons/mob/inhands/misc/books_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/misc/books_righthand.dmi",
    "wClass": 2,
-   "rechargeTime": 60
+   "rechargeTime": 6000
   },
   "parent": "/obj/item/toy/talking"
  },

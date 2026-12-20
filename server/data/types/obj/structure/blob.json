@@ -69,7 +69,7 @@
    "naut": null,
    "maxSpores": 3,
    "sporeDelay": 0,
-   "sporeCooldown": 80
+   "sporeCooldown": 8000
   },
   "parent": "/obj/structure/blob"
  },

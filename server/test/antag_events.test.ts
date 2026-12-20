@@ -52,7 +52,7 @@ test("antag events and cinematics", async () => {
   SSevents.trigger("operative");
   processRunningEvents();
   // nobody answers the thirty second ghost poll
-  await passTime(310);
+  await passTime(31000);
   assert.ok(adminChat.some((m) => m.includes("lone operative cannot be spawned due to lack of players signing up.")), "not enough players");
   (world.players as Set<any>).delete(admin);
 

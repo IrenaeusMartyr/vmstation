@@ -241,7 +241,7 @@ export class Donut extends Snack {
   }
   /** Sec officers always love donuts */
   override checkLiked(fraction: number, M: Mob) {
-    if (this.lastCheckTime + 50 < world.time && M.isType("/mob/living/carbon/human")) {
+    if (this.lastCheckTime + 5000 < world.time && M.isType("/mob/living/carbon/human")) {
       const H = M as Carbon;
       if (H.mind && mindOf(H).traits.has(Trait.LawEnforcementMetabolism) && !H.hasTrait(Trait.Ageusia)) {
         H.toChat("<span class='notice'>I love this taste!</span>");

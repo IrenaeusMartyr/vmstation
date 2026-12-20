@@ -39,17 +39,17 @@ export interface ClickIntercept {
 /** ABOVE_HUD_LAYER: what is held, worn or in an open bag is drawn over the hud */
 export const ABOVE_HUD_LAYER = 20;
 /** CLICK_CD_MELEE: the delay after hitting something */
-export const CLICK_CD_MELEE = 8;
+export const CLICK_CD_MELEE = 800;
 /** CLICK_CD_HANDCUFFED: everything is slow in cuffs */
-export const CLICK_CD_HANDCUFFED = 10;
+export const CLICK_CD_HANDCUFFED = 1000;
 /** CLICK_CD_RANGE */
-export const CLICK_CD_RANGE = 4;
+export const CLICK_CD_RANGE = 400;
 /** CLICK_CD_BREAKOUT: after starting to break out of restraints */
-export const CLICK_CD_BREAKOUT = 100;
+export const CLICK_CD_BREAKOUT = 10000;
 /** CLICK_CD_RESIST: after resisting */
-export const CLICK_CD_RESIST = 20;
+export const CLICK_CD_RESIST = 2000;
 /** CLICK_CD_CLICK_ABILITY: after a ranged ability takes a click */
-export const CLICK_CD_CLICK_ABILITY = 6;
+export const CLICK_CD_CLICK_ABILITY = 600;
 
 /** How alive a mob is. Same numbers as the original stat defines */
 /** The sight flags */
@@ -329,8 +329,8 @@ export class Mob extends Movable {
   // ---- clicking ----
   /** next_move_modifier: multiplies click delays (DNA vault arm muscles halve them) */
   nextMoveModifier = 1;
-  changeNextMove(deciseconds: number) {
-    this.nextMove = world.time + deciseconds * this.nextMoveModifier;
+  changeNextMove(ms: number) {
+    this.nextMove = world.time + ms * this.nextMoveModifier;
   }
 
   canClick() {
@@ -433,7 +433,7 @@ export class Mob extends Movable {
     if (this.notransform) return;
     const O = this.controlObject;
     if (!O) return this.relayMove(dir);
-    this.nextStep = world.time + 0.5;
+    this.nextStep = world.time + 50;
     if (!this.loc || !dir) return;
     if (O.density) {
       O.step(dir);
@@ -447,12 +447,12 @@ export class Mob extends Movable {
 
   /** client/Move(): a mob that isn't living just moves; Living has the rest */
   relayMove(dir: number) {
-    this.nextStep = world.time + 0.5;
+    this.nextStep = world.time + 50;
     if (!this.loc || !dir) return;
     this.step(dir);
   }
 
-  /** deciseconds per tile */
+  /** milliseconds per tile */
   movementDelay(): number {
     return 0;
   }
@@ -477,7 +477,7 @@ export class Mob extends Movable {
   // ---- clicking (_onclick/click.dm) ----
   /** notransform: mid-transformation or cinematic; no clicks, no steps */
   notransform = false;
-  /** next_click: a world.time; one decisecond between any two clicks, over and above next_move */
+  /** next_click: a world.time; a tenth of a second between any two clicks, over and above next_move */
   nextClick = 0;
   /** click_intercept: takes every click first (a targeted spell, a turret's controls) */
   clickIntercept: ClickIntercept | null = null;
@@ -492,7 +492,7 @@ export class Mob extends Movable {
   clickOn(A: Atom, params: ClickParams) {
     const now = world.time;
     if (now <= this.nextClick) return;
-    this.nextClick = now + 1;
+    this.nextClick = now + 100;
     if (this.checkClickIntercept(params, A)) return;
     if (this.notransform) return;
     // COMSIG_MOB_CLICKON
@@ -550,7 +550,7 @@ export class Mob extends Movable {
 
   /** DblClickOn(): ignored by default; the first click of the pair already went through ClickOn() */
   dblClickOn(_A: Atom, _params: ClickParams) {}
-  /** CanMobAutoclick(): the deciseconds between the clicks of a held press, 0 for none; carbons ask the item in the active hand */
+  /** CanMobAutoclick(): the milliseconds between the clicks of a held press, 0 for none; carbons ask the item in the active hand */
   canMobAutoclick(_object: Atom, _params: Record<string, number>): number {
     return 0;
   }
@@ -678,7 +678,7 @@ export class Mob extends Movable {
     return next;
   }
 
-  /** clear_fullscreen(): faded out over the given deciseconds (on the client's time), or gone at once */
+  /** clear_fullscreen(): faded out over the given milliseconds (on the client's time), or gone at once */
   clearFullscreen(category: string, animated = 10) {
     const screen = this.screens.get(category);
     if (!screen) return;
@@ -797,9 +797,9 @@ export class Mob extends Movable {
     return this.held.includes(thing as unknown as Item);
   }
 
-  /** spin(): turn clockwise every `speed` deciseconds for `spintime` */
+  /** spin(): turn clockwise every `speed` milliseconds for `spintime` milliseconds */
   spin(spintime: number, speed: number) {
-    if (spintime < 1 || speed < 1) return;
+    if (spintime < 100 || speed < 100) return;
     const CLOCKWISE: Record<number, number> = { 1: 4, 4: 2, 2: 8, 8: 1 };
     let D = this.dir;
     const step = () => {
@@ -918,13 +918,13 @@ export class Mob extends Movable {
 
   // ---- doing things that take time ----
   /** do_after(): delayed by do_after_coefficent(); ends on moving, losing consciousness, a stun, the target moving away or a change in hand */
-  doAfter(deciseconds: number, target: Atom | null = null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean } = {}): Promise<boolean> {
-    return this.startDoAfter(DoAfterKind.After, deciseconds * this.doAfterCoefficient(), target, opts);
+  doAfter(ms: number, target: Atom | null = null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean } = {}): Promise<boolean> {
+    return this.startDoAfter(DoAfterKind.After, ms * this.doAfterCoefficient(), target, opts);
   }
 
   /** do_mob(): no delay modifier; ends on either of them moving or going, a change in hand, or being incapacitated */
-  doMob(target: Atom, deciseconds = 30, opts: { uninterruptible?: boolean; extraChecks?: () => boolean } = {}): Promise<boolean> {
-    return this.startDoAfter(DoAfterKind.Mob, deciseconds, target, { needHands: true, ignoreMove: !!opts.uninterruptible, extraChecks: opts.extraChecks, uninterruptible: opts.uninterruptible });
+  doMob(target: Atom, ms = 3000, opts: { uninterruptible?: boolean; extraChecks?: () => boolean } = {}): Promise<boolean> {
+    return this.startDoAfter(DoAfterKind.Mob, ms, target, { needHands: true, ignoreMove: !!opts.uninterruptible, extraChecks: opts.extraChecks, uninterruptible: opts.uninterruptible });
   }
 
   /** do_after_coefficent(): what a do_after's delay is multiplied by */
@@ -937,12 +937,12 @@ export class Mob extends Movable {
     return false;
   }
 
-  private startDoAfter(kind: DoAfterKind, deciseconds: number, target: Atom | null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean; uninterruptible?: boolean }): Promise<boolean> {
+  private startDoAfter(kind: DoAfterKind, ms: number, target: Atom | null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean; uninterruptible?: boolean }): Promise<boolean> {
     return new Promise((resolve) => {
       const d: DoAfter = {
         id: ++lastDoAfter,
         kind,
-        end: world.time + deciseconds,
+        end: world.time + ms,
         start: world.time,
         target,
         userLoc: this.loc,
@@ -957,7 +957,7 @@ export class Mob extends Movable {
       };
       this.doAfters.push(d);
       world.doAfters.add(this);
-      this.client?.sendProgress(target?.id ?? this.id, deciseconds * 100, d.id);
+      this.client?.sendProgress(target?.id ?? this.id, ms, d.id);
     });
   }
 
@@ -1223,7 +1223,7 @@ export interface MobAction {
   locked?: boolean;
   /** button.maptext: text over the button, such as the seconds left on a cooldown */
   maptext?: string;
-  /** A recharge under way: the deciseconds of it left and in all. A departure: the client shows it by draining the
+  /** A recharge under way: the milliseconds of it left and in all. A departure: the client shows it by draining the
    *  unavailable tint from the bottom up, where the original's button just turns back */
   cooldown?(m: Mob): { left: number; total: number } | null;
 }

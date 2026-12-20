@@ -19,7 +19,7 @@ import { NukeDisk } from "../antag/nukeops";
 import { DockStatus, ShuttleMode, Shuttle, docks, hyperspaceSound, shuttleClasses } from "./shuttle";
 import { sleep } from "../../engine/datum";
 
-const HYPERSPACE_END_TIME = 5;
+const HYPERSPACE_END_TIME = 500;
 const HAZARD_LOW_PRESSURE = 20;
 const HAZARD_HIGH_PRESSURE = 550;
 
@@ -193,7 +193,7 @@ export class ArrivalsShuttle extends Shuttle {
     this.launch(true);
     user.toChat("<span class='notice'>Calling your shuttle. One moment...</span>");
     // stoplag() until it's away
-    while ((this.mode as ShuttleMode) !== ShuttleMode.Call && !this.damaged) await sleep(1);
+    while ((this.mode as ShuttleMode) !== ShuttleMode.Call && !this.damaged) await sleep(100);
   }
 
   /** QueueAnnounce(): the arrival announcement waits until the shuttle docks */

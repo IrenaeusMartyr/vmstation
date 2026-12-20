@@ -20,8 +20,8 @@ export class MeteorMode extends GameMode {
   override requiredPlayers = 0;
   override announceSpan = "danger";
   override announceText = "A major meteor shower is bombarding the station! The crew needs to evacuate or survive the onslaught.";
-  /** meteordelay, in deciseconds */
-  private readonly meteordelay = 2000;
+  /** meteordelay, in milliseconds */
+  private readonly meteordelay = 200000;
   nometeors = false;
   private readonly rampupdelta = 5;
 
@@ -29,7 +29,7 @@ export class MeteorMode extends GameMode {
     const elapsed = (world.time - roundStartTime());
     if (this.nometeors || this.meteordelay > elapsed) return;
     let wavetype = METEORS_NORMAL;
-    const meteorminutes = (elapsed - this.meteordelay) / 10 / 60;
+    const meteorminutes = (elapsed - this.meteordelay) / 1000 / 60;
     if (prob(meteorminutes)) wavetype = METEORS_THREATENING;
     if (prob(meteorminutes / 2)) wavetype = METEORS_CATASTROPHIC;
     const rampUpFinal = Math.max(1, Math.min(10, Math.floor(meteorminutes / this.rampupdelta)));

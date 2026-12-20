@@ -47,7 +47,7 @@ test("nuclear challenge", async () => {
   // Enough of them: declared, the bonus all to the one uplink, the shuttle held and the refuel delay raised
   Object.defineProperty(world.players, "size", { get: () => 50, configurable: true });
   SSticker.roundStartTime = world.time;
-  settings.game.shuttleRefuelDelay = 12000;
+  settings.game.shuttleRefuelDelay = 1200000;
   const board = [...syndicateShuttleBoards()][0];
   assert.ok(board, "a syndicate shuttle console");
   challenge.attackSelf(leader);
@@ -92,7 +92,7 @@ test("nuclear challenge", async () => {
   assert.equal(ferry.emagAct(h), false);
   assert.equal(told.at(-1), "<span class='warning'>ferry console's security firewall is far too powerful for you to bypass.</span>");
   // (at world.time 0 the request isn't remembered, so a cooldown needs the clock running)
-  world.time = 100;
+  world.time = 10000;
   ferry.uiAct(h, "request", {});
   assert.equal(told.at(-1), "<span class='notice'>Your request has been received by CentCom.</span>");
   told.length = 0;

@@ -178,7 +178,7 @@ export class Smes extends PowerMachine implements UIHost {
     }
     user.toChat("<span class='notice'>You start building the power terminal...</span>");
     this.playSound("sound/items/deconstruct.ogg", 50, true);
-    if (!(await user.doAfter(20, this))) return true;
+    if (!(await user.doAfter(2000, this))) return true;
     if (C.destroyed || C.amount < 10) return true;
     // The connecting node cable, if there is one; an unlucky builder gets a shock
     const N = getCableNode(T);

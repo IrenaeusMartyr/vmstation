@@ -140,8 +140,8 @@
    ],
    "smooth": 2,
    "lastExpand": 0,
-   "growthCooldownLow": 150,
-   "growthCooldownHigh": 200
+   "growthCooldownLow": 15000,
+   "growthCooldownHigh": 20000
   },
   "parent": "/obj/structure/alien"
  },

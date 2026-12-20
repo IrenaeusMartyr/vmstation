@@ -19,8 +19,8 @@ const link = (act: string, label: string, params: Record<string, unknown> = {}) 
 // ---- the tachyon-doppler array ----
 export class DopplerArray extends Machinery implements UIHost {
   override type = "/obj/machinery/doppler_array";
-  /** Deciseconds between reports */
-  cooldown = 10;
+  /** Milliseconds between reports */
+  cooldown = 1000;
   nextAnnounce = 0;
   maxDist = 150;
   /** Built into a hardsuit helmet: it senses in every direction, and reports on the visor */

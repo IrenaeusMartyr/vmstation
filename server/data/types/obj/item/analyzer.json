@@ -27,7 +27,7 @@
     "/datum/reagent/silicon": 5
    },
    "cooldown": false,
-   "cooldownTime": 250
+   "cooldownTime": 25000
   },
   "parent": "/obj/item"
  },

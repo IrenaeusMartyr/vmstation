@@ -119,7 +119,7 @@ export class BloodMagic extends CultAction {
       return null;
     }
     let newSpell: BloodSpell | null = null;
-    if (await owner.doAfter(100 - Number(rune) * 60, owner)) {
+    if (await owner.doAfter(10000 - Number(rune) * 6000, owner)) {
       if (owner instanceof Human) owner.bleed(40 - Number(rune) * 32);
       newSpell = new BS();
       newSpell.grantSpell(owner, this);
@@ -353,7 +353,7 @@ class HorrorHolder extends ProcHolder {
     H.addTimer(() => {
       cursed.delete(H);
       H.changed();
-    }, 2400, TimerFlag.Override | TimerFlag.Unique, "removeCultApoc");
+    }, 240000, TimerFlag.Override | TimerFlag.Unique, "removeCultApoc");
     H.changed();
     user.toChat(`<span class='cult'><b>${e(H.name)} has been cursed with living nightmares!</b></span>`);
     action.charges--;
@@ -506,19 +506,19 @@ export class StunAura extends BloodHand {
     if (isCultist(target)) return;
     if (isCultist(user) && user instanceof Living) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} holds up ${pTheir(user)} hand, which explodes in a flash of red light!</span>`, `<span class='cultitalic'>You attempt to stun ${e(L.name)} with the spell!</span>`);
-      user.mobLight(LIGHT_COLOR_BLOOD_MAGIC, 3, 0, 2);
+      user.mobLight(LIGHT_COLOR_BLOOD_MAGIC, 3, 0, 200);
       const antiMagicSource = antiMagicCheck(L);
       if (antiMagicSource) {
-        L.mobLight(LIGHT_COLOR_HOLY_MAGIC, 2, 0, 100);
+        L.mobLight(LIGHT_COLOR_HOLY_MAGIC, 2, 0, 10000);
         // -MUTATIONS_LAYER: beneath everything the mob wears
         const forbearance: Overlay = { icon: "icons/effects/genetics", state: "servitude", layer: 0.1 };
         L.addOverlay(forbearance);
-        L.addTimer(() => L.cutOverlay(forbearance), 100);
+        L.addTimer(() => L.cutOverlay(forbearance), 10000);
         if (antiMagicSource instanceof Item) target.visibleMessage(`<span class='warning'>${e(L.name)} starts to glow in a halo of light!</span>`, `<span class='userdanger'>Your ${e(antiMagicSource.name)} begins to glow, emitting a blanket of holy light which surrounds you and protects you from the flash of light!</span>`);
         else target.visibleMessage(`<span class='warning'>${e(L.name)} starts to glow in a halo of light!</span>`, "<span class='userdanger'>A feeling of warmth washes over you, rays of holy light surround your body and protect you from the flash of light!</span>");
       } else {
         user.toChat(`<span class='cultitalic'>In a brilliant flash of red, ${e(L.name)} falls to the ground!</span>`);
-        L.paralyze(160);
+        L.paralyze(16000);
         L.flashAct(1, true);
         if (target instanceof Silicon) target.empAct(EMP_HEAVY);
         else if (target instanceof Carbon) {
@@ -601,7 +601,7 @@ export class ShacklesAura extends BloodHand {
     }
     this.playSound("sound/weapons/cablecuff.ogg", 30, true, -2);
     C.visibleMessage(`<span class='danger'>${e(user.name)} begins restraining ${e(C.name)} with dark magic!</span>`, `<span class='userdanger'>${e(user.name)} begins shaping dark magic shackles around your wrists!</span>`);
-    if (!(await user.doMob(C, 30))) {
+    if (!(await user.doMob(C, 3000))) {
       user.toChat(`<span class='warning'>You fail to shackle ${e(C.name)}.</span>`);
       return;
     }
@@ -671,7 +671,7 @@ export class ConstructionAura extends BloodHand {
         T.playSound("sound/machines/airlock_alien_prying.ogg", 80, true);
         const prevColor = candidate.color;
         candidate.color = "black";
-        if (!(await user.doAfter(90, candidate))) {
+        if (!(await user.doAfter(9000, candidate))) {
           this.channeling = false;
           candidate.color = prevColor;
           return;
@@ -701,7 +701,7 @@ export class ConstructionAura extends BloodHand {
       this.channeling = true;
       T.playSound("sound/machines/airlockforced.ogg", 50, true);
       doSparks(5, true, target);
-      if (!(await user.doAfter(50, user))) {
+      if (!(await user.doAfter(5000, user))) {
         this.channeling = false;
         return;
       }
@@ -806,7 +806,7 @@ export class BloodRitesAura extends BloodHand {
           H.updateHealth();
           H.getTurf()?.playSound("sound/magic/staff_healing.ogg", 25);
           world.spawn("/obj/effect/temp_visual/cult/sparks", H.getTurf());
-          beam(user, H, "sendbeam", "icons/effects/beam", 15);
+          beam(user, H, "sendbeam", "icons/effects/beam", 1500);
         }
       } else {
         const They = pTheir(H, true);
@@ -821,7 +821,7 @@ export class BloodRitesAura extends BloodHand {
         if (H.bloodVolume > BLOOD_VOLUME_SAFE) {
           H.bloodVolume -= 100;
           this.uses += 50;
-          beam(user, H, "drainbeam", "icons/effects/beam", 10);
+          beam(user, H, "drainbeam", "icons/effects/beam", 1000);
           H.getTurf()?.playSound("sound/magic/enter_blood.ogg", 50);
           H.visibleMessage(`<span class='danger'>${e(user.name)} has drained some of ${e(H.name)}'s blood!</span>`);
           user.toChat(`<span class='cultitalic'>Your blood rite gains 50 charges from draining ${e(H.name)}'s blood.</span>`);
@@ -846,7 +846,7 @@ export class BloodRitesAura extends BloodHand {
           this.uses = 0;
         }
         M.getTurf()?.playSound("sound/magic/staff_healing.ogg", 25);
-        beam(user, M, "sendbeam", "icons/effects/beam", 10);
+        beam(user, M, "sendbeam", "icons/effects/beam", 1000);
       }
     }
     if (target.isType("/obj/effect/decal/cleanable/blood")) this.bloodDraw(target, user);
@@ -877,7 +877,7 @@ export class BloodRitesAura extends BloodHand {
       shoecheck.bloodyShoes["/datum/reagent/blood"] = 0;
     }
     if (!temp) return;
-    beam(user, T, "drainbeam", "icons/effects/beam", 15);
+    beam(user, T, "drainbeam", "icons/effects/beam", 1500);
     world.spawn("/obj/effect/temp_visual/cult/sparks", user.getTurf());
     T.playSound("sound/magic/enter_blood.ogg", 50);
     user.toChat(`<span class='cultitalic'>Your blood rite has gained ${Math.floor(temp)} charge${Math.floor(temp) === 1 ? "" : "s"} from blood sources around you!</span>`);

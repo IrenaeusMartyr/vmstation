@@ -83,9 +83,9 @@ const GATEWAY_RATVAR_ARRIVAL = 600;
 export const CLOCKCULT_OBJECTIVE = "Construct the Ark of the Clockwork Justicar and free Ratvar.";
 export const SIGIL_ACCESS_RANGE = 2;
 export const OCULAR_WARDEN_EXCLUSION_RANGE = 3;
-export const CLOCKWORK_ARMOR_COOLDOWN = 1800;
-export const RATVARIAN_SPEAR_COOLDOWN = 300;
-const ARK_SCREAM_COOLDOWN = 600;
+export const CLOCKWORK_ARMOR_COOLDOWN = 180000;
+export const RATVARIAN_SPEAR_COOLDOWN = 30000;
+const ARK_SCREAM_COOLDOWN = 60000;
 const ARK_GRACE_PERIOD = 300;
 export const SCRIPTURE_DRIVER = "Driver";
 export const SCRIPTURE_SCRIPT = "Script";
@@ -439,12 +439,12 @@ export function addServant(m: Mob, silent = false, createTeam = true): boolean {
   const glow = `The world before you suddenly glows a brilliant yellow. ${m instanceof Silicon ? "You cannot compute this truth!" : "Your mind is racing!"} You hear the whooshing steam and cl${flare}ing cogs of a billion billion machines, and`;
   if (gained) {
     m.toChat(`<span class='heavy_brass'>${glow} all at once it comes to you.<br>Ratvar, the Clockwork Justiciar, ${clockState.ratvarAwakens ? "has been freed from his eternal prison" : "lies in exile, derelict and forgotten in an unseen realm"}.</span>`);
-    flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 50);
+    flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 5000);
   } else {
     m.visibleMessage(`<span class='boldwarning'>${e(m.name)} seems to resist an unseen force!</span>`, undefined, undefined, m);
     m.toChat(`<span class='heavy_brass'>${glow} the sound</span> <span class='boldwarning'>is a meaningless cacophony.</span><br><span class='userdanger'>You see an abomination of rusting parts${clockState.ratvarAwakens ? ", and it is here.<br>It is too late" : " in an endless grey void.<br>It cannot be allowed to escape"}.</span>`);
     playSoundLocal(m, null, "sound/ambience/antag/clockcultalr.ogg", 40, true, { frequency: 100000 });
-    flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 5);
+    flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 500);
   }
   return gained;
 }
@@ -652,7 +652,7 @@ export function reebeHome(): Turf | null {
 const RV = "icons/effects/clockwork_effects";
 const CO = "icons/obj/clockwork_objects";
 const RATVAR_VISUALS: [string, string, Record<string, unknown>][] = [
-  ["/obj/effect/temp_visual/ratvar", "/obj/effect/temp_visual", { icon: RV, duration: 8, randomdir: 0, layer: 2.01 }],
+  ["/obj/effect/temp_visual/ratvar", "/obj/effect/temp_visual", { icon: RV, duration: 800, randomdir: 0, layer: 2.01 }],
   ["/obj/effect/temp_visual/ratvar/door", "/obj/effect/temp_visual/ratvar", { iconState: "ratvardoorglow", layer: 3.1 }],
   ["/obj/effect/temp_visual/ratvar/door/window", "/obj/effect/temp_visual/ratvar/door", { iconState: "ratvarwindoorglow", layer: 3.2 }],
   ["/obj/effect/temp_visual/ratvar/beam", "/obj/effect/temp_visual/ratvar", { iconState: "ratvarbeamglow" }],
@@ -670,24 +670,24 @@ const RATVAR_VISUALS: [string, string, Record<string, unknown>][] = [
   ["/obj/effect/temp_visual/ratvar/gear", "/obj/effect/temp_visual/ratvar", { iconState: "ratvargearglow", layer: 2.9 }],
   ["/obj/effect/temp_visual/ratvar/grille", "/obj/effect/temp_visual/ratvar", { iconState: "ratvargrilleglow", layer: 2.9 }],
   ["/obj/effect/temp_visual/ratvar/grille/broken", "/obj/effect/temp_visual/ratvar/grille", { iconState: "ratvarbrokengrilleglow" }],
-  ["/obj/effect/temp_visual/ratvar/belligerent", "/obj/effect/temp_visual/ratvar", { icon: CO, iconState: "belligerent_eye", layer: 4.1, duration: 20 }],
-  ["/obj/effect/temp_visual/ratvar/belligerent_cast", "/obj/effect/temp_visual/ratvar", { icon: CO, iconState: "belligerent_eye", layer: 4.1, duration: 20 }],
-  ["/obj/effect/temp_visual/ratvar/mending_mantra", "/obj/effect/temp_visual/ratvar", { iconState: "mending_mantra", layer: 4.1, duration: 20, lightRange: 1.5, lightColor: "#1E8CE1" }],
-  ["/obj/effect/temp_visual/ratvar/ocular_warden", "/obj/effect/temp_visual/ratvar", { iconState: "warden_gaze", layer: 4.1, duration: 3 }],
-  ["/obj/effect/temp_visual/ratvar/prolonging_prism", "/obj/effect/temp_visual/ratvar", { icon: "icons/effects/64x64", iconState: "prismhex1", duration: 30 }],
+  ["/obj/effect/temp_visual/ratvar/belligerent", "/obj/effect/temp_visual/ratvar", { icon: CO, iconState: "belligerent_eye", layer: 4.1, duration: 2000 }],
+  ["/obj/effect/temp_visual/ratvar/belligerent_cast", "/obj/effect/temp_visual/ratvar", { icon: CO, iconState: "belligerent_eye", layer: 4.1, duration: 2000 }],
+  ["/obj/effect/temp_visual/ratvar/mending_mantra", "/obj/effect/temp_visual/ratvar", { iconState: "mending_mantra", layer: 4.1, duration: 2000, lightRange: 1.5, lightColor: "#1E8CE1" }],
+  ["/obj/effect/temp_visual/ratvar/ocular_warden", "/obj/effect/temp_visual/ratvar", { iconState: "warden_gaze", layer: 4.1, duration: 300 }],
+  ["/obj/effect/temp_visual/ratvar/prolonging_prism", "/obj/effect/temp_visual/ratvar", { icon: "icons/effects/64x64", iconState: "prismhex1", duration: 3000 }],
   ["/obj/effect/temp_visual/ratvar/spearbreak", "/obj/effect/temp_visual/ratvar", { icon: "icons/effects/64x64", iconState: "ratvarspearbreak", layer: 3.9, pixelX: -16, pixelY: -16 }],
   ["/obj/effect/temp_visual/ratvar/geis_binding", "/obj/effect/temp_visual/ratvar", { iconState: "geisbinding" }],
   ["/obj/effect/temp_visual/ratvar/geis_binding/top", "/obj/effect/temp_visual/ratvar/geis_binding", { iconState: "geisbinding_top" }],
-  ["/obj/effect/temp_visual/ratvar/component", "/obj/effect/temp_visual/ratvar", { icon: CO, iconState: "belligerent_eye", layer: 4.1, duration: 10 }],
+  ["/obj/effect/temp_visual/ratvar/component", "/obj/effect/temp_visual/ratvar", { icon: CO, iconState: "belligerent_eye", layer: 4.1, duration: 1000 }],
   ["/obj/effect/temp_visual/ratvar/component/cogwheel", "/obj/effect/temp_visual/ratvar/component", { iconState: "vanguard_cogwheel" }],
   ["/obj/effect/temp_visual/ratvar/component/capacitor", "/obj/effect/temp_visual/ratvar/component", { iconState: "geis_capacitor" }],
   ["/obj/effect/temp_visual/ratvar/component/alloy", "/obj/effect/temp_visual/ratvar/component", { iconState: "replicant_alloy" }],
   ["/obj/effect/temp_visual/ratvar/component/ansible", "/obj/effect/temp_visual/ratvar/component", { iconState: "hierophant_ansible" }],
   ["/obj/effect/temp_visual/ratvar/sigil", "/obj/effect/temp_visual/ratvar", { iconState: "sigildull" }],
-  ["/obj/effect/temp_visual/ratvar/sigil/transgression", "/obj/effect/temp_visual/ratvar/sigil", { color: "#FAE48C", layer: 4.1, duration: 70, lightRange: 5, lightPower: 2, lightColor: "#FAE48C" }],
-  ["/obj/effect/temp_visual/ratvar/sigil/transmission", "/obj/effect/temp_visual/ratvar/sigil", { color: "#EC8A2D", layer: 4.1, duration: 20, lightRange: 3, lightPower: 1, lightColor: "#EC8A2D" }],
+  ["/obj/effect/temp_visual/ratvar/sigil/transgression", "/obj/effect/temp_visual/ratvar/sigil", { color: "#FAE48C", layer: 4.1, duration: 7000, lightRange: 5, lightPower: 2, lightColor: "#FAE48C" }],
+  ["/obj/effect/temp_visual/ratvar/sigil/transmission", "/obj/effect/temp_visual/ratvar/sigil", { color: "#EC8A2D", layer: 4.1, duration: 2000, lightRange: 3, lightPower: 1, lightColor: "#EC8A2D" }],
   ["/obj/effect/temp_visual/ratvar/sigil/vitality", "/obj/effect/temp_visual/ratvar/sigil", { color: "#1E8CE1", iconState: "sigilactivepulse", layer: 4.1, lightRange: 1.4, lightPower: 0.5, lightColor: "#1E8CE1" }],
-  ["/obj/effect/temp_visual/ratvar/sigil/submission", "/obj/effect/temp_visual/ratvar/sigil", { color: "#AF0AAF", iconState: "sigilactiveoverlay", layer: 4.1, alpha: 0, duration: 80, lightRange: 2, lightPower: 0.5, lightColor: "#AF0AAF" }],
+  ["/obj/effect/temp_visual/ratvar/sigil/submission", "/obj/effect/temp_visual/ratvar/sigil", { color: "#AF0AAF", iconState: "sigilactiveoverlay", layer: 4.1, alpha: 0, duration: 8000, lightRange: 2, lightPower: 0.5, lightColor: "#AF0AAF" }],
 ];
 for (const [path, parent, vars] of RATVAR_VISUALS) if (!typeExists(path)) defineType(path, parent, vars);
 
@@ -752,7 +752,7 @@ export class ClockworkStructure extends Structure {
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (isServant(user) && item.toolBehaviour === "wrench" && this.unanchoredIcon) {
-      return this.defaultUnfastenWrench(user, item, 50).then((done) => {
+      return this.defaultUnfastenWrench(user, item, 5000).then((done) => {
         if (done === SUCCESSFUL_UNFASTEN) this.updateAnchored(user);
         return true;
       });
@@ -877,7 +877,7 @@ export class Ark extends ClockworkStructure {
     return dealt;
   }
   /** final_countdown(): the timer starts, and the servants wake up */
-  finalCountdown(arkMinutes = 30) {
+  finalCountdown(arkMinutes = 3000) {
     this.initialActivationDelay = arkMinutes * 60;
     this.secondsUntilActivation = arkMinutes * 60;
     for (const c of clockObjects) if (c.isType("/obj/item/clockwork/construct_chassis/cogscarab")) (c as Atom & { infiniteResources?: boolean }).infiniteResources = false;
@@ -892,7 +892,7 @@ export class Ark extends ClockworkStructure {
       const m = p.mob;
       if (m && (isServant(m) || m instanceof Observer || m.z === this.z)) p.playSoundLocal({ file: "sound/magic/clockwork/ark_activation_sequence.ogg", volume: 30 });
     }
-    this.addTimer(() => this.letSlipTheDogs(), 300);
+    this.addTimer(() => this.letSlipTheDogs(), 30000);
   }
   letSlipTheDogs() {
     if (this.destroyed) return;
@@ -921,7 +921,7 @@ export class Ark extends ClockworkStructure {
     this.recalling = true;
     soundToPlayingPlayers("sound/machines/clockcult/ark_recall.ogg", 75);
     hierophantMessage("<span class='bold large_brass'>The Eminence has initiated a mass recall! You are being transported to the Ark!</span>");
-    this.addTimer(() => this.massRecall(), 100);
+    this.addTimer(() => this.massRecall(), 10000);
   }
   massRecall() {
     const t = this.getTurf();
@@ -948,10 +948,10 @@ export class Ark extends ClockworkStructure {
   override examine(user: Mob) {
     const out = super.examine(user);
     if (isServant(user) || user instanceof Observer) {
-      if (!this.active) out.push(`<span class='big'><b>Time until the Ark's activation:</b> ${displayTimeText(this.arrivalSeconds() * 10)}</span>`);
-      else if (this.gracePeriod) out.push(`<span class='big'><b>Crew grace period time remaining:</b> ${displayTimeText(this.arrivalSeconds() * 10)}</span>`);
+      if (!this.active) out.push(`<span class='big'><b>Time until the Ark's activation:</b> ${displayTimeText(this.arrivalSeconds() * 1000)}</span>`);
+      else if (this.gracePeriod) out.push(`<span class='big'><b>Crew grace period time remaining:</b> ${displayTimeText(this.arrivalSeconds() * 1000)}</span>`);
       else {
-        out.push(`<span class='big'><b>Time until Ratvar's arrival:</b> ${displayTimeText(this.arrivalSeconds() * 10)}</span>`);
+        out.push(`<span class='big'><b>Time until Ratvar's arrival:</b> ${displayTimeText(this.arrivalSeconds() * 1000)}</span>`);
         out.push(`<span class='heavy_brass'>${this.progress < GATEWAY_REEBE_FOUND ? "The Ark is feeding power into the bluespace field." : this.progress < GATEWAY_RATVAR_COMING ? "The field is ripping open a copy of itself in Ratvar's prison." : "With the bluespace field established, Ratvar is preparing to come through!"}</span>`);
       }
     } else if (!this.active) out.push("<span class='warning'>Whatever it is, it doesn't seem to be active.</span>");
@@ -963,7 +963,7 @@ export class Ark extends ClockworkStructure {
     if (this.destroyed || this.secondsUntilActivation === -1 && !this.active) return;
     const now = world.time;
     if (now < this.nextSecond) return;
-    this.nextSecond = now + 10;
+    this.nextSecond = now + 1000;
     this.second();
   }
   second() {
@@ -1024,7 +1024,7 @@ export class Ark extends ClockworkStructure {
       if (!this.sounds[1]) {
         for (const spot of landmarks("/obj/effect/landmark/event_spawn")) {
           const st = spot.getTurf();
-          if (st) this.addTimer(() => world.spawn("/obj/effect/clockwork/city_of_cogs_rift", st), rand(100, 600));
+          if (st) this.addTimer(() => world.spawn("/obj/effect/clockwork/city_of_cogs_rift", st), rand(100, 600) * 100);
         }
         soundToPlayingPlayers("sound/magic/clockwork/invoke_general.ogg", 30);
         soundToPlayingPlayers("sound/effects/clockcult_gateway_charging.ogg", 20, { channel: "ark", loop: true });
@@ -1058,7 +1058,7 @@ export class Ark extends ClockworkStructure {
       SSticker.forceEnding = true;
       world.events.emit("clockGatewayActivated");
       if (center) for (const t of world.turfsInRange(center, 100)) ratvarAct(t, true, false, 100);
-    }, 128);
+    }, 12800);
   }
   override qdel() {
     if (this.destroyed) return;
@@ -1081,7 +1081,7 @@ export class Ark extends ClockworkStructure {
       mover.forceMove(pick(spots));
       m.overlayFullscreen("flash", Fullscreen.FlashStatic);
       m.clearFullscreen("flash", 30);
-      if (m instanceof Living) m.stun(50);
+      if (m instanceof Living) m.stun(5000);
     }
     if (clockState.ark === this) clockState.ark = null;
     super.qdel();
@@ -1103,7 +1103,7 @@ export class Ark extends ClockworkStructure {
       if (t) explosion(t, 1, 3, 8, 8);
       soundToPlayingPlayers("sound/effects/explosion_distant.ogg", 50);
       this.qdel();
-    }, 27);
+    }, 2700);
   }
   override exAct(severity: number) {
     this.takeDamage(Math.max((this.objIntegrity * 0.7) / severity, 100), "brute", "bomb", false);
@@ -1122,7 +1122,7 @@ export class Ark extends ClockworkStructure {
     messageAdminsHtml(`<span class='danger'>Admin ${e(keyName(user))} started the Ark's countdown!</span>`);
     log(LogCategory.Admin, `Admin ${keyName(user)} started the Ark's countdown on a non-clockcult mode!`);
     user.toChat("<span class='userdanger'>The gamemode is now being treated as clockwork cult, and the Ark is counting down from 30 minutes. You will need to create servant players yourself.</span>");
-    this.finalCountdown(35);
+    this.finalCountdown(3500);
   }
 }
 function dirText(from: Turf, to: Turf) {
@@ -1142,7 +1142,7 @@ function ratvarGoldFlash(t: Turf) {
   t.addTimer(() => {
     t.color = previouscolor;
     t.updateAtomColour();
-  }, 8);
+  }, 800);
 }
 
 export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probability = 40): boolean {
@@ -1167,7 +1167,7 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
   if (a instanceof Observer) {
     const old = a.color;
     a.color = "#FAE48C";
-    a.addTimer(() => (a.color = old), 10);
+    a.addTimer(() => (a.color = old), 1000);
     return true;
   }
   if (a instanceof Living) {
@@ -1227,7 +1227,7 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
 }
 
 // ---- Ratvar, the Clockwork Justiciar (ratvar_the_clockwork_justicar.dm) ----
-const sleep = (ds: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ds));
+const sleep = (ms: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ms));
 
 export class Ratvar extends ClockworkStructure {
   override type = "/obj/structure/destructible/clockwork/massive/ratvar";
@@ -1279,7 +1279,7 @@ export class Ratvar extends ClockworkStructure {
     const now = world.time;
     if (now < this.nextStep) return;
     // process() on SSobj, every two seconds
-    this.nextStep = now + 20;
+    this.nextStep = now + 2000;
     const here = this.getTurf();
     if (!here) return;
     for (const t of circleRangeTurfs(here, this.convertRange)) ratvarAct(t);
@@ -1328,8 +1328,8 @@ export class Ratvar extends ClockworkStructure {
     const blow = (colour: string) => {
       for (const p of world.players) {
         if (!p.mob || p.inLobby) continue;
-        flashColor(p.mob, colour, 1);
-        shakeCamera(p.mob, 4, 3);
+        flashColor(p.mob, colour, 100);
+        shakeCamera(p.mob, 400, 3);
       }
     };
     const chance = (base: number, followers: number) => {
@@ -1339,14 +1339,14 @@ export class Ratvar extends ClockworkStructure {
     let base = 1;
     while (!this.destroyed && !narsie.destroyed) {
       soundToPlayingPlayers("sound/magic/clockwork/ratvar_attack.ogg");
-      await sleep(5.2);
+      await sleep(520);
       blow("#966400");
       const ratvarChance = chance(base, allServants().length);
       const narsieChance = chance(base, [...world.mobs].filter((m) => isCultist(m)).length);
       if (ratvarChance > narsieChance) return this.clashResult("Ratvar", narsie);
-      await sleep(rand(2, 5));
+      await sleep(rand(2, 5) * 100);
       soundToPlayingPlayers("sound/magic/clockwork/narsie_attack.ogg");
-      await sleep(7.4);
+      await sleep(740);
       blow("#C80000");
       if (narsieChance > ratvarChance) return this.clashResult("Nar'Sie", narsie);
       // The clash has a higher chance of resolving each time both gods attack one another
@@ -1410,7 +1410,7 @@ export class CogsRift extends Effect {
     if (a.destroyed) return;
     if (a instanceof Living && a.client && !a.incapacitated()) {
       a.visibleMessage(`<span class='notice'>${e(a.name)} starts climbing through ${e(this.name)}...</span>`, `<span class='notice'>You begin climbing through ${e(this.name)}...</span>`, undefined, a);
-      if (!(await a.doAfter(30, a, { needHands: false }))) return;
+      if (!(await a.doAfter(3000, a, { needHands: false }))) return;
     }
     if (!a.isType("/obj/effect")) this.beckon(a);
   }
@@ -1472,7 +1472,7 @@ function dirTo(from: Atom, to: Atom) {
 // ---- processing: the Ark and Ratvar tick with the world ----
 class ClockSubsystem extends Subsystem {
   override name = "clockwork";
-  override wait = 5;
+  override wait = 500;
   override priority = 60;
   override fire() {
     const ark = clockState.ark;

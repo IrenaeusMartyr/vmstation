@@ -94,7 +94,7 @@ function handleDrunkenness(C: Carbon): void {
       if (SSshuttle.mode === ShuttleMode.Docked && isStationLevel(C.z)) C.toChat("<span class='warning'>You're so tired... but you can't miss that shuttle...</span>");
       else {
         C.toChat("<span class='warning'>Just a quick nap...</span>");
-        C.sleeping(900);
+        C.sleeping(90000);
       }
     }
   }

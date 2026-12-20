@@ -136,7 +136,7 @@
    "bodyZone": "head",
    "bodyPart": 1,
    "wClass": 4,
-   "slowdown": 1,
+   "slowdown": 100,
    "throwRange": 2,
    "pxX": 0,
    "pxY": -8,

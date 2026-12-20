@@ -33,7 +33,7 @@ export class AnomalousCrystal extends Machinery {
   possibleMethods = [...METHODS];
   activationDamageType: string | null = null;
   lastUseTimer = 0;
-  cooldownAdd = 30;
+  cooldownAdd = 3000;
   affectedTargets: unknown[] = [];
   activationSound = "sound/effects/break_stone.ogg";
   override initialize() {
@@ -115,7 +115,7 @@ const THEMES: Record<string, { floors?: string; walls?: string; chairs?: string;
 export class ThemeWarpCrystal extends AnomalousCrystal {
   override type = "/obj/machinery/anomalous_crystal/theme_warp";
   override activationMethod: string | null = "touch";
-  override cooldownAdd = 200;
+  override cooldownAdd = 20000;
   terrainTheme = "winter";
   override initialize() {
     super.initialize();
@@ -154,7 +154,7 @@ export class ThemeWarpCrystal extends AnomalousCrystal {
 export class EmitterCrystal extends AnomalousCrystal {
   override type = "/obj/machinery/anomalous_crystal/emitter";
   override activationMethod: string | null = "touch";
-  override cooldownAdd = 50;
+  override cooldownAdd = 5000;
   generatedProjectile = "/obj/item/projectile/colossus";
   override initialize() {
     super.initialize();
@@ -246,7 +246,7 @@ const REFRESH_BANNED = ["/obj/item/storage", "/obj/item/implant", "/obj/item/imp
 export class RefresherCrystal extends AnomalousCrystal {
   override type = "/obj/machinery/anomalous_crystal/refresher";
   override activationMethod: string | null = "touch";
-  override cooldownAdd = 50;
+  override cooldownAdd = 5000;
   override activationSound = "sound/magic/timeparadox2.ogg";
   override observerDesc = 'This crystal "refreshes" items that it affects, rendering them as new.';
   override activationReaction(user: Mob | null, method: string, damtype?: string) {
@@ -349,7 +349,7 @@ export class ExitPossessionSpell extends TargetedSpell {
   override type = EXIT_POSSESSION;
   override name = "Exit Possession";
   override desc = "Exits the body you are possessing.";
-  override chargeMax = 60;
+  override chargeMax = 6000;
   override clothesReq = false;
   override invocationType: Spell["invocationType"] = "none";
   override maxTargets = 1;

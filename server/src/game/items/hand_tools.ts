@@ -84,8 +84,8 @@ export function eyestab(I: Item, M: Living, user: Mob): void {
       if (holding) M.toChat("<span class='danger'>You drop what you're holding and clutch at your eyes!</span>");
     }
     M.adjustBlurriness(10);
-    M.unconscious(20);
-    M.paralyze(40);
+    M.unconscious(2000);
+    M.paralyze(4000);
   }
   if (prob(eyes.damage - 10 + 1)) {
     M.becomeBlind(EYE_DAMAGE);

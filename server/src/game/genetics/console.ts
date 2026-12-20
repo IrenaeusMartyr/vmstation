@@ -31,11 +31,11 @@ import {
 } from "./mutation";
 import { getDNA, hasDNA, domutcheck, updateappearance, mergeText, DNA_BLOCK_SIZE, DNA_MUTATION_BLOCKS, UI_CHANGED, UE_CHANGED } from "./dna";
 
-const INJECTOR_TIMEOUT = 100;
+const INJECTOR_TIMEOUT = 10000;
 const NUMBER_OF_BUFFERS = 3;
-const SCRAMBLE_TIMEOUT = 600;
+const SCRAMBLE_TIMEOUT = 60000;
 // Twenty minutes
-const JOKER_TIMEOUT = 12000;
+const JOKER_TIMEOUT = 1200000;
 const JOKER_UPGRADE = 3000;
 const RADIATION_STRENGTH_MAX = 15;
 // Larger has more range
@@ -260,7 +260,7 @@ export class DnaConsole extends Computer implements UIHost {
       case "working":
         html += status;
         html += "<h1>System Busy</h1>";
-        html += `Working ... Please wait (${displayTimeText(this.radduration * 10)})`;
+        html += `Working ... Please wait (${displayTimeText(this.radduration * 1000)})`;
         break;
       case "ui": {
         html += status;
@@ -795,7 +795,7 @@ export class DnaConsole extends Computer implements UIHost {
     C.locked = true;
     this.currentScreen = "working";
     updateUIs(this);
-    await new Promise<void>((r) => this.addTimer(r, this.radduration * 10));
+    await new Promise<void>((r) => this.addTimer(r, this.radduration * 1000));
     this.currentScreen = "ui";
     if (!viable.destroyed && !C.destroyed && C.occupant === viable) {
       viable.radiation += (RADIATION_IRRADIATION_MULTIPLIER * this.radduration * this.radstrength) / C.damageCoeff ** 2;
@@ -1057,7 +1057,7 @@ export class DnaInjector extends Item {
 /** /obj/item/dnainjector/timed: temporary mutations and identities */
 export class TimedInjector extends DnaInjector {
   override type = "/obj/item/dnainjector/timed";
-  duration = 600;
+  duration = 60000;
   override inject(M: Carbon, user: Mob): boolean {
     // Dead people can't have their DNA changed
     if (M.stat === Stat.Dead) {

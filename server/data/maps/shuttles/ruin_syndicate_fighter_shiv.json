@@ -49,7 +49,7 @@
       {"type": "/obj/effect/mapping_helpers/airlock/locked"},
       {"type": "/obj/machinery/door/airlock/hatch", "vars": {"idTag": "caravansyndicate1_bolt", "name": "External Airlock", "normalspeed": 0, "reqAccessTxt": "150"}},
       {"type": "/obj/effect/decal/cleanable/dirt"},
-      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 50, "dir": 4, "dwidth": 4, "height": 5, "id": "caravansyndicate1", "ignitionTime": 25, "name": "Syndicate Fighter", "portDirection": 2, "preferredDirection": 4, "width": 9}},
+      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 5000, "dir": 4, "dwidth": 4, "height": 5, "id": "caravansyndicate1", "ignitionTime": 2500, "name": "Syndicate Fighter", "portDirection": 2, "preferredDirection": 4, "width": 9}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/shuttle/caravan/syndicate1"}

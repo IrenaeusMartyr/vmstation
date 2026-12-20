@@ -130,7 +130,7 @@ test("nuclear bomb", async () => {
   // A disk sitting still gets the lone operative's attention
   const w0 = eventWeight("/datum/round_event_control/operative");
   disk.process();
-  world.time += 50000;
+  world.time += 5000000;
   const real = Math.random;
   Math.random = () => 0;
   disk.process();

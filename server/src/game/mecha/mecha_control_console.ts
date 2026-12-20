@@ -124,7 +124,7 @@ export class MechaTracking extends MechaPart {
     const M = this.inMecha();
     if (M) {
       M.empAct(EMP_HEAVY);
-      this.addTimer(() => this.recharge(), 50, TimerFlag.Unique | TimerFlag.Override, "recharge");
+      this.addTimer(() => this.recharge(), 5000, TimerFlag.Unique | TimerFlag.Override, "recharge");
       this.recharging = 1;
     }
   }

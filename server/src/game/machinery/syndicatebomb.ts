@@ -29,9 +29,9 @@ import { addFingerprint } from "../forensics";
 
 const e = escapeHtml;
 /** BUTTON_COOLDOWN: cant delay the bomb forever */
-const BUTTON_COOLDOWN = 60;
+const BUTTON_COOLDOWN = 6000;
 /** BUTTON_DELAY: five seconds */
-const BUTTON_DELAY = 50;
+const BUTTON_DELAY = 5000;
 
 /** A typetree path var: a { $type } object or a plain string */
 function pathVar(type: string, name: string): string | null {
@@ -73,7 +73,7 @@ class SyndicateBombWires extends Wires {
         else {
           B.visibleMessage("<span class='notice'>The bomb chirps.</span>");
           B.playSound("sound/machines/chime.ogg", 30, true);
-          B.detonationTimer = (B.detonationTimer ?? 0) + 300;
+          B.detonationTimer = (B.detonationTimer ?? 0) + 30000;
           if (B.active) B.delayedbig = true;
         }
         break;
@@ -82,10 +82,10 @@ class SyndicateBombWires extends Wires {
         B.playSound("sound/machines/buzz-sigh.ogg", 30, true);
         const seconds = B.secondsRemaining();
         // Long fuse bombs can suddenly become more dangerous if you tinker with them.
-        if (seconds >= 61) B.detonationTimer = world.time + 600;
-        else if (seconds >= 21) B.detonationTimer = (B.detonationTimer ?? 0) - 100;
+        if (seconds >= 61) B.detonationTimer = world.time + 60000;
+        else if (seconds >= 21) B.detonationTimer = (B.detonationTimer ?? 0) - 10000;
         // Both to prevent negative timers and to have a little mercy.
-        else if (seconds >= 11) B.detonationTimer = world.time + 100;
+        else if (seconds >= 11) B.detonationTimer = world.time + 10000;
         break;
       }
       case WIRE_ACTIVATE:
@@ -96,7 +96,7 @@ class SyndicateBombWires extends Wires {
         } else if (B.delayedlittle) B.visibleMessage("<span class='notice'>Nothing happens.</span>");
         else {
           B.visibleMessage("<span class='notice'>The bomb seems to hesitate for a moment.</span>");
-          B.detonationTimer = (B.detonationTimer ?? 0) + 100;
+          B.detonationTimer = (B.detonationTimer ?? 0) + 10000;
           B.delayedlittle = true;
         }
         break;
@@ -191,7 +191,7 @@ export class SyndicateBomb extends Machinery {
       const s = this.secondsRemaining();
       const volume = s >= 0 && s <= 5 ? 50 : s <= 10 ? 40 : s <= 15 ? 30 : s <= 20 ? 20 : s <= 25 ? 10 : 5;
       this.getTurf()?.playSound(this.beepsound, volume, false);
-      this.nextBeep = world.time + 10;
+      this.nextBeep = world.time + 1000;
     }
     if (this.active && ((this.detonationTimer ?? 0) <= world.time || this.explodeNow)) {
       this.active = false;
@@ -233,7 +233,7 @@ export class SyndicateBomb extends Machinery {
   }
 
   secondsRemaining(): number {
-    if (this.active) return Math.max(0, Math.floor(((this.detonationTimer ?? 0) - world.time) / 10));
+    if (this.active) return Math.max(0, Math.floor(((this.detonationTimer ?? 0) - world.time) / 1000));
     return this.timerSet;
   }
 
@@ -308,7 +308,7 @@ export class SyndicateBomb extends Machinery {
       // uses up 5 fuel
       if (!I.toolStartCheck(user, 5)) return true;
       user.toChat(`<span class='notice'>You start to cut ${e(this.name)} apart...</span>`);
-      if (await I.useTool(this, user, 20, 50, 5)) {
+      if (await I.useTool(this, user, 2000, 50, 5)) {
         user.toChat(`<span class='notice'>You cut ${e(this.name)} apart.</span>`);
         world.spawn("/obj/item/stack/sheet/plasteel", this.loc, { amount: 5 });
         this.qdel();
@@ -335,8 +335,8 @@ export class SyndicateBomb extends Machinery {
     this.active = true;
     SSfastprocess.processing.add(this);
     this.countdown?.start();
-    this.nextBeep = world.time + 10;
-    this.detonationTimer = world.time + this.timerSet * 10;
+    this.nextBeep = world.time + 1000;
+    this.detonationTimer = world.time + this.timerSet * 1000;
     this.getTurf()?.playSound("sound/machines/click.ogg", 30, true);
     notifyGhosts(`${aAn(this.name)} has been activated at ${e(this.getTurf()?.area.name ?? "")}!`, { source: this, action: "orbit" });
   }
@@ -436,7 +436,7 @@ export class TrainingBombcore extends Bombcore {
     this.defusals++;
     holder.loc?.visibleMessage(`<span class='notice'>Alert: Bomb has been defused. Your score is now ${this.defusals} for ${this.attempts}! Resetting wires in 5 seconds...</span>`);
     // Just in case someone is trying to remove the bomb core this gives them a little window to crowbar it out
-    this.addTimer(() => this.reset(), 50);
+    this.addTimer(() => this.reset(), 5000);
   }
 }
 
@@ -498,7 +498,7 @@ export class ChemicalBombcore extends Bombcore {
       const T = this.getTurf();
       if (T) chemSplash(T, this.spreadRange, [reactants], this.tempBoost);
       // Detonate it again in one second, until it's out of juice.
-      this.addTimer(() => this.detonate(), 10);
+      this.addTimer(() => this.detonate(), 1000);
     }
     // If it's not a time release bomb, do normal explosion
     const reactants: Reagents[] = [];

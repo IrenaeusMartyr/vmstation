@@ -29,7 +29,7 @@
    "credits": 0,
    "flash": " - || - ",
    "messageCooldown": 0,
-   "breakoutTime": 450
+   "breakoutTime": 45000
   },
   "parent": "/obj/machinery/abductor"
  },

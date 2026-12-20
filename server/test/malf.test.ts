@@ -52,7 +52,7 @@ test("malf ai", async () => {
   assert.ok(ai.checkClickIntercept({ button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }, target), "the click went to the ability");
   assert.ok(said.some((s) => s.includes("Overcharging machine")), "overcharging");
   // explosion() five seconds later, as the original's addtimer does
-  await passTime(50);
+  await passTime(5000);
   assert.ok(target.destroyed, "and it blows");
 
   // The doomsday device: arming it goes delta, and the AI's death shuts it off

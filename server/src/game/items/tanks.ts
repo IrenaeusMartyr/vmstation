@@ -201,7 +201,7 @@ export class Tank extends Item implements ActionItem, UIHost {
       H.traits.add(Trait.Disfigured, "generic");
       H.bleedRate = 5;
       H.gibAnimation();
-      await new Promise<void>((r) => H.addTimer(r, 3));
+      await new Promise<void>((r) => H.addTimer(r, 300));
       // To make the body super-bloody
       H.adjustBruteLoss(1000);
       H.spawnGibs();
@@ -526,7 +526,7 @@ export class OneTankBomb extends Item implements PulseTarget {
     this.addTimer(() => {
       if (this.status) this.bombtank?.ignite();
       else this.bombtank?.release();
-    }, 10);
+    }, 1000);
   }
   /** Crossed(): for mousetraps */
   override crossed(AM: import("../../engine/movable").Movable, old: Atom | null) {

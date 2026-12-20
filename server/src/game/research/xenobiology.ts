@@ -154,7 +154,7 @@ export class SentiencePotion extends SlimePotion {
     if (SM.sentienceType !== this.sentienceType) return user.toChat(`<span class='warning'>${e(this.name)} won't work on ${e(SM.name)}.</span>`);
     user.toChat(`<span class='notice'>You offer ${e(this.name)} to ${e(SM.name)}...</span>`);
     this.beingUsed = true;
-    const candidates = await pollGhostCandidates(`Do you want to play as ${SM.name}?`, SpecialRole.Sentience, { beSpecialFlag: SpecialRole.Sentience, pollTime: 50, ignoreCategory: "sentience_potion" });
+    const candidates = await pollGhostCandidates(`Do you want to play as ${SM.name}?`, SpecialRole.Sentience, { beSpecialFlag: SpecialRole.Sentience, pollTime: 5000, ignoreCategory: "sentience_potion" });
     if (candidates.length) {
       const C = pick(candidates)!;
       C.setMob(SM);
@@ -295,7 +295,7 @@ export class SpeedPotion extends SlimePotion {
     }
     if (C.isType("/obj/vehicle/ridden")) {
       const V = C as RiddenVehicle;
-      const vehicleSpeedMod = Math.round(gameOptions.runDelay * 0.85 * 100) / 100;
+      const vehicleSpeedMod = Math.round(gameOptions.runDelay * 0.85);
       if (V.vehicleMoveDelay <= vehicleSpeedMod) {
         user.toChat(`<span class='warning'>The ${e(C.name)} can't be made any faster!</span>`);
         return super.afterAttack(C, user, proximity, params);

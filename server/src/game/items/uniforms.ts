@@ -303,7 +303,7 @@ export class Medal extends Accessory {
     await this.pin(user, target, "");
   }
   async pin(user: Mob, target: Human, reason: string) {
-    if (!(await user.doAfter(20, target))) return;
+    if (!(await user.doAfter(2000, target))) return;
     const u = target.slots.w_uniform;
     if (!(u instanceof Under) || !u.attachAccessory(this, user, false)) return;
     user.visibleMessage(`${e(user.name)} pins \\the ${e(this.name)} on ${e(target.name)}'s chest.`, `<span class='notice'>You pin \\the ${e(this.name)} on ${e(target.name)}'s chest.</span>`);
@@ -472,7 +472,7 @@ export class Helmet extends Clothing {
   private soundSiren() {
     if (!this.activeSound || !this.up || this.destroyed) return;
     this.playSound(this.activeSound, 100, false, 4);
-    this.addTimer(() => this.soundSiren(), 15);
+    this.addTimer(() => this.soundSiren(), 1500);
   }
   override contextVerbs(user: Mob) {
     const v = super.contextVerbs(user);

@@ -15,7 +15,7 @@ import { Living } from "../mobs/living";
 import { Structure } from "./structures";
 
 /** How long it takes to slide open or shut */
-const SLIDE_TIME = 5;
+const SLIDE_TIME = 500;
 
 export class FalseWall extends Structure {
   override type = "/obj/structure/falsewall";

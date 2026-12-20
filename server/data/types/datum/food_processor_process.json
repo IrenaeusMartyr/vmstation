@@ -1,7 +1,7 @@
 {
  "/datum/food_processor_process": {
   "vars": {
-   "time": 40,
+   "time": 4000,
    "requiredMachine": {
     "$type": "/obj/machinery/processor"
    }

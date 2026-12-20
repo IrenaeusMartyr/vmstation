@@ -1,6 +1,6 @@
 // The Master Controller. Modelled on the /tg/ MC, in a simpler form.
 // Every tick (50ms, 20fps like the original world.fps) we run the subsystems that are due.
-// Each subsystem has a `wait` in deciseconds. SSmobs runs every 2s, SSinput every tick, etc
+// Each subsystem has a `wait` in milliseconds. SSmobs runs every 2s, SSinput every tick, etc
 import { Datum } from "../engine/datum";
 import { world } from "../engine/world";
 import { info, warn } from "../log";
@@ -9,8 +9,8 @@ import { settings } from "../config";
 /** /datum/controller/subsystem */
 export abstract class Subsystem extends Datum {
   abstract name: string;
-  /** Deciseconds between fires. 0.5 = every tick */
-  wait = 1;
+  /** Milliseconds between fires. 50 = every tick */
+  wait = 100;
   /** Lower runs first */
   priority = 50;
   nextFire = 0;
@@ -95,7 +95,7 @@ class MasterController {
 
   tick() {
     world.tick++;
-    world.time += this.tickMs / 100;
+    world.time += this.tickMs;
     for (const ss of this.subsystems) {
       if (!ss.canFire || !ss.initialized) continue;
       if (world.time < ss.nextFire) continue;
@@ -134,7 +134,7 @@ export class ProcessingSubsystem extends Subsystem {
     this.priority = priority;
   }
   override fire() {
-    const secs = this.wait / 10;
+    const secs = this.wait / 1000;
     for (const thing of this.processing) {
       if (thing.destroyed) {
         this.processing.delete(thing);

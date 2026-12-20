@@ -100,7 +100,7 @@ export class Rune extends Effect {
   reqCultists = 1;
   reqCultistsText: string | null = null;
   runeInUse = false;
-  scribeDelay = 40;
+  scribeDelay = 4000;
   scribeDamage = 0.1;
   invokeDamage = 0;
   /** Whether constructs can invoke it */
@@ -126,7 +126,7 @@ export class Rune extends Effect {
   override attackBy(I: Item, user: Mob): boolean {
     if (I.isType("/obj/item/melee/cultblade/dagger") && isCultist(user)) {
       user.client?.sendSound({ file: "sound/items/sheath.ogg", volume: 100 });
-      void user.doAfter(15, this).then((ok) => {
+      void user.doAfter(1500, this).then((ok) => {
         if (!ok) return;
         user.toChat(`<span class='notice'>You carefully erase the ${e(this.cultistName.toLowerCase())} rune.</span>`);
         this.qdel();
@@ -215,14 +215,14 @@ export class Rune extends Effect {
   /** do_invoke_glow(): it fades out, then is back */
   doInvokeGlow(): void {
     this.alpha = 0;
-    this.addTimer(() => (this.alpha = 255), 5);
+    this.addTimer(() => (this.alpha = 255), 500);
   }
 
   /** fail_invoke(): a flash of red light, then dark */
   failInvoke(): void {
     this.visibleMessage("<span class='warning'>The markings pulse with a small flash of red light, then fall dark.</span>");
     this.color = RUNE_COLOR_RED;
-    this.addTimer(() => this.updateAtomColour(), 5);
+    this.addTimer(() => this.updateAtomColour(), 500);
   }
 }
 
@@ -269,14 +269,14 @@ export class ConvertRune extends Rune {
       super.invoke(invokers);
       if (isClock) {
         L.visibleMessage(`<span class='warning'>${e(L.name)}'s eyes glow a defiant yellow!</span>`, "<span class='cultlarge'>\"Stop resisting. You <i>will</i> be mi-\"</span>\n<span class='large_brass'>\"Give up and you will feel pain unlike anything you've ever felt!\"</span>");
-        L.paralyze(80);
+        L.paralyze(8000);
       } else this.doConvert(L, invokers);
     } else {
       this.invocation = "Barhah hra zar'garis!";
       super.invoke(invokers);
       await this.doSacrifice(L, invokers);
     }
-    this.addTimer(() => this.updateAtomColour(), 5);
+    this.addTimer(() => this.updateAtomColour(), 500);
     // The eyes glow, or the halos show, once the cult is large enough
     C?.cultTeam?.checkSize();
     this.runeInUse = false;
@@ -484,9 +484,9 @@ export class TeleportRune extends Rune {
       this.lightColor = "#FAA019";
       this.desc = `${this.desc}<br><b>A tear in reality reveals a coursing river of lava... something recently teleported here from the Lavaland Mines!</b>`;
     }
-    this.outerPortal = world.spawn("/obj/effect/temp_visual/cult/rune_spawn/rune2", T, { duration: 600, color: this.color });
+    this.outerPortal = world.spawn("/obj/effect/temp_visual/cult/rune_spawn/rune2", T, { duration: 60000, color: this.color });
     this.lightRange = 4;
-    this.addTimer(() => this.closePortal(), 600, TimerFlag.Unique, "closePortal");
+    this.addTimer(() => this.closePortal(), 60000, TimerFlag.Unique, "closePortal");
   }
 
   /** close_portal() */
@@ -536,7 +536,7 @@ export class NarsieRune extends Rune {
     super.invoke(invokers);
     soundToPlayingPlayers("sound/effects/dimensional_rend.ogg");
     const T = this.getTurf()!;
-    await sleep(40);
+    await sleep(4000);
     if (!this.destroyed) this.color = RUNE_COLOR_RED;
     // Nar'Sie comes even if the rune is gone
     world.spawn("/obj/singularity/narsie/large/cult", T);
@@ -546,7 +546,7 @@ export class NarsieRune extends Rune {
   override attackBy(I: Item, user: Mob): boolean {
     if (I.isType("/obj/item/melee/cultblade/dagger") && isCultist(user)) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} begins erasing ${e(this.name)}...</span>`, `<span class='notice'>You begin erasing ${e(this.name)}...</span>`);
-      void user.doAfter(50, this).then((ok) => {
+      void user.doAfter(5000, this).then((ok) => {
         if (!ok) return;
         log(LogCategory.Game, `Summon Narsie rune erased by ${keyName(user)} with ${I.name}`);
         messageAdminsHtml(`${e(keyName(user))} erased a Narsie rune with ${e(I.name)}`);
@@ -614,7 +614,7 @@ export class RaiseDeadRune extends Rune {
       grabGhost(mobToRevive);
     }
     if (!mobToRevive.client || mobToRevive.client.isAfk()) {
-      const candidates = await pollGhostCandidates(`Do you want to play as a ${mobToRevive.name}, an inactive blood cultist?`, SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, pollTime: 50 });
+      const candidates = await pollGhostCandidates(`Do you want to play as a ${mobToRevive.name}, an inactive blood cultist?`, SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, pollTime: 5000 });
       if (!candidates.length) {
         this.failInvoke();
         return;
@@ -702,7 +702,7 @@ export class WallRune extends Rune {
         W.spreadDensity();
       }
     }
-    this.densityTimer = this.addTimer(() => this.loseDensity(), 3000, TimerFlag.Stoppable);
+    this.densityTimer = this.addTimer(() => this.loseDensity(), 300000, TimerFlag.Stoppable);
   }
 
   /** lose_density(): down, greyed out while it recharges */
@@ -713,7 +713,7 @@ export class WallRune extends Rune {
     this.density = false;
     this.updateState();
     this.addAtomColour("#696969", ColourPriority.Fixed);
-    this.addTimer(() => this.recharge(), 50);
+    this.addTimer(() => this.recharge(), 5000);
   }
 
   private recharge(): void {
@@ -817,15 +817,15 @@ export class BloodBoilRune extends Rune {
       if (isServant(L)) L.toChat("<span class='userdanger'>You feel an unholy darkness dimming the Justiciar's light!</span>");
     }
     this.color = "#FCB56D";
-    await sleep(4);
+    await sleep(400);
     if (this.destroyed) return;
     this.doAreaBurn(T, 0.5);
     this.color = "#FFDF80";
-    await sleep(5);
+    await sleep(500);
     if (this.destroyed) return;
     this.doAreaBurn(T, 1);
     this.color = "#FFFDF4";
-    await sleep(6);
+    await sleep(600);
     if (this.destroyed) return;
     this.doAreaBurn(T, 1.5);
     world.spawn("/obj/effect/hotspot", T);
@@ -935,7 +935,7 @@ export class ManifestRune extends Rune {
     while (!this.destroyed && !user.destroyed && !newHuman.destroyed && user.loc === T) {
       if (user.stat || newHuman.inCritical()) break;
       user.applyDamage(0.1, "brute");
-      await sleep(1);
+      await sleep(100);
     }
     if (!N.destroyed) N.qdel();
     this.ghosts--;
@@ -965,20 +965,20 @@ export class ManifestRune extends Rune {
     while (!affecting.destroyed) {
       if (affecting.loc !== T) {
         affecting.visibleMessage(`<span class='warning'>A spectral tendril wraps around ${e(affecting.name)} and pulls ${pThem(affecting)} back to the rune!</span>`);
-        beam(this, affecting, "drainbeam", "icons/effects/beam", 2);
+        beam(this, affecting, "drainbeam", "icons/effects/beam", 200);
         // No escape
         affecting.forceMove(this.getTurf());
       }
       if (affecting.client) {
         affecting.visibleMessage(`<span class='warning'>${e(affecting.name)} slowly relaxes, the glow around ${pThem(affecting)} dimming.</span>`, `<span class='danger'>You are re-united with your physical form. ${e(this.name)} releases its hold over you.</span>`);
-        affecting.paralyze(40);
+        affecting.paralyze(4000);
         break;
       }
       if (affecting.health <= 10) {
         G?.toChat("<span class='cultitalic'>Your body can no longer sustain the connection!</span>");
         break;
       }
-      await sleep(5);
+      await sleep(500);
     }
     CM.remove(G);
     GM.remove(G);
@@ -1028,10 +1028,10 @@ export class ApocalypseRune extends Rune {
     let intensity = players.filter((M) => isCultist(M)).length;
     // Significantly lower for "winning" cults
     intensity = Math.max(60, 360 - 360 * (intensity / players.length + 0.3) ** 2);
-    const duration = intensity * 10;
+    const duration = intensity * 1000;
     T.playSound("sound/magic/enter_blood.ogg", 100, true);
     this.visibleMessage("<span class='warning'>A colossal shockwave of energy bursts from the rune, disintegrating it in the process!</span>");
-    for (const t of world.turfsInRange(T, 3)) for (const L of t.contents) if (L instanceof Living) L.paralyze(30);
+    for (const t of world.turfsInRange(T, 3)) for (const L of t.contents) if (L instanceof Living) L.paralyze(3000);
     empulse(T, 0.42 * intensity, 1);
     const images: ApocImage[] = [];
     for (const M of [...world.mobs]) {
@@ -1103,20 +1103,20 @@ async function imageHandler(images: ApocImage[], duration: number): Promise<void
   const refresh = () => {
     for (const I of images) I.on.changed();
   };
-  // Each animate() over 25 deciseconds turns at its midpoint
+  // Each animate() over 2.5 seconds turns at its midpoint
   while (end > world.time) {
     for (const I of images) I.override = false;
     refresh();
-    await sleep(12);
+    await sleep(1200);
     for (const I of images) I.alpha = 0;
     refresh();
-    await sleep(35);
+    await sleep(3500);
     for (const I of images) I.alpha = 255;
     refresh();
-    await sleep(13);
+    await sleep(1300);
     for (const I of images) if (I.state !== "bloodsparkles") I.override = true;
     refresh();
-    await sleep(190);
+    await sleep(19000);
   }
 }
 
@@ -1214,8 +1214,8 @@ export class RitualDagger extends CultBlade {
     }
     if (runeToScribe === "/obj/effect/rune/apocalypse") {
       const since = (world.time - SSticker.roundStartTime);
-      if (since <= 6000) {
-        user.toChat(`<span class='cult italic'>The veil is not yet weak enough for this rune - it will be available in ${displayTimeText(6000 - since)}.</span>`);
+      if (since <= 600000) {
+        user.toChat(`<span class='cult italic'>The veil is not yet weak enough for this rune - it will be available in ${displayTimeText(600000 - since)}.</span>`);
         return;
       }
       const summonObjective = team.summonObjective();
@@ -1306,8 +1306,8 @@ abstract class CreateRune extends CultAction {
   override backgroundIconState = "bg_demon";
   protected abstract readonly runeType: string;
   cooldown = 0;
-  private readonly baseCooldown = 1800;
-  private readonly scribeTime = 60;
+  private readonly baseCooldown = 180000;
+  private readonly scribeTime = 6000;
   private readonly damageInterrupt = true;
   private readonly actionInterrupt = true;
   protected abstract readonly runeWordType: string;

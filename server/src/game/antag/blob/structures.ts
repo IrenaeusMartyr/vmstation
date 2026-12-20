@@ -35,7 +35,7 @@ const CARDINALS = [1, 2, 4, 8];
  * The original SSobj fires every two seconds, and cores and nodes pulse on it. The port's SSobj runs every second, so
  * the blob keeps its own processing list at the original rate
  */
-export const SSblobProcessing = Master.add(new ProcessingSubsystem("blob_objects", 20, 41));
+export const SSblobProcessing = Master.add(new ProcessingSubsystem("blob_objects", 2000, 41));
 
 type DamageType = "brute" | "burn" | "clone";
 
@@ -170,10 +170,10 @@ export class BlobStructure extends Structure {
     this.consumeTile();
     if (this.healTimestamp <= world.time) {
       this.objIntegrity = Math.min(this.maxIntegrity, this.objIntegrity + this.healthRegen);
-      this.healTimestamp = world.time + 20;
+      this.healTimestamp = world.time + 2000;
     }
     this.updateIcon();
-    this.pulseTimestamp = world.time + 10;
+    this.pulseTimestamp = world.time + 1000;
     return true;
   }
 
@@ -278,7 +278,7 @@ export class BlobStructure extends Structure {
 
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
     if (I.isTool("analyzer")) {
-      user.changeNextMove(8);
+      user.changeNextMove(800);
       user.toChat("<b>The analyzer beeps once, then reports:</b><br>");
       user.client?.sendSound({ file: "sound/machines/ping.ogg", volume: 100 });
       if (this.overmind) {
@@ -521,8 +521,8 @@ export class BlobResource extends BlobStructure {
     if (this.overmind) {
       this.overmind.addPoints(1);
       // Four seconds, plus a quarter second for every resource blob the overmind has
-      this.resourceDelay = world.time + 40 + this.overmind.resourceBlobs.size * 2.5;
-    } else this.resourceDelay = world.time + 40;
+      this.resourceDelay = world.time + 4000 + this.overmind.resourceBlobs.size * 2.5;
+    } else this.resourceDelay = world.time + 4000;
     return r;
   }
 }
@@ -538,7 +538,7 @@ export class BlobFactory extends BlobStructure {
   maxSpores = 3;
   sporeDelay = 0;
   /** Eight seconds between spores, and after a spore dies */
-  sporeCooldown = 80;
+  sporeCooldown = 8000;
   override initialName() {
     return "factory blob";
   }
@@ -633,7 +633,7 @@ export class BlobCore extends BlobStructure {
     }
     super.initialize();
     addStationLoving(this, false, true);
-    this.addTimer(() => this.generateAnnouncement(), 1800);
+    this.addTimer(() => this.generateAnnouncement(), 180000);
   }
   /** onTransitZ(): the overmind follows its core back onto the station. Like the original, this replaces the parent's */
   override onTransitZ(_oldZ: number, newZ: number) {

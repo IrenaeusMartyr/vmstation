@@ -151,7 +151,7 @@ export class FoamPlating extends Plating {
     }
     // The foam muffles the blow
     this.playSound("sound/weapons/tap.ogg", 100, true);
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     user.doAttackAnimation(this);
     if (prob(item.force * 20 - 25)) {
       user.visibleMessage(`<span class='danger'>${e(user.name)} smashes through ${e(this.name)}!</span>`, `<span class='danger'>You smash through ${e(this.name)} with ${e(item.name)}!</span>`);

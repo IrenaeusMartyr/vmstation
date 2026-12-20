@@ -113,7 +113,7 @@
    "name": "armor booster module (Close Combat Weaponry)",
    "desc": "Boosts exosuit armor against armed melee attacks. Requires energy to operate.",
    "iconState": "mecha_abooster_ccw",
-   "equipCooldown": 10,
+   "equipCooldown": 1000,
    "energyDrain": 50,
    "range": 0,
    "deflectCoeff": 1.15,
@@ -127,7 +127,7 @@
    "name": "armor booster module (Ranged Weaponry)",
    "desc": "Boosts exosuit armor against ranged attacks. Completely blocks taser shots. Requires energy to operate.",
    "iconState": "mecha_abooster_proj",
-   "equipCooldown": 10,
+   "equipCooldown": 1000,
    "energyDrain": 50,
    "range": 0,
    "deflectCoeff": 1.15,
@@ -141,11 +141,11 @@
    "name": "exosuit drill",
    "desc": "Equipment for engineering and combat exosuits. This is the drill that'll pierce the heavens!",
    "iconState": "mecha_drill",
-   "equipCooldown": 15,
+   "equipCooldown": 1500,
    "energyDrain": 10,
    "force": 15,
    "harmful": true,
-   "drillDelay": 7,
+   "drillDelay": 700,
    "drillLevel": 1
   },
   "parent": "/obj/item/mecha_parts/mecha_equipment"
@@ -155,8 +155,8 @@
    "name": "diamond-tipped exosuit drill",
    "desc": "Equipment for engineering and combat exosuits. This is an upgraded version of the drill that'll pierce the heavens!",
    "iconState": "mecha_diamond_drill",
-   "equipCooldown": 10,
-   "drillDelay": 4,
+   "equipCooldown": 1000,
+   "drillDelay": 400,
    "drillLevel": 2,
    "force": 15
   },
@@ -167,7 +167,7 @@
    "name": "exosuit extinguisher",
    "desc": "Equipment for engineering exosuits. A rapid-firing high capacity fire extinguisher.",
    "iconState": "mecha_exting",
-   "equipCooldown": 5,
+   "equipCooldown": 500,
    "energyDrain": 0,
    "range": 3
   },
@@ -205,7 +205,7 @@
    "name": "mounted gravitational catapult",
    "desc": "An exosuit mounted Gravitational Catapult.",
    "iconState": "mecha_teleport",
-   "equipCooldown": 10,
+   "equipCooldown": 1000,
    "energyDrain": 100,
    "range": 3,
    "mode": 1
@@ -217,7 +217,7 @@
    "name": "hydraulic clamp",
    "desc": "Equipment for engineering exosuits. Lifts objects and loads them into cargo.",
    "iconState": "mecha_clamp",
-   "equipCooldown": 15,
+   "equipCooldown": 1500,
    "energyDrain": 10,
    "damForce": 20,
    "harmful": true
@@ -273,7 +273,7 @@
    "iconState": "sleeper",
    "energyDrain": 20,
    "range": 1,
-   "equipCooldown": 20,
+   "equipCooldown": 2000,
    "patient": null,
    "injectAmount": 10,
    "salvageable": 0
@@ -292,7 +292,7 @@
    "energyDrain": 10,
    "mode": 0,
    "range": 3,
-   "equipCooldown": 10
+   "equipCooldown": 1000
   },
   "parent": "/obj/item/mecha_parts/mecha_equipment/medical"
  },
@@ -302,7 +302,7 @@
    "desc": "Equipment for engineering and combat exosuits. It will automatically check surrounding rock for useful minerals.",
    "iconState": "mecha_analyzer",
    "selectable": 0,
-   "equipCooldown": 15,
+   "equipCooldown": 1500,
    "scanningTime": 0
   },
   "parent": "/obj/item/mecha_parts/mecha_equipment"
@@ -312,7 +312,7 @@
    "name": "mounted RCD",
    "desc": "An exosuit-mounted Rapid Construction Device.",
    "iconState": "mecha_rcd",
-   "equipCooldown": 10,
+   "equipCooldown": 1000,
    "energyDrain": 250,
    "range": 3,
    "itemFlags": 32,
@@ -349,7 +349,7 @@
    "name": "mounted teleporter",
    "desc": "An exosuit module that allows exosuits to teleport to any position in view.",
    "iconState": "mecha_teleport",
-   "equipCooldown": 150,
+   "equipCooldown": 15000,
    "energyDrain": 1000,
    "range": 2
   },
@@ -400,7 +400,7 @@
    "name": " FNX-99 \"Hades\" Carbine",
    "desc": "A weapon for combat exosuits. Shoots incendiary bullets.",
    "iconState": "mecha_carbine",
-   "equipCooldown": 10,
+   "equipCooldown": 1000,
    "projectile": {
     "$type": "/obj/item/projectile/bullet/incendiary/fnx99"
    },
@@ -432,7 +432,7 @@
    "projectiles": 15,
    "missileSpeed": 1.5,
    "projectileEnergyCost": 100,
-   "equipCooldown": 20
+   "equipCooldown": 2000
   },
   "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher"
  },
@@ -462,8 +462,8 @@
    "projectilesCache": 6,
    "projectilesCacheMax": 24,
    "missileSpeed": 1.5,
-   "equipCooldown": 60,
-   "detTime": 20,
+   "equipCooldown": 6000,
+   "detTime": 2000,
    "ammoType": "flashbang"
   },
   "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher"
@@ -479,7 +479,7 @@
    "projectile": {
     "$type": "/obj/item/grenade/clusterbuster"
    },
-   "equipCooldown": 90,
+   "equipCooldown": 9000,
    "ammoType": "clusterbang"
   },
   "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang"
@@ -496,8 +496,8 @@
    "projectiles": 6,
    "missileSpeed": 1.5,
    "projectileEnergyCost": 800,
-   "equipCooldown": 60,
-   "detTime": 20
+   "equipCooldown": 6000,
+   "detTime": 2000
   },
   "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang"
  },
@@ -513,7 +513,7 @@
    "projectiles": 15,
    "missileSpeed": 1.5,
    "projectileEnergyCost": 100,
-   "equipCooldown": 10
+   "equipCooldown": 1000
   },
   "parent": "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher"
  },
@@ -523,7 +523,7 @@
    "desc": "Equipment for clown exosuits. Delivers fun right to your face!",
    "iconState": "mecha_punching_glove",
    "energyDrain": 250,
-   "equipCooldown": 20,
+   "equipCooldown": 2000,
    "range": 3,
    "missileRange": 5,
    "projectile": {
@@ -541,7 +541,7 @@
    "name": " Ultra AC 2",
    "desc": "A weapon for combat exosuits. Shoots a rapid, three shot burst.",
    "iconState": "mecha_uac2",
-   "equipCooldown": 10,
+   "equipCooldown": 1000,
    "projectile": {
     "$type": "/obj/item/projectile/bullet/lmg"
    },
@@ -551,7 +551,7 @@
    "projectilesPerShot": 3,
    "variance": 6,
    "randomspread": 1,
-   "projectileDelay": 2,
+   "projectileDelay": 200,
    "harmful": true,
    "ammoType": "lmg"
   },
@@ -570,7 +570,7 @@
    "projectilesCache": 0,
    "projectilesCacheMax": 0,
    "disabledreload": true,
-   "equipCooldown": 60,
+   "equipCooldown": 6000,
    "harmful": true,
    "ammoType": "missiles_he"
   },
@@ -589,7 +589,7 @@
    "projectilesCache": 0,
    "projectilesCacheMax": 0,
    "disabledreload": true,
-   "equipCooldown": 60,
+   "equipCooldown": 6000,
    "harmful": true,
    "ammoType": "missiles_br"
   },
@@ -600,7 +600,7 @@
    "name": " LBX AC 10 \"Scattershot\"",
    "desc": "A weapon for combat exosuits. Shoots a spread of pellets.",
    "iconState": "mecha_scatter",
-   "equipCooldown": 20,
+   "equipCooldown": 2000,
    "projectile": {
     "$type": "/obj/item/projectile/bullet/scattershot"
    },
@@ -620,7 +620,7 @@
    "desc": "A weapon for combat exosuits. A mime invention, field tests have shown that targets cannot even scream before going down.",
    "fireSound": "sound/weapons/gunshot_silenced.ogg",
    "iconState": "mecha_mime",
-   "equipCooldown": 30,
+   "equipCooldown": 3000,
    "projectile": {
     "$type": "/obj/item/projectile/bullet/mime"
    },
@@ -641,7 +641,7 @@
  },
  "/obj/item/mecha_parts/mecha_equipment/weapon/energy/disabler": {
   "vars": {
-   "equipCooldown": 8,
+   "equipCooldown": 800,
    "name": " CH-DS \"Peacemaker\" disabler",
    "desc": "A weapon for combat exosuits. Shoots basic disablers.",
    "iconState": "mecha_disabler",
@@ -655,7 +655,7 @@
  },
  "/obj/item/mecha_parts/mecha_equipment/weapon/energy/ion": {
   "vars": {
-   "equipCooldown": 20,
+   "equipCooldown": 2000,
    "name": " MKIV ion heavy cannon",
    "desc": "A weapon for combat exosuits. Shoots technology-disabling ion beams. Don't catch yourself in the blast!",
    "iconState": "mecha_ion",
@@ -669,7 +669,7 @@
  },
  "/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser": {
   "vars": {
-   "equipCooldown": 8,
+   "equipCooldown": 800,
    "name": " CH-PS \"Immolator\" laser",
    "desc": "A weapon for combat exosuits. Shoots basic lasers.",
    "iconState": "mecha_laser",
@@ -684,7 +684,7 @@
  },
  "/obj/item/mecha_parts/mecha_equipment/weapon/energy/laser/heavy": {
   "vars": {
-   "equipCooldown": 15,
+   "equipCooldown": 1500,
    "name": " CH-LC \"Solaris\" laser cannon",
    "desc": "A weapon for combat exosuits. Shoots heavy lasers.",
    "iconState": "mecha_laser",
@@ -698,7 +698,7 @@
  },
  "/obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma": {
   "vars": {
-   "equipCooldown": 10,
+   "equipCooldown": 1000,
    "name": "217-D Heavy Plasma Cutter",
    "desc": "A device that shoots resonant plasma bursts at extreme velocity. The blasts are capable of crushing rock and demolishing solid obstacles.",
    "iconState": "mecha_plasmacutter",
@@ -716,7 +716,7 @@
  },
  "/obj/item/mecha_parts/mecha_equipment/weapon/energy/pulse": {
   "vars": {
-   "equipCooldown": 30,
+   "equipCooldown": 3000,
    "name": "eZ-13 MK2 heavy pulse rifle",
    "desc": "A weapon for combat exosuits. Shoots powerful destructive blasts capable of demolishing obstacles.",
    "iconState": "mecha_pulse",
@@ -735,7 +735,7 @@
    "desc": "A weapon for combat exosuits. Shoots non-lethal stunning electrodes.",
    "iconState": "mecha_taser",
    "energyDrain": 20,
-   "equipCooldown": 8,
+   "equipCooldown": 800,
    "projectile": {
     "$type": "/obj/item/projectile/energy/electrode"
    },
@@ -745,7 +745,7 @@
  },
  "/obj/item/mecha_parts/mecha_equipment/weapon/energy/tesla": {
   "vars": {
-   "equipCooldown": 35,
+   "equipCooldown": 3500,
    "name": " MKI Tesla Cannon",
    "desc": "A weapon for combat exosuits. Fires bolts of electricity similar to the experimental tesla engine.",
    "iconState": "mecha_ion",
@@ -764,7 +764,7 @@
    "desc": "Equipment for clown exosuits. Spreads fun and joy to everyone around. Honk!",
    "iconState": "mecha_honker",
    "energyDrain": 200,
-   "equipCooldown": 150,
+   "equipCooldown": 15000,
    "range": 3,
    "kickback": false
   },
@@ -775,7 +775,7 @@
    "name": "mounted wormhole generator",
    "desc": "An exosuit module that allows generating of small quasi-stable wormholes.",
    "iconState": "mecha_wholegen",
-   "equipCooldown": 50,
+   "equipCooldown": 5000,
    "energyDrain": 300,
    "range": 2
   },

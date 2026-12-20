@@ -69,7 +69,7 @@ test("ai law upload", async () => {
   assert.ok(said.some((m) => m.includes("Upload complete. Test AI's laws have been modified.")));
   assert.equal(ai.lawChangeCounter, 1);
   // The laws are shown, and the borg synced, a tick later
-  await passTime(1.5);
+  await passTime(150);
   assert.deepEqual(borg.laws.inherent, ai.laws.inherent, "borg synced");
 
   // Freeform: below 15 asks to change to 15; numbered after the core laws

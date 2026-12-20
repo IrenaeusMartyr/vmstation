@@ -633,7 +633,7 @@ class EphedrineReagent extends MedicineReagent {
   override addictionActStage1(M: Carbon): void {
     if (prob(3) && M instanceof Carbon) {
       M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} starts having a seizure!</span>`, "<span class='userdanger'>You have a seizure!</span>");
-      M.unconscious(100);
+      M.unconscious(10000);
       M.jitter(350);
     }
     if (prob(33)) {
@@ -646,7 +646,7 @@ class EphedrineReagent extends MedicineReagent {
   override addictionActStage2(M: Carbon): void {
     if (prob(6) && M instanceof Carbon) {
       M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} starts having a seizure!</span>`, "<span class='userdanger'>You have a seizure!</span>");
-      M.unconscious(100);
+      M.unconscious(10000);
       M.jitter(350);
     }
     if (prob(33)) {
@@ -659,7 +659,7 @@ class EphedrineReagent extends MedicineReagent {
   override addictionActStage3(M: Carbon): void {
     if (prob(12) && M instanceof Carbon) {
       M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} starts having a seizure!</span>`, "<span class='userdanger'>You have a seizure!</span>");
-      M.unconscious(100);
+      M.unconscious(10000);
       M.jitter(350);
     }
     if (prob(33)) {
@@ -672,7 +672,7 @@ class EphedrineReagent extends MedicineReagent {
   override addictionActStage4(M: Carbon): void {
     if (prob(24) && M instanceof Carbon) {
       M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} starts having a seizure!</span>`, "<span class='userdanger'>You have a seizure!</span>");
-      M.unconscious(100);
+      M.unconscious(10000);
       M.jitter(350);
     }
     if (prob(33)) {
@@ -719,7 +719,7 @@ class MorphineReagent extends MedicineReagent {
     }
     if (this.currentCycle === 11) M.toChat("<span class='warning'>You start to feel tired...</span>");
     else if (this.currentCycle >= 12 && this.currentCycle <= 24) M.drowsyness += 1;
-    else if (this.currentCycle >= 24) M.sleeping(40);
+    else if (this.currentCycle >= 24) M.sleeping(4000);
     super.onMobLife(M);
   }
 
@@ -894,8 +894,8 @@ class StrangeReagentReagent extends MedicineReagent {
       ghostOf(M)?.notifyCloning("Someone is trying to revive you. Re-enter your corpse if you want to be revived!", "sound/effects/genetics.ogg", M);
       // Jitter immediately, then again after 4 and 8 seconds
       M.doJitterAnimation(10);
-      M.addTimer(() => M.doJitterAnimation(10), 40);
-      M.addTimer(() => M.doJitterAnimation(10), 80);
+      M.addTimer(() => M.doJitterAnimation(10), 4000);
+      M.addTimer(() => M.doJitterAnimation(10), 8000);
       // So the ghost has time to re-enter
       M.addTimer(() => {
         if (M instanceof Carbon) for (const O of organs(M)) O.setDamage(0);
@@ -906,7 +906,7 @@ class StrangeReagentReagent extends MedicineReagent {
           M.emote("gasp");
           log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} was revived by strange reagent`);
         }
-      }, 100);
+      }, 10000);
     }
     return super.reactionMob(M, method, reacVolume, showMessage, touchProtection);
   }
@@ -1360,14 +1360,14 @@ class ModafinilReagent extends MedicineReagent {
       if (prob(20)) {
         M.toChat("You have a sudden fit!");
         M.emote("moan");
-        M.paralyze(20); // you should be in a bad spot at this point unless epipen has been used
+        M.paralyze(2000); // you should be in a bad spot at this point unless epipen has been used
       }
     } else if (progress === 81) {
       M.toChat("You feel too exhausted to continue!"); // at this point you will eventually die unless you get charcoal
       M.adjustOxyLoss(0.1 * REM, false);
       M.adjustStaminaLoss(0.1 * REM, false);
     } else if (progress >= 82) {
-      M.sleeping(100);
+      M.sleeping(10000);
       M.adjustOxyLoss(1.5 * REM, false);
       M.adjustStaminaLoss(1.5 * REM, false);
     }

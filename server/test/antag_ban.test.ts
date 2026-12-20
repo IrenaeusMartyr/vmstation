@@ -44,7 +44,7 @@ test("antag ban replacement", async () => {
   mindOf(body).addAntagDatum(new Traitor());
   await poll;
   // the ghost poll runs its thirty seconds
-  await passTime(300);
+  await passTime(30000);
   assert.equal(volunteer.mob, body, "the volunteer has the body");
   assert.equal(body.userkey, "volunteer");
   assert.equal(body.mind.userkey, "volunteer", "the mind goes with it");
@@ -56,6 +56,6 @@ test("antag ban replacement", async () => {
   fine.toChat = () => {};
   const ok = stub("fine", fine, []);
   mindOf(fine).addAntagDatum(new Traitor());
-  await passTime(2);
+  await passTime(200);
   assert.equal(ok.mob, fine);
 });

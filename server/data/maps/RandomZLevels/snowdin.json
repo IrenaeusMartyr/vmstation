@@ -6757,7 +6757,7 @@
       {"type": "/area/awaymission/snowdin/post/cavern1"}
     ],
     "vF": [
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave/mountain"}
     ],
     "vG": [
@@ -6773,7 +6773,7 @@
     ],
     "vI": [
       {"type": "/mob/living/simple_animal/hostile/asteroid/basilisk"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave/mountain"}
     ],
     "vJ": [
@@ -6810,11 +6810,11 @@
     ],
     "vP": [
       {"type": "/obj/structure/bed"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "vQ": [
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "vR": [
@@ -6845,7 +6845,7 @@
     ],
     "vW": [
       {"type": "/mob/living/simple_animal/hostile/skeleton/ice"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "vX": [
@@ -6885,33 +6885,33 @@
     ],
     "we": [
       {"type": "/mob/living/simple_animal/hostile/skeleton/ice", "vars": {"name": "Captain Bones"}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wf": [
       {"type": "/obj/structure/bed"},
       {"type": "/mob/living/simple_animal/hostile/skeleton/ice", "vars": {"name": "Privateer Jones"}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wg": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 8}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wh": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 10}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wi": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wj": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 4}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wk": [
@@ -6921,7 +6921,7 @@
     ],
     "wl": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 1}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wm": [
@@ -6932,12 +6932,12 @@
     "wn": [
       {"type": "/obj/structure/closet/crate/wooden"},
       {"type": "/obj/effect/spawner/lootdrop/snowdin/dungeonlite"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wo": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 6}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wp": [
@@ -6947,7 +6947,7 @@
     ],
     "wq": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 5}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wr": [
@@ -6965,23 +6965,23 @@
     "wt": [
       {"type": "/obj/structure/table/wood"},
       {"type": "/obj/effect/spawner/lootdrop/snowdin/dungeonmisc"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wu": [
       {"type": "/obj/structure/table/wood"},
       {"type": "/obj/item/trash/candy"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wv": [
       {"type": "/obj/item/trash/can"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "ww": [
       {"type": "/obj/structure/chair/stool"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wx": [
@@ -6993,17 +6993,17 @@
     "wy": [
       {"type": "/obj/structure/bonfire/prelit", "vars": {"burnIcon": "bonfire_warm"}},
       {"type": "/obj/effect/light_emitter", "vars": {"lightColor": "#FAA019", "lightRange": 4, "name": "fire light"}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wz": [
       {"type": "/obj/structure/closet/crate/wooden"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wA": [
       {"type": "/obj/structure/table/wood"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "wB": [
@@ -7652,7 +7652,7 @@
     ],
     "yN": [
       {"type": "/obj/structure/barricade/sandbags"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "yO": [
@@ -7757,17 +7757,17 @@
     "zg": [
       {"type": "/obj/structure/barricade/sandbags"},
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 8}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "zh": [
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "zi": [
       {"type": "/obj/structure/barricade/sandbags"},
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 5}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "zj": [
@@ -7818,12 +7818,12 @@
     ],
     "zr": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 10}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "zs": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "zt": [
@@ -7867,12 +7867,12 @@
     ],
     "zA": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 8}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "zB": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 4}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "zC": [
@@ -7946,7 +7946,7 @@
     ],
     "zO": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 6}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "zP": [
@@ -8027,7 +8027,7 @@
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 8}},
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 4}},
       {"type": "/mob/living/simple_animal/hostile/skeleton/eskimo"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "Ac": [
@@ -8097,7 +8097,7 @@
     ],
     "An": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 9}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "Ao": [
@@ -8176,7 +8176,7 @@
     ],
     "AB": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 1}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "AC": [
@@ -8220,7 +8220,7 @@
     ],
     "AJ": [
       {"type": "/obj/effect/light_emitter", "vars": {"name": "outdoor light", "setCap": 3, "setLuminosity": 6}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "AK": [
@@ -8333,7 +8333,7 @@
     ],
     "Bd": [
       {"type": "/mob/living/simple_animal/hostile/skeleton/eskimo"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "Be": [
@@ -8352,7 +8352,7 @@
     "Bg": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 4}},
       {"type": "/mob/living/simple_animal/hostile/skeleton/eskimo"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "Bh": [
@@ -8395,7 +8395,7 @@
     ],
     "Bn": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner", "vars": {"dir": 5}},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "Bo": [
@@ -8541,7 +8541,7 @@
     "BL": [
       {"type": "/obj/effect/turf_decal/weather/snow/corner"},
       {"type": "/mob/living/simple_animal/hostile/skeleton/eskimo"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "BM": [
@@ -8718,7 +8718,7 @@
     ],
     "Cs": [
       {"type": "/obj/structure/girder"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "Ct": [
@@ -8783,7 +8783,7 @@
     ],
     "CG": [
       {"type": "/obj/item/shard"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "CH": [
@@ -8859,7 +8859,7 @@
     ],
     "CR": [
       {"type": "/obj/effect/gibspawner/generic"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "CS": [
@@ -8939,7 +8939,7 @@
     ],
     "Dc": [
       {"type": "/obj/effect/decal/cleanable/blood/drip"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "Dd": [
@@ -9018,7 +9018,7 @@
     "Do": [
       {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
       {"type": "/obj/item/stack/rods"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "Dp": [
@@ -9061,7 +9061,7 @@
     ],
     "Du": [
       {"type": "/obj/structure/girder"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "Dv": [
@@ -9071,7 +9071,7 @@
     ],
     "Dw": [
       {"type": "/obj/item/stack/rods"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "Dx": [
@@ -9129,12 +9129,12 @@
     ],
     "DE": [
       {"type": "/obj/item/stack/sheet/mineral/plastitanium"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/outside"}
     ],
     "DF": [
       {"type": "/obj/machinery/light/small"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "DG": [
@@ -9176,7 +9176,7 @@
     ],
     "DM": [
       {"type": "/mob/living/simple_animal/hostile/bear/snow"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "DN": [
@@ -9322,7 +9322,7 @@
     "Ei": [
       {"type": "/obj/item/shard"},
       {"type": "/mob/living/simple_animal/hostile/bear/snow"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "Ej": [
@@ -9441,7 +9441,7 @@
     "Ey": [
       {"type": "/obj/structure/girder"},
       {"type": "/obj/effect/turf_decal/weather/snow"},
-      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 1}},
+      {"type": "/turf/open/floor/plating/asteroid/snow", "vars": {"floorVariance": 0, "iconState": "snow_dug", "slowdown": 100}},
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "Ez": [

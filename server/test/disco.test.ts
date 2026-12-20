@@ -49,7 +49,7 @@ test("the radiant dance machine", async () => {
   const was = world.fx;
   world.fx = (f: any) => fx.push(f);
   void d.dance3(h);
-  await passTime(3);
+  await passTime(300);
   world.fx = was;
   assert.equal(fx[0].offsets.length, 76, "three quarters of a hundred steps, and back");
   // Turned off, it stops on the next cycle and then needs ten seconds

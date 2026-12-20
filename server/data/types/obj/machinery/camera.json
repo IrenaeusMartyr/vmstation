@@ -45,7 +45,7 @@
    "localMotionTargets": [],
    "detectTime": 0,
    "areaMotion": null,
-   "alarmDelay": 30
+   "alarmDelay": 3000
   },
   "parent": "/obj/machinery"
  },

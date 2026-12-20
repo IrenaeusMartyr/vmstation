@@ -14,7 +14,7 @@
     "$type": "/obj/item/circuitboard/machine/gulag_teleporter"
    },
    "locked": false,
-   "breakoutTime": 600,
+   "breakoutTime": 60000,
    "jumpsuitType": {
     "$type": "/obj/item/clothing/under/rank/prisoner"
    },

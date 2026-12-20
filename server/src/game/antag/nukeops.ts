@@ -320,7 +320,7 @@ export class NukeOpLeader extends NukeOp {
     current?.toChat("<B>If you feel you are not up to this task, give your ID to another operative.</B>");
     current?.toChat("<B>In your hand you will find a special item capable of triggering a greater challenge for your team. Examine it carefully and consult with your fellow operatives before activating it.</B>");
     this.owner?.announceObjectives();
-    this.addTimer(() => void this.nuketeamNameAssign(), 1);
+    this.addTimer(() => void this.nuketeamNameAssign(), 100);
   }
 
   /** nuketeam_name_assign() */
@@ -607,6 +607,7 @@ export class Nuke extends Machinery implements UIHost {
     super.teslaAct(power, teslaFlags, shockedTargets);
     if (teslaFlags & TESLA_MACHINE_EXPLOSIVE) this.qdel();
   }
+  /** Seconds */
   timerSet = 90;
   protected readonly defaultTimerSet = 90;
   protected readonly minimumTimerSet = 90;
@@ -700,7 +701,7 @@ export class Nuke extends Machinery implements UIHost {
   }
   private async unscrew(I: Item, user: Mob) {
     user.toChat(`<span class='notice'>You start removing ${escapeHtml(this.name)}'s front panel's screws...</span>`);
-    if (await I.useTool(this, user, 60, 100)) {
+    if (await I.useTool(this, user, 6000, 100)) {
       this.deconstructionState = NukeDeconstruction.Unscrewed;
       user.toChat(`<span class='notice'>You remove the screws from ${escapeHtml(this.name)}'s front panel.</span>`);
       this.updateIcon();
@@ -710,7 +711,7 @@ export class Nuke extends Machinery implements UIHost {
   private async cutPlate(I: Item, user: Mob) {
     if (!I.toolStartCheck(user, 1)) return true;
     user.toChat(`<span class='notice'>You start cutting ${escapeHtml(this.name)}'s inner plate...</span>`);
-    if (await I.useTool(this, user, 80, 100, 1)) {
+    if (await I.useTool(this, user, 8000, 100, 1)) {
       user.toChat(`<span class='notice'>You cut ${escapeHtml(this.name)}'s inner plate.</span>`);
       this.deconstructionState = NukeDeconstruction.Welded;
       this.updateIcon();
@@ -719,7 +720,7 @@ export class Nuke extends Machinery implements UIHost {
   }
   private async removeCore(coreBox: NukeCoreContainer, user: Mob) {
     user.toChat(`<span class='notice'>You start loading the plutonium core into ${escapeHtml(coreBox.name)}...</span>`);
-    if (await user.doAfter(50, this)) {
+    if (await user.doAfter(5000, this)) {
       if (this.core && coreBox.load(this.core, user)) {
         user.toChat(`<span class='notice'>You load the plutonium core into ${escapeHtml(coreBox.name)}.</span>`);
         this.deconstructionState = NukeDeconstruction.CoreRemoved;
@@ -732,7 +733,7 @@ export class Nuke extends Machinery implements UIHost {
   private async repairPlate(I: Item, user: Mob) {
     if (!I.toolStartCheck(user, 20)) return true;
     user.toChat(`<span class='notice'>You begin repairing ${escapeHtml(this.name)}'s inner metal plate...</span>`);
-    if (await I.useTool(this, user, 100, 0, 20)) {
+    if (await I.useTool(this, user, 10000, 0, 20)) {
       user.toChat(`<span class='notice'>You repair ${escapeHtml(this.name)}'s inner metal plate. The radiation is contained.</span>`);
       this.deconstructionState = NukeDeconstruction.PanelRemoved;
       if (this.core) SSobj.processing.delete(this.core);
@@ -747,7 +748,7 @@ export class Nuke extends Machinery implements UIHost {
       case NukeDeconstruction.Unscrewed:
         return (async () => {
           user.toChat(`<span class='notice'>You start removing ${escapeHtml(this.name)}'s front panel...</span>`);
-          if (await tool.useTool(this, user, 30, 100)) {
+          if (await tool.useTool(this, user, 3000, 100)) {
             user.toChat(`<span class='notice'>You remove ${escapeHtml(this.name)}'s front panel.</span>`);
             this.deconstructionState = NukeDeconstruction.PanelRemoved;
             this.updateIcon();
@@ -757,7 +758,7 @@ export class Nuke extends Machinery implements UIHost {
       case NukeDeconstruction.Welded:
         return (async () => {
           user.toChat(`<span class='notice'>You start prying off ${escapeHtml(this.name)}'s inner plate...</span>`);
-          if (await tool.useTool(this, user, 30, 100)) {
+          if (await tool.useTool(this, user, 3000, 100)) {
             user.toChat(`<span class='notice'>You pry off ${escapeHtml(this.name)}'s inner plate. You can see the core's green glow!</span>`);
             this.deconstructionState = NukeDeconstruction.CoreExposed;
             this.updateIcon();
@@ -922,7 +923,7 @@ export class Nuke extends Machinery implements UIHost {
     if (this.safety) this.setSafety();
     this.timerSet = seconds;
     if (!this.timing) this.setActive(null);
-    else this.detonationTimer = Math.min(this.detonationTimer ?? Infinity, world.time + seconds * 10);
+    else this.detonationTimer = Math.min(this.detonationTimer ?? Infinity, world.time + seconds * 1000);
     this.lockedArmed = true;
   }
 
@@ -951,7 +952,7 @@ export class Nuke extends Machinery implements UIHost {
     this.timing = !this.timing;
     if (this.timing) {
       this.previousLevel = security.level;
-      this.detonationTimer = world.time + this.timerSet * 10;
+      this.detonationTimer = world.time + this.timerSet * 1000;
       switchNukePinpointers(NukePinpointerMode.Infiltrator, false, true);
       this.countdown?.start();
       setSecurityLevel("delta");
@@ -965,7 +966,7 @@ export class Nuke extends Machinery implements UIHost {
   }
   /** get_time_left(): seconds */
   getTimeLeft(): number {
-    if (this.timing) return Math.round(Math.max(0, (this.detonationTimer ?? 0) - world.time) / 10);
+    if (this.timing) return Math.round(Math.max(0, (this.detonationTimer ?? 0) - world.time) / 1000);
     return this.timerSet;
   }
 
@@ -988,7 +989,7 @@ export class Nuke extends Machinery implements UIHost {
     this.updateIcon();
     soundToPlayingPlayers("sound/machines/alarm.ogg");
     if (SSticker.mode) SSticker.roundendCheckPaused = true;
-    this.addTimer(() => this.actuallyExplode(), 100);
+    this.addTimer(() => this.actuallyExplode(), 10000);
   }
 
   /** actually_explode(): how far from the station it went off decides what the round makes of it */
@@ -1108,10 +1109,10 @@ export class BeerNuke extends Nuke {
     }
     if (isStationLevel(bombLocation.z)) {
       SSevents.trigger("vent_clog_beer");
-      this.addTimer(() => this.disarm(), 110);
+      this.addTimer(() => this.disarm(), 11000);
     } else {
       this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} fizzes ominously.</span>`);
-      this.addTimer(() => this.fizzbuzz(), 110);
+      this.addTimer(() => this.fizzbuzz(), 11000);
     }
   }
   /** disarm(): it's had its fun */
@@ -1196,7 +1197,7 @@ export class NukeDisk extends Item {
     const newturf = this.getTurf();
     const loneop = "/datum/round_event_control/operative";
     if (newturf && this.lastLocation === newturf) {
-      if (this.lastDiskMove < world.time - 5000 && prob((world.time - 5000 - this.lastDiskMove) * 0.0001)) {
+      if (this.lastDiskMove < world.time - 500000 && prob((world.time - 500000 - this.lastDiskMove) * 0.000001)) {
         const weight = eventWeight(loneop) + 1;
         setEventWeight(loneop, weight);
         if (weight % 5 === 0) messageAdmins(`${this.name} is stationary in ${locName(newturf)}. The weight of Lone Operative is now ${weight}.`);
@@ -1231,7 +1232,7 @@ export class NukeDisk extends Item {
         user.adjustOxyLoss(200);
         user.death(false);
       }
-    }, 101);
+    }, 10100);
     return SuicideDamage.Manual;
   }
 }
@@ -1265,7 +1266,7 @@ export class OperativeTeleporter extends Item {
     user.toChat(`<span class='notice'>You activate ${escapeHtml(this.name)} and wait for confirmation.</span>`);
     this.polling = true;
     const what = this.borgToSpawn ? `${this.borgToSpawn.toLowerCase()} cyborg` : this.clown ? "clown operative" : "operative";
-    const candidates = await pollGhostCandidates(`Do you want to play as a syndicate ${what}?`, SpecialRole.Operative, { beSpecialFlag: SpecialRole.Operative, pollTime: 150, ignoreCategory: "syndicate" });
+    const candidates = await pollGhostCandidates(`Do you want to play as a syndicate ${what}?`, SpecialRole.Operative, { beSpecialFlag: SpecialRole.Operative, pollTime: 15000, ignoreCategory: "syndicate" });
     this.polling = false;
     if (this.destroyed || !this.checkUsability(user)) return;
     const p = candidates.length ? pick(candidates) : null;

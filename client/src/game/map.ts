@@ -1136,9 +1136,9 @@ export class MapScene extends Phaser.Scene {
             if (!img.active || def.frames <= 1) return;
             frame = (frame + 1) % def.frames;
             img.setFrame(frameIndex(def, SOUTH, frame));
-            this.time.delayedCall(Math.max(50, (def.delay?.[frame] ?? 1) * 100), step);
+            this.time.delayedCall(Math.max(50, def.delay?.[frame] ?? 100), step);
           };
-          if (def.frames > 1) this.time.delayedCall(Math.max(50, (def.delay?.[0] ?? 1) * 100), step);
+          if (def.frames > 1) this.time.delayedCall(Math.max(50, def.delay?.[0] ?? 100), step);
           this.time.delayedCall(f.duration ?? 800, () => img.destroy());
         });
         return;
@@ -1231,7 +1231,7 @@ export class MapScene extends Phaser.Scene {
     }
     v.bubble.push(msg);
     this.tweens.add({ targets: body, alpha: 1, duration: CHAT_MESSAGE_SPAWN_TIME });
-    this.scheduleRunechat(v, msg, now + pkt.lifespan * 100 - CHAT_MESSAGE_EOL_FADE);
+    this.scheduleRunechat(v, msg, now + pkt.lifespan - CHAT_MESSAGE_EOL_FADE);
     this.placeRunechat(v);
   }
 

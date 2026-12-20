@@ -11,7 +11,7 @@
    "target": null,
    "possible": [],
    "voodooLink": null,
-   "cooldownTime": 30,
+   "cooldownTime": 3000,
    "cooldown": 0,
    "maxIntegrity": 10,
    "resistanceFlags": 4

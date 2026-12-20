@@ -23,7 +23,7 @@
    "dead": 0,
    "lastproduce": 0,
    "lastcycle": 0,
-   "cycledelay": 200,
+   "cycledelay": 20000,
    "harvest": 0,
    "myseed": null,
    "rating": 1,

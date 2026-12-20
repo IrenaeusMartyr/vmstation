@@ -19,7 +19,7 @@ test("suicide acts", async () => {
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
   prompts.alert = async () => "Yes";
-  const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+  const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
   const spawnHuman = (holding?: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     const said: string[] = [];
@@ -69,7 +69,7 @@ test("suicide acts", async () => {
 
   // A timer: dead when it runs out
   const { h: t, said: tSaid, item: timer } = spawnHuman("/obj/item/assembly/timer");
-  timer.time = 1;
+  timer.time = 100;
   await suicide(t);
   assert.notEqual(t.stat, Stat.Dead);
   await sleep(1300);

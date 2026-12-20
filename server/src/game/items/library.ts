@@ -21,8 +21,8 @@ import { newsNetwork } from "../machinery/newscaster";
 import { Book, Paper } from "./paperwork";
 import { addFingerprint } from "../forensics";
 
-/** Deciseconds between prints */
-const PRINTER_COOLDOWN = 60;
+/** Milliseconds between prints */
+const PRINTER_COOLDOWN = 6000;
 const MAX_NAME_LEN = 42;
 const SEARCH_CATEGORIES = ["Any", "Fiction", "Non-Fiction", "Adult", "Reference", "Religion"];
 const UPLOAD_CATEGORIES = ["Fiction", "Non-Fiction", "Adult", "Reference", "Religion", "Technical"];
@@ -160,8 +160,8 @@ export class BookManagement extends Computer implements UIHost {
       case 2:
         dat += "<h3>Checked Out Books</h3><br>";
         for (const b of this.checkouts) {
-          const taken = Math.round((world.time - b.getdate) / 600);
-          const due = (b.duedate - world.time) / 600;
+          const taken = Math.round((world.time - b.getdate) / 60_000);
+          const due = (b.duedate - world.time) / 60_000;
           const dueText = due <= 0 ? `<font color=red><b>(OVERDUE)</b> ${num2text(due)}</font>` : String(Math.round(due));
           dat += `"${b.bookname}", Checked out to: ${b.mobname}<br>--- Taken: ${taken} minutes ago, Due: in ${dueText} minutes<br>`;
           dat += `${link("(Check In)", "checkin", { id: b.id })}<br><br>`;
@@ -173,8 +173,8 @@ export class BookManagement extends Computer implements UIHost {
         dat += `Book: ${this.bufferBook} ${link("[Edit]", "editbook")}<br>`;
         dat += `Recipient: ${this.bufferMob} ${link("[Edit]", "editmob")}<br>`;
         // The original adds the period's minutes to deciseconds for the due date
-        dat += `Checkout Date : ${num2text(world.time / 600)}<br>`;
-        dat += `Due Date: ${num2text((world.time + this.checkoutperiod) / 600)}<br>`;
+        dat += `Checkout Date : ${num2text(world.time / 60_000)}<br>`;
+        dat += `Due Date: ${num2text((world.time + this.checkoutperiod * 100) / 60_000)}<br>`;
         dat += `(Checkout Period: ${this.checkoutperiod} minutes) (${link("+", "increasetime")}/${link("-", "decreasetime")})`;
         dat += `${link("(Commit Entry)", "checkout")}<br>`;
         dat += back;
@@ -271,7 +271,7 @@ export class BookManagement extends Computer implements UIHost {
       case "editmob": this.bufferMob = sanitize(await prompts.text(user, "", "Enter the recipient's name:", MAX_NAME_LEN)).slice(0, MAX_NAME_LEN); break;
       // Sanitised again on the way in, as the original
       case "checkout":
-        this.checkouts.push({ id: this.nextBorrow++, bookname: sanitize(this.bufferBook), mobname: sanitize(this.bufferMob), getdate: world.time, duedate: world.time + this.checkoutperiod * 600 });
+        this.checkouts.push({ id: this.nextBorrow++, bookname: sanitize(this.bufferBook), mobname: sanitize(this.bufferMob), getdate: world.time, duedate: world.time + this.checkoutperiod * 60_000 });
         break;
       case "checkin": this.checkouts = this.checkouts.filter((b) => b.id !== Number(params.id)); break;
       case "delbook": this.inventory = this.inventory.filter((b) => b.id !== Number(params.id)); break;
@@ -441,7 +441,7 @@ export class BookBinder extends Machinery {
       b.name = `Print Job #${rand(100, 999)}`;
       b.iconState = `book${rand(1, 7)}`;
       p.qdel();
-    }, rand(200, 400));
+    }, rand(200, 400) * 100);
   }
 }
 

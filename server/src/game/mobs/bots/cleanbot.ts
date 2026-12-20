@@ -197,7 +197,7 @@ export class Cleanbot extends Bot {
       this.iconState = "cleanbot-c";
       this.mode = BotMode.Cleaning;
       const T = A.getTurf();
-      void this.doAfter(1, T, { needHands: false }).then((ok) => {
+      void this.doAfter(100, T, { needHands: false }).then((ok) => {
         if (ok && T) {
           world.events.emit("cleanAct", T, CLEAN_MEDIUM);
           this.visibleMessage(`<span class='notice'>${e(this.name)} cleans ${e(T.name)}.</span>`);
@@ -239,7 +239,7 @@ export class Cleanbot extends Bot {
         // Wets the floor, or spews foam
         if (prob(75)) {
           const T = this.loc;
-          if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 200, 150);
+          if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Water, 20000, 15000);
         } else {
           this.visibleMessage(`<span class='danger'>${e(this.name)} whirs and bubbles violently, before releasing a plume of froth!</span>`);
           world.spawn("/obj/effect/particle_effect/foam", this.loc);

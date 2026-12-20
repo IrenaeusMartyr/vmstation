@@ -9,7 +9,7 @@
    "maxIntegrity": 200,
    "currentWizard": null,
    "nextCheck": 0,
-   "cooldown": 600,
+   "cooldown": 60000,
    "faction": "Wizard",
    "braindeadCheck": 0
   },

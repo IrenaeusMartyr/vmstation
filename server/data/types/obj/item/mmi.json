@@ -27,7 +27,7 @@
    "icon": "icons/obj/assemblies.dmi",
    "iconState": "posibrain",
    "wClass": 3,
-   "askDelay": 600,
+   "askDelay": 60000,
    "searching": false,
    "brainmob": null,
    "reqAccess": [

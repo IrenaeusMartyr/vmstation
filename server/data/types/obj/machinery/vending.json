@@ -41,7 +41,7 @@
    "smallAds": [],
    "lastReply": 0,
    "lastSlogan": 0,
-   "sloganDelay": 6000,
+   "sloganDelay": 600000,
    "secondsElectrified": 0,
    "shootInventory": 0,
    "shootInventoryChance": 2,

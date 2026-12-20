@@ -65,14 +65,14 @@ function fixNextMove(p: Player) {
     if (!M.client) continue;
     if (M.nextMove >= largestMoveTime) {
       largestMoveMob = M;
-      largestMoveTime = M.nextMove > world.time ? M.nextMove - world.time : 1;
+      largestMoveTime = M.nextMove > world.time ? M.nextMove - world.time : 100;
     }
     if (M.nextClick >= largestClickTime) {
       largestClickMob = M;
       largestClickTime = M.nextClick > world.time ? M.nextClick - world.time : 0;
     }
     log(LogCategory.Admin, `DEBUG: ${keyName(M)}  next_move = ${M.nextMove}  lastDblClick = ${M.nextClick}  world.time = ${world.time}`);
-    M.nextMove = 1;
+    M.nextMove = 100;
     M.nextClick = 0;
   }
   messageAdminsHtml(`${largestMoveMob ? adminLookupFlw(largestMoveMob) : ""} had the largest move delay with ${largestMoveTime} frames / ${displayTimeText(largestMoveTime)}!`);
@@ -155,7 +155,7 @@ async function panicbunker(p: Player) {
 
 const VALID_EXTENSIONS = ["txt", "log", "htm", "html"];
 /** FTPDELAY: 200 tick delay to discourage spam */
-const FTPDELAY = 200;
+const FTPDELAY = 20000;
 /** ADMIN_FTPDELAY_MODIFIER: admins get to spam files faster since we ~trust~ them! */
 const ADMIN_FTPDELAY_MODIFIER = 0.5;
 /** GLOB.fileaccess_timer */

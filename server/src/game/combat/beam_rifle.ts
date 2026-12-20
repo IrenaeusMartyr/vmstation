@@ -103,12 +103,12 @@ export class BeamRifle extends EnergyGun {
   override type = "/obj/item/gun/energy/beam_rifle";
   override canMouseDown = true;
   aiming = false;
-  aimingTime = 12;
-  aimingTimeFireThreshold = 5;
-  aimingTimeLeft = 12;
-  aimingTimeIncreaseUserMovement = 3;
-  scopedSlow = 1;
-  aimingTimeIncreaseAngleMultiplier = 0.3;
+  aimingTime = 1200;
+  aimingTimeFireThreshold = 500;
+  aimingTimeLeft = 1200;
+  aimingTimeIncreaseUserMovement = 300;
+  scopedSlow = 100;
+  aimingTimeIncreaseAngleMultiplier = 30;
   lastProcess = 0;
   lastangle = 0;
   aimingLastangle = 0;
@@ -129,7 +129,7 @@ export class BeamRifle extends EnergyGun {
   projectileDamage = 30;
   projectileStun = 0;
   projectileSettingPierce = true;
-  delay = 25;
+  delay = 2500;
   lastfire = 0;
   // ZOOMING
   zoomCurrentViewIncrease = 0;
@@ -656,7 +656,7 @@ export class BeamRifleHitscan extends BeamRifleProjectile {
   override type = "/obj/item/projectile/beam/beam_rifle/hitscan";
   constantTracer = false;
   /** generate_hitscan_tracers(): a constant tracer replaces the gun's last one and stays */
-  override generateHitscanTracers(cleanup = true, duration = 5, _impacting = true, highlander: boolean | null = null) {
+  override generateHitscanTracers(cleanup = true, duration = 500, _impacting = true, highlander: boolean | null = null) {
     if (highlander === null) highlander = this.constantTracer;
     const tracer = typeof this.tracerType === "string" ? this.tracerType : (this.tracerType as { $type?: string } | null)?.$type;
     if (tracer) {

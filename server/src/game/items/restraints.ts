@@ -19,7 +19,7 @@ import type { Stack } from "./items";
 
 /** Probability a monkey will aggro when cuffed */
 const MONKEY_CUFF_RETALIATION_PROB = 20;
-const CUFF_TIME = 30;
+const CUFF_TIME = 3000;
 const BOLA_WEIGHTS = 6;
 
 /** Whether someone has the hands (or, as a larva, no need of them) to be cuffed */
@@ -29,7 +29,7 @@ const canCuff = (C: Carbon) => C.getNumArms(false) >= 2 || C.getArmIgnore();
 
 export class Handcuffs extends Item {
   override type = "/obj/item/restraints/handcuffs";
-  override breakouttime = 600;
+  override breakouttime = 60000;
   cuffsound = "sound/weapons/handcuffs.ogg";
   /** for disposable cuffs: what they turn into once on */
   trashtype: string | null = null;
@@ -122,7 +122,7 @@ export class CableCuffs extends Handcuffs {
     }
     const { name } = metal;
     user.toChat(`<span class='notice'>You begin to apply ${e(name)} to ${e(this.name)}...</span>`);
-    if (!(await user.doAfter(35, this)) || this.destroyed || metal.destroyed || !metal.use(BOLA_WEIGHTS)) return true;
+    if (!(await user.doAfter(3500, this)) || this.destroyed || metal.destroyed || !metal.use(BOLA_WEIGHTS)) return true;
     user.toChat(`<span class='notice'>You make some weights out of ${e(name)} and tie them to ${e(this.name)}.</span>`);
     this.qdel();
     user.putInHands(world.spawn<Item>("/obj/item/restraints/legcuffs/bola", null));
@@ -198,7 +198,7 @@ export class EnergySnare extends BearTrap {
 
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.dissipate(), 100);
+    this.addTimer(() => this.dissipate(), 10000);
   }
   private dissipate() {
     if (this.loc instanceof Living) return;
@@ -216,7 +216,7 @@ export class EnergySnare extends BearTrap {
 /** /obj/item/restraints/legcuffs/bola: thrown at someone, it wraps around their legs */
 export class Bola extends Item {
   override type = "/obj/item/restraints/legcuffs/bola";
-  override breakouttime = 35;
+  override breakouttime = 3500;
   knockdown = 0;
 
   override throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force?: number): boolean {

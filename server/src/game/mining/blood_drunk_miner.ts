@@ -21,9 +21,9 @@ const BDM = "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner";
 /** MINER_DASH_RANGE: the kinetic accelerator's reach, and how far a dash goes */
 const MINER_DASH_RANGE = 4;
 /** initial(dash_cooldown) */
-const DASH_COOLDOWN = 15;
-const CLICK_CD_MELEE = 8;
-const CLICK_CD_RANGE = 4;
+const DASH_COOLDOWN = 1500;
+const CLICK_CD_MELEE = 800;
+const CLICK_CD_RANGE = 400;
 
 const dist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
@@ -84,7 +84,7 @@ export class BloodDrunkMiner extends Megafauna {
 
   /** adjustHealth(): being hurt holds off its next attack, but only briefly */
   override adjustHealth(amount: number, update = true, forced = false): number {
-    const adjustment = amount * 0.1;
+    const adjustment = amount * 10;
     if (world.time + adjustment > this.nextMove) this.changeNextMove(adjustment);
     return super.adjustHealth(amount, update, forced);
   }
@@ -202,17 +202,17 @@ export class BloodDrunkMiner extends Megafauna {
 
   /** The rest of dash(): the decoy dragged forward and the miner landing, then free to move again */
   private async finishDash(D: Decoy, stepForwardTurf: Turf | null, targetTurf: Turf) {
-    if (!(await this.sleepCheckDeath(2))) return;
+    if (!(await this.sleepCheckDeath(200))) return;
     if (!D.destroyed && stepForwardTurf) D.forceMove(stepForwardTurf);
     this.forceMove(targetTurf);
     targetTurf.playSound("sound/weapons/punchmiss.ogg", 40, true, -1);
-    if (!(await this.sleepCheckDeath(1))) return;
+    if (!(await this.sleepCheckDeath(100))) return;
     this.dashing = false;
   }
 
   /** SLEEP_CHECK_DEATH(): sleeps, and whether it's still alive after */
-  private async sleepCheckDeath(ds: number): Promise<boolean> {
-    await sleep(ds);
+  private async sleepCheckDeath(ms: number): Promise<boolean> {
+    await sleep(ms);
     return this.alive();
   }
 
@@ -225,7 +225,7 @@ export class BloodDrunkMiner extends Megafauna {
     this.rapidMelee = saw.active ? 3 : 5;
     this.transformStopAttack = true;
     this.iconState = this.iconLiving = `miner${saw.active ? "_transformed" : ""}`;
-    this.timeUntilNextTransform = world.time + rand(50, 100);
+    this.timeUntilNextTransform = world.time + rand(50, 100) * 100;
   }
 }
 
@@ -255,7 +255,7 @@ export class MinerDeath extends TempVisual {
     // Facing east or west, so it falls on its side rather than its face or back
     if (this.dir & (4 | 8)) {
       const finalDir = pick([1, 2]);
-      await sleep(2);
+      await sleep(200);
       if (!this.destroyed) this.dir = finalDir;
     }
   }

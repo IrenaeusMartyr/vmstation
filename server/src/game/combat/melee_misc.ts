@@ -42,11 +42,11 @@ export class ClassicBaton extends Item {
   /** Used internally, you don't want to modify */
   cooldownCheck = 0;
   /** Default wait time until can stun again */
-  cooldown = 40;
+  cooldown = 4000;
   /** How long we stun for - 6 seconds */
-  stunTimeCarbon = 60;
+  stunTimeCarbon = 6000;
   /** Multiplier for stunning silicons; if enabled, is 60% of human stun time */
-  stunTimeSilicon = 0.6;
+  stunTimeSilicon = 60;
   /** Does it stun silicons */
   affectSilicon = false;
   /** "On" sound, played when switching between able to stun or not */
@@ -170,7 +170,7 @@ export class TelescopicBaton extends ClassicBaton {
       this.playSound(this.onSound, 50, true);
       addFingerprint(this, user);
     }
-    await new Promise<void>((r) => this.addTimer(r, 3));
+    await new Promise<void>((r) => this.addTimer(r, 300));
     if (H.destroyed) return SuicideDamage.None;
     if (B && !B.destroyed) B.qdel();
     world.spawn("/obj/effect/gibspawner/generic", H.getTurf(), { sourceMob: H });
@@ -220,7 +220,7 @@ export class ContractorBaton extends TelescopicBaton {
 export class BeeSword extends Item {
   override type = "/obj/item/melee/beesword";
   override afterAttack(target: Atom, user: Mob) {
-    user.changeNextMove(2);
+    user.changeNextMove(200);
     if (target instanceof Carbon) (target as Carbon & { reagents?: { add(p: string, n: number): number } }).reagents?.add("/datum/reagent/toxin", 4);
   }
 }
@@ -519,13 +519,13 @@ export class RoastingStick extends Item {
     if (target.isType("/obj/singularity") && dist < 10) {
       user.toChat(`You send ${this.heldSausage ? e(this.heldSausage.name) : ""} towards ${e(target.name)}.`);
       this.playSound("sound/items/rped.ogg", 50, true);
-      this.roastBeam = beam(user, target, "rped_upgrade", "icons/effects/beam", 100);
+      this.roastBeam = beam(user, target, "rped_upgrade", "icons/effects/beam", 10000);
     } else if (user.adjacent(target)) {
       user.toChat(`You extend ${e(this.name)} towards ${e(target.name)}.`);
       this.playSound("sound/weapons/batonextend.ogg", 50, true);
     } else return;
     void (async () => {
-      if (await user.doAfter(100, user)) this.finishRoasting(user, target);
+      if (await user.doAfter(10000, user)) this.finishRoasting(user, target);
       else {
         this.roastBeam?.qdel();
         this.roastBeam = null;

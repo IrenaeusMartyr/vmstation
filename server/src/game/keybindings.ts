@@ -21,7 +21,7 @@ export enum IntentHotkey {
 }
 
 /** MOB_FACE_DIRECTION_DELAY */
-const MOB_FACE_DIRECTION_DELAY = 1;
+const MOB_FACE_DIRECTION_DELAY = 100;
 
 /** SSinput.movement_keys: WASD, and the arrow keys (and the numpad with Num Lock off) */
 export const MOVEMENT_KEYS: Readonly<Record<string, number>> = {

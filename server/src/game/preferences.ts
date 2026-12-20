@@ -882,7 +882,7 @@ async function bancheck(p: Player, role: string) {
   const ban = bans[0];
   if (!ban) return;
   const expires = ban.expires
-    ? ` The ban is for ${displayTimeText((ban.expires - ban.bantime) / 100)} and expires on ${new Date(ban.expires).toISOString().replace("T", " ").slice(0, 19)} (server time).`
+    ? ` The ban is for ${displayTimeText(ban.expires - ban.bantime)} and expires on ${new Date(ban.expires).toISOString().replace("T", " ").slice(0, 19)} (server time).`
     : "This is a permanent ban.";
   p.toChat(`<span class='danger'>You, or another user of this computer or connection (${e(ban.userkey ?? p.userkey)}) is banned from playing ${e(role)}.<br>The ban reason is: ${e(ban.reason)}<br>This ban (BanID #${ban.id}) was applied by ${e(ban.aUserkey)} on ${new Date(ban.bantime).toISOString().replace("T", " ").slice(0, 19)} during round ID ${ban.roundId}.<br>${expires}</span>`);
 }

@@ -32,7 +32,7 @@ import { MECHA_INT_SHORT_CIRCUIT, MECHA_INT_TANK_BREACH, MECHA_INT_TEMP_CONTROL,
 /** MINERAL_MATERIAL_AMOUNT: a sheet's perunit */
 const SHEET_PERUNIT = 2000;
 
-const sleep = (ds: number) => new Promise<void>((r) => globalProc.addTimer(r, ds));
+const sleep = (ms: number) => new Promise<void>((r) => globalProc.addTimer(r, ms));
 
 // ---- teleporter ----
 
@@ -88,12 +88,12 @@ export class WormholeGenerator extends MechEquipment {
     if (!L.length) return undefined;
     const targetTurf = pick(L);
     if (!targetTurf) return undefined;
-    const created = createPortalPair(this.getTurf(), targetTurf, null, 300, 1, "/obj/effect/portal/anom");
+    const created = createPortalPair(this.getTurf(), targetTurf, null, 30000, 1, "/obj/effect/portal/anom");
     const T = target.getTurf();
     messageAdminsHtml(`${c.occupant ? adminLookupFlw(c.occupant) : "nobody"} used a Wormhole Generator in ${adminVerboseJmp(T)}`);
     log(LogCategory.Game, `${keyName(c.occupant)} used a Wormhole Generator in ${areaCoord(T)}`);
     // QDEL_LIST_IN(created, rand(150,300))
-    const delay = rand(150, 300);
+    const delay = rand(150, 300) * 100;
     if (created) globalProc.addTimer(() => created.forEach((P) => P.qdel()), delay);
     return 1;
   }
@@ -166,7 +166,7 @@ export class GravCatapult extends MechEquipment {
     const iter = 5 - Math.max(Math.abs(A.x - target.x), Math.abs(A.y - target.y));
     for (let i = 0; i <= iter; i++) {
       A.stepAway(target);
-      await sleep(2);
+      await sleep(200);
     }
   }
 

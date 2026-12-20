@@ -205,8 +205,8 @@ export const trackedImplants = new Set<TrackingImplant>();
 /** /obj/item/implant/tracking */
 export class TrackingImplant extends Implant {
   override type = "/obj/item/implant/tracking";
-  /** For how many deciseconds after the host's death the implant works */
-  lifespanPostmortem = 6000;
+  /** For how many milliseconds after the host's death the implant works */
+  lifespanPostmortem = 600000;
   /** Implantees act as teleporter beacons */
   allowTeleport = true;
   /** Its host has been dead for too long */
@@ -240,7 +240,7 @@ export class TrackingImplant extends Implant {
 /** /obj/item/implant/tracking/c38: the TRAC bullet's, which runs down after a few minutes */
 export class TracImplant extends TrackingImplant {
   override type = "/obj/item/implant/tracking/c38";
-  lifespan = 3000;
+  lifespan = 300000;
   override initialize() {
     super.initialize();
     this.addTimer(() => this.qdel(), this.lifespan);
@@ -303,7 +303,7 @@ export class ExplosiveImplant extends Implant {
   weak = 2;
   medium = 0.8;
   heavy = 0.4;
-  delay = 7;
+  delay = 700;
   /** The DOUWANNABLOWUP window is open */
   popup = false;
   active = false;
@@ -347,7 +347,7 @@ export class ExplosiveImplant extends Implant {
     const boomturf = this.impIn.getTurf();
     messageAdminsHtml(`${e(keyName(this.impIn))} has activated their ${e(this.name)} at ${boomturf ? `${boomturf.x}, ${boomturf.y}, ${boomturf.z}` : "nullspace"}, with cause of ${e(String(cause))}.`);
     // If the delay is short, just blow up already
-    if (this.delay <= 7) {
+    if (this.delay <= 700) {
       this.detonate();
       return;
     }
@@ -360,7 +360,7 @@ export class ExplosiveImplant extends Implant {
   }
   /** timed_explosion(): four beeps, a quarter of the delay apart */
   private async timedExplosion() {
-    const sleep = (ds: number) => new Promise<void>((r) => this.addTimer(r, ds));
+    const sleep = (ms: number) => new Promise<void>((r) => this.addTimer(r, ms));
     const host = this.impIn!;
     host.visibleMessage(`<span class='warning'>${e(host.name)} starts beeping ominously!</span>`);
     const beep = () => (this.loc ?? host).playSound("sound/items/timer.ogg", 30, false);
@@ -368,7 +368,7 @@ export class ExplosiveImplant extends Implant {
     await sleep(this.delay * 0.25);
     if (this.impIn && !this.impIn.stat) {
       this.impIn.visibleMessage(`<span class='warning'>${e(this.impIn.name)} doubles over in pain!</span>`);
-      this.impIn.paralyze(140);
+      this.impIn.paralyze(14000);
     }
     beep();
     await sleep(this.delay * 0.25);
@@ -636,7 +636,7 @@ export class AgentBox extends CardboardBox {
   }
   reveal() {
     this.alpha = 255;
-    this.addTimer(() => this.goInvisible(), 10, TimerFlag.Override | TimerFlag.Unique, "go_invisible");
+    this.addTimer(() => this.goInvisible(), 1000, TimerFlag.Override | TimerFlag.Unique, "go_invisible");
   }
   override bump(thing: Atom): boolean {
     const bumped = super.bump(thing);
@@ -675,7 +675,7 @@ class AgentBoxAction extends ItemAction {
       owner.toChat("<span class = 'notice'>You need more space to activate this implant.</span>");
       return true;
     }
-    if (this.cooldown < world.time - 100) {
+    if (this.cooldown < world.time - 10000) {
       const box = world.spawn<AgentBox>("/obj/structure/closet/cardboard/agent", owner.loc);
       owner.forceMove(box);
       this.cooldown = world.time;
@@ -756,7 +756,7 @@ export class Implanter extends Item {
   override async attack(M: Mob, user: Mob) {
     if (!(M instanceof Living) || !this.imp) return;
     if (M !== user) M.visibleMessage(`<span class='warning'>${e(user.name)} is attempting to implant ${e(M.name)}.</span>`);
-    if (!M.getTurf() || (M !== user && !(await user.doMob(M, 50)))) return;
+    if (!M.getTurf() || (M !== user && !(await user.doMob(M, 5000)))) return;
     const imp = this.imp;
     // The internal GPS's implanter holds no implant at all, and implants nothing
     if (this.destroyed || !(imp instanceof Implant)) return;

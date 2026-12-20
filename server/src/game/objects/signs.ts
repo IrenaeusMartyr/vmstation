@@ -40,7 +40,7 @@ export class Sign extends Structure {
   private async unfasten(I: Item, user: Mob): Promise<boolean> {
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts removing ${e(this.name)}...</span>`, `<span class='notice'>You start unfastening ${e(this.name)}.</span>`);
     I.playToolSound(this);
-    if (!(await I.useTool(this, user, 40))) return true;
+    if (!(await I.useTool(this, user, 4000))) return true;
     this.playSound("sound/items/deconstruct.ogg", 50, true);
     user.visibleMessage(`<span class='notice'>${e(user.name)} unfastens ${e(this.name)}.</span>`, `<span class='notice'>You unfasten ${e(this.name)}.</span>`);
     const backing = world.spawn<SignBacking>("/obj/item/sign_backing", user.getTurf());

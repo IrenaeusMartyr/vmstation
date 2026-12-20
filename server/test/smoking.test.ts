@@ -79,7 +79,7 @@ test("smoking", async () => {
   cig.nextdragtime = 0;
   cig.process();
   assert.ok(h.reagents.amount("/datum/reagent/drug/nicotine") > 0, "a drag of nicotine");
-  assert.equal(cig.nextdragtime, world.time + 100, "the next drag in ten seconds");
+  assert.equal(cig.nextdragtime, world.time + 10000, "the next drag in ten seconds");
   // Burnt down to a butt
   cig.smoketime = 1;
   cig.process();

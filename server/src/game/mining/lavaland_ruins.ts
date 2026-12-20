@@ -113,27 +113,27 @@ export class NecropolisGate extends Structure {
     if (this.open) {
       world.spawn("/obj/effect/temp_visual/necropolis", t);
       this.visibleMessage("<span class='boldwarning'>The door slams closed!</span>");
-      await sleep(1);
+      await sleep(100);
       t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true, 0, { frequency: 80000 });
-      await sleep(1);
+      await sleep(100);
       this.density = true;
-      await sleep(1);
+      await sleep(100);
       const bt = this.blockerTurf();
       if (bt && this.sightBlocker) this.sightBlocker.forceMove(bt);
-      await sleep(2.5);
+      await sleep(250);
       t.playSound("sound/magic/clockwork/invoke_general.ogg", 30, true, 0, { frequency: 15000 });
       this.open = false;
     } else {
       this.open = true;
       world.spawn("/obj/effect/temp_visual/necropolis/open", t);
-      await sleep(2);
+      await sleep(200);
       this.visibleMessage("<span class='warning'>The door starts to grind open...</span>");
       t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true, 0, { frequency: 20000 });
-      await sleep(22);
+      await sleep(2200);
       this.sightBlocker?.forceMove(this);
-      await sleep(5);
+      await sleep(500);
       this.density = false;
-      await sleep(5);
+      await sleep(500);
     }
     this.updateIcon();
     this.changingOpenness = false;
@@ -158,7 +158,7 @@ export class LegionGate extends NecropolisGate {
     if (this.destroyed || this.open || this.changingOpenness || !user.adjacent(this) || user.incapacitated()) return;
     user.visibleMessage(`<span class='warning'>${e(user.name)} knocks on ${e(this.name)}...</span>`, `<span class='boldannounce'>You tentatively knock on ${e(this.name)}...</span>`);
     user.playSound("sound/effects/shieldbash.ogg", 100, true);
-    await sleep(50);
+    await sleep(5000);
     if (this.locked) return user.toChat(`<span class='boldannounce'>It's ${this.open ? "stuck open" : "locked"}.</span>`);
     await this.toggleTheGate(user);
   }
@@ -180,7 +180,7 @@ export class LegionGate extends NecropolisGate {
       if (p.mob?.z !== this.z) continue;
       p.toChat("<span class='userdanger'>Discordant whispers flood your mind in a thousand voices. Each one speaks your name, over and over. Something horrible has been released.</span>");
       playSoundLocal(p.mob, t, "sound/creatures/legion_spawn.ogg", 100, false, { pressureAffected: false });
-      flashColor(p.mob, "#FF0000", 50);
+      flashColor(p.mob, "#FF0000", 5000);
     }
     notifyGhosts(`Legion has been released in the ${e(t.area.name)}!`, { source: this, action: "jump", overlay: { icon: "icons/effects/effects", state: "legiondoor" } });
     return true;
@@ -235,17 +235,17 @@ export class StoneTile extends Structure {
     this.falling = true;
     const breakIt = this.fallOnCross === DESTROY_ON_CROSS;
     this.playSound("sound/effects/pressureplate.ogg", 50, true);
-    await sleep(5);
+    await sleep(500);
     this.playSound(breakIt ? "sound/effects/break_stone.ogg" : "sound/mecha/mechmove04.ogg", 50, true);
     this.alpha = 0;
     this.pixelY -= 3;
     this.fallen = true;
-    if (breakIt) this.addTimer(() => super.destroy(), 10);
+    if (breakIt) this.addTimer(() => super.destroy(), 1000);
     else this.addTimer(() => {
       this.alpha = 255;
       this.pixelY += 3;
       this.falling = this.fallen = false;
-    }, 55 + 30);
+    }, 5500 + 3000);
   }
 }
 
@@ -265,7 +265,7 @@ export class CursedSlotMachine extends Structure {
     } else user.visibleMessage(`<span class='warning'>${e(user.name)} pulls ${e(this.name)}'s lever with a glint in their eyes!</span>`, "<span class='warning'>You feel a draining as you pull the lever, but you know it'll be worth it.</span>");
     this.iconState = "slots2";
     this.playSound("sound/lavaland/cursed_slot_machine.ogg", 50, false);
-    this.addTimer(() => this.determineVictor(user), 50);
+    this.addTimer(() => this.determineVictor(user), 5000);
     return true;
   }
   determineVictor(user: Mob) {
@@ -286,7 +286,7 @@ export class CursedMoney extends Structure {
     this.addTimer(() => {
       this.visibleMessage(`<span class='warning'>${e(this.name)} falls in on itself, canvas rotting away and contents vanishing.</span>`);
       this.qdel();
-    }, 600);
+    }, 60000);
   }
   override attackHand(user: Mob) {
     user.visibleMessage(`<span class='warning'>${e(user.name)} opens the bag and and removes a die. The bag then vanishes.</span>`, "<span class='boldwarning'>You open the bag...!</span><br><span class='danger'>And see a bag full of dice. Confused, you take one... and the bag vanishes.</span>");
@@ -453,7 +453,7 @@ export class DieOfFate extends Dice {
     }
     if (!this.reusable) this.used = true;
     this.getTurf()?.visibleMessage?.(`<span class='userdanger'>${e(this.name)} flares briefly.</span>`);
-    this.addTimer(() => this.effect(user as Human, Number(roll)), 10);
+    this.addTimer(() => this.effect(user as Human, Number(roll)), 1000);
     return roll;
   }
   override equipped(user: Mob, slot: string) {
@@ -514,7 +514,7 @@ export class DieOfFate extends Dice {
       case 7: {
         // Throw
         say(`Unseen forces throw ${e(user.name)}!`);
-        user.stun(60);
+        user.stun(6000);
         user.adjustBruteLoss(50);
         const throwTarget = edgeTargetTurf(user, pick([...CARDINALS]));
         if (throwTarget) user.throwAt(throwTarget, 200, 4, null);
@@ -582,7 +582,7 @@ export class DieOfFate extends Dice {
         servantMind.addAntagDatum(A);
         A.setupMaster(user);
         servantMind.transferTo(H);
-        void pollGhostCandidates(`Do you want to play as ${user.realName} Servant?`, SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, pollTime: 50 }).then((candidates) => {
+        void pollGhostCandidates(`Do you want to play as ${user.realName} Servant?`, SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, pollTime: 5000 }).then((candidates) => {
           if (!candidates.length || H.destroyed) return;
           const C = pick(candidates);
           messageAdminsHtml(`${e(C.userkey)} was spawned as Dice Servant`);
@@ -648,14 +648,14 @@ export class SummonMobSpell extends TargetedSpell {
   override type = "/obj/effect/proc_holder/spell/targeted/summonmob";
   override name = "Summon Servant";
   override desc = "This spell can be used to call your servant, whenever you need it.";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   override clothesReq = false;
   override invocation = "JE VES";
   override invocationType: Spell["invocationType"] = "whisper";
   override range = -1;
   // It can't be improved
   override levelMax = 0;
-  override cooldownMin = 100;
+  override cooldownMin = 10000;
   override includeUser = true;
   override actionIconState = "summons";
   targetMob: Living | null = null;
@@ -700,7 +700,7 @@ export class SlidingPuzzle extends Item {
       this.autoSetup = false;
       this.elementType = "/obj/structure/puzzle_element/prison";
     }
-    if (this.autoSetup) this.addTimer(() => this.setup(), 1);
+    if (this.autoSetup) this.addTimer(() => this.setup(), 100);
   }
   turfFor(id: number): Turf | null {
     const c = this.getTurf();
@@ -819,7 +819,7 @@ export class PuzzleElement extends Structure {
       this.source = null;
       this.qdel();
       void s;
-    }, 7);
+    }, 700);
   }
   override destroy() {
     const s = this.source;
@@ -883,14 +883,14 @@ export class AshFlora extends Flora {
   harvest: unknown = "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings";
   harvestAmountLow = 1;
   harvestAmountHigh = 3;
-  harvestTime = 60;
+  harvestTime = 6000;
   harvestMessageLow = "You pick a mushroom, but fail to collect many shavings from its cap.";
   harvestMessageMed = "You pick a mushroom, carefully collecting the shavings from its cap.";
   harvestMessageHigh = "You harvest and collect shavings from several mushroom caps.";
   harvested = false;
   baseIcon = "";
-  regrowthTimeLow = 4800;
-  regrowthTimeHigh = 9600;
+  regrowthTimeLow = 480000;
+  regrowthTimeHigh = 960000;
   origName = "";
   origDesc = "";
   override initialize() {

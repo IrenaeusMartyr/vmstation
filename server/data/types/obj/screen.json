@@ -330,7 +330,7 @@
    "name": "Hacking APC",
    "desc": "An Area Power Controller is being hacked. When the process is complete, you will have exclusive control of it, and you will gain additional processing time to unlock more malfunction abilities.",
    "iconState": "hackingapc",
-   "timeout": 600,
+   "timeout": 60000,
    "target": null
   },
   "parent": "/obj/screen/alert"
@@ -436,7 +436,7 @@
    "name": "Law Update",
    "desc": "Laws have potentially been uploaded to or removed from this unit. Please be aware of any changes so as to remain in compliance with the most up-to-date laws.",
    "iconState": "newlaw",
-   "timeout": 300
+   "timeout": 30000
   },
   "parent": "/obj/screen/alert"
  },
@@ -493,7 +493,7 @@
    "name": "Body created",
    "desc": "A body was created. You can enter it.",
    "iconState": "template",
-   "timeout": 300,
+   "timeout": 30000,
    "target": null,
    "action": "jump"
   },
@@ -504,7 +504,7 @@
    "name": "Revival",
    "desc": "Someone is trying to revive you. Re-enter your corpse if you want to be revived!",
    "iconState": "template",
-   "timeout": 300
+   "timeout": 30000
   },
   "parent": "/obj/screen/alert"
  },

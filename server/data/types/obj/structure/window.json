@@ -30,7 +30,7 @@
    "state": 0,
    "reinf": false,
    "heatResistance": 800,
-   "deconSpeed": 30,
+   "deconSpeed": 3000,
    "wtype": "glass",
    "fulltile": false,
    "glassType": {
@@ -103,7 +103,7 @@
     "$type": "/obj/item/stack/sheet/paperframes"
    },
    "heatResistance": 233,
-   "deconSpeed": 10,
+   "deconSpeed": 1000,
    "CanAtmosPass": 1,
    "resistanceFlags": 4,
    "armor": {
@@ -374,7 +374,7 @@
     "acid": 100
    },
    "explosionBlock": 2,
-   "deconSpeed": 40,
+   "deconSpeed": 4000,
    "glassType": {
     "$type": "/obj/item/stack/tile/brass"
    },

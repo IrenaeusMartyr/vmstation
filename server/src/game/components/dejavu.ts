@@ -11,7 +11,7 @@ import { Carbon } from "../mobs/human";
 import { SimpleAnimal } from "../mobs/simple";
 import { Bodypart, getBodypart } from "../mobs/bodyparts";
 
-const DEJAVU_REWIND_INTERVAL = 100;
+const DEJAVU_REWIND_INTERVAL = 10000;
 
 /** /datum/saved_bodypart */
 class SavedBodypart {

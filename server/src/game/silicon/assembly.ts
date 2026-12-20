@@ -65,7 +65,7 @@ export class RobotSuit extends Item implements UIHost {
   override async wrenchAct(user: Mob, I: Item) {
     const T = this.getTurf();
     if (this.lLeg || this.rLeg || this.chest || this.lArm || this.rArm || this.head) {
-      if (await I.useTool(this, user, 5, 50)) {
+      if (await I.useTool(this, user, 500, 50)) {
         for (const k of ["lLeg", "rLeg", "lArm", "rArm"] as const) {
           this[k]?.forceMove(T);
           this[k] = null;

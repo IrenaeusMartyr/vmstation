@@ -45,6 +45,6 @@ test("morgue and crematorium trays", async () => {
   assert.ok(crema.contents.some((c: any) => c.isType("/obj/effect/decal/cleanable/ash")), "ash");
   crema.attackHand(h);
   assert.equal(crema.connected.loc, crema, "locked while burning");
-  await passTime(33);
+  await passTime(3300);
   assert.ok(!crema.locked);
 });

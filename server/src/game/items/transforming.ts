@@ -357,7 +357,7 @@ function dirBetween(a: Atom, b: Atom): number {
 export class MinerCleavingSaw extends CleavingSaw {
   override type = "/obj/item/melee/transforming/cleaving_saw/miner";
   override attack(target: Mob, user: Mob): unknown {
-    if (target instanceof Living) target.addStunAbsorption("miner", 10, Infinity);
+    if (target instanceof Living) target.addStunAbsorption("miner", 1000, Infinity);
     const r = super.attack(target, user);
     if (target instanceof Living) target.stunAbsorption.delete("miner");
     return r;

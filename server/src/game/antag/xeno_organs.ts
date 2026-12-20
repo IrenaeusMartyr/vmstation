@@ -404,7 +404,7 @@ export class PlasmaVessel extends AlienOrgan {
 }
 
 /** QUEEN_DEATH_DEBUFF_DURATION */
-const QUEEN_DEATH_DEBUFF_DURATION = 2400;
+const QUEEN_DEATH_DEBUFF_DURATION = 240000;
 export class HiveNode extends AlienOrgan {
   override type = "/obj/item/organ/alien/hivenode";
   override powerIds = ["whisper"];
@@ -429,12 +429,12 @@ export class HiveNode extends AlienOrgan {
       o.toChat("<span class='danger'>You are struck with overwhelming agony! You feel confused, and your connection to the hivemind is severed.</span>");
       o.emote("roar");
       // Actually just slows them down a bit
-      o.stun(200);
+      o.stun(20000);
     } else if (o.isType("/mob/living/carbon/human")) {
       // Humans, being more fragile, are more overwhelmed by the mental backlash
       o.toChat("<span class='danger'>You feel a splitting pain in your head, and are struck with a wave of nausea. You cannot hear the hivemind anymore!</span>");
       o.emote("scream");
-      o.paralyze(100);
+      o.paralyze(10000);
     }
     o.jitteriness += 30;
     o.confused += 30;
@@ -512,7 +512,7 @@ export class BodyEgg extends Organ {
       }
       this.eggProcess();
     }
-    if (this.processing) this.addTimer(() => this.processTick(), 20);
+    if (this.processing) this.addTimer(() => this.processTick(), 2000);
   }
   eggProcess() {}
 }
@@ -572,7 +572,7 @@ export class AlienEmbryo extends BodyEgg {
     const o = this.owner;
     if (!o || this.bursting) return;
     this.bursting = true;
-    const candidates = await pollGhostCandidates(`Do you want to play as an alien larva that will burst out of ${o.name}?`, SpecialRole.Alien, { beSpecialFlag: SpecialRole.Alien, pollTime: 100, ignoreCategory: "alien_larva" });
+    const candidates = await pollGhostCandidates(`Do you want to play as an alien larva that will burst out of ${o.name}?`, SpecialRole.Alien, { beSpecialFlag: SpecialRole.Alien, pollTime: 10000, ignoreCategory: "alien_larva" });
     if (this.destroyed || o.destroyed) return;
     if (!candidates.length || !this.owner) {
       this.bursting = false;
@@ -588,7 +588,7 @@ export class AlienEmbryo extends BodyEgg {
     // So it doesn't move during the bursting animation
     newXeno.notransform = true;
     newXeno.invisibility = 101;
-    await sleep(6);
+    await sleep(600);
     if (this.destroyed || o.destroyed) return;
     newXeno.notransform = false;
     newXeno.invisibility = 0;

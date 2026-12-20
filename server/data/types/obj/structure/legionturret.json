@@ -26,8 +26,8 @@
    "projectileType": {
     "$type": "/obj/item/projectile/beam/legion"
    },
-   "initialFiringTime": 18,
-   "shotDelay": 8,
+   "initialFiringTime": 1800,
+   "shotDelay": 800,
    "faction": [
     "mining"
    ]

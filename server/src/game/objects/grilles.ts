@@ -73,10 +73,10 @@ export class Grille extends Structure {
   }
 
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
-    if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 20, cost: 5 };
+    if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 2000, cost: 5 };
     if (rcd.mode !== RcdMode.WindowGrille) return false;
     const reinforced = rcd.windowType === "/obj/structure/window/reinforced/fulltile";
-    return { mode: RcdMode.WindowGrille, delay: reinforced ? 40 : 20, cost: reinforced ? 12 : 8 };
+    return { mode: RcdMode.WindowGrille, delay: reinforced ? 4000 : 2000, cost: reinforced ? 12 : 8 };
   }
   override rcdAct(user: Mob, rcd: Rcd, passedMode: number) {
     if (passedMode === RcdMode.Deconstruct) {
@@ -192,7 +192,7 @@ export class Grille extends Structure {
     }
     user.toChat("<span class='notice'>You start placing the window...</span>");
     // Broken, unanchored or beaten to it while waiting
-    if (!(await user.doAfter(20, this)) || this.destroyed || !this.anchored || this.hasWindow() || ST.destroyed) return false;
+    if (!(await user.doAfter(2000, this)) || this.destroyed || !this.anchored || this.hasWindow() || ST.destroyed) return false;
     const WD = world.spawn<Window>(path, this.dropLocation());
     WD.setAnchored(false);
     WD.state = 0;

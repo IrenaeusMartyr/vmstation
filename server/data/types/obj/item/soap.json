@@ -18,7 +18,7 @@
    "grindResults": {
     "/datum/reagent/lye": 10
    },
-   "cleanspeed": 35,
+   "cleanspeed": 3500,
    "uses": 100
   },
   "parent": "/obj/item"
@@ -27,7 +27,7 @@
   "vars": {
    "desc": "A deluxe Waffle Co. brand bar of soap. Smells of high-class luxury.",
    "iconState": "soapdeluxe",
-   "cleanspeed": 20
+   "cleanspeed": 2000
   },
   "parent": "/obj/item/soap"
  },
@@ -35,7 +35,7 @@
   "vars": {
    "desc": "A homemade bar of soap. Smells of... well....",
    "iconState": "soapgibs",
-   "cleanspeed": 30
+   "cleanspeed": 3000
   },
   "parent": "/obj/item/soap"
  },
@@ -47,7 +47,7 @@
     "/datum/reagent/lye": 10
    },
    "iconState": "soapnt",
-   "cleanspeed": 28,
+   "cleanspeed": 2800,
    "uses": 300
   },
   "parent": "/obj/item/soap"
@@ -56,7 +56,7 @@
   "vars": {
    "desc": "An untrustworthy bar of soap made of strong chemical agents that dissolve blood faster.",
    "iconState": "soapsyndie",
-   "cleanspeed": 5
+   "cleanspeed": 500
   },
   "parent": "/obj/item/soap"
  }

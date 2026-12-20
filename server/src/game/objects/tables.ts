@@ -72,7 +72,7 @@ export class Table extends Structure {
         if (user.intent === Intent.Help) {
           const msg = `${e(user.name)} begins to place ${e(pulled.name)} onto ${e(this.name)}...`;
           pulled.visibleMessage(`<span class='notice'>${msg}</span>`, `<span class='userdanger'>${msg}</span>`);
-          void user.doAfter(35, pulled).then((done) => {
+          void user.doAfter(3500, pulled).then((done) => {
             if (!done || this.destroyed) return;
             this.tableplace(user, pulled);
             user.stopPulling();
@@ -116,7 +116,7 @@ export class Table extends Structure {
     if (!passed) pushed.passFlags &= ~PASSTABLE;
     // Something prevented the tabling
     if (pushed.loc !== this.loc) return;
-    pushed.paralyze(40);
+    pushed.paralyze(4000);
     pushed.visibleMessage(`<span class='danger'>${e(user.name)} slams ${e(pushed.name)} onto ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} slams you onto ${e(this.name)}!</span>`);
     log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} tabled ${pushed.userkey ?? "npc"}/${pushed.name} onto ${this.name}`);
     if (pushed.isType("/mob/living/carbon/human")) addMoodEvent(pushed, "table", "/datum/mood_event/table");
@@ -125,8 +125,8 @@ export class Table extends Structure {
   /** attackby(): taken apart on any intent but help, a tray emptied onto it, and anything else put where it was clicked */
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (!(this.flags1 & NODECONSTRUCT_1) && user.intent !== Intent.Help && this.deconstructionReady) {
-      if (I.toolBehaviour === "screwdriver") return this.takeApart(I, user, "disassembling", 20, false);
-      if (I.toolBehaviour === "wrench") return this.takeApart(I, user, "deconstructing", 40, true);
+      if (I.toolBehaviour === "screwdriver") return this.takeApart(I, user, "disassembling", 2000, false);
+      if (I.toolBehaviour === "wrench") return this.takeApart(I, user, "deconstructing", 4000, true);
     }
     const T = this.getTurf();
     if (I instanceof Storage && I.isType("/obj/item/storage/bag/tray") && I.contents.length && T) {
@@ -184,7 +184,7 @@ export class GlassTable extends Table {
     super.crossed(AM, oldLoc);
     if (this.flags1 & NODECONSTRUCT_1 || !(AM instanceof Living)) return;
     // Don't break if they're just flying past
-    if (AM.throwing) this.addTimer(() => AM.loc === this.loc && this.checkBreak(AM), 5);
+    if (AM.throwing) this.addTimer(() => AM.loc === this.loc && this.checkBreak(AM), 500);
     else this.checkBreak(AM);
   }
   private checkBreak(M: Living) {
@@ -194,7 +194,7 @@ export class GlassTable extends Table {
   private shatter(L: Living) {
     this.visibleMessage(`<span class='warning'>${e(this.name)} breaks!</span>`, undefined, "<span class='danger'>You hear breaking glass.</span>");
     for (const AM of this.dropDebris()) if (AM instanceof Item && AM.isType("/obj/item/shard")) AM.throwImpact(L, null);
-    L.paralyze(100);
+    L.paralyze(10000);
     this.qdel();
   }
   private dropDebris(): Movable[] {
@@ -258,7 +258,7 @@ export class ReinforcedTable extends Table {
     if (!W.toolStartCheck(user, 0)) return false;
     const strengthen = this.deconstructionReady;
     user.toChat(`<span class='notice'>You start ${strengthen ? "strengthening" : "weakening"} the reinforced table...</span>`);
-    if (await W.useTool(this, user, 50, 50)) {
+    if (await W.useTool(this, user, 5000, 50)) {
       user.toChat(`<span class='notice'>You ${strengthen ? "strengthen" : "weaken"} the table.</span>`);
       this.deconstructionReady = !strengthen;
     }
@@ -357,7 +357,7 @@ class RackParts extends Item {
   private async build(user: Mob) {
     this.building = true;
     user.toChat("<span class='notice'>You start constructing a rack...</span>");
-    if ((await user.doAfter(50, user)) && !this.destroyed) {
+    if ((await user.doAfter(5000, user)) && !this.destroyed) {
       if (user.isHolding(this) && !user.unequip(this)) return;
       const R = world.spawn("/obj/structure/rack", user.loc);
       user.visibleMessage(`<span class='notice'>${e(user.name)} assembles ${R.aName()}.</span>`, `<span class='notice'>You assemble ${R.aName()}.</span>`);

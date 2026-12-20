@@ -78,7 +78,8 @@ export class Projectile extends Obj {
   slur = 0;
   immobilize = 0;
   range = 50;
-  speed = 0.8;
+  /** Milliseconds a pixel move */
+  speed = 80;
   hitsound: string | null = "sound/weapons/pierce.ogg";
   /** hitsound_wall: played on hitting a turf, louder than the hit itself */
   hitsoundWall: string | null = null;
@@ -244,7 +245,7 @@ export class Projectile extends Obj {
     return true;
   }
 
-  /** process(): as many pixel moves as the time since the last one owes, at one per `speed` deciseconds */
+  /** process(): as many pixel moves as the time since the last one owes, at one per `speed` milliseconds */
   process(): boolean {
     this.lastProcess = world.time;
     if (!this.loc || !this.fired || !this.trajectory) {
@@ -256,10 +257,10 @@ export class Projectile extends Obj {
       this.lastProjectileMove += world.time - this.lastProcess;
       return true;
     }
-    const elapsedTimeDeciseconds = world.time - this.lastProjectileMove + this.timeOffset;
+    const elapsedTimeMs = world.time - this.lastProjectileMove + this.timeOffset;
     this.timeOffset = 0;
     // Would be better if a 0 speed made hitscan but everyone hates those so I can't make it a universal system :<
-    let requiredMoves = this.speed > 0 ? Math.floor(elapsedTimeDeciseconds / this.speed) : MOVES_HITSCAN;
+    let requiredMoves = this.speed > 0 ? Math.floor(elapsedTimeMs / this.speed) : MOVES_HITSCAN;
     if (requiredMoves === MOVES_HITSCAN) requiredMoves = SSprojectiles.globalMaxTickMoves;
     else {
       if (requiredMoves > SSprojectiles.globalMaxTickMoves) {
@@ -267,7 +268,7 @@ export class Projectile extends Obj {
         requiredMoves = SSprojectiles.globalMaxTickMoves;
         this.timeOffset += overrun * this.speed;
       }
-      this.timeOffset += modulus(elapsedTimeDeciseconds, this.speed);
+      this.timeOffset += modulus(elapsedTimeMs, this.speed);
     }
     for (let i = 0; i < requiredMoves; i++) this.pixelMove(1, false);
     return true;
@@ -290,7 +291,7 @@ export class Projectile extends Obj {
     const run = () => {
       while (this.loc && !this.destroyed) {
         if (this.paused) {
-          this.addTimer(run, 1);
+          this.addTimer(run, 100);
           return;
         }
         if (safety-- <= 0) {
@@ -430,12 +431,12 @@ export class Projectile extends Obj {
   /** finalize_hitscan_and_generate_tracers() */
   finalizeHitscanAndGenerateTracers(impacting = true) {
     if (this.trajectory && this.beamIndex) this.beamSegments.set(this.beamIndex, this.trajectory.copyTo());
-    this.generateHitscanTracers(true, 3, impacting);
+    this.generateHitscanTracers(true, 300, impacting);
   }
 
   /** generate_hitscan_tracers(): the beam between every pair of points, the muzzle flash at the start and the impact at
    *  the end */
-  generateHitscanTracers(cleanup = true, duration = 3, impacting = true) {
+  generateHitscanTracers(cleanup = true, duration = 300, impacting = true) {
     if (!this.beamSegments.size) return;
     const tracer = pathOf(this.tracerType);
     if (tracer) {
@@ -797,7 +798,7 @@ export function closerAngleDifference(a: number, b: number): number {
 /** SSprojectiles: every fired projectile processed each tick */
 class ProjectileSubsystem extends Subsystem {
   override name = "projectiles";
-  override wait = 0.5;
+  override wait = 50;
   override priority = 24;
   globalMaxTickMoves = 10;
   globalPixelSpeed = 2;
@@ -845,8 +846,8 @@ const BRAINS_BLOWN_THROW_SPEED = 1;
 const DUALWIELD_PENALTY_EXTRA_MULTIPLIER = 1.4;
 const SAWN_OFF_ACC_PENALTY = 25;
 const SAWN_OFF_RECOIL = 1;
-const CLICK_CD_MELEE = 8;
-const CLICK_CD_RANGE = 4;
+const CLICK_CD_MELEE = 800;
+const CLICK_CD_RANGE = 400;
 const ALL_DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
 
 /** weapon_weight */
@@ -928,7 +929,7 @@ export class AmmoCasing extends Item {
   randomspread = 0;
   /** Delay for energy weapons */
   delay = 0;
-  /** A faster fire rate, in tenths of a second. 4 is the default gun cooldown */
+  /** A faster fire rate, in milliseconds. 400 is the default gun cooldown */
   clickCooldownOverride = 0;
   /** the visual effect appearing when the ammo is fired */
   firingEffectType: string | null = "/obj/effect/temp_visual/dir_setting/firing_effect";
@@ -988,7 +989,7 @@ export class AmmoCasing extends Item {
     return super.throwImpact(hitAtom, TT);
   }
   /** bounce_away() */
-  bounceAway(stillWarm = false, bounceDelay = 3) {
+  bounceAway(stillWarm = false, bounceDelay = 300) {
     if (!this.heavyMetal) return;
     this.updateIcon();
     // SpinAnimation(10, 1): one turn in a second
@@ -1491,7 +1492,7 @@ export class Gun extends Item {
   }
   /** shoot_live_shot() */
   shootLiveShot(user: Mob, pointblank = false, pbtarget: Atom | null = null, message = true) {
-    if (this.recoil) shakeCamera(user, this.recoil + 1, this.recoil);
+    if (this.recoil) shakeCamera(user, (this.recoil + 1) * 100, this.recoil);
     if (this.suppressed) user.playSound(this.suppressedSound, this.suppressedVolume, this.varyFireSound);
     else {
       user.playSound(this.fireSound, this.fireSoundVolume, this.varyFireSound);
@@ -1559,7 +1560,7 @@ export class Gun extends Item {
     this.processFire(target, user, true, params ?? null, null, bonusSpread);
   }
 
-  /** automatic: the deciseconds between the shots of a held press, 0 for one shot a click */
+  /** automatic: the milliseconds between the shots of a held press, 0 for one shot a click */
   automatic = 0;
   override canItemAutoclick(): number {
     return this.automatic;
@@ -1826,7 +1827,7 @@ export class Gun extends Item {
     if (user === target) target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} sticks ${escapeHtml(this.name)} in ${pTheir(user)} mouth, ready to pull the trigger...</span>`, `<span class='userdanger'>You stick ${escapeHtml(this.name)} in your mouth, ready to pull the trigger...</span>`);
     else target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} points ${escapeHtml(this.name)} at ${escapeHtml(target.name)}'s head, ready to pull the trigger...</span>`, `<span class='userdanger'>${escapeHtml(user.name)} points ${escapeHtml(this.name)} at your head, ready to pull the trigger...</span>`);
     this.semicd = true;
-    if (!bypassTimer && (!(await user.doMob(target, 120)) || user.zoneSelected !== "mouth")) {
+    if (!bypassTimer && (!(await user.doMob(target, 12000)) || user.zoneSelected !== "mouth")) {
       if (user === target) user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} decided not to shoot.</span>`);
       else if (target.adjacent(user)) target.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} has decided to spare ${escapeHtml(target.name)}</span>`, `<span class='notice'>${escapeHtml(user.name)} has decided to spare your life!</span>`);
       this.semicd = false;
@@ -1953,7 +1954,7 @@ export class BallisticGun extends Gun {
   /** ex: bullet, shell, dart, etc. */
   cartridgeWording = "bullet";
   /** length between individual racks */
-  rackDelay = 5;
+  rackDelay = 500;
   /** time of the most recent rack, used for cooldown purposes */
   recentRack = 0;
   /** Whether the gun can be tacloaded by slapping a fresh magazine directly on it */
@@ -2271,7 +2272,7 @@ export class BallisticGun extends Gun {
     const B = user instanceof Carbon ? (user.contents.find((c) => c.isType("/obj/item/organ/brain") && (c as Organ).owner === user) as Organ | undefined) : undefined;
     if (B && this.chambered?.BB && this.canTriggerGun(user) && !this.chambered.BB.nodamage) {
       user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is putting the barrel of ${escapeHtml(this.name)} in ${pTheir(user)} mouth.  It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
-      await new Promise<void>((r) => this.addTimer(r, 25));
+      await new Promise<void>((r) => this.addTimer(r, 2500));
       if (user.isHolding(this)) {
         const T = user.getTurf();
         this.processFire(user, user, false, null, "head");
@@ -2309,7 +2310,7 @@ export class BallisticGun extends Gun {
         user.visibleMessage(`<span class='danger'>${escapeHtml(capitalize(theName(this.name)))} goes off!</span>`, `<span class='danger'>${escapeHtml(capitalize(theName(this.name)))} goes off in your face!</span>`);
         return false;
       }
-      if (await user.doAfter(30, this)) {
+      if (await user.doAfter(3000, this)) {
         if (this.sawnOff) return false;
         user.visibleMessage(`${escapeHtml(user.name)} shortens ${escapeHtml(theName(this.name))}!`, `<span class='notice'>You shorten ${escapeHtml(theName(this.name))}.</span>`);
         this.name = `sawn-off ${this.name}`;
@@ -2363,7 +2364,7 @@ export class EnergyGun extends Gun {
   oldRatio = 0;
   selfcharge = 0;
   chargeTick = 0;
-  chargeDelay = 4;
+  chargeDelay = 400;
   /** whether the gun's cell drains the cyborg user's cell to recharge */
   useCyborgCell = false;
   /** set to true so the gun is given an empty cell */
@@ -2523,7 +2524,7 @@ export class EnergyGun extends Gun {
   override async suicideAct(user: Mob): Promise<SuicideDamage> {
     if (user instanceof Living && this.canShoot() && this.canTriggerGun(user) && user instanceof Carbon && getBodypart(user, "head")) {
       user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} is putting the barrel of ${escapeHtml(this.name)} in ${pTheir(user)} mouth.  It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
-      await new Promise<void>((r) => this.addTimer(r, 25));
+      await new Promise<void>((r) => this.addTimer(r, 2500));
       if (user.isHolding(this)) {
         user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} melts ${pTheir(user)} face off with ${escapeHtml(this.name)}!</span>`);
         this.loc?.playSound(this.fireSound, 50, true, -1);
@@ -2574,7 +2575,7 @@ export class EnergyGun extends Gun {
 /** /obj/item/melee/baton (stunbaton.dm): on, it paralyzes whoever it touches, as long as its cell holds out */
 export class StunBaton extends Item {
   override type = "/obj/item/melee/baton";
-  stunforce = 140;
+  stunforce = 14000;
   status = 0;
   cell: Cell | null = null;
   hitcost = 1000;
@@ -2837,7 +2838,7 @@ export const GRENADE_NONCLUMSY_FUMBLE = 2;
 export class Grenade extends Item {
   override type = "/obj/item/grenade";
   active = false;
-  detTime = 50;
+  detTime = 5000;
   displayTimer = true;
   clumsyCheck = GRENADE_CLUMSY_FUMBLE;
 
@@ -2859,12 +2860,12 @@ export class Grenade extends Item {
     if (clumsy && this.clumsyCheck === GRENADE_CLUMSY_FUMBLE) {
       if (prob(50)) {
         user.toChat("<span class='warning'>Huh? How does this thing work?</span>");
-        this.preprime(user, 5, false);
+        this.preprime(user, 500, false);
         return false;
       }
     } else if (!clumsy && this.clumsyCheck === GRENADE_NONCLUMSY_FUMBLE) {
       user.toChat(`<span class='warning'>You pull the pin on ${escapeHtml(this.name)}. Attached to it is a pink ribbon that says, "<span class='clown'>HONK</span>"</span>`);
-      this.preprime(user, 5, false);
+      this.preprime(user, 500, false);
       return false;
     }
     return true;
@@ -2916,7 +2917,7 @@ export class Grenade extends Item {
         if (newtime === null || !Number.isFinite(newtime) || user.incapacitated() || !user.adjacent(this)) return;
         this.changeDetTime(newtime);
         user.toChat(`<span class='notice'>You modify the time delay. It's set for ${displayTimeText(this.detTime)}.</span>`);
-        if (Math.floor(newtime * 10) !== this.detTime) user.toChat("<span class='warning'>The new value is out of bounds. The lowest possible time is 3 seconds and highest is 5 seconds. Instant detonations are also possible.</span>");
+        if (Math.floor(newtime * 1000) !== this.detTime) user.toChat("<span class='warning'>The new value is out of bounds. The lowest possible time is 3 seconds and highest is 5 seconds. Instant detonations are also possible.</span>");
       })();
       return true;
     }
@@ -2930,22 +2931,22 @@ export class Grenade extends Item {
   changeDetTime(time?: number) {
     if (time !== undefined && time !== null) {
       if (time < 3) time = 3;
-      this.detTime = Math.floor(Math.max(0, Math.min(50, time * 10)));
+      this.detTime = Math.floor(Math.max(0, Math.min(5000, time * 1000)));
       return;
     }
     const previous = this.detTime;
     switch (this.detTime) {
       case 0:
-        this.detTime = 30;
+        this.detTime = 3000;
         break;
       case 30:
-        this.detTime = 50;
+        this.detTime = 5000;
         break;
       case 50:
         this.detTime = 0;
         break;
     }
-    if (this.detTime === previous) this.detTime = 50;
+    if (this.detTime === previous) this.detTime = 5000;
   }
   override attackPaw(user: Mob) {
     return this.attackHand(user);
@@ -2986,26 +2987,26 @@ export class RocketLauncher extends BallisticGun {
   override attackSelfTk(_user: Mob) {}
   /** suicide_act(): a rocket jump. Loaded, up they go, then down onto the rocket; empty, they choke on the tube */
   override async suicideAct(user: Mob): Promise<SuicideDamage> {
-    const wait = (ds: number) => new Promise<void>((r) => this.addTimer(r, ds));
+    const wait = (ms: number) => new Promise<void>((r) => this.addTimer(r, ms));
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} aims ${escapeHtml(this.name)} at the ground! It looks like ${pTheyre(user)} performing a sick rocket jump!</span>`, `<span class='userdanger'>You aim ${escapeHtml(this.name)} at the ground to perform a bisnasty rocket jump...</span>`);
     if (this.canShoot()) {
       user.notransform = true;
       this.playSound("sound/vehicles/rocketlaunch.ogg", 80, true, 5);
       world.fx({ kind: "animate", id: user.id, offsets: [{ px: 0, py: 300, ms: 3000 }] }, user);
-      await wait(70);
+      await wait(7000);
       world.fx({ kind: "animate", id: user.id, offsets: [{ px: 0, py: 0, ms: 500 }] }, user);
-      await wait(5);
+      await wait(500);
       user.notransform = false;
       this.processFire(user, user, true);
       // if they weren't gibbed by the explosion, take care of them for good.
       if (!user.destroyed && user instanceof Living) user.gib();
       return SuicideDamage.Manual;
     }
-    await wait(5);
+    await wait(500);
     this.shootWithEmptyChamber(user);
-    await wait(20);
+    await wait(2000);
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} looks about the room realizing ${pTheyre(user)} still there. ${pThey(user, true)} proceed to shove ${escapeHtml(this.name)} down their throat and choke ${pThem(user)}self with it!</span>`, `<span class='userdanger'>You look around after realizing you're still here, then proceed to choke yourself to death with ${escapeHtml(this.name)}!</span>`);
-    await wait(20);
+    await wait(2000);
     return SuicideDamage.Oxy;
   }
 }

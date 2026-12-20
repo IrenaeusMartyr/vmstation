@@ -19,7 +19,7 @@ test("anomalous crystals", async () => {
   assert.equal(c.activationReaction(h, "speech"), false);
   assert.equal(c.activationReaction(h, "touch"), true);
   // world.time is frozen in tests, so the cooldown holds
-  c.lastUseTimer = world.time + 30;
+  c.lastUseTimer = world.time + 3000;
   assert.equal(c.activationReaction(h, "touch"), false, "cooling down");
 
   // the refresher remakes an item in front of it

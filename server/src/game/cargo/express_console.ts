@@ -71,7 +71,7 @@ export class SupplyPodBeacon extends Item {
         this.playSound("sound/machines/triple_beep.ogg", 50, false);
         this.playSound("sound/machines/warning-buzzer.ogg", 50, false);
         // The time it takes a supply pod to land
-        this.addTimer(() => this.endLaunch(), 33);
+        this.addTimer(() => this.endLaunch(), 3300);
         break;
       case BeaconStatus.Unlink:
         this.linked = false;

@@ -46,7 +46,7 @@ export class Headslug extends HostileAnimal {
     }
     this.infect(target);
     this.toChat("<span class='userdanger'>With our egg laid, our death approaches rapidly...</span>");
-    this.addTimer(() => this.death(), 100);
+    this.addTimer(() => this.death(), 10000);
   }
 
   override attackTarget(t: Atom): boolean {

@@ -10,7 +10,7 @@
    "alpha": 30,
    "flareMessage": "<span class='warning'>the trap flares brightly!</span>",
    "lastTrigger": 0,
-   "timeBetweenTriggers": 600,
+   "timeBetweenTriggers": 60000,
    "charges": 1e+31,
    "checksAntimagic": true,
    "immuneMinds": [],
@@ -33,7 +33,7 @@
    "iconState": "trap",
    "resistanceFlags": 64,
    "team": "White",
-   "timeBetweenTriggers": 1,
+   "timeBetweenTriggers": 100,
    "anchored": true,
    "alpha": 255
   },
@@ -74,7 +74,7 @@
    "name": "shock trap",
    "desc": "A trap that will shock and render you immobile. You'd better avoid it.",
    "iconState": "trap-shock",
-   "stunTime": 100
+   "stunTime": 10000
   },
   "parent": "/obj/structure/trap"
  },
@@ -84,7 +84,7 @@
    "desc": "A trap that only goes off when a fugitive steps on it, announcing the location and stunning the target. You'd better avoid it.",
    "icon": "icons/obj/objects.dmi",
    "iconState": "bounty_trap_on",
-   "stunTime": 200,
+   "stunTime": 20000,
    "sparks": false,
    "checksAntimagic": false,
    "caught": false
@@ -97,7 +97,7 @@
    "desc": "A divine barrier, It looks like you could destroy it with enough effort, or wait for it to dissipate...",
    "iconState": "ward",
    "density": true,
-   "timeBetweenTriggers": 1200
+   "timeBetweenTriggers": 120000
   },
   "parent": "/obj/structure/trap"
  }

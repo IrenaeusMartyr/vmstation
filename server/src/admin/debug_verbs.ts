@@ -403,7 +403,7 @@ async function startSinglo(p: Player) {
       S.gravPull = 0;
       S.dissipate = 0;
     }
-  }, 30);
+  }, 3000);
   for (const Rad of world.instancesOf(RadCollector)) {
     if (!Rad.anchored) continue;
     if (!Rad.loadedTank) {

@@ -25,7 +25,7 @@
    "paperRemaining": 15,
    "securityCaster": 0,
    "unitNo": 0,
-   "alertDelay": 500,
+   "alertDelay": 50000,
    "alert": false,
    "scannedUser": "Unknown",
    "msg": "",

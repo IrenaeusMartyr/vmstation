@@ -178,10 +178,10 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
         if (!L.equipToSlot(I, slot)) I.qdel();
       }
     }
-    L.unconscious(100);
-    await sleep(5);
+    L.unconscious(10000);
+    await sleep(500);
     L.forceMove(pick(landmarkTurfs(dome.landmark)));
-    L.addTimer(() => L.toChat("<span class='adminnotice'>You have been sent to the Thunderdome.</span>"), 50);
+    L.addTimer(() => L.toChat("<span class='adminnotice'>You have been sent to the Thunderdome.</span>"), 5000);
     adminLog(`${usrName(p)} has sent ${keyName(L)} to the thunderdome. ${dome.label}`);
     messageAdminsHtml(`${e(usrName(p))} has sent ${e(keyName(L))} to the thunderdome. ${e(dome.label)}`);
     return;
@@ -262,7 +262,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     const y = Number(href.Y);
     const z = Number(href.Z);
     if (!(p.mob instanceof Observer)) adminGhost(p);
-    await sleep(2);
+    await sleep(200);
     runVerb(p, "admin_jumptocoord", { x, y, z });
     return;
   }

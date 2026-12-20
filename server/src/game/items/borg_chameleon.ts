@@ -63,7 +63,7 @@ export class BorgChameleon extends Item {
     this.animationPlaying = true;
     user.toChat(`<span class='notice'>You activate ${e(this.name)}.</span>`);
     this.playSound("sound/effects/seedling_chargeup.ogg", 100, true, -6);
-    if ((await user.doAfter(50, user)) && user.cell?.use(this.activationCost)) {
+    if ((await user.doAfter(5000, user)) && user.cell?.use(this.activationCost)) {
       this.playSound("sound/effects/bamf.ogg", 100, true, -6);
       user.toChat(`<span class='notice'>You are now disguised as the Nanotrasen engineering borg "${e(this.friendlyName)}".</span>`);
       this.activate(user);

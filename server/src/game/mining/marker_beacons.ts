@@ -68,7 +68,7 @@ export class MarkerBeaconStack extends Stack {
 export class MarkerBeacon extends Structure {
   override type = "/obj/structure/marker_beacon";
   pickedColor: string | null = null;
-  removeSpeed = 15;
+  removeSpeed = 1500;
   override initialize() {
     super.initialize();
     this.updateIcon();

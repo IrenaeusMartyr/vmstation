@@ -130,7 +130,7 @@ class SuperlaughterReagent extends ConsumableReagent {
   override onMobLife(M: Carbon): void {
     if (prob(30)) {
       M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} bursts out into a fit of uncontrollable laughter!</span>`, "<span class='userdanger'>You burst out in a fit of uncontrollable laughter!</span>");
-      M.stun(5);
+      M.stun(500);
       world.events.emit("moodEvent", M, "chemical_laughter", "chemical_superlaughter");
     }
     super.onMobLife(M);

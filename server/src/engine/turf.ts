@@ -576,9 +576,9 @@ export class Turf extends Atom {
   phaseDamageCreatures(damage: number, U: Mob | null = null) {
     for (const M of [...this.contents]) {
       if (M === U || !M.isType("/mob/living")) continue;
-      const L = M as Mob & { adjustBruteLoss(n: number): void; unconscious(ds: number): void };
+      const L = M as Mob & { adjustBruteLoss(n: number): void; unconscious(ms: number): void };
       L.adjustBruteLoss(damage);
-      L.unconscious(damage * 4);
+      L.unconscious(damage * 400);
     }
     for (const M of [...this.contents]) if (M.isType("/obj/mecha")) (M as Obj).takeDamage(damage * 2, "brute", "melee", true);
   }

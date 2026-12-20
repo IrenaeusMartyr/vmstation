@@ -163,7 +163,7 @@ export class Microwave extends Machinery {
       // If it's broken and they're using a screwdriver
       if (this.broken === 2 && O.toolBehaviour === "wirecutter") {
         user.visibleMessage(`${e(user.name)} starts to fix part of ${e(this.theName())}.`, `<span class='notice'>You start to fix part of ${e(this.theName())}...</span>`);
-        if (await O.useTool(this, user, 20)) {
+        if (await O.useTool(this, user, 2000)) {
           user.visibleMessage(`${e(user.name)} fixes part of ${e(this.theName())}.`, `<span class='notice'>You fix part of ${e(this.theName())}.</span>`);
           // Fix it a bit
           this.broken = 1;
@@ -171,7 +171,7 @@ export class Microwave extends Machinery {
       } else if (this.broken === 1 && O.toolBehaviour === "welder") {
         // If it's broken and they're doing the wrench
         user.visibleMessage(`${e(user.name)} starts to fix part of ${e(this.theName())}.`, `<span class='notice'>You start to fix part of ${e(this.theName())}...</span>`);
-        if (await O.useTool(this, user, 20)) {
+        if (await O.useTool(this, user, 2000)) {
           user.visibleMessage(`${e(user.name)} fixes ${e(this.theName())}.`, `<span class='notice'>You fix ${e(this.theName())}.</span>`);
           this.broken = 0;
           this.updateIcon();
@@ -347,7 +347,7 @@ export class Microwave extends Machinery {
 
   /** loop(): five hundred watts a tick; losing power fails it as if it were the risky start, whatever it was (the
    * original tests the constant MICROWAVE_PRE, which is always true) */
-  loop(type: MicrowaveLoop, time: number, wait = Math.max(12 - 2 * this.efficiency, 2)) {
+  loop(type: MicrowaveLoop, time: number, wait = Math.max(12 - 2 * this.efficiency, 200)) {
     if (this.stat & (NOPOWER | BROKEN)) {
       this.preFail();
       return;

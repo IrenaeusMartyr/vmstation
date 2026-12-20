@@ -18,7 +18,7 @@ class ReproductiveExtract extends SlimeCross {
   private cubesEaten = 0;
   private lastProduce = 0;
   /** 3 seconds */
-  cooldown = 30;
+  cooldown = 3000;
 
   override attackBy(O: Item, user: Mob) {
     if (this.lastProduce + this.cooldown > world.time) {

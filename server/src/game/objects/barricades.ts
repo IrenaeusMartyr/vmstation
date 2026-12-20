@@ -55,7 +55,7 @@ export class Barricade extends Structure {
   private async repair(welder: Item, user: Mob) {
     if (this.objIntegrity >= this.maxIntegrity || !welder.toolStartCheck(user)) return;
     user.toChat(`<span class='notice'>You begin repairing ${e(this.name)}...</span>`);
-    if (await welder.useTool(this, user, 40, 40)) this.objIntegrity = Math.min(this.objIntegrity + 20, this.maxIntegrity);
+    if (await welder.useTool(this, user, 4000, 40)) this.objIntegrity = Math.min(this.objIntegrity + 20, this.maxIntegrity);
   }
 }
 registerType("/obj/structure/barricade", Barricade);
@@ -76,7 +76,7 @@ export class WoodenBarricade extends Barricade {
         return true;
       }
       user.toChat(`<span class='notice'>You start adding ${e(item.name)} to ${e(this.name)}...</span>`);
-      void user.doAfter(50, this).then((ok) => {
+      void user.doAfter(5000, this).then((ok) => {
         if (!ok || this.destroyed || !planks.use(5)) return;
         const t = this.getTurf();
         this.qdel();
@@ -101,7 +101,7 @@ export class SecurityBarricade extends Barricade {
   override type = "/obj/structure/barricade/security";
   override density = false;
   override anchored = false;
-  deployTime = 40;
+  deployTime = 4000;
   deployMessage = true;
   override initialize() {
     super.initialize();

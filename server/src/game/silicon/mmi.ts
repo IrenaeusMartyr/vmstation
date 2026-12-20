@@ -218,7 +218,7 @@ export class MMI extends Item implements BrainContainer {
 
   /** relaymove(): an MMI doesn't complain that it can't move */
   relaymove() {
-    return 5;
+    return 500;
   }
 }
 
@@ -253,7 +253,7 @@ export class Posibrain extends MMI {
   override type = "/obj/item/mmi/posibrain";
   nextAsk = 0;
   /** askDelay: a minute between calls for a ghost */
-  askDelay = 600;
+  askDelay = 60000;
   searching = false;
   override braintype = "Android";
   /** autoping: it calls for a ghost as soon as it is made */

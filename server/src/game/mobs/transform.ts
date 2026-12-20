@@ -57,7 +57,7 @@ export const TR_KEEPREAGENTS = 1 << 10;
 export const TR_KEEP_ALL = TR_KEEPITEMS | TR_KEEPIMPLANTS | TR_KEEPORGANS | TR_KEEPDAMAGE | TR_KEEPVIRUS | TR_KEEPSTUNS | TR_KEEPREAGENTS | TR_KEEPSE;
 const TR_DEFAULT = TR_KEEPITEMS | TR_KEEPVIRUS | TR_KEEPSTUNS | TR_KEEPREAGENTS | TR_DEFAULTMSG;
 /** How long the animation of the change takes */
-const TRANSFORMATION_TIME = 22;
+const TRANSFORMATION_TIME = 2200;
 
 const chestOf = (C: Carbon) => getBodypart(C, BODY_ZONE_CHEST) as ChestPart | null;
 
@@ -217,7 +217,7 @@ export function aiize(M: Mob, transferAfter = true, preferenceSource: Player | n
   if (M instanceof Carbon) {
     if (M.notransform) return null;
     M.notransform = true;
-    M.paralyze(1, true);
+    M.paralyze(100, true);
     for (const W of M.contents.filter((c): c is Item => c instanceof Item)) M.dropItemToGround(W);
     M.updateIcon();
     M.icon = "";
@@ -258,7 +258,7 @@ export function aiize(M: Mob, transferAfter = true, preferenceSource: Player | n
 export function corgize(H: Human): Mob | null {
   if (H.notransform) return null;
   H.notransform = true;
-  H.paralyze(1, true);
+  H.paralyze(100, true);
   shedBody(H);
   const newCorgi = world.spawn<Mob>("/mob/living/simple_animal/pet/dog/corgi", H.loc);
   newCorgi.intent = Intent.Harm;
@@ -351,7 +351,7 @@ export async function animalize(M: Mob, usr: Mob): Promise<Mob | null> {
   if (M instanceof Human) {
     if (M.notransform) return null;
     M.notransform = true;
-    M.paralyze(1, true);
+    M.paralyze(100, true);
     shedBody(M);
   }
   const newMob = world.spawn<Mob>(mobpath!, M.loc);
@@ -396,7 +396,7 @@ export async function changeMobType(M: Mob, usr: Mob | null, newType: string | n
   }
   if (M.mind && N instanceof Living) M.mind.transferTo(N, true);
   else setUserkey(N, M.userkey);
-  if (deleteOldMob) M.addTimer(() => M.qdel(), 1);
+  if (deleteOldMob) M.addTimer(() => M.qdel(), 100);
   return N;
 }
 

@@ -56,7 +56,7 @@ function randomMob(t: Turf, friendly: boolean): SimpleAnimal | null {
 const RAINBOW = ["FFFFFF", "7F7F7F", "7FFF7F", "7F7FFF", "FF7F7F", "7FFFFF", "FF7FFF", "FFFF7F"];
 const bluespaceAnchors = new WeakMap<SlimeExtract, Turf>();
 
-/** activate(): returns the cooldown in deciseconds */
+/** activate(): returns the cooldown in milliseconds */
 type Activation = (h: Human, sp: LuminescentSpecies, x: SlimeExtract, kind: number) => Promise<number> | number;
 const ACTIVATIONS: Record<string, Activation> = {
   grey: async (h, _sp, _x, k) => {
@@ -65,41 +65,41 @@ const ACTIVATIONS: Record<string, Activation> = {
       if (!h.putInActiveHand(cube)) cube.forceMove(h.getTurf());
       h.playSound("sound/effects/splat.ogg", 50, true);
       h.toChat("<span class='notice'>You spit out a monkey cube.</span>");
-      return 120;
+      return 12000;
     }
     h.toChat(`<span class='notice'>Your ${e(_x.name)} starts pulsing...</span>`);
-    if (!(await h.doAfter(40, h))) return 0;
+    if (!(await h.doAfter(4000, h))) return 0;
     const s = world.spawn<Slime>("/mob/living/simple_animal/slime", h.getTurf(), { colour: "grey" });
     h.playSound("sound/effects/splat.ogg", 50, true);
     h.toChat(`<span class='notice'>You spit out ${e(s.name)}.</span>`);
-    return 350;
+    return 35000;
   },
   gold: async (h, _sp, x, k) => {
     if (k === MINOR) {
       h.visibleMessage(`<span class='warning'>${e(h.name)} starts shaking!</span>`, `<span class='notice'>Your ${e(x.name)} starts pulsing gently...</span>`);
-      if (!(await h.doAfter(40, h))) return 0;
+      if (!(await h.doAfter(4000, h))) return 0;
       const s = randomMob(turfOf(h)!, true);
       if (!s) return 0;
       if (!s.faction.includes("neutral")) s.faction.push("neutral");
       h.playSound("sound/effects/splat.ogg", 50, true);
       h.visibleMessage(`<span class='warning'>${e(h.name)} spits out ${e(s.name)}!</span>`, `<span class='notice'>You spit out ${e(s.name)}!</span>`);
-      return 300;
+      return 30000;
     }
     h.visibleMessage(`<span class='warning'>${e(h.name)} starts shaking violently!</span>`, `<span class='warning'>Your ${e(x.name)} starts pulsing violently...</span>`);
-    if (!(await h.doAfter(50, h))) return 0;
+    if (!(await h.doAfter(5000, h))) return 0;
     const s = randomMob(turfOf(h)!, false);
     if (!s) return 0;
     s.faction.push(h.intent !== Intent.Harm ? "neutral" : "slime");
     h.playSound("sound/effects/splat.ogg", 50, true);
     h.visibleMessage(`<span class='warning'>${e(h.name)} spits out ${e(s.name)}!</span>`, `<span class='warning'>You spit out ${e(s.name)}!</span>`);
-    return 600;
+    return 60000;
   },
   silver: (h, _sp, _x, k) => {
     const pool = k === MINOR
       ? subtypesOf("/obj/item/reagent_containers/food/snacks").filter((p) => resolvedVars(p).icon && !/\/(snacks|store|customizable)$/.test(p))
       : subtypesOf("/obj/item/reagent_containers/food/drinks").filter((p) => resolvedVars(p).icon && !/\/drinks$/.test(p));
     spit(h, pick(pool));
-    return 200;
+    return 20000;
   },
   metal: (h, _sp, _x, k) => {
     spit(h, k === MINOR ? "/obj/item/stack/sheet/glass" : "/obj/item/stack/sheet/metal", { amount: 5 });
@@ -110,33 +110,33 @@ const ACTIVATIONS: Record<string, Activation> = {
       h.nutrition += 50;
       h.bloodVolume += 50;
       h.toChat(`<span class='notice'>You activate ${e(x.name)}, and your body is refilled with fresh slime jelly!</span>`);
-      return 150;
+      return 15000;
     }
     h.toChat(`<span class='notice'>You activate ${e(x.name)}, and it releases regenerative chemicals!</span>`);
     addReagent(h, "/datum/reagent/medicine/regen_jelly", 10);
-    return 600;
+    return 60000;
   },
   darkpurple: (h, _sp, x, k) => {
     if (k === MINOR) {
       spit(h, "/obj/item/stack/sheet/mineral/plasma", { amount: 1 });
-      return 150;
+      return 15000;
     }
     spawnAir(turfOf(h), "plasma", 20, 293.15);
     h.toChat(`<span class='warning'>You activate ${e(x.name)}, and a cloud of plasma bursts out of your skin!</span>`);
-    return 900;
+    return 90000;
   },
   orange: (h, _sp, x, k) => {
     if (k === MINOR) {
       h.toChat(`<span class='notice'>You activate ${e(x.name)}. You start feeling hot!</span>`);
       addReagent(h, "/datum/reagent/consumable/capsaicin", 10);
-      return 150;
+      return 15000;
     }
     // phosphorus, potassium and sugar: smoke, carrying whatever's in you
     addReagent(h, "/datum/reagent/phosphorus", 5);
     addReagent(h, "/datum/reagent/potassium", 5);
     addReagent(h, "/datum/reagent/consumable/sugar", 5);
     h.toChat(`<span class='warning'>You activate ${e(x.name)}, and a cloud of smoke bursts out of your skin!</span>`);
-    return 450;
+    return 45000;
   },
   yellow: async (h, sp, _x, k) => {
     if (k === MINOR) {
@@ -145,28 +145,28 @@ const ACTIVATIONS: Record<string, Activation> = {
         return 0;
       }
       sp.updateGlow(h, 5);
-      globalProc.addTimer(() => sp.updateGlow(h, LUMINESCENT_DEFAULT_GLOW), 600);
+      globalProc.addTimer(() => sp.updateGlow(h, LUMINESCENT_DEFAULT_GLOW), 60000);
       h.toChat("<span class='notice'>You start glowing brighter.</span>");
       return 0;
     }
     h.visibleMessage(`<span class='warning'>${e(h.name)}'s skin starts flashing intermittently...</span>`, "<span class='warning'>Your skin starts flashing intermittently...</span>");
-    if (!(await h.doAfter(25, h))) return 0;
+    if (!(await h.doAfter(2500, h))) return 0;
     empulse(h, 1, 2);
     h.visibleMessage(`<span class='warning'>${e(h.name)}'s skin flashes!</span>`, "<span class='warning'>Your skin flashes as you emit an electromagnetic pulse!</span>");
-    return 600;
+    return 60000;
   },
   red: (h, _sp, x, k) => {
     if (k === MINOR) {
       h.toChat(`<span class='notice'>You activate ${e(x.name)}. You start feeling fast!</span>`);
       addReagent(h, "/datum/reagent/medicine/ephedrine", 5);
-      return 450;
+      return 45000;
     }
     h.visibleMessage(`<span class='warning'>${e(h.name)}'s skin flashes red for a moment...</span>`, "<span class='warning'>Your skin flashes red as you emit rage-inducing pheromones...</span>");
     for (const s of world.mobsInView(h, 7)) if (s instanceof Slime) {
       s.rabid = true;
       s.visibleMessage(`<span class='danger'>The ${e(s.name)} is driven into a frenzy!</span>`);
     }
-    return 600;
+    return 60000;
   },
   blue: (h, _sp, x, k) => {
     if (k === MINOR) {
@@ -174,14 +174,14 @@ const ACTIVATIONS: Record<string, Activation> = {
       h.adjustCloneLoss(-15);
       addReagent(h, "/datum/reagent/medicine/mutadone", 10);
       addReagent(h, "/datum/reagent/medicine/potass_iodide", 10);
-      return 250;
+      return 25000;
     }
     // A foam spread carrying everything in you
     const t = turfOf(h);
     if (t && h.reagents) new FoamSpread().setUp(20, t, h.reagents).start();
     h.reagents?.clear();
     h.visibleMessage(`<span class='danger'>Foam spews out from ${e(h.name)}'s skin!</span>`, `<span class='warning'>You activate ${e(x.name)}, and foam bursts out of your skin!</span>`);
-    return 600;
+    return 60000;
   },
   darkblue: (h, _sp, x, k) => {
     if (k === MINOR) {
@@ -190,11 +190,11 @@ const ACTIVATIONS: Record<string, Activation> = {
       h.adjustFireStacks(-20);
       addReagent(h, "/datum/reagent/consumable/frostoil", 4);
       addReagent(h, "/datum/reagent/medicine/cryoxadone", 5);
-      return 100;
+      return 10000;
     }
     spawnAir(turfOf(h), "n2", 40, 2.7);
     h.toChat(`<span class='warning'>You activate ${e(x.name)}, and icy air bursts out of your skin!</span>`);
-    return 900;
+    return 90000;
   },
   pink: (h, _sp, _x, k) => {
     if (k === MINOR) {
@@ -205,15 +205,15 @@ const ACTIVATIONS: Record<string, Activation> = {
       h.gender = h.gender === "male" ? "female" : "male";
       h.visibleMessage(`<span class='boldnotice'>${e(h.name)} suddenly looks more ${h.gender === "female" ? "feminine" : "masculine"}!</span>`, `<span class='boldwarning'>You suddenly feel more ${h.gender === "female" ? "feminine" : "masculine"}!</span>`);
       h.updateIcon();
-      return 100;
+      return 10000;
     }
     h.visibleMessage(`<span class='warning'>${e(h.name)}'s skin starts flashing hypnotically...</span>`, "<span class='notice'>Your skin starts forming odd patterns, pacifying creatures around you.</span>");
     for (const c of world.mobsInView(h, 7)) if (c instanceof Carbon && c !== h) c.reagents?.add("/datum/reagent/pax", 2);
-    return 600;
+    return 60000;
   },
   green: async (h, _sp, _x, k) => {
     h.toChat(k === MINOR ? "<span class='warning'>You feel yourself reverting to human form...</span>" : "<span class='warning'>You feel yourself radically changing your slime type...</span>");
-    if (!(await h.doAfter(120, h))) {
+    if (!(await h.doAfter(12000, h))) {
       h.toChat("<span class='notice'>You stop the transformation.</span>");
       return 0;
     }
@@ -229,10 +229,10 @@ const ACTIVATIONS: Record<string, Activation> = {
     if (k === MINOR) {
       h.toChat("<span class='userdanger'>You feel something <i>wrong</i> inside you...</span>");
       forceContractDisease(h, makeDisease("/datum/disease/transformation/slime"), false);
-      return 100;
+      return 10000;
     }
     h.toChat("<span class='warning'>You feel your own light turning dark...</span>");
-    if (!(await h.doAfter(120, h))) {
+    if (!(await h.doAfter(12000, h))) {
       h.toChat(`<span class='notice'>You stop feeding ${e(x.name)}.</span>`);
       return 0;
     }
@@ -245,10 +245,10 @@ const ACTIVATIONS: Record<string, Activation> = {
       h.toChat("<span class='warning'>You vomit slippery oil.</span>");
       h.playSound("sound/effects/splat.ogg", 50, true);
       world.spawn("/obj/effect/decal/cleanable/oil/slippery", h.getTurf());
-      return 450;
+      return 45000;
     }
     h.visibleMessage(`<span class='warning'>${e(h.name)}'s skin starts pulsing and glowing ominously...</span>`, "<span class='userdanger'>You feel unstable...</span>");
-    if (!(await h.doAfter(60, h))) {
+    if (!(await h.doAfter(6000, h))) {
       h.toChat(`<span class='notice'>You stop feeding ${e(x.name)}, and the feeling passes.</span>`);
       return 0;
     }
@@ -267,11 +267,11 @@ const ACTIVATIONS: Record<string, Activation> = {
       h.toChat("<span class='notice'>You feel your skin harden and become more resistant.</span>");
       sp.armor += 25;
       // reset_armor()
-      x.addTimer(() => (sp.armor -= 25), 1200);
-      return 450;
+      x.addTimer(() => (sp.armor -= 25), 120000);
+      return 45000;
     }
     h.toChat("<span class='warning'>You feel your body rapidly crystallizing...</span>");
-    if (!(await h.doAfter(120, h))) {
+    if (!(await h.doAfter(12000, h))) {
       h.toChat(`<span class='notice'>You stop feeding ${e(x.name)}, and your body returns to its slimelike state.</span>`);
       return 0;
     }
@@ -282,11 +282,11 @@ const ACTIVATIONS: Record<string, Activation> = {
   bluespace: async (h, _sp, x, k) => {
     if (k === MINOR) {
       h.toChat("<span class='warning'>You feel your body vibrating...</span>");
-      if (!(await h.doAfter(25, h))) return 0;
+      if (!(await h.doAfter(2500, h))) return 0;
       h.toChat("<span class='warning'>You teleport!</span>");
       const T = h.getTurf();
       if (T) doTeleport(h, T, { precision: 6, asoundin: "sound/weapons/emitter2.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
-      return 300;
+      return 30000;
     }
     const anchor = bluespaceAnchors.get(x);
     if (!anchor) {
@@ -298,7 +298,7 @@ const ACTIVATIONS: Record<string, Activation> = {
     bluespaceAnchors.delete(x);
     h.toChat("<span class='notice'>You snap back to your anchor point!</span>");
     doTeleport(h, anchor, { asoundin: "sound/weapons/emitter2.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
-    return 450;
+    return 45000;
   },
   pyrite: (h, _sp, _x, k) => {
     const crayons = subtypesOf("/obj/item/toy/crayon").filter((p) => !p.startsWith("/obj/item/toy/crayon/spraycan"));
@@ -310,26 +310,26 @@ const ACTIVATIONS: Record<string, Activation> = {
     if (k === MINOR) {
       addReagent(h, "/datum/reagent/medicine/salbutamol", 15);
       h.toChat("<span class='notice'>You feel like you don't need to breathe!</span>");
-      return 150;
+      return 15000;
     }
     const t = turfOf(h);
     if (!t) return 0;
     spawnAir(t, "o2", 11, 293.15);
     spawnAir(t, "n2", 41, 293.15);
     h.toChat(`<span class='warning'>You activate ${e(x.name)}, and fresh air bursts out of your skin!</span>`);
-    return 600;
+    return 60000;
   },
   sepia: async (h, _sp, _x, k) => {
     if (k === MINOR) {
       spit(h, "/obj/item/camera");
-      return 150;
+      return 15000;
     }
     h.toChat("<span class='warning'>You feel time slow down...</span>");
-    if (!(await h.doAfter(30, h))) return 0;
+    if (!(await h.doAfter(3000, h))) return 0;
     const stop = world.spawn("/obj/effect/timestop", h.getTurf()) as unknown as { immune?: Set<unknown> | unknown[] };
     if (Array.isArray(stop.immune)) stop.immune.push(h);
     else if (stop.immune instanceof Set) stop.immune.add(h);
-    return 900;
+    return 90000;
   },
   rainbow: (h, sp, _x, k) => {
     if (k === MINOR) {
@@ -337,16 +337,16 @@ const ACTIVATIONS: Record<string, Activation> = {
       h.updateIcon();
       sp.updateGlow(h);
       h.toChat("<span class='notice'>You feel different...</span>");
-      return 100;
+      return 10000;
     }
     spit(h, pick(subtypesOf("/obj/item/slime_extract")));
-    return 150;
+    return 15000;
   },
 };
 /** The extract's colour, from its type */
 const colourOf = (x: SlimeExtract) => x.type.replace("/obj/item/slime_extract/", "").split("/")[0];
 
-/** /obj/item/slime_extract/proc/activate(): returns the cooldown in deciseconds */
+/** /obj/item/slime_extract/proc/activate(): returns the cooldown in milliseconds */
 function activateExtract(x: SlimeExtract, h: Human, sp: LuminescentSpecies, kind: number): Promise<number> | number {
   const fn = ACTIVATIONS[colourOf(x)];
   if (fn) return fn(h, sp, x, kind);
@@ -434,7 +434,7 @@ class UseExtractAction extends InnateAction {
     if (!isLuminescent(H)) return;
     const species = this.species;
     if (!species.currentExtract) return;
-    species.extractCooldown = world.time + 100;
+    species.extractCooldown = world.time + 10000;
     const cooldown = await activateExtract(species.currentExtract, H, species, this.activationType);
     species.extractCooldown = world.time + (cooldown || 0);
   }

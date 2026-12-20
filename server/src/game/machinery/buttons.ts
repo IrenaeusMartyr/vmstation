@@ -58,7 +58,7 @@ export class DoorController extends Assembly {
       if (opening === null || !this.syncDoors) opening = M.density;
       void (opening ? M.open() : M.close());
     }
-    this.ready(10);
+    this.ready(1000);
   }
 }
 
@@ -92,7 +92,7 @@ export class AirlockController extends DoorController {
       if (does(AirlockFunction.Safe)) D.safe = !D.safe;
     }
     if (does(AirlockFunction.Open)) for (const D of doors) void (closing ? D.close() : D.open());
-    this.ready(10);
+    this.ready(1000);
   }
 }
 
@@ -103,11 +103,11 @@ export class MassDriverController extends DoorController {
     for (const M of this.onChannel(PodDoor)) void M.open();
     this.addTimer(() => {
       for (const M of this.onChannel(MassDriver)) M.drive();
-    }, 10);
+    }, 1000);
     this.addTimer(() => {
       for (const M of this.onChannel(PodDoor)) void M.close();
-    }, 70);
-    this.ready(80);
+    }, 7000);
+    this.ready(8000);
   }
 }
 
@@ -117,7 +117,7 @@ export class IgnitionController extends DoorController {
   protected override operate() {
     for (const M of this.onChannel(Sparker)) M.ignite();
     for (const M of this.onChannel(Igniter)) M.toggle();
-    this.ready(30);
+    this.ready(3000);
   }
 }
 
@@ -126,7 +126,7 @@ export class FlasherController extends DoorController {
   override type = "/obj/item/assembly/control/flasher";
   protected override operate() {
     for (const M of this.onChannel(Flasher)) M.flash();
-    this.ready(50);
+    this.ready(5000);
   }
 }
 
@@ -135,7 +135,7 @@ export class CrematoriumController extends DoorController {
   override type = "/obj/item/assembly/control/crematorium";
   protected override operate() {
     for (const C of this.onChannel(BodyContainer)) C.cremate(this.presser);
-    this.ready(50);
+    this.ready(5000);
   }
 }
 
@@ -147,7 +147,7 @@ export class TicketController extends DoorController {
     if (this.linked?.destroyed) this.linked = null;
     this.linked ??= this.mapId === null ? null : (this.onChannel(TicketMachine)[0] ?? null);
     this.linked?.increment();
-    this.ready(10);
+    this.ready(1000);
   }
 }
 
@@ -241,7 +241,7 @@ export class Button extends Machinery {
   private async unsecure(W: Item, user: Mob): Promise<boolean> {
     user.toChat("<span class='notice'>You start unsecuring the button frame...</span>");
     W.playToolSound(this);
-    if (!(await W.useTool(this, user, 40))) return true;
+    if (!(await W.useTool(this, user, 4000))) return true;
     user.toChat("<span class='notice'>You unsecure the button frame.</span>");
     transferFingerprints(this, world.spawn("/obj/item/wallframe/button", this.getTurf()));
     this.playSound("sound/items/deconstruct.ogg", 50, true);
@@ -288,7 +288,7 @@ export class Button extends Machinery {
       log(LogCategory.Game, `${user.userkey} pressed ${this.name} (${this.mapId}) at (${this.x},${this.y},${this.z})`);
       this.device.pulsed();
     }
-    this.addTimer(() => this.updateIcon(), 15);
+    this.addTimer(() => this.updateIcon(), 1500);
     return true;
   }
   /** A hand in the open frame: the electronics come out, or with none, the front panel changes */

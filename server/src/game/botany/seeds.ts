@@ -180,7 +180,7 @@ export class TraitGene extends PlantGene {
         if (pathOf(G.trash)?.startsWith("/obj/item/grown")) return;
         let stun = S.potency * this.rate;
         if (!G.isType("/obj/item/grown/bananapeel") && !G.reagents?.has("/datum/reagent/lube")) stun /= 3;
-        makeSlippery(G, Math.min(stun, 140), 0, (m) => {
+        makeSlippery(G, Math.min(stun, 14000), 0, (m) => {
           for (const T of S.genes) if (T instanceof TraitGene) T.onSlip(G, m);
         });
         return;

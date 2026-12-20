@@ -351,7 +351,7 @@ export class Radio extends Item implements UIHost {
     // If the radio is subspace-only, that's all it can do
     if (this.subspaceTransmission) return;
     // Non-subspace radios check in a couple of seconds, and if the signal was never received, send a mundane broadcast
-    this.addTimer(() => this.backupTransmission(signal), 20);
+    this.addTimer(() => this.backupTransmission(signal), 2000);
   }
 
   /** backup_transmission() */
@@ -435,7 +435,7 @@ export class Radio extends Item implements UIHost {
     this.listening = false;
     for (const chName of Object.keys(this.channels)) this.channels[chName] = 0;
     this.on = false;
-    this.addTimer(() => this.endEmpEffect(curremp), 200);
+    this.addTimer(() => this.endEmpEffect(curremp), 20000);
   }
 
   /** end_emp_effect() */
@@ -664,13 +664,13 @@ export class Intercom extends Radio {
       }
       if (this.unfastened) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} starts tightening ${e(this.name)}'s screws...</span>`, `<span class='notice'>You start screwing in ${e(this.name)}...</span>`);
-        if (await I.useTool(this, user, 30, 50)) {
+        if (await I.useTool(this, user, 3000, 50)) {
           user.visibleMessage(`<span class='notice'>${e(user.name)} tightens ${e(this.name)}'s screws!</span>`, `<span class='notice'>You tighten ${e(this.name)}'s screws.</span>`);
           this.unfastened = false;
         }
       } else {
         user.visibleMessage(`<span class='notice'>${e(user.name)} starts loosening ${e(this.name)}'s screws...</span>`, `<span class='notice'>You start unscrewing ${e(this.name)}...</span>`);
-        if (await I.useTool(this, user, 40, 50)) {
+        if (await I.useTool(this, user, 4000, 50)) {
           user.visibleMessage(`<span class='notice'>${e(user.name)} loosens ${e(this.name)}'s screws!</span>`, `<span class='notice'>You unscrew ${e(this.name)}, loosening it from the wall.</span>`);
           this.unfastened = true;
         }
@@ -684,7 +684,7 @@ export class Intercom extends Radio {
       }
       user.visibleMessage(`<span class='notice'>${e(user.name)} starts unsecuring ${e(this.name)}...</span>`, `<span class='notice'>You start unsecuring ${e(this.name)}...</span>`);
       I.playToolSound(this);
-      if (await I.useTool(this, user, 80)) {
+      if (await I.useTool(this, user, 8000)) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} unsecures ${e(this.name)}!</span>`, `<span class='notice'>You detach ${e(this.name)} from the wall.</span>`);
         this.playSound("sound/items/deconstruct.ogg", 50, true);
         world.spawn("/obj/item/wallframe/intercom", this.getTurf());

@@ -268,13 +268,13 @@ export class Curtain extends Structure {
     return super.attackBy(W, user, params);
   }
   override async wrenchAct(user: Mob, I: Item) {
-    await this.defaultUnfastenWrench(user, I, 50);
+    await this.defaultUnfastenWrench(user, I, 5000);
     return true;
   }
   override async wirecutterAct(user: Mob, I: Item) {
     if (this.anchored) return true;
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} cuts apart ${escapeHtml(this.name)}.</span>`, "<span class='notice'>You start to cut apart " + escapeHtml(this.name) + ".</span>", "You hear cutting.");
-    if ((await I.useTool(this, user, 50, 100)) && !this.anchored) {
+    if ((await I.useTool(this, user, 5000, 100)) && !this.anchored) {
       user.toChat(`<span class='notice'>You cut apart ${escapeHtml(this.name)}.</span>`);
       this.deconstruct();
     }
@@ -317,7 +317,7 @@ export class KitchenSpike extends Structure {
     return true;
   }
   private async spike(user: Mob, L: Living) {
-    if (!(await user.doMob(this, 120))) return;
+    if (!(await user.doMob(this, 12000))) return;
     // to prevent spam/queing up attacks
     if (this.buckledMobs.length) return;
     if (L.buckledTo) return;
@@ -346,14 +346,14 @@ export class KitchenSpike extends Structure {
   private async pullFree(M: Living, user: Mob) {
     if (M !== user) {
       M.visibleMessage(`${escapeHtml(user.name)} tries to pull ${escapeHtml(M.name)} free of ${escapeHtml(this.name)}!`, `<span class='notice'>${escapeHtml(user.name)} is trying to pull you off ${escapeHtml(this.name)}, opening up fresh wounds!</span>`, "<span class='italics'>You hear a squishy wet noise.</span>");
-      if (!(await user.doAfter(300, this))) {
+      if (!(await user.doAfter(30000, this))) {
         if (!M.destroyed && M.buckledTo) M.visibleMessage(`${escapeHtml(user.name)} fails to free ${escapeHtml(M.name)}!`, `<span class='notice'>${escapeHtml(user.name)} fails to pull you off of ${escapeHtml(this.name)}.</span>`);
         return;
       }
     } else {
       M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} struggles to break free from ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You struggle to break free from ${escapeHtml(this.name)}, exacerbating your wounds! (Stay still for two minutes.)</span>`, "<span class='italics'>You hear a wet squishing noise..</span>");
       M.adjustBruteLoss(30);
-      if (!(await M.doAfter(1200, this))) {
+      if (!(await M.doAfter(120000, this))) {
         if (!M.destroyed && M.buckledTo) M.toChat("<span class='warning'>You fail to free yourself!</span>");
         return;
       }
@@ -369,7 +369,7 @@ export class KitchenSpike extends Structure {
     this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} falls free of ${escapeHtml(this.name)}!</span>`);
     this.unbuckleMob(M, true);
     M.emote("scream");
-    M.adjustParalyzed(20);
+    M.adjustParalyzed(2000);
   }
   override destroy() {
     for (const L of [...this.buckledMobs]) if (L instanceof Living) this.releaseMob(L);
@@ -380,7 +380,7 @@ export class KitchenSpike extends Structure {
       user.toChat("<span class='warning'>You can't do that while something's on the spike!</span>");
       return true;
     }
-    if (await I.useTool(this, user, 20, 100)) {
+    if (await I.useTool(this, user, 2000, 100)) {
       user.toChat("<span class='notice'>You pry the spikes out of the frame.</span>");
       this.deconstruct(true);
     }
@@ -460,11 +460,11 @@ export class Electropack extends Item implements UIHost {
     if (L instanceof Living && this.on) {
       if (this.shockCooldown) return;
       this.shockCooldown = true;
-      this.addTimer(() => (this.shockCooldown = false), 100);
+      this.addTimer(() => (this.shockCooldown = false), 10000);
       L.step(pick(CARDINALS));
       L.toChat("<span class='danger'>You feel a sharp shock!</span>");
       doSparks(3, true, L);
-      L.paralyze(100);
+      L.paralyze(10000);
     }
     this.master?.receiveSignal();
   }
@@ -555,7 +555,7 @@ export class ShockKit extends Assembly {
 export class ElectricChair extends Chair {
   override type = "/obj/structure/chair/e_chair";
   part: ShockKit | null = null;
-  lastTime = 1;
+  lastTime = 100;
   /** The straps and the cap, over whoever sits in it */
   override buildOverlays(): Overlay[] {
     return [...super.buildOverlays(), { icon: "icons/obj/chairs", state: "echair_over", over: 5 }];
@@ -575,7 +575,7 @@ export class ElectricChair extends Chair {
   }
   /** shock(): every five seconds at most, and only while the area's equipment channel is powered */
   shock() {
-    if (this.lastTime + 50 > world.time) return;
+    if (this.lastTime + 5000 > world.time) return;
     this.lastTime = world.time;
     const area = this.getTurf()?.area;
     if (!area || !area.powered(POWER_EQUIP)) return;
@@ -586,7 +586,7 @@ export class ElectricChair extends Chair {
       if (!(m instanceof Living)) continue;
       m.electrocuteAct(85, this, 1);
       m.toChat("<span class='userdanger'>You feel a deep shock course through your body!</span>");
-      this.addTimer(() => m.electrocuteAct(85, this, 1), 1);
+      this.addTimer(() => m.electrocuteAct(85, this, 1), 100);
       log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} was electrocuted by an electric chair`);
     }
     this.visibleMessage("<span class='danger'>The electric chair went off!</span>", "<span class='italics'>You hear a deep sharp shock!</span>");
@@ -656,11 +656,11 @@ export class Coin extends Item {
         return false;
       }
       this.coinflip = pick(this.sideslist);
-      this.cooldown = world.time + 15;
+      this.cooldown = world.time + 1500;
       this.flick(`coin_${this.cmineral}_flip`);
       user.loc?.playSound("sound/items/coinflip.ogg", 50, true);
       const oldloc = this.loc;
-      await new Promise<void>((r) => this.addTimer(r, 15));
+      await new Promise<void>((r) => this.addTimer(r, 1500));
       if (this.loc === oldloc && !user.destroyed && !user.incapacitated()) {
         user.visibleMessage(`${escapeHtml(user.name)} has flipped ${escapeHtml(this.name)}. It lands on ${this.coinflip}.`, `<span class='notice'>You flip ${escapeHtml(this.name)}. It lands on ${this.coinflip}.</span>`, "<span class='italics'>You hear the clattering of loose change.</span>");
       }
@@ -675,7 +675,7 @@ export class Coin extends Item {
       return SuicideDamage.Shame;
     }
     // The time the flip animation takes
-    if (user instanceof Living) this.addTimer(() => this.manualSuicide(user), 10);
+    if (user instanceof Living) this.addTimer(() => this.manualSuicide(user), 1000);
     return SuicideDamage.ManualNonlethal;
   }
   /** manual_suicide() */

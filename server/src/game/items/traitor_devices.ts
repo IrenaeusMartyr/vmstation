@@ -39,7 +39,7 @@ export class Batterer extends Item {
       for (const A of world.inRange(T, 10)) {
         if (!(A instanceof Human) || A.getTurf() === T) continue;
         if (prob(50)) {
-          A.paralyze(rand(200, 400));
+          A.paralyze(rand(200, 400) * 100);
           A.toChat("<span class='userdanger'>You feel a tremendous, paralyzing wave flood your mind.</span>");
         } else A.toChat("<span class='userdanger'>You feel a sudden, electric jolt travel through your head.</span>");
       }

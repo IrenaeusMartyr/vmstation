@@ -87,6 +87,6 @@ test("golems", async () => {
   assert.ok(pile && cloth.loc === pile, "a pile of bandages");
   pile.revive();
   // sleep(20) before it steps out
-  await passTime(21);
+  await passTime(2100);
   assert.ok(cloth.stat !== Stat.Dead && cloth.loc === at(3), "reformed");
 });

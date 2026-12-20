@@ -32,7 +32,7 @@ test("jungle mobs", async () => {
   const at = (dx: number, dy = 0) => world.turfAt(floor.x + dx, floor.y + dy, floor.z) as any;
   const wait = (ds: number) => new Promise<void>((r) => world.spawn<any>("/obj/item/pen", null).addTimer(r, ds));
   // SSthrowing doesn't run here: fly a thrown thing to its landing
-  const land = (AM: any) => { for (let i = 0; i < 100 && AM.throwing; i++) { world.time += 0.5; AM.throwing.tick(); } };
+  const land = (AM: any) => { for (let i = 0; i < 100 && AM.throwing; i++) { world.time += 50; AM.throwing.tick(); } };
 
   // The mega arachnid: faint until it's interested, hanging back from the crippled while it reloads
   const arachnid = world.spawn<any>("/mob/living/simple_animal/hostile/jungle/mega_arachnid", at(0));
@@ -42,7 +42,7 @@ test("jungle mobs", async () => {
   arachnid.aggro();
   assert.equal(arachnid.alpha, 255);
   arachnid.target = prey;
-  arachnid.rangedCooldown = world.time + 50;
+  arachnid.rangedCooldown = world.time + 5000;
   prey.adjustBruteLoss(60);
   arachnid.life(2);
   assert.equal(arachnid.retreatDistance, 9, "keeps its distance from the crippled");
@@ -88,7 +88,7 @@ test("jungle mobs", async () => {
   const bystander = world.spawn<any>("/mob/living/carbon/human", at(4));
   leaper.bellyFlop();
   assert.ok(at(3).contents.some((c: any) => c.isType("/obj/effect/temp_visual/leaper_crush")));
-  await wait(31);
+  await wait(3100);
   land(leaper);
   assert.equal(leaper.hopping, false);
   assert.ok(victim.getBruteLoss() >= 35, "crushed");
@@ -120,7 +120,7 @@ test("jungle mobs", async () => {
   assert.equal(mook.iconState, "mook_warmup");
   assert.equal(mook.step(4), false, "rooted while warming up");
   const before = mark.getBruteLoss();
-  await wait(16);
+  await wait(1600);
   assert.ok(mark.getBruteLoss() >= before + 45, "slashed three times");
   mook.death();
   assert.ok(mook.desc.includes("machine made"));
@@ -133,12 +133,12 @@ test("jungle mobs", async () => {
   seedling.openFire(shot);
   assert.equal(seedling.combatantState, 1);
   assert.equal(seedling.iconState, "seedling_charging");
-  await wait(8);
+  await wait(800);
   assert.equal(seedling.combatantState, 2, "firing");
   // Its shots pass through jungle mobs
   const bolt = world.spawn<any>("/obj/item/projectile/seedling", null);
   assert.equal(bolt.canHitTarget(world.spawn<any>("/mob/living/simple_animal/hostile/jungle/mook", at(9))), false);
-  await wait(30);
+  await wait(3000);
   assert.equal(seedling.combatantState, 0, "back to neutral");
   // SSprojectiles doesn't run here: fly the shots
   const shots = [...SSprojectiles.processing].filter((p: any) => p.isType("/obj/item/projectile/seedling"));
@@ -158,10 +158,10 @@ test("jungle mobs", async () => {
   assert.equal(seedling.combatantState, 3, "interrupted");
   assert.equal(hasStatus(far, "seedling beam indicator"), null);
   // the interrupted beam's timer still runs out, and AttackRecovery() would end a beam started before it does
-  await wait(40);
+  await wait(4000);
   // Uninterrupted, the beam burns them
   seedling.combatantState = 1;
   seedling.solarBeamStartup(far);
-  await wait(40);
+  await wait(4000);
   assert.ok(far.getFireLoss() >= 30, "the beam came down");
 });

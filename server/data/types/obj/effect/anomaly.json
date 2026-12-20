@@ -8,7 +8,7 @@
    "anchored": true,
    "lightRange": 3,
    "movechance": 70,
-   "lifespan": 990
+   "lifespan": 99000
   },
   "parent": "/obj/effect"
  },

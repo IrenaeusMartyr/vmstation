@@ -46,9 +46,9 @@ test("shuttle engines and hyperspace", async () => {
   // One lost in flight: what's left of it takes longer
   SSshuttle.mode = ShuttleMode.Call;
   (SSshuttle as any).lastTimerLength = 1000;
-  SSshuttle.setTimer(1000);
+  SSshuttle.setTimer(100000);
   other.destroy();
-  assert.ok(Math.abs(SSshuttle.timer - world.time - 1000 * slower) < 1, "the timer follows");
+  assert.ok(Math.abs(SSshuttle.timer - world.time - 1000 * slower) < 100, "the timer follows");
   SSshuttle.mode = ShuttleMode.Idle;
 
   // Into hyperspace: it and the stars stream past the way the shuttle is headed, for those aboard

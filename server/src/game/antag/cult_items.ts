@@ -44,7 +44,7 @@ const RICOCHETS = ["sound/weapons/effects/ric1.ogg", "sound/weapons/effects/ric2
 const arm = () => pick(["l_arm", "r_arm"]) as "l_arm" | "r_arm";
 
 /** Shoved away from cult gear: drop it and fall down */
-function rejectItem(user: Mob, item: Item, paralyze = 100) {
+function rejectItem(user: Mob, item: Item, paralyze = 10000) {
   if (user.isHolding(item) || item.loc === user) user.unequip(item);
   if (item.loc === user) item.forceMove(user.getTurf());
   if (user instanceof Living && paralyze) user.paralyze(paralyze);
@@ -98,7 +98,7 @@ export class GhostBlade extends CultBlade {
 export class Dash {
   charges = 1;
   maxCharges = 1;
-  chargeRate = 250;
+  chargeRate = 25000;
   name = "Rend the Veil";
   dashSound = "sound/magic/enter_blood.ogg";
   rechargeSound: string | null = "sound/magic/exit_blood.ogg";
@@ -118,7 +118,7 @@ export class Dash {
     user.forceMove(t);
     t.playSound(this.dashSound, 25, true);
     const inn = world.spawn(this.phaseIn, t, { dir: user.dir });
-    beam(out, inn, this.beamState, "icons/effects/beam", 20);
+    beam(out, inn, this.beamState, "icons/effects/beam", 2000);
     this.charges--;
     this.item.addTimer(() => {
       this.charges = Math.min(this.maxCharges, this.charges + 1);
@@ -133,7 +133,7 @@ export class Dash {
 export class CultBastard extends TwoHanded {
   override type = "/obj/item/twohanded/required/cult_bastard";
   spinning = false;
-  spinCooldown = 250;
+  spinCooldown = 25000;
   nextSpin = 0;
   dashToggled = true;
   dash = new Dash(this);
@@ -160,7 +160,7 @@ export class CultBastard extends TwoHanded {
   override pickup(user: Mob) {
     super.pickup(user);
     if (!isCultist(user)) {
-      if (isServant(user)) return punishServant(user, this, 50);
+      if (isServant(user)) return punishServant(user, this, 5000);
       user.toChat("<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
       this.force = 5;
       return;
@@ -178,16 +178,16 @@ export class CultBastard extends TwoHanded {
   spin(user: Mob) {
     if (!(user instanceof Living) || !isCultist(user) || world.time < this.nextSpin) return;
     this.nextSpin = world.time + this.spinCooldown;
-    user.changeNextMove(50);
+    user.changeNextMove(5000);
     applyStatus(user, SWORD_SPIN);
     this.spinning = true;
     this.blockChance = 100;
-    this.slowdown += 1.5;
+    this.slowdown += 150;
     this.addTimer(() => {
       this.spinning = false;
       this.blockChance = 50;
-      this.slowdown -= 1.5;
-    }, 50);
+      this.slowdown -= 150;
+    }, 5000);
   }
   /** hit_reaction(): bullets deflected with a ricochet, blows parried */
   override hitReaction(owner: Mob, _hitby: Atom, attackText: string, finalBlockChance: number, _damage: number, attackType: AttackType): boolean {
@@ -230,8 +230,8 @@ export class CultBastard extends TwoHanded {
 // ---- restraints ----
 export class CultBola extends Bola {
   override type = "/obj/item/restraints/legcuffs/bola/cult";
-  override breakouttime = 60;
-  override knockdown = 20;
+  override breakouttime = 6000;
+  override knockdown = 2000;
   override pickup(user: Mob) {
     super.pickup(user);
     if (!isCultist(user) && user instanceof Human) {
@@ -265,7 +265,7 @@ function punishWearer(user: Mob, item: Item, squeeze: string) {
 function throwOff(user: Living, item: Item, effect?: () => void) {
   item.addTimer(() => {
     if (user.destroyed) return;
-    rejectItem(user, item, effect ? 100 : 0);
+    rejectItem(user, item, effect ? 10000 : 0);
     effect?.();
   }, 0);
 }
@@ -375,7 +375,7 @@ export class ShuttleCurse extends Item {
     if (curseLimit > 1) return user.toChat("<span class='notice'>We have exhausted our ability to curse the shuttle.</span>");
     if ([...world.atoms.values()].some((a) => a.isType("/obj/singularity/narsie") && !a.destroyed)) return user.toChat("<span class='warning'>Nar'Sie is already on this plane, there is no delaying the end of all things.</span>");
     if (SSshuttle.mode !== ShuttleMode.Call) return;
-    const curseTime = 1800;
+    const curseTime = 180000;
     const timer = SSshuttle.timeLeft(1) + curseTime;
     const coefficient = security.level === "green" ? 2 : security.level === "blue" ? 1 : 0.5;
     const surplus = timer - SSshuttle.emergencyCallTime * coefficient;
@@ -391,7 +391,7 @@ export class ShuttleCurse extends Item {
       const msg = pick(left.length ? left : CURSES);
       usedCurses.add(msg);
       priorityAnnounce(`${msg} The shuttle will be delayed by three minutes.`, "System Failure", "sound/misc/notice1.ogg");
-    }, 20);
+    }, 2000);
   }
 }
 const usedCurses = new Set<string>();
@@ -520,7 +520,7 @@ export class CultSpear extends TwoHanded {
       if (hit.putInActiveHand(this)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
       else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
     } else if (!super.throwImpact(hit, TT)) {
-      if (!antiMagicCheck(hit)) hit.paralyze(isServant(hit) ? 100 : 50);
+      if (!antiMagicCheck(hit)) hit.paralyze(isServant(hit) ? 10000 : 5000);
       this.breakSpear(t);
     }
     return false;
@@ -561,7 +561,7 @@ export class SpearAction extends CultAction {
       owner.toChat("<span class='cult'>The spear is too far away!</span>");
       return;
     }
-    this.cooldown = world.time + 20;
+    this.cooldown = world.time + 2000;
     const L = spear.loc;
     if (L instanceof Living) {
       L.unequip(spear, true);
@@ -617,12 +617,12 @@ export class BloodBeam extends Item {
     this.angle = (Math.atan2(target.x - user.x, target.y - user.y) * 180) / Math.PI;
     this.charging = true;
     this.charge(user);
-    if (await user.doAfter(90, user)) {
+    if (await user.doAfter(9000, user)) {
       this.firing = true;
       void this.pewpew(user);
       const shield = world.spawn("/obj/structure/emergency_shield/invoker", user.getTurf()!);
-      if (await user.doAfter(90, user)) {
-        user.paralyze(40);
+      if (await user.doAfter(9000, user)) {
+        user.paralyze(4000);
         user.toChat("<span class='cult italic'>You have exhausted the power of this spell!</span>");
       }
       this.firing = false;
@@ -660,7 +660,7 @@ export class BloodBeam extends Item {
         setAngle = this.angle - spread;
         spread -= 8;
       } else {
-        await sleep(15);
+        await sleep(1500);
         setAngle = this.angle + spread;
       }
       second = !second; // The beams fire in pairs
@@ -686,14 +686,14 @@ export class BloodBeam extends Item {
             if (m instanceof Human && m.stat !== Stat.Dead) m.reagents?.add("/datum/reagent/fuel/unholywater", 7);
             if (m instanceof Shade || m instanceof Construct) m.adjustBruteLoss(-Math.min(15, m.maxHealth - m.health));
           } else if (m.density) {
-            m.paralyze(20);
+            m.paralyze(2000);
             m.adjustBruteLoss(45);
             m.playSound("sound/hallucinations/wail.ogg", 50, true);
             m.emote?.("scream");
           }
         }
       }
-      beam(user, end, "blood_beam", "icons/effects/beam", 7, 50, "/obj/effect/ebeam/blood");
+      beam(user, end, "blood_beam", "icons/effects/beam", 700, 50, "/obj/effect/ebeam/blood");
     }
   }
 }
@@ -714,7 +714,7 @@ export class MirrorShield extends Shield {
           T.visibleMessage(`<span class='warning'>The sheer force from ${e(P.name)} shatters the mirror shield!</span>`);
           world.spawn("/obj/effect/temp_visual/cult/sparks", T);
           T.playSound("sound/effects/glassbr3.ogg", 100);
-          owner.paralyze(25);
+          owner.paralyze(2500);
           this.qdel();
           return false;
         }
@@ -725,15 +725,15 @@ export class MirrorShield extends Shield {
       this.playSound("sound/weapons/parry.ogg", 100, true);
       if (this.illusions > 0) {
         this.illusions--;
-        this.addTimer(() => this.readd(), 450);
+        this.addTimer(() => this.readd(), 45000);
         if (prob(60)) {
           const M = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", owner.loc);
           M.faction = ["cult"];
-          M.copyParent(owner, 70, 10, 5);
+          M.copyParent(owner, 7000, 10, 5);
           M.moveToDelay = owner.movementDelay();
         } else {
           const E = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion/escape", owner.loc);
-          E.copyParent(owner, 70, 10);
+          E.copyParent(owner, 7000, 10);
           E.giveTarget(owner);
           E.goto(owner, owner.movementDelay(), E.minimumDistance);
         }
@@ -742,7 +742,7 @@ export class MirrorShield extends Shield {
     }
     if (prob(50)) {
       const H = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", owner.loc);
-      H.copyParent(owner, 100, 20, 5);
+      H.copyParent(owner, 10000, 20, 5);
       H.faction = ["cult"];
       H.giveTarget(owner);
       H.moveToDelay = owner.movementDelay();
@@ -767,7 +767,7 @@ export class MirrorShield extends Shield {
       if (hit.putInActiveHand(this)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
       else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
     } else if (!super.throwImpact(hit, TT) && !antiMagicCheck(hit)) {
-      hit.paralyze(isServant(hit) ? 60 : 30);
+      hit.paralyze(isServant(hit) ? 6000 : 3000);
       const thrower = TT?.thrower;
       if (thrower && t) {
         for (const n of world.turfsInRange(t, 2)) {
@@ -792,7 +792,7 @@ export class Illusion extends HostileAnimal {
   multiplyChance = 0;
   private copied: Overlay[] = [];
   override faction = ["illusion"];
-  copyParent(original: Living, life = 50, hp = 100, damage = 0, replicate = 0) {
+  copyParent(original: Living, life = 5000, hp = 100, damage = 0, replicate = 0) {
     this.parentMob = original;
     this.name = original.name;
     this.icon = original.icon;
@@ -819,7 +819,7 @@ export class Illusion extends HostileAnimal {
     if (!r || !(t instanceof Living) || !prob(this.multiplyChance) || t.stat === Stat.Dead || !this.parentMob) return r;
     const m = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion", this.loc);
     m.faction = [...this.faction];
-    m.copyParent(this.parentMob, 80, this.health / 2, this.meleeDamageUpper, this.multiplyChance / 2);
+    m.copyParent(this.parentMob, 8000, this.health / 2, this.meleeDamageUpper, this.multiplyChance / 2);
     m.giveTarget(t);
     return r;
   }
@@ -898,16 +898,16 @@ registerType("/obj/item/twohanded/required/cult_bastard", CultBastard);
 const SWORD_SPIN = "Bastard Sword Spin";
 defineStatus({
   id: SWORD_SPIN,
-  duration: 50,
-  tickInterval: 8,
+  duration: 5000,
+  tickInterval: 800,
   apply(s) {
     const owner = s.owner;
     owner.visibleMessage(`<span class='danger'>${e(owner.name)} begins swinging the sword with inhuman strength!</span>`);
     owner.color = "#ff0000";
-    owner.addStunAbsorption("bloody bastard sword", 50, 2, "doesn't even flinch as the sword's power courses through them!", "You shrug off the stun!", " glowing with a blazing red aura!");
-    owner.spin(50, 1);
+    owner.addStunAbsorption("bloody bastard sword", 5000, 2, "doesn't even flinch as the sword's power courses through them!", "You shrug off the stun!", " glowing with a blazing red aura!");
+    owner.spin(5000, 100);
     // animate(color = oldcolor) eases it back over the spin; update_atom_colour() settles it at the end
-    owner.addTimer(() => owner.updateAtomColour(), 50);
+    owner.addTimer(() => owner.updateAtomColour(), 5000);
     owner.playSound("sound/weapons/fwoosh.ogg", 75, false);
   },
   tick(s) {

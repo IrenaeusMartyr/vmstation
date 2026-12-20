@@ -18,8 +18,8 @@ import { addFingerprint } from "../forensics";
 import { displayTimeText } from "../util";
 
 const e = escapeHtml;
-const TELEPORT_COOLDOWN = 400;
-const TELEPORT_SPEED = 50;
+const TELEPORT_COOLDOWN = 40000;
+const TELEPORT_SPEED = 5000;
 
 /** Pads placed on the map, by map_pad_id (mapped_quantum_pads) */
 const mappedQuantumPads = new Map<string, QuantumPad>();
@@ -67,8 +67,8 @@ export class QuantumPad extends Machinery {
   refreshParts(): void {
     this.powerEfficiency = partRating(this, "/obj/item/stock_parts/capacitor");
     const E = partRating(this, "/obj/item/stock_parts/manipulator");
-    this.teleportSpeed = TELEPORT_SPEED - E * 10;
-    this.teleportCooldown = TELEPORT_COOLDOWN - E * 100;
+    this.teleportSpeed = TELEPORT_SPEED - E * 1000;
+    this.teleportCooldown = TELEPORT_COOLDOWN - E * 10000;
   }
 
   override updateIconState() {
@@ -104,7 +104,7 @@ export class QuantumPad extends Machinery {
         return true;
       }
       user.toChat(`<span class='notice'>You insert ${e(I.name)} into ${e(this.name)}'s card slot, initiating the link procedure.</span>`);
-      return user.doAfter(40, this).then((ok) => {
+      return user.doAfter(4000, this).then((ok) => {
         if (ok) {
           user.toChat(`<span class='notice'>You complete the link between ${e(I.name)} and ${e(this.name)}.</span>`);
           I.qpad = this;
@@ -248,7 +248,7 @@ export class QuantumKeycard extends Item {
       return false;
     }
     user.toChat(`<span class='notice'>You start pressing ${e(this.name)}'s unlink button...</span>`);
-    void user.doAfter(40, this).then((ok) => {
+    void user.doAfter(4000, this).then((ok) => {
       if (ok) {
         user.toChat("<span class='notice'>The keycard beeps twice and disconnects the quantum link.</span>");
         this.qpad = null;

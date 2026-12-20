@@ -265,14 +265,14 @@ const ACTION_TRIGGERS: Record<string, (D: SentientDisease) => boolean> = {
   "/datum/action/cooldown/disease_infect": (D) => {
     const H = D.followingHost;
     if (!(H instanceof Human)) return false;
-    for (const O of H.getEquippedItems()) addInfective(O, D.diseaseTemplate, 300);
+    for (const O of H.getEquippedItems()) addInfective(O, D.diseaseTemplate, 30000);
     // No shoes? Infect the floor
     if (!H.slots.shoes) {
       const T = H.getTurf();
-      if (T && !T.isType("/turf/open/space")) addInfective(T, D.diseaseTemplate, 300);
+      if (T && !T.isType("/turf/open/space")) addInfective(T, D.diseaseTemplate, 30000);
     }
     // No gloves? Infect whatever they are holding
-    if (!H.slots.gloves) for (const O of H.held) if (O) addInfective(O, D.diseaseTemplate, 300);
+    if (!H.slots.gloves) for (const O of H.held) if (O) addInfective(O, D.diseaseTemplate, 30000);
     return true;
   },
 };
@@ -312,7 +312,7 @@ export class SentientDisease extends Mob {
   freemove = true;
   freemoveEnd = 0;
   /** freemove_time */
-  static readonly FREEMOVE_TIME = 1200;
+  static readonly FREEMOVE_TIME = 120000;
   freemoveEndTimer: (() => void) | null = null;
   examiningAbility: DiseaseAbility | null = null;
   browserOpen = false;
@@ -325,9 +325,9 @@ export class SentientDisease extends Mob {
   points = 0;
   lastMoveTick = 0;
   /** move_delay: between hops from host to host */
-  followMoveDelay = 1;
+  followMoveDelay = 100;
   nextAdaptationTime = 0;
-  adaptationCooldown = 1200;
+  adaptationCooldown = 120000;
   purchasedAbilities = new Set<DiseaseAbility>();
   unpurchasedAbilities = new Set<DiseaseAbility>();
   /** The cooldown actions its abilities grant, by type */
@@ -372,12 +372,12 @@ export class SentientDisease extends Mob {
     const tabs = super.statTabs();
     let status = tabs.find((t) => t.name === "Status");
     if (!status) tabs.push((status = { name: "Status", lines: [] }));
-    if (this.freemove) status.lines.push(["Host Selection Time", `${Math.floor((this.freemoveEnd - world.time) / 10)}s`]);
+    if (this.freemove) status.lines.push(["Host Selection Time", `${Math.floor((this.freemoveEnd - world.time) / 1000)}s`]);
     else {
       status.lines.push(["Adaptation Points", `${this.points}/${this.totalPoints}`]);
       status.lines.push(["Hosts", String(this.diseaseInstances.length)]);
       const adaptReady = this.nextAdaptationTime - world.time;
-      if (adaptReady > 0) status.lines.push(["Adaptation Ready", `${Math.round(adaptReady) / 10}s`]);
+      if (adaptReady > 0) status.lines.push(["Adaptation Ready", `${Math.round(adaptReady / 100) / 10}s`]);
     }
     return tabs;
   }

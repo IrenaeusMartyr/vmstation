@@ -70,7 +70,7 @@ export const playerCount = () => [...world.players].filter((p) => p.connected &&
 
 /** "[mins]:[seconds]" of the cooldown left, round()ed as the original does */
 function cooldownText(changePositionCooldown: number): string {
-  const timeToWait = Math.round(changePositionCooldown - (world.time / 10 - timeLastChangedPosition));
+  const timeToWait = Math.round(changePositionCooldown - (world.time / 1000 - timeLastChangedPosition));
   const mins = Math.floor(timeToWait / 60);
   const seconds = timeToWait - 60 * mins;
   return `Cooldown ongoing: ${mins}:${seconds < 10 ? `0${seconds}` : `${seconds}`}`;
@@ -94,6 +94,7 @@ export class IdConsole extends Computer implements UIHost {
    * Cooldown for closing positions in seconds. If set to -1: No cooldown... probably a bad idea. If set to 0: Not able
    * to close "original" positions. You can only close positions that you have opened before
    */
+  /** Seconds */
   changePositionCooldown = 30;
   /** This is used to keep track of opened positions for jobs to allow instant closing */
   openedPositions = new Map<string, number>();
@@ -221,7 +222,7 @@ export class IdConsole extends Computer implements UIHost {
     if (!job) return JobSlot.Denied;
     if (this.jobBlacklisted(job.title)) return JobSlot.Denied;
     if (!(job.totalPositions <= playerCount() * (MAX_RELATIVE_POSITIONS / 100))) return JobSlot.MaxPositions;
-    const delta = world.time / 10 - timeLastChangedPosition;
+    const delta = world.time / 1000 - timeLastChangedPosition;
     if (this.changePositionCooldown < delta || (this.openedPositions.get(job.title) ?? 0) < 0) return JobSlot.Allowed;
     return JobSlot.Cooldown;
   }
@@ -230,7 +231,7 @@ export class IdConsole extends Computer implements UIHost {
     if (!job) return JobSlot.Denied;
     if (this.jobBlacklisted(job.title)) return JobSlot.Denied;
     if (!(job.totalPositions > job.currentPositions)) return JobSlot.MaxPositions;
-    const delta = world.time / 10 - timeLastChangedPosition;
+    const delta = world.time / 1000 - timeLastChangedPosition;
     if (this.changePositionCooldown < delta || (this.openedPositions.get(job.title) ?? 0) > 0) return JobSlot.Allowed;
     return JobSlot.Cooldown;
   }
@@ -510,7 +511,7 @@ export class IdConsole extends Computer implements UIHost {
           const j = JOBS.get(editJobTarget);
           if (!j || this.canOpenJob(j) !== JobSlot.Allowed) return true;
           const opened = this.openedPositions.get(editJobTarget) ?? 0;
-          if (opened >= 0) timeLastChangedPosition = world.time / 10;
+          if (opened >= 0) timeLastChangedPosition = world.time / 1000;
           j.totalPositions++;
           this.openedPositions.set(editJobTarget, opened + 1);
           this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
@@ -524,7 +525,7 @@ export class IdConsole extends Computer implements UIHost {
           if (!j || this.canCloseJob(j) !== JobSlot.Allowed) return true;
           // Allow instant closing without cooldown if a position has been opened before
           const opened = this.openedPositions.get(editJobTarget) ?? 0;
-          if (opened <= 0) timeLastChangedPosition = world.time / 10;
+          if (opened <= 0) timeLastChangedPosition = world.time / 1000;
           j.totalPositions--;
           this.openedPositions.set(editJobTarget, opened - 1);
           this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
@@ -550,7 +551,7 @@ export class IdConsole extends Computer implements UIHost {
       case "print":
         if (!this.printing) {
           this.printing = true;
-          await new Promise<void>((resolve) => this.addTimer(resolve, 50));
+          await new Promise<void>((resolve) => this.addTimer(resolve, 5000));
           const P = world.spawn<Item & { info: string }>("/obj/item/paper", this.loc as Atom);
           let t1 = "**Crew Manifest:**\n";
           for (const t of sortRecord(dataCore.general, "name")) t1 += `${recordPlain(t.fields.name)} - ${recordPlain(t.fields.rank)}\n`;

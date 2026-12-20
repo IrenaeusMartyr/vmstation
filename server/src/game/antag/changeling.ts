@@ -37,7 +37,7 @@ import type { ChangelingSting } from "./changeling_stings";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** LING_FAKEDEATH_TIME: how long Reviving Stasis takes before the changeling can rise */
-export const LING_FAKEDEATH_TIME = 400;
+export const LING_FAKEDEATH_TIME = 40000;
 /** LING_DEAD_GENETICDAMAGE_HEAL_CAP: genetic damage never heals below this while dead */
 const LING_DEAD_GENETICDAMAGE_HEAL_CAP = 50;
 /** LING_ABSORB_RECENT_SPEECH: how many of a victim's recent lines an absorption reveals */

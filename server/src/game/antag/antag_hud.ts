@@ -8,8 +8,8 @@ import type { Mob } from "../../engine/mob";
 import { world } from "../../engine/world";
 import type { Mind } from "../mind";
 
-/** ADD_HUD_TO_COOLDOWN: how long, in deciseconds, before a HUD can be shown to the same mob again */
-const ADD_HUD_TO_COOLDOWN = 20;
+/** ADD_HUD_TO_COOLDOWN: how long, in milliseconds, before a HUD can be shown to the same mob again */
+const ADD_HUD_TO_COOLDOWN = 2000;
 
 /** /datum/atom_hud/antag */
 export class AntagHud extends Datum {

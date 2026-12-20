@@ -23,7 +23,7 @@ test("gas turbine", async () => {
   u.client = stub();
 
   // The mapped incinerator turbine links itself up
-  await passTime(3);
+  await passTime(300);
   const mapped = [...world.atoms.values()].find((a: any) => a instanceof tb.TurbineComputer) as any;
   if (mapped) assert.ok(mapped.compressor?.turbine, "the station's turbine computer found its compressor and turbine");
 

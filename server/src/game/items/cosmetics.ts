@@ -50,7 +50,7 @@ export class Lipstick extends Item {
       user.visibleMessage(`<span class='notice'>${e(user.name)} does ${pTheir(user)} lips with ${stick}.</span>`, `<span class='notice'>You take a moment to apply ${stick}. Perfect!</span>`);
     } else {
       user.visibleMessage(`<span class='warning'>${e(user.name)} begins to do ${e(H.name)}'s lips with ${stick}.</span>`, `<span class='notice'>You begin to apply ${stick} on ${e(H.name)}'s lips...</span>`);
-      if (!(await user.doAfter(20, H))) return;
+      if (!(await user.doAfter(2000, H))) return;
       user.visibleMessage(`${e(user.name)} does ${e(H.name)}'s lips with ${stick}.`, `<span class='notice'>You apply ${stick} on ${e(H.name)}'s lips.</span>`);
     }
     H.lipStyle = "lipstick";
@@ -102,7 +102,7 @@ export class Razor extends Item {
     const what = beard ? "facial hair style" : "hairstyle";
     const razor = theName(e(this.name));
     user.visibleMessage(`<span class='notice'>${e(user.name)} tries to change ${e(H.name)}'s ${what} using ${razor}.</span>`, `<span class='notice'>You try to change ${e(H.name)}'s ${what} using ${razor}.</span>`);
-    if (!newStyle || !(await user.doAfter(60, H))) return;
+    if (!newStyle || !(await user.doAfter(6000, H))) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)} successfully changes ${e(H.name)}'s ${what} using ${razor}.</span>`, `<span class='notice'>You successfully change ${e(H.name)}'s ${what} using ${razor}.</span>`);
     if (beard) H.facialHairStyle = newStyle;
     else H.hairStyle = newStyle;
@@ -116,11 +116,11 @@ export class Razor extends Item {
     const razor = theName(e(this.name));
     if (H === user) {
       user.visibleMessage(`${e(user.name)} starts to shave ${pTheir(user)} facial hair with ${razor}.`, `<span class='notice'>You take a moment to shave your facial hair with ${razor}...</span>`);
-      if (!(await user.doAfter(50, H))) return;
+      if (!(await user.doAfter(5000, H))) return;
       user.visibleMessage(`${e(user.name)} shaves ${pTheir(user)} facial hair clean with ${razor}.`, `<span class='notice'>You finish shaving with ${razor}. Fast and clean!</span>`);
     } else {
       user.visibleMessage(`<span class='warning'>${e(user.name)} tries to shave ${e(H.name)}'s facial hair with ${razor}.</span>`, `<span class='notice'>You start shaving ${e(H.name)}'s facial hair...</span>`);
-      if (!(await user.doAfter(50, H))) return;
+      if (!(await user.doAfter(5000, H))) return;
       user.visibleMessage(`<span class='warning'>${e(user.name)} shaves off ${e(H.name)}'s facial hair with ${razor}.</span>`, `<span class='notice'>You shave ${e(H.name)}'s facial hair clean off.</span>`);
     }
     this.shave(H, "mouth");
@@ -133,12 +133,12 @@ export class Razor extends Item {
     const razor = theName(e(this.name));
     if (H === user) {
       user.visibleMessage(`${e(user.name)} starts to shave ${pTheir(user)} head with ${razor}.`, `<span class='notice'>You start to shave your head with ${razor}...</span>`);
-      if (!(await user.doAfter(5, H))) return;
+      if (!(await user.doAfter(500, H))) return;
       user.visibleMessage(`${e(user.name)} shaves ${pTheir(user)} head with ${razor}.`, `<span class='notice'>You finish shaving with ${razor}.</span>`);
     } else {
       const where = H.loc;
       user.visibleMessage(`<span class='warning'>${e(user.name)} tries to shave ${e(H.name)}'s head with ${razor}!</span>`, `<span class='notice'>You start shaving ${e(H.name)}'s head...</span>`);
-      if (!(await user.doAfter(50, H)) || H.loc !== where) return;
+      if (!(await user.doAfter(5000, H)) || H.loc !== where) return;
       user.visibleMessage(`<span class='warning'>${e(user.name)} shaves ${e(H.name)}'s head bald with ${razor}!</span>`, `<span class='notice'>You shave ${e(H.name)}'s head bald.</span>`);
     }
     this.shave(H, "head");

@@ -203,7 +203,7 @@ export class Vending extends Machinery implements UIHost {
   /** Kept for the subtypes that set it; the original never says it */
   vendReply: string | null = null;
   lastSlogan = 0;
-  sloganDelay = 6000;
+  sloganDelay = 600000;
   iconVend: string | null = null;
   iconDeny: string | null = null;
   /** Machine ticks it stays electrified for; MACHINE_ELECTRIFIED_PERMANENT while the wire is cut */
@@ -391,7 +391,7 @@ export class Vending extends Machinery implements UIHost {
   }
 
   override async wrenchAct(user: Mob, I: Item) {
-    if (this.panelOpen) await this.defaultUnfastenWrench(user, I, 60);
+    if (this.panelOpen) await this.defaultUnfastenWrench(user, I, 6000);
     return true;
   }
 
@@ -674,7 +674,7 @@ export class Vending extends Machinery implements UIHost {
     }
     if (this.lastShopper !== user || this.purchaseMessageCooldown < world.time) {
       this.say(`Thank you for shopping with ${this.name}!`);
-      this.purchaseMessageCooldown = world.time + 50;
+      this.purchaseMessageCooldown = world.time + 5000;
       this.lastShopper = user;
     }
     this.usePowerOnce(5);

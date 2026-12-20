@@ -139,7 +139,7 @@ export class GiantSpider extends PoisonAnimal {
       this.addTimer(() => {
         this.stopAutomatedMovement = 0;
         this.walk(0);
-      }, 50);
+      }, 5000);
     }
     return 1;
   }
@@ -152,7 +152,7 @@ export class GiantSpider extends PoisonAnimal {
     this.busy = SpiderBusy.SpinningWeb;
     this.visibleMessage(`<span class='notice'>${e(this.name)} begins to secrete a sticky substance.</span>`, "<span class='notice'>You begin to lay a web.</span>");
     this.stopAutomatedMovement = 1;
-    if ((await this.doAfter(40, T, { needHands: false })) && this.busy === SpiderBusy.SpinningWeb && this.loc === T) world.spawn(STICKY_WEB, T);
+    if ((await this.doAfter(4000, T, { needHands: false })) && this.busy === SpiderBusy.SpinningWeb && this.loc === T) world.spawn(STICKY_WEB, T);
     this.settle();
   }
   /** Done with whatever it was busy at */
@@ -356,7 +356,7 @@ export class NurseSpider extends GiantSpider {
         if (this.cocoonTarget === C && chebyshev(this, C) > 1) this.cocoonTarget = null;
         this.settle();
       }
-    }, 100);
+    }, 10000);
   }
   /** cocoon() */
   async cocoon() {
@@ -371,7 +371,7 @@ export class NurseSpider extends GiantSpider {
       this.visibleMessage(`<span class='notice'>${e(this.name)} begins to secrete a sticky substance around ${e(theName(target.name))}.</span>`, `<span class='notice'>You begin wrapping ${e(theName(target.name))} into a cocoon.</span>`);
       this.stopAutomatedMovement = 1;
       this.walk(0);
-      if ((await this.doAfter(50, target, { needHands: false })) && this.busy === SpiderBusy.SpinningCocoon) {
+      if ((await this.doAfter(5000, target, { needHands: false })) && this.busy === SpiderBusy.SpinningCocoon) {
         const C = world.spawn<Cocoon>("/obj/structure/spider/cocoon", target.loc);
         if (target instanceof Living) this.feedOn(target);
         target.forceMove(C);
@@ -403,7 +403,7 @@ export class NurseSpider extends GiantSpider {
     this.busy = SpiderBusy.LayingEggs;
     this.visibleMessage(`<span class='notice'>${e(this.name)} begins to lay a cluster of eggs.</span>`, "<span class='notice'>You begin to lay a cluster of eggs.</span>");
     this.stopAutomatedMovement = 1;
-    if ((await this.doAfter(50, T, { needHands: false })) && this.busy === SpiderBusy.LayingEggs && (!eggsHere() || !this.loc?.isTurf())) {
+    if ((await this.doAfter(5000, T, { needHands: false })) && this.busy === SpiderBusy.LayingEggs && (!eggsHere() || !this.loc?.isTurf())) {
       const C = world.spawn<EggCluster>("/obj/structure/spider/eggcluster", this.getTurf());
       if (this.userkey) C.playerSpiders = true;
       C.directive = this.directive;
@@ -595,10 +595,10 @@ export class Spiderling extends SpiderStructure {
       this.entryVent = null;
       return true;
     };
-    await this.sleep(rand(20, 60));
+    await this.sleep(rand(20, 60) * 100);
     if (this.destroyed) return;
     this.forceMove(exit);
-    const travelTime = Math.floor(chebyshev(this, exit) / 2);
+    const travelTime = Math.floor(chebyshev(this, exit) / 2) * 100;
     await this.sleep(travelTime);
     if (this.destroyed || backOut()) return;
     if (prob(50)) this.audibleMessage("<span class='italics'>You hear something scampering through the ventilation ducts.</span>");
@@ -607,8 +607,8 @@ export class Spiderling extends SpiderStructure {
     this.forceMove(exit.loc);
     this.entryVent = null;
   }
-  private sleep(ds: number): Promise<void> {
-    return new Promise((resolve) => this.addTimer(resolve, ds));
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => this.addTimer(resolve, ms));
   }
   private growUp() {
     this.growAs ??= prob(3)
@@ -633,7 +633,7 @@ export class Cocoon extends SpiderStructure {
     super.initialize();
   }
   async containerResist(user: Mob) {
-    const breakoutTime = 600;
+    const breakoutTime = 60000;
     user.changeNextMove(CLICK_CD_BREAKOUT);
     user.toChat(`<span class='notice'>You struggle against the tight bonds... (This will take about ${displayTimeText(breakoutTime)}.)</span>`);
     this.visibleMessage(`You see something struggling and writhing in ${e(theName(this.name))}!`);

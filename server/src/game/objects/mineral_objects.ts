@@ -34,7 +34,7 @@ export class UraniumAirlock extends Airlock {
   lastEvent = 0;
   /** process(): every couple of seconds, a coin flip for a pulse; the machinery's own process() result is dropped */
   override process(seconds: number) {
-    if (world.time > this.lastEvent + 20) {
+    if (world.time > this.lastEvent + 2000) {
       if (prob(50)) this.radiate();
       this.lastEvent = world.time;
     }
@@ -96,7 +96,7 @@ export class UraniumFalseWall extends FalseWall {
   }
   /** radiate(): the uranium walls about it join in, but not the false ones */
   radiate() {
-    if (this.active || world.time <= this.lastEvent + 15) return;
+    if (this.active || world.time <= this.lastEvent + 1500) return;
     this.active = true;
     radiationPulse(this, 150);
     const here = this.getTurf();
@@ -174,7 +174,7 @@ export class Statue extends Structure {
   /** on_attack_hand(): take a closer look */
   override attackHand(user: Mob) {
     user.toChat(`You start examining ${e(this.name)}.`);
-    void user.doAfter(20, this).then((ok) => {
+    void user.doAfter(2000, this).then((ok) => {
       if (ok) admireArt(user, this, artValue(this));
     });
     return true;
@@ -185,7 +185,7 @@ export class Statue extends Structure {
     }
     if (item.isTool("welder")) {
       user.visibleMessage(`${e(user.name)} is slicing apart the ${e(this.name)}.`, `<span class='notice'>You are slicing apart the ${e(this.name)}...</span>`);
-      void item.useTool(this, user, 40, 50).then((ok) => {
+      void item.useTool(this, user, 4000, 50).then((ok) => {
         if (!ok || this.destroyed) return;
         user.visibleMessage(`${e(user.name)} slices apart the ${e(this.name)}.`, `<span class='notice'>You slice apart the ${e(this.name)}!</span>`);
         this.deconstruct(true);
@@ -206,7 +206,7 @@ export class UraniumStatue extends Statue {
   override type = "/obj/structure/statue/uranium";
   lastEvent = 0;
   radiateNow() {
-    if (world.time > this.lastEvent + 15) {
+    if (world.time > this.lastEvent + 1500) {
       radiationPulse(this, 30);
       this.lastEvent = world.time;
     }
@@ -264,7 +264,7 @@ export class BananiumStatue extends Statue {
     if (this.spamFlag) return;
     this.spamFlag = true;
     this.playSound("sound/items/bikehorn.ogg", 50, true);
-    this.addTimer(() => (this.spamFlag = false), 20);
+    this.addTimer(() => (this.spamFlag = false), 2000);
   }
   override bumpedBy(thing: Movable) {
     this.honk();
@@ -342,7 +342,7 @@ export class PetrifiedStatue extends Statue {
     if (!this.petrified) return PROCESS_KILL;
     this.timer--;
     // They can't do anything while petrified
-    this.petrified.stun(40);
+    this.petrified.stun(4000);
     if (this.timer <= 0) {
       this.qdel();
       return PROCESS_KILL;
@@ -370,7 +370,7 @@ export class PetrifiedStatue extends Statue {
       this.forceMove(S.loc);
       if (S.mind && m && !m.destroyed) {
         S.mind.transferTo(m);
-        m.paralyze(100);
+        m.paralyze(10000);
         m.toChat("<span class='notice'>You slowly come back to your senses. You are in control of yourself again!</span>");
       }
       S.qdel();

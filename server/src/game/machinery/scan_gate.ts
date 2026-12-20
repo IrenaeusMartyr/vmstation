@@ -148,17 +148,17 @@ export class ScannerGate extends Machinery implements UIHost {
     }
     if (this.reverse) beep = !beep;
     if (beep) this.alarmBeep();
-    else this.setScanline("scanning", 10);
+    else this.setScanline("scanning", 1000);
     return beep;
   }
   /** alarm_beep() */
   alarmBeep() {
     if (this.nextBeep <= world.time) {
-      this.nextBeep = world.time + 20;
+      this.nextBeep = world.time + 2000;
       world.playSound(this, "sound/machines/scanbuzz.ogg", 100, false);
     }
-    this.flickOverlay({ icon: this.icon, state: "alarm_light", layer: 1 }, 20);
-    this.setScanline("alarm", 20);
+    this.flickOverlay({ icon: this.icon, state: "alarm_light", layer: 1 }, 2000);
+    this.setScanline("alarm", 2000);
   }
   uiTitle() {
     return this.name;

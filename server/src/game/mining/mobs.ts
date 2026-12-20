@@ -85,7 +85,7 @@ export class Goliath extends AsteroidMob {
     // 1% of random lavaland goliaths are ancient
     if (this.isType("/mob/living/simple_animal/hostile/asteroid/goliath/beast/random") && prob(1)) {
       world.spawn("/mob/living/simple_animal/hostile/asteroid/goliath/beast/ancient", this.getTurf());
-      this.addTimer(() => this.qdel(), 1);
+      this.addTimer(() => this.qdel(), 100);
     }
   }
   override life(seconds: number) {
@@ -125,7 +125,7 @@ export class Goliath extends AsteroidMob {
   }
   /** adjustHealth(): any change to its health brings the next strike sooner */
   override adjustHealth(amount: number, update = true, forced = false): number {
-    this.rangedCooldown -= 10;
+    this.rangedCooldown -= 1000;
     this.handlePreattack();
     return super.adjustHealth(amount, update, forced);
   }
@@ -148,7 +148,7 @@ export class AncientGoliath extends Goliath {
     if (this.stat === Stat.Dead || !this.loc?.isTurf()) return;
     if (!this.cachedTurfs.length || this.loc !== this.lastLocation || this.recheckAt <= world.time) {
       this.lastLocation = this.loc;
-      this.recheckAt = world.time + 100;
+      this.recheckAt = world.time + 10000;
       this.cachedTurfs = [...world.turfsInRange(this, 4)].filter((t) => t !== this.loc && t.isType("/turf/open"));
     }
     for (const t of this.cachedTurfs) if (t.isType("/turf/open") && prob(10)) world.spawn("/obj/effect/temp_visual/goliath_tentacle", t, { spawner: this });
@@ -171,14 +171,14 @@ export class GoliathTentacle extends TempVisual {
     if (this.loc instanceof Mineral) this.loc.getsDrilled(null);
     // Its own schedule instead of the usual fade
     deltimer(this.timerid);
-    this.timerid = this.addTimer(() => this.tripanim(), 7, TimerFlag.Stoppable);
+    this.timerid = this.addTimer(() => this.tripanim(), 700, TimerFlag.Stoppable);
   }
 
   /** tripanim() */
   tripanim() {
     this.iconState = "Goliath_tentacle_wiggle";
     deltimer(this.timerid);
-    this.timerid = this.addTimer(() => this.trip(), 3, TimerFlag.Stoppable);
+    this.timerid = this.addTimer(() => this.trip(), 300, TimerFlag.Stoppable);
   }
 
   /** trip(): stuns and hurts whoever isn't of its goliath's faction, holding on a second before letting go */
@@ -188,14 +188,14 @@ export class GoliathTentacle extends TempVisual {
       if (!(L instanceof Living)) continue;
       if ((this.spawner && !this.spawner.destroyed && this.spawner.factionCheckMob(L)) || L.stat === Stat.Dead) continue;
       this.visibleMessage(`<span class='danger'>${e(this.name)} grabs hold of ${e(L.name)}!</span>`);
-      L.stun(100);
+      L.stun(10000);
       L.adjustBruteLoss(rand(10, 15));
       latched = true;
     }
     if (!latched) this.retract();
     else {
       deltimer(this.timerid);
-      this.timerid = this.addTimer(() => this.retract(), 10, TimerFlag.Stoppable);
+      this.timerid = this.addTimer(() => this.retract(), 1000, TimerFlag.Stoppable);
     }
   }
 
@@ -203,7 +203,7 @@ export class GoliathTentacle extends TempVisual {
   retract() {
     this.iconState = "Goliath_tentacle_retract";
     deltimer(this.timerid);
-    this.timerid = this.addTimer(() => this.qdel(), 7, TimerFlag.Stoppable);
+    this.timerid = this.addTimer(() => this.qdel(), 700, TimerFlag.Stoppable);
   }
 }
 
@@ -230,7 +230,7 @@ export class Basilisk extends AsteroidMob {
     // Random watchers: 1 in 100 is a winged one, mostly magmawing
     if (this.isType("/mob/living/simple_animal/hostile/asteroid/basilisk/watcher/random") && prob(1)) {
       world.spawn(prob(75) ? "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher/magmawing" : "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher/icewing", this.getTurf());
-      this.addTimer(() => this.qdel(), 1);
+      this.addTimer(() => this.qdel(), 100);
     }
   }
   override exAct(severity: number) {
@@ -249,7 +249,7 @@ export class Hivelord extends AsteroidMob {
     // Random legions: 1 in 20 is a dwarf legion
     if (this.isType("/mob/living/simple_animal/hostile/asteroid/hivelord/legion/random") && prob(5)) {
       world.spawn("/mob/living/simple_animal/hostile/asteroid/hivelord/legion/dwarf", this.getTurf());
-      this.addTimer(() => this.qdel(), 1);
+      this.addTimer(() => this.qdel(), 100);
     }
   }
   /** OpenFire(): spits out a brood after its target, sharing its friends */
@@ -292,7 +292,7 @@ export class HivelordBrood extends AsteroidMob {
     // Broods only live for ten seconds
     this.addTimer(() => {
       if (!this.destroyed && this.stat !== Stat.Dead) this.death();
-    }, 100);
+    }, 10000);
   }
   override life(seconds: number) {
     if (this.isType("/mob/living/simple_animal/hostile/asteroid/hivelordbrood/legion") && this.loc?.isTurf() && this.stat === Stat.Conscious) {
@@ -327,7 +327,7 @@ export class BigLegion extends HostileAnimal {
   override initialize() {
     super.initialize();
     // The spawned legions share its faction list
-    this.spawner = new SpawnerComponent(this, ["/mob/living/simple_animal/hostile/asteroid/hivelord/legion"], 200, this.faction, "peels itself off from", 3);
+    this.spawner = new SpawnerComponent(this, ["/mob/living/simple_animal/hostile/asteroid/hivelord/legion"], 20000, this.faction, "peels itself off from", 3);
   }
   override destroy() {
     this.spawner?.stopSpawning();
@@ -354,7 +354,7 @@ export class Goldgrub extends AsteroidMob {
     this.visibleMessage(`<span class='danger'>The ${e(P.name)} was repelled by ${e(this.name)}'s girth!</span>`);
     return BulletAct.Block;
   }
-  chaseTime = 100;
+  chaseTime = 10000;
   willBurrow = true;
   /** What it has swallowed, coughed up when it dies */
   private get swallowed(): string[] {
@@ -509,7 +509,7 @@ export class Grublunch extends Gutlunch {
     transferMind(this, L);
     L.faction = this.faction;
     L.dir = this.dir;
-    L.stun(20, true);
+    L.stun(2000, true);
     this.visibleMessage(`<span class='notice'>${e(this.name)} grows up into ${e(L.name)}.</span>`);
     this.qdel();
   }

@@ -25,7 +25,7 @@
    "iconKeyboard": "generic_key",
    "iconScreen": "generic",
    "clockwork": false,
-   "timeToScrewdrive": 20
+   "timeToScrewdrive": 2000
   },
   "parent": "/obj/machinery"
  },
@@ -376,7 +376,7 @@
    "siphoning": false,
    "nextWarning": 0,
    "radioChannel": "Common",
-   "minimumTimeBetweenWarnings": 400,
+   "minimumTimeBetweenWarnings": 40000,
    "syphoningCredits": 0
   },
   "parent": "/obj/machinery/computer"
@@ -679,7 +679,7 @@
    "viewRange": 14,
    "xOffset": -5,
    "yOffset": -5,
-   "designateTime": 100
+   "designateTime": 10000
   },
   "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/caravan"
  },
@@ -704,7 +704,7 @@
    "viewRange": 14,
    "xOffset": -5,
    "yOffset": -5,
-   "designateTime": 100
+   "designateTime": 10000
   },
   "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker/merchant"
  },
@@ -771,7 +771,7 @@
    "viewRange": 18,
    "xOffset": -6,
    "yOffset": -10,
-   "designateTime": 100
+   "designateTime": 10000
   },
   "parent": "/obj/machinery/computer/camera_advanced/shuttle_docker"
  },
@@ -1219,7 +1219,7 @@
    },
    "history": [],
    "recordSize": 60,
-   "recordInterval": 50,
+   "recordInterval": 5000,
    "nextRecord": 0,
    "isSecretMonitor": false
   },
@@ -1315,7 +1315,7 @@
   "vars": {
    "name": "cargo hold control terminal",
    "statusReport": "Idle",
-   "warmupTime": 100,
+   "warmupTime": 10000,
    "sending": false,
    "points": 0
   },
@@ -1991,7 +1991,7 @@
    "circuit": {
     "$type": "/obj/item/circuitboard/computer/ferry/request"
    },
-   "cooldown": 600,
+   "cooldown": 60000,
    "possibleDestinations": "ferry_home;ferry_away",
    "reqAccess": [
     101
@@ -2331,7 +2331,7 @@
   "vars": {
    "current": null,
    "iconScreen": "command",
-   "timeToScrewdrive": 60
+   "timeToScrewdrive": 6000
   },
   "parent": "/obj/machinery/computer"
  },

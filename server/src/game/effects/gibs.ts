@@ -118,7 +118,7 @@ export abstract class Gibs extends Cleanable {
     const diseases = this.trailDiseases();
     void (async () => {
       for (let i = 0; i < steps; i++) {
-        await new Promise<void>((r) => this.addTimer(r, 2));
+        await new Promise<void>((r) => this.addTimer(r, 200));
         if (this.destroyed) return;
         if (i > 0) this.leaveTrail(diseases);
         if (!this.step(direction, true)) break;
@@ -160,7 +160,7 @@ export class BloodGibs extends Gibs {
     if (this.destroyed) return;
     this.reagents.add("/datum/reagent/liquidgibs", 5);
     if (this.alreadyRotting) this.startRotting(false);
-    else this.addTimer(() => this.startRotting(), 2 * 60 * 10);
+    else this.addTimer(() => this.startRotting(), 2 * 60 * 1000);
   }
   /** start_rotting() */
   startRotting(rename = true) {
@@ -226,7 +226,7 @@ export class RobotDebris extends Gibs {
 /** /obj/effect/temp_visual/gib_animation: the body bursting, flicked for a second and a half */
 export class GibAnimation extends TempVisual {
   override type = "/obj/effect/temp_visual/gib_animation";
-  override duration = 15;
+  override duration = 1500;
 }
 
 registerType("/obj/effect/gibspawner", GibSpawner);

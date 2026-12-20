@@ -14,7 +14,7 @@ test("revenant", async () => {
   const S = await import("../src/game/spells/spell");
   const { diseasesOf } = await import("../src/game/disease/disease");
   await bootGame();
-  world.time = 10000;
+  world.time = 1000000;
   let floor: any = null;
   let wall: any = null;
   for (const t of world.level(world.stationZ)!.turfs) {
@@ -84,7 +84,7 @@ test("revenant", async () => {
   rev.revealed = true;
   rev.adjustBruteLoss(1000);
   assert.ok(rev.stasis, "dying");
-  await passTime(35);
+  await passTime(3500);
   const ecto = floor.contents.find((c: any) => c.isType("/obj/item/ectoplasm/revenant"));
   assert.ok(ecto, "ectoplasm left behind");
   assert.equal(ecto.revenant, rev);

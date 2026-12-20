@@ -23,7 +23,7 @@
    "picturesMax": 10,
    "picturesLeft": 10,
    "on": true,
-   "cooldown": 64,
+   "cooldown": 6400,
    "blending": false,
    "seeGhosts": 0,
    "silent": false,

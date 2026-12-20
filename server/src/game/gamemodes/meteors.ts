@@ -22,8 +22,8 @@ import { SSaugury } from "./augury";
 import { Observer } from "../mobs/observer";
 import { playSoundLocal, randomFrequency } from "../../engine/sound";
 
-/** DEFAULT_METEOR_LIFETIME, in deciseconds */
-const DEFAULT_METEOR_LIFETIME = 1800;
+/** DEFAULT_METEOR_LIFETIME, in milliseconds */
+const DEFAULT_METEOR_LIFETIME = 180000;
 /** TRANSITIONEDGE */
 const TRANSITIONEDGE = 7;
 
@@ -307,7 +307,7 @@ export const meteors = new Set<Meteor>();
 /** Meteors fly one tile per tick (walk_towards with delay 1) */
 class MeteorSubsystem extends Subsystem {
   override name = "meteors";
-  override wait = 1;
+  override wait = 100;
   override priority = 70;
   override fire() {
     for (const m of [...meteors]) if (!m.destroyed && !m.stepOnce() && !m.destroyed) m.qdel();

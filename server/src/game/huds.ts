@@ -222,7 +222,7 @@ export function statusState(M: Living): string {
   const dead = M.stat === Stat.Dead || M.hasTrait(Trait.FakeDeath);
   if (!(M instanceof Carbon)) return dead ? "huddead" : "hudhealthy";
   if (M.hasTrait(Trait.XenoHost)) return "hudxeno";
-  if (dead) return M.tod && world.time - M.timeOfDeath < DEFIB_TIME_LIMIT * 10 ? "huddefib" : "huddead";
+  if (dead) return M.tod && world.time - M.timeOfDeath < DEFIB_TIME_LIMIT * 1000 ? "huddefib" : "huddead";
   return ILLNESS[checkVirus(M) ?? ""] ?? "hudhealthy";
 }
 

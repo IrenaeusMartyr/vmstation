@@ -48,11 +48,11 @@ export function aiSwarmerCount() {
 export class SwarmerBeacon extends Megafauna {
   override type = "/mob/living/simple_animal/hostile/megafauna/swarmer_swarm_beacon";
   swarmerSpawnCooldown = 0;
-  /** Deciseconds between the swarmers it spawns */
-  swarmerSpawnCooldownAmt = 150;
+  /** Milliseconds between the swarmers it spawns */
+  swarmerSpawnCooldownAmt = 15000;
   callHelpCooldown = 0;
-  /** Deciseconds between calls for help when attacked */
-  callHelpCooldownAmt = 150;
+  /** Milliseconds between calls for help when attacked */
+  callHelpCooldownAmt = 15000;
 
   /** Initialize(): a blockade on every side, and a resource swarmer stepping out each way (stepped, in case the turf is solid) */
   override initialize() {
@@ -113,7 +113,7 @@ export class SwarmerAI extends Swarmer {
     const newloc = this.getTurf()?.getStep(dir) ?? null;
     if (newloc && newloc.z === this.z) {
       if (newloc instanceof Lava && !newloc.isSafe()) {
-        this.startAction(20);
+        this.startAction(2000);
         world.spawn("/obj/structure/lattice/catwalk/swarmer_catwalk", newloc);
         return false;
       }
@@ -180,20 +180,20 @@ export class ResourceSwarmer extends SwarmerAI {
     const r = super.handleAutomatedAction();
     if (!r || this.stopAutomatedMovement) return r;
     if (this.health < this.maxHealth * 0.25) {
-      this.startAction(100);
+      this.startAction(10000);
       void this.repairSelf();
       return r;
     }
     if (aiSwarmers.size < getTotalAISwarmerCap() && this.resources >= 50) {
       // So they'll actually sit still and use the verbs
-      this.startAction(100);
+      this.startAction(10000);
       void this.createSwarmer();
       return r;
     }
     if (this.resources > 5) {
       // Lower odds, as to prioritise reproduction
       if (prob(5)) {
-        this.startAction(10);
+        this.startAction(1000);
         void this.createBarricade();
         return r;
       }
@@ -231,7 +231,7 @@ export class MeleeSwarmer extends SwarmerAI {
   override attackTarget(t: Atom): boolean {
     if (!(t instanceof Living)) return super.attackTarget(t);
     if (prob(35)) {
-      this.startAction(30);
+      this.startAction(3000);
       void this.disperseTarget(t);
     } else {
       t.attackAnimal(this);

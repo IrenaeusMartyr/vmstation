@@ -18,8 +18,8 @@ export class Structure extends Obj {
   override type = "/obj/structure";
   override anchored = true;
   climbable = false;
-  climbTime = 20;
-  climbStun = 20;
+  climbTime = 2000;
+  climbStun = 2000;
   /** structureclimber: who's climbing onto it right now */
   structureClimber: Living | null = null;
   /** Similar to machinery's BROKEN */
@@ -115,7 +115,7 @@ export class Structure extends Obj {
     if (climber && climber !== user) {
       user.changeNextMove(CLICK_CD_MELEE);
       user.doAttackAnimation(this);
-      climber.paralyze(40);
+      climber.paralyze(4000);
       climber.visibleMessage(`<span class='warning'>${escapeHtml(climber.name)} has been knocked off ${escapeHtml(this.name)}.`, `You're knocked off ${escapeHtml(this.name)}!`, `You see ${escapeHtml(climber.name)} get knocked off ${escapeHtml(this.name)}.</span>`);
     }
     return false;

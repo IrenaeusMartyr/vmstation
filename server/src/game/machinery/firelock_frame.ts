@@ -14,7 +14,7 @@ import { Firedoor, CONSTRUCTION_PANEL_OPEN, CONSTRUCTION_WIRES_EXPOSED, CONSTRUC
 export class FirelockFrame extends Structure {
   override type = "/obj/structure/firelock_frame";
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
-    if (this.constructionStep === CONSTRUCTION_NOCIRCUIT && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
+    if (this.constructionStep === CONSTRUCTION_NOCIRCUIT && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 2000, cost: 1 };
     return false;
   }
   override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
@@ -63,7 +63,7 @@ export class FirelockFrame extends Structure {
       case CONSTRUCTION_PANEL_OPEN:
         if (c.isTool("crowbar")) {
           user.visibleMessage(`<span class='notice'>${who} starts prying something out from ${me}...</span>`, "<span class='notice'>You begin prying out the wire cover...</span>");
-          if (!(await c.useTool(this, user, 50)) || this.constructionStep !== step) return true;
+          if (!(await c.useTool(this, user, 5000)) || this.constructionStep !== step) return true;
           this.playSound("sound/items/deconstruct.ogg", 50, true);
           user.visibleMessage(`<span class='notice'>${who} pries out a metal plate from ${me}, exposing the wires.</span>`, `<span class='notice'>You remove the cover plate from ${me}, exposing the wires.</span>`);
           this.constructionStep = CONSTRUCTION_WIRES_EXPOSED;
@@ -74,7 +74,7 @@ export class FirelockFrame extends Structure {
           const hasLock = () => !!this.getTurf()?.contents.some((x) => x instanceof Firedoor);
           if (hasLock()) return user.toChat("<span class='warning'>There's already a firelock there.</span>"), true;
           user.visibleMessage(`<span class='notice'>${who} starts bolting down ${me}...</span>`, `<span class='notice'>You begin bolting ${me}...</span>`);
-          if (!(await c.useTool(this, user, 30)) || hasLock() || this.destroyed) return true;
+          if (!(await c.useTool(this, user, 3000)) || hasLock() || this.destroyed) return true;
           user.visibleMessage(`<span class='notice'>${who} finishes the firelock.</span>`, "<span class='notice'>You finish the firelock.</span>");
           this.playSound("sound/items/deconstruct.ogg", 50, true);
           world.spawn(this.reinforced ? "/obj/machinery/door/firedoor/heavy" : "/obj/machinery/door/firedoor", this.getTurf()!);
@@ -86,7 +86,7 @@ export class FirelockFrame extends Structure {
           if (stack.amount < 2) return user.toChat(`<span class='warning'>You need more plasteel to reinforce ${me}.</span>`), true;
           user.visibleMessage(`<span class='notice'>${who} begins reinforcing ${me}...</span>`, `<span class='notice'>You begin reinforcing ${me}...</span>`);
           this.playSound("sound/items/deconstruct.ogg", 50, true);
-          if (!(await user.doAfter(60, this)) || this.constructionStep !== step || this.reinforced || stack.amount < 2) return true;
+          if (!(await user.doAfter(6000, this)) || this.constructionStep !== step || this.reinforced || stack.amount < 2) return true;
           user.visibleMessage(`<span class='notice'>${who} reinforces ${me}.</span>`, `<span class='notice'>You reinforce ${me}.</span>`);
           stack.use(2);
           this.reinforced = true;
@@ -96,7 +96,7 @@ export class FirelockFrame extends Structure {
       case CONSTRUCTION_WIRES_EXPOSED:
         if (c.isTool("wirecutter")) {
           user.visibleMessage(`<span class='notice'>${who} starts cutting the wires from ${me}...</span>`, `<span class='notice'>You begin removing ${me}'s wires...</span>`);
-          if (!(await c.useTool(this, user, 60)) || this.constructionStep !== step) return true;
+          if (!(await c.useTool(this, user, 6000)) || this.constructionStep !== step) return true;
           user.visibleMessage(`<span class='notice'>${who} removes the wires from ${me}.</span>`, `<span class='notice'>You remove the wiring from ${me}, exposing the circuit board.</span>`);
           world.spawn("/obj/item/stack/cable_coil", this.getTurf()!, { amount: 5 });
           this.constructionStep = CONSTRUCTION_GUTTED;
@@ -105,7 +105,7 @@ export class FirelockFrame extends Structure {
         }
         if (c.isTool("crowbar")) {
           user.visibleMessage(`<span class='notice'>${who} starts prying a metal plate into ${me}...</span>`, `<span class='notice'>You begin prying the cover plate back onto ${me}...</span>`);
-          if (!(await c.useTool(this, user, 80)) || this.constructionStep !== step) return true;
+          if (!(await c.useTool(this, user, 8000)) || this.constructionStep !== step) return true;
           this.playSound("sound/items/deconstruct.ogg", 50, true);
           user.visibleMessage(`<span class='notice'>${who} pries the metal plate into ${me}.</span>`, `<span class='notice'>You pry ${me}'s cover plate into place, hiding the wires.</span>`);
           this.constructionStep = CONSTRUCTION_PANEL_OPEN;
@@ -116,7 +116,7 @@ export class FirelockFrame extends Structure {
       case CONSTRUCTION_GUTTED:
         if (c.isTool("crowbar")) {
           user.visibleMessage(`<span class='notice'>${who} begins removing the circuit board from ${me}...</span>`, `<span class='notice'>You begin prying out the circuit board from ${me}...</span>`);
-          if (!(await c.useTool(this, user, 50)) || this.constructionStep !== step) return true;
+          if (!(await c.useTool(this, user, 5000)) || this.constructionStep !== step) return true;
           user.visibleMessage(`<span class='notice'>${who} removes ${me}'s circuit board.</span>`, `<span class='notice'>You remove the circuit board from ${me}.</span>`);
           world.spawn("/obj/item/electronics/firelock", this.getTurf()!);
           this.constructionStep = CONSTRUCTION_NOCIRCUIT;
@@ -127,7 +127,7 @@ export class FirelockFrame extends Structure {
           if (stack.amount < 5) return user.toChat(`<span class='warning'>You need more wires to add wiring to ${me}.</span>`), true;
           user.visibleMessage(`<span class='notice'>${who} begins wiring ${me}...</span>`, `<span class='notice'>You begin adding wires to ${me}...</span>`);
           this.playSound("sound/items/deconstruct.ogg", 50, true);
-          if (!(await user.doAfter(60, this)) || this.constructionStep !== step || stack.amount < 5) return true;
+          if (!(await user.doAfter(6000, this)) || this.constructionStep !== step || stack.amount < 5) return true;
           user.visibleMessage(`<span class='notice'>${who} adds wires to ${me}.</span>`, `<span class='notice'>You wire ${me}.</span>`);
           stack.use(5);
           this.constructionStep = CONSTRUCTION_WIRES_EXPOSED;
@@ -139,7 +139,7 @@ export class FirelockFrame extends Structure {
         if (c.isTool("welder")) {
           if (!c.toolStartCheck(user, 1)) return true;
           user.visibleMessage(`<span class='notice'>${who} begins cutting apart ${me}'s frame...</span>`, `<span class='notice'>You begin slicing ${me} apart...</span>`);
-          if (!(await c.useTool(this, user, 40, 50, 1)) || this.constructionStep !== step) return true;
+          if (!(await c.useTool(this, user, 4000, 50, 1)) || this.constructionStep !== step) return true;
           user.visibleMessage(`<span class='notice'>${who} cuts apart ${me}!</span>`, `<span class='notice'>You cut ${me} into metal.</span>`);
           const t = this.getTurf()!;
           world.spawn("/obj/item/stack/sheet/metal", t, { amount: 3 });
@@ -150,7 +150,7 @@ export class FirelockFrame extends Structure {
         if (c.isType("/obj/item/electronics/firelock")) {
           user.visibleMessage(`<span class='notice'>${who} starts adding ${escapeHtml(c.name)} to ${me}...</span>`, `<span class='notice'>You begin adding a circuit board to ${me}...</span>`);
           this.playSound("sound/items/deconstruct.ogg", 50, true);
-          if (!(await user.doAfter(40, this)) || this.constructionStep !== step) return true;
+          if (!(await user.doAfter(4000, this)) || this.constructionStep !== step) return true;
           user.unequip(c, true);
           c.qdel();
           user.visibleMessage(`<span class='notice'>${who} adds a circuit to ${me}.</span>`, `<span class='notice'>You insert and secure ${escapeHtml(c.name)}.</span>`);

@@ -106,7 +106,7 @@ class Narcolepsy extends BrainTrauma {
     if (o.drowsyness) sleepChance += 3;
     if (prob(sleepChance)) {
       o.toChat("<span class='warning'>You fall asleep.</span>");
-      o.sleeping(60);
+      o.sleeping(6000);
     } else if (!o.drowsyness && prob(sleepChance * 2)) {
       o.toChat("<span class='warning'>You feel tired...</span>");
       o.drowsyness += 10;
@@ -146,7 +146,7 @@ class Monophobia extends BrainTrauma {
       case 1:
         o.toChat(highStress ? "<span class='warning'>You feel really sick at the thought of being alone!</span>" : "<span class='warning'>You feel sick...</span>");
         // Blood vomit if high stress
-        o.addTimer(() => o.vomit(highStress ? 1 : 0), 50);
+        o.addTimer(() => o.vomit(highStress ? 1 : 0), 5000);
         break;
       case 2:
         o.toChat(highStress ? "<span class='warning'>You feel weak and scared! If only you weren't alone...</span>" : "<span class='warning'>You can't stop shaking...</span>");

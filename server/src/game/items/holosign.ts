@@ -62,7 +62,7 @@ export class Holosign extends Structure {
     if (worst <= 3) return true;
     if (this.buzzcd < world.time) {
       this.playSound("sound/machines/buzz-sigh.ogg", 65, true, 4);
-      this.buzzcd = world.time + 60;
+      this.buzzcd = world.time + 6000;
     }
     this.iconState = "holo_medical-deny";
     this.updateIcon();
@@ -81,13 +81,13 @@ export class Holosign extends Structure {
       return true;
     }
     // punching it
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     this.takeDamage(5, "brute", "melee", true);
     // the hacked cyborg field bites back
     if (!this.destroyed && this.isType("/obj/structure/holosign/barrier/cyborg/hacked") && !this.shockcd && user instanceof Living) {
       user.electrocuteAct(15, "Energy Barrier", 1, true);
       this.shockcd = true;
-      this.addTimer(() => (this.shockcd = false), 5);
+      this.addTimer(() => (this.shockcd = false), 500);
     }
     return true;
   }
@@ -120,7 +120,7 @@ export class Holosign extends Structure {
 export class HolosignCreator extends Item {
   override type = "/obj/item/holosign_creator";
   maxSigns = 10;
-  /** Deciseconds to project one */
+  /** Milliseconds to project one */
   creationTime = 0;
   holosignType: unknown = "/obj/structure/holosign/wetsign";
   holocreatorBusy = false;
@@ -205,11 +205,11 @@ export class CyborgHolosignCreator extends HolosignCreator {
     if (this.shock) {
       user.toChat("<span class='notice'>You clear all active holograms, and reset your projector to normal.</span>");
       this.holosignType = "/obj/structure/holosign/barrier/cyborg";
-      this.creationTime = 5;
+      this.creationTime = 500;
     } else {
       user.toChat("<span class='warning'>You clear all active holograms, and overload your energy projector!</span>");
       this.holosignType = "/obj/structure/holosign/barrier/cyborg/hacked";
-      this.creationTime = 30;
+      this.creationTime = 3000;
     }
     for (const s of [...this.signs]) s.qdel();
     this.shock = !this.shock;

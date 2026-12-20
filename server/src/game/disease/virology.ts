@@ -383,7 +383,7 @@ export class Pandemic extends Computer implements UIHost {
         this.updateIcon();
         const T = this.getTurf();
         logVirus(`A culture bottle was printed for the virus ${A.adminDetails()} at ${locName(T)} by ${keyName(user)}`);
-        this.addTimer(() => this.resetReplicatorCooldown(), 50);
+        this.addTimer(() => this.resetReplicatorCooldown(), 5000);
         return true;
       }
       case "create_vaccine_bottle": {
@@ -396,7 +396,7 @@ export class Pandemic extends Computer implements UIHost {
         B.reagents.add("/datum/reagent/vaccine", 15, { diseases: [id] });
         this.wait = true;
         this.updateIcon();
-        this.addTimer(() => this.resetReplicatorCooldown(), 200);
+        this.addTimer(() => this.resetReplicatorCooldown(), 20000);
         return true;
       }
       case "symptom_details": {

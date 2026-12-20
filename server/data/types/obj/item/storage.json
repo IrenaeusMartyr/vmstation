@@ -111,7 +111,7 @@
    "desc": "A large duffel bag for holding extra things.",
    "iconState": "duffel",
    "itemState": "duffel",
-   "slowdown": 1
+   "slowdown": 100
   },
   "parent": "/obj/item/storage/backpack"
  },

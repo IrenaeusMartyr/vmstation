@@ -89,7 +89,7 @@ export class SurvivalCapsule extends Item {
     const holder = (this.loc ?? this) as Item;
     holder.visibleMessage?.(`<span class='warning'>${e(this.name)} begins to shake. Stand back!</span>`);
     this.used = true;
-    this.addTimer(() => this.deploy(user), 50);
+    this.addTimer(() => this.deploy(user), 5000);
   }
   /** Returns whether it unfolded */
   deploy(user: Mob | null): boolean {
@@ -150,7 +150,7 @@ export class PodComputer extends GPS {
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench")) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} disassembles ${e(this.name)}.</span>`, `<span class='notice'>You start to disassemble ${e(this.name)}...</span>`);
-      void item.useTool(this, user, 20, 50).then((ok: boolean) => {
+      void item.useTool(this, user, 2000, 50).then((ok: boolean) => {
         if (!ok || this.destroyed) return;
         world.spawn("/obj/item/gps", this.getTurf());
         this.qdel();
@@ -167,7 +167,7 @@ export class Fans extends Structure {
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench") && !this.isType("/obj/structure/fans/tiny/invisible")) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} disassembles ${e(this.name)}.</span>`, `<span class='notice'>You start to disassemble ${e(this.name)}...</span>`);
-      void item.useTool(this, user, 20, 50).then((ok: boolean) => {
+      void item.useTool(this, user, 2000, 50).then((ok: boolean) => {
         if (!ok || this.destroyed) return;
         const v = resolvedVars(this.type) as { buildstackamount?: number };
         const s = world.spawn<Item & { amount?: number }>("/obj/item/stack/sheet/metal", this.getTurf());

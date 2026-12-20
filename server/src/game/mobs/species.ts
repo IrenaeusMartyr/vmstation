@@ -84,8 +84,8 @@ const ATTACK_EFFECT_DISARM = "disarm";
 /** The percentage of disarms that push someone down, and of those that at least take something off them */
 const DISARM_PUSH_CHANCE = 25;
 const DISARM_CHANCE = 60;
-/** How long the push knocks them down, in deciseconds */
-const DISARM_KNOCKDOWN = 40;
+/** How long the push knocks them down, in milliseconds */
+const DISARM_KNOCKDOWN = 4000;
 /** GLOB.hit_appends: what a stun punch knocks out of someone mid-sentence */
 export const HIT_APPENDS = ["-OOF", "-ACK", "-UGH", "-HRNK", "-HURGH", "-GLORF"];
 
@@ -908,7 +908,7 @@ export class Species {
     }
     if (radiation > RAD_MOB_HAIRLOSS && prob(15) && H.hairStyle !== "Bald" && this.has(SpeciesTrait.Hair)) {
       H.toChat("<span class='danger'>Your hair starts to fall out in clumps...</span>");
-      H.addTimer(() => this.goBald(H), 50);
+      H.addTimer(() => this.goBald(H), 5000);
     }
     return false;
   }
@@ -925,12 +925,12 @@ export class Species {
   /** movement_delay() */
   movementDelay(H: Human): number {
     let delay = 0;
-    const flight = H.movementType & MovementType.Flying ? 1 : 0;
+    const flight = H.movementType & MovementType.Flying ? 100 : 0;
     const F = getFlightpack(H);
     const flightpack = !!F?.flight;
     const gravity = H.mobHasGravity();
     if (flightpack && F!.boost) delay -= F!.boostSpeed;
-    else if (flightpack && F!.brake) delay += 1;
+    else if (flightpack && F!.brake) delay += 100;
     if (!H.hasTrait(Trait.IgnoreSlowdown) && !flightpack && gravity) {
       if (H.slots.wear_suit) delay += H.slots.wear_suit.slowdown;
       if (H.slots.shoes) delay += H.slots.shoes.slowdown;
@@ -938,26 +938,26 @@ export class Species {
       for (const I of H.held) if (I && I.itemFlags & SLOWS_WHILE_IN_HAND) delay += I.slowdown;
       if (!H.hasTrait(Trait.IgnoreDamageSlowdown)) {
         const healthDeficiency = Math.max(H.maxHealth - H.health, H.getStaminaLoss());
-        if (healthDeficiency >= 40) delay += flight ? healthDeficiency / 75 : healthDeficiency / 25;
+        if (healthDeficiency >= 40) delay += flight ? (healthDeficiency / 75) * 100 : (healthDeficiency / 25) * 100;
       }
       if (settings.game.disableHumanMood) {
         if (!H.hasTrait(Trait.NoHunger)) {
           // So overeat would be 100 and default level would be 80
           const hungry = (500 - H.nutrition) / 5;
           // Being hungry will still allow you to use a flightsuit/wings
-          if (hungry >= 70 && !flight) delay += hungry / 50;
+          if (hungry >= 70 && !flight) delay += (hungry / 50) * 100;
         } else if (H.species.id === "ethereal") {
           const charge = H.species.getCharge(H);
-          if (charge <= ETHEREAL_CHARGE_NORMAL) delay += 1.5 * (1 - charge / 100);
+          if (charge <= ETHEREAL_CHARGE_NORMAL) delay += 150 * (1 - charge / 100);
         }
       }
       // Moving in high gravity is very slow (Flying too)
       if (gravity > STANDARD_GRAVITY) {
         const gravForce = Math.min(gravity - STANDARD_GRAVITY, 3);
-        delay += 1 + gravForce;
+        delay += (1 + gravForce) * 100;
       }
-      if (H.hasTrait(Trait.Fat)) delay += 1.5 - flight;
-      if (H.bodytemperature < BODYTEMP_COLD_DAMAGE_LIMIT && !H.hasTrait(Trait.ResistCold)) delay += (BODYTEMP_COLD_DAMAGE_LIMIT - H.bodytemperature) / COLD_SLOWDOWN_FACTOR;
+      if (H.hasTrait(Trait.Fat)) delay += 150 - flight;
+      if (H.bodytemperature < BODYTEMP_COLD_DAMAGE_LIMIT && !H.hasTrait(Trait.ResistCold)) delay += ((BODYTEMP_COLD_DAMAGE_LIMIT - H.bodytemperature) / COLD_SLOWDOWN_FACTOR) * 100;
     }
     return delay;
   }
@@ -1058,7 +1058,7 @@ export class Species {
     if (target.stat !== Stat.Dead && damage >= sp.punchstunthreshold) {
       target.visibleMessage(`<span class='danger'>${e(user.name)} knocked ${e(target.name)} down!</span>`, `<span class='userdanger'>${e(user.name)} knocked you down!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
       // 50 total damage = 40 base stun + 40 stun modifier = 80 stun duration, which is the old base duration
-      const knockdownDuration = 40 + (target.getStaminaLoss() + target.getBruteLoss() * 0.5) * 0.8;
+      const knockdownDuration = (40 + (target.getStaminaLoss() + target.getBruteLoss() * 0.5) * 0.8) * 100;
       applyEffectKnockdown(target, knockdownDuration, armorBlock);
       void target.forcesay(HIT_APPENDS);
       logCombat(user, target, "got a stun punch with their previous punch");
@@ -1225,7 +1225,7 @@ export class Species {
   private bluntChestTrauma(I: Item, H: Human, armorBlock: number, bloody: boolean) {
     if (H.stat === Stat.Conscious && !I.sharpness && armorBlock < 50 && prob(I.force)) {
       H.visibleMessage(`<span class='danger'>${e(H.name)} is knocked down!</span>`, "<span class='userdanger'>You're knocked down!</span>");
-      applyEffectKnockdown(H, 60, armorBlock);
+      applyEffectKnockdown(H, 6000, armorBlock);
     }
     if (bloody) {
       if (H.slots.wear_suit) world.events.emit("addMobBlood", H.slots.wear_suit, H);
@@ -1831,7 +1831,7 @@ class PodSpecies extends Species {
     if (P.type === "/obj/item/projectile/energy/floramut") {
       if (prob(15)) {
         H.radAct(rand(30, 80));
-        H.paralyze(100);
+        H.paralyze(10000);
         H.visibleMessage(`<span class='warning'>${e(H.name)} writhes in pain as ${pTheir(H)} vacuoles boil.</span>`, "<span class='userdanger'>You writhe in pain as your vacuoles boil!</span>", "<span class='italics'>You hear the crunching of leaves.</span>");
         if (prob(80)) speciesHooks.easyRandmut(H, NEGATIVE + MINOR_NEGATIVE);
         else speciesHooks.easyRandmut(H, POSITIVE);

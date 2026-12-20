@@ -518,7 +518,7 @@
    "effect": "consuming",
    "nutrimentEaten": 0,
    "nutrimentRequired": 10,
-   "cooldown": 600,
+   "cooldown": 60000,
    "lastProduced": 0,
    "cookies": 5,
    "cookietype": {
@@ -1548,7 +1548,7 @@
    },
    "cubesEaten": 0,
    "lastProduce": 0,
-   "cooldown": 30
+   "cooldown": 3000
   },
   "parent": "/obj/item/slimecross"
  },

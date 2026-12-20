@@ -149,7 +149,7 @@ export class Magboots extends Shoes {
   override type = "/obj/item/clothing/shoes/magboots";
   magbootState = "magboots";
   magpulse = 0;
-  slowdownActive = 2;
+  slowdownActive = 200;
   /** actions_types: /datum/action/item_action/toggle, "Toggle [name]" */
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
@@ -346,9 +346,9 @@ export class SecHailer extends Mask {
   halt(user: Mob) {
     if (!(user instanceof Living) || user.incapacitated()) return;
     if (this.brokenHailer) return user.toChat(`<span class='warning'>${e(this.name)}'s hailing system is broken.</span>`);
-    if (this.cooldown >= world.time - 30) return; // Stops people being jerks
+    if (this.cooldown >= world.time - 3000) return; // Stops people being jerks
     this.recentUses++;
-    if (this.cooldownSpecial < world.time - 180) this.recentUses = 0; // A better cooldown that burns jerks
+    if (this.cooldownSpecial < world.time - 18000) this.recentUses = 0; // A better cooldown that burns jerks
     if (this.recentUses === 3) user.toChat(`<span class='warning'>${e(this.name)} is starting to heat up.</span>`);
     else if (this.recentUses === 4) user.toChat(`<span class='userdanger'>${e(this.name)} is heating up dangerously from overuse!</span>`);
     else if (this.recentUses >= 5) {

@@ -27,6 +27,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dmvalue import camel, parse_value, Unresolved  # noqa: E402
+import timevars  # noqa: E402
 
 # the built in types that don't declare their parents in code
 BUILTIN_PARENTS = {
@@ -457,14 +458,17 @@ def main():
         files += sorted(os.path.join(extra, f) for f in os.listdir(extra) if f.endswith(".dm"))
     defines = parse_defines(files)
     types = parse_types(files, defines)
+    # The port keeps times in milliseconds, DM in deciseconds
+    converted = timevars.convert(types)
     os.makedirs(out, exist_ok=True)
     write_buckets(types, out)
     # defines are handy for hand-porting too
     with open(os.path.join(out, "_defines.json"), "w") as f:
+        # As the original has them: its times in deciseconds
         json.dump({k: v for k, v in sorted(defines.items()) if not isinstance(v, dict)}, f, indent=1)
     raw = sum(1 for t in types.values() for v in t["vars"].values() if isinstance(v, dict) and "$raw" in v)
     total = sum(len(t["vars"]) for t in types.values())
-    print("parsed %d files, %d defines, %d types, %d vars (%d unresolved)" % (len(files), len(defines), len(types), total, raw))
+    print("parsed %d files, %d defines, %d types, %d vars (%d unresolved, %d times in ms)" % (len(files), len(defines), len(types), total, raw, converted))
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ test("buttons", async (t) => {
   await bootGame();
   const floor: any = world.level(world.stationZ)!.turfs.find((T) => T && T.x > 20 && T.y > 20 && T.isType("/turf/open/floor") && !T.contents.some((c) => c.density) && T.area.name !== "Space");
   const user = world.spawn<any>("/mob/living/carbon/human", floor);
-  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 
   await t.test("every mapped button holds a controller on its channel", () => {
     const buttons = [...world.atoms.values()].filter((A: any) => A.isType("/obj/machinery/button") && A.mapId) as any[];

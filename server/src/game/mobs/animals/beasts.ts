@@ -61,7 +61,7 @@ export class BearArmor extends Item {
 
 /** The knockdown of the tree and the faithless: paralysed for six seconds, with a message */
 function knockDown(src: Mob, C: Carbon) {
-  C.paralyze(60);
+  C.paralyze(6000);
   const name = escapeHtml(capitalize(theName(src.name)));
   C.visibleMessage(`<span class='danger'>${name} knocks down ${escapeHtml(theName(C.name))}!</span>`, `<span class='userdanger'>${name} knocks you down!</span>`);
 }
@@ -181,7 +181,7 @@ export class Mushroom extends HostileAnimal {
     this.meleeDamageLower += rand(3, 5);
     this.meleeDamageUpper += rand(10, 20);
     this.maxHealth += rand(40, 60);
-    this.moveToDelay = rand(3, 11);
+    this.moveToDelay = rand(3, 11) * 100;
     this.capColor = `#${[0, 0, 0].map(() => rand(0, 255).toString(16).padStart(2, "0")).join("")}`;
     this.updateMushroomCap();
     this.health = this.maxHealth;
@@ -217,7 +217,7 @@ export class Mushroom extends HostileAnimal {
   override adjustHealth(amount: number, update = true, forced = false): number {
     if (!this.retreatDistance && prob(33)) {
       this.retreatDistance = 5;
-      this.addTimer(() => this.stopRetreat(), 30);
+      this.addTimer(() => this.stopRetreat(), 3000);
     }
     return super.adjustHealth(amount, update, forced);
   }
@@ -277,8 +277,8 @@ export class Mushroom extends HostileAnimal {
     this.faintTicker = 0;
     this.revive(true);
     this.updateMushroomCap();
-    this.recoveryCooldown = 1;
-    this.addTimer(() => (this.recoveryCooldown = 0), 300);
+    this.recoveryCooldown = 100;
+    this.addTimer(() => (this.recoveryCooldown = 0), 30000);
   }
 
   /** LevelUp(): stronger up to level ten, and always fully healed */

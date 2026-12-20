@@ -106,7 +106,7 @@ export class AICore extends Structure implements AiTransferTarget {
 
   override async attackBy(P: Item, user: Mob): Promise<boolean> {
     if (P.isTool("wrench")) {
-      await this.defaultUnfastenWrench(user, P, 20);
+      await this.defaultUnfastenWrench(user, P, 2000);
       return true;
     }
     if (!this.anchored) {
@@ -114,7 +114,7 @@ export class AICore extends Structure implements AiTransferTarget {
         if (this.state !== EMPTY_CORE) return user.toChat("<span class='warning'>The core must be empty to deconstruct it!</span>"), true;
         if (!P.toolStartCheck(user, 0)) return true;
         user.toChat("<span class='notice'>You start to deconstruct the frame...</span>");
-        if ((await P.useTool(this, user, 20, 50)) && this.state === EMPTY_CORE) {
+        if ((await P.useTool(this, user, 2000, 50)) && this.state === EMPTY_CORE) {
           user.toChat("<span class='notice'>You deconstruct the frame.</span>");
           this.deconstruct(true);
         }
@@ -165,7 +165,7 @@ export class AICore extends Structure implements AiTransferTarget {
           if (C.amount >= 5) {
             this.playSound("sound/items/deconstruct.ogg", 50, true);
             user.toChat("<span class='notice'>You start to add cables to the frame...</span>");
-            if ((await user.doAfter(20, this)) && this.state === SCREWED_CORE && C.use(5)) {
+            if ((await user.doAfter(2000, this)) && this.state === SCREWED_CORE && C.use(5)) {
               user.toChat("<span class='notice'>You add cables to the frame.</span>");
               this.state = CABLED_CORE;
               this.updateIcon();
@@ -191,7 +191,7 @@ export class AICore extends Structure implements AiTransferTarget {
           if (G.amount >= 2) {
             this.playSound("sound/items/deconstruct.ogg", 50, true);
             user.toChat("<span class='notice'>You start to put in the glass panel...</span>");
-            if ((await user.doAfter(20, this)) && this.state === CABLED_CORE && G.use(2)) {
+            if ((await user.doAfter(2000, this)) && this.state === CABLED_CORE && G.use(2)) {
               user.toChat("<span class='notice'>You put in the glass panel.</span>");
               this.state = GLASS_CORE;
               this.updateIcon();
@@ -512,7 +512,7 @@ export class Intellicard extends Item implements UIHost {
               while (ai.stat !== Stat.Dead && this.flush && ai.loc === this) {
                 ai.adjustOxyLoss(1);
                 ai.updateHealth();
-                await sleep(5);
+                await sleep(500);
               }
             }
             this.flush = false;

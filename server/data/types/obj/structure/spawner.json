@@ -9,7 +9,7 @@
    "anchored": true,
    "density": true,
    "maxMobs": 5,
-   "spawnTime": 300,
+   "spawnTime": 30000,
    "mobTypes": [
     {
      "$type": "/mob/living/simple_animal/hostile/carp"
@@ -33,7 +33,7 @@
    "icon": "icons/obj/device.dmi",
    "maxIntegrity": 200,
    "maxMobs": 15,
-   "spawnTime": 150,
+   "spawnTime": 15000,
    "mobTypes": [
     {
      "$type": "/mob/living/simple_animal/hostile/retaliate/clown"
@@ -214,7 +214,7 @@
    "desc": null,
    "iconState": "nether",
    "maxIntegrity": 50,
-   "spawnTime": 600,
+   "spawnTime": 60000,
    "maxMobs": 15,
    "icon": "icons/mob/nest.dmi",
    "spawnText": "crawls through",
@@ -243,7 +243,7 @@
    "icon": "icons/mob/nest.dmi",
    "maxIntegrity": 150,
    "maxMobs": 15,
-   "spawnTime": 150,
+   "spawnTime": 15000,
    "mobTypes": [
     {
      "$type": "/mob/living/simple_animal/hostile/skeleton"

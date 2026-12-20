@@ -29,7 +29,7 @@
    "wClass": 2,
    "flags1": 32,
    "slotFlags": 512,
-   "cooldown": 35,
+   "cooldown": 3500,
    "currentCooldown": 0,
    "range": 7
   },
@@ -44,7 +44,7 @@
    "name": "automatic mining scanner",
    "desc": "A scanner that automatically checks surrounding rock for useful minerals; it can also be used to stop gibtonite detonations.",
    "range": 4,
-   "cooldown": 50
+   "cooldown": 5000
   },
   "parent": "/obj/item/t_scanner/adv_mining_scanner"
  }

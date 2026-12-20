@@ -95,7 +95,7 @@ export class EmploymentCabinet extends FilingCabinet {
     }
     // ten seconds, so a devil can't just empty the cabinet for an easy win
     this.cooldown = true;
-    this.addTimer(() => (this.cooldown = false), 100);
+    this.addTimer(() => (this.cooldown = false), 10000);
     return super.attackHand(user);
   }
 }

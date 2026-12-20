@@ -364,7 +364,7 @@ const B: Record<string, Behaviour> = {
 function relapse(h: Human, q: Held) {
   const now = world.time;
   if (now < Number(q.data.next ?? 0)) return;
-  q.data.next = now + 300;
+  q.data.next = now + 30000;
   const reagent = String(q.data.reagent ?? "");
   if (!reagent || h.reagents.addictionList.some((A) => A.isType(reagent))) return;
   h.reagents.addAddiction(reagent);
@@ -408,7 +408,7 @@ export function addQuirk(h: Human, name: string, spawnEffects: boolean) {
   if (spawnEffects) {
     b?.onSpawn?.(h, q);
     // post_add() three seconds later, on the holder so it goes with them
-    if (b?.postAdd) h.addTimer(() => b.postAdd!(h, q), 30);
+    if (b?.postAdd) h.addTimer(() => b.postAdd!(h, q), 3000);
   }
 }
 

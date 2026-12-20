@@ -68,7 +68,7 @@ class ChemGrenadeWires extends ExplosiveWires {
     return this.G.stage === GRENADE_WIRED;
   }
   override attachAssembly(color: string, S: Parameters<Wires["attachAssembly"]>[1]) {
-    if (S instanceof Timer) this.G.detTime = S.savedTime * 10;
+    if (S instanceof Timer) this.G.detTime = S.savedTime * 1000;
     else if (S instanceof ProxSensor) {
       this.G.landminemode = S;
       if (S.proximityMonitor) S.proximityMonitor.wire = true;
@@ -162,7 +162,7 @@ export class ChemGrenade extends Grenade {
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (this.stage === GRENADE_READY) l.push(`The timer is set to ${this.detTime / 10} seconds.`);
+    if (this.stage === GRENADE_READY) l.push(`The timer is set to ${this.detTime / 1000} seconds.`);
     if (user.canSeeReagents()) {
       if (this.beakers.length) {
         l.push("<span class='notice'>You scan the grenade and detect the following reagents:</span>");
@@ -190,8 +190,8 @@ export class ChemGrenade extends Grenade {
           item.playToolSound(this, 25);
         } else user.toChat(`<span class='warning'>You need to add at least one beaker before locking the ${e(this.baseName())} assembly!</span>`);
       } else if (this.stage === GRENADE_READY) {
-        this.detTime = this.detTime === 50 ? 30 : 50; // toggle between 30 and 50
-        if (this.landminemode) this.landminemode.time = this.detTime * 0.1; // overwrites the proxy sensor activation timer
+        this.detTime = this.detTime === 5000 ? 3000 : 5000; // toggle between 30 and 50
+        if (this.landminemode) this.landminemode.time = this.detTime / 1000; // overwrites the proxy sensor activation timer
         user.toChat(`<span class='notice'>You modify the time delay. It's set for ${displayTimeText(this.detTime)}.</span>`);
       } else user.toChat("<span class='warning'>You need to add a wire!</span>");
       return true;
@@ -209,7 +209,7 @@ export class ChemGrenade extends Grenade {
     }
     if (this.stage === GRENADE_EMPTY && item.isType("/obj/item/stack/cable_coil")) {
       if ((item as Item & { use(n: number): boolean }).use(1)) {
-        this.detTime = 50; // In case the cable_coil was removed and readded.
+        this.detTime = 5000; // In case the cable_coil was removed and readded.
         this.stageChange(GRENADE_WIRED);
         user.toChat(`<span class='notice'>You rig the ${e(this.baseName())} assembly.</span>`);
       } else user.toChat("<span class='warning'>You need one length of coil to wire the assembly!</span>");
@@ -354,7 +354,7 @@ export class MoustacheGrenade extends ChemGrenade {
 /** fakemoustache/sticky: stuck on for a minute */
 export class StickyMoustache extends Mask {
   override type = "/obj/item/clothing/mask/fakemoustache/sticky";
-  unstickTime = 600;
+  unstickTime = 60000;
   override initialize() {
     super.initialize();
     this.itemFlags |= NODROP; // STICKY_MOUSTACHE_TRAIT

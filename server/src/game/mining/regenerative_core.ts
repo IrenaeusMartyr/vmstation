@@ -62,7 +62,7 @@ export class RegenerativeCore extends Organ {
 
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.inertCheck(), 2400);
+    this.addTimer(() => this.inertCheck(), 240000);
     if (this.isType("/obj/item/organ/regenerative_core/legion")) this.updateIcon();
   }
 

@@ -142,7 +142,7 @@ const BLOOD_THRESHOLD = 3;
 const TRUE_THRESHOLD = 7;
 const ARCH_THRESHOLD = 12;
 const LOSS_PER_DEATH = 2;
-const DEVIL_RESURRECT_TIME = 600;
+const DEVIL_RESURRECT_TIME = 60000;
 const NUTRITION_LEVEL_FULL = 550;
 enum Form { Basic, BloodLizard, True, Arch }
 
@@ -405,7 +405,7 @@ export class Devil extends AntagDatum {
   }
   async increaseBloodLizard() {
     this.mob?.toChat("<span class='warning'>You feel as though your humanoid form is about to shed.  You will soon turn into a blood lizard.</span>");
-    await sleep(50);
+    await sleep(5000);
     const m = this.mob;
     if (m instanceof Human) {
       m.setSpecies("/datum/species/lizard", true);
@@ -418,7 +418,7 @@ export class Devil extends AntagDatum {
   }
   async increaseTrueDevil() {
     this.mob?.toChat("<span class='warning'>You feel as though your current form is about to shed.  You will soon turn into a true devil.</span>");
-    await sleep(50);
+    await sleep(5000);
     const current = this.mob;
     if (!current) return;
     const A = world.spawn<TrueDevil>("/mob/living/carbon/true_devil", current.loc);
@@ -435,25 +435,25 @@ export class Devil extends AntagDatum {
     if (!this.ascendable) return;
     const D = this.mob as TrueDevil;
     D.toChat("<span class='warning'>You feel as though your form is about to ascend.</span>");
-    await sleep(50);
+    await sleep(5000);
     if (D.destroyed) return;
     D.visibleMessage(`<span class='warning'>${e(D.name)}'s skin begins to erupt with spikes.</span>`, "<span class='warning'>Your flesh begins creating a shield around yourself.</span>");
-    await sleep(100);
+    await sleep(10000);
     if (D.destroyed) return;
     D.visibleMessage(`<span class='warning'>The horns on ${e(D.name)}'s head slowly grow and elongate.</span>`, "<span class='warning'>Your body continues to mutate. Your telepathic abilities grow.</span>");
-    await sleep(90);
+    await sleep(9000);
     if (D.destroyed) return;
     D.visibleMessage(`<span class='warning'>${e(D.name)}'s body begins to violently stretch and contort.</span>`, "<span class='warning'>You begin to rend apart the final barriers to ultimate power.</span>");
-    await sleep(40);
+    await sleep(4000);
     if (D.destroyed) return;
     D.toChat("<i><b>Yes!</b></i>");
-    await sleep(10);
+    await sleep(1000);
     if (D.destroyed) return;
     D.toChat("<i><b><span class='big'>YES!!</span></b></i>");
-    await sleep(10);
+    await sleep(1000);
     if (D.destroyed) return;
     D.toChat("<i><b><span class='reallybig'>YE--</span></b></i>");
-    await sleep(1);
+    await sleep(100);
     if (D.destroyed) return;
     // send_to_playing_players() and sound_to_playing_players()
     for (const p of world.players) {
@@ -467,7 +467,7 @@ export class Devil extends AntagDatum {
     unjaunt(D);
     const A = this.current?.getTurf()?.area;
     if (A) notifyGhosts(`An arch devil has ascended in ${/^[A-Z]/.test(A.name) ? "" : "the "}${A.name}. Reach out to the devil to be given a new shell for your soul.`, { source: this.current, action: "attack" });
-    await sleep(50);
+    await sleep(5000);
     if (!devilAscended) SSshuttle.request(null, "", false, 0.3);
     devilAscended++;
     this.form = Form.Arch;
@@ -622,7 +622,7 @@ export class Devil extends AntagDatum {
       const laws = ["You may not use violence to coerce someone into selling their soul.", "You may not directly and knowingly physically harm a devil, other than yourself.", LAW[this.ban], LAW[this.obligation], "Accomplish your objectives at all costs."];
       (current as Silicon).setLawSixsixsix(laws);
     }
-    void sleep(10).then(() => {
+    void sleep(1000).then(() => {
       const S = this.current;
       if (this.owner?.assignedRole === "Clown" && S instanceof Human) {
         S.toChat("<span class='notice'>Your infernal nature has allowed you to overcome your clownishness.</span>");
@@ -714,7 +714,7 @@ function checkDevilBaneMultiplier(L: Living, weapon: Item, attacker: Mob): numbe
     case "harvest":
       if (weapon.isType("/obj/item/reagent_containers/food/snacks/grown")) {
         L.visibleMessage("<span class='warning'>The spirits of the harvest aid in the exorcism.</span>", "<span class='notice'>The harvest spirits are harming you.</span>");
-        L.paralyze(40);
+        L.paralyze(4000);
         weapon.qdel();
         return 2;
       }
@@ -729,9 +729,9 @@ world.events.on("eyesFlashed", (m: Mob, _damage: number, delay: number) => {
   if (hasBane(m, "light") && m instanceof Living) disruptSpells(m, delay);
 });
 /** disrupt_spells(): every spell back to cooldown */
-export function disruptSpells(h: Living, ds: number) {
+export function disruptSpells(h: Living, ms: number) {
   for (const S of spellsOf(h).mind) {
-    S.chargeCounter = ds;
+    S.chargeCounter = ms;
     S.updateButtonIcon();
     queueMicrotask(() => S.startRecharge());
   }
@@ -884,7 +884,7 @@ export class TrueDevil extends Carbon {
         // No stealing the arch devil's pitchfork
         if (this.lying && !this.ascended) {
           if (prob(5)) {
-            this.unconscious(40);
+            this.unconscious(4000);
             this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
             this.visibleMessage(`<span class='danger'>${e(M.name)} pushes ${e(this.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} pushes you down!</span>`);
           } else if (prob(25)) {
@@ -970,8 +970,8 @@ export class Imp extends HostileAnimal {
     this.delOnDeath = 1;
     this.bloodcrawl = 2;
     // A burst of speed, then its normal pace three seconds on
-    this.speed = 1;
-    this.addTimer(() => (this.speed = 0), 30);
+    this.speed = 100;
+    this.addTimer(() => (this.speed = 0), 3000);
   }
 }
 
@@ -1081,7 +1081,7 @@ function infernalPhaseIn(u: Living) {
   u.eye = null;
   u.visibleMessage(`<span class='warning'><B>${e(u.name)} appears in a fiery blaze!</B></span>`);
   world.playSound(u.getTurf() ?? u, "sound/magic/exit_blood.ogg", 100, true, -1);
-  u.addTimer(() => u.fakeFireExtinguish(), 15);
+  u.addTimer(() => u.fakeFireExtinguish(), 1500);
   return true;
 }
 const dancefloors = new WeakMap<Human, [Turf, string][]>();
@@ -1114,8 +1114,8 @@ export class SummonPitchfork extends ConjureItem {
   override clothesReq = false;
   override itemType = "/obj/item/twohanded/pitchfork/demonic";
   override school = "conjuration";
-  override chargeMax = 150;
-  override cooldownMin = 10;
+  override chargeMax = 15000;
+  override cooldownMin = 1000;
   override actionIcon = "icons/mob/actions/actions_minor_antag";
   override actionIconState = "pitchfork";
   override actionBackgroundIconState = "bg_demon";
@@ -1149,8 +1149,8 @@ export class SummonContractSpell extends TargetedSpell {
   override range = 5;
   override clothesReq = false;
   override school = "conjuration";
-  override chargeMax = 150;
-  override cooldownMin = 10;
+  override chargeMax = 15000;
+  override cooldownMin = 1000;
   override actionIconState = "spell_default";
   override actionBackgroundIconState = "bg_demon";
   override cast(targets: Atom[], user: Mob | null) {
@@ -1163,7 +1163,7 @@ export class Hellfire extends FireballSpell {
   override name = "Hellfire";
   override desc = "This spell launches hellfire at the target.";
   override school = "evocation";
-  override chargeMax = 80;
+  override chargeMax = 8000;
   override clothesReq = false;
   override invocation = "Your very soul will catch fire!";
   override invocationType: Spell["invocationType"] = "shout";
@@ -1175,7 +1175,7 @@ export class InfernalJaunt extends TargetedSpell {
   override type = `${SPELL}/targeted/infernal_jaunt`;
   override name = "Infernal Jaunt";
   override desc = "Use hellfire to phase out of existence.";
-  override chargeMax = 200;
+  override chargeMax = 20000;
   override clothesReq = false;
   override selectionType: Spell["selectionType"] = "range";
   override range = -1;
@@ -1195,7 +1195,7 @@ export class InfernalJaunt extends TargetedSpell {
         return void this.revertCast(user);
       }
       user.toChat("<span class='warning'>You are now phasing in.</span>");
-      if (await user.doMob(user, 150)) {
+      if (await user.doMob(user, 15000)) {
         if (nearSigner(user)) infernalPhaseIn(user);
         else user.toChat("<span class='warning'>You are no longer near a potential signer.</span>");
       }
@@ -1203,7 +1203,7 @@ export class InfernalJaunt extends TargetedSpell {
       user.notransform = true;
       user.fakeFire();
       user.toChat("<span class='warning'>You begin to phase back into sinful flames.</span>");
-      if (await user.doMob(user, 150)) infernalPhaseOut(user);
+      if (await user.doMob(user, 15000)) infernalPhaseOut(user);
       else {
         user.toChat("<span class='warning'>You must remain still while exiting.</span>");
         user.notransform = false;
@@ -1217,7 +1217,7 @@ export class SinTouch extends TargetedSpell {
   override type = `${SPELL}/targeted/sintouch`;
   override name = "Sin Touch";
   override desc = "Subtly encourage someone to sin.";
-  override chargeMax = 1800;
+  override chargeMax = 180000;
   override clothesReq = false;
   override selectionType: Spell["selectionType"] = "range";
   override range = 2;
@@ -1238,14 +1238,14 @@ export class SinTouch extends TargetedSpell {
       if (H.mind?.hasAntagDatum(Sintouched)) continue;
       if (antiMagicCheck(H, false, true)) continue;
       mindOf(H).addAntagDatum(new Sintouched());
-      H.paralyze(400);
+      H.paralyze(40000);
     }
   }
 }
 export class SinTouchAscended extends SinTouch {
   override type = `${SPELL}/targeted/sintouch/ascended`;
   override name = "Greater sin touch";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   override range = 7;
   override maxTargets = 10;
 }
@@ -1257,9 +1257,9 @@ export class SummonDancefloor extends TargetedSpell {
   override range = -1;
   override clothesReq = false;
   override school = "conjuration";
-  override chargeMax = 10;
+  override chargeMax = 1000;
   // Five seconds, so the smoke can't be spammed
-  override cooldownMin = 50;
+  override cooldownMin = 5000;
   override actionIcon = "icons/mob/actions/actions_minor_antag";
   override actionIconState = "funk";
   override actionBackgroundIconState = "bg_demon";
@@ -1278,8 +1278,8 @@ export class SummonWealth extends TargetedSpell {
   override range = -1;
   override clothesReq = false;
   override school = "conjuration";
-  override chargeMax = 100;
-  override cooldownMin = 10;
+  override chargeMax = 10000;
+  override cooldownMin = 1000;
   override actionIcon = "icons/mob/actions/actions_minor_antag";
   override actionIconState = "moneybag";
   override cast(targets: Atom[], user: Mob | null) {
@@ -1303,8 +1303,8 @@ export class DistantVision extends TargetedSpell {
   override includeUser = true;
   override range = -1;
   override clothesReq = false;
-  override chargeMax = 50;
-  override cooldownMin = 10;
+  override chargeMax = 5000;
+  override cooldownMin = 1000;
   override actionIcon = "icons/mob/actions/actions_silicon";
   override actionIconState = "camera_jump";
   ranges = [7, 8, 9, 10];
@@ -1324,8 +1324,8 @@ export class SummonFriendSpell extends TargetedSpell {
   override includeUser = true;
   override range = -1;
   override clothesReq = false;
-  override chargeMax = 50;
-  override cooldownMin = 10;
+  override chargeMax = 5000;
+  override cooldownMin = 1000;
   override actionIcon = "icons/mob/actions/actions_spells";
   override actionIconState = "sacredflame";
   friend: Living | null = null;
@@ -1386,7 +1386,7 @@ export class DemonicFriendShell extends MobSpawn {
     } else {
       L.toChat("<span class='userdanger'>Your owner is already dead!  You will soon perish.</span>");
       // Give them a few seconds as a mercy
-      L.addTimer(() => L.dust(), 150);
+      L.addTimer(() => L.dust(), 15000);
     }
   }
 }
@@ -1482,11 +1482,11 @@ export class CodexGigas extends Book {
     const name = this.current;
     if (!name) return user.visibleMessage(`${e(user.name)} closes the Codex Gigas without looking anything up.`);
     this.inUse = true;
-    let speed = 300;
+    let speed = 30000;
     let correctness = 85;
     if (user instanceof Human) {
       if (user.job === "Curator") {
-        speed = 100;
+        speed = 10000;
         correctness = 100;
       }
       const brain = user.getOrganLoss("brain");

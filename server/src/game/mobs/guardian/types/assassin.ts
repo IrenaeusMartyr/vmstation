@@ -13,7 +13,7 @@ const ENVIRONMENT_SMASH_NONE = 0;
 class AssassinGuardian extends Guardian {
   override type = "/mob/living/simple_animal/hostile/guardian/assassin";
   toggle = false;
-  stealthcooldown = 160;
+  stealthcooldown = 16000;
   private canstealthalert = false;
   private instealthalert = false;
 
@@ -64,7 +64,7 @@ class AssassinGuardian extends Guardian {
       else {
         this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} suddenly appears!</span>`);
         this.stealthcooldown = world.time + initialOf<number>(this, "stealthcooldown"); // we were forced out of stealth and go on cooldown
-        this.cooldown = world.time + 40; // can't recall for 4 seconds
+        this.cooldown = world.time + 4000; // can't recall for 4 seconds
       }
       this.updatestealthalert();
       this.toggle = false;

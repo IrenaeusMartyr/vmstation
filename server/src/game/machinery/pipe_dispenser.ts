@@ -71,11 +71,11 @@ export class PipeDispenser extends Machinery implements UIHost {
       P.update();
       P.setPipingLayer(this.pipingLayer);
       addFingerprint(P, user);
-      this.wait = now + 10;
+      this.wait = now + 1000;
     }
     if (p.makemeter && this.wait < now) {
       world.spawn("/obj/item/pipe_meter", T);
-      this.wait = now + 15;
+      this.wait = now + 1500;
     }
     if (p.layer_up) this.pipingLayer = Math.max(PIPING_LAYER_MIN, Math.min(PIPING_LAYER_MAX, this.pipingLayer + 1));
     if (p.layer_down) this.pipingLayer = Math.max(PIPING_LAYER_MIN, Math.min(PIPING_LAYER_MAX, this.pipingLayer - 1));
@@ -92,7 +92,7 @@ export class PipeDispenser extends Machinery implements UIHost {
   }
   /** default_unfasten_wrench(): four seconds to (un)bolt it */
   override async wrenchAct(user: Mob, I: Item) {
-    await this.defaultUnfastenWrench(user, I, 40);
+    await this.defaultUnfastenWrench(user, I, 4000);
     return true;
   }
 }
@@ -127,7 +127,7 @@ export class DisposalPipeDispenser extends PipeDispenser {
     if (p.dir) C.dir = Number(p.dir);
     addFingerprint(C, user);
     C.updateIcon();
-    this.wait = world.time + 15;
+    this.wait = world.time + 1500;
     return true;
   }
   /** MouseDrop_T(): drag loose disposal parts and transit tube parts into it to get rid of them */
@@ -174,7 +174,7 @@ export class TransitTubeDispenser extends DisposalPipeDispenser {
     if (!entry) return false;
     const C = world.spawn(entry[1], T);
     addFingerprint(C, user);
-    this.wait = world.time + 15;
+    this.wait = world.time + 1500;
     return true;
   }
 }

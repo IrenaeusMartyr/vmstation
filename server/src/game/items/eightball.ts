@@ -39,8 +39,8 @@ export class Eightball extends Item {
   override verbSay = "rattles";
   shaking = false;
   onCooldown = false;
-  shakeTime = 50;
-  cooldownTime = 100;
+  shakeTime = 5000;
+  cooldownTime = 10000;
 
   override initialize() {
     super.initialize();
@@ -102,8 +102,8 @@ const hauntedBalls = new Set<HauntedEightball>();
 /** /obj/item/toy/eightball/haunted: it asks the dead, who vote on the answer while it's shaken */
 export class HauntedEightball extends Eightball implements UIHost {
   override type = "/obj/item/toy/eightball/haunted";
-  override shakeTime = 150;
-  override cooldownTime = 1800;
+  override shakeTime = 15000;
+  override cooldownTime = 180000;
   lastMessage: string | null = null;
   selectedMessage: string | null = null;
   /** userkey to the answer that ghost picked. Never cleared */

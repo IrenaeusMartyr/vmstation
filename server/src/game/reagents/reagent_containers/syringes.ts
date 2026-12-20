@@ -97,7 +97,7 @@ export class Syringe extends ReagentContainer {
           target.visibleMessage(`<span class='danger'>${e(user.name)} is trying to take a blood sample from ${e(target.name)}!</span>`, `<span class='userdanger'>${e(user.name)} is trying to take a blood sample from you!</span>`);
           this.busy = true;
           const living = L;
-          if (!(await user.doMob(target, 30, { extraChecks: () => living.canInject(user, true) }))) {
+          if (!(await user.doMob(target, 3000, { extraChecks: () => living.canInject(user, true) }))) {
             this.busy = false;
             return;
           }
@@ -146,7 +146,7 @@ export class Syringe extends ReagentContainer {
       if (L !== user) {
         L.visibleMessage(`<span class='danger'>${e(user.name)} is trying to inject ${e(L.name)}!</span>`, `<span class='userdanger'>${e(user.name)} is trying to inject you!</span>`);
         const living = L;
-        if (!(await user.doMob(L, 30, { extraChecks: () => living.canInject(user, true) }))) return;
+        if (!(await user.doMob(L, 3000, { extraChecks: () => living.canInject(user, true) }))) return;
         if (!this.reagents.total) return;
         if (other.total >= other.maxVolume) return;
         L.visibleMessage(`<span class='danger'>${e(user.name)} injects ${e(L.name)} with the syringe!`, `<span class='userdanger'>${e(user.name)} injects you with the syringe!</span>`);

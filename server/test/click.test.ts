@@ -73,7 +73,7 @@ test("click", async () => {
   let examined = 0;
   const origShift = pen.shiftClick.bind(pen);
   pen.shiftClick = (u: any) => { examined++; return origShift(u); };
-  A.paralyze(50);
+  A.paralyze(5000);
   click(A, pen, { shift: true });
   assert.equal(examined, 1, "examined while down");
   // But a plain click does nothing while incapacitated
@@ -122,6 +122,6 @@ test("click", async () => {
   assert.equal(A.pointed(B), true);
   assert.equal(at(1).contents.filter((c: any) => c.isType("/obj/effect/temp_visual/point")).length, before + 1);
   // Not while incapacitated
-  A.paralyze(50);
+  A.paralyze(5000);
   assert.equal(A.pointed(B), false);
 });

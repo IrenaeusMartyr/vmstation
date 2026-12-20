@@ -46,7 +46,7 @@ export class BluespaceStream extends PrivateHallucination {
     this.icon = "icons/effects/effects";
     this.iconState = "bluestream";
     this.layer = 4.1;
-    this.addTimer(() => this.qdel(), 300);
+    this.addTimer(() => this.qdel(), 30000);
   }
   // Ignores the parent's return value, as the original does
   override attackHand(user: Mob) {
@@ -56,7 +56,7 @@ export class BluespaceStream extends PrivateHallucination {
       "is pulled into an invisible vortex, vanishing from sight"]);
     const slipOut = pick(["silently fades in", "leaps out of thin air", "appears", "walks out of an invisible doorway", "slides out of a fold in spacetime"]);
     user.toChat("<span class='notice'>You try to align with the bluespace stream...</span>");
-    void user.doAfter(20, this).then((ok) => {
+    void user.doAfter(2000, this).then((ok) => {
       const twin = this.linkedTo;
       if (!ok || !twin) return;
       world.spawn("/obj/effect/temp_visual/bluespace_fissure", this.getTurf());
@@ -89,7 +89,7 @@ class Lumiphobia extends BrainTrauma {
     if (world.time > this.nextDamageWarning) {
       o.toChat("<span class='warning'><b>The light burns you!</b></span>");
       // Avoid spamming
-      this.nextDamageWarning = world.time + 100;
+      this.nextDamageWarning = world.time + 10000;
     }
     takeOverallDamage(o, 0, 3);
   }
@@ -203,7 +203,7 @@ export class ImaginarySecuritron extends PrivateHallucination {
         if (prob(5)) v.toChat(`<span class='name'>${e(this.name)}</span> exclaims, "<span class='robotic'>Level 10 infraction alert!"</span>`);
       }
       this.chase();
-    }, 2);
+    }, 200);
   }
 }
 

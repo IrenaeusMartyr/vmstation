@@ -209,7 +209,7 @@ registerType(`${DRINKS}/drinkingglass/filled`, FilledGlass);
 export class DrinkBottle extends Drink {
   override type = `${DRINKS}/bottle`;
   /** Directly relates to the 'knockdown' duration. Lowered by armor (i.e. helmets) */
-  static readonly duration = 13;
+  static readonly duration = 1300;
 
   override smash(target: Atom | null, thrower: Mob | null = null, ranged = false) {
     // Creates a shattering noise and replaces the bottle with a broken_bottle
@@ -367,7 +367,7 @@ class Molotov extends DrinkBottle {
             target.fireAct(0, 0);
           }
           this.qdel();
-        }, 50);
+        }, 5000);
       }
     }
     return false;

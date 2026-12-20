@@ -169,7 +169,7 @@ test("cyborg", async () => {
   assert.equal(hug.mode, 3, "an emagged peacekeeper's crush");
   const victim = world.spawn<any>("/mob/living/carbon/human", at(5, 6));
   const brute = victim.getBruteLoss();
-  hug.ccooldown = world.time - 1;
+  hug.ccooldown = world.time - 100;
   hug.attack(victim, R);
   assert.equal(victim.getBruteLoss(), brute + 15, "crushed");
   // The harm alarm: a siren that confuses, paid for from the cell

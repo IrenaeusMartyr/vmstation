@@ -63,7 +63,7 @@ export class Assembly extends Item implements UIHost {
   attachable = false;
   /** The wires it is attached to, if any (wires.ts) */
   connected: { pulseAssembly(S: Item): boolean } | null = null;
-  /** next_activate: spam control, in deciseconds of world.time */
+  /** next_activate: spam control, in milliseconds of world.time */
   nextActivate = 0;
   uiKind = "assembly";
   uiSize: [number, number] = [300, 220];
@@ -117,7 +117,7 @@ export class Assembly extends Item implements UIHost {
   /** activate(): what the device does; false while cooling down or unsecured */
   activate(): boolean {
     if (this.destroyed || !this.secured || this.nextActivate > world.time) return false;
-    this.nextActivate = world.time + 30;
+    this.nextActivate = world.time + 3000;
     return true;
   }
   /** toggle_secure() */
@@ -375,7 +375,7 @@ export class Timer extends Assembly {
         user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)}'s time is up!</span>`);
         user.adjustOxyLoss(200);
         user.death(false);
-      }, this.time * 10);
+      }, this.time * 1000);
     }
     return SuicideDamage.Manual;
   }
@@ -516,7 +516,7 @@ export class ProxSensor extends Assembly {
     if (!this.scanning || !this.secured || this.nextActivate > world.time) return false;
     this.pulse(false);
     this.beep(this.hearingRange);
-    this.nextActivate = world.time + 30;
+    this.nextActivate = world.time + 3000;
     return true;
   }
   process() {

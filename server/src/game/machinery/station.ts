@@ -135,7 +135,7 @@ export class Sparker extends Machinery {
     return true;
   }
   ignite() {
-    if (!this.powered() || this.disabled || (this.lastSpark && world.time < this.lastSpark + 50)) return;
+    if (!this.powered() || this.disabled || (this.lastSpark && world.time < this.lastSpark + 5000)) return;
     this.lastSpark = world.time;
     world.fx({ kind: "flick", id: this.id, state: "migniter-spark", duration: 500 }, this);
     doSparks(2, true, this);
@@ -184,7 +184,7 @@ export class Flasher extends Machinery {
   /** portable/HasProximity(): a carbon running past an anchored one, once the bulb has had fifteen seconds */
   override hasProximity(AM: Movable) {
     if (!this.isPortable()) return;
-    if (this.lastFlash && world.time < this.lastFlash + 150) return;
+    if (this.lastFlash && world.time < this.lastFlash + 15000) return;
     if (AM instanceof Living && AM.isType("/mob/living/carbon") && AM.moveIntent !== "walk" && this.anchored) this.flash();
   }
   /** Initialize(mapload, ndir, built): built from a wall frame */
@@ -210,7 +210,7 @@ export class Flasher extends Machinery {
     if (item.isTool("wirecutter")) {
       if (!this.bulb) return true;
       user.visibleMessage(`${escapeHtml(user.name)} begins to disconnect ${escapeHtml(this.name)}'s flashbulb.`, `<span class='notice'>You begin to disconnect ${escapeHtml(this.name)}'s flashbulb...</span>`);
-      if ((await item.useTool(this, user, 30, 50)) && this.bulb) {
+      if ((await item.useTool(this, user, 3000, 50)) && this.bulb) {
         user.visibleMessage(`${escapeHtml(user.name)} has disconnected ${escapeHtml(this.name)}'s flashbulb!`, `<span class='notice'>You disconnect ${escapeHtml(this.name)}'s flashbulb.</span>`);
         this.bulb.forceMove(this.getTurf());
         this.bulb = null;
@@ -245,7 +245,7 @@ export class Flasher extends Machinery {
       }
       if (this.bulb) return user.toChat(`<span class='warning'>Remove a flashbulb from ${escapeHtml(this.name)} first!</span>`), true;
       user.toChat("<span class='notice'>You start unsecuring the flasher frame...</span>");
-      if (await item.useTool(this, user, 40, 50)) {
+      if (await item.useTool(this, user, 4000, 50)) {
         user.toChat("<span class='notice'>You unsecure the flasher frame.</span>");
         this.deconstruct(true);
       }
@@ -265,7 +265,7 @@ export class Flasher extends Machinery {
   }
   flash() {
     if (!this.powered() || !this.bulb) return false;
-    if (this.bulb.burntOut || (this.lastFlash && world.time < this.lastFlash + 150)) return false;
+    if (this.bulb.burntOut || (this.lastFlash && world.time < this.lastFlash + 15000)) return false;
     // The bulb can burn out if it's used too often too fast
     if (!this.bulb.flashRecharge(30)) {
       this.powerChange();
@@ -336,10 +336,10 @@ registerType("/obj/item/wallframe/flasher", FlasherFrame);
 // ---- brig cell timers (brigdoors.dm) ----
 const BRIG_CHARS_PER_LINE = 5;
 const BRIG_FONT_COLOR = "#09f";
-const MAX_TIMER = 9000;
-const PRESET_SHORT = 1200;
-const PRESET_MEDIUM = 1800;
-const PRESET_LONG = 3000;
+const MAX_TIMER = 900000;
+const PRESET_SHORT = 120000;
+const PRESET_MEDIUM = 180000;
+const PRESET_LONG = 300000;
 
 /** /obj/machinery/door_timer: counts a sentence down on its screen, then opens the cell's windoors and lockers */
 export class DoorTimer extends Machinery implements UIHost {
@@ -425,10 +425,10 @@ export class DoorTimer extends Machinery implements UIHost {
     return true;
   }
 
-  /** time_left(), in deciseconds or seconds */
+  /** time_left(), in milliseconds or seconds */
   timeLeft(seconds = false) {
     const left = Math.max(0, this.timerDuration - (this.activationTime ? world.time - this.activationTime : 0));
-    return seconds ? left / 10 : left;
+    return seconds ? left / 1000 : left;
   }
 
   /** set_timer(): true when nothing changed */
@@ -480,7 +480,7 @@ export class DoorTimer extends Machinery implements UIHost {
     const seconds = Math.floor(timeLeft % 60);
     let flashCharging = false;
     for (const F of this.targets) {
-      if (F instanceof Flasher && F.lastFlash && F.lastFlash + 150 > world.time) {
+      if (F instanceof Flasher && F.lastFlash && F.lastFlash + 15000 > world.time) {
         flashCharging = true;
         break;
       }
@@ -680,7 +680,7 @@ export class BodyContainer extends Structure {
   connected: Tray | null = null;
   locked = false;
   messageCooldown = 0;
-  breakoutTime = 600;
+  breakoutTime = 60000;
   /** Crematorium id, matching its igniter button */
   mapId: string | number | null = null;
   /** morgue: the cloning alarm */
@@ -731,7 +731,7 @@ export class BodyContainer extends Structure {
         this.iconState = "morgue4";
         if (m.stat === Stat.Dead && this.beeper && world.time > this.nextBeep) {
           this.playSound("sound/weapons/smg_empty_alarm.ogg", 50, false);
-          this.nextBeep = world.time + 50;
+          this.nextBeep = world.time + 5000;
         }
         break;
       }
@@ -773,7 +773,7 @@ export class BodyContainer extends Structure {
     if (user.stat || !this.loc?.isTurf()) return;
     if (this.locked) {
       if (this.messageCooldown <= world.time) {
-        this.messageCooldown = world.time + 50;
+        this.messageCooldown = world.time + 5000;
         user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s door won't budge!</span>`);
       }
       return;
@@ -782,7 +782,7 @@ export class BodyContainer extends Structure {
   }
   containerResist(user: Living) {
     if (!this.locked) return this.open();
-    user.visibleMessage("", `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the tray open... (this will take about ${this.breakoutTime / 10} seconds.)</span>`, "<span class='italics'>You hear a metallic creaking from it.</span>");
+    user.visibleMessage("", `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the tray open... (this will take about ${this.breakoutTime / 1000} seconds.)</span>`, "<span class='italics'>You hear a metallic creaking from it.</span>");
     void user.doAfter(this.breakoutTime, this, { needHands: false }).then((ok) => {
       if (!ok || user.stat !== Stat.Conscious || user.loc !== this) return;
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} successfully broke out of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${escapeHtml(this.name)}!</span>`);
@@ -856,7 +856,7 @@ export class BodyContainer extends Structure {
       this.locked = false;
       this.updateIcon();
       this.playSound("sound/machines/ding.ogg", 50, true);
-    }, 30);
+    }, 3000);
   }
   override destroy() {
     if (this.connected) {

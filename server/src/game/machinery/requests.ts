@@ -327,7 +327,7 @@ export class RequestsConsole extends Machinery implements UIHost {
           this.radio.setFrequency(freq);
           this.radio.talkInto(this, `${this.emergency} emergency in ${this.department}!!`, freq);
           this.updateIcon();
-          this.addTimer(() => this.clearEmergency(), 3000);
+          this.addTimer(() => this.clearEmergency(), 300000);
         }
         break;
       }

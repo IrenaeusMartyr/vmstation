@@ -98,7 +98,7 @@ class World {
   doAfters = new Set<Mob>();
   /** Stuff currently flying through the air. SSthrowing moves it */
   flying = new Set<Movable>();
-  /** Deciseconds since the server started. Like world.time */
+  /** Milliseconds since the server started: BYOND's world.time, which counts deciseconds there */
   time = 0;
   tick = 0;
   startedAt = Date.now();

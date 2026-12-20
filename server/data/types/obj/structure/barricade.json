@@ -73,7 +73,7 @@
     "fire": 10,
     "acid": 0
    },
-   "deployTime": 40,
+   "deployTime": 4000,
    "deployMessage": true
   },
   "parent": "/obj/structure/barricade"

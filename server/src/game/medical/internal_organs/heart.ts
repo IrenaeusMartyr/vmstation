@@ -46,7 +46,7 @@ export class Heart extends Organ {
   /** Remove(): a heart left outside a body stops after twelve seconds */
   override remove(M: Carbon, special = false) {
     super.remove(M, special);
-    if (!special) this.addTimer(() => this.stopIfUnowned(), 120);
+    if (!special) this.addTimer(() => this.stopIfUnowned(), 12000);
   }
 
   stopIfUnowned() {
@@ -59,7 +59,7 @@ export class Heart extends Organ {
     if (this.beating) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)} squeezes ${e(this.name)} to make it beat again!</span>`, `<span class='notice'>You squeeze ${e(this.name)} to make it beat again!</span>`);
     this.restart();
-    this.addTimer(() => this.stopIfUnowned(), 80);
+    this.addTimer(() => this.stopIfUnowned(), 8000);
   }
 
   stop() {
@@ -146,7 +146,7 @@ export class UpgradedCyberneticHeart extends CyberneticHeart {
   override type = "/obj/item/organ/heart/cybernetic/upgraded";
   override usedDose() {
     super.usedDose();
-    this.addTimer(() => (this.doseAvailable = true), 3000);
+    this.addTimer(() => (this.doseAvailable = true), 300000);
   }
 }
 
@@ -190,7 +190,7 @@ export function handleHeart(H: Human) {
   if (!undergoingCardiacArrest(H)) return;
   if (weBreath) {
     H.adjustOxyLoss(8);
-    H.unconscious(80);
+    H.unconscious(8000);
   }
   // Tissues die without blood circulation
   H.adjustBruteLoss(2);

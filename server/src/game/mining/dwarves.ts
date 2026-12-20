@@ -119,7 +119,7 @@ export class AlcoholVessel extends Organ {
   healRate = 0.5;
   alcoholRate = 10;
   /** Beard sense, every 3.5 seconds */
-  cooldown = 35;
+  cooldown = 3500;
   private nextPulse = 0;
 
   /** prepare_eat(): it's still full of booze */
@@ -267,8 +267,8 @@ defineType("/obj/item/clothing/suit/armor/vest/dwarf", "/obj/item/clothing/suit/
   coldProtection: BodyCover.Chest | BodyCover.Groin | BodyCover.Arms,
   heatProtection: BodyCover.Chest | BodyCover.Groin | BodyCover.Arms,
   armor: { melee: 50, bullet: 10, laser: 10, energy: 10, bomb: 0, bio: 0, rad: 0, fire: 80, acid: 80 },
-  stripDelay: 80,
-  putOnDelay: 60,
+  stripDelay: 8000,
+  putOnDelay: 6000,
   ...dwarfOnly,
 });
 

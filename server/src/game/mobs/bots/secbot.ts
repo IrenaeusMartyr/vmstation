@@ -114,7 +114,7 @@ export class Secbot extends Bot {
   override electrocuteAct(): number | false {
     if (this.baseSpeed < this.initialBaseSpeed + 3) {
       this.baseSpeed += 3;
-      this.addTimer(() => (this.baseSpeed -= 3), 60);
+      this.addTimer(() => (this.baseSpeed -= 3), 6000);
       this.playSound("sound/machines/defib_zap.ogg", 50);
       this.visibleMessage(`<span class='warning'>${e(this.name)} shakes and speeds up!</span>`);
     }
@@ -248,7 +248,7 @@ export class Secbot extends Bot {
     this.mode = BotMode.Arrest;
     this.playSound("sound/weapons/cablecuff.ogg", 30, true, -2);
     C.visibleMessage(`<span class='danger'>${e(this.name)} is trying to put zipties on ${e(C.name)}!</span>`, `<span class='userdanger'>${e(this.name)} is trying to put zipties on you!</span>`);
-    this.addTimer(() => this.attemptHandcuff(C), 60);
+    this.addTimer(() => this.attemptHandcuff(C), 6000);
   }
   /** attempt_handcuff(): cancelled if it moved off or they got into a closet */
   attemptHandcuff(C: Carbon) {
@@ -263,10 +263,10 @@ export class Secbot extends Bot {
   stunAttack(C: Carbon, harm = false) {
     this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
     this.iconState = "secbot-c";
-    this.addTimer(() => this.updateIcon(), 2);
+    this.addTimer(() => this.updateIcon(), 200);
     if (harm) void this.weapon?.attack(C, this);
     C.stuttering = 5;
-    C.paralyze(100);
+    C.paralyze(10000);
     const threat = this.assess(C);
     log(LogCategory.Attack, `${this.name} stunned ${C.userkey ?? "npc"}/${C.name}`);
     if (this.declareArrests) {
@@ -303,14 +303,14 @@ export class Secbot extends Bot {
             return true;
           }
           const olddist = this.dist(target);
-          this.walkTo(target, 1, 4);
+          this.walkTo(target, 1, 200);
           if (this.dist(target) >= olddist) this.frustration++;
           else this.frustration = 0;
         } else this.backToIdle();
         break;
       case BotMode.PrepArrest:
         // They got away, got into a closet or are about to get up: hunt again
-        if (!target || !this.adjacent(target) || !target.loc?.isTurf() || amountParalyzed(target) < 40) {
+        if (!target || !this.adjacent(target) || !target.loc?.isTurf() || amountParalyzed(target) < 4000) {
           this.backToHunt();
           return true;
         }
@@ -344,7 +344,7 @@ export class Secbot extends Bot {
           return true;
         }
         // They moved and are about to get up, or are out of reach: prepare the arrest again
-        if (!this.adjacent(target) || !target.loc?.isTurf() || (target.loc !== this.targetLastloc && amountParalyzed(target) < 40)) {
+        if (!this.adjacent(target) || !target.loc?.isTurf() || (target.loc !== this.targetLastloc && amountParalyzed(target) < 4000)) {
           this.backToHunt();
           return true;
         }
@@ -387,7 +387,7 @@ export class Secbot extends Bot {
     this.anchored = false;
     for (const C of world.mobsInView(this, 7)) {
       if (!(C instanceof Carbon) || C.stat || C.handcuffed) continue;
-      if (C.name === this.oldtargetName && world.time < this.lastFound + 100) continue;
+      if (C.name === this.oldtargetName && world.time < this.lastFound + 10000) continue;
       this.threatlevel = this.assess(C);
       if (!this.threatlevel || this.threatlevel < 4) continue;
       this.target = C;
@@ -472,7 +472,7 @@ export class Secbot extends Bot {
   napViolation(_violator: Mob) {}
 }
 
-/** AmountParalyzed(), in deciseconds */
+/** AmountParalyzed(), in milliseconds */
 function amountParalyzed(L: Living) {
   return Math.max(0, (L.paralyzedUntil - world.time));
 }
@@ -541,7 +541,7 @@ export class Grievous extends Secbot {
     void this.weapon?.attack(C, this);
     this.playSound("sound/weapons/blade1.ogg", 50, true, -1);
     if (C.stat === Stat.Dead) {
-      this.addTimer(() => this.updateIcon(), 2);
+      this.addTimer(() => this.updateIcon(), 200);
       this.backToIdle();
     }
   }
@@ -574,7 +574,7 @@ export class Grievous extends Secbot {
             return true;
           }
           const olddist = this.dist(target);
-          this.walkTo(target, 1, 4);
+          this.walkTo(target, 1, 200);
           if (this.dist(target) >= olddist) this.frustration++;
           else this.frustration = 0;
         } else this.backToIdle();

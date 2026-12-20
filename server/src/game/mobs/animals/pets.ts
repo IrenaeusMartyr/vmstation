@@ -47,7 +47,7 @@ function paths(v: unknown): { path: string; weight: number }[] {
 
 /** The little spin pets do when bapped or dancing */
 function spin(m: Mob, dirs = [1, 2, 4, 8, 4, 2, 1, 2]) {
-  dirs.forEach((d, i) => m.addTimer(() => void (m.dir = d), i + 1));
+  dirs.forEach((d, i) => m.addTimer(() => void (m.dir = d), (i + 1) * 100));
 }
 
 /** pet.dm: collars, and a rolled-up newspaper on the nose */
@@ -382,7 +382,7 @@ export class Corgi extends Dog {
       if (this.shaved) return user.toChat(`<span class='warning'>You can't shave this corgi, it's already been shaved!</span>`), true;
       if (this.nofur) return user.toChat(`<span class='warning'> You can't shave this corgi, it doesn't have a fur coat!</span>`), true;
       user.visibleMessage(`${e(user.name)} starts to shave ${e(this.name)} using the ${e(item.name)}.`, `<span class='notice'>You start to shave ${e(this.name)} using the ${e(item.name)}...</span>`);
-      void user.doAfter(50, this).then((ok) => {
+      void user.doAfter(5000, this).then((ok) => {
         if (!ok) return;
         user.visibleMessage(`${e(user.name)} shaves ${e(this.name)}'s hair using the ${e(item.name)}.`);
         this.playSound("sound/items/welder2.ogg", 20, true);
@@ -499,15 +499,15 @@ export class Ian extends Corgi {
     }
     this.dance();
   }
-  /** Three steps to the food, three deciseconds apart, then a bite of it off the floor or a sad look at whoever has it */
+  /** Three steps to the food, 300 ms apart, then a bite of it off the floor or a sad look at whoever has it */
   private async chaseFood() {
-    const sleep = (ds: number) => new Promise<void>((r) => this.addTimer(r, ds));
+    const sleep = (ms: number) => new Promise<void>((r) => this.addTimer(r, ms));
     this.stepTo(this.movementTarget!, 1);
-    await sleep(3);
+    await sleep(300);
     if (this.movementTarget) this.stepTo(this.movementTarget, 1);
-    await sleep(3);
+    await sleep(300);
     if (this.movementTarget) this.stepTo(this.movementTarget, 1);
-    // Not redundant due to sleeps, item can be gone in 6 deciseconds
+    // Not redundant due to sleeps, item can be gone in 600 ms
     const target = this.movementTarget;
     if (target && !target.destroyed && target.loc) {
       const loc = target.loc;
@@ -652,7 +652,7 @@ export class Cat extends PetAnimal {
       for (const T of near) {
         if (!T.isType("/obj/item/toy/cattoy")) continue;
         const toy = T as Item & { cooldown: number };
-        if (toy.cooldown < world.time - 400) {
+        if (toy.cooldown < world.time - 40000) {
           this.customEmote(`bats the ${toy.name} around with its paw!`);
           toy.cooldown = world.time;
         }
@@ -681,7 +681,7 @@ export class Cat extends PetAnimal {
         }
         if (this.movementTarget) {
           this.stopAutomatedMovement = 1;
-          this.walkTo(this.movementTarget, 0, 3);
+          this.walkTo(this.movementTarget, 0, 150);
         }
       }
     }

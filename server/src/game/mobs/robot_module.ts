@@ -81,7 +81,7 @@ type StorageType = new (R: RobotModule | null) => ModuleEnergyStorage;
 /** A stack a cyborg synthesizes: its cost, its storage, and the reinforced glass's second storage */
 type CyborgStack = Stack & { cost: number; source: RobotEnergyStorage | null; glasource?: RobotEnergyStorage | null; isCyborg: boolean };
 
-const sleep = (holder: Item, ds: number) => new Promise<void>((r) => holder.addTimer(r, ds));
+const sleep = (holder: Item, ms: number) => new Promise<void>((r) => holder.addTimer(r, ms));
 
 export class RobotModule extends Item {
   override type = BASE_MODULE;
@@ -289,15 +289,15 @@ export class RobotModule extends Item {
   async doTransformDelay() {
     const R = this.robot;
     const prevLockcharge = R.lockcharge;
-    await sleep(this, 1);
+    await sleep(this, 100);
     R.flick(`${this.cyborgBaseIcon}_transform`);
     R.notransform = true;
     R.setLockdown(true);
     R.anchored = true;
-    await sleep(this, 1);
+    await sleep(this, 100);
     for (let i = 1; i <= 4; i++) {
       R.playSound(pick(["sound/items/drill_use.ogg", "sound/items/jaws_cut.ogg", "sound/items/jaws_pry.ogg", "sound/items/welder.ogg", "sound/items/ratchet.ogg"]), 80, true, -1);
-      await sleep(this, 7);
+      await sleep(this, 700);
     }
     if (!prevLockcharge) R.setLockdown(false);
     R.dir = SOUTH;

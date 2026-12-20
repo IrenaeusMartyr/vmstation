@@ -33,7 +33,7 @@ export const RAD_PROTECT_CONTENTS = 1;
 export const RAD_NO_CONTAMINATE = 2;
 
 /** SSradiation: waves and contaminated things, once a second */
-export const SSradiation = Master.add(new ProcessingSubsystem("radiation", 10, 45));
+export const SSradiation = Master.add(new ProcessingSubsystem("radiation", 1000, 45));
 
 /** Things a wave never touches */
 const IGNORED = ["/mob/dead", "/mob/camera", "/obj/effect", "/obj/docking_port", "/obj/item/projectile"];
@@ -135,7 +135,7 @@ export function radiationPulse(source: Atom, intensity: number, rangeModifier = 
   if (!source.getTurf()) return false;
   for (const dir of [1, 2, 4, 8]) new RadiationWave(source, dir, intensity, rangeModifier, canContaminate);
   for (const thing of getRadContents(source)) if (!thing.destroyed) thing.radAct(intensity);
-  if (intensity > 3000 && world.time > lastHugePulse + 200) {
+  if (intensity > 3000 && world.time > lastHugePulse + 20000) {
     lastHugePulse = world.time;
     logIt = true;
   }

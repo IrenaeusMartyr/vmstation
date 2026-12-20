@@ -6,7 +6,7 @@
    "icon": "icons/obj/assemblies.dmi",
    "realName": "defined object",
    "revealed": false,
-   "cooldownMax": 60
+   "cooldownMax": 6000
   },
   "parent": "/obj/item"
  }

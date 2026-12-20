@@ -35,7 +35,7 @@ test("office gadgets and fun machines", async () => {
   const speak = rec.speak.bind(rec);
   rec.speak = (m: string) => { spoken.push(m); speak(m); };
   const playing = rec.play(h);
-  for (let i = 0; i < 40 && rec.playing; i++) await passTime(1);
+  for (let i = 0; i < 40 && rec.playing; i++) await passTime(100);
   await playing;
   const line = spoken.find((m) => m.includes("the clown did it"));
   assert.ok(line && /^\[\d\d:\d\d\] .+ says, "the clown did it"$/.test(line) && !line.includes("<"), `played back plainly: ${line}`);

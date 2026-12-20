@@ -13,7 +13,7 @@ test("launchpads", async (t) => {
   const clear = (T: any) => T && T.isType("/turf/open/floor") && !T.density && !T.contents.some((c: any) => c.density || c.isMob?.());
   const floor: any = world.level(world.stationZ)!.turfs.find((T) => T && T.x > 20 && T.x < 200 && T.y > 20 && T.y < 200 && [0, 1, 2, 3].every((dx) => clear(world.turfAt(T.x + dx, T.y, T.z))));
   const user = world.spawn<any>("/mob/living/carbon/human", world.turfAt(floor.x + 1, floor.y, floor.z));
-  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
   const pad = world.spawn<any>("/obj/machinery/launchpad", floor);
   pad.teleportSpeed = 1;
   pad.stat = 0;

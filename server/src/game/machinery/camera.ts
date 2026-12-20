@@ -85,7 +85,7 @@ export class Camera extends Machinery {
   detectTime = 0;
   areaMotion: AIMonitoredArea | null = null;
   /** Don't forget, there's another 3 seconds in queueAlarm() */
-  alarmDelay = 30;
+  alarmDelay = 3000;
   proximityMonitor: ProximityMonitor | null = null;
 
   override initialize() {
@@ -202,7 +202,7 @@ export class Camera extends Machinery {
     this.emped++;
     this.updateIcon();
     const thisemp = this.emped;
-    this.addTimer(() => this.postEmpReset(thisemp, previous), 900);
+    this.addTimer(() => this.postEmpReset(thisemp, previous), 90000);
     this.kickViewers();
   }
 
@@ -217,7 +217,7 @@ export class Camera extends Machinery {
     this.updateIcon();
     if (this.canUse()) cameranet.addCamera(this);
     this.emped = 0;
-    this.addTimer(() => this.cancelCameraAlarm(), 100);
+    this.addTimer(() => this.cancelCameraAlarm(), 10000);
   }
 
   override exAct(severity: number) {
@@ -274,7 +274,7 @@ export class Camera extends Machinery {
     if (!this.panelOpen) return false;
     if (!I.toolStartCheck(user, 0)) return true;
     user.toChat(`<span class='notice'>You start to weld ${e(this.name)}...</span>`);
-    if (await I.useTool(this, user, 100, 50)) {
+    if (await I.useTool(this, user, 10000, 50)) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} unwelds ${e(this.name)}, leaving it as just a frame bolted to the wall.</span>`, "<span class='warning'>You unweld the camera, leaving it as just a frame bolted to the wall</span>");
       this.deconstruct(true);
     }
@@ -323,7 +323,7 @@ export class Camera extends Machinery {
       // A paper's markdown is shown as the paper window shows it; a PDA's note is already HTML
       const info = I.isType("/obj/item/paper") ? renderPaper(paper.info ?? "") : paper.notehtml ?? "";
       user.toChat(`<span class='notice'>You hold ${e(itemname)} up to the camera...</span>`);
-      user.changeNextMove(8);
+      user.changeNextMove(800);
       world.events.emit("paperHeldToCamera", this, user, itemname, info);
       return true;
     }
@@ -418,7 +418,7 @@ export class Camera extends Machinery {
     if (this.status) {
       changeMsg = "reactivates";
       this.triggerCameraAlarm();
-      this.addTimer(() => this.cancelCameraAlarm(), 100);
+      this.addTimer(() => this.cancelCameraAlarm(), 10000);
     }
     if (displaymessage) {
       if (user) this.visibleMessage(`<span class='danger'>${e(user.name)} ${changeMsg} ${e(this.name)}!</span>`);
@@ -630,7 +630,7 @@ export class Camera extends Machinery {
       if (!(AM instanceof Living) || AM.getTurf()?.area !== this.getTurf()?.area) return;
       this.localMotionTargets.add(AM);
       if (!this.detectTime) world.events.emit("thunderdomeTelescreens", true);
-      this.detectTime = world.time + 300;
+      this.detectTime = world.time + 30000;
       return;
     }
     if (!this.areaMotion && AM instanceof Living) this.newTarget(AM);
@@ -642,7 +642,7 @@ export class Camera extends Machinery {
     for (const target of [...this.localMotionTargets]) {
       if (target.destroyed || target.stat === Stat.Dead || !inRange(this, target, 7) || this.getTurf()?.area !== target.getTurf()?.area) this.localMotionTargets.delete(target);
     }
-    if (this.localMotionTargets.size) this.detectTime = world.time + 300;
+    if (this.localMotionTargets.size) this.detectTime = world.time + 30000;
     else if (world.time > this.detectTime) {
       this.detectTime = 0;
       world.events.emit("thunderdomeTelescreens", false);

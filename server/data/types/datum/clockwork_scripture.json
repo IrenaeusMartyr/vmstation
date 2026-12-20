@@ -6,7 +6,7 @@
    "desc": "Ancient Ratvarian lore. This piece seems particularly mundane.",
    "invocations": [],
    "chanting": false,
-   "channelTime": 10,
+   "channelTime": 1000,
    "powerCost": 5,
    "whispered": false,
    "usageTip": "This piece seems to serve no purpose and is a waste of components.",
@@ -31,7 +31,7 @@
     "...we shall find our way home."
    ],
    "whispered": true,
-   "channelTime": 50,
+   "channelTime": 5000,
    "powerCost": 5,
    "specialPowerText": "POWERCOST to bring pulled creature",
    "specialPowerCost": 95,
@@ -51,7 +51,7 @@
     "AYY LMAO"
    ],
    "chantAmount": 5,
-   "chantInterval": 10
+   "chantInterval": 1000
   },
   "parent": "/datum/clockwork_scripture"
  },
@@ -64,7 +64,7 @@
     "Grant me armaments...",
     "...from the forge of Armorer!"
    ],
-   "channelTime": 20,
+   "channelTime": 2000,
    "powerCost": 250,
    "whispered": true,
    "usageTip": "Throwing the spear at a mob will do massive damage and knock them down, but break the spear. You will need to wait for 30 seconds before resummoning it.",
@@ -98,7 +98,7 @@
     "May this obelisk...",
     "...take us to all places!"
    ],
-   "channelTime": 80,
+   "channelTime": 8000,
    "powerCost": 300,
    "objectPath": {
     "$type": "/obj/structure/destructible/clockwork/powered/clockwork_obelisk"
@@ -132,7 +132,7 @@
     "Arise, avatar of Arbiter!",
     "Defend the Ark with vengeful zeal."
    ],
-   "channelTime": 80,
+   "channelTime": 8000,
    "powerCost": 8000,
    "creatorMessage": "<span class='brass'>Your slab disgorges several chunks of replicant alloy that form into a suit of thrumming armor.</span>",
    "usageTip": "Reciting this scripture multiple times in a short period will cause it to take longer!",
@@ -160,7 +160,7 @@
    "invocations": [
     "Take that which sustains them!"
    ],
-   "channelTime": 10,
+   "channelTime": 1000,
    "powerCost": 10,
    "whispered": true,
    "objectPath": {
@@ -186,7 +186,7 @@
    "invocations": [
     "Grant me the flames of Engine!"
    ],
-   "channelTime": 10,
+   "channelTime": 1000,
    "powerCost": 400,
    "whispered": true,
    "objectPath": {
@@ -212,7 +212,7 @@
     "May this transmitter...",
     "...break the will of all who oppose us!"
    ],
-   "channelTime": 80,
+   "channelTime": 8000,
    "powerCost": 750,
    "objectPath": {
     "$type": "/obj/structure/destructible/clockwork/powered/mania_motor"
@@ -240,7 +240,7 @@
     "Guardians of Engine...",
     "...judge those who would harm us!"
    ],
-   "channelTime": 100,
+   "channelTime": 10000,
    "powerCost": 250,
    "objectPath": {
     "$type": "/obj/structure/destructible/clockwork/ocular_warden"
@@ -267,7 +267,7 @@
     "With this device...",
     "...his presence shall be made known."
    ],
-   "channelTime": 20,
+   "channelTime": 2000,
    "powerCost": 250,
    "whispered": true,
    "objectPath": {
@@ -293,7 +293,7 @@
    "invocations": [
     "Metal, become greater!"
    ],
-   "channelTime": 10,
+   "channelTime": 1000,
    "powerCost": 25,
    "whispered": true,
    "objectPath": {
@@ -320,7 +320,7 @@
     "Divinity, enlighten...",
     "...those who trespass here!"
    ],
-   "channelTime": 60,
+   "channelTime": 6000,
    "powerCost": 125,
    "whispered": true,
    "objectPath": {
@@ -346,7 +346,7 @@
     "Divinity, smite...",
     "...those who trespass here!"
    ],
-   "channelTime": 50,
+   "channelTime": 5000,
    "powerCost": 50,
    "whispered": true,
    "objectPath": {
@@ -372,7 +372,7 @@
     "Divinity...",
     "...power our creations!"
    ],
-   "channelTime": 70,
+   "channelTime": 7000,
    "powerCost": 200,
    "whispered": true,
    "objectPath": {
@@ -399,7 +399,7 @@
     "Divinity, siphon their essence...",
     "...for this shell to consume."
    ],
-   "channelTime": 60,
+   "channelTime": 6000,
    "powerCost": 1000,
    "whispered": true,
    "objectPath": {
@@ -424,7 +424,7 @@
    "invocations": [
     "Show the truth of this world to me!"
    ],
-   "channelTime": 10,
+   "channelTime": 1000,
    "powerCost": 50,
    "whispered": true,
    "objectPath": {
@@ -461,7 +461,7 @@
     "Shackle the heretic!",
     "Break them in body and spirit!"
    ],
-   "channelTime": 15,
+   "channelTime": 1500,
    "powerCost": 25,
    "whispered": true,
    "usageTip": "The manacles are about as strong as zipties, and break when removed.",
@@ -473,7 +473,7 @@
    },
    "slabOverlay": "hateful_manacles",
    "rangedMessage": "<span class='neovgre_small'><i>You charge the clockwork slab with divine energy.</i>\n<b>Left-click a target within melee range to shackle!\nClick your slab to cancel.</b></span>",
-   "timeoutTime": 200,
+   "timeoutTime": 20000,
    "important": true,
    "quickbind": true,
    "quickbindDesc": "Applies handcuffs to a struck target."
@@ -487,7 +487,7 @@
     "May heathens...",
     "...kneel under our force!"
    ],
-   "channelTime": 30,
+   "channelTime": 3000,
    "primaryComponent": "belligerent_eye",
    "quickbindDesc": "Allows you to smite an area, applying Belligerent and briefly stunning.<br><b>Click your slab to disable.</b>",
    "slabOverlay": "judicial",
@@ -495,7 +495,7 @@
     "$type": "/obj/effect/proc_holder/slab/judicial"
    },
    "rangedMessage": "<span class='neovgre_small'><i>You charge the clockwork slab with judicial force.</i>\n<b>Left-click a target to place a Judicial Marker!\nClick your slab to cancel.</b></span>",
-   "timeoutTime": 50
+   "timeoutTime": 5000
   },
   "parent": "/datum/clockwork_scripture/ranged_ability"
  },
@@ -508,7 +508,7 @@
     "Divinity, show them your light!"
    ],
    "whispered": true,
-   "channelTime": 30,
+   "channelTime": 3000,
    "powerCost": 125,
    "usageTip": "The light can be used from up to two tiles away. Damage taken will GREATLY REDUCE the stun's duration.",
    "tier": "Driver",
@@ -519,7 +519,7 @@
     "$type": "/obj/effect/proc_holder/slab/kindle"
    },
    "rangedMessage": "<span class='brass'><i>You charge the clockwork slab with divine energy.</i>\n<b>Left-click a target within melee range to stun!\nClick your slab to cancel.</b></span>",
-   "timeoutTime": 150,
+   "timeoutTime": 15000,
    "important": true,
    "quickbind": true,
    "quickbindDesc": "Stuns and mutes a target from a short range."
@@ -533,7 +533,7 @@
     "Shield us...",
     "...from darkness!"
    ],
-   "channelTime": 30,
+   "channelTime": 3000,
    "primaryComponent": "vanguard_cogwheel",
    "quickbindDesc": "Allows you to grant a Servant and yourself stun immunity, as the Vanguard scripture.<br><b>Click your slab to disable.</b>",
    "slabOverlay": "vanguard",
@@ -541,7 +541,7 @@
     "$type": "/obj/effect/proc_holder/slab/vanguard"
    },
    "rangedMessage": "<span class='inathneq_small'><i>You charge the clockwork slab with defensive strength.</i>\n<b>Left-click a fellow Servant or yourself to grant Vanguard!\nClick your slab to cancel.</b></span>",
-   "timeoutTime": 50
+   "timeoutTime": 5000
   },
   "parent": "/datum/clockwork_scripture/ranged_ability"
  },
@@ -554,7 +554,7 @@
     "Mend the wounds of...",
     "...my inferior flesh."
    ],
-   "channelTime": 30,
+   "channelTime": 3000,
    "powerCost": 100,
    "usageTip": "The Compromise is very fast to invoke, and will remove holy water from the target Servant.",
    "tier": "Driver",
@@ -579,7 +579,7 @@
     "Spatial Gateway...",
     "...activate!"
    ],
-   "channelTime": 80,
+   "channelTime": 8000,
    "powerCost": 400,
    "multipleInvokersUsed": true,
    "multipleInvokersOptional": true,
@@ -601,7 +601,7 @@
     "Shield me...",
     "...from darkness!"
    ],
-   "channelTime": 30,
+   "channelTime": 3000,
    "powerCost": 25,
    "usageTip": "You cannot reactivate Vanguard while still shielded by it.",
    "tier": "Driver",

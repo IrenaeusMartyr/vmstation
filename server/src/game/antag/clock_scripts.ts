@@ -70,7 +70,7 @@ interface Fabrication {
   transferName?: boolean;
   noTargetDeletion?: boolean;
 }
-/** How much a fabricator repairs each tick, and how many deciseconds each tick is */
+/** How much a fabricator repairs each tick, and each tick takes a tenth of a second a point */
 const FABRICATOR_REPAIR_PER_TICK = 4;
 const HEALTH_THRESHOLD_DEAD = -100;
 
@@ -106,11 +106,11 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
   if (target.isTurf()) {
     const T = target as Turf;
     if (is("/turf/closed/wall/r_wall")) return false;
-    if (is("/turf/closed/wall/clockwork")) return { operationTime: 50, newObjType: "/turf/open/floor/clockwork", powerCost: -POWER_WALL_MINUS_FLOOR, spawnDir: SOUTH };
-    if (is("/turf/closed/wall/mineral/cult")) return { operationTime: 80, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL, spawnDir: SOUTH };
-    if (is("/turf/closed/wall/mineral/iron")) return { operationTime: 50, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 2 - POWER_ROD * 5, spawnDir: SOUTH };
-    if (is("/turf/closed/wall/mineral")) return { operationTime: 50, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 2, spawnDir: SOUTH };
-    if (is("/turf/closed/wall")) return { operationTime: 50, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 4, spawnDir: SOUTH };
+    if (is("/turf/closed/wall/clockwork")) return { operationTime: 5000, newObjType: "/turf/open/floor/clockwork", powerCost: -POWER_WALL_MINUS_FLOOR, spawnDir: SOUTH };
+    if (is("/turf/closed/wall/mineral/cult")) return { operationTime: 8000, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL, spawnDir: SOUTH };
+    if (is("/turf/closed/wall/mineral/iron")) return { operationTime: 5000, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 2 - POWER_ROD * 5, spawnDir: SOUTH };
+    if (is("/turf/closed/wall/mineral")) return { operationTime: 5000, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 2, spawnDir: SOUTH };
+    if (is("/turf/closed/wall")) return { operationTime: 5000, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_TOTAL - POWER_METAL * 4, spawnDir: SOUTH };
     if (is("/turf/open/floor/clockwork")) {
       if (T.contents.some((c) => c.isType("/obj/structure/table"))) return false;
       if (T.contents.some((c) => c.isType("/obj/structure/falsewall"))) {
@@ -122,7 +122,7 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
         return true;
       }
       // Without Ratvar, this always takes ten seconds
-      let operationTime = 100;
+      let operationTime = 10000;
       if (!clockState.ratvarAwakens && fabricator.speedMultiplier > 0) operationTime /= fabricator.speedMultiplier;
       return { operationTime, newObjType: "/turf/closed/wall/clockwork", powerCost: POWER_WALL_MINUS_FLOOR, spawnDir: SOUTH };
     }
@@ -134,20 +134,20 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
         F.makePlating?.();
         T.playSound("sound/items/crowbar.ogg", 10, true);
       }
-      return { operationTime: 30, newObjType: "/turf/open/floor/clockwork", powerCost: POWER_FLOOR, spawnDir: SOUTH };
+      return { operationTime: 3000, newObjType: "/turf/open/floor/clockwork", powerCost: POWER_FLOOR, spawnDir: SOUTH };
     }
     return false;
   }
   // False walls
   if (is("/obj/structure/falsewall/reinforced") || is("/obj/structure/falsewall/brass")) return false;
-  if (is("/obj/structure/falsewall/iron")) return { operationTime: 50, newObjType: "/obj/structure/falsewall/brass", powerCost: POWER_WALL_MINUS_FLOOR - POWER_METAL * 2 - POWER_ROD * 2, spawnDir: SOUTH };
+  if (is("/obj/structure/falsewall/iron")) return { operationTime: 5000, newObjType: "/obj/structure/falsewall/brass", powerCost: POWER_WALL_MINUS_FLOOR - POWER_METAL * 2 - POWER_ROD * 2, spawnDir: SOUTH };
   if (is("/obj/structure/falsewall")) {
     const wall = target as Atom & { mineral?: string; mineralAmount?: number };
     let cost = POWER_WALL_MINUS_FLOOR;
     // Four sheets of metal, plus the girder's two; anything else has only the girder
     if (String(wall.mineral ?? "").startsWith("/obj/item/stack/sheet/metal")) cost -= POWER_METAL * (2 + (wall.mineralAmount ?? 2));
     else cost -= POWER_METAL * 2;
-    return { operationTime: 50, newObjType: "/obj/structure/falsewall/brass", powerCost: cost, spawnDir: SOUTH };
+    return { operationTime: 5000, newObjType: "/obj/structure/falsewall/brass", powerCost: cost, spawnDir: SOUTH };
   }
   // Raw materials become power
   const amount = (target as Atom & { amount?: number }).amount ?? 1;
@@ -184,9 +184,9 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
   }
   // Doors
   if (is("/obj/machinery/door/airlock/clockwork")) return false;
-  if (target instanceof Airlock) return { operationTime: 60, newObjType: target.glass ? "/obj/machinery/door/airlock/clockwork/brass" : "/obj/machinery/door/airlock/clockwork", powerCost: POWER_WALL_TOTAL, spawnDir: target.dir, transferName: true };
+  if (target instanceof Airlock) return { operationTime: 6000, newObjType: target.glass ? "/obj/machinery/door/airlock/clockwork/brass" : "/obj/machinery/door/airlock/clockwork", powerCost: POWER_WALL_TOTAL, spawnDir: target.dir, transferName: true };
   if (is("/obj/machinery/door/window/clockwork")) return false;
-  if (is("/obj/machinery/door/window")) return { operationTime: 30, newObjType: "/obj/machinery/door/window/clockwork", powerCost: POWER_STANDARD, spawnDir: target.dir, dirInNew: true, transferName: true };
+  if (is("/obj/machinery/door/window")) return { operationTime: 3000, newObjType: "/obj/machinery/door/window/clockwork", powerCost: POWER_STANDARD, spawnDir: target.dir, dirInNew: true, transferName: true };
   // Tables
   if (is("/obj/structure/table/reinforced/brass")) return false;
   if (is("/obj/structure/table")) {
@@ -196,7 +196,7 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
     else if (table.framestack === "/obj/item/stack/tile/brass") cost -= POWER_FLOOR * (table.framestackamount ?? 0);
     if (table.buildstack === "/obj/item/stack/sheet/metal") cost -= POWER_METAL * (table.buildstackamount ?? 0);
     else if (table.buildstack === "/obj/item/stack/sheet/plasteel") cost -= POWER_PLASTEEL * (table.buildstackamount ?? 0);
-    return { operationTime: 20, newObjType: "/obj/structure/table/reinforced/brass", powerCost: cost, spawnDir: SOUTH };
+    return { operationTime: 2000, newObjType: "/obj/structure/table/reinforced/brass", powerCost: cost, spawnDir: SOUTH };
   }
   if (is("/obj/structure/table_frame/brass")) return false;
   if (is("/obj/structure/table_frame")) {
@@ -204,19 +204,19 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
     let cost = POWER_FLOOR;
     if (frame.framestack === "/obj/item/stack/rods") cost -= POWER_ROD * (frame.framestackamount ?? 0);
     else if (frame.framestack === "/obj/item/stack/tile/brass") cost -= POWER_FLOOR * (frame.framestackamount ?? 0);
-    return { operationTime: 10, newObjType: "/obj/structure/table_frame/brass", powerCost: cost, spawnDir: SOUTH };
+    return { operationTime: 1000, newObjType: "/obj/structure/table_frame/brass", powerCost: cost, spawnDir: SOUTH };
   }
   // Windows, and the grilles under them
   if (is("/obj/structure/window/reinforced/clockwork")) return false;
   if (target instanceof Window) {
     let windowType = "/obj/structure/window/reinforced/clockwork";
     let newDir = true;
-    let time = 15;
+    let time = 1500;
     let cost = POWER_FLOOR;
     if (target.fulltile) {
       windowType = "/obj/structure/window/reinforced/clockwork/fulltile";
       newDir = false;
-      time = 30;
+      time = 3000;
       cost = POWER_STANDARD;
       if (target.reinf) cost -= POWER_ROD;
     }
@@ -225,7 +225,7 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
     return { operationTime: time, newObjType: windowType, powerCost: cost, spawnDir: target.dir, dirInNew: newDir };
   }
   if (is("/obj/structure/grille/ratvar")) return false;
-  if (target instanceof Grille) return { operationTime: target.broken ? 5 : 15, newObjType: target.broken ? "/obj/structure/grille/ratvar/broken" : "/obj/structure/grille/ratvar", powerCost: 0, spawnDir: target.dir };
+  if (target instanceof Grille) return { operationTime: target.broken ? 500 : 1500, newObjType: target.broken ? "/obj/structure/grille/ratvar/broken" : "/obj/structure/grille/ratvar", powerCost: 0, spawnDir: target.dir };
   // Lattices are left where they are
   if (is("/obj/structure/lattice/catwalk/clockwork")) return false;
   if (is("/obj/structure/lattice/clockwork")) {
@@ -238,7 +238,7 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
   if (target instanceof Girder) {
     let cost = POWER_GEAR - POWER_METAL * 2;
     if (target.state === GirderState.ReinfStruts || target.state === GirderState.Reinf) cost -= POWER_PLASTEEL;
-    return { operationTime: 20, newObjType: "/obj/structure/destructible/clockwork/wall_gear", powerCost: cost, spawnDir: SOUTH };
+    return { operationTime: 2000, newObjType: "/obj/structure/destructible/clockwork/wall_gear", powerCost: cost, spawnDir: SOUTH };
   }
   // Clockwork structures are repaired
   if (target instanceof ClockworkStructure) {
@@ -422,7 +422,7 @@ export class ReplicaFabricator extends ClockworkItem {
     this.repairing = target;
     while (!this.destroyed && !user.destroyed && !target.destroyed) {
       const cycle = repair!;
-      if (!(await user.doAfter(cycle.healingForCycle * this.speedMultiplier, target, { extraChecks: () => !!(repair = this.repairChecks(target, user, true)) }))) break;
+      if (!(await user.doAfter(cycle.healingForCycle * 100 * this.speedMultiplier, target, { extraChecks: () => !!(repair = this.repairChecks(target, user, true)) }))) break;
       target.objIntegrity = Math.max(0, Math.min(target.maxIntegrity, target.objIntegrity + repair!.healingForCycle));
       adjustClockworkPower(-repair!.powerRequired);
       target.playSound("sound/machines/click.ogg", 50, true);
@@ -440,7 +440,7 @@ export class ReplicaFabricator extends ClockworkItem {
     this.repairing = target;
     while (!this.destroyed && !user.destroyed && !target.destroyed) {
       const cycle = repair!;
-      if (!(await user.doAfter(cycle.healingForCycle * this.speedMultiplier, target, { extraChecks: () => !!(repair = this.repairChecks(target, user, true)) }))) break;
+      if (!(await user.doAfter(cycle.healingForCycle * 100 * this.speedMultiplier, target, { extraChecks: () => !!(repair = this.repairChecks(target, user, true)) }))) break;
       fabricatorHealTick(target, repair!.healingForCycle);
       adjustClockworkPower(-repair!.powerRequired);
       target.playSound("sound/machines/click.ogg", 50, true);
@@ -460,7 +460,7 @@ export class ReplicaFabricator extends ClockworkItem {
   async repairScarab(target: Living, user: Mob) {
     user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} starts covering ${target === user ? pThem(user) : e(target.name)} in glowing orange energy...</span>`, `<span class='alloy'>You start repairing ${target === user ? "yourself" : e(target.name)}...</span>`, undefined, user);
     this.repairing = target;
-    if (await user.doAfter((target.maxHealth - target.health) * 2, target)) {
+    if (await user.doAfter((target.maxHealth - target.health) * 200, target)) {
       (target as SimpleAnimal).adjustHealth(-target.maxHealth);
       user.visibleMessage(`<span class='notice'>${e(user.name)}'s ${e(this.name)} stops covering ${target === user ? pThem(user) : e(target.name)} with glowing orange energy.</span>`, `<span class='alloy'>You finish repairing ${target === user ? "yourself" : e(target.name)}.</span>`, undefined, user);
     }
@@ -561,13 +561,13 @@ export class ClockworkAirlock extends Airlock {
     if (I.toolBehaviour === "wrench") {
       if (this.constructionState === 0) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} begins loosening ${e(this.name)}'s cogwheel...</span>`, `<span class='notice'>You begin loosening ${e(this.name)}'s cogwheel...</span>`);
-        if (!(await I.useTool(this, user, 75, 50)) || this.constructionState !== 0) return true;
+        if (!(await I.useTool(this, user, 7500, 50)) || this.constructionState !== 0) return true;
         user.visibleMessage(`<span class='notice'>${e(user.name)} loosens ${e(this.name)}'s cogwheel!</span>`, `<span class='notice'>${e(this.name)}'s cogwheel pops off and dangles loosely.</span>`);
         this.playSound("sound/items/deconstruct.ogg", 50, true);
         this.constructionState = 1;
       } else if (this.constructionState === 1) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} begins tightening ${e(this.name)}'s cogwheel...</span>`, `<span class='notice'>You begin tightening ${e(this.name)}'s cogwheel into place...</span>`);
-        if (!(await I.useTool(this, user, 75, 50)) || this.constructionState !== 1) return true;
+        if (!(await I.useTool(this, user, 7500, 50)) || this.constructionState !== 1) return true;
         user.visibleMessage(`<span class='notice'>${e(user.name)} tightens ${e(this.name)}'s cogwheel!</span>`, `<span class='notice'>You firmly tighten ${e(this.name)}'s cogwheel into place.</span>`);
         this.playSound("sound/items/deconstruct.ogg", 50, true);
         this.constructionState = 0;
@@ -581,7 +581,7 @@ export class ClockworkAirlock extends Airlock {
       }
       if (this.constructionState === 1) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} begins slowly lifting off ${e(this.name)}'s cogwheel...</span>`, `<span class='notice'>You slowly begin lifting off ${e(this.name)}'s cogwheel...</span>`);
-        if (!(await I.useTool(this, user, 75, 50)) || this.constructionState !== 1) return true;
+        if (!(await I.useTool(this, user, 7500, 50)) || this.constructionState !== 1) return true;
         user.visibleMessage(`<span class='notice'>${e(user.name)} lifts off ${e(this.name)}'s cogwheel, causing it to fall apart!</span>`, `<span class='notice'>You lift off ${e(this.name)}'s cogwheel, causing it to fall apart!</span>`);
         this.deconstruct(true);
       }
@@ -607,13 +607,13 @@ export class WallGear extends ClockworkStructure {
   override empAct() {}
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (item.toolBehaviour === "wrench") {
-      return this.defaultUnfastenWrench(user, item, 10).then(() => true);
+      return this.defaultUnfastenWrench(user, item, 1000).then(() => true);
     }
     if (item.toolBehaviour === "screwdriver") {
       if (this.anchored) return user.toChat(`<span class='warning'>${e(this.name)} needs to be unsecured to disassemble it!</span>`), true;
       void (async () => {
         user.visibleMessage(`<span class='warning'>${e(user.name)} starts to disassemble ${e(this.name)}.</span>`, `<span class='notice'>You start to disassemble ${e(this.name)}...</span>`, undefined, user);
-        if (!(await item.useTool(this, user, 30, 100)) || this.anchored) return;
+        if (!(await item.useTool(this, user, 3000, 100)) || this.anchored) return;
         user.toChat(`<span class='notice'>You disassemble ${e(this.name)}.</span>`);
         world.spawn("/obj/item/stack/tile/brass", this.getTurf(), { amount: 3 });
         this.qdel();
@@ -634,7 +634,7 @@ export class WallGear extends ClockworkStructure {
     if (!t.isType("/turf/open/floor")) return user.toChat(`<span class='warning'>A floor must be present to build a ${this.anchored ? "" : "false "}wall!</span>`);
     if (t.contents.some((c) => c.isType("/obj/structure/falsewall"))) return user.toChat("<span class='warning'>There is already a false wall present!</span>");
     user.toChat(`<span class='notice'>You start adding ${e(brass.name)} to ${e(this.name)}...</span>`);
-    if (!(await user.doAfter(20, this))) return;
+    if (!(await user.doAfter(2000, this))) return;
     const need = t.isType("/turf/open/floor/clockwork") ? 1 : 2;
     if (brass.amount < need) return user.toChat(`<span class='warning'>You need more brass to make a ${this.anchored ? "" : "false "}wall!</span>`);
     brass.amount -= need;
@@ -747,7 +747,7 @@ export class OcularWarden extends ClockworkStructure {
           if (!antiMagicCheck(t, true, false, false, 0)) {
             const R = t as Living & { revealed?: boolean; unrevealTime?: number; reveal?(time: number): void };
             if (t.isType("/mob/living/simple_animal/revenant")) {
-              if (R.revealed) R.unrevealTime = (R.unrevealTime ?? 0) + 2;
+              if (R.revealed) R.unrevealTime = (R.unrevealTime ?? 0) + 200;
               else R.reveal?.(10);
             }
             playSoundLocal(t, null, prob(50) ? "sound/machines/clockcult/ocularwarden-dot1.ogg" : "sound/machines/clockcult/ocularwarden-dot2.ogg", 75 * this.efficiencyMod(), true);
@@ -795,7 +795,7 @@ export class JudicialVisor extends Clothing {
   override type = "/obj/item/clothing/glasses/judicial_visor";
   active = false;
   recharging = false;
-  rechargeCooldown = 300;
+  rechargeCooldown = 30000;
   aiming = false;
   override initialize() {
     super.initialize();
@@ -942,8 +942,8 @@ export class JudicialMarker extends Effect {
       if (!(c instanceof Carbon)) continue;
       const b = applyStatus(c, "belligerent");
       if (b) {
-        b.expires = world.time + 30;
-        c.paralyze(5);
+        b.expires = world.time + 3000;
+        c.paralyze(500);
       }
     }
     this.addTimer(() => {
@@ -951,8 +951,8 @@ export class JudicialMarker extends Effect {
       this.layer = 4.5;
       world.fx({ kind: "flick", id: this.id, state: "judicial_explosion", duration: 1300 }, this);
       this.lightColor = "#B451A1";
-      this.addTimer(() => this.explode(), 13);
-    }, clockState.ratvarApproaches ? 10 : 16);
+      this.addTimer(() => this.explode(), 1300);
+    }, clockState.ratvarApproaches ? 1000 : 1600);
   }
   explode() {
     this.name = "judicial explosion";
@@ -966,7 +966,7 @@ export class JudicialMarker extends Effect {
         if (anti instanceof Item) l.visibleMessage(`<span class='warning'>Strange energy flows into ${e(l.name)}'s ${e(anti.name)}!</span>`, `<span class='userdanger'>Your ${e(anti.name)} shields you from ${e(this.name)}!</span>`, undefined, l);
         continue;
       }
-      l.paralyze(15);
+      l.paralyze(1500);
       if (!isCultist(l)) l.visibleMessage(`<span class='warning'>${e(l.name)} is struck by a judicial explosion!</span>`, `<span class='userdanger'>${l instanceof Silicon ? "ERROR: Motor servos disabled by external source!" : "An unseen force slams you into the ground!"}</span>`, undefined, l);
       else {
         l.visibleMessage(`<span class='warning'>${e(l.name)} is struck by a judicial explosion!</span>`, "<span class='heavy_brass'>\"Keep an eye out, filth.\"</span><br><span class='userdanger'>A burst of heat crushes you against the ground!</span>", undefined, l);
@@ -979,7 +979,7 @@ export class JudicialMarker extends Effect {
       log(LogCategory.Attack, `${this.caster?.userkey}/${this.caster?.name} struck ${l.userkey ?? "npc"}/${l.name} with a judicial blast`);
     }
     this.caster?.toChat(`<span class='brass'><b>${judged ? `Successfully judged <span class='neovgre'>${judged}</span>` : "Judged no"} heretic${judged === 1 ? "" : "s"}.</b></span>`);
-    this.addTimer(() => this.qdel(), 3);
+    this.addTimer(() => this.qdel(), 300);
   }
 }
 
@@ -1059,7 +1059,7 @@ const clockworkArmor = (Base: new () => Clothing) => class ClockworkArmor extend
         user.unequip(this, true);
         this.forceMove(user.getTurf());
       }
-    }, 1);
+    }, 100);
   }
 };
 world.events.on("ratvarAwakens", () => {
@@ -1170,7 +1170,7 @@ export class RatvarianSpear extends ClockworkItem {
       else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
     } else if (!super.throwImpact(hit, TT)) {
       if (!antiMagicCheck(hit)) {
-        hit.paralyze(hit instanceof Silicon || isCultist(hit) ? 100 : 40);
+        hit.paralyze(hit instanceof Silicon || isCultist(hit) ? 10000 : 4000);
         clockState.vitality += hit.adjustFireLoss(this.bonusBurn * 3);
       }
       this.breakSpear(t);
@@ -1266,13 +1266,13 @@ export class SpatialGateway extends Effect {
   override density = true;
   sender = true;
   bothWays = false;
-  lifetime = 25;
+  lifetime = 2500;
   uses = 1;
   linked: SpatialGateway | null = null;
   override initialize() {
     super.initialize();
     clockObjects.add(this);
-    this.addTimer(() => this.checkSetup(), 1);
+    this.addTimer(() => this.checkSetup(), 100);
   }
   override destroy() {
     clockObjects.delete(this);
@@ -1348,7 +1348,7 @@ export class SpatialGateway extends Effect {
       if (!g) continue;
       g.uses = 0;
       g.visibleMessage(`<span class='warning'>${e(g.name)} is disrupted!</span>`);
-      g.addTimer(() => g.destroyed || g.qdel(), 10);
+      g.addTimer(() => g.destroyed || g.qdel(), 1000);
     }
   }
   override bumpedBy(a: Movable) {
@@ -1379,7 +1379,7 @@ export class SpatialGateway extends Effect {
           this.qdel();
           other.qdel();
         }
-      }, 10);
+      }, 1000);
     }
     return true;
   }
@@ -1436,7 +1436,7 @@ export function openGateway(req: GatewayRequest, key: string) {
   const here = srcObelisk ? source.getTurf() : step(invoker);
   const there = tgtObelisk ? target.getTurf() : step(target);
   if (!here || !there) return false;
-  invoker.visibleMessage(`<span class='warning'>The air in front of ${e(invoker.name)} ripples before suddenly tearing open!</span>`, `<span class='brass'>With a word, you rip open a ${req.twoWay ? "two-way" : "one-way"} rift to ${e(key.replace(/ [([]\d+[)\]]$/, ""))}. It will last for ${Math.round(duration / 10)} seconds and has ${uses} use${uses > 1 ? "s" : ""}.</span>`, undefined, invoker);
+  invoker.visibleMessage(`<span class='warning'>The air in front of ${e(invoker.name)} ripples before suddenly tearing open!</span>`, `<span class='brass'>With a word, you rip open a ${req.twoWay ? "two-way" : "one-way"} rift to ${e(key.replace(/ [([]\d+[)\]]$/, ""))}. It will last for ${Math.round(duration / 1000)} seconds and has ${uses} use${uses > 1 ? "s" : ""}.</span>`, undefined, invoker);
   const s1 = world.spawn<SpatialGateway>("/obj/effect/clockwork/spatial_gateway", here);
   const s2 = world.spawn<SpatialGateway>("/obj/effect/clockwork/spatial_gateway", there);
   s1.setup(s2, duration, uses, req.twoWay);
@@ -1527,14 +1527,14 @@ class SpatialGatewayScripture extends ClockworkScripture {
       for (const L of turf.contents) {
         if (L instanceof Living && !L.stat && isServant(L)) {
           portalUses++;
-          duration += 40;
+          duration += 4000;
         }
       }
     }
     if (clockState.ratvarAwakens) {
       // Very powerful once Ratvar has been summoned
       portalUses = Math.max(portalUses, 100);
-      duration = Math.max(duration, 100);
+      duration = Math.max(duration, 10000);
     }
     return procureGateway(this.slab!, this.invoker, duration, portalUses);
   }

@@ -11,7 +11,7 @@
    "wClass": 2,
    "flags1": 32,
    "slotFlags": 512,
-   "cooldown": 35,
+   "cooldown": 3500,
    "currentCooldown": 0
   },
   "parent": "/obj/item"

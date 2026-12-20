@@ -109,7 +109,7 @@ export class Spray extends ReagentContainer {
       puffReagentLeft = 1;
     } else this.reagents.transferTo(D.reagents, this.amountPerTransferFromThis, 1 / range);
     D.color = D.reagents.mixColor();
-    const waitStep = Math.max(Math.floor(2 + 3 / range), 2);
+    const waitStep = Math.max(Math.floor(200 + 3 / range), 200);
     void this.doSpray(A, waitStep, D, range, puffReagentLeft, user);
   }
 
@@ -236,8 +236,8 @@ export class CyborgWaterFlower extends WaterFlower {
   generateAmount = 5;
   generateType = "/datum/reagent/water";
   lastGenerate = 0;
-  /** deciseconds */
-  generateDelay = 10;
+  /** milliseconds */
+  generateDelay = 1000;
   override initialize() {
     super.initialize();
     SSfastprocess.processing.add(this);
@@ -295,8 +295,8 @@ export class JanitorChemSprayer extends ChemSprayer {
   generateAmount = 50;
   generateType = "/datum/reagent/space_cleaner";
   lastGenerate = 0;
-  /** deciseconds */
-  generateDelay = 10;
+  /** milliseconds */
+  generateDelay = 1000;
   override initialize() {
     super.initialize();
     SSfastprocess.processing.add(this);

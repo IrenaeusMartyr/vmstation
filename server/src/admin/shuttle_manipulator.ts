@@ -72,8 +72,8 @@ function shuttleRow(M: Shuttle): ShuttleRow {
     name: M.name,
     id: M.id,
     timer: clock.timer,
-    timeleft: timeleft > 36000 ? "Infinity" : clock.getTimerStr(),
-    canFastTravel: !!clock.timer && timeleft >= 50,
+    timeleft: timeleft > 3600000 ? "Infinity" : clock.getTimerStr(),
+    canFastTravel: !!clock.timer && timeleft >= 5000,
     canFly: true,
     mode: clock.mode !== ShuttleMode.Idle ? capitalize(shuttleModeStr(clock.mode)) : "",
     status: M.getDbgStatusText(),
@@ -181,8 +181,8 @@ async function act(p: Player, action: string, params: Record<string, unknown>) {
     case "fast_travel": {
       const M = findShuttle(params.id);
       const clock = M && clockOf(M);
-      if (M && clock && clock.timer && clock.timeLeft(1) >= 50) {
-        clock.setTimer(50);
+      if (M && clock && clock.timer && clock.timeLeft(1) >= 5000) {
+        clock.setTimer(5000);
         messageAdmins(`${p.userkey} fast travelled ${M.name}`);
         log(LogCategory.Admin, `${p.userkey} fast travelled ${M.name}`);
         SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_manipulator", 1, M.name);

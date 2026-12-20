@@ -15,11 +15,11 @@ import { Paper } from "../items/paperwork";
 import { SSticker } from "../ticker";
 
 const RANDOMIZED_RECIPES_FILE = path.join(DATA, "runtime/RandomizedChemRecipes.json");
-/** 24 HOURS, in deciseconds */
-const DAY = 864_000;
+/** 24 HOURS, in milliseconds */
+const DAY = 86_400_000;
 
-/** BYOND world.realtime: deciseconds since 2000-01-01 */
-const realtime = () => (Date.now() - Date.UTC(2000, 0, 1)) / 100;
+/** BYOND world.realtime, in milliseconds since 2000-01-01 */
+const realtime = () => Date.now() - Date.UTC(2000, 0, 1);
 /** daysSince() */
 const daysSince = (realtimev: number) => Math.round((realtime() - realtimev) / DAY);
 

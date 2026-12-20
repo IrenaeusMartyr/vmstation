@@ -78,7 +78,7 @@ test("chronosuit", async () => {
   assert.ok(suit.teleporting && h.notransform && h.anchored, "phasing");
   assert.ok(said("Your utility belt got left behind.") || said("got left behind"), "unsafe items left behind");
   assert.equal(belt.getTurf(), start, "the belt stays at the start");
-  await passTime(25);
+  await passTime(2500);
   assert.equal(h.getTurf().x, start.x + 3, "arrived");
   assert.ok(!suit.teleporting && !h.notransform && !h.anchored && h.alpha === 255, "back to normal");
   assert.equal(suit.camera.loc, h, "the view is back in the suit");

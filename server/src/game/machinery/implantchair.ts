@@ -30,15 +30,15 @@ export class ImplantChair extends Machinery {
   replenishing = false;
   readyImplants = 5;
   maxImplants = 5;
-  injectionCooldown = 600;
-  replenishCooldown = 6000;
+  injectionCooldown = 60000;
+  replenishCooldown = 600000;
   implantType: unknown = "/obj/item/implant/mindshield";
   autoInject = false;
   autoReplenish = true;
   special = false;
   specialName = "special function";
   messageCooldown = 0;
-  breakoutTime = 600;
+  breakoutTime = 60000;
   uiKind = "browse";
   uiSize: [number, number] = [375, 280];
 
@@ -141,7 +141,7 @@ export class ImplantChair extends Machinery {
   }
   relaymove(user: Mob) {
     if (this.messageCooldown <= world.time) {
-      this.messageCooldown = world.time + 50;
+      this.messageCooldown = world.time + 5000;
       user.toChat(`<span class='warning'>${e(this.name)}'s door won't budge!</span>`);
     }
   }

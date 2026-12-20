@@ -59,7 +59,7 @@ export class GasAnalyzer extends Item {
   override type = "/obj/item/analyzer";
   override toolBehaviour = "analyzer";
   cooldown = false;
-  cooldownTime = 250;
+  cooldownTime = 25000;
   accuracy = 0;
   override examine(user: Mob) {
     const l = super.examine(user);

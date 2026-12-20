@@ -15,7 +15,7 @@ const e = escapeHtml;
 
 export class PowerFist extends Item {
   override type = "/obj/item/melee/powerfist";
-  clickDelay = 1.5;
+  clickDelay = 150;
   /** The piston valve: 1 to 3, how much gas each punch takes and how hard it lands */
   fistoSetting = 1;
   gasperfist = 3;

@@ -87,7 +87,7 @@ export class EngineGoggles extends Clothing {
     const h = this.loc;
     if (!(h instanceof Human) || h.slots.glasses !== this || !h.client) return undefined;
     if (this.mode === "t-ray") {
-      tRayScan(h, 8, this.range);
+      tRayScan(h, 800, this.range);
     } else if (this.mode === "radiation") this.showRads(h);
     else if (this.mode === "shuttle") this.showShuttle(h);
     return undefined;
@@ -117,7 +117,7 @@ export class EngineGoggles extends Clothing {
       const shuttleTurf = (Array.isArray(place.baseturfs) ? place.baseturfs : [place.baseturfs]).includes("/turf/baseturf_skipover/shuttle");
       const pic = addImage(user, { on: place, overlay: { icon: "icons/turf/overlays", state: shuttleTurf ? "greenOverlay" : "redOverlay", layer: AREA_LAYER } });
       // flick_overlay(pic, list(user.client), 8)
-      globalProc.addTimer(() => removeImage(user, pic), 8);
+      globalProc.addTimer(() => removeImage(user, pic), 800);
     }
   }
 }

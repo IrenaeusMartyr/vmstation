@@ -11,10 +11,10 @@ import { htmlDecode, rand } from "./util";
 
 /** CHAT_MESSAGE_MAX_LENGTH: the longest a listener can set */
 export const CHAT_MESSAGE_MAX_LENGTH = 110;
-/** CHAT_MESSAGE_LIFESPAN, in deciseconds */
-const CHAT_MESSAGE_LIFESPAN = 50;
-/** How long the speech bubble is flicked for, in deciseconds */
-const SPEECH_BUBBLE_DURATION = 30;
+/** CHAT_MESSAGE_LIFESPAN, in milliseconds */
+const CHAT_MESSAGE_LIFESPAN = 5000;
+/** How long the speech bubble is flicked for, in milliseconds */
+const SPEECH_BUBBLE_DURATION = 3000;
 
 /** CM_COLOR_SAT_MIN/MAX, CM_COLOR_LUM_MIN/MAX: the pastel range of name colours */
 const CM_COLOR_SAT_MIN = 0.6;
@@ -142,6 +142,6 @@ export function sayTest(text: string): string {
 export function flickSpeechBubble(speaker: Atom, state: string, listeners: Iterable<Mob>): void {
   for (const M of listeners) {
     if (!M.client || M.client.prefs.chatOnMap !== false) continue;
-    M.client.sendFx({ kind: "flick", id: speaker.id, icon: "icons/mob/talk", state, duration: SPEECH_BUBBLE_DURATION * 100, overlay: true });
+    M.client.sendFx({ kind: "flick", id: speaker.id, icon: "icons/mob/talk", state, duration: SPEECH_BUBBLE_DURATION, overlay: true });
   }
 }

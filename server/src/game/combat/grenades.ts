@@ -73,7 +73,7 @@ export class Flashbang extends Grenade {
     glow.lightRange = this.flashbangRange + 2;
     glow.lightPower = 4;
     glow.lightColor = "#ffffff";
-    glow.addTimer(() => glow.qdel(), 2);
+    glow.addTimer(() => glow.qdel(), 200);
     for (const M of world.mobsInView(T, this.flashbangRange)) if (M instanceof Living) this.bang(M.getTurf(), M);
     this.qdel();
   }
@@ -84,13 +84,13 @@ export class Flashbang extends Grenade {
     const here = this.getTurf();
     const distance = here && T ? Math.max(0, getDist(here, T)) : 0;
     // Flash
-    if (M.flashAct(1, false, true)) M.paralyze(Math.max(200 / Math.max(1, distance), 60));
+    if (M.flashAct(1, false, true)) M.paralyze(Math.max(200 / Math.max(1, distance), 6000));
     // Bang. Holding it, or standing on it, gets the full blast
     if (!distance || this.loc === M || this.loc === M.loc) {
-      M.paralyze(200);
+      M.paralyze(20000);
       M.soundbangAct(1, 200, 10, 15);
     } else {
-      if (distance <= 1) M.paralyze(30);
+      if (distance <= 1) M.paralyze(3000);
       M.soundbangAct(1, Math.max(200 / Math.max(1, distance), 60), rand(0, 5));
     }
   }
@@ -169,7 +169,7 @@ export class GluonGrenade extends Grenade {
     if (here) {
       for (const T of world.turfsInRange(here, this.freezeRange)) {
         if (!T.isType("/turf/open/floor") || !world.lineOfSight(T, here)) continue;
-        (T as Turf & { makeSlippery?(wetSetting: number, minWetTime: number): void }).makeSlippery?.(TurfWet.Permafrost, 3600);
+        (T as Turf & { makeSlippery?(wetSetting: number, minWetTime: number): void }).makeSlippery?.(TurfWet.Permafrost, 360000);
         for (const L of [...T.contents]) {
           if (!(L instanceof Carbon)) continue;
           L.adjustStaminaLoss(this.staminaDamage);
@@ -187,7 +187,7 @@ export class AntigravityGrenade extends Grenade {
   override type = "/obj/item/grenade/antigravity";
   range = 7;
   forcedValue = 0;
-  duration = 300;
+  duration = 30000;
   override prime() {
     this.updateMob();
     const here = this.getTurf();
@@ -296,7 +296,7 @@ export class ClusterbusterSegment extends Clusterbuster {
     this.active = true;
     const from = this.loc;
     for (let i = 1, steps = rand(1, 4); i <= steps; i++) if (from) stepAway(this, from);
-    this.addTimer(() => this.prime(), rand(15, 60));
+    this.addTimer(() => this.prime(), rand(15, 60) * 100);
   }
   override prime() {
     const loc = this.dropLocation();
@@ -316,12 +316,12 @@ function spawnPayload(spawnerType: string, loc: Atom, type: string, numspawned: 
   for (let loop = 1; loop <= numspawned; loop++) {
     if (spawnerType.startsWith("/obj/effect/payload_spawner/random_slime")) {
       const P = world.spawn(pick(subtypesOf("/obj/item/slime_extract")), spawner.loc!);
-      if (volatile) P.addTimer(() => activateSlime(P as Item), rand(15, 60));
+      if (volatile) P.addTimer(() => activateSlime(P as Item), rand(15, 60) * 100);
     } else {
       const P = world.spawn(type, spawner.loc!);
       if (P instanceof Grenade) {
         P.active = true;
-        P.addTimer(() => P.prime(), rand(15, 60));
+        P.addTimer(() => P.prime(), rand(15, 60) * 100);
       }
     }
     // The spawner steps away from its own location, which does nothing; kept as in the original
@@ -379,7 +379,7 @@ export class IedCasing extends Grenade {
     // A dud
     if (this.detTime < 0) {
       this.range = 1;
-      this.detTime = rand(30, 80);
+      this.detTime = rand(30, 80) * 100;
     } else this.range = pick([2, 2, 2, 3, 3, 3, 4]);
   }
   override attackSelf(user: Mob) {
@@ -440,6 +440,7 @@ const syndicateCrap = (): [AntagClass, string][] => [
 /** C-4: plant it on something, and after its timer it blows a hole there. The wires set it off when tampered with */
 export class C4 extends Grenade {
   override type = "/obj/item/grenade/c4";
+  /** Seconds, as the original */
   override detTime = 10;
   override displayTimer = false;
   target: Atom | null = null;
@@ -522,7 +523,7 @@ export class C4 extends Grenade {
     if (!flag) return;
     user.toChat(`<span class='notice'>You start planting ${e(this.name)}. The timer is set to ${this.detTime}...</span>`);
     void (async () => {
-      if (!(await user.doAfter(30, AM))) return;
+      if (!(await user.doAfter(3000, AM))) return;
       if (!user.isHolding(this) || !user.unequip(this)) return;
       this.target = AM;
       messageAdminsHtml(`${e(user.userkey ?? user.name)} planted ${e(this.name)} on ${e(AM.name)} at ${e(where(AM.getTurf()))} with ${this.detTime} second fuse`);
@@ -538,7 +539,7 @@ export class C4 extends Grenade {
       }
       if (this.plasticOverlay) AM.addOverlay(this.plasticOverlay);
       user.toChat(`<span class='notice'>You plant the bomb. Timer counting down from ${this.detTime}.</span>`);
-      this.addTimer(() => this.prime(), this.detTime * 10);
+      this.addTimer(() => this.prime(), this.detTime * 1000);
     })();
   }
   /** shout_syndicate_crap(): the last words of someone holding a C-4 over their head */

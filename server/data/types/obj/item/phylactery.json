@@ -9,7 +9,7 @@
    "lightColor": "#003300",
    "lonRange": 3,
    "resurrections": 0,
-   "respawnTime": 1800
+   "respawnTime": 180000
   },
   "parent": "/obj/item"
  }

@@ -125,7 +125,7 @@ export class MagneticController extends Machinery implements UIHost {
     super.initialize();
     this.usePower = IDLE_POWER_USE;
     if (this.path) this.filterPath();
-    this.addTimer(() => this.autolinkMagnets(), 1);
+    this.addTimer(() => this.autolinkMagnets(), 100);
   }
   autolinkMagnets() {
     if (this.autolink && !this.magnets.length) this.magnets = this.probe();
@@ -215,7 +215,7 @@ export class MagneticController extends Machinery implements UIHost {
       if (!["N", "S", "E", "W", "C", "R"].includes(next)) return void (this.looping = false);
       this.pathpos++;
       this.broadcast(next);
-      this.addTimer(step, this.speed === 10 ? 1 : 12 - this.speed);
+      this.addTimer(step, this.speed === 10 ? 100 : 12 - this.speed);
     };
     step();
   }

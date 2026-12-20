@@ -96,9 +96,9 @@ export class Megafauna extends HostileAnimal {
     if (!force && this.health > 0) return;
     super.dust(justAsh, dropItems, force);
   }
-  setRecoveryTime(ds: number) {
-    this.recoveryTime = world.time + ds;
-    this.rangedCooldown = world.time + ds;
+  setRecoveryTime(ms: number) {
+    this.recoveryTime = world.time + ms;
+    this.rangedCooldown = world.time + ms;
   }
   /** crusher_loot: dropped in place of the loot when crushers did most of the work */
   crusherLoot: unknown = null;
@@ -141,10 +141,10 @@ export class Megafauna extends HostileAnimal {
   alive() {
     return !this.destroyed && this.stat !== Stat.Dead;
   }
-  later(ds: number, fn: () => void) {
+  later(ms: number, fn: () => void) {
     this.addTimer(() => {
       if (this.alive()) fn();
-    }, ds);
+    }, ms);
   }
 }
 
@@ -171,7 +171,7 @@ registerType("/datum/action/innate/megafauna_attack", MegafaunaAttackAction);
 // ---- the colossus: a bullet hell. Sleeping carp users who'd deflect it all make it angry ----
 export class Colossus extends Megafauna {
   override type = "/mob/living/simple_animal/hostile/megafauna/colossus";
-  baseMoveDelay = 10;
+  baseMoveDelay = 1000;
   override initialize() {
     super.initialize();
     this.baseMoveDelay = this.moveToDelay;
@@ -181,13 +181,13 @@ export class Colossus extends Megafauna {
   }
   override openFire(t: Atom) {
     this.angerModifier = Math.max(0, Math.min(20, (this.maxHealth - this.health) / 50));
-    this.rangedCooldown = world.time + 120;
+    this.rangedCooldown = world.time + 12000;
     if (this.enrage(t)) {
       if (this.moveToDelay === this.baseMoveDelay) this.visibleMessage(`<span class='colossus'>"<b>You can't dodge.</b>"</span>`);
-      this.rangedCooldown = world.time + 30;
+      this.rangedCooldown = world.time + 3000;
       this.telegraph();
       this.dirShots([...ALL_DIRS]);
-      this.moveToDelay = 3;
+      this.moveToDelay = 300;
       return;
     }
     this.moveToDelay = this.baseMoveDelay;
@@ -201,7 +201,7 @@ export class Colossus extends Megafauna {
       const m = p.mob;
       if (m && m.z === this.z && Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) <= 10) {
         p.sendFx?.({ kind: "shake", duration: 400 });
-        flashColor(m, "#C80000", 1);
+        flashColor(m, "#C80000", 100);
       }
     }
     this.playSound("sound/magic/clockwork/narsie_attack.ogg", 200, true);
@@ -223,15 +223,15 @@ export class Colossus extends Megafauna {
     for (const d of dirs) this.shootProjectile(this.getTurf()?.getStep(d) ?? null);
   }
   alternatingDirShots() {
-    this.rangedCooldown = world.time + 40;
+    this.rangedCooldown = world.time + 4000;
     const diag = [5, 6, 9, 10], card = [1, 2, 4, 8];
-    [diag, card, diag, card].forEach((dirs, i) => this.later(i * 10, () => this.dirShots(dirs)));
+    [diag, card, diag, card].forEach((dirs, i) => this.later(i * 1000, () => this.dirShots(dirs)));
   }
   selectSpiralAttack() {
     this.telegraph();
     if (this.health < this.maxHealth / 3) {
       this.visibleMessage(`<span class='colossus'>"<b>Die.</b>"</span>`);
-      this.later(10, () => {
+      this.later(1000, () => {
         this.spiralShoot(false);
         this.spiralShoot(true);
       });
@@ -256,14 +256,14 @@ export class Colossus extends Megafauna {
     }
   }
   randomShots() {
-    this.rangedCooldown = world.time + 30;
+    this.rangedCooldown = world.time + 3000;
     this.playSound("sound/magic/clockwork/invoke_general.ogg", 300, true, 5);
     const here = this.getTurf();
     for (const t of world.turfsInRange(this, 12)) if (t !== here && prob(5)) this.shootProjectile(t);
   }
   /** A shotgun spread of six at the target */
   blast(t: Atom | null = this.target) {
-    this.rangedCooldown = world.time + 20;
+    this.rangedCooldown = world.time + 2000;
     const tt = t?.getTurf();
     if (!tt) return;
     this.playSound("sound/magic/clockwork/invoke_general.ogg", 200, true, 2);

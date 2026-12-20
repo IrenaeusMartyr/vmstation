@@ -39,8 +39,8 @@ import { CommsConsole } from "../machinery/comms";
 
 const ICON = "icons/mob/actions/actions_AI";
 /** DEFAULT_DOOMSDAY_TIMER: 450 seconds */
-const DEFAULT_DOOMSDAY_TIMER = 4500;
-const DOOMSDAY_ANNOUNCE_INTERVAL = 600;
+const DEFAULT_DOOMSDAY_TIMER = 450000;
+const DOOMSDAY_ANNOUNCE_INTERVAL = 60000;
 const e = escapeHtml;
 
 /** GLOB.blacklisted_malf_machines */
@@ -63,7 +63,7 @@ export abstract class MalfAction {
   initialUses = 1;
   /** Uses are spent on each activation */
   autoUseUses = true;
-  /** The time in deciseconds before any more modules can be used */
+  /** The time in milliseconds before any more modules can be used */
   cooldownPeriod = 0;
   active = false;
   constructor(public ownerAI: AI) {}
@@ -190,53 +190,53 @@ class NukeStationAction extends MalfAction {
     const gone = () => !owner || owner.destroyed;
     const sound = (f: string) => owner.client?.playSoundLocal({ file: f, volume: 50 });
     owner.toChat("<span class='small boldannounce'>run -o -a 'selfdestruct'</span>");
-    await sleep(5);
+    await sleep(500);
     if (gone()) return;
     owner.toChat("<span class='small boldannounce'>Running executable 'selfdestruct'...</span>");
-    await sleep(rand(10, 30));
+    await sleep(rand(10, 30) * 100);
     if (gone()) return;
     sound("sound/misc/bloblarm");
     owner.toChat("<span class='userdanger'>!!! UNAUTHORIZED SELF-DESTRUCT ACCESS !!!</span>");
     owner.toChat("<span class='boldannounce'>This is a class-3 security violation. This incident will be reported to Central Command.</span>");
     for (let i = 1; i <= 3; i++) {
-      await sleep(20);
+      await sleep(2000);
       if (gone()) return;
       owner.toChat(`<span class='boldannounce'>Sending security report to Central Command.....${rand(0, 9) + rand(20, 30) * i}%</span>`);
     }
-    await sleep(3);
+    await sleep(300);
     if (gone()) return;
     owner.toChat("<span class='small boldannounce'>auth 'akjv9c88asdf12nb' ******************</span>");
     sound("sound/items/timer");
-    await sleep(30);
+    await sleep(3000);
     if (gone()) return;
     owner.toChat("<span class='boldnotice'>Credentials accepted. Welcome, akjv9c88asdf12nb.</span>");
     sound("sound/misc/server-ready");
-    await sleep(5);
+    await sleep(500);
     if (gone()) return;
     owner.toChat("<span class='boldnotice'>Arm self-destruct device? (Y/N)</span>");
     sound("sound/misc/compiler-stage1");
-    await sleep(20);
+    await sleep(2000);
     if (gone()) return;
     owner.toChat("<span class='small boldannounce'>Y</span>");
-    await sleep(15);
+    await sleep(1500);
     if (gone()) return;
     owner.toChat("<span class='boldnotice'>Confirm arming of self-destruct device? (Y/N)</span>");
     sound("sound/misc/compiler-stage2");
-    await sleep(10);
+    await sleep(1000);
     if (gone()) return;
     owner.toChat("<span class='small boldannounce'>Y</span>");
-    await sleep(rand(15, 25));
+    await sleep(rand(15, 25) * 100);
     if (gone()) return;
     owner.toChat("<span class='boldnotice'>Please repeat password to confirm.</span>");
     sound("sound/misc/compiler-stage2");
-    await sleep(14);
+    await sleep(1400);
     if (gone()) return;
     owner.toChat("<span class='small boldannounce'>******************</span>");
-    await sleep(40);
+    await sleep(4000);
     if (gone()) return;
     owner.toChat("<span class='boldnotice'>Credentials accepted. Transmitting arming signal...</span>");
     sound("sound/misc/server-ready");
-    await sleep(30);
+    await sleep(3000);
     if (gone()) return;
     this.armDoomsday();
   }
@@ -290,7 +290,7 @@ export class DoomsdayDevice extends Machinery {
     world.events.emit("nukeThreat", this, true);
   }
   secondsRemaining() {
-    return Math.max(0, Math.floor((this.detonationTimer - world.time) / 10));
+    return Math.max(0, Math.floor((this.detonationTimer - world.time) / 1000));
   }
   override process() {
     const T = this.getTurf();
@@ -314,7 +314,7 @@ export class DoomsdayDevice extends Machinery {
   /** detonate(): everything organic on the station is torn atom from atom */
   async detonate() {
     soundToPlayingPlayers("sound/machines/alarm");
-    await sleep(100);
+    await sleep(10000);
     for (const L of [...world.mobs]) {
       if (!(L instanceof Living)) continue;
       const T = L.getTurf();
@@ -339,7 +339,7 @@ class LockdownAction extends MalfAction {
     for (const D of world.instancesOf(Door)) {
       if (world.level(D.z)?.trait !== "station") continue;
       D.hostileLockdown(owner);
-      D.addTimer(() => D.disableLockdown(), 900);
+      D.addTimer(() => D.disableLockdown(), 90000);
     }
     for (const C of world.instancesOf(CommsConsole)) {
       C.postStatus("alert", "lockdown");
@@ -347,7 +347,7 @@ class LockdownAction extends MalfAction {
     }
     minorAnnounce("Hostile runtime detected in door controllers. Isolation lockdown protocols are now in effect. Please remain calm.", "Network Alert:");
     owner.toChat("<span class='danger'>Lockdown initiated. Network reset in 90 seconds.</span>");
-    globalProc.addTimer(() => minorAnnounce("Automatic system reboot complete. Have a secure day.", "Network reset:"), 900);
+    globalProc.addTimer(() => minorAnnounce("Automatic system reboot complete. Have a secure day.", "Network reset:"), 90000);
   }
 }
 
@@ -357,7 +357,7 @@ class DestroyRcdsAction extends MalfAction {
   name = "Destroy RCDs";
   desc = "Detonate all non-cyborg RCDs on the station.";
   buttonIconState = "detonate_rcds";
-  override cooldownPeriod = 100;
+  override cooldownPeriod = 10000;
   override activate() {
     for (const I of [...world.atoms.values()]) {
       // Cyborg RCDs are spared
@@ -428,7 +428,7 @@ class OverloadMachineAction extends RangedMalfAction {
     playSoundLocal(user, null, "sparks", 50);
     this.adjustUses(-1);
     target.audibleMessage("<span class='userdanger'>You hear a loud electrical buzzing sound coming from the machine!</span>");
-    globalProc.addTimer(() => this.detonateMachine(target), 50);
+    globalProc.addTimer(() => this.detonateMachine(target), 5000);
     this.removeRanged("<span class='danger'>Overcharging machine...</span>");
     return true;
   }
@@ -469,7 +469,7 @@ class OverrideMachineAction extends RangedMalfAction {
     user.client?.playSoundLocal({ file: "sound/misc/interference", volume: 50 });
     this.adjustUses(-1);
     target.audibleMessage("<span class='userdanger'>You hear a loud electrical buzzing sound coming from the machine!</span>");
-    globalProc.addTimer(() => this.animateMachine(target), 50);
+    globalProc.addTimer(() => this.animateMachine(target), 5000);
     this.removeRanged("<span class='danger'>Sending override signal...</span>");
     return true;
   }
@@ -581,7 +581,7 @@ class ReactivateCamerasAction extends MalfAction {
   override uses = 30;
   override initialUses = 30;
   override autoUseUses = false;
-  override cooldownPeriod = 30;
+  override cooldownPeriod = 3000;
   override activate() {
     let fixed = 0;
     for (const C of cameranet.cameras) {

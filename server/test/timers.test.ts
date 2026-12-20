@@ -9,42 +9,42 @@ process.env.VMSTATION_ENV = "testing";
 
 test("timers", async () => {
   const { Datum, TimerFlag, deltimer, timeleft, globalProc } = await import("../src/engine/datum");
-  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 
   // A plain timer runs once, and returns no id to stop it by
   const a = new Datum();
   let runs = 0;
-  assert.equal(a.addTimer(() => runs++, 0.5), null);
+  assert.equal(a.addTimer(() => runs++, 50), null);
   await wait(80);
   assert.equal(runs, 1);
 
   // Unique: a second timer for the same key and wait is refused; the pending one's id comes back if stoppable
   const b = new Datum();
   let hits = 0;
-  const first = b.addTimer(() => hits++, 1, TimerFlag.Unique | TimerFlag.Stoppable, "ping");
+  const first = b.addTimer(() => hits++, 100, TimerFlag.Unique | TimerFlag.Stoppable, "ping");
   assert.ok(first);
-  assert.equal(b.addTimer(() => hits++, 1, TimerFlag.Unique | TimerFlag.Stoppable, "ping"), first);
+  assert.equal(b.addTimer(() => hits++, 100, TimerFlag.Unique | TimerFlag.Stoppable, "ping"), first);
   // A different wait is a different timer, unless the wait is left out of the hash
-  assert.notEqual(b.addTimer(() => hits++, 2, TimerFlag.Unique | TimerFlag.Stoppable, "ping"), first);
-  assert.equal(b.addTimer(() => hits++, 3, TimerFlag.Unique | TimerFlag.NoHashWait, "pong"), null);
-  assert.equal(b.addTimer(() => hits += 10, 1, TimerFlag.Unique | TimerFlag.NoHashWait, "pong"), null);
+  assert.notEqual(b.addTimer(() => hits++, 200, TimerFlag.Unique | TimerFlag.Stoppable, "ping"), first);
+  assert.equal(b.addTimer(() => hits++, 300, TimerFlag.Unique | TimerFlag.NoHashWait, "pong"), null);
+  assert.equal(b.addTimer(() => hits += 10, 100, TimerFlag.Unique | TimerFlag.NoHashWait, "pong"), null);
   await wait(400);
   assert.equal(hits, 3, "ping at 1, ping at 2, pong once");
 
   // Override: the new timer replaces the pending one
   const c = new Datum();
   const seen: string[] = [];
-  c.addTimer(() => seen.push("old"), 1, TimerFlag.Unique | TimerFlag.Override, "say");
-  c.addTimer(() => seen.push("new"), 1, TimerFlag.Unique | TimerFlag.Override, "say");
+  c.addTimer(() => seen.push("old"), 100, TimerFlag.Unique | TimerFlag.Override, "say");
+  c.addTimer(() => seen.push("new"), 100, TimerFlag.Unique | TimerFlag.Override, "say");
   await wait(200);
   assert.deepEqual(seen, ["new"]);
 
   // Stoppable: deltimer() stops it, timeleft() counts down
   const d = new Datum();
   let stopped = 0;
-  const id = d.addTimer(() => stopped++, 50, TimerFlag.Stoppable);
+  const id = d.addTimer(() => stopped++, 5000, TimerFlag.Stoppable);
   const left = timeleft(id);
-  assert.ok(left !== null && left > 45 && left <= 50, `timeleft ${left}`);
+  assert.ok(left !== null && left > 4500 && left <= 5000, `timeleft ${left}`);
   assert.equal(deltimer(id), true);
   assert.equal(deltimer(id), false, "already gone");
   assert.equal(timeleft(id), null);
@@ -52,7 +52,7 @@ test("timers", async () => {
   // Loop: again every wait until deleted
   const e = new Datum();
   let loops = 0;
-  const loop = e.addTimer(() => loops++, 0.5, TimerFlag.Loop | TimerFlag.Stoppable);
+  const loop = e.addTimer(() => loops++, 50, TimerFlag.Loop | TimerFlag.Stoppable);
   await wait(230);
   deltimer(loop);
   const counted = loops;
@@ -63,14 +63,14 @@ test("timers", async () => {
   // Deleting the owner stops its timers; a global timer belongs to nothing
   const f = new Datum();
   let ran = 0;
-  f.addTimer(() => ran++, 0.5);
-  globalProc.addTimer(() => ran += 10, 0.5);
+  f.addTimer(() => ran++, 50);
+  globalProc.addTimer(() => ran += 10, 50);
   f.qdel();
   await wait(100);
   assert.equal(ran, 10);
 
   // A unique timer has to say what it is
-  assert.throws(() => new Datum().addTimer(() => {}, 1, TimerFlag.Unique));
+  assert.throws(() => new Datum().addTimer(() => {}, 100, TimerFlag.Unique));
 
   // The looping sound: start, the mid sounds on a loop, the end sound on stop
   const { bootGame } = await import("../src/game/index");

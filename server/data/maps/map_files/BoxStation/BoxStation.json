@@ -14195,7 +14195,7 @@
       {"type": "/area/hydroponics"}
     ],
     "aUk": [
-      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"sloganDelay": 700}},
+      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"sloganDelay": 70000}},
       {"type": "/turf/open/floor/plasteel"},
       {"type": "/area/hydroponics"}
     ],

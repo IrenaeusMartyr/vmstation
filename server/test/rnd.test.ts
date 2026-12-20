@@ -58,7 +58,7 @@ test("R&D: techweb, console, lathes, analyzer, wires, servers, mech fabricator",
   assert.ok(SSresearch.servers.has(server));
   assert.equal(server.mine(), 2, "the turf's own temperature: no penalty");
   SSresearch.roundRunning = true;
-  SSresearch.lastIncome = world.time - 10;
+  SSresearch.lastIncome = world.time - 1000;
   const p0 = points();
   SSresearch.fire();
   assert.ok(Math.abs(points() - p0 - 54.3) < 0.01, "a second's income");

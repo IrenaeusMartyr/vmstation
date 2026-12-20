@@ -184,7 +184,7 @@ export class SpeedyRevolutionMode extends RevolutionMode {
   private nukesArmed = false;
 
   override preSetup(): boolean {
-    this.endtime = world.time + 20 * 60 * 10;
+    this.endtime = world.time + 20 * 60 * 1000;
     return super.preSetup();
   }
 

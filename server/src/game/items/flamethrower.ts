@@ -204,7 +204,7 @@ export class Flamethrower extends Item {
       if (!previousturf || T === previousturf) continue;
       if (!getAtmosAdjacentTurfs(previousturf, true).includes(T)) break;
       this.defaultIgnite(T);
-      await sleep(1);
+      await sleep(100);
       previousturf = T;
     }
     this.operating = false;

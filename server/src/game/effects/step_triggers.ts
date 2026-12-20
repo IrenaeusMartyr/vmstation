@@ -17,8 +17,8 @@ import { playSoundLocal } from "../../engine/sound";
 import { rand } from "../util";
 
 /** sleep(): a world-clock wait that outlives the trigger being deleted */
-function sleep(ds: number): Promise<void> {
-  return new Promise((resolve) => globalProc.addTimer(resolve, ds));
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => globalProc.addTimer(resolve, ms));
 }
 
 /** /obj/effect/step_trigger */
@@ -54,7 +54,7 @@ export class StepTriggerMessage extends StepTrigger {
   }
 }
 
-/** Tosses things in a direction, a tile every `speed` deciseconds, until it has gone `tiles` or reaches a stopper */
+/** Tosses things in a direction, a tile every `speed` milliseconds, until it has gone `tiles` or reaches a stopper */
 export class StepTriggerThrower extends StepTrigger {
   override type = "/obj/effect/step_trigger/thrower";
   direction = SOUTH;
@@ -63,7 +63,7 @@ export class StepTriggerThrower extends StepTrigger {
   /** Mobs can't move while they're being flung */
   immobilize = 1;
   /** Delay between steps */
-  speed = 1;
+  speed = 100;
   /** The thing faces the way it's flung */
   facedir = 0;
   /** Only teleporters stop it */

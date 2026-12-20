@@ -45,7 +45,7 @@ export function lowPressure(t: Turf | null): boolean {
 // ---- the accelerator ----
 export class KineticAccelerator extends EnergyGun {
   override type = "/obj/item/gun/energy/kinetic_accelerator";
-  overheatTime = 16;
+  overheatTime = 1600;
   holdsCharge = false;
   uniqueFrequency = false;
   overheat = false;
@@ -105,7 +105,7 @@ export class KineticAccelerator extends EnergyGun {
   override dropped(user: Mob) {
     super.dropped(user);
     // Put it on a delay because moving item from slot to hand calls dropped().
-    if (!this.destroyed && !this.holdsCharge) this.addTimer(() => this.emptyIfNotHeld(), 2);
+    if (!this.destroyed && !this.holdsCharge) this.addTimer(() => this.emptyIfNotHeld(), 200);
   }
   emptyIfNotHeld() {
     if (!(this.loc instanceof Mob)) this.empty();
@@ -367,7 +367,7 @@ export class ResonatorBlastModkit extends Modkit {
       r.burst();
       return;
     }
-    ResonanceField.create(t, (k.firer instanceof Mob ? k.firer : null), null, 30);
+    ResonanceField.create(t, (k.firer instanceof Mob ? k.firer : null), null, 3000);
   }
 }
 
@@ -397,7 +397,7 @@ export class BountyModkit extends Modkit {
 }
 defineStatus({
   id: "syphon_mark",
-  duration: 50,
+  duration: 5000,
   statusType: "multiple",
   apply(s, reward) {
     if (s.owner.stat === Stat.Dead) return false;
@@ -468,13 +468,13 @@ export class TracerModkit extends Modkit {
 // ---- the resonator ----
 export class Resonator extends Item {
   override type = "/obj/item/resonator";
-  burstTime = 30;
+  burstTime = 3000;
   fieldlimit = 4;
   quickBurstMod = 0.8;
   fieldList = new Set<ResonanceField>();
   override attackSelf(user: Mob) {
-    this.burstTime = this.burstTime === 50 ? 30 : 50;
-    user.toChat(`<span class='info'>You set the resonator's fields to detonate after ${this.burstTime / 10} seconds.</span>`);
+    this.burstTime = this.burstTime === 5000 ? 3000 : 5000;
+    user.toChat(`<span class='info'>You set the resonator's fields to detonate after ${this.burstTime / 1000} seconds.</span>`);
   }
   /** CreateResonance(): a new field, or burst the one that's there early */
   createResonance(target: Atom, user: Mob) {
@@ -488,7 +488,7 @@ export class Resonator extends Item {
     }
     if (this.fieldList.size >= this.fieldlimit) return;
     ResonanceField.create(t, user, this, this.burstTime);
-    user.changeNextMove(8);
+    user.changeNextMove(800);
   }
   override preAttack(target: Atom, user: Mob) {
     if (target === (this as Atom) || target.loc === user) return false;

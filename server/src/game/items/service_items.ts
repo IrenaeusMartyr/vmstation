@@ -38,30 +38,30 @@ export class SodaCan extends Drink {
   }
   /** suicide_act(): one big sip, some old-timer's talk, and the young die of it */
   override async suicideAct(H: Mob): Promise<SuicideDamage> {
-    const wait = (ds: number) => new Promise<void>((r) => H.addTimer(r, ds));
+    const wait = (ms: number) => new Promise<void>((r) => H.addTimer(r, ms));
     if (!this.reagents.total) {
       H.visibleMessage(`<span class='warning'>${e(H.name)} is trying to take a big sip from ${e(this.name)}... The can is empty!</span>`);
       return SuicideDamage.Shame;
     }
     if (!this.isDrainable()) {
       this.openSoda(null);
-      await wait(10);
+      await wait(1000);
     }
     H.visibleMessage(`<span class='suicide'>${e(H.name)} takes a big sip from ${e(this.name)}! It looks like ${pTheyre(H)} trying to commit suicide!</span>`);
     H.playSound("sound/items/drink.ogg", 80, true);
     // A big sip
     if (H instanceof Human) this.reagents.transferTo(H.reagents, this.reagents.total);
-    await wait(5);
+    await wait(500);
     H.say(pick(["Now, Outbomb Cuban Pete, THAT was a game.", "All these new fangled arcade games are too slow. I prefer the classics.", "They don't make 'em like Orion Trail anymore.", "You know what they say. Worst day of spess carp fishing is better than the best day at work.", "They don't make 'em like good old fashioned singularity engines anymore."]));
     if (H instanceof Human && H.age >= 30) {
-      H.stun(50);
-      await wait(50);
+      H.stun(5000);
+      await wait(5000);
       H.playSound("sound/items/drink.ogg", 80, true);
       H.say(pick(["Another day, another dollar.", "I wonder if I should hold?", "Diversifying is for young'ns.", "Yeap, times were good back then."]));
       return SuicideDamage.ManualNonlethal;
     }
     // Dramatic pause
-    await wait(20);
+    await wait(2000);
     return SuicideDamage.Tox;
   }
   override async attack(target: Mob, user: Mob) {
@@ -106,7 +106,7 @@ export class CreamPie extends Snack {
     if (t) world.spawn("/obj/effect/decal/cleanable/food/pie_smudge", t);
     if (this.reagents?.total) this.reagents.reaction(hit, ReagentMethod.Touch);
     if (hit instanceof Human) {
-      if (this.stunning) hit.paralyze(20);
+      if (this.stunning) hit.paralyze(2000);
       hit.eyeBlurry = Math.max(hit.eyeBlurry, 1);
       hit.visibleMessage(`<span class='warning'>${e(hit.name)} is creamed by ${e(this.name)}!</span>`, `<span class='userdanger'>You've been creamed by ${e(this.name)}!</span>`);
       hit.playSound("desceration", 50, true);

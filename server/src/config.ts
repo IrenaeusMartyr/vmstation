@@ -113,11 +113,12 @@ export interface AppSettings {
     useAccountAgeForJobs: boolean;
     /** NOTIFY_NEW_PLAYER_AGE: admins are told of players newer than this many days; -1 not even of first connections */
     notifyNewPlayerAge: number;
-    /** SHUTTLE_REFUEL_DELAY: how long into the round before the shuttle can be called */
+    /** SHUTTLE_REFUEL_DELAY: how long into the round before the shuttle can be called, in milliseconds */
     shuttleRefuelDelay: number;
     /** ID_CONSOLE_JOBSLOT_DELAY: seconds an ID console waits between opening or closing job slots */
     idConsoleJobslotDelay: number;
-    /** ARRIVALS_SHUTTLE_DOCK_WINDOW: from a late joiner spawning aboard the arrivals shuttle to it docking (at least 30) */
+    /** ARRIVALS_SHUTTLE_DOCK_WINDOW: from a late joiner spawning aboard the arrivals shuttle to it docking, in milliseconds
+     *  (at least 3000) */
     arrivalsShuttleDockWindow: number;
     /** ARRIVALS_SHUTTLE_REQUIRE_UNDOCKED: late joiners wait for the arrivals shuttle to be in flight */
     arrivalsShuttleRequireUndocked: boolean;
@@ -201,7 +202,7 @@ export interface AppSettings {
     allowVoteRestart: boolean;
     allowVoteMode: boolean;
     allowVoteMap: boolean;
-    /** VOTE_DELAY / VOTE_PERIOD, in deciseconds: the wait between votes, and how long one runs */
+    /** VOTE_DELAY / VOTE_PERIOD, in milliseconds: the wait between votes, and how long one runs */
     voteDelay: number;
     votePeriod: number;
     /** NO_DEAD_VOTE: the dead can't vote. DEFAULT_NO_VOTE: non-voters aren't counted for the default option */
@@ -357,9 +358,9 @@ export function loadSettings(): AppSettings {
       useAgeRestrictionForJobs: bool("USE_AGE_RESTRICTION_FOR_JOBS", false),
       useAccountAgeForJobs: bool("USE_ACCOUNT_AGE_FOR_JOBS", false),
       notifyNewPlayerAge: num("NOTIFY_NEW_PLAYER_AGE", 0),
-      shuttleRefuelDelay: num("SHUTTLE_REFUEL_DELAY", 12000),
+      shuttleRefuelDelay: num("SHUTTLE_REFUEL_DELAY", 1_200_000),
       idConsoleJobslotDelay: Math.max(0, num("ID_CONSOLE_JOBSLOT_DELAY", 30)),
-      arrivalsShuttleDockWindow: Math.max(30, num("ARRIVALS_SHUTTLE_DOCK_WINDOW", 55)),
+      arrivalsShuttleDockWindow: Math.max(3000, num("ARRIVALS_SHUTTLE_DOCK_WINDOW", 5500)),
       arrivalsShuttleRequireUndocked: bool("ARRIVALS_SHUTTLE_REQUIRE_UNDOCKED", false),
       arrivalsShuttleRequireSafeLatejoin: bool("ARRIVALS_SHUTTLE_REQUIRE_SAFE_LATEJOIN", false),
       emergencyShuttleAutocallThreshold: num("EMERGENCY_SHUTTLE_AUTOCALL_THRESHOLD", 0),
@@ -430,8 +431,8 @@ export function loadSettings(): AppSettings {
       allowVoteRestart: bool("ALLOW_VOTE_RESTART", true),
       allowVoteMode: bool("ALLOW_VOTE_MODE", true),
       allowVoteMap: bool("ALLOW_VOTE_MAP", true),
-      voteDelay: num("VOTE_DELAY", 6000),
-      votePeriod: num("VOTE_PERIOD", 600),
+      voteDelay: num("VOTE_DELAY", 600_000),
+      votePeriod: num("VOTE_PERIOD", 60_000),
       noDeadVote: bool("NO_DEAD_VOTE", false),
       defaultNoVote: bool("DEFAULT_NO_VOTE", false),
       maprotation: bool("MAPROTATION", true),

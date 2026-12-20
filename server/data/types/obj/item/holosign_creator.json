@@ -41,7 +41,7 @@
   "vars": {
    "name": "Energy Barrier Projector",
    "desc": "A holographic projector that creates fragile energy fields.",
-   "creationTime": 15,
+   "creationTime": 1500,
    "maxSigns": 9,
    "holosignType": {
     "$type": "/obj/structure/holosign/barrier/cyborg"
@@ -58,7 +58,7 @@
    "holosignType": {
     "$type": "/obj/structure/holosign/barrier/engineering"
    },
-   "creationTime": 30,
+   "creationTime": 3000,
    "maxSigns": 6
   },
   "parent": "/obj/item/holosign_creator"
@@ -70,7 +70,7 @@
    "holosignType": {
     "$type": "/obj/structure/holosign/barrier/wetsign"
    },
-   "creationTime": 20,
+   "creationTime": 2000,
    "maxSigns": 12
   },
   "parent": "/obj/item/holosign_creator"
@@ -83,7 +83,7 @@
    "holosignType": {
     "$type": "/obj/structure/holosign/barrier/medical"
    },
-   "creationTime": 30,
+   "creationTime": 3000,
    "maxSigns": 3
   },
   "parent": "/obj/item/holosign_creator"
@@ -96,7 +96,7 @@
    "holosignType": {
     "$type": "/obj/structure/holosign/barrier"
    },
-   "creationTime": 30,
+   "creationTime": 3000,
    "maxSigns": 6
   },
   "parent": "/obj/item/holosign_creator"

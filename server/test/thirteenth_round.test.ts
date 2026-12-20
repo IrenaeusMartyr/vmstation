@@ -192,7 +192,7 @@ describe("thirteenth round", () => {
     SSticker.phase = "playing";
     const spot = world.spawn("/obj/effect/mob_spawn/human/corpse/damaged/legioninfested", at(20, 20));
     assert.ok(spot instanceof LegionCorpse);
-    await passTime(3);
+    await passTime(300);
     const bodies = [...world.mobs].filter((m: any) => !before.has(m)) as any[];
     assert.equal(bodies.length, 1);
     // one in ten was a golem, who needs no clothes

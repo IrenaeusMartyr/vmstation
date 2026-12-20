@@ -65,7 +65,7 @@ class BluespaceProphet extends BrainTrauma {
   override onLife() {
     const o = this.owner!;
     if (world.time <= this.nextPortal) return;
-    this.nextPortal = world.time + 100;
+    this.nextPortal = world.time + 10000;
     const possible: Turf[] = [];
     for (const T of world.turfsInRange(o, 8)) {
       if (T.density) continue;
@@ -135,7 +135,7 @@ class DeathWhispers extends BrainTrauma {
   private whispering() {
     this.owner!.traits.add(Trait.SixthSense, TRAUMA_TRAIT);
     this.active = true;
-    this.addTimer(() => this.ceaseWhispering(), rand(50, 300));
+    this.addTimer(() => this.ceaseWhispering(), rand(50, 300) * 100);
   }
   private ceaseWhispering() {
     this.owner!.traits.delete(Trait.SixthSense, TRAUMA_TRAIT);
@@ -157,12 +157,12 @@ class ExistentialCrisis extends BrainTrauma {
   private fadeOut() {
     if (this.veil) return;
     const o = this.owner!;
-    const duration = rand(50, 450);
+    const duration = rand(50, 450) * 100;
     this.veil = world.spawn<Movable>("/obj/effect/abstract/sync_holder/veil", o.dropLocation());
     o.toChat(`<span class='warning'>${pick(["You stop thinking for a moment. Therefore you are not.", "To be or not to be...", "Why exist?", "You stop keeping it real.", "Your grip on existence slips.", "Do you even exist?", "You simply fade away."])}</span>`);
     o.forceMove(this.veil);
     secludedLocation(o);
-    this.nextCrisis = world.time + 600;
+    this.nextCrisis = world.time + 60000;
     this.addTimer(() => this.fadeIn(), duration);
   }
   private fadeIn() {
@@ -170,7 +170,7 @@ class ExistentialCrisis extends BrainTrauma {
     this.veil?.qdel();
     this.veil = null;
     this.owner!.toChat("<span class='notice'>You fade back into reality.</span>");
-    this.nextCrisis = world.time + 600;
+    this.nextCrisis = world.time + 60000;
   }
 }
 
@@ -280,7 +280,7 @@ export class ImaginaryFriend extends Mob {
     if (world.time < this.friendMoveDelay) return;
     if (getDist(this, this.owner) > 9) {
       this.recall();
-      this.friendMoveDelay = world.time + 10;
+      this.friendMoveDelay = world.time + 1000;
       return;
     }
     const T = this.getTurf();
@@ -288,7 +288,7 @@ export class ImaginaryFriend extends Mob {
     const [dx, dy] = dirOffset(dir);
     const dest = world.turfAt(T.x + dx, T.y + dy, T.z);
     if (dest) this.friendMove(dest);
-    this.friendMoveDelay = world.time + 1;
+    this.friendMoveDelay = world.time + 100;
   }
 
   /** forceMove(): straight there, facing the way it went */
@@ -367,7 +367,7 @@ export class ImaginaryFriendTrauma extends BrainTrauma {
       return;
     }
     // A reroll is queued every tick the friend is away, as in the original
-    if (!this.friend.client && this.friendInitialized) this.addTimer(() => this.rerollFriend(), 600);
+    if (!this.friend.client && this.friendInitialized) this.addTimer(() => this.rerollFriend(), 60000);
   }
 
   /** The friend goes down with the ship */
@@ -406,7 +406,7 @@ export class ImaginaryFriendTrauma extends BrainTrauma {
 
   protected async getGhost() {
     const friend = this.friend!;
-    const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s imaginary friend?`, "pAI", 75, friend, "imaginary_friend");
+    const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s imaginary friend?`, "pAI", 7500, friend, "imaginary_friend");
     if (this.destroyed) return;
     if (candidates.length) {
       setUserkey(this.friend!, pick(candidates).userkey);
@@ -467,7 +467,7 @@ class SplitPersonalityTrauma extends BrainTrauma {
   protected async getGhost() {
     const owner = this.owner!;
     const seat = this.strangerBackseat!;
-    const candidates = await pollCandidatesForMob(`Do you want to play as ${owner.name}'s split personality?`, "pAI", 75, seat, "split_personality");
+    const candidates = await pollCandidatesForMob(`Do you want to play as ${owner.name}'s split personality?`, "pAI", 7500, seat, "split_personality");
     if (this.destroyed) return;
     if (candidates.length) {
       setUserkey(seat, pick(candidates).userkey);
@@ -545,7 +545,7 @@ class BrainwashingTrauma extends SplitPersonalityTrauma {
   }
   protected override async getGhost() {
     const seat = this.strangerBackseat!;
-    const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s brainwashed mind?`, null, 75, seat);
+    const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s brainwashed mind?`, null, 7500, seat);
     if (this.destroyed) return;
     if (candidates.length) setUserkey(seat, pick(candidates).userkey);
     else this.qdel();
@@ -557,7 +557,7 @@ class BrainwashingTrauma extends SplitPersonalityTrauma {
     if (o.hasTrait(Trait.Deaf) || o === hearing.speaker) return;
     if (!hearing.message.toLowerCase().includes(this.codeword.toLowerCase())) return;
     this.heardCodeword = true;
-    this.addTimer(() => this.switchPersonalities(), 10);
+    this.addTimer(() => this.switchPersonalities(), 1000);
   }
   private heardCodeword = false;
   /** replacetext(message, codeword, "<span class='warning'>[codeword]</span>") */

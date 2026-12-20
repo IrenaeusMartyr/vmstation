@@ -41,15 +41,15 @@ export class Gland extends Heart {
   override type = "/obj/item/organ/heart/gland";
   isGland = true;
   trueName = "baseline placebo referencer";
-  cooldownLow = 300;
-  cooldownHigh = 300;
+  cooldownLow = 30000;
+  cooldownHigh = 30000;
   nextActivation = 0;
   /** -1 for infinite */
   uses = 0;
   humanOnly = false;
   active = false;
   mindControlUses = 1;
-  mindControlDuration = 1800;
+  mindControlDuration = 180000;
   activeMindControl = false;
 
   override initialize() {
@@ -220,7 +220,7 @@ class ElectricGland extends Gland {
     if (!o) return;
     o.visibleMessage(`<span class='danger'>${e(o.name)}'s skin starts emitting electric arcs!</span>`, "<span class='warning'>You feel electric energy building up inside you!</span>");
     o.getTurf()?.playSound("sparks", 100, true, -1);
-    this.addTimer(() => this.zap(), rand(30, 100));
+    this.addTimer(() => this.zap(), rand(30, 100) * 100);
   }
   zap() {
     const o = this.owner;
@@ -304,7 +304,7 @@ class HealGland extends Gland {
       eyes.remove(o);
       eyes.forceMove(o.getTurf());
     } else o.toChat("<span class='warning'>You feel a weird rumble behind your eye sockets...</span>");
-    this.addTimer(() => this.finishReplaceEyes(), rand(100, 200));
+    this.addTimer(() => this.finishReplaceEyes(), rand(100, 200) * 100);
   }
   finishReplaceEyes() {
     const o = this.owner;
@@ -319,7 +319,7 @@ class HealGland extends Gland {
       o.playSound(pick(["sound/misc/desceration-01.ogg", "sound/misc/desceration-02.ogg", "sound/misc/desceration-01.ogg"]), 50, true, -1);
       limb.dropLimb();
     } else o.toChat(`<span class='warning'>You feel a weird tingle in your ${parseZone(zone)}... even if you don't have one.</span>`);
-    this.addTimer(() => this.finishReplaceLimb(zone), rand(150, 300));
+    this.addTimer(() => this.finishReplaceLimb(zone), rand(150, 300) * 100);
   }
   finishReplaceLimb(zone: string) {
     const o = this.owner;
@@ -338,7 +338,7 @@ class HealGland extends Gland {
     if (!(o instanceof Human)) return;
     let keepGoing = false;
     this.bloodVomit(o, 3, false);
-    o.stun(15);
+    o.stun(1500);
     o.adjustToxLoss(-15, true);
     o.bloodVolume = Math.min(BLOOD_VOLUME_NORMAL, o.bloodVolume + 20);
     if (o.bloodVolume < BLOOD_VOLUME_NORMAL) keepGoing = true;
@@ -348,7 +348,7 @@ class HealGland extends Gland {
       o.reagents.remove(R.type, 4);
       if (o.reagents.has(R.type)) keepGoing = true;
     }
-    if (keepGoing) this.addTimer(() => this.keepReplacingBlood(), 30);
+    if (keepGoing) this.addTimer(() => this.keepReplacingBlood(), 3000);
   }
   replaceChest(chest: NonNullable<ReturnType<typeof getBodypart>>) {
     const o = this.owner as Human;
@@ -390,7 +390,7 @@ class MindshockGland extends Gland {
       switch (pick([1, 3])) {
         case 1:
           H.toChat("<span class='userdanger'>You hear a loud buzz in your head, silencing your thoughts!</span>");
-          H.stun(50);
+          H.stun(5000);
           break;
         case 2:
           H.toChat("<span class='warning'>You hear an annoying buzz in your head.</span>");
@@ -439,8 +439,8 @@ class PlasmaGland extends Gland {
     const o = this.owner;
     if (!o) return;
     o.toChat("<span class='warning'>You feel bloated.</span>");
-    this.addTimer(() => o.toChat("<span class='userdanger'>A massive stomachache overcomes you.</span>"), 150);
-    this.addTimer(() => this.vomitPlasma(), 200);
+    this.addTimer(() => o.toChat("<span class='userdanger'>A massive stomachache overcomes you.</span>"), 15000);
+    this.addTimer(() => this.vomitPlasma(), 20000);
   }
   vomitPlasma() {
     const o = this.owner;
@@ -461,7 +461,7 @@ class QuantumGland extends Gland {
     for (const M of world.mobsInView(o, 7)) {
       if (!(M instanceof Carbon) || M === o) continue;
       this.entangledMob = M;
-      this.addTimer(() => this.quantumSwap(), rand(600, 2400));
+      this.addTimer(() => this.quantumSwap(), rand(600, 2400) * 100);
       return;
     }
   }

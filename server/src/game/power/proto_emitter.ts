@@ -121,7 +121,7 @@ export class TurretControl extends Item {
     if (E.charge >= 10 && world.time > this.delay) {
       E.charge -= 10;
       E.fireBeam(user);
-      this.delay = world.time + 10;
+      this.delay = world.time + 1000;
     } else if (E.charge < 10) this.playSound("sound/machines/buzz-sigh.ogg", 50, true);
   }
 }

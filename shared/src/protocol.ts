@@ -318,13 +318,13 @@ export interface HudPacket {
   screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean; angle?: number; dir?: number }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
   /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
-  /** cooldown: while it recharges, the deciseconds of it left and in all, for the button's tint to drain upwards */
+  /** cooldown: while it recharges, the milliseconds of it left and in all, for the button's tint to drain upwards */
   actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; loc?: string; maptext?: string; cooldown?: { left: number; total: number } }[];
   /** hide_actions_toggle: where it sits, and whether the buttons are hidden (it shows "show" then); null off the screen */
   actionToggle?: { loc: string; hidden: boolean } | null;
   /** The fullscreen overlays (mob.screens), each drawn over the view in layer order. tiled: screen_loc WEST,SOUTH to
    *  EAST,NORTH rather than one image stretched over the view. fade: being cleared, alpha to 0 over this many
-   *  deciseconds */
+   *  milliseconds */
   fullscreens?: { category: string; icon: string; state: string; layer: number; tiled: boolean; alpha?: number; color?: string; fade?: number }[];
   /** eye_blurry, the strength of the blur over the game world (the plane masters' filter) */
   eyeBlur?: number;
@@ -591,7 +591,7 @@ export interface RunechatPacket {
   /** The span's colour, or null where the speaker's name made no colour */
   color: string | null;
   classes: string[];
-  /** In deciseconds */
+  /** In milliseconds */
   lifespan: number;
 }
 

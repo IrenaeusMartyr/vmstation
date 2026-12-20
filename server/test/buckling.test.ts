@@ -101,7 +101,7 @@ test("buckling", async (t) => {
   await t.test("animals never lie down", () => {
     const cow = spawn("/mob/living/simple_animal/cow", 18, 5);
     const turn = cow.turn;
-    cow.knockdown(50);
+    cow.knockdown(5000);
     cow.updateMobility();
     assert.equal(cow.lying, 0);
     assert.equal(cow.turn, turn);

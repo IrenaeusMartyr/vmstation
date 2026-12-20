@@ -54,7 +54,7 @@ test("shuttle ports", async () => {
   assert.equal(throws.length, 1, "THROW 2: the loose item flung");
   assert.ok(throws[0][0] === 2 || throws[0][0] === 3, "range 2 give or take a tenth, rounded up");
   assert.equal(throws[0][1], throws[0][0] / 5);
-  labor.movementForce = { KNOCKDOWN: 3, THROW: 0 };
+  labor.movementForce = { KNOCKDOWN: 300, THROW: 0 };
   assert.equal(labor.mode, ShuttleMode.Idle);
   assert.equal(SSshuttle.moveShuttle("nosuch", "laborcamp_home", true), 1);
 

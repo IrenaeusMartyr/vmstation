@@ -30,7 +30,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 class VoteSubsystem extends Subsystem {
   override name = "vote";
-  override wait = 10;
+  override wait = 1000;
   initiator: string | null = null;
   startedTime: number | null = null;
   timeRemaining = 0;
@@ -47,7 +47,7 @@ class VoteSubsystem extends Subsystem {
 
   override fire() {
     if (!this.mode) return;
-    this.timeRemaining = Math.floor(((this.startedTime ?? 0) + settings.game.votePeriod - world.time) / 10);
+    this.timeRemaining = Math.floor(((this.startedTime ?? 0) + settings.game.votePeriod - world.time) / 1000);
     if (this.timeRemaining < 0) {
       this.result();
       for (const C of this.voting) C.closeWindow("vote");
@@ -214,7 +214,7 @@ class VoteSubsystem extends Subsystem {
     log(LogCategory.Vote, text);
     const vp = settings.game.votePeriod;
     world.broadcast(`\n<font color='purple'><b>${text}</b>\nType <b>vote</b> or click <a href='#' data-action='ui' data-ui='vote' data-act='open'>here</a> to place your votes.\nYou have ${displayTimeText(vp)} to vote.</font>`);
-    this.timeRemaining = Math.floor(vp / 10);
+    this.timeRemaining = Math.floor(vp / 1000);
     for (const C of world.players) {
       if (!C.connected || !C.mob) continue;
       C.mob.addAction({ id: "vote", name: this.question ? `Vote: ${this.question}` : "Vote!", icon: "icons/mob/actions", state: "vote", use: () => this.triggerAction(C) });

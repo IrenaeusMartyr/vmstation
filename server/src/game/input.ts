@@ -115,8 +115,8 @@ export const prompts = {
   /** alert(): a question with a few buttons; null if dismissed */
   alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons, { title, message: prompt }),
   /** askuser(): a question in a window of its own, beside whatever else is being asked; the button pressed, or null if
-   * it was closed or the time (in deciseconds) ran out */
-  askuser: (user: Asked, message: string, title: string, buttons: string[], timeout = 6000): Promise<string | null> => {
+   * it was closed or the time (in milliseconds) ran out */
+  askuser: (user: Asked, message: string, title: string, buttons: string[], timeout = 600000): Promise<string | null> => {
     const p = clientOf(user);
     if (!p) return Promise.resolve(null);
     const key = `askuser:${++pickerCount}`;

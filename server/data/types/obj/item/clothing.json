@@ -365,8 +365,8 @@
    "desc": "Protects your hearing from loud noises, and quiet ones as well.",
    "iconState": "earmuffs",
    "itemState": "earmuffs",
-   "stripDelay": 15,
-   "equipDelayOther": 25,
+   "stripDelay": 1500,
+   "equipDelayOther": 2500,
    "resistanceFlags": 4,
    "customPrice": 40
   },
@@ -397,8 +397,8 @@
    "wClass": 2,
    "flagsCover": 1,
    "slotFlags": 8,
-   "stripDelay": 20,
-   "equipDelayOther": 25,
+   "stripDelay": 2000,
+   "equipDelayOther": 2500,
    "resistanceFlags": 0,
    "materials": {
     "/datum/material/glass": 250
@@ -731,7 +731,7 @@
    "flashProtect": 1,
    "active": false,
    "recharging": false,
-   "rechargeCooldown": 300,
+   "rechargeCooldown": 30000,
    "actionsTypes": [
     {
      "$type": "/datum/action/item_action/clock/toggle_visor"
@@ -1227,8 +1227,8 @@
     "challenged"
    ],
    "transferPrints": false,
-   "stripDelay": 20,
-   "equipDelayOther": 40,
+   "stripDelay": 2000,
+   "equipDelayOther": 4000,
    "transferBlood": 0
   },
   "parent": "/obj/item/clothing"
@@ -1268,7 +1268,7 @@
    "desc": "Because you really needed another excuse to punch your crewmates.",
    "iconState": "boxing",
    "itemState": "boxing",
-   "equipDelayOther": 60,
+   "equipDelayOther": 6000,
    "speciesException": [
     {
      "$type": "/datum/species/golem"
@@ -1306,8 +1306,8 @@
    "itemState": "bracers",
    "itemColor": null,
    "transferPrints": true,
-   "stripDelay": 40,
-   "equipDelayOther": 20,
+   "stripDelay": 4000,
+   "equipDelayOther": 2000,
    "bodyPartsCovered": 384,
    "coldProtection": 384,
    "minColdProtectionTemperature": 2.0,
@@ -1366,8 +1366,8 @@
    "iconState": "clockwork_gauntlets",
    "itemState": "clockwork_gauntlets",
    "itemColor": null,
-   "stripDelay": 50,
-   "equipDelayOther": 30,
+   "stripDelay": 5000,
+   "equipDelayOther": 3000,
    "bodyPartsCovered": 384,
    "coldProtection": 384,
    "heatProtection": 384,
@@ -1459,7 +1459,7 @@
    "minColdProtectionTemperature": 2.0,
    "heatProtection": 1536,
    "maxHeatProtectionTemperature": 1500,
-   "stripDelay": 60,
+   "stripDelay": 6000,
    "armor": {
     "melee": 0,
     "bullet": 0,
@@ -1654,7 +1654,7 @@
    "itemState": "blackgloves",
    "siemensCoefficient": 0,
    "permeabilityCoefficient": 0.05,
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "coldProtection": 1536,
    "minColdProtectionTemperature": 2.0,
    "heatProtection": 1536,
@@ -1682,8 +1682,8 @@
    "itemState": "fingerless",
    "itemColor": null,
    "transferPrints": true,
-   "stripDelay": 40,
-   "equipDelayOther": 20,
+   "stripDelay": 4000,
+   "equipDelayOther": 2000,
    "coldProtection": 1536,
    "minColdProtectionTemperature": 2.0,
    "customPrice": 10
@@ -1706,7 +1706,7 @@
    "itemState": "blackgloves",
    "siemensCoefficient": 0,
    "permeabilityCoefficient": 0.05,
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "coldProtection": 1536,
    "minColdProtectionTemperature": 2.0,
    "heatProtection": 1536,
@@ -1786,7 +1786,7 @@
    "minColdProtectionTemperature": 2.0,
    "heatProtection": 1536,
    "maxHeatProtectionTemperature": 1500,
-   "stripDelay": 120,
+   "stripDelay": 12000,
    "resistanceFlags": 35,
    "draining": 0,
    "candrain": 0,
@@ -1825,7 +1825,7 @@
     "fire": 50,
     "acid": 60
    },
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "dynamicHairSuffix": ""
   },
   "parent": "/obj/item/clothing/head"
@@ -2105,7 +2105,7 @@
     "fire": 20,
     "acid": 50
    },
-   "stripDelay": 60,
+   "stripDelay": 6000,
    "dogFashion": null
   },
   "parent": "/obj/item/clothing/head/beret"
@@ -2141,7 +2141,7 @@
     "fire": 30,
     "acid": 50
    },
-   "stripDelay": 60
+   "stripDelay": 6000
   },
   "parent": "/obj/item/clothing/head/beret/sec"
  },
@@ -2257,8 +2257,8 @@
    "minColdProtectionTemperature": 160,
    "heatProtection": 1,
    "maxHeatProtectionTemperature": 600,
-   "stripDelay": 70,
-   "equipDelayOther": 70,
+   "stripDelay": 7000,
+   "equipDelayOther": 7000,
    "flagsCover": 20,
    "resistanceFlags": 0
   },
@@ -2316,7 +2316,7 @@
    "iconState": "bunnyhead",
    "itemState": "bunnyhead",
    "desc": "Considerably more cute than 'Frank'.",
-   "slowdown": -1,
+   "slowdown": -100,
    "flagsInv": 1008
   },
   "parent": "/obj/item/clothing/head"
@@ -2348,7 +2348,7 @@
     "fire": 50,
     "acid": 50
    },
-   "stripDelay": 60,
+   "stripDelay": 6000,
    "dogFashion": {
     "$type": "/datum/dog_fashion/head/captain"
    }
@@ -2397,7 +2397,7 @@
     "fire": 50,
     "acid": 50
    },
-   "stripDelay": 80
+   "stripDelay": 8000
   },
   "parent": "/obj/item/clothing/head"
  },
@@ -2454,8 +2454,8 @@
    "itemState": "chef",
    "iconState": "chef",
    "desc": "The commander in chef's head wear.",
-   "stripDelay": 10,
-   "equipDelayOther": 10,
+   "stripDelay": 1000,
+   "equipDelayOther": 1000,
    "dynamicHairSuffix": "",
    "dogFashion": {
     "$type": "/datum/dog_fashion/head/chef"
@@ -2880,7 +2880,7 @@
     "fire": 0,
     "acid": 0
    },
-   "equipDelayOther": 140,
+   "equipDelayOther": 14000,
    "clothingFlags": 4096,
    "warped": false
   },
@@ -3172,7 +3172,7 @@
    "minColdProtectionTemperature": 160,
    "heatProtection": 1,
    "maxHeatProtectionTemperature": 600,
-   "stripDelay": 60,
+   "stripDelay": 6000,
    "clothingFlags": 2048,
    "flagsCover": 4,
    "dogFashion": {
@@ -3287,7 +3287,7 @@
    },
    "flagsInv": 496,
    "flagsCover": 20,
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "dogFashion": null
   },
   "parent": "/obj/item/clothing/head/helmet"
@@ -3364,7 +3364,7 @@
     "fire": 100,
     "acid": 50
    },
-   "stripDelay": 60
+   "stripDelay": 6000
   },
   "parent": "/obj/item/clothing/head/helmet"
  },
@@ -3393,7 +3393,7 @@
     }
    ],
    "canToggle": 1,
-   "toggleCooldown": 20,
+   "toggleCooldown": 2000,
    "activeSound": "sound/items/weeoo1.ogg",
    "dogFashion": null
   },
@@ -3428,7 +3428,7 @@
    },
    "flagsInv": 496,
    "flagsCover": 20,
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "dogFashion": null
   },
   "parent": "/obj/item/clothing/head/helmet"
@@ -3585,7 +3585,7 @@
     "acid": 50
    },
    "flagsInv": 160,
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "actionsTypes": [
     {
      "$type": "/datum/action/item_action/toggle"
@@ -3619,7 +3619,7 @@
    "resistanceFlags": 2,
    "iconState": "roman",
    "itemState": "roman",
-   "stripDelay": 100,
+   "stripDelay": 10000,
    "dogFashion": null
   },
   "parent": "/obj/item/clothing/head/helmet"
@@ -3738,7 +3738,7 @@
    },
    "iconState": "skull",
    "itemState": "skull",
-   "stripDelay": 100
+   "stripDelay": 10000
   },
   "parent": "/obj/item/clothing/head/helmet"
  },
@@ -3769,8 +3769,8 @@
    "heatProtection": 1,
    "maxHeatProtectionTemperature": 1500,
    "flashProtect": 2,
-   "stripDelay": 50,
-   "equipDelayOther": 50,
+   "stripDelay": 5000,
+   "equipDelayOther": 5000,
    "flagsCover": 20,
    "resistanceFlags": 0,
    "dogFashion": null
@@ -3796,7 +3796,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "maxHeatProtectionTemperature": 35000,
    "resistanceFlags": 34
   },
@@ -3830,7 +3830,7 @@
    "desc": "A white helmet with an opaque blue visor.",
    "iconState": "chronohelmet",
    "itemState": "chronohelmet",
-   "slowdown": 1,
+   "slowdown": 100,
    "armor": {
     "melee": 60,
     "bullet": 60,
@@ -3884,7 +3884,7 @@
     "fire": 0,
     "acid": 0
    },
-   "stripDelay": 65
+   "stripDelay": 6500
   },
   "parent": "/obj/item/clothing/head/helmet/space"
  },
@@ -3905,7 +3905,7 @@
     "fire": 80,
     "acid": 80
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "maxHeatProtectionTemperature": 35000,
    "resistanceFlags": 34
   },
@@ -4048,7 +4048,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "maxHeatProtectionTemperature": 35000,
    "resistanceFlags": 34,
    "actionsTypes": []
@@ -4141,7 +4141,7 @@
     "fire": 80,
     "acid": 80
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "brightnessOn": 7,
    "resistanceFlags": 2,
    "maxHeatProtectionTemperature": 35000
@@ -4461,7 +4461,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "maxHeatProtectionTemperature": 35000,
    "actionsTypes": []
   },
@@ -4707,8 +4707,8 @@
     "acid": 75
    },
    "flagsInv": 256,
-   "stripDelay": 40,
-   "equipDelayOther": 20,
+   "stripDelay": 4000,
+   "equipDelayOther": 2000,
    "flagsCover": 4
   },
   "parent": "/obj/item/clothing/head/helmet/space"
@@ -4727,7 +4727,7 @@
    "desc": "A special containment helmet that allows plasma-based lifeforms to exist safely in an oxygenated environment. It is space-worthy, and may be worn in tandem with other EVA gear.",
    "iconState": "plasmaman-helm",
    "itemState": "plasmaman-helm",
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "flashProtect": 0,
    "armor": {
     "melee": 0,
@@ -4979,7 +4979,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 12,
+   "stripDelay": 1200,
    "resistanceFlags": 35,
    "blockTracking": 1,
    "flagsInv": 992
@@ -5074,7 +5074,7 @@
   "vars": {
    "name": "contractor helmet",
    "desc": "A specialised black and gold helmet that's quicker, and more compact than its standard Syndicate counterpart. Can be ultra-compressed into even the tightest of spaces.",
-   "slowdown": 0.55,
+   "slowdown": 55,
    "wClass": 2,
    "iconState": "syndicate-contract-helm",
    "itemState": "syndicate-contract-helm"
@@ -5127,7 +5127,7 @@
    "heatProtection": 1,
    "maxHeatProtectionTemperature": 1500,
    "clothingFlags": 2,
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "dogFashion": null
   },
   "parent": "/obj/item/clothing/head/helmet"
@@ -5163,7 +5163,7 @@
    "minColdProtectionTemperature": 2.0,
    "heatProtection": 1,
    "maxHeatProtectionTemperature": 1500,
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "dogFashion": null
   },
   "parent": "/obj/item/clothing/head/helmet"
@@ -5828,8 +5828,8 @@
     "fire": 30,
     "acid": 30
    },
-   "stripDelay": 60,
-   "equipDelayOther": 60,
+   "stripDelay": 6000,
+   "equipDelayOther": 6000,
    "flagsCover": 20,
    "resistanceFlags": 0,
    "radFlags": 1
@@ -6017,7 +6017,7 @@
     "fire": 20,
     "acid": 50
    },
-   "stripDelay": 60,
+   "stripDelay": 6000,
    "dogFashion": null
   },
   "parent": "/obj/item/clothing/head/soft"
@@ -6144,7 +6144,7 @@
     "fire": 30,
     "acid": 60
    },
-   "stripDelay": 60,
+   "stripDelay": 6000,
    "dogFashion": {
     "$type": "/datum/dog_fashion/head/warden"
    }
@@ -6254,8 +6254,8 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 50,
-   "equipDelayOther": 50,
+   "stripDelay": 5000,
+   "equipDelayOther": 5000,
    "clothingFlags": 2048,
    "resistanceFlags": 34,
    "dogFashion": {
@@ -6386,8 +6386,8 @@
    "icon": "icons/obj/clothing/masks.dmi",
    "bodyPartsCovered": 1,
    "slotFlags": 32,
-   "stripDelay": 40,
-   "equipDelayOther": 40,
+   "stripDelay": 4000,
+   "equipDelayOther": 4000,
    "modifiesSpeech": false,
    "maskAdjusted": 0,
    "adjustedFlags": null
@@ -6512,7 +6512,7 @@
    "iconState": "medical",
    "itemState": "m_mask",
    "permeabilityCoefficient": 0.01,
-   "equipDelayOther": 10
+   "equipDelayOther": 1000
   },
   "parent": "/obj/item/clothing/mask/breath"
  },
@@ -6585,7 +6585,7 @@
    "bodyPartsCovered": null,
    "grindResults": [],
    "heat": 1000,
-   "dragtime": 100,
+   "dragtime": 10000,
    "nextdragtime": 0,
    "lit": false,
    "startsLit": false,
@@ -6909,7 +6909,7 @@
  },
  "/obj/item/clothing/mask/fakemoustache/sticky": {
   "vars": {
-   "unstickTime": 600
+   "unstickTime": 60000
   },
   "parent": "/obj/item/clothing/mask/fakemoustache"
  },
@@ -7195,7 +7195,7 @@
    "desc": "A close-fitting mask that acts both as an air filter and a post-modern fashion statement.",
    "iconState": "s-ninja",
    "itemState": "s-ninja_mask",
-   "stripDelay": 120,
+   "stripDelay": 12000,
    "resistanceFlags": 35
   },
   "parent": "/obj/item/clothing/mask/gas"
@@ -7205,7 +7205,7 @@
    "name": "syndicate mask",
    "desc": "A close-fitting tactical mask that can be connected to an air supply.",
    "iconState": "syndicate",
-   "stripDelay": 60
+   "stripDelay": 6000
   },
   "parent": "/obj/item/clothing/mask/gas"
  },
@@ -7358,7 +7358,7 @@
    "flagsCover": 8,
    "wClass": 2,
    "gasTransferCoefficient": 0.9,
-   "equipDelayOther": 20
+   "equipDelayOther": 2000
   },
   "parent": "/obj/item/clothing/mask"
  },
@@ -7548,8 +7548,8 @@
    "icon": "icons/obj/clothing/neck.dmi",
    "bodyPartsCovered": 2048,
    "slotFlags": 8192,
-   "stripDelay": 40,
-   "equipDelayOther": 40
+   "stripDelay": 4000,
+   "equipDelayOther": 4000
   },
   "parent": "/obj/item/clothing"
  },
@@ -7914,7 +7914,7 @@
    "permeabilityCoefficient": 0.05,
    "jumpdistance": 5,
    "jumpspeed": 3,
-   "rechargingRate": 60,
+   "rechargingRate": 6000,
    "rechargingTime": 0
   },
   "parent": "/obj/item/clothing/shoes"
@@ -7981,8 +7981,8 @@
    "icon": "icons/obj/clothing/clockwork_garb.dmi",
    "iconState": "clockwork_treads",
    "wClass": 3,
-   "stripDelay": 50,
-   "equipDelayOther": 30,
+   "stripDelay": 5000,
+   "equipDelayOther": 3000,
    "resistanceFlags": 34
   },
   "parent": "/obj/item/clothing/shoes"
@@ -7993,7 +7993,7 @@
    "name": "clown shoes",
    "iconState": "clown",
    "itemState": "clown_shoes",
-   "slowdown": 1,
+   "slowdown": 100,
    "itemColor": "clown",
    "pocketStorageComponentPath": {
     "$type": "/datum/component/storage/concrete/pockets/shoes/clown"
@@ -8033,7 +8033,7 @@
     "fire": 70,
     "acid": 50
    },
-   "stripDelay": 70,
+   "stripDelay": 7000,
    "resistanceFlags": 0,
    "permeabilityCoefficient": 0.05,
    "pocketStorageComponentPath": {
@@ -8062,7 +8062,7 @@
     "fire": 70,
     "acid": 50
    },
-   "stripDelay": 70,
+   "stripDelay": 7000,
    "resistanceFlags": 0,
    "permeabilityCoefficient": 0.05,
    "pocketStorageComponentPath": {
@@ -8098,7 +8098,7 @@
     "fire": 70,
     "acid": 50
    },
-   "stripDelay": 70,
+   "stripDelay": 7000,
    "resistanceFlags": 0,
    "permeabilityCoefficient": 0.05,
    "pocketStorageComponentPath": {
@@ -8258,9 +8258,9 @@
    "iconState": "galoshes",
    "permeabilityCoefficient": 0.01,
    "clothingFlags": 16,
-   "slowdown": 1,
-   "stripDelay": 50,
-   "equipDelayOther": 50,
+   "slowdown": 100,
+   "stripDelay": 5000,
+   "equipDelayOther": 5000,
    "resistanceFlags": 0,
    "armor": {
     "melee": 0,
@@ -8307,8 +8307,8 @@
    "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
    "itemColor": "hosred",
-   "stripDelay": 50,
-   "equipDelayOther": 50,
+   "stripDelay": 5000,
+   "equipDelayOther": 5000,
    "resistanceFlags": 0,
    "permeabilityCoefficient": 0.05,
    "pocketStorageComponentPath": {
@@ -8319,7 +8319,7 @@
  },
  "/obj/item/clothing/shoes/jackboots/fast": {
   "vars": {
-   "slowdown": -1
+   "slowdown": -100
   },
   "parent": "/obj/item/clothing/shoes/jackboots"
  },
@@ -8344,7 +8344,7 @@
    "name": "laceup shoes",
    "desc": "The height of fashion, and they're pre-polished!",
    "iconState": "laceups",
-   "equipDelayOther": 50
+   "equipDelayOther": 5000
   },
   "parent": "/obj/item/clothing/shoes"
  },
@@ -8355,15 +8355,15 @@
    "iconState": "magboots0",
    "magbootState": "magboots",
    "magpulse": 0,
-   "slowdownActive": 2,
+   "slowdownActive": 200,
    "permeabilityCoefficient": 0.05,
    "actionsTypes": [
     {
      "$type": "/datum/action/item_action/toggle"
     }
    ],
-   "stripDelay": 70,
-   "equipDelayOther": 70,
+   "stripDelay": 7000,
+   "equipDelayOther": 7000,
    "resistanceFlags": 2
   },
   "parent": "/obj/item/clothing/shoes"
@@ -8431,8 +8431,8 @@
    "desc": "Sandals with buckled leather straps on it.",
    "iconState": "roman",
    "itemState": "roman",
-   "stripDelay": 100,
-   "equipDelayOther": 100,
+   "stripDelay": 10000,
+   "equipDelayOther": 10000,
    "permeabilityCoefficient": 0.9
   },
   "parent": "/obj/item/clothing/shoes"
@@ -8454,8 +8454,8 @@
    "desc": "A pair of rather plain wooden sandals.",
    "name": "sandals",
    "iconState": "wizard",
-   "stripDelay": 50,
-   "equipDelayOther": 50,
+   "stripDelay": 5000,
+   "equipDelayOther": 5000,
    "permeabilityCoefficient": 0.9
   },
   "parent": "/obj/item/clothing/shoes"
@@ -8482,7 +8482,7 @@
    "name": "blue performer's boots",
    "desc": "These boots were made for dancing.",
    "iconState": "bsing",
-   "equipDelayOther": 50
+   "equipDelayOther": 5000
   },
   "parent": "/obj/item/clothing/shoes"
  },
@@ -8491,7 +8491,7 @@
    "name": "yellow performer's boots",
    "desc": "These boots were made for dancing.",
    "iconState": "ysing",
-   "equipDelayOther": 50
+   "equipDelayOther": 5000
   },
   "parent": "/obj/item/clothing/shoes"
  },
@@ -8659,7 +8659,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 120,
+   "stripDelay": 12000,
    "coldProtection": 96,
    "minColdProtectionTemperature": 2.0,
    "heatProtection": 96,
@@ -8708,8 +8708,8 @@
    "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
    "permeabilityCoefficient": 0.15,
-   "stripDelay": 40,
-   "equipDelayOther": 40,
+   "stripDelay": 4000,
+   "equipDelayOther": 4000,
    "pocketStorageComponentPath": {
     "$type": "/datum/component/storage/concrete/pockets/shoes"
    }
@@ -8865,8 +8865,8 @@
    "minColdProtectionTemperature": 160,
    "heatProtection": 6,
    "maxHeatProtectionTemperature": 600,
-   "stripDelay": 60,
-   "equipDelayOther": 40,
+   "stripDelay": 6000,
+   "equipDelayOther": 4000,
    "maxIntegrity": 250,
    "resistanceFlags": 0,
    "armor": {
@@ -8996,8 +8996,8 @@
     "fire": 50,
     "acid": 50
    },
-   "stripDelay": 70,
-   "equipDelayOther": 50
+   "stripDelay": 7000,
+   "equipDelayOther": 5000
   },
   "parent": "/obj/item/clothing/suit/armor"
  },
@@ -9119,7 +9119,7 @@
    "gasTransferCoefficient": 0.9,
    "clothingFlags": 32,
    "bodyPartsCovered": 2046,
-   "slowdown": 3,
+   "slowdown": 300,
    "flagsInv": 13,
    "armor": {
     "melee": 80,
@@ -9143,7 +9143,7 @@
    "itemState": "adamsuit",
    "flagsInv": 0,
    "objFlags": 1024,
-   "slowdown": 4,
+   "slowdown": 400,
    "hitReflectChance": 40
   },
   "parent": "/obj/item/clothing/suit/armor/heavy"
@@ -9168,7 +9168,7 @@
    },
    "coldProtection": 414,
    "heatProtection": 414,
-   "stripDelay": 80
+   "stripDelay": 8000
   },
   "parent": "/obj/item/clothing/suit/armor"
  },
@@ -9179,7 +9179,7 @@
    "iconState": "hostrench",
    "itemState": "hostrench",
    "flagsInv": 0,
-   "stripDelay": 80
+   "stripDelay": 8000
   },
   "parent": "/obj/item/clothing/suit/armor/hos"
  },
@@ -9216,7 +9216,7 @@
    "desc": "Armour that's comprised of metal and cloth.",
    "iconState": "crusader",
    "wClass": 4,
-   "slowdown": 2.0,
+   "slowdown": 200,
    "bodyPartsCovered": 2046,
    "armor": {
     "melee": 50,
@@ -9311,7 +9311,7 @@
    "desc": "Someone separated our Research Director from his own head!",
    "teleRange": 6,
    "radAmount": 15,
-   "reactivearmorCooldownDuration": 100
+   "reactivearmorCooldownDuration": 10000
   },
   "parent": "/obj/item/clothing/suit/armor/reactive"
  },
@@ -9347,8 +9347,8 @@
     "acid": 80
    },
    "clothingFlags": 1024,
-   "stripDelay": 80,
-   "equipDelayOther": 60
+   "stripDelay": 8000,
+   "equipDelayOther": 6000
   },
   "parent": "/obj/item/clothing/suit/armor"
  },
@@ -9594,8 +9594,8 @@
    "desc": "A vest made of durathread with strips of leather acting as trauma plates.",
    "iconState": "durathread",
    "itemState": "durathread",
-   "stripDelay": 60,
-   "equipDelayOther": 40,
+   "stripDelay": 6000,
+   "equipDelayOther": 4000,
    "maxIntegrity": 200,
    "resistanceFlags": 4,
    "armor": {
@@ -9631,7 +9631,7 @@
    "desc": "Older generation Type 1 armored vest. Due to degradation over time the vest is far less maneuverable to move in.",
    "iconState": "armor",
    "itemState": "armor",
-   "slowdown": 1
+   "slowdown": 100
   },
   "parent": "/obj/item/clothing/suit/armor/vest"
  },
@@ -9687,7 +9687,7 @@
    "bodyPartsCovered": 390,
    "coldProtection": 1926,
    "heatProtection": 1926,
-   "stripDelay": 70,
+   "stripDelay": 7000,
    "resistanceFlags": 4,
    "dogFashion": null
   },
@@ -9754,7 +9754,7 @@
    "permeabilityCoefficient": 0.01,
    "clothingFlags": 32,
    "bodyPartsCovered": 2046,
-   "slowdown": 1,
+   "slowdown": 100,
    "allowed": [
     {
      "$type": "/obj/item/tank/internals/emergency_oxygen"
@@ -9790,8 +9790,8 @@
     "acid": 100
    },
    "flagsInv": 13,
-   "stripDelay": 70,
-   "equipDelayOther": 70,
+   "stripDelay": 7000,
+   "equipDelayOther": 7000,
    "resistanceFlags": 32
   },
   "parent": "/obj/item/clothing/suit"
@@ -9825,8 +9825,8 @@
    "desc": "It protected doctors from the Black Death, back then. You bet your arse it's gonna help you against viruses.",
    "iconState": "plaguedoctor",
    "itemState": "bio_suit",
-   "stripDelay": 40,
-   "equipDelayOther": 20
+   "stripDelay": 4000,
+   "equipDelayOther": 2000
   },
   "parent": "/obj/item/clothing/suit/bio_suit"
  },
@@ -9887,7 +9887,7 @@
    "permeabilityCoefficient": 0.01,
    "clothingFlags": 32,
    "bodyPartsCovered": 2046,
-   "slowdown": 2,
+   "slowdown": 200,
    "armor": {
     "melee": 20,
     "bullet": 0,
@@ -9904,8 +9904,8 @@
    "maxHeatProtectionTemperature": 600,
    "coldProtection": 2046,
    "minColdProtectionTemperature": 160,
-   "stripDelay": 70,
-   "equipDelayOther": 70,
+   "stripDelay": 7000,
+   "equipDelayOther": 7000,
    "resistanceFlags": 0
   },
   "parent": "/obj/item/clothing/suit"
@@ -9961,7 +9961,7 @@
    "desc": "Hop Hop Hop!",
    "iconState": "bunnysuit",
    "itemState": "bunnysuit",
-   "slowdown": -1,
+   "slowdown": -100,
    "bodyPartsCovered": 414,
    "flagsInv": 13
   },
@@ -10396,7 +10396,7 @@
      "$type": "/obj/item/crowbar"
     }
    ],
-   "slowdown": 1,
+   "slowdown": 100,
    "armor": {
     "melee": 15,
     "bullet": 5,
@@ -10414,8 +10414,8 @@
    "maxHeatProtectionTemperature": 30000,
    "coldProtection": 2046,
    "minColdProtectionTemperature": 60,
-   "stripDelay": 60,
-   "equipDelayOther": 60,
+   "stripDelay": 6000,
+   "equipDelayOther": 6000,
    "resistanceFlags": 2
   },
   "parent": "/obj/item/clothing/suit"
@@ -10443,7 +10443,7 @@
    "desc": "An old, bulky thermal protection suit.",
    "iconState": "thermal",
    "itemState": "ro_suit",
-   "slowdown": 1.5
+   "slowdown": 150
   },
   "parent": "/obj/item/clothing/suit/fire"
  },
@@ -10859,7 +10859,7 @@
     "fire": 0,
     "acid": 0
    },
-   "slowdown": -0.6,
+   "slowdown": -60,
    "hoodtype": {
     "$type": "/obj/item/clothing/head/hooded/berserkerhood"
    }
@@ -11839,7 +11839,7 @@
      "$type": "/obj/item/geiger_counter"
     }
    ],
-   "slowdown": 1.5,
+   "slowdown": 150,
    "armor": {
     "melee": 0,
     "bullet": 0,
@@ -11851,8 +11851,8 @@
     "fire": 30,
     "acid": 30
    },
-   "stripDelay": 60,
-   "equipDelayOther": 60,
+   "stripDelay": 6000,
+   "equipDelayOther": 6000,
    "flagsInv": 4,
    "resistanceFlags": 0,
    "radFlags": 1
@@ -11950,7 +11950,7 @@
      "$type": "/obj/item/tank/internals"
     }
    ],
-   "slowdown": 1,
+   "slowdown": 100,
    "armor": {
     "melee": 0,
     "bullet": 0,
@@ -11967,8 +11967,8 @@
    "minColdProtectionTemperature": 2.0,
    "heatProtection": 2046,
    "maxHeatProtectionTemperature": 1500,
-   "stripDelay": 80,
-   "equipDelayOther": 80,
+   "stripDelay": 8000,
+   "equipDelayOther": 8000,
    "resistanceFlags": 0
   },
   "parent": "/obj/item/clothing/suit"
@@ -12041,7 +12041,7 @@
    },
    "activating": 0,
    "activated": 0,
-   "cooldowntime": 50,
+   "cooldowntime": 5000,
    "teleporting": 0
   },
   "parent": "/obj/item/clothing/suit/space"
@@ -12108,7 +12108,7 @@
    "iconState": "plasmaman_suit",
    "itemState": "plasmaman_suit",
    "nextExtinguish": 0,
-   "extinguishCooldown": 100,
+   "extinguishCooldown": 10000,
    "extinguishesLeft": 10
   },
   "parent": "/obj/item/clothing/suit/space/eva"
@@ -12120,7 +12120,7 @@
    "torn": false,
    "iconState": "syndicate-orange",
    "itemState": "syndicate-orange",
-   "slowdown": 2,
+   "slowdown": 200,
    "armor": {
     "melee": 5,
     "bullet": 0,
@@ -12132,7 +12132,7 @@
     "fire": 0,
     "acid": 0
    },
-   "stripDelay": 65
+   "stripDelay": 6500
   },
   "parent": "/obj/item/clothing/suit/space"
  },
@@ -12173,7 +12173,7 @@
     "fire": 80,
     "acid": 80
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "maxHeatProtectionTemperature": 35000,
    "resistanceFlags": 34,
    "slowdown": 0
@@ -12245,7 +12245,7 @@
     "fire": 100,
     "acid": 75
    },
-   "slowdown": 3,
+   "slowdown": 300,
    "helmettype": {
     "$type": "/obj/item/clothing/head/helmet/space/hardsuit/ancient"
    },
@@ -12384,7 +12384,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "maxHeatProtectionTemperature": 35000,
    "resistanceFlags": 34,
    "helmettype": {
@@ -12514,7 +12514,7 @@
     "acid": 80
    },
    "slowdown": 0,
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "resistanceFlags": 2,
    "maxHeatProtectionTemperature": 35000
   },
@@ -12636,7 +12636,7 @@
    "desc": "An advanced suit that allows the wearer flight via two high powered miniature jet engines on a deployable back-mounted unit.",
    "iconState": "flightsuit",
    "itemState": "flightsuit",
-   "stripDelay": 30,
+   "stripDelay": 3000,
    "wClass": 4,
    "resistanceFlags": 34,
    "helmettype": {
@@ -12669,7 +12669,7 @@
     "acid": 100
    },
    "maxHeatProtectionTemperature": 30000,
-   "lockedStripDelay": 80,
+   "lockedStripDelay": 8000,
    "pack": null,
    "shoes": null,
    "user": null,
@@ -12722,7 +12722,7 @@
    "helmettype": {
     "$type": "/obj/item/clothing/head/helmet/space/hardsuit/medical"
    },
-   "slowdown": 0.5
+   "slowdown": 50
   },
   "parent": "/obj/item/clothing/suit/space/hardsuit"
  },
@@ -12879,7 +12879,7 @@
    "resistanceFlags": 34,
    "currentCharges": 3,
    "maxCharges": 3,
-   "rechargeDelay": 200,
+   "rechargeDelay": 20000,
    "rechargeCooldown": 0,
    "rechargeRate": 1,
    "shieldState": "shield-old",
@@ -12948,7 +12948,7 @@
    "itemColor": "syndi",
    "maxCharges": 4,
    "currentCharges": 4,
-   "rechargeDelay": 15,
+   "rechargeDelay": 1500,
    "armor": {
     "melee": 80,
     "bullet": 80,
@@ -12960,7 +12960,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "maxHeatProtectionTemperature": 35000,
    "helmettype": {
     "$type": "/obj/item/clothing/head/helmet/space/hardsuit/shielded/swat"
@@ -13304,7 +13304,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "resistanceFlags": 34
   },
   "parent": "/obj/item/clothing/suit/space"
@@ -13335,7 +13335,7 @@
    "iconState": "void",
    "itemState": "void",
    "desc": "A CentCom engineering dark red space suit. Age has degraded the suit making is difficult to move around in.",
-   "slowdown": 4,
+   "slowdown": 400,
    "allowed": [
     {
      "$type": "/obj/item/flashlight"
@@ -13391,7 +13391,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 130,
+   "stripDelay": 13000,
    "maxHeatProtectionTemperature": 35000,
    "resistanceFlags": 34
   },
@@ -13402,7 +13402,7 @@
    "name": "emergency space suit",
    "iconState": "syndicate-orange",
    "itemState": "syndicate-orange",
-   "slowdown": 3
+   "slowdown": 300
   },
   "parent": "/obj/item/clothing/suit/space"
  },
@@ -13455,8 +13455,8 @@
     "fire": 60,
     "acid": 75
    },
-   "stripDelay": 40,
-   "equipDelayOther": 20
+   "stripDelay": 4000,
+   "equipDelayOther": 2000
   },
   "parent": "/obj/item/clothing/suit/space"
  },
@@ -13504,7 +13504,7 @@
      "$type": "/obj/item/stock_parts/cell"
     }
    ],
-   "slowdown": 1,
+   "slowdown": 100,
    "resistanceFlags": 33,
    "armor": {
     "melee": 60,
@@ -13517,7 +13517,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 12,
+   "stripDelay": 1200,
    "actionsTypes": [
     {
      "$type": "/datum/action/item_action/initialize_ninja_suit"
@@ -13552,7 +13552,7 @@
    "sCoold": 0,
    "sCost": 5,
    "sAcost": 25,
-   "sDelay": 40,
+   "sDelay": 4000,
    "aTransfer": 20,
    "aMaxamount": 7,
    "sMaxamount": 20,
@@ -13603,7 +13603,7 @@
     "fire": 100,
     "acid": 100
    },
-   "stripDelay": 120,
+   "stripDelay": 12000,
    "resistanceFlags": 34
   },
   "parent": "/obj/item/clothing/suit/space"
@@ -13720,7 +13720,7 @@
   "vars": {
    "name": "contractor space suit",
    "desc": "A specialised black and gold space suit that's quicker, and more compact than its standard Syndicate counterpart. Can be ultra-compressed into even the tightest of spaces.",
-   "slowdown": 0.55,
+   "slowdown": 55,
    "wClass": 2,
    "iconState": "syndicate-contract",
    "itemState": "syndicate-contract"
@@ -13775,9 +13775,9 @@
    "itemState": "straight_jacket",
    "bodyPartsCovered": 1950,
    "flagsInv": 13,
-   "equipDelaySelf": 50,
-   "stripDelay": 60,
-   "breakouttime": 3000
+   "equipDelaySelf": 5000,
+   "stripDelay": 6000,
+   "breakouttime": 300000
   },
   "parent": "/obj/item/clothing/suit"
  },
@@ -14092,8 +14092,8 @@
     }
    ],
    "flagsInv": 4,
-   "stripDelay": 50,
-   "equipDelayOther": 50,
+   "stripDelay": 5000,
+   "equipDelayOther": 5000,
    "resistanceFlags": 34
   },
   "parent": "/obj/item/clothing/suit"
@@ -14751,7 +14751,7 @@
    "itemColor": "roman",
    "itemState": "armor",
    "canAdjust": false,
-   "stripDelay": 100,
+   "stripDelay": 10000,
    "resistanceFlags": 0
   },
   "parent": "/obj/item/clothing/under/costume"
@@ -14775,7 +14775,7 @@
     "fire": 30,
     "acid": 30
    },
-   "stripDelay": 50,
+   "stripDelay": 5000,
    "sensorMode": 3,
    "randomSensor": false
   },
@@ -15349,9 +15349,9 @@
    },
    "bodyPartsCovered": 2046,
    "canAdjust": false,
-   "stripDelay": 80,
+   "stripDelay": 8000,
    "nextExtinguish": 0,
-   "extinguishCooldown": 100,
+   "extinguishCooldown": 10000,
    "extinguishesLeft": 5
   },
   "parent": "/obj/item/clothing/under"
@@ -16435,7 +16435,7 @@
     "fire": 30,
     "acid": 30
    },
-   "stripDelay": 50,
+   "stripDelay": 5000,
    "altCoversChest": true,
    "sensorMode": 3,
    "randomSensor": false
@@ -16471,7 +16471,7 @@
     "fire": 50,
     "acid": 50
    },
-   "stripDelay": 60,
+   "stripDelay": 6000,
    "altCoversChest": true,
    "sensorMode": 3,
    "randomSensor": false
@@ -16550,7 +16550,7 @@
     "fire": 30,
     "acid": 30
    },
-   "stripDelay": 50,
+   "stripDelay": 5000,
    "altCoversChest": true,
    "sensorMode": 3,
    "randomSensor": false
@@ -16618,7 +16618,7 @@
     "fire": 30,
     "acid": 30
    },
-   "stripDelay": 50,
+   "stripDelay": 5000,
    "altCoversChest": true,
    "sensorMode": 3,
    "randomSensor": false
@@ -17056,7 +17056,7 @@
     "fire": 0,
     "acid": 0
    },
-   "stripDelay": 50
+   "stripDelay": 5000
   },
   "parent": "/obj/item/clothing/under/trek"
  },

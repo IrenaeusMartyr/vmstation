@@ -25,10 +25,10 @@ import { pick, prob, displayTimeText } from "../../util";
 import { SSblackbox, FeedbackType } from "../../blackbox";
 import type { Movable } from "../../../engine/movable";
 
-const COOLDOWN_STUN = 1200;
-const COOLDOWN_DAMAGE = 600;
-const COOLDOWN_MEME = 300;
-const COOLDOWN_NONE = 100;
+const COOLDOWN_STUN = 120000;
+const COOLDOWN_DAMAGE = 60000;
+const COOLDOWN_MEME = 30000;
+const COOLDOWN_NONE = 10000;
 /** GLOB.command_positions */
 const COMMAND_POSITIONS = ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"];
 
@@ -240,13 +240,13 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
     message = message.slice(found?.length ?? 0);
   }
   let i = 0;
-  const later = (m: Living, ds: number, fn: () => void) => m.addTimer(fn, ds);
+  const later = (m: Living, ms: number, fn: () => void) => m.addTimer(fn, ms);
   const carbons = listeners.filter((L): L is Carbon => L instanceof Carbon);
   const humans = listeners.filter((L): L is Human => L instanceof Human);
   const intent = (I: Intent) => {
     cooldown = COOLDOWN_MEME;
     for (const H of humans) {
-      later(H, i * 2, () => {
+      later(H, i * 200, () => {
         H.intent = I;
         H.updateHud();
         const target = pick(world.mobsInView(H, 1).filter((m) => m !== H) as Mob[]);
@@ -257,13 +257,13 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
   };
   if (STUN.test(message)) {
     cooldown = COOLDOWN_STUN;
-    for (const L of listeners) L.stun(60 * power);
+    for (const L of listeners) L.stun(6000 * power);
   } else if (KNOCKDOWN.test(message)) {
     cooldown = COOLDOWN_STUN;
-    for (const L of listeners) L.paralyze(60 * power);
+    for (const L of listeners) L.paralyze(6000 * power);
   } else if (SLEEP.test(message)) {
     cooldown = COOLDOWN_STUN;
-    for (const C of carbons) C.sleeping(40 * power);
+    for (const C of carbons) C.sleeping(4000 * power);
   } else if (VOMIT.test(message)) {
     cooldown = COOLDOWN_STUN;
     for (const C of carbons) (C as Carbon & { vomit?(n: number): void }).vomit?.(10 * power);
@@ -275,7 +275,7 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
     }
   } else if (HALLUCINATE.test(message)) {
     cooldown = COOLDOWN_MEME;
-    for (const C of carbons) void halDelusion(C, undefined, 150 * power, false);
+    for (const C of carbons) void halDelusion(C, undefined, 15000 * power, false);
   } else if (WAKEUP.test(message)) {
     cooldown = COOLDOWN_DAMAGE;
     for (const L of listeners) L.sleepingUntil = 0;
@@ -321,19 +321,19 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
       const text = devilOf(L)?.truename ?? L.realName;
-      later(L, 5 * i, () => L.say(text));
+      later(L, 500 * i, () => L.say(text));
       i++;
     }
   } else if (SAYMYNAME.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      later(L, 5 * i, () => L.say(user.name));
+      later(L, 500 * i, () => L.say(user.name));
       i++;
     }
   } else if (KNOCKKNOCK.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      later(L, 5 * i, () => L.say("Who's there?"));
+      later(L, 500 * i, () => L.say("Who's there?"));
       i++;
     }
   } else if (STATELAWS.test(message)) {
@@ -342,7 +342,7 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
   } else if (MOVE.test(message)) {
     cooldown = COOLDOWN_MEME;
     const direction = UP.test(message) ? 1 : DOWN.test(message) ? 2 : LEFT.test(message) ? 8 : RIGHT.test(message) ? 4 : 0;
-    for (let iter = 1; iter <= 5 * power; iter++) for (const L of listeners) later(L, 10 * (iter - 1), () => L.step(direction || pick([1, 2, 4, 8])));
+    for (let iter = 1; iter <= 5 * power; iter++) for (const L of listeners) later(L, 1000 * (iter - 1), () => L.step(direction || pick([1, 2, 4, 8])));
   } else if (WALK.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) L.moveIntent = "walk";
@@ -365,7 +365,7 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
   } else if (SPEAK.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      later(L, 5 * i, () => L.say(brainDamageLine()));
+      later(L, 500 * i, () => L.say(brainDamageLine()));
       i++;
     }
   } else if (GETUP.test(message)) {
@@ -391,38 +391,38 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
   } else if (DANCE.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      later(L, 5 * i, () => L.emote("dance"));
+      later(L, 500 * i, () => L.emote("dance"));
       i++;
     }
   } else if (JUMP.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      if (prob(25)) later(L, 5 * i, () => L.say("HOW HIGH?!!"));
-      later(L, 5 * i, () => L.emote("jump"));
+      if (prob(25)) later(L, 500 * i, () => L.say("HOW HIGH?!!"));
+      later(L, 500 * i, () => L.emote("jump"));
       i++;
     }
   } else if (SALUTE.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      later(L, 5 * i, () => L.emote("salute"));
+      later(L, 500 * i, () => L.emote("salute"));
       i++;
     }
   } else if (DEATHGASP.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      later(L, 5 * i, () => L.emote("deathgasp"));
+      later(L, 500 * i, () => L.emote("deathgasp"));
       i++;
     }
   } else if (CLAP.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      later(L, 5 * i, () => L.emote("clap"));
+      later(L, 500 * i, () => L.emote("clap"));
       i++;
     }
   } else if (HONK.test(message)) {
     cooldown = COOLDOWN_MEME;
-    user.addTimer(() => user.playSound("sound/items/bikehorn.ogg", 300, true), 25);
-    if (role === "Clown") for (const C of carbons) slip(C, 140 * power, null);
+    user.addTimer(() => user.playSound("sound/items/bikehorn.ogg", 300, true), 2500);
+    if (role === "Clown") for (const C of carbons) slip(C, 14000 * power, null);
   } else if (MULTISPIN.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) world.fx({ kind: "flick", id: L.id, state: "flip", duration: 2500 }, L);

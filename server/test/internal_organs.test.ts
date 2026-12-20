@@ -121,7 +121,7 @@ test("internal organs", async () => {
   insertOrgan(H, xray, null);
   assert.ok((H.sight & (4 | 8 | 16)) === (4 | 8 | 16) && H.seeInDark === 8, "X-ray eyes");
   removeOrgan(H, xray, null);
-  await passTime(0.5);
+  await passTime(50);
   assert.ok(H.isBlind(), "no eyes, no sight");
 
   // Removing the brain (a vital organ) kills

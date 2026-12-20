@@ -19,8 +19,8 @@ export class Banner extends Item {
   /** If this banner can be used to inspire crew */
   inspirationAvailable = true;
   private moraleTime = 0;
-  /** How many deciseconds between uses */
-  moraleCooldown = 600;
+  /** How many milliseconds between uses */
+  moraleCooldown = 60000;
   /** Mobs with any of these assigned roles will be inspired */
   jobLoyalties: string[] | null = null;
   /** Mobs with any of these special roles will be inspired */
@@ -147,7 +147,7 @@ export class Godstaff extends Item {
   override type = "/obj/item/godstaff";
   conversionColor = "#ffffff";
   private staffcooldown = 0;
-  staffwait = 30;
+  staffwait = 3000;
 
   override async afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
     super.afterAttack(target, user, proximity, params);
@@ -155,7 +155,7 @@ export class Godstaff extends Item {
       return;
     }
     user.visibleMessage(`${e(user.name)} chants deeply and waves ${pTheir(user)} staff!`);
-    if ((await user.doAfter(20, this)) && !target.destroyed) {
+    if ((await user.doAfter(2000, this)) && !target.destroyed) {
       target.addAtomColour(this.conversionColor, ColourPriority.Washable);
     }
     this.staffcooldown = world.time;

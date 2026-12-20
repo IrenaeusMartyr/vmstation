@@ -36,18 +36,18 @@ export enum ShuttleUnlock {
 }
 
 /** ENGINES_START_TIME: the engines fire this long before launch */
-export const ENGINES_START_TIME = 100;
+export const ENGINES_START_TIME = 10000;
 /** CALL_SHUTTLE_REASON_LENGTH: the shortest reason accepted above green alert */
 export const CALL_SHUTTLE_REASON_LENGTH = 12;
 /** HYPERSPACE_END_TIME */
-const HYPERSPACE_END_TIME = 5;
+const HYPERSPACE_END_TIME = 500;
 /** /obj/docking_port/mobile callTime, which a timer that isn't running reads as */
-const PORT_CALL_TIME = 100;
-const HOUR = 36000;
+const PORT_CALL_TIME = 10000;
+const HOUR = 3_600_000;
 /** The hyperspace level's size */
 const TRANSIT_SIZE = 200;
 /** initial(SSshuttle.emergencyCallTime) */
-export const EMERGENCY_CALL_TIME = 6000;
+export const EMERGENCY_CALL_TIME = 600000;
 
 /** GLOB.admiral_messages; on the report they are in italics, as in the original */
 const ADMIRAL_MESSAGES = [
@@ -66,12 +66,12 @@ export const shuttleCallerList = new Set<ShuttleCaller>();
 /** Something blocking the shuttle's departure while it exists */
 export type HostileEnvironment = { destroyed: boolean };
 
-/** How long the server has to be empty before the shuttle calls itself (deciseconds) */
-const EMPTY_SERVER_GRACE = 600;
+/** How long the server has to be empty before the shuttle calls itself (milliseconds) */
+const EMPTY_SERVER_GRACE = 60000;
 
 class ShuttleSubsystem extends Subsystem {
   override name = "Shuttle";
-  override wait = 10;
+  override wait = 1000;
   override priority = 15;
   shuttles = new Map<string, Shuttle>();
   emergency: Shuttle | null = null;
@@ -87,9 +87,9 @@ class ShuttleSubsystem extends Subsystem {
   /** Time taken for the emergency shuttle to reach the station when called */
   emergencyCallTime = EMERGENCY_CALL_TIME;
   /** Time taken for the emergency shuttle to leave again once it has docked */
-  emergencyDockTime = 1800;
+  emergencyDockTime = 180000;
   /** Time taken for the emergency shuttle to reach a safe distance after leaving the station */
-  emergencyEscapeTime = 1200;
+  emergencyEscapeTime = 120000;
   /** Where the last call or recall was traced to, if it was */
   emergencyLastCallLoc: Area | null = null;
   /** How many times the shuttle has been called */
@@ -344,8 +344,8 @@ class ShuttleSubsystem extends Subsystem {
   }
 
   /** timeLeft(): what's left of the timer, in seconds by default */
-  timeLeft(divisor = 10): number {
-    if (divisor <= 0) divisor = 10;
+  timeLeft(divisor = 1000): number {
+    if (divisor <= 0) divisor = 1000;
     const remaining = !this.timer ? PORT_CALL_TIME * this.engineCoeff : Math.max(0, this.timer - world.time);
     return Math.round(remaining / divisor);
   }
@@ -367,7 +367,7 @@ class ShuttleSubsystem extends Subsystem {
   getTimerStr(): string {
     if (this.mode === ShuttleMode.Stranded) return "--:--";
     const timeleft = this.timeLeft();
-    if (timeleft > HOUR / 10) return "--:--";
+    if (timeleft > HOUR / 1000) return "--:--";
     if (timeleft > 0) return `${String(Math.floor(timeleft / 60) % 60).padStart(2, "0")}:${String(timeleft % 60).padStart(2, "0")}`;
     return "00:00";
   }
@@ -388,7 +388,7 @@ class ShuttleSubsystem extends Subsystem {
     this.setTimer(callTime);
     this.emergencyCallAmount++;
     this.emergencyLastCallLoc = prob(70) ? signalOrigin : null;
-    priorityAnnounce(`The emergency shuttle has been called. ${redAlert ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${this.timeLeft(600)} minutes.${reason}${this.emergencyLastCallLoc ? "\n\nCall signal traced. Results can be viewed on any communications console." : ""}`, "", "sound/ai/shuttlecalled", AnnounceType.Priority);
+    priorityAnnounce(`The emergency shuttle has been called. ${redAlert ? "Red Alert state confirmed: Dispatching priority shuttle. " : ""}It will arrive in ${this.timeLeft(60_000)} minutes.${reason}${this.emergencyLastCallLoc ? "\n\nCall signal traced. Results can be viewed on any communications console." : ""}`, "", "sound/ai/shuttlecalled", AnnounceType.Priority);
   }
 
   /** cancel(): turned round to fly home */
@@ -639,12 +639,12 @@ class ShuttleSubsystem extends Subsystem {
       case ShuttleMode.Call:
         if (timeLeft <= 0) {
           if (!this.moveToDock(sh, "emergency_home")) {
-            this.setTimer(20);
+            this.setTimer(2000);
             return;
           }
           this.mode = ShuttleMode.Docked;
           this.setTimer(this.emergencyDockTime);
-          priorityAnnounce(`The Emergency Shuttle has docked with the station. You have ${this.timeLeft(600)} minutes to board the Emergency Shuttle.`, "", "sound/ai/shuttledock", AnnounceType.Priority);
+          priorityAnnounce(`The Emergency Shuttle has docked with the station. You have ${this.timeLeft(60_000)} minutes to board the Emergency Shuttle.`, "", "sound/ai/shuttledock", AnnounceType.Priority);
           this.shuttleDBStuff();
         }
         break;
@@ -659,7 +659,7 @@ class ShuttleSubsystem extends Subsystem {
         this.checkHostileEnvironment();
         if (this.emergencyNoEscape) return;
         // REV UP THOSE ENGINES: four seconds left, synced to the launch
-        if (timeLeft <= 50 && !this.soundPlayed) {
+        if (timeLeft <= 5000 && !this.soundPlayed) {
           this.soundPlayed = true;
           hyperspaceSound(sh, "begin");
         }
@@ -670,7 +670,7 @@ class ShuttleSubsystem extends Subsystem {
           this.enterTransit(sh);
           this.mode = ShuttleMode.Escape;
           this.setTimer(this.emergencyEscapeTime * this.engineCoeff);
-          priorityAnnounce(`The Emergency Shuttle has left the station. Estimate ${this.timeLeft(600)} minutes until the shuttle docks at Central Command.`, "", null, AnnounceType.Priority);
+          priorityAnnounce(`The Emergency Shuttle has left the station. Estimate ${this.timeLeft(60_000)} minutes until the shuttle docks at Central Command.`, "", null, AnnounceType.Priority);
           world.events.emit("shuttleDeparted");
         }
         break;

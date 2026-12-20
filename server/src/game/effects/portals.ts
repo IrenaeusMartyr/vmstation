@@ -32,7 +32,7 @@ export interface PortalCreator {
 const portals = new Set<Portal>();
 
 /** create_portal_pair(): a portal at the source and one near the destination, hard-linked, closing after lifespan */
-export function createPortalPair(source: Turf | null, destination: Turf | null, creator: PortalCreator | null = null, lifespan = 300, accuracy = 0, newtype = "/obj/effect/portal", atmosLinkOverride: boolean | null = null): [Portal, Portal] | null {
+export function createPortalPair(source: Turf | null, destination: Turf | null, creator: PortalCreator | null = null, lifespan = 30000, accuracy = 0, newtype = "/obj/effect/portal", atmosLinkOverride: boolean | null = null): [Portal, Portal] | null {
   if (!source || !destination) {
     return null;
   }

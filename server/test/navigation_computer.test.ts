@@ -98,7 +98,7 @@ test("navigation computer", async () => {
   assert.ok(eye.placedImages.length === eye.placementImages.length);
 
   // The designate time: moving the eye off the spot aborts it
-  docker.designateTime = 10;
+  docker.designateTime = 1000;
   const waiting = docker.placeLandingSpot();
   assert.ok(chat.at(-1)!.includes("Targeting transit location, please wait 1 second..."));
   eye.setEyeLoc(world.turfAt(clearAt![0] + 1, clearAt![1], eye.z));

@@ -110,7 +110,7 @@ export class TransformationDisease extends Disease {
 
   /** replace_banned_player(): a willing ghost takes over, or the new body dies */
   async replaceBannedPlayer(old: Living, newMob: Living) {
-    const candidates = await pollGhostCandidates(`Do you want to play as ${old.name}?`, this.bantype, { beSpecialFlag: this.bantype, pollTime: 50 });
+    const candidates = await pollGhostCandidates(`Do you want to play as ${old.name}?`, this.bantype, { beSpecialFlag: this.bantype, pollTime: 5000 });
     if (candidates.length) {
       const C = pick(candidates);
       newMob.toChat("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!");
@@ -199,7 +199,7 @@ export class RobotTransformation extends TransformationDisease {
       if (prob(8)) M.say(pick(["Beep, boop", "beep, beep!", "Boop...bop"]));
       if (prob(4)) {
         M.toChat("<span class='danger'>You feel a stabbing pain in your head.</span>");
-        M.unconscious(40);
+        M.unconscious(4000);
       }
     } else if (this.stage === 4 && prob(20)) M.say(pick(["beep, beep!", "Boop bop boop beep.", "kkkiiiill mmme", "I wwwaaannntt tttoo dddiiieeee..."]));
   }
@@ -215,7 +215,7 @@ export class XenoTransformation extends TransformationDisease {
     if (!M) return;
     if (this.stage === 3 && prob(4)) {
       M.toChat("<span class='danger'>You feel a stabbing pain in your head.</span>");
-      M.unconscious(40);
+      M.unconscious(4000);
     } else if (this.stage === 4 && prob(20)) M.say(pick(["You look delicious.", "Going to... devour you...", "Hsssshhhhh!"]));
   }
 }

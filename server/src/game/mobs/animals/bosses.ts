@@ -46,7 +46,7 @@ export abstract class BossAction extends Action {
 /** /datum/boss_active_timed_battle: a point a tick up to a hundred, saved for its dearer abilities as often as not */
 export class BossActiveTimedBattle extends Datum {
   abilities: BossAction[] | null = null;
-  pointRegenDelay = 5;
+  pointRegenDelay = 500;
   /** Start with 50 so it can use some abilities, but not all at once */
   points = 50;
   nextPointTime = 0;
@@ -101,7 +101,7 @@ export class BossActiveTimedBattle extends Datum {
 export class Boss extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/boss";
   atb: BossActiveTimedBattle | null = null;
-  pointRegenDelay = 1;
+  pointRegenDelay = 100;
   /** boss_abilities: the paths of its abilities, made into the abilities themselves on Initialize() */
   bossAbilities: (BossAction | unknown)[] = [];
 

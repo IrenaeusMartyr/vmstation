@@ -94,7 +94,7 @@ test("thirty-sixth round", async () => {
   const puller = world.spawn<any>("/mob/living/carbon/human", at(here, 1));
   const can = world.spawn<any>("/obj/machinery/portable_atmospherics/canister/air", here);
   const port = world.spawn<any>("/obj/machinery/atmospherics/components/unary/portables_connector/visible", here);
-  world.time += 100;
+  world.time += 10000;
   assert.ok(puller.startPulling(can), "pulled while loose");
   assert.ok(can.connect(port) && can.anchored, "wrenched to the port");
   puller.forceMove(at(here, 1));
@@ -108,7 +108,7 @@ test("thirty-sixth round", async () => {
   assert.ok(puller.startPulling(can), "unwrenched, it can be pulled again");
 
   // ---- ctrl-click on what you are pulling lets go of it ----
-  world.time += 100;
+  world.time += 10000;
   assert.equal(puller.pulling, can);
   can.ctrlClick(puller);
   assert.equal(puller.pulling, null, "ctrl-clicking the pulled canister lets go");
@@ -171,12 +171,12 @@ test("thirty-sixth round", async () => {
   const big = world.spawn<any>("/obj/item/extinguisher", here);
   assert.ok(big.safety === true && big.iconState === "fire_extinguisher0", "a fire extinguisher");
   sprayer.putInActiveHand(mini);
-  world.time += 100;
+  world.time += 10000;
   clickOn(sprayer, at(here, 4), P());
   assert.equal(mini.reagents.total, 30, "with the safety on it doesn't spray");
   mini.attackSelf(sprayer);
   assert.equal(mini.safety, false);
-  world.time += 100;
+  world.time += 10000;
   clickOn(sprayer, at(here, 4), P());
   assert.ok(mini.reagents.total < 30, "with it off it does");
   sprayer.qdel();

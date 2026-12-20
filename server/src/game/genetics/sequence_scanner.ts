@@ -26,7 +26,7 @@ export class SequenceScanner extends Item {
   /** mutation id -> sequence */
   buffer: Map<string, string> | null = null;
   ready = true;
-  cooldown = 200;
+  cooldown = 20000;
   override async attack(target: Mob, user: Mob) {
     addFingerprint(this, user);
     const living = target as Mob & { hasTrait?(t: Trait): boolean };

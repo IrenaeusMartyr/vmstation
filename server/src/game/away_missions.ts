@@ -183,7 +183,7 @@ export class SpeakingTile extends Structure {
   async speakPeace(statements: string[]) {
     for (let i = 0; i < statements.length; i++) {
       this.audibleMessage(`<span class='game say'><span class='name'>${e(this.name)}</span> ${this.verbSay}, "<span class='deadsay'>${statements[i]}</span>"</span>`);
-      if (i !== statements.length - 1) await new Promise<void>((r) => this.addTimer(r, 30));
+      if (i !== statements.length - 1) await new Promise<void>((r) => this.addTimer(r, 3000));
     }
   }
 
@@ -353,7 +353,7 @@ export class AcademyWizardSpawner extends Structure {
   override type = "/obj/structure/academy_wizard_spawner";
   currentWizard: Living | null = null;
   nextCheck = 0;
-  cooldown = 600;
+  cooldown = 60000;
   faction = "wizard";
   braindeadCheck = 0;
   override broken = false;
@@ -397,7 +397,7 @@ export class AcademyWizardSpawner extends Structure {
   async giveControl() {
     if (!this.currentWizard) return;
     const wizard = this.currentWizard;
-    const candidates = await pollGhostCandidates("Do you want to play as Wizard Academy Defender?", SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, pollTime: 50 });
+    const candidates = await pollGhostCandidates("Do you want to play as Wizard Academy Defender?", SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, pollTime: 5000 });
     // pollCandidatesForMob(): nobody if the mob is gone
     if (wizard.destroyed || !candidates.length) return;
     const C = pick(candidates);

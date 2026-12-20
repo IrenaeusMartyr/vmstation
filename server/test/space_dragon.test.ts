@@ -27,7 +27,7 @@ test("space dragon", async () => {
   const victim = world.spawn<any>("/mob/living/carbon/human", at(20, 26));
   victim.toChat = () => {};
   d.rangedAttack(victim);
-  await passTime(25);
+  await passTime(2500);
   assert.ok(victim.getFireLoss() > 0, `burned (${victim.getFireLoss()})`);
 
   // Tail sweep knocks back the adjacent

@@ -76,8 +76,8 @@ export class MechFabricator extends Machinery implements UIHost {
     return l;
   }
 
-  private sleep(ds: number) {
-    return new Promise<void>((r) => this.addTimer(r, ds));
+  private sleep(ms: number) {
+    return new Promise<void>((r) => this.addTimer(r, ms));
   }
 
   override emagAct(_user: Mob | null) {
@@ -86,11 +86,11 @@ export class MechFabricator extends Machinery implements UIHost {
     this.reqAccess = [];
     void (async () => {
       this.say("DB error [Code 0x00F1]");
-      await this.sleep(10);
+      await this.sleep(1000);
       this.say("Attempting auto-repair...");
-      await this.sleep(15);
+      await this.sleep(1500);
       this.say("User DB corrupted [Code 0x00FA]. Truncating data structure...");
-      await this.sleep(30);
+      await this.sleep(3000);
       this.say("User DB truncated. Please contact your Nanotrasen system operator for future assistance.");
     })();
     return true;
@@ -112,7 +112,7 @@ export class MechFabricator extends Machinery implements UIHost {
 
   /** output_part_info(): initial(D.name) of a datum instance is its type's name */
   outputPartInfo(D: Design) {
-    return `${e(D.name)} (Cost: ${this.outputPartCost(D)}) ${this.getConstructionTimeWCoeff(D) / 10}sec`;
+    return `${e(D.name)} (Cost: ${this.outputPartCost(D)}) ${this.getConstructionTimeWCoeff(D) / 1000}sec`;
   }
 
   outputPartCost(D: Design) {
@@ -239,7 +239,7 @@ export class MechFabricator extends Machinery implements UIHost {
   async syncResearch() {
     this.temp = "Updating local R&D database...";
     this.updateUsrDialog();
-    await this.sleep(30); // only sleep if called by user
+    await this.sleep(3000); // only sleep if called by user
     for (const RDC of world.oview(this, 7)) {
       if (!RDC.isType("/obj/machinery/computer/rdconsole")) continue;
       (RDC as typeof RDC & { storedResearch: Techweb }).storedResearch.copyResearchTo(this.storedResearch);
@@ -383,7 +383,7 @@ export class MechFabricator extends Machinery implements UIHost {
   afterMaterialInsert(_typeInserted: string, idInserted: Material | null, _amountInserted: number) {
     const overlay = { icon: this.icon, state: `fab-load-${idInserted?.name ?? ""}` };
     this.addOverlay(overlay);
-    this.addTimer(() => this.cutOverlay(overlay), 10);
+    this.addTimer(() => this.cutOverlay(overlay), 1000);
     this.updateUsrDialog();
   }
 

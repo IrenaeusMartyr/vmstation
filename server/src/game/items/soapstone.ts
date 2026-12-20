@@ -143,7 +143,7 @@ export class ChiselMessage extends Structure implements UIHost {
 
 export class Soapstone extends Item {
   override type = "/obj/item/soapstone";
-  toolSpeed = 50;
+  toolSpeed = 5000;
   remainingUses = 3;
   override initialize() {
     super.initialize();

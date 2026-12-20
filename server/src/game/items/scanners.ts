@@ -11,8 +11,8 @@ import { PROCESS_KILL } from "../../controllers/master";
 import { Mineral } from "../turfs/turfs";
 
 /** t_ray_scan(): the hidden underfloor objects within `distance` (and anything T_RAY_VISIBLE) flicked to the viewer,
- *  half see-through, for `flickTime` deciseconds */
-export function tRayScan(viewer: Mob, flickTime = 8, distance = 3) {
+ *  half see-through, for `flickTime` milliseconds */
+export function tRayScan(viewer: Mob, flickTime = 800, distance = 3) {
   if (!viewer.client) return;
   viewer.trayUntil = world.time + flickTime;
   viewer.trayRange = distance;
@@ -62,7 +62,7 @@ export function mineralScanPulse(t: Turf, range = 7) {
 /** The automatic ones: switch it on and it pings by itself */
 export class AdvMiningScanner extends TRayScanner {
   override type = "/obj/item/t_scanner/adv_mining_scanner";
-  cooldown = 35;
+  cooldown = 3500;
   range = 7;
   private nextPing = 0;
   override initialize() {
@@ -80,7 +80,7 @@ export class AdvMiningScanner extends TRayScanner {
 /** The manual one: click it */
 export class MiningScanner extends Item {
   override type = "/obj/item/mining_scanner";
-  cooldown = 35;
+  cooldown = 3500;
   private nextPing = 0;
   override attackSelf(user: Mob) {
     if (!user.client || world.time < this.nextPing) return;

@@ -24,7 +24,7 @@ function narsieBurns(O: Obj, damage: number) {
   O.takeDamage(damage, "brute", null);
   if (O.destroyed) return;
   O.color = "#960000";
-  O.addTimer(() => O.updateAtomColour(), 8);
+  O.addTimer(() => O.updateAtomColour(), 800);
 }
 
 /** /obj/item/stack/tile/brass: only Ratvar's servants can build with it */
@@ -141,7 +141,7 @@ class BrassTableFrame extends TableFrame {
     super.destroy();
   }
   protected override recipes(): readonly TableRecipe[] {
-    return [["/obj/item/stack/tile/brass", "/obj/structure/table/reinforced/brass", "brass sheet", 20], ...super.recipes()];
+    return [["/obj/item/stack/tile/brass", "/obj/structure/table/reinforced/brass", "brass sheet", 2000], ...super.recipes()];
   }
 }
 

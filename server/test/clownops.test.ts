@@ -47,7 +47,7 @@ test("clown ops", async () => {
   const { playCinematic } = await import("../src/game/cinematic");
   void playCinematic;
   bomb.actuallyExplode();
-  await passTime(60);
+  await passTime(6000);
   assert.ok(victim.slots.w_uniform?.isType("/obj/item/clothing/under/rank/civilian/clown"), "clown suit");
   assert.ok(victim.slots.wear_mask?.isType("/obj/item/clothing/mask/gas/clown_hat"), "clown mask");
   assert.ok(victim.hasTrait(Trait.Clumsy), "clumsy");

@@ -211,7 +211,7 @@ function debugTab(c: WinCtx, d: any) {
   const t = h("table", null, h("tr", null, h("th", null, "Subsystem"), h("th", null, "Wait"), h("th", null, "Last"), h("th", null, "Avg"), h("th", null, "Fires"), h("th", null, "")));
   for (const ss of d.debug.subsystems) {
     t.append(h("tr", null,
-      h("td", { class: ss.paused ? "bad" : "" }, ss.name), h("td", null, `${ss.wait}ds`), h("td", null, `${ss.cost.toFixed(2)}ms`), h("td", null, `${ss.avg.toFixed(2)}ms`), h("td", null, String(ss.fires)),
+      h("td", { class: ss.paused ? "bad" : "" }, ss.name), h("td", null, `${ss.wait}ms`), h("td", null, `${ss.cost.toFixed(2)}ms`), h("td", null, `${ss.avg.toFixed(2)}ms`), h("td", null, String(ss.fires)),
       h("td", null, h("button", { onclick: () => c.act("sspause", { name: ss.name }) }, ss.paused ? "Resume" : "Pause")),
     ));
   }

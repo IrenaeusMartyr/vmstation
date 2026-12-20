@@ -106,7 +106,7 @@ class FakeExplosion extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/fake_explosion";
   override start() {
     soundToPlayingPlayers("sound/machines/alarm");
-    globalProc.addTimer(() => void playCinematic("fake", "world"), 100);
+    globalProc.addTimer(() => void playCinematic("fake", "world"), 10000);
   }
 }
 registerEvent({ id: "wiz_fake_explosion", name: "Fake Nuclear Explosion", path: "/datum/round_event_control/wizard/fake_explosion", fallbackWeight: 0, wizard: true, event: FakeExplosion });
@@ -199,8 +199,8 @@ class PortalStorm extends RoundEvent {
       priorityAnnounce(`Massive bluespace anomaly detected en route to ${stationName()}. Brace for impact.`, "", "sound/ai/attention");
       globalProc.addTimer(() => {
         soundToPlayingPlayers("sound/magic/lightningbolt");
-      }, 20);
-    }, 80);
+      }, 2000);
+    }, 8000);
   }
   override tick() {
     this.spawnEffects(randomStationTurf());

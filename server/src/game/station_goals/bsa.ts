@@ -55,7 +55,7 @@ export class Bsa extends Machinery {
   override anchored = true;
   override attackBy(item: Item, user: Mob) {
     if (item.toolBehaviour === "wrench" && !(this instanceof BsaFull)) {
-      return this.defaultUnfastenWrench(user, item, 10).then(() => true);
+      return this.defaultUnfastenWrench(user, item, 1000).then(() => true);
     }
     if (item.toolBehaviour === "multitool") return this.multitoolAct(user, item as Multitool);
     return super.attackBy(item, user);
@@ -176,7 +176,7 @@ export class BsaFull extends Bsa {
         for (const c of [...t.contents]) c.exAct(1);
         t.exAct(1);
       }
-      beam(point, target, "bsa_beam", "icons/effects/beam", 50, 500);
+      beam(point, target, "bsa_beam", "icons/effects/beam", 5000, 500);
       world.spawn("/obj/effect/temp_visual/bsa_splash", point, { iconState: this.dir === WEST ? "beam_splash_w" : "beam_splash_e" });
     }
     const where = bullseye ? `${bullseye.area.name} (${bullseye.x}, ${bullseye.y}, ${bullseye.z})` : "nowhere";
@@ -188,7 +188,7 @@ export class BsaFull extends Bsa {
   reload() {
     this.ready = false;
     this.usePowerOnce(this.powerUsedPerShot);
-    this.addTimer(() => (this.ready = true), 600);
+    this.addTimer(() => (this.ready = true), 60000);
   }
   override destroy() {
     for (const f of this.fillers) f.qdel();

@@ -14,6 +14,7 @@ x goes left to right. so levels[z][row].split(" ")[x-1] gives you the key. simpl
 
 usage: dmm2json.py <input.dmm> <output.json>
        dmm2json.py --all <original_repo_root> <out_dir>
+times are written in milliseconds (timevars.py), so run dm2types.py first: it finds them by the typetree
 """
 import json
 import os
@@ -22,6 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dmvalue import camel, parse_value, split_top, Unresolved  # noqa: E402
+import timevars  # noqa: E402
 
 
 def _fix_segment(seg):
@@ -67,7 +69,10 @@ def parse_atom(text):
     return atom
 
 
-def convert(src):
+def convert(src, types=None):
+    """types: the generated typetree, which the time vars (milliseconds in the port) are found by"""
+    types = types if types is not None else timevars.load_typetree()
+    rules = timevars.load_rules()
     with open(src, encoding="utf-8", errors="replace") as f:
         data = f.read()
     keys = {}
@@ -75,6 +80,8 @@ def convert(src):
     for m in re.finditer(r'^"(\w+)" = \((.*?)\)\n(?="|\n|\()', data, re.S | re.M):
         key, body = m.group(1), repair_quotes(m.group(2))
         atoms = [parse_atom(a) for a in split_top(body.replace("\n", ""), ",") if a.strip()]
+        for a in atoms:
+            timevars.convert_atom(a, types, rules)
         keys[key] = atoms
 
     # grid blocks: (x,y,z) = {"\n...\n"}
@@ -138,6 +145,7 @@ def dump(obj, dst):
 def main():
     if len(sys.argv) == 4 and sys.argv[1] == "--all":
         root, out = sys.argv[2], sys.argv[3]
+        types = timevars.load_typetree()
         ok = bad = 0
         for dirpath, _, files in os.walk(os.path.join(root, "_maps")):
             for fn in files:
@@ -146,7 +154,7 @@ def main():
                 src = os.path.join(dirpath, fn)
                 rel = os.path.relpath(src, os.path.join(root, "_maps"))[:-4] + ".json"
                 try:
-                    dump(convert(src), os.path.join(out, rel))
+                    dump(convert(src, types), os.path.join(out, rel))
                     ok += 1
                 except Exception as e:
                     print("  error: %s: %s" % (src, e))

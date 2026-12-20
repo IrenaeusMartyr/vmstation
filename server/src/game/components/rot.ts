@@ -57,7 +57,7 @@ export class CorpseRot extends Rot {
       return;
     }
     // Wait a bit before decaying
-    if (world.time - C.timeOfDeath < 2 * 600) return;
+    if (world.time - C.timeOfDeath < 2 * 60_000) return;
     // Properly stored corpses shouldn't create miasma
     const L = C.loc;
     if (L && (L.isType("/obj/structure/closet/crate/coffin") || L.isType("/obj/structure/closet/body_bag") || L.isType("/obj/structure/bodycontainer"))) return;

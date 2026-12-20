@@ -27,7 +27,7 @@ registerEmote("/datum/emote/flip", class extends Emote {
 registerEmote("/datum/emote/spin", class extends Emote {
   override runEmote(user: Mob, params: string, intentional: boolean) {
     if (!super.runEmote(user, params, intentional)) return false;
-    user.spin(20, 1);
+    user.spin(2000, 100);
     // A cyborg throws off whoever rides it
     if (user instanceof Cyborg) for (const M of [...user.buckledMobs]) user.ride.forceDismount(M as Living);
     return true;
@@ -37,7 +37,7 @@ registerEmote("/datum/emote/spin", class extends Emote {
 registerEmote("/datum/emote/living/collapse", class extends Emote {
   override runEmote(user: Mob, params: string, intentional: boolean) {
     if (!super.runEmote(user, params, intentional)) return false;
-    if (user instanceof Living) user.unconscious(40);
+    if (user instanceof Living) user.unconscious(4000);
     return true;
   }
 });
@@ -65,7 +65,7 @@ registerEmote("/datum/emote/living/deathgasp", class extends Emote {
 registerEmote("/datum/emote/living/faint", class extends Emote {
   override runEmote(user: Mob, params: string, intentional: boolean) {
     if (!super.runEmote(user, params, intentional)) return false;
-    if (user instanceof Living) user.setSleeping(200);
+    if (user instanceof Living) user.setSleeping(20000);
     return true;
   }
 });
@@ -97,7 +97,7 @@ registerEmote("/datum/emote/living/point", class extends Emote {
   override selectParam(user: Mob, params: string) {
     if (!(user instanceof Human) || user.getNumArms()) return super.selectParam(user, params);
     if (user.getNumLegs()) {
-      user.paralyze(20);
+      user.paralyze(2000);
       return `tries to point at ${params} with a leg, <span class='userdanger'>falling down</span> in the process!`;
     }
     getOrgan(user, "brain")?.applyDamage(5);
@@ -115,7 +115,7 @@ registerEmote("/datum/emote/living/scream", class extends Emote {
 registerEmote("/datum/emote/living/surrender", class extends Emote {
   override runEmote(user: Mob, params: string, intentional: boolean) {
     if (!super.runEmote(user, params, intentional)) return false;
-    if (user instanceof Living) user.paralyze(200);
+    if (user instanceof Living) user.paralyze(20000);
     return true;
   }
 });

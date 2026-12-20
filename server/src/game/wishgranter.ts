@@ -178,7 +178,7 @@ registerUI("wishgranter", (p, action, params) => {
 // ---- immortality: the Resurrection verb and the wish granter's gift ----
 defineStatus({
   id: "wish_granters_gift",
-  duration: 50,
+  duration: 5000,
   alert: "wish_granters_gift",
   apply: (s) => s.owner.toChat("<span class='notice'>Death is not your end! The Wish Granter's energy suffuses you, and you begin to rise...</span>"),
   remove: (s) => {

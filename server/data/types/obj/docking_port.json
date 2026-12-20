@@ -24,15 +24,15 @@
     "$type": "/area/shuttle"
    },
    "mode": "idle",
-   "callTime": 100,
-   "ignitionTime": 55,
+   "callTime": 10000,
+   "ignitionTime": 5500,
    "rechargeTime": 0,
    "prearrivalTime": 0,
    "preferredDirection": 1,
    "portDirection": 1,
    "launchStatus": -1,
    "movementForce": {
-    "KNOCKDOWN": 3,
+    "KNOCKDOWN": 300,
     "THROW": 0
    },
    "ripples": [],
@@ -54,10 +54,10 @@
    "height": 15,
    "dir": 8,
    "portDirection": 2,
-   "callTime": 1e+31,
-   "ignitionTime": 50,
+   "callTime": 999999999999999945575230987042816,
+   "ignitionTime": 5000,
    "movementForce": {
-    "KNOCKDOWN": 3,
+    "KNOCKDOWN": 300,
     "THROW": 0
    },
    "forceDepart": false,
@@ -132,7 +132,7 @@
   "vars": {
    "name": "pirate shuttle",
    "id": "pirateship",
-   "rechargeTime": 1800
+   "rechargeTime": 180000
   },
   "parent": "/obj/docking_port/mobile"
  },
@@ -151,7 +151,7 @@
   "vars": {
    "name": "supply shuttle",
    "id": "supply",
-   "callTime": 600,
+   "callTime": 60000,
    "dir": 8,
    "portDirection": 4,
    "width": 12,

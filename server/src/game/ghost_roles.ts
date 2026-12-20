@@ -157,7 +157,7 @@ export class AshWalkerEgg extends MobSpawn {
 /** The nest: it pulls in anything dead or unconscious beside it, and every two bodies is another egg */
 const ASH_WALKER_SPAWN_THRESHOLD = 2;
 /** A fallen ash walker is remade after 20 seconds */
-const REMAKE_DELAY_DS = 200;
+const REMAKE_DELAY_MS = 20000;
 export class AshWalkerNest extends Structure {
   override type = "/obj/structure/lavaland/ash_walker";
   meatCounter = 6;
@@ -172,9 +172,9 @@ export class AshWalkerNest extends Structure {
       if (this.destroyed) return;
       this.consume();
       this.spawnMob();
-      this.addTimer(tick, 10);
+      this.addTimer(tick, 1000);
     };
-    this.addTimer(tick, 10);
+    this.addTimer(tick, 1000);
   }
   consume() {
     const t = this.getTurf();
@@ -203,7 +203,7 @@ export class AshWalkerNest extends Structure {
           deadmind?.client?.sendSound({ file: "sound/magic/enter_blood", volume: 100 });
           const mind = h.mind;
           const oldname = h.realName;
-          this.addTimer(() => this.remakeWalker(mind, oldname), REMAKE_DELAY_DS);
+          this.addTimer(() => this.remakeWalker(mind, oldname), REMAKE_DELAY_MS);
           world.spawn("/obj/effect/gibspawner/generic", n);
           h.qdel();
           return;
@@ -372,7 +372,7 @@ export class LavalandSyndicateSpawn extends MobSpawn {
     if (this.isType("/obj/effect/mob_spawn/human/lavaland_syndicate/comms/space") && prob(90)) {
       const t = this.getTurf();
       if (t) world.spawn("/mob/living/simple_animal/hostile/syndicate/ranged", t);
-      this.addTimer(() => this.qdel(), 1);
+      this.addTimer(() => this.qdel(), 100);
     }
   }
   override special(m: Living) {

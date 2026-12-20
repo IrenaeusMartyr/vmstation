@@ -118,7 +118,7 @@ export class DNA {
     newDna.mutations = [...this.mutations];
   }
 
-  /** add_mutation(): class decides player access, time is the deciseconds until it removes itself */
+  /** add_mutation(): class decides player access, time is the milliseconds until it removes itself */
   addMutation(mutation: string | Mutation, cls = MUT_OTHER, time = 0) {
     const mutationType = typeof mutation === "string" ? mutation : mutation.type;
     if (this.getMutation(mutationType)) return undefined;

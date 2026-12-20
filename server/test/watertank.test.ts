@@ -76,7 +76,7 @@ test("backpack water tanks", async () => {
   assert.ok(noz.resinCooldown);
   noz.afterAttack(far, jan, false);
   assert.ok(said.includes("<span class='warning'>Resin launcher is still recharging...</span>"));
-  await passTime(13);
+  await passTime(1300);
   const resinAt = (t: any) => t.contents.some((c: any) => c.isType("/obj/effect/particle_effect/foam/metal/resin") || c.isType("/obj/structure/foamedmetal/resin"));
   const row = [1, 2, 3, 4, 5].map((i) => world.turfAt(floor.x + i, floor.y, floor.z)!);
   assert.ok(row.some(resinAt), "the container burst into resin foam");
@@ -94,7 +94,7 @@ test("backpack water tanks", async () => {
   assert.ok(resinAt(east), "foamed");
   noz.afterAttack(east, jan, true);
   assert.ok(said.includes("<span class='warning'>There's already resin here!</span>"));
-  noz.metalSynthesisCooldown = 5;
+  noz.metalSynthesisCooldown = 500;
   noz.afterAttack(floor, jan, true);
   assert.ok(said.includes("<span class='warning'>Resin foam mix is still being synthesized...</span>"));
   noz.attackSelf(jan);

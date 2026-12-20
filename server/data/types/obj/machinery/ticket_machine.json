@@ -14,7 +14,7 @@
    "ticketNumber": 0,
    "currentNumber": 0,
    "maxNumber": 999,
-   "cooldown": 50,
+   "cooldown": 5000,
    "ready": true,
    "id": "ticket_machine_default"
   },

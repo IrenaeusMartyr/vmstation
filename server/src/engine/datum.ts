@@ -25,8 +25,8 @@ export enum TimerFlag {
 /** A stoppable timer's id */
 export type TimerId = string;
 
-/** world.tick_lag, in deciseconds: no timer waits less than a tick */
-export const TICK_LAG = 0.5;
+/** world.tick_lag, in milliseconds: no timer waits less than a tick */
+export const TICK_LAG = 50;
 
 /** /datum/timedevent */
 class TimedEvent {
@@ -95,14 +95,14 @@ function deleteTimer(timer: TimedEvent) {
   timer.owner.forgetTimer(timer);
 }
 
-/** bucketJoin(): a timer is due wait deciseconds of game time from now. Client time timers count real time */
+/** bucketJoin(): a timer is due wait milliseconds of game time from now. Client time timers count real time */
 function scheduleTimer(timer: TimedEvent) {
   if (timer.flags & TimerFlag.ClientTime) {
-    timer.timeToRun = Date.now() + timer.wait * 100;
+    timer.timeToRun = Date.now() + timer.wait;
     timer.handle = setTimeout(() => {
       timer.handle = null;
       runTimer(timer);
-    }, timer.wait * 100);
+    }, timer.wait);
     return;
   }
   timer.timeToRun = gameTime() + timer.wait;
@@ -135,12 +135,12 @@ export function fireTimers(now: number) {
 }
 
 /**
- * sleep(): resume after this many deciseconds of game time. Like the original's, a wait of 0 or less only lets
+ * sleep(): resume after this many milliseconds of game time. Like the original's, a wait of 0 or less only lets
  * whatever else is running go first
  */
-export function sleep(deciseconds: number): Promise<void> {
-  if (!(deciseconds > 0)) return new Promise((resolve) => setImmediate(resolve));
-  return new Promise((resolve) => globalProc.addTimer(resolve, deciseconds));
+export function sleep(ms: number): Promise<void> {
+  if (!(ms > 0)) return new Promise((resolve) => setImmediate(resolve));
+  return new Promise((resolve) => globalProc.addTimer(resolve, ms));
 }
 
 /** deltimer(): stop a stoppable timer; false if it had already run or there was none */
@@ -152,11 +152,11 @@ export function deltimer(id: TimerId | null | undefined): boolean {
   return true;
 }
 
-/** timeleft(): deciseconds until a stoppable timer runs, or null */
+/** timeleft(): milliseconds until a stoppable timer runs, or null */
 export function timeleft(id: TimerId | null | undefined): number | null {
   const timer = id ? timerIds.get(id) : undefined;
   if (!timer || timer.spent) return null;
-  if (timer.flags & TimerFlag.ClientTime) return Math.max(0, (timer.timeToRun - Date.now()) / 100);
+  if (timer.flags & TimerFlag.ClientTime) return Math.max(0, timer.timeToRun - Date.now());
   return Math.max(0, timer.timeToRun - gameTime());
 }
 
@@ -186,12 +186,12 @@ export class Datum {
   }
 
   /**
-   * addtimer(): run `fn` on us after `deciseconds` (at least a tick), unless we're deleted first. A Unique timer needs a
+   * addtimer(): run `fn` on us after `ms` milliseconds (at least a tick), unless we're deleted first. A Unique timer needs a
    * `key` naming the proc and its arguments, which stands in for the original's callback hash. Returns the id of a
    * Stoppable timer (the pending one's, when a Unique timer is already waiting), otherwise null
    */
-  addTimer(fn: () => void, deciseconds: number, flags = 0, key: string | null = null): TimerId | null {
-    const wait = Math.max(Math.ceil(deciseconds / TICK_LAG) * TICK_LAG, TICK_LAG);
+  addTimer(fn: () => void, ms: number, flags = 0, key: string | null = null): TimerId | null {
+    const wait = Math.max(Math.ceil(ms / TICK_LAG) * TICK_LAG, TICK_LAG);
     let hash: string | null = null;
     if (flags & TimerFlag.Unique) {
       if (key === null) throw new Error(`addTimer: a unique timer on ${this} needs a key`);

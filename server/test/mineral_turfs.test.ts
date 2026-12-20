@@ -28,7 +28,7 @@ test("mineral turfs", async () => {
   // Uranium: touching it irradiates whoever's close
   world.changeTurf(at(6, 5), "/turf/closed/wall/mineral/uranium");
   // last_event + 15 has to have passed on the world clock
-  (at(6, 5) as any).lastEvent = world.time - 16;
+  (at(6, 5) as any).lastEvent = world.time - 1600;
   const rad = h.radiation ?? 0;
   let pulses = 0;
   const radMod = await import("../src/game/radiation");

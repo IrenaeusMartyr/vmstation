@@ -226,7 +226,7 @@ class EnergizedJellyReagent extends TesliumReagent {
       M.adjustStaminaLoss(-2, false);
       if (M.species instanceof LuminescentSpecies) {
         const L = M.species;
-        L.extractCooldown = Math.max(0, L.extractCooldown - 20);
+        L.extractCooldown = Math.max(0, L.extractCooldown - 2000);
       }
     }
     super.onMobLife(M);

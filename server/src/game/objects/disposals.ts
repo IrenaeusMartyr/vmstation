@@ -177,7 +177,7 @@ export class DisposalHolder extends Obj {
 const moving = new Set<DisposalHolder>();
 class DisposalsSubsystem extends Subsystem {
   override name = "Disposals";
-  override wait = 0.5;
+  override wait = 50;
   override fire() {
     for (const H of [...moving]) {
       if (!H.active || H.destroyed) {
@@ -329,7 +329,7 @@ export class DisposalPipe extends Structure {
     if (!this.canBeDeconstructed(user)) return true;
     if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     user.toChat(`<span class='notice'>You start slicing ${e(this.name)}...</span>`);
-    if (await I.useTool(this, user, 30, 50)) {
+    if (await I.useTool(this, user, 3000, 50)) {
       this.deconstruct(true);
       user.toChat(`<span class='notice'>You slice ${e(this.name)}.</span>`);
     }
@@ -595,7 +595,7 @@ export class DisposalBin extends Machinery implements UIHost {
   private async sliceFloorweld(user: Mob, I: Item) {
     if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     user.toChat(`<span class='notice'>You start slicing the floorweld off ${e(this.name)}...</span>`);
-    if ((await I.useTool(this, user, 20, 100)) && this.panelOpen) {
+    if ((await I.useTool(this, user, 2000, 100)) && this.panelOpen) {
       user.toChat(`<span class='notice'>You slice the floorweld off ${e(this.name)}.</span>`);
       this.deconstruct();
     }
@@ -624,7 +624,7 @@ export class DisposalBin extends Machinery implements UIHost {
     addFingerprint(this, user);
     if (user === target) user.visibleMessage(`${e(user.name)} starts climbing into ${e(this.name)}.`, `<span class='notice'>You start climbing into ${e(this.name)}...</span>`);
     else target.visibleMessage(`<span class='danger'>${e(user.name)} starts putting ${e(target.name)} into ${e(this.name)}.</span>`, `<span class='userdanger'>${e(user.name)} starts putting you into ${e(this.name)}!</span>`);
-    if (!(await user.doMob(target, 20))) return;
+    if (!(await user.doMob(target, 2000))) return;
     if (!this.loc) return;
     target.forceMove(this);
     if (user === target) user.visibleMessage(`${e(user.name)} climbs into ${e(this.name)}.`, `<span class='notice'>You climb into ${e(this.name)}.</span>`);
@@ -665,7 +665,7 @@ export class DisposalBin extends Machinery implements UIHost {
     this.flushing = true;
     this.flushAnimation();
     this.addTimer(() => {
-      if (this.lastSound < world.time + 1) {
+      if (this.lastSound < world.time + 100) {
         this.playSound("sound/machines/disposalflush.ogg", 50, false);
         this.lastSound = world.time;
       }
@@ -679,8 +679,8 @@ export class DisposalBin extends Machinery implements UIHost {
         this.flushing = false;
         this.flush = false;
         this.afterFlush();
-      }, 5);
-    }, 10);
+      }, 500);
+    }, 1000);
   }
   afterFlush() {}
   newHolderDestination(H: DisposalHolder) {
@@ -928,11 +928,11 @@ export class DisposalOutlet extends Structure {
   expel(H: DisposalHolder) {
     H.active = false;
     this.flick("outlet-open");
-    if (this.startEject + 30 < world.time) {
+    if (this.startEject + 3000 < world.time) {
       this.startEject = world.time;
       this.playSound("sound/machines/warning-buzzer.ogg", 50, false);
-      this.addTimer(() => this.expelHolder(H, true), 20);
-    } else this.addTimer(() => this.expelHolder(H), 20);
+      this.addTimer(() => this.expelHolder(H, true), 2000);
+    } else this.addTimer(() => this.expelHolder(H), 2000);
   }
   expelHolder(H: DisposalHolder, sound = false) {
     if (sound) this.playSound("sound/machines/hiss.ogg", 50, false);
@@ -951,7 +951,7 @@ export class DisposalOutlet extends Structure {
     if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     this.playSound("sound/items/welder2.ogg", 100, true);
     user.toChat(`<span class='notice'>You start slicing the floorweld off ${e(this.name)}...</span>`);
-    if (await I.useTool(this, user, 20)) {
+    if (await I.useTool(this, user, 2000)) {
       user.toChat(`<span class='notice'>You slice the floorweld off ${e(this.name)}.</span>`);
       const stored = this.stored ?? makeConstructFor(this);
       stored.forceMove(this.getTurf());
@@ -1083,7 +1083,7 @@ export class DisposalConstruct extends Structure {
     if (!this.anchored) return void user.toChat("<span class='warning'>You need to attach it to the plating first!</span>"), true;
     if (!(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     user.toChat(`<span class='notice'>You start welding the ${e(this.pipename)} in place...</span>`);
-    if (await I.useTool(this, user, 8, 50)) {
+    if (await I.useTool(this, user, 800, 50)) {
       user.toChat(`<span class='notice'>The ${e(this.pipename)} has been welded in place.</span>`);
       const O = world.spawn<Atom & { takeConstruct?(c: DisposalConstruct): void }>(this.pipeType, this.getTurf(), { dir: this.dir });
       O.takeConstruct?.(this);
@@ -1258,7 +1258,7 @@ export class BigDelivery extends Structure {
   async relayContainerResist(user: Living, O: Atom) {
     if (this.loc instanceof Movable) return void (this.loc as Movable & { relayContainerResist?(u: Living, o: Atom): void }).relayContainerResist?.(user, O);
     user.toChat(`<span class='notice'>You lean on the back of ${e(O.name)} and start pushing to rip the wrapping around it.</span>`);
-    if (await user.doAfter(50, O, { ignoreMove: true })) {
+    if (await user.doAfter(5000, O, { ignoreMove: true })) {
       if (user.stat !== 0 || user.loc !== O || O.loc !== this) return;
       user.toChat(`<span class='notice'>You successfully removed ${e(O.name)}'s wrapping !</span>`);
       (O as Movable).forceMove(this.loc);

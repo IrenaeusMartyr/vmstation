@@ -17,7 +17,7 @@
    "iconTeleport": "lpad-beam",
    "stationary": true,
    "displayName": "Launchpad",
-   "teleportSpeed": 35,
+   "teleportSpeed": 3500,
    "range": 15,
    "teleporting": false,
    "powerEfficiency": 1,
@@ -37,7 +37,7 @@
    "usePower": false,
    "idlePowerUsage": 0,
    "activePowerUsage": 0,
-   "teleportSpeed": 20,
+   "teleportSpeed": 2000,
    "range": 8,
    "stationary": false,
    "closed": true

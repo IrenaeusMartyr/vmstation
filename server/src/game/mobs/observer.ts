@@ -38,8 +38,8 @@ function orbitRadius(target: Atom): number {
   const { width, height } = iconSize(target.icon);
   return (width + height) * 0.5 * 0.75;
 }
-/** rotation_speed: deciseconds a lap */
-const ORBIT_LAP_DS = 20;
+/** rotation_speed: milliseconds a lap */
+const ORBIT_LAP_MS = 2000;
 
 /** GLOB.ghost_orbits */
 export const GHOST_ORBITS = ["circle", "triangle", "square", "pentagon", "hexagon"];
@@ -356,7 +356,7 @@ export class Observer extends Mob {
   private orbitSize = 0;
   private circleAt(radius: number) {
     this.orbitSize = radius;
-    this.setLoopAnimation(orbitSteps(radius, false, ORBIT_LAP_DS, ORBIT_SEGMENTS[this.ghostOrbit] ?? ORBIT_SEGMENTS.circle));
+    this.setLoopAnimation(orbitSteps(radius, false, ORBIT_LAP_MS, ORBIT_SEGMENTS[this.ghostOrbit] ?? ORBIT_SEGMENTS.circle));
   }
 
   /** stop_orbit(): SpinAnimation(0, 0), then the float starts again from the ground */
@@ -434,7 +434,7 @@ export class Observer extends Mob {
   notifyCloning(message: string, sound: string | null, source: Atom | null, flashwindow = true) {
     if (flashwindow) this.client?.windowFlash();
     if (message) this.toChat(`<span class='ghostalert'>${message}</span>`);
-    if (source) this.addAlert({ id: `cloning_${source.id}`, name: "Revival", desc: message, source, action: "attack", until: world.time + 300 });
+    if (source) this.addAlert({ id: `cloning_${source.id}`, name: "Revival", desc: message, source, action: "attack", until: world.time + 30000 });
     this.toChat(`<span class='ghostalert'><a href='#' data-action='ui' data-ui='ghost' data-act='reenter'>(Click to re-enter)</a></span>`);
     if (sound) this.client?.sendSound({ file: sound, volume: 100 });
   }
@@ -587,7 +587,7 @@ export function notifyGhosts(message: string, opts: { sound?: string; volume?: n
     g.toChat(`<span class='ghostalert'>${message}${opts.enterLink ? ` ${opts.enterLink}` : ""}${orbit}</span>`);
     if (opts.sound) p.sendSound({ file: opts.sound, volume: opts.volume ?? 100 });
     if (opts.flashwindow ?? true) p.windowFlash();
-    if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, overlay: opts.overlay, until: world.time + 300 });
+    if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, overlay: opts.overlay, until: world.time + 30000 });
   }
 }
 

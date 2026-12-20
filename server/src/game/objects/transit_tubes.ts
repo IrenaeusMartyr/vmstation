@@ -54,7 +54,7 @@ export class TransitTube extends Structure {
   override density = true;
   tubeConstruction = "/obj/structure/c_transit_tube";
   tubeDirs: number[] = [];
-  exitDelay = 1;
+  exitDelay = 100;
   enterDelay = 0;
   override initialize() {
     super.initialize();
@@ -122,7 +122,7 @@ export class TransitTube extends Structure {
       }
       void (async () => {
         user.visibleMessage(`${e(user.name)} starts to detach \\the ${e(this.name)}.`, `<span class='notice'>You start to detach the ${e(this.name)}...</span>`);
-        if (!(await item.useTool(this, user, 20, 50)) || this.destroyed) return;
+        if (!(await item.useTool(this, user, 2000, 50)) || this.destroyed) return;
         user.toChat(`<span class='notice'>You detach the ${e(this.name)}.</span>`);
         const r = world.spawn<Atom>(this.tubeConstruction, this.getTurf());
         r.dir = this.dir;
@@ -146,7 +146,7 @@ export class TransitTubeStation extends TransitTube {
   override type = "/obj/structure/transit_tube/station";
   openStatus = STATION_TUBE_CLOSED;
   podMoving = false;
-  cooldownDelay = 50;
+  cooldownDelay = 5000;
   launchCooldown = 0;
   reverseLaunch = false;
   baseIcon = "station0";
@@ -155,8 +155,8 @@ export class TransitTubeStation extends TransitTube {
     const v = resolvedVars(this.type);
     this.baseIcon = String(v.baseIcon ?? "station0");
     this.reverseLaunch = !!v.reverseLaunch;
-    this.exitDelay = 1;
-    this.enterDelay = 2;
+    this.exitDelay = 100;
+    this.enterDelay = 200;
     super.initialize();
     SSobj.processing.add(this);
   }
@@ -205,9 +205,9 @@ export class TransitTubeStation extends TransitTube {
       const pod = podsAt(this.loc)[0];
       if (!pod) return true;
       pod.visibleMessage(`<span class='warning'>${e(user.name)} starts putting ${e(pulled.name)} into the ${e(pod.name)}!</span>`);
-      void user.doAfter(15, this).then((ok) => {
+      void user.doAfter(1500, this).then((ok) => {
         if (!ok || this.openStatus !== STATION_TUBE_OPEN || user.pulling !== pulled || (user as Living).grabState < GRAB_AGGRESSIVE || pulled.buckledTo) return;
-        pulled.paralyze(100);
+        pulled.paralyze(10000);
         pulled.dir = this.boardingDir;
         this.bumpedBy(pulled);
       });
@@ -219,7 +219,7 @@ export class TransitTubeStation extends TransitTube {
     else if (this.openStatus === STATION_TUBE_OPEN) {
       if (pod.contents.length && user.loc !== pod) {
         user.visibleMessage(`${e(user.name)} starts emptying ${e(pod.name)}'s contents onto the floor.`, `<span class='notice'>You start emptying ${e(pod.name)}'s contents onto the floor...</span>`);
-        void user.doAfter(10, this).then((ok) => {
+        void user.doAfter(1000, this).then((ok) => {
           if (!ok || pod.loc !== this.loc) return;
           for (const a of [...pod.contents]) (a as Movable).forceMove(user.getTurf());
           pod.updateIcon();
@@ -243,7 +243,7 @@ export class TransitTubeStation extends TransitTube {
       if (this.openStatus !== STATION_TUBE_OPENING) return;
       this.openStatus = STATION_TUBE_OPEN;
       this.updateIcon();
-    }, 6);
+    }, 600);
   }
   closeAnimation() {
     if (this.openStatus !== STATION_TUBE_OPEN) return;
@@ -253,7 +253,7 @@ export class TransitTubeStation extends TransitTube {
       if (this.openStatus !== STATION_TUBE_CLOSING) return;
       this.openStatus = STATION_TUBE_CLOSED;
       this.updateIcon();
-    }, 6);
+    }, 600);
   }
   /** launch_pod() */
   async launchPod() {
@@ -262,7 +262,7 @@ export class TransitTubeStation extends TransitTube {
     if (!pod) return false;
     this.podMoving = true;
     this.closeAnimation();
-    await sleep(8);
+    await sleep(800);
     if (this.openStatus === STATION_TUBE_CLOSED && pod.loc === this.loc && !pod.destroyed) void pod.followTube();
     this.podMoving = false;
     return true;
@@ -278,7 +278,7 @@ export class TransitTubeStation extends TransitTube {
       if (this.reverseLaunch) pod.dir = this.tubeDirs[0];
       this.launchCooldown = world.time + this.cooldownDelay;
       this.openAnimation();
-      await sleep(8);
+      await sleep(800);
       this.podMoving = false;
       if (pod.destroyed) return;
       const floor = airOf(this.getTurf());
@@ -287,7 +287,7 @@ export class TransitTubeStation extends TransitTube {
         pod.airContents.share(floor, 0.5);
         airUpdate(this);
       }
-    }, 5);
+    }, 500);
   }
   override destroy() {
     SSobj.processing.delete(this);
@@ -352,7 +352,7 @@ export class TransitTubePod extends Structure {
     if (!user.incapacitated()) return this.emptyPod();
     if (this.moving) return;
     user.toChat("<span class='notice'>You start trying to escape from the pod...</span>");
-    void user.doAfter(600, this).then((ok) => {
+    void user.doAfter(60000, this).then((ok) => {
       if (!ok) return;
       user.toChat("<span class='notice'>You manage to open the pod.</span>");
       this.emptyPod();
@@ -399,10 +399,10 @@ export class TransitTubePod extends Structure {
   }
   /** relaymove(): choose a way to go, or climb out of an open station */
   relaymove(m: Mob, direction: number) {
-    if (!m.client || this.moving) return 5;
+    if (!m.client || this.moving) return 500;
     const station = tubesAt(this.loc).find((t): t is TransitTubeStation => t instanceof TransitTubeStation);
     if (station) {
-      if (station.podMoving) return 5;
+      if (station.podMoving) return 500;
       if (direction === turn(station.boardingDir, 180)) {
         if (station.openStatus === STATION_TUBE_OPEN) {
           m.forceMove(this.loc);
@@ -412,13 +412,13 @@ export class TransitTubePod extends Structure {
         this.dir = direction;
         void station.launchPod();
       }
-      return 5;
+      return 500;
     }
     for (const tt of tubesAt(this.loc)) if (tt.tubeDirs.includes(this.dir) && tt.hasExit(direction)) {
       this.dir = direction;
       break;
     }
-    return 5;
+    return 500;
   }
   override destroy() {
     this.emptyPod();
@@ -470,7 +470,7 @@ export class TransitTubeConstruct extends Structure {
     if (!this.canWrenchHere(user)) return false;
     user.toChat(`<span class='notice'>You start attaching the ${e(this.name)}...</span>`);
     addFingerprint(this, user);
-    if (await item.useTool(this, user, 20, 50, 0, () => this.canWrenchHere(user))) {
+    if (await item.useTool(this, user, 2000, 50, 0, () => this.canWrenchHere(user))) {
       user.toChat(`<span class='notice'>You attach the ${e(this.name)}.</span>`);
       const tube = world.spawn<TransitTube>(this.buildType, this.getTurf(), { dir: this.dir } as never);
       tube.dir = this.dir;

@@ -24,7 +24,7 @@ export class Trap extends Structure {
   flareMessage = "<span class='warning'>the trap flares brightly!</span>";
   lastTrigger = 0;
   /** A minute to recharge */
-  timeBetweenTriggers = 600;
+  timeBetweenTriggers = 60000;
   charges = Infinity;
   checksAntimagic = true;
   /** The people (by their bodies, as the port has no minds) it ignores */
@@ -52,7 +52,7 @@ export class Trap extends Structure {
     this.charges--;
     if (this.charges <= 0) {
       this.alpha = 0;
-      this.addTimer(() => this.qdel(), 10);
+      this.addTimer(() => this.qdel(), 1000);
     } else this.addTimer(() => (this.alpha = initial<number>(this.type, "alpha") ?? 255), this.timeBetweenTriggers);
   }
   override crossed(AM: Movable): void {
@@ -72,7 +72,7 @@ export class Trap extends Structure {
 
 export class StunTrap extends Trap {
   override type = "/obj/structure/trap/stun";
-  stunTime = 100;
+  stunTime = 10000;
   override trapEffect(L: Living) {
     // electrocute_act() gives its own message
     L.electrocuteAct(30, this, 1, true);
@@ -83,7 +83,7 @@ export class FireTrap extends Trap {
   override type = "/obj/structure/trap/fire";
   override trapEffect(L: Living) {
     L.toChat("<span class='danger'><B>Spontaneous combustion!</B></span>");
-    L.paralyze(20);
+    L.paralyze(2000);
     world.spawn("/obj/effect/hotspot", this.getTurf());
   }
 }
@@ -91,7 +91,7 @@ export class ChillTrap extends Trap {
   override type = "/obj/structure/trap/chill";
   override trapEffect(L: Living) {
     L.toChat("<span class='danger'><B>You're frozen solid!</B></span>");
-    L.paralyze(20);
+    L.paralyze(2000);
     L.bodytemperature -= 300;
     applyStatus(L, "frozen");
   }
@@ -100,17 +100,17 @@ export class DamageTrap extends Trap {
   override type = "/obj/structure/trap/damage";
   override trapEffect(L: Living) {
     L.toChat("<span class='danger'><B>The ground quakes beneath your feet!</B></span>");
-    L.paralyze(100);
+    L.paralyze(10000);
     L.adjustBruteLoss(35);
     const rock = world.spawn("/obj/structure/flora/rock", this.getTurf());
-    rock.addTimer(() => rock.qdel(), 200);
+    rock.addTimer(() => rock.qdel(), 20000);
   }
 }
 /** A divine ward: a wall for two minutes */
 export class WardTrap extends Trap {
   override type = "/obj/structure/trap/ward";
   override density = true;
-  override timeBetweenTriggers = 1200;
+  override timeBetweenTriggers = 120000;
   override initialize() {
     super.initialize();
     this.addTimer(() => this.qdel(), this.timeBetweenTriggers);
@@ -120,7 +120,7 @@ export class WardTrap extends Trap {
 /** The bounty hunters' trap: goes off under fugitives only, and folds back into its item */
 export class HunterTrap extends StunTrap {
   override type = "/obj/structure/trap/stun/hunter";
-  override stunTime = 200;
+  override stunTime = 20000;
   // The item gives them off
   override sparks = false;
   override checksAntimagic = false;
@@ -129,7 +129,7 @@ export class HunterTrap extends StunTrap {
 
   override initialize() {
     super.initialize();
-    this.timeBetweenTriggers = 10;
+    this.timeBetweenTriggers = 1000;
     this.flareMessage = `<span class='warning'>${e(this.name)} snaps shut!</span>`;
   }
   override crossed(AM: Movable) {

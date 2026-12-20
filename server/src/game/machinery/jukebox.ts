@@ -28,10 +28,10 @@ import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const RANGE = 10;
-/** How long the machine resets for after a song, in deciseconds */
-const RESET_TIME = 100;
+/** How long the machine resets for after a song, in milliseconds */
+const RESET_TIME = 10000;
 
-/** /datum/track. The times are in deciseconds; a song without a length plays until it's turned off */
+/** /datum/track. The times are in milliseconds; a song without a length plays until it's turned off */
 export interface Track {
   name: string;
   url: string;
@@ -43,23 +43,25 @@ export interface Track {
 export const JUKEBOX_SOUNDS = path.join(DATA, "original-config/jukebox_music/sounds");
 export const JUKEBOX_URL = "/jukebox";
 
-/** The songs in the folder, each named "[song name]+[length in deciseconds]+[beat in deciseconds].ogg" */
+/** The songs in the folder, each named "[song name]+[length in deciseconds]+[beat in deciseconds].ogg", as the
+ *  original names them; read in milliseconds */
 export function loadTracks(dir = JUKEBOX_SOUNDS): Track[] {
   if (!fs.existsSync(dir)) return [];
   const tracks: Track[] = [];
   for (const file of fs.readdirSync(dir).sort()) {
     const [name, length, beat, ...rest] = file.split("+");
-    const ds = parseFloat(length);
-    if (rest.length || !(ds > 0) || !(parseFloat(beat) > 0)) continue;
-    tracks.push({ name, url: `${JUKEBOX_URL}/${encodeURIComponent(file)}`, length: ds, beat: parseFloat(beat) });
+    const lengthMs = parseFloat(length) * 100;
+    const beatMs = parseFloat(beat) * 100;
+    if (rest.length || !(lengthMs > 0) || !(beatMs > 0)) continue;
+    tracks.push({ name, url: `${JUKEBOX_URL}/${encodeURIComponent(file)}`, length: lengthMs, beat: beatMs });
   }
   return tracks;
 }
 
 /** The Lost Radio: lost media only */
 const LOST_MEDIA: Track[] = [
-  { name: "Ulterior Motives", url: "https://www.youtube.com/watch?v=muupHD0dUSM", length: null, beat: 5 },
-  { name: "Subways of Your Mind", url: "https://www.youtube.com/watch?v=tnpU0j-vo4Y", length: null, beat: 5 },
+  { name: "Ulterior Motives", url: "https://www.youtube.com/watch?v=muupHD0dUSM", length: null, beat: 500 },
+  { name: "Subways of Your Mind", url: "https://www.youtube.com/watch?v=tnpU0j-vo4Y", length: null, beat: 500 },
 ];
 
 export class Jukebox extends Machinery implements UIHost {
@@ -262,11 +264,11 @@ export class DiscoJukebox extends Jukebox {
       S.alpha = 0;
       S.changed();
       sparkles.push(S);
-      if (i < 25) S.setLoopAnimation(orbitSteps(i <= 8 ? 30 : i <= 16 ? 62 : 95, true, 60));
+      if (i < 25) S.setLoopAnimation(orbitSteps(i <= 8 ? 30 : i <= 16 ? 62 : 95, true, 6000));
       else S.pixelY = 7;
-      await sleep(7);
+      await sleep(700);
     }
-    if (this.selection?.name === "Engineering's Ultimate High-Energy Hustle") await sleep(280);
+    if (this.selection?.name === "Engineering's Ultimate High-Energy Hustle") await sleep(28000);
     if (over() || sparkles !== this.sparkles) return;
     for (const S of sparkles) {
       S.alpha = 255;
@@ -284,7 +286,7 @@ export class DiscoJukebox extends Jukebox {
       }
       // unique effects for the dance floor that show up randomly to mix things up
       if (prob(2)) void this.hierofunk();
-      await sleep(this.selection?.beat ?? 5);
+      await sleep(this.selection?.beat ?? 500);
     }
   }
   async hierofunk() {
@@ -292,7 +294,7 @@ export class DiscoJukebox extends Jukebox {
       const T = this.getTurf();
       if (!T || this.destroyed) return;
       world.spawn("/obj/effect/temp_visual/hierophant/telegraph/edge", T);
-      await sleep(5);
+      await sleep(500);
     }
   }
 
@@ -316,9 +318,9 @@ export class DiscoJukebox extends Jukebox {
         if (M.destroyed) return;
         this.face(M, d);
         if (i === WEST) M.emote("flip");
-        await sleep(1);
+        await sleep(100);
       }
-      await sleep(20);
+      await sleep(2000);
     }
   }
   /** Spinning around while sliding up, down, back and along */
@@ -327,7 +329,7 @@ export class DiscoJukebox extends Jukebox {
   }
   /** Turning about while everyone listening drops to the floor and back up */
   async dance4(M: Mob) {
-    const speed = rand(1, 3);
+    const speed = rand(1, 3) * 100;
     for (let time = 30; time > 0; time--) {
       await sleep(speed);
       if (M.destroyed) return;
@@ -341,7 +343,7 @@ export class DiscoJukebox extends Jukebox {
   dance5(M: Mob) {
     return this.slide(M, 60, 180, (i) => [0, i < 31 ? 1 : -1]);
   }
-  /** The moves that slide the dancer about: each decisecond a quarter turn, a pixel along the way and three the way
+  /** The moves that slide the dancer about: every 100 ms a quarter turn, a pixel along the way and three the way
    *  they face. The client plays the whole path by itself, then lying_fix() puts them back upright */
   private async slide(M: Mob, steps: number, turn: number, way: (i: number) => [number, number]) {
     const offsets: NonNullable<FxPacket["offsets"]> = turn ? [{ px: 0, py: 0, turn, ms: 100 }] : [];
@@ -361,7 +363,7 @@ export class DiscoJukebox extends Jukebox {
     for (const d of dirs) {
       if (M.destroyed) return;
       this.face(M, d);
-      await sleep(1);
+      await sleep(100);
     }
     if (!(M instanceof Living)) return;
     M.turn = 0;

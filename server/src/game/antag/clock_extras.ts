@@ -222,7 +222,7 @@ export class RatvarCamera extends CameraAdvanced {
     this.warping = marker;
     user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} flares!</span>`, `<span class='bold sevtug_small'>You begin warping to ${e(AR.name)}...</span>`, undefined, user);
     this.setWarpButton(user, "warp_cancel");
-    const ok = await user.doAfter(50, marker, { extraChecks: () => !this.cancel });
+    const ok = await user.doAfter(5000, marker, { extraChecks: () => !this.cancel });
     if (!ok) {
       user.toChat("<span class='bold sevtug_small'>Warp interrupted.</span>");
       marker.qdel();

@@ -36,7 +36,7 @@ import { Airlock } from "../../machinery/airlock";
 import { Obj } from "../../../engine/obj";
 
 /** BOT_STEP_DELAY and BOT_STEP_MAX_RETRIES */
-export const BOT_STEP_DELAY = 4;
+export const BOT_STEP_DELAY = 400;
 export const BOT_STEP_MAX_RETRIES = 5;
 /** DEFAULT_SCAN_RANGE */
 export const DEFAULT_SCAN_RANGE = 7;
@@ -494,7 +494,7 @@ export abstract class Bot extends SimpleAnimal {
       if (this.open) user.toChat("<span class='warning'>Close the access panel before manipulating the personality slot!</span>");
       else {
         user.toChat(`<span class='notice'>You attempt to pull ${e(this.paicard.name)} free...</span>`);
-        void user.doAfter(30, this).then((ok) => {
+        void user.doAfter(3000, this).then((ok) => {
           if (!ok || !this.paicard) return;
           user.visibleMessage(`<span class='notice'>${e(user.name)} uses ${e(W.name)} to pull ${e(this.paicard.name)} out of ${e(this.botName)}!</span>`, `<span class='notice'>You pull ${e(this.paicard.name)} out of ${e(this.botName)} with ${e(W.name)}.</span>`);
           this.ejectpai(user);
@@ -502,7 +502,7 @@ export abstract class Bot extends SimpleAnimal {
       }
       return true;
     }
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     if (W.isTool("welder") && user.intent !== "harm") {
       if (this.health >= this.maxHealth) return void user.toChat(`<span class='warning'>${e(this.name)} does not need a repair!</span>`), true;
       if (!this.open) return void user.toChat("<span class='warning'>Unable to repair with the maintenance panel closed!</span>"), true;
@@ -537,7 +537,7 @@ export abstract class Bot extends SimpleAnimal {
     this.addTimer(() => {
       this.emped = false;
       if (wasOn) this.turnOn();
-    }, severity * 300);
+    }, severity * 30000);
   }
 
   /** speak(): out loud, or on the radio channel if it has that channel (SimpleAnimal's `speak` is its phrase list) */
@@ -720,7 +720,7 @@ export abstract class Bot extends SimpleAnimal {
         const stamp = ++this.resetAccessTimer;
         this.addTimer(() => {
           if (this.resetAccessTimer === stamp) this.botReset();
-        }, 600);
+        }, 60000);
         this.toChat(`<span class='notice'><span class='big'>Priority waypoint set by <b>${e(caller.name)}</b>. Proceed to <b>${e(endArea)}</b>.</span><br>${this.path.length - 1} meters to destination. You have been granted additional door access for 60 seconds.</span>`);
       }
       if (message) caller.toChat(`<span class='notice'>${e(this.name)} called to ${e(endArea)}. ${this.path.length - 1} meters to destination.</span>`);
@@ -766,7 +766,7 @@ export abstract class Bot extends SimpleAnimal {
     this.patrolStep();
     this.addTimer(() => {
       if (this.mode === BotMode.Patrol) this.patrolStep();
-    }, 5);
+    }, 500);
   }
   startPatrol() {
     // Trapped: stop trying to patrol
@@ -812,7 +812,7 @@ export abstract class Bot extends SimpleAnimal {
           this.calcPath();
           if (!this.path.length) this.findPatrolTarget();
           this.tries = 0;
-        }, 2);
+        }, 200);
       }
     } else this.mode = BotMode.StartPatrol;
   }
@@ -929,7 +929,7 @@ export abstract class Bot extends SimpleAnimal {
         this.addTimer(() => {
           this.calcSummonPath();
           this.tries = 0;
-        }, 2);
+        }, 200);
       }
     } else this.calcSummonPath();
   }

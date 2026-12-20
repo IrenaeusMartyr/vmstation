@@ -34,7 +34,7 @@ class LightningGuardian extends Guardian {
         C.end();
         this.enemychains.splice(this.enemychains.indexOf(C), 1);
       }
-      this.enemychains.push(this.chainTo(t, 70, 7));
+      this.enemychains.push(this.chainTo(t, 7000, 7));
     }
     return r;
   }
@@ -53,14 +53,14 @@ class LightningGuardian extends Guardian {
     return r;
   }
 
-  /** Manifest()'s loop while deployed, three deciseconds apart (SLEEP_CHECK_DEATH) */
+  /** Manifest()'s loop while deployed, 300 ms apart (SLEEP_CHECK_DEATH) */
   private shockLoop() {
     if (this.loc === this.summoner) return;
     if (this.successfulshocks > 5) this.successfulshocks = 0;
     if (this.shockallchains()) this.successfulshocks++;
     this.addTimer(() => {
       if (!this.destroyed && this.stat !== Stat.Dead) this.shockLoop();
-    }, 3);
+    }, 300);
   }
 
   override recall(forced = false): boolean {
@@ -114,11 +114,11 @@ class LightningGuardian extends Guardian {
         if (this.hasmatchingsummoner(L)) continue; // if the summoner matches don't hurt them
         if (this.successfulshocks > 4) {
           if (L instanceof Carbon) {
-            if (L instanceof Human) L.electrocutionAnimation(20);
+            if (L instanceof Human) L.electrocutionAnimation(2000);
             L.jitteriness += 1000;
             L.doJitterAnimation(L.jitteriness);
             L.stuttering += 1;
-            L.addTimer(() => (L.jitteriness = Math.max(L.jitteriness - 990, 10)), 20);
+            L.addTimer(() => (L.jitteriness = Math.max(L.jitteriness - 990, 10)), 2000);
           }
           L.visibleMessage(`<span class='danger'>${e(L.name)} was shocked by the lightning chain!</span>`, "<span class='userdanger'>You are shocked by the lightning chain!</span>", "<span class='italics'>You hear a heavy electrical crack.</span>");
         }

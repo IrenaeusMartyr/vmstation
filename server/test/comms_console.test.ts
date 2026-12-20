@@ -106,10 +106,10 @@ test("communications console", async () => {
   const said: string[] = [];
   u.toChat = (m: string) => said.push(m);
   const now = world.time;
-  world.time = 100;
+  world.time = 10000;
   await c.uiAct(u, "MessageCentCom", {});
   assert.equal(said.at(-1), "<span class='warning'>Arrays recycling.  Please stand by.</span>");
-  world.time = Math.max(now, 1000);
+  world.time = Math.max(now, 100000);
   answer = "send help";
   await c.uiAct(u, "MessageCentCom", {});
   assert.equal(said.at(-1), "<span class='notice'>Message transmitted to Central Command.</span>");
@@ -120,7 +120,7 @@ test("communications console", async () => {
   const other = world.spawn<any>("/obj/machinery/computer/communications", here);
   other.stat = 0;
   other.authenticated = 1;
-  world.time += 700;
+  world.time += 70000;
   await other.uiAct(u, "MessageCentCom", {});
   assert.equal(c.lastTimeUsed, 0, "overridden");
 

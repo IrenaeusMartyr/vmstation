@@ -23,7 +23,7 @@ test("monkey body disposal", async () => {
   for (let i = 0; i < 40 && victim.loc !== bin; i++) {
     monkey.handleCombat();
     // walk_to() at half a second a step, which each call starts over
-    await passTime(6);
+    await passTime(600);
   }
   assert.equal(victim.loc, bin, "stuffed into the disposal bin");
   assert.equal(monkey.mode, 0, "back to idle");

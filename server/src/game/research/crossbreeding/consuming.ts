@@ -24,7 +24,7 @@ class ConsumingExtract extends SlimeCross {
   private nutrimentEaten = 0;
   nutrimentRequired = 10;
   /** 1 minute. */
-  cooldown = 600;
+  cooldown = 60000;
   private lastProduced = 0;
   /** Number of cookies to spawn */
   cookies = 5;
@@ -82,7 +82,7 @@ class SlimeCookie extends Item {
       fed = true;
     } else {
       M.visibleMessage(`<span class='danger'>${e(user.name)} tries to force ${e(M.name)} to eat ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} tries to force you to eat ${e(this.name)}!</span>`);
-      if (await user.doAfter(20, M)) {
+      if (await user.doAfter(2000, M)) {
         fed = true;
         M.visibleMessage(`<span class='danger'>${e(user.name)} forces ${e(M.name)} to eat ${e(this.name)}!</span>`, `<span class='warning'>${e(user.name)} forces you to eat ${e(this.name)}.</span>`);
       }

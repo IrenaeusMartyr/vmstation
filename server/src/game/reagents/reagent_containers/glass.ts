@@ -57,7 +57,7 @@ export class GlassContainer extends ReagentContainer {
     this.addTimer(() => {
       const into = (M as Mob & { reagents?: typeof holder }).reagents;
       if (into) holder.transferTo(into, 5, 1, true, false, ReagentMethod.Ingest, false, false, user);
-    }, 5);
+    }, 500);
     M.loc?.playSound("sound/items/drink.ogg", rand(10, 50), true);
   }
 
@@ -240,7 +240,7 @@ export class Mortar extends GlassContainer {
         return true;
       }
       user.toChat("<span class='notice'>You start grinding...</span>");
-      if (!(await user.doAfter(25, this)) || !this.grinded) return true;
+      if (!(await user.doAfter(2500, this)) || !this.grinded) return true;
       if (user instanceof Living) user.adjustStaminaLoss(40);
       const G = this.grinded as Item & { reagents?: ReagentContainer["reagents"] };
       // food and pills

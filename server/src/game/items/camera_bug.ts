@@ -39,7 +39,7 @@ export class CameraBug extends Item implements UIHost {
   buggedCameras = new Map<string, Camera>();
   trackMode = BugMode.List;
   lastTracked = 0;
-  refreshInterval = 50;
+  refreshInterval = 5000;
   trackedName: string | null = null;
   tracking: Atom | null = null;
   lastFound: string | null = null;
@@ -90,7 +90,7 @@ export class CameraBug extends Item implements UIHost {
 
   /** get_cameras(): every working camera on the networks it taps, by tag */
   getCameras() {
-    if (world.time > this.lastNetUpdate + 100) {
+    if (world.time > this.lastNetUpdate + 10000) {
       this.buggedCameras = new Map();
       for (const camera of cameranet.cameras) {
         if (!(camera instanceof Camera) || camera.stat || !camera.canUse()) continue;
@@ -126,7 +126,7 @@ export class CameraBug extends Item implements UIHost {
         }
         let html = `Tracking '${e(this.trackedName ?? "")}'  ${deadLink("[Cancel Tracking]")}  ${link("[Cancel camera view]", { view: "" })}<br>`;
         if (this.lastFound) {
-          const timeDiff = Math.floor((world.time - this.lastSeen) / 150);
+          const timeDiff = Math.floor((world.time - this.lastSeen) / 15000);
           const C = this.buggedCameras.get(this.lastFound);
           const outstring = C ? deadLink(e(this.lastFound)) : e(this.lastFound);
           if (!timeDiff) html += `Last seen near ${outstring} (now)<br>`;
@@ -250,7 +250,7 @@ export class CameraBug extends Item implements UIHost {
             user.unsetMachine();
             closeUIFor(user, this);
           }
-        }, 6);
+        }, 600);
         return true;
       }
       user.unsetMachine();

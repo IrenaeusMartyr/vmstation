@@ -25,7 +25,7 @@ import { MechEquipment, MECHA_MELEE, MECHA_RANGED } from "./equipment_base";
 import type { Mecha } from "./mecha";
 
 const T0C = 273.15;
-const sleep = (ds: number) => new Promise<void>((r) => globalProc.addTimer(r, ds));
+const sleep = (ms: number) => new Promise<void>((r) => globalProc.addTimer(r, ms));
 const getDist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /** /obj/item/mecha_parts/mecha_equipment/medical */
@@ -600,7 +600,7 @@ async function flySyringe(mechsyringe: Syringe, trg: Turf, originaloccupant: Mob
       mechsyringe.updateIcon();
       break;
     }
-    await sleep(1);
+    await sleep(100);
   }
 }
 

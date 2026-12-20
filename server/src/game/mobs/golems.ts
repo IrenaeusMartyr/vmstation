@@ -302,7 +302,7 @@ class UraniumGolem extends GolemSpecies {
   lastEvent = 0;
   active = false;
   override specLife(H: Human) {
-    if (!this.active && world.time > this.lastEvent + 30) {
+    if (!this.active && world.time > this.lastEvent + 3000) {
       this.active = true;
       radiationPulse(H, 50);
       this.lastEvent = world.time;
@@ -368,7 +368,7 @@ class UnstableTeleportAction extends InnateAction {
   override checkFlags = ActionCheck.Conscious;
   override buttonIconState = "jaunt";
   override iconIcon = "icons/mob/actions/actions_spells";
-  cooldown = 150;
+  cooldown = 15000;
   lastTeleport = 0;
   override isAvailable(): boolean {
     return super.isAvailable() && world.time > this.lastTeleport + this.cooldown;
@@ -377,7 +377,7 @@ class UnstableTeleportAction extends InnateAction {
     const H = this.owner as Human;
     H.visibleMessage(`<span class='warning'>${e(H.name)} starts vibrating!</span>`, "<span class='danger'>You start charging your bluespace core...</span>");
     H.getTurf()?.playSound("sound/weapons/flash.ogg", 25, true);
-    globalProc.addTimer(() => this.teleport(H), 15);
+    globalProc.addTimer(() => this.teleport(H), 1500);
   }
   private teleport(H: Human) {
     H.visibleMessage(`<span class='warning'>${e(H.name)} disappears in a shower of sparks!</span>`, "<span class='danger'>You teleport!</span>");
@@ -390,14 +390,14 @@ class UnstableTeleportAction extends InnateAction {
     this.lastTeleport = world.time;
     // action icon looks unavailable, then available again
     this.updateButtonIcon();
-    globalProc.addTimer(() => this.updateButtonIcon(), this.cooldown + 5);
+    globalProc.addTimer(() => this.updateButtonIcon(), this.cooldown + 500);
   }
 }
 
 /** /datum/species/golem/bluespace: teleports when hit or when it wants to */
 class BluespaceGolem extends GolemSpecies {
   unstableTeleport: UnstableTeleportAction | null = null;
-  teleportCooldown = 100;
+  teleportCooldown = 10000;
   lastTeleport = 0;
   private reactiveTeleport(H: Human) {
     H.visibleMessage(`<span class='warning'>${e(H.name)} teleports!</span>`, "<span class='danger'>You destabilize and teleport!</span>");
@@ -447,7 +447,7 @@ class BananiumGolem extends GolemSpecies {
   lastHonk = 0;
   honkooldown = 0;
   lastBanana = 0;
-  bananaCooldown = 100;
+  bananaCooldown = 10000;
   active = false;
   override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
     super.onSpeciesGain(C, oldSpecies, prefLoad);
@@ -494,7 +494,7 @@ class BananiumGolem extends GolemSpecies {
       this.active = true;
       H.getTurf()?.playSound("sound/items/bikehorn.ogg", 50, true);
       this.lastHonk = world.time;
-      this.honkooldown = rand(20, 80);
+      this.honkooldown = rand(20, 80) * 100;
       this.active = false;
     }
     super.specLife(H);
@@ -629,7 +629,7 @@ registerSpecies("/datum/species/golem/cloth", ClothGolem);
 /** /obj/structure/cloth_pile */
 export class ClothPile extends Structure {
   override type = "/obj/structure/cloth_pile";
-  reviveTime = 900;
+  reviveTime = 90000;
   clothGolem: Human | null = null;
   /** Initialize(mapload, H): only a cloth golem goes in; anything else and the pile is gone */
   take(H: Human) {
@@ -672,7 +672,7 @@ export class ClothPile extends Structure {
       G.visibleMessage(`<span class='danger'>${e(this.name)} rises and reforms into ${e(G.name)}!</span>`, "<span class='userdanger'>You reform into yourself!</span>");
       this.clothGolem = null;
       this.qdel();
-    }, 20);
+    }, 2000);
   }
   override attackBy(P: Item, user: Mob, params?: Record<string, unknown>) {
     const ret = super.attackBy(P, user, params);
@@ -702,7 +702,7 @@ registerSpecies("/datum/species/golem/plastic", PlasticGolem);
 /** /datum/species/golem/bronze */
 class BronzeGolem extends GolemSpecies {
   lastGongTime = 0;
-  gongCooldown = 150;
+  gongCooldown = 15000;
   override bulletAct(P: Projectile, H: Human): BulletAct | null {
     if (!(world.time > this.lastGongTime + this.gongCooldown)) return super.bulletAct(P, H);
     if (P.flag === "bullet" || P.flag === "bomb") {
@@ -769,7 +769,7 @@ registerSpecies("/datum/species/golem/bronze", BronzeGolem);
 /** /datum/species/golem/cardboard: faster but weaker, can also make new shells on its own */
 class CardboardGolem extends GolemSpecies {
   lastCreation = 0;
-  brotherCreationCooldown = 300;
+  brotherCreationCooldown = 30000;
   override specAttackedBy(I: Item, user: Living, affecting: Bodypart | null, H: Human): boolean {
     super.specAttackedBy(I, user, affecting, H);
     // forced reproduction is rape.
@@ -783,7 +783,7 @@ class CardboardGolem extends GolemSpecies {
         return false;
       }
       H.toChat("<span class='notice'>You attempt to create a new cardboard brother.</span>");
-      void user.doAfter(30, user).then((ok) => {
+      void user.doAfter(3000, user).then((ok) => {
         if (!ok) return;
         // no cheesing dork
         if (this.lastCreation + this.brotherCreationCooldown > world.time) return;
@@ -820,7 +820,7 @@ class BonechillAction extends InnateAction {
   override checkFlags = ActionCheck.Conscious;
   override iconIcon = "icons/mob/actions/actions_spells";
   override buttonIconState = "bonechill";
-  cooldown = 600;
+  cooldown = 60000;
   lastUse = 0;
   snasChance = 3;
   override activate() {
@@ -837,7 +837,7 @@ class BonechillAction extends InnateAction {
         owner.addTimer(() => {
           badtime.delete(owner);
           owner.updateIcon();
-        }, 25);
+        }, 2500);
       }
     } else owner.getTurf()?.playSound("sound/magic/RATTLEMEBONES.ogg", 100);
     const T = owner.getTurf();
@@ -901,7 +901,7 @@ registerSpecies("/datum/species/golem/bone", BoneGolem);
 /** /datum/species/golem/capitalist */
 class CapitalistGolem extends GolemSpecies {
   lastCash = 0;
-  cashCooldown = 100;
+  cashCooldown = 10000;
   override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
     super.onSpeciesGain(C, oldSpecies, prefLoad);
     equipNewOrDel(C, "/obj/item/clothing/head/that", "head");

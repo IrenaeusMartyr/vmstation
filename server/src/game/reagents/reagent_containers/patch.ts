@@ -14,7 +14,7 @@ export class Patch extends Pill {
   override applyType = ReagentMethod.Patch;
   override applyMethod = "apply";
   /** three seconds */
-  override selfDelay = 30;
+  override selfDelay = 3000;
   override dissolvable = false;
 
   override async attack(L: Mob, user: Mob): Promise<boolean> {

@@ -90,7 +90,7 @@ export class GondolaPod extends Gondola {
   setOpened(): void {
     this.opened = true;
     this.updateIcon();
-    this.addTimer(() => this.setClosed(), 50);
+    this.addTimer(() => this.setClosed(), 5000);
   }
 
   setClosed(): void {

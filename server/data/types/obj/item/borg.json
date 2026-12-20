@@ -46,7 +46,7 @@
    "iconState": "lollipop",
    "candy": 30,
    "candymax": 30,
-   "chargeDelay": 10,
+   "chargeDelay": 1000,
    "charging": false,
    "mode": 1,
    "firedelay": 0,

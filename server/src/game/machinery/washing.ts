@@ -27,7 +27,7 @@ import { pick, prob, rand } from "../util";
 /** What dyes the wash */
 const COLOR_SOURCES = ["/obj/item/toy/crayon", "/obj/item/stamp", "/obj/item/reagent_containers/food/snacks/grown/rainbow_flower", "/obj/item/stack/ore/bluespace_crystal"];
 const RAINBOW_FLOWER = "/obj/item/reagent_containers/food/snacks/grown/rainbow_flower";
-const FIVE_MINUTES = 3000;
+const FIVE_MINUTES = 300000;
 
 type Coloured = Item & { itemColor?: string | null };
 
@@ -170,7 +170,7 @@ export class WashingMachine extends Machinery {
     if (this.bloodyMess) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} must be cleaned up first.</span>`), true;
     this.busy = true;
     this.updateIcon();
-    this.addTimer(() => this.washCycle(), 200);
+    this.addTimer(() => this.washCycle(), 20000);
     SSfastprocess.processing.add(this);
     return true;
   }

@@ -25,13 +25,13 @@
    },
    "harvestAmountLow": 1,
    "harvestAmountHigh": 3,
-   "harvestTime": 60,
+   "harvestTime": 6000,
    "harvestMessageLow": "You pick a mushroom, but fail to collect many shavings from its cap.",
    "harvestMessageMed": "You pick a mushroom, carefully collecting the shavings from its cap.",
    "harvestMessageHigh": "You harvest and collect shavings from several mushroom caps.",
    "harvested": false,
-   "regrowthTimeLow": 4800,
-   "regrowthTimeHigh": 9600
+   "regrowthTimeLow": 480000,
+   "regrowthTimeHigh": 960000
   },
   "parent": "/obj/structure/flora"
  },
@@ -47,12 +47,12 @@
    },
    "needsSharpHarvest": false,
    "harvestAmountHigh": 2,
-   "harvestTime": 10,
+   "harvestTime": 1000,
    "harvestMessageLow": "You pick a cactus fruit.",
    "harvestMessageMed": "You pick several cactus fruit.",
    "harvestMessageHigh": "You pick a pair of cactus fruit.",
-   "regrowthTimeLow": 4800,
-   "regrowthTimeHigh": 7200
+   "regrowthTimeLow": 480000,
+   "regrowthTimeHigh": 720000
   },
   "parent": "/obj/structure/flora/ash"
  },
@@ -67,12 +67,12 @@
     "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_cap"
    },
    "harvestAmountHigh": 4,
-   "harvestTime": 50,
+   "harvestTime": 5000,
    "harvestMessageLow": "You slice the cap off a mushroom.",
    "harvestMessageMed": "You slice off a few conks from the larger mushrooms.",
    "harvestMessageHigh": "You slice off a number of caps and conks from these mushrooms.",
-   "regrowthTimeLow": 3000,
-   "regrowthTimeHigh": 5400
+   "regrowthTimeLow": 300000,
+   "regrowthTimeHigh": 540000
   },
   "parent": "/obj/structure/flora/ash"
  },
@@ -88,12 +88,12 @@
    },
    "needsSharpHarvest": false,
    "harvestAmountHigh": 4,
-   "harvestTime": 20,
+   "harvestTime": 2000,
    "harvestMessageLow": "You pluck a single, suitable leaf.",
    "harvestMessageMed": "You pluck a number of leaves, leaving a few unsuitable ones.",
    "harvestMessageHigh": "You pluck quite a lot of suitable leaves.",
-   "regrowthTimeLow": 2400,
-   "regrowthTimeHigh": 6000
+   "regrowthTimeLow": 240000,
+   "regrowthTimeHigh": 600000
   },
   "parent": "/obj/structure/flora/ash"
  },
@@ -110,18 +110,18 @@
     "$type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_stem"
    },
    "harvestAmountHigh": 4,
-   "harvestTime": 40,
+   "harvestTime": 4000,
    "harvestMessageLow": "You pick and slice the cap off a mushroom, leaving the stem.",
    "harvestMessageMed": "You pick and decapitate several mushrooms for their stems.",
    "harvestMessageHigh": "You acquire a number of stems from these mushrooms.",
-   "regrowthTimeLow": 3000,
-   "regrowthTimeHigh": 6000
+   "regrowthTimeLow": 300000,
+   "regrowthTimeHigh": 600000
   },
   "parent": "/obj/structure/flora/ash"
  },
  "/obj/structure/flora/ash/tall_shroom": {
   "vars": {
-   "regrowthTimeLow": 4200
+   "regrowthTimeLow": 420000
   },
   "parent": "/obj/structure/flora/ash"
  },

@@ -13,7 +13,7 @@ import { Human } from "./human";
 import { AtmosMachinery, Component, PIPING_LAYER_DEFAULT } from "../atmos/atmosmachinery";
 import { LayerManifold } from "../atmos/pipes";
 
-const VENT_SOUND_DELAY = 30;
+const VENT_SOUND_DELAY = 3000;
 const VENTCRAWL_MACHINERY = ["/obj/machinery/atmospherics/components/unary/vent_pump", "/obj/machinery/atmospherics/components/unary/vent_scrubber"];
 const isVent = (a: Atom) => VENTCRAWL_MACHINERY.some((p) => a.isType(p));
 
@@ -46,7 +46,7 @@ export async function handleVentcrawl(L: Crawler, A: Atom | null) {
   const parent = ventFound?.parents[0];
   if (!ventFound || !parent || !(parent.members.size || parent.otherAtmosmch.size)) return L.toChat("<span class='warning'>This ventilation duct is not connected to anything!</span>");
   L.visibleMessage(`<span class='notice'>${e(L.name)} begins climbing into the ventilation system...</span>`, "<span class='notice'>You begin climbing into the ventilation system...</span>");
-  if (!(await L.doAfter(25, ventFound))) return;
+  if (!(await L.doAfter(2500, ventFound))) return;
   if (!L.client) return;
   // Carbons that can only crawl naked: nothing worn, nothing held
   if (L.isType("/mob/living/carbon") && L.ventcrawler < 2) {
@@ -110,7 +110,7 @@ function relaymove(this: AtmosMachinery, user: Mob, direction: number): number |
       L.lastPlayedVent = world.time;
       this.playSound("sound/machines/ventcrawl.ogg", 50, true, -3);
     }
-    return Math.max(100, (L.movementDelay?.() ?? 1) * 100);
+    return Math.max(10000, (L.movementDelay?.() ?? 100) * 100);
   }
   // A way the pipe could connect but doesn't, or we're in a vent: climb out
   if (isVent(this) && this.canCrawlThrough()) {

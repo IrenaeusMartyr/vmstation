@@ -29,7 +29,7 @@ const GENDERS: [string, PlushGender][] = [
 /** breeding_blacklist: you cannot have sexual relations with this plush */
 const BREEDING_BLACKLIST = ["/obj/item/toy/plush/carpplushie/dehy_carp"];
 
-const sleep = (A: Atom, ds: number) => new Promise<void>((r) => A.addTimer(r, ds));
+const sleep = (A: Atom, ms: number) => new Promise<void>((r) => A.addTimer(r, ms));
 
 /** /obj/item/toy/plush */
 export class Plush extends Item {
@@ -405,7 +405,7 @@ export class DehydratedCarp extends Plush {
     this.icon = "icons/mob/carp";
     this.flick("carp_swell");
     // Wait for animation to end
-    await sleep(this, 6);
+    await sleep(this, 600);
     // we got toasted while animating
     if (this.destroyed) return;
     // Make space carp
@@ -422,10 +422,10 @@ export class DehydratedCarp extends Plush {
     this.playSound("sound/items/eatfood.ogg", 50, true);
     if (user instanceof Human) {
       const H = user;
-      H.paralyze(30);
+      H.paralyze(3000);
       // we move it AWAAAYY
       this.forceMove(H);
-      await sleep(this, 20);
+      await sleep(this, 2000);
       if (this.destroyed) return SuicideDamage.Shame;
       if (!H.destroyed) {
         H.spawnGibs();
@@ -436,7 +436,7 @@ export class DehydratedCarp extends Plush {
       this.icon = "icons/mob/carp";
       this.flick("carp_swell");
       // let the animation play out
-      await sleep(this, 6);
+      await sleep(this, 600);
       if (!this.destroyed) {
         const M = world.spawn<Mob>(this.mobtype, this.getTurf());
         M.faction = ["neutral"];

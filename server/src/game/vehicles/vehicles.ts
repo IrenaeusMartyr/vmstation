@@ -72,7 +72,7 @@ export class Vehicle extends Obj {
   occupants = new Map<Mob, number>();
   maxOccupants = 1;
   maxDrivers = 1;
-  movedelay = 2;
+  movedelay = 200;
   insertedKey: Item | null = null;
   /** can subtypes of the key work? */
   keyTypeExact = true;
@@ -85,7 +85,7 @@ export class Vehicle extends Obj {
   areLegsExposed = false;
 
   // ---- the riding datum ----
-  vehicleMoveDelay = 2;
+  vehicleMoveDelay = 200;
   lastVehicleMove = 0;
   lastMoveDiagonal = false;
   /** a key held in hand rather than put in the ignition (the lava boat's oar) */
@@ -195,7 +195,7 @@ export class Vehicle extends Obj {
   vehicleStep(dir: number) {
     const anchored = this.anchored;
     this.anchored = false;
-    this.glideMs = Math.max(50, this.vehicleMoveDelay * 100);
+    this.glideMs = Math.max(50, this.vehicleMoveDelay);
     const moved = this.step(dir);
     this.anchored = anchored;
     this.dir = dir;
@@ -324,7 +324,7 @@ export class RiddenVehicle extends Vehicle {
     const cooldown = (msg: string) => {
       if (this.messageCooldown < world.time) {
         user.toChat(msg);
-        this.messageCooldown = world.time + 50;
+        this.messageCooldown = world.time + 5000;
       }
       return false;
     };
@@ -336,7 +336,7 @@ export class RiddenVehicle extends Vehicle {
       if (this.fallOffIfMissingArms) {
         this.unbuckleMob(user, true);
         user.visibleMessage(`<span class='danger'>${e(user.name)} falls off ${e(this.name)}.</span>`, `<span class='danger'>You fall off ${e(this.name)} while trying to operate it without ${this.armsRequired ? "both arms" : "an arm"}!</span>`);
-        (user as Living).stun?.(30);
+        (user as Living).stun?.(3000);
         return false;
       }
       return cooldown(`<span class='warning'>You can't seem to manage that with${arms ? ` your arm${arms > 1 ? "s" : ""}` : "out arms"}...</span>`);
@@ -352,7 +352,7 @@ abstract class SturdyRide extends RiddenVehicle {
   riderShotChance = 50;
   override initialize() {
     super.initialize();
-    this.vehicleMoveDelay = 1.5;
+    this.vehicleMoveDelay = 150;
     this.ridingOffsets.ALL = { north: [0, 4], south: [0, 4], east: [0, 4], west: [0, 4] };
   }
   override async attackBy(item: Item, user: Mob) {
@@ -469,7 +469,7 @@ export class Scooter extends RiddenVehicle {
   /** a wrench takes the handlebars off: back to a skateboard */
   override async wrenchAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>You begin to remove the handlebars...</span>");
-    if (!(await tool.useTool(this, user, 40, 50))) return true;
+    if (!(await tool.useTool(this, user, 4000, 50))) return true;
     const s = world.spawn<Skateboard>("/obj/vehicle/ridden/scooter/skateboard", this.getTurf());
     world.spawn("/obj/item/stack/rods", this.getTurf(), { amount: 2 });
     user.toChat(`<span class='notice'>You remove the handlebars from ${e(this.name)}.</span>`);
@@ -505,7 +505,7 @@ export class Skateboard extends Scooter {
   adjustedSpeed = false;
   override initialize() {
     super.initialize();
-    this.vehicleMoveDelay = 1.5;
+    this.vehicleMoveDelay = 150;
     this.dirLayers = { 2: ABOVE_MOB_LAYER, 1: OBJ_LAYER, 4: OBJ_LAYER, 8: OBJ_LAYER };
   }
   /** non-dense, but two skateboarders still collide */
@@ -519,7 +519,7 @@ export class Skateboard extends Scooter {
   }
   override bump(a: Atom): boolean {
     const thrown = super.bump(a);
-    this.crash(a, 100, 40, 3);
+    this.crash(a, 10000, 40, 3);
     return thrown;
   }
   /** drag it onto yourself to pick it up */
@@ -534,7 +534,7 @@ export class Skateboard extends Scooter {
   override altClick(user: Mob) {
     if (super.altClick(user)) return true;
     this.adjustedSpeed = !this.adjustedSpeed;
-    this.vehicleMoveDelay = this.adjustedSpeed ? 0 : 1;
+    this.vehicleMoveDelay = this.adjustedSpeed ? 0 : 100;
     user.toChat(`<span class='notice'>You adjust the wheels on ${e(this.name)} to make it go ${this.adjustedSpeed ? "faster" : "slower"}.</span>`);
     return true;
   }
@@ -542,7 +542,7 @@ export class Skateboard extends Scooter {
     if (item instanceof Stack && item.isType("/obj/item/stack/rods")) {
       if (item.amount < 2) return true;
       user.toChat(`<span class='notice'>You begin making handlebars for ${e(this.name)}.</span>`);
-      if (!(await user.doAfter(25, this)) || !item.use(2)) return true;
+      if (!(await user.doAfter(2500, this)) || !item.use(2)) return true;
       user.toChat(`<span class='notice'>You add the rods to ${e(this.name)}, creating handlebars.</span>`);
       const s = world.spawn<Scooter>("/obj/vehicle/ridden/scooter", this.getTurf());
       const rider = this.buckledMobs[0] as Mob | undefined;
@@ -555,7 +555,7 @@ export class Skateboard extends Scooter {
     }
     if (item.isTool("screwdriver")) {
       user.toChat(`<span class='notice'>You begin to deconstruct and remove the wheels on ${e(this.name)}...</span>`);
-      if (!(await item.useTool(this, user, 20, 50))) return true;
+      if (!(await item.useTool(this, user, 2000, 50))) return true;
       user.toChat(`<span class='notice'>You deconstruct the wheels on ${e(this.name)}.</span>`);
       world.spawn("/obj/item/stack/sheet/metal", this.getTurf(), { amount: 5 });
       world.spawn("/obj/item/scooter_frame", this.getTurf());
@@ -592,7 +592,7 @@ export class Wheelys extends Scooter {
   }
   override bump(a: Atom): boolean {
     const thrown = super.bump(a);
-    this.crash(a, 30, 10, 1);
+    this.crash(a, 3000, 10, 1);
     return thrown;
   }
 }
@@ -604,7 +604,7 @@ export class ScooterFrame extends Item {
     if (item instanceof Stack && item.isType("/obj/item/stack/sheet/metal")) {
       if (item.amount < 5) return true;
       user.toChat(`<span class='notice'>You begin to add wheels to ${e(this.name)}.</span>`);
-      if (!(await user.doAfter(80, this)) || !item.use(5)) return true;
+      if (!(await user.doAfter(8000, this)) || !item.use(5)) return true;
       user.toChat(`<span class='notice'>You finish making wheels for ${e(this.name)}.</span>`);
       world.spawn("/obj/vehicle/ridden/scooter/skateboard", user.getTurf());
       this.qdel();
@@ -652,12 +652,12 @@ export class Wheelchair extends RiddenVehicle {
     if (this.canmove && arms < this.armsRequired) {
       user.toChat("<span class='warning'>You don't have enough arms to operate the wheels!</span>");
       this.canmove = false;
-      this.addTimer(() => (this.canmove = true), 20);
+      this.addTimer(() => (this.canmove = true), 2000);
       return false;
     }
     // about 10 (the old constant) divided by the arms pushing; the whip doesn't cap at two
     const cap = this.type === "/obj/vehicle/ridden/wheelchair/the_whip" ? arms : Math.min(arms, 2);
-    this.vehicleMoveDelay = Math.floor(gameOptions.runDelay * 6.7) / Math.max(1, cap);
+    this.vehicleMoveDelay = (Math.floor((gameOptions.runDelay / 100) * 6.7) * 100) / Math.max(1, cap);
     return super.driverMove(user, dir);
   }
   override buildOverlays(): Overlay[] {
@@ -678,7 +678,7 @@ export class Wheelchair extends RiddenVehicle {
   }
   override async wrenchAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>You begin to detach the wheels...</span>");
-    if (!(await tool.useTool(this, user, 40, 50))) return true;
+    if (!(await tool.useTool(this, user, 4000, 50))) return true;
     user.toChat("<span class='notice'>You detach the wheels and deconstruct the chair.</span>");
     world.spawn("/obj/item/stack/rods", this.getTurf(), { amount: 6 });
     world.spawn("/obj/item/stack/sheet/metal", this.getTurf(), { amount: 4 });
@@ -816,7 +816,7 @@ export class Speedwagon extends SpaceRide {
       this.playSound("sound/effects/bang.ogg", 50, true);
     }
     if (a instanceof Human) {
-      a.paralyze(100);
+      a.paralyze(10000);
       a.adjustStaminaLoss(30);
       a.applyDamage(rand(20, 35), "brute");
       if (!this.crashAll && target) {
@@ -844,7 +844,7 @@ export class LavaBoat extends RiddenVehicle {
     this.heldKeyType = "/obj/item/oar";
     this.allowedTurfs = ["/turf/open/lava"];
     if (this.type === "/obj/vehicle/ridden/lavaboat/dragon") {
-      this.vehicleMoveDelay = 1;
+      this.vehicleMoveDelay = 100;
       this.ridingOffsets.ALL = { north: [1, 2], south: [1, 2], east: [1, 2], west: [1, 2] };
       this.heldKeyType = null;
     }
@@ -865,7 +865,7 @@ export class ShipInABottle extends Item {
 export class SealedVehicle extends Vehicle {
   override type = "/obj/vehicle/sealed";
   mousePointer: string | null = null;
-  enterDelay = 20;
+  enterDelay = 2000;
   override canBuckle = false;
   override passengerActions(): [string, string, string, (m: Mob) => void][] {
     return [["climb_out", "Climb Out", "car_eject", (m) => this.mobTryExit(m, m)]];
@@ -932,7 +932,7 @@ export class SealedVehicle extends Vehicle {
   /** the occupants steer from inside (Mob.relayMove calls this) */
   relaymove(user: Mob, dir: number) {
     if (this.isDriver(user)) this.driverMove(user, dir);
-    return 0.5;
+    return 50;
   }
   /** resisting, or kidnapped occupants pushing against the trunk */
   containerResist(user: Living) {
@@ -941,14 +941,14 @@ export class SealedVehicle extends Vehicle {
   dumpMobs(randomstep = true) {
     for (const m of [...this.occupants.keys()]) {
       this.mobExit(m, false, randomstep);
-      if (m instanceof Living && m.isType("/mob/living/carbon")) m.paralyze(40);
+      if (m instanceof Living && m.isType("/mob/living/carbon")) m.paralyze(4000);
     }
   }
   dumpSpecificMobs(flag: number, randomstep = true) {
     for (const [m, f] of [...this.occupants]) {
       if (!(f & flag)) continue;
       this.mobExit(m, false, randomstep);
-      if (m instanceof Living && m.isType("/mob/living/carbon")) m.paralyze(40);
+      if (m instanceof Living && m.isType("/mob/living/carbon")) m.paralyze(4000);
     }
   }
   override destroy() {
@@ -965,8 +965,8 @@ export class Car extends SealedVehicle {
   canKidnap = false;
   engineSound = "sound/vehicles/carrev.ogg";
   lastEngineSound = 0;
-  engineSoundLength = 20;
-  escapeTime = 60;
+  engineSoundLength = 2000;
+  escapeTime = 6000;
   override initialize() {
     super.initialize();
     this.layer = ABOVE_MOB_LAYER;
@@ -1031,7 +1031,7 @@ export class Car extends SealedVehicle {
   override attackHand(user: Mob) {
     if (!this.canKidnap || this.occupants.has(user)) return false;
     user.toChat(`<span class='notice'>You start opening ${e(this.name)}'s trunk.</span>`);
-    void user.doAfter(30, this).then((ok) => {
+    void user.doAfter(3000, this).then((ok) => {
       if (!ok) return;
       if (this.controllersWith(VEHICLE_CONTROL_KIDNAPPED).length) {
         user.toChat(`<span class='notice'>The people stuck in ${e(this.name)}'s trunk all come tumbling out.</span>`);
@@ -1046,11 +1046,11 @@ export class Car extends SealedVehicle {
 export class ClownCar extends Car {
   override type = "/obj/vehicle/sealed/car/clowncar";
   override maxOccupants = 50;
-  override movedelay = 0.6;
+  override movedelay = 60;
   override canKidnap = true;
   override keyTypeExact = false;
   droppingoil = false;
-  rtdCooldown = 150;
+  rtdCooldown = 15000;
   lastRTD = 0;
   thankscount = 0;
   cannonmode = false;
@@ -1086,7 +1086,7 @@ export class ClownCar extends Car {
     this.playSound(pick(["sound/vehicles/clowncar_load1.ogg", "sound/vehicles/clowncar_load2.ogg"]), 75, false);
   }
   honk(m: Mob) {
-    if (world.time - this.lastHonk <= 20) return;
+    if (world.time - this.lastHonk <= 2000) return;
     this.visibleMessage(`<span class='danger'>${e(this.name)} loudly honks!</span>`);
     m.toChat("<span class='notice'>You press the vehicle's horn.</span>");
     this.lastHonk = world.time;
@@ -1095,7 +1095,7 @@ export class ClownCar extends Car {
     else this.playSound("sound/items/carhorn.ogg", 75, false);
   }
   thank(m: Mob) {
-    if ((this.lastThank.get(m) ?? 0) + 60 > world.time) return;
+    if ((this.lastThank.get(m) ?? 0) + 6000 > world.time) return;
     const driver = this.drivers()[0];
     if (!driver) return;
     (m as Mob & { say?(t: string): void }).say?.(`Thank you for the fun ride, ${driver.name}!`);
@@ -1124,7 +1124,7 @@ export class ClownCar extends Car {
     const thrown = super.bump(a);
     if (a instanceof Living) {
       if (a.isType("/mob/living/simple_animal/hostile/megafauna")) return thrown;
-      if (a.isType("/mob/living/carbon")) a.paralyze(40);
+      if (a.isType("/mob/living/carbon")) a.paralyze(4000);
       a.visibleMessage(`<span class='warning'>${e(this.name)} rams into ${e(a.name)} and sucks them up!</span>`);
       this.mobForcedEnter(a);
       this.playSound(pick(["sound/vehicles/clowncar_ram1.ogg", "sound/vehicles/clowncar_ram2.ogg", "sound/vehicles/clowncar_ram3.ogg"]), 75, false);
@@ -1178,7 +1178,7 @@ export class ClownCar extends Car {
           this.icon = String(initial(this.type, "icon") ?? "icons/obj/vehicles").replace(/\.dmi$/, "");
           this.iconState = String(initial(this.type, "iconState") ?? "clowncar");
           this.updateIcon();
-        }, 100);
+        }, 10000);
         break;
       case 4: {
         press("the clown car spews out a cloud of laughing gas.");
@@ -1193,7 +1193,7 @@ export class ClownCar extends Car {
       case 5:
         press("the clown car starts dropping an oil trail.");
         this.droppingoil = true;
-        this.addTimer(() => (this.droppingoil = false), 30);
+        this.addTimer(() => (this.droppingoil = false), 3000);
         break;
       case 6:
         press("the clown car lets out a comedic toot.");
@@ -1214,7 +1214,7 @@ export class ClownCar extends Car {
         this.cannonbusy = false;
         this.mousePointer = null;
         for (const L of this.drivers()) L.updateMousePointer();
-      }, 20);
+      }, 2000);
       this.playSound("sound/vehicles/clowncar_cannonmode2.ogg", 75, false);
       this.visibleMessage(`<span class='danger'>The ${e(this.name)} starts going back into mobile mode.</span>`);
     } else {
@@ -1227,7 +1227,7 @@ export class ClownCar extends Car {
         this.cannonmode = true;
         this.cannonbusy = false;
         for (const L of this.drivers()) L.updateMousePointer();
-      }, 20);
+      }, 2000);
       this.playSound("sound/vehicles/clowncar_cannonmode1.ogg", 75, false);
     }
     this.updateIcon();

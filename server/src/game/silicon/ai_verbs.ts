@@ -60,7 +60,7 @@ addVerb({
 });
 /** announcement() */
 async function announcement(ai: AI) {
-  if (announcingVox > world.time) return void ai.toChat(`<span class='notice'>Please wait ${Math.ceil((announcingVox - world.time) / 10)} seconds.</span>`);
+  if (announcingVox > world.time) return void ai.toChat(`<span class='notice'>Please wait ${Math.ceil((announcingVox - world.time) / 1000)} seconds.</span>`);
   const message = await prompts.text(ai, "Announcement", "WARNING: Misuse of this verb can result in you being job banned. More help is available in 'Announcement Help'", 1024);
   if (message !== null) ai.lastVoxAnnouncement = message;
   if (!message || announcingVox > world.time) return;

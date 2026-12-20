@@ -257,7 +257,7 @@ export class Revenant extends SimpleAnimal {
       this.adjustBruteLoss(25);
       this.inhibited = true;
       this.updateHud();
-      this.addTimer(() => this.resetInhibit(), 30);
+      this.addTimer(() => this.resetInhibit(), 3000);
     }
     return r;
   }
@@ -300,7 +300,7 @@ export class Revenant extends SimpleAnimal {
       if (this.destroyed) return;
       if (this.alpha > 10) {
         this.alpha -= 10;
-        return void this.addTimer(fade, 1);
+        return void this.addTimer(fade, 100);
       }
       this.alpha = 0;
       this.visibleMessage(`<span class='danger'>${e(this.name)}'s body breaks apart into a fine pile of blue dust.</span>`);
@@ -445,7 +445,7 @@ export class Revenant extends SimpleAnimal {
       this.essenceDrained = 0;
     };
     // Did they get deleted in that second?
-    if (!(await this.doAfter(rand(10, 20), target, { needHands: false }))) return done();
+    if (!(await this.doAfter(rand(10, 20) * 100, target, { needHands: false }))) return done();
     if (target.userkey) {
       this.toChat(`<span class='revennotice'>${Their} soul burns with intelligence.</span>`);
       this.essenceDrained += rand(20, 30);
@@ -454,13 +454,13 @@ export class Revenant extends SimpleAnimal {
       this.toChat(`<span class='revennotice'>${Their} soul blazes with life!</span>`);
       this.essenceDrained += rand(40, 50);
     } else this.toChat(`<span class='revennotice'>${Their} soul is weak and faltering.</span>`);
-    if (!(await this.doAfter(rand(15, 20), target, { needHands: false }))) return done();
+    if (!(await this.doAfter(rand(15, 20) * 100, target, { needHands: false }))) return done();
     const d = this.essenceDrained;
     if (d >= 90) this.toChat(`<span class='revenbignotice'>Ah, the perfect soul. ${e(target.name)} will yield massive amounts of essence to you.</span>`);
     else if (d >= 70) this.toChat(`<span class='revenboldnotice'>Such a feast! ${e(target.name)} will yield much essence to you.</span>`);
     else if (d >= 30) this.toChat(`<span class='revennotice'>${e(target.name)} will yield an average amount of essence.</span>`);
     else if (d >= 1) this.toChat(`<span class='revennotice'>${e(target.name)} will not yield much essence. Still, every bit counts.</span>`);
-    if (!(await this.doAfter(rand(15, 25), target, { needHands: false }))) {
+    if (!(await this.doAfter(rand(15, 25) * 100, target, { needHands: false }))) {
       this.toChat(`<span class='revenwarning'>You are not close enough to siphon ${e(target.name)}'s soul. The link has been broken.</span>`);
       return done();
     }
@@ -471,9 +471,9 @@ export class Revenant extends SimpleAnimal {
     }
     this.toChat(`<span class='revenminor'>You begin siphoning essence from ${e(target.name)}'s soul.</span>`);
     if (target.stat !== Stat.Dead) target.toChat("<span class='warning'>You feel a horribly unpleasant draining sensation as your grip on life weakens...</span>");
-    if (target.stat === Stat.SoftCrit) target.stun(46);
-    this.reveal(46);
-    this.revenantStun(46);
+    if (target.stat === Stat.SoftCrit) target.stun(4600);
+    this.reveal(4600);
+    this.revenantStun(4600);
     target.visibleMessage(`<span class='warning'>${e(target.name)} suddenly rises slightly into the air, ${pTheir(target)} skin turning an ashy gray.</span>`);
     if (antiMagicCheck(target, false, true)) {
       this.toChat(`<span class='revenminor'>Something's wrong! ${e(target.name)} seems to be resisting the siphoning, leaving you vulnerable!</span>`);
@@ -481,9 +481,9 @@ export class Revenant extends SimpleAnimal {
       this.draining = false;
       return;
     }
-    const B = beam(this, target, "drain_life", "icons/effects/beam", 1e9);
+    const B = beam(this, target, "drain_life", "icons/effects/beam", 100000000000);
     // As one cannot prove the existence of ghosts, ghosts cannot prove the existence of the target they were draining
-    if (await this.doAfter(46, target, { needHands: false })) {
+    if (await this.doAfter(4600, target, { needHands: false })) {
       this.changeEssenceAmount(this.essenceDrained, false, target);
       if (this.essenceDrained <= 90 && target.stat !== Stat.Dead) {
         this.essenceRegenCap += 5;
@@ -525,7 +525,7 @@ export class Ectoplasm extends Item {
   revenant: Revenant | null = null;
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.tryReform(), 600);
+    this.addTimer(() => this.tryReform(), 60000);
   }
   scatter() {
     this.qdel();
@@ -578,7 +578,7 @@ export class Ectoplasm extends Item {
     let player = this.oldUserkey ? [...world.players].find((p) => p.userkey === this.oldUserkey && p.mob && (p.mob instanceof Observer || p.mob.stat === Stat.Dead)) ?? null : null;
     if (!player) {
       messageAdmins("The new revenant's old client either could not be found or is in a new, living mob - grabbing a random candidate instead...");
-      const candidates = await pollGhostCandidates(`Do you want to be ${rev.name} (reforming)?`, SpecialRole.Revenant, { beSpecialFlag: SpecialRole.Revenant, pollTime: 50 });
+      const candidates = await pollGhostCandidates(`Do you want to be ${rev.name} (reforming)?`, SpecialRole.Revenant, { beSpecialFlag: SpecialRole.Revenant, pollTime: 5000 });
       if (this.destroyed || rev.destroyed) return;
       if (!candidates.length) {
         rev.qdel();
@@ -632,10 +632,10 @@ export abstract class RevenantSpell extends AoeTurfSpell {
   override panel = "Revenant Abilities (Locked)";
   /** initial(name) */
   baseName = "Report this to a coder";
-  /** How long it reveals the revenant, in deciseconds */
-  reveal = 80;
-  /** How long it stuns the revenant, in deciseconds */
-  stun = 20;
+  /** How long it reveals the revenant, in milliseconds */
+  reveal = 8000;
+  /** How long it stuns the revenant, in milliseconds */
+  stun = 2000;
   locked = true;
   unlockAmount = 100;
   castAmount = 50;
@@ -696,9 +696,9 @@ export class Overload extends RevenantSpell {
   override type = `${SPELL}/aoe_turf/revenant/overload`;
   override baseName = "Overload Lights";
   override desc = "Directs a large amount of essence into nearby electrical lights, causing lights to shock those nearby.";
-  override chargeMax = 200;
+  override chargeMax = 20000;
   override range = 5;
-  override stun = 30;
+  override stun = 3000;
   override unlockAmount = 25;
   override castAmount = 40;
   shockRange = 2;
@@ -715,7 +715,7 @@ export class Overload extends RevenantSpell {
       L.visibleMessage(`<span class='warning'><b>${e(L.name)} suddenly flares brightly and begins to spark!</b></span>`);
       doSparks(4, false, L);
       spooky(L);
-      L.addTimer(() => this.overloadShock(L, user), 20);
+      L.addTimer(() => this.overloadShock(L, user), 2000);
     }
   }
   overloadShock(L: Light, user: Mob | null) {
@@ -724,7 +724,7 @@ export class Overload extends RevenantSpell {
     L.flick(`${L.baseState}2`);
     for (const M of world.mobsInView(L, this.shockRange)) {
       if (!(M instanceof Human) || M === user) continue;
-      beam(L, M, "purple_lightning", "icons/effects/beam", 5);
+      beam(L, M, "purple_lightning", "icons/effects/beam", 500);
       if (!antiMagicCheck(M, false, true)) M.electrocuteAct(this.shockDamage, L, 1, true);
       doSparks(4, false, M);
       M.playSound("sound/machines/defib_zap.ogg", 50, true, -1);
@@ -737,10 +737,10 @@ export class Defile extends RevenantSpell {
   override type = `${SPELL}/aoe_turf/revenant/defile`;
   override baseName = "Defile";
   override desc = "Twists and corrupts the nearby area as well as dispelling holy auras on floors.";
-  override chargeMax = 150;
+  override chargeMax = 15000;
   override range = 4;
-  override stun = 20;
-  override reveal = 40;
+  override stun = 2000;
+  override reveal = 4000;
   override unlockAmount = 10;
   override castAmount = 30;
   override actionIconState = "defile";
@@ -794,7 +794,7 @@ export class Malfunction extends RevenantSpell {
   override type = `${SPELL}/aoe_turf/revenant/malfunction`;
   override baseName = "Malfunction";
   override desc = "Corrupts and damages nearby machines and mechanical objects.";
-  override chargeMax = 200;
+  override chargeMax = 20000;
   override range = 4;
   override castAmount = 60;
   override unlockAmount = 125;
@@ -845,7 +845,7 @@ export class Blight extends RevenantSpell {
   override type = `${SPELL}/aoe_turf/revenant/blight`;
   override baseName = "Blight";
   override desc = "Causes nearby living things to waste away.";
-  override chargeMax = 200;
+  override chargeMax = 20000;
   override range = 3;
   override castAmount = 50;
   override unlockAmount = 75;
@@ -882,7 +882,7 @@ export class Blight extends RevenantSpell {
       if (!plant.isType("/obj/structure/spacevine") && !plant.isType("/obj/structure/glowshroom")) continue;
       plant.color = "#823abb";
       spooky(plant);
-      plant.addTimer(() => plant.destroyed || plant.qdel(), 10);
+      plant.addTimer(() => plant.destroyed || plant.qdel(), 1000);
     }
     for (const tray of [...T.contents]) {
       if (!tray.isType("/obj/machinery/hydroponics")) continue;
@@ -981,7 +981,7 @@ export class RevBlight extends Disease {
           }
           M.visibleMessage(`<span class='warning'>${e(M.name)} looks terrifyingly gaunt...</span>`, "<span class='revennotice'>You suddenly feel like your skin is <i>wrong</i>...</span>");
           M.color = "#1d2953";
-          M.addTimer(() => this.affectedMob && this.cure(), 100);
+          M.addTimer(() => this.affectedMob && this.cure(), 10000);
         }
         break;
     }

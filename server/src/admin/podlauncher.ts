@@ -54,9 +54,9 @@ const BAYS = ["/area/centcom/supplypod/loading/one", "/area/centcom/supplypod/lo
 /** The z-level the ordered bay is read on: CentCom's */
 const CENTCOM_Z = 1;
 /** The centcompod's initial() delays */
-const POD_LANDING_DELAY = 20;
-const POD_OPENING_DELAY = 30;
-const POD_DEPARTURE_DELAY = 30;
+const POD_LANDING_DELAY = 2000;
+const POD_OPENING_DELAY = 3000;
+const POD_DEPARTURE_DELAY = 3000;
 /** What's never launched out of a bay */
 const IGNORED_ATOMS = ["/mob/dead", "/obj/effect/landmark", "/obj/docking_port", "/atom/movable/lighting_object", "/obj/effect/particle_effect/sparks", "/obj/effect/DPtarget", "/obj/effect/supplypod_selector"];
 const UI = "podlauncher";
@@ -83,7 +83,7 @@ const STYLE_BUTTONS: readonly [string, string, PodStyle][] = [
 const launchable = (atoms: readonly Atom[]): Movable[] => atoms.filter((A): A is Movable => A instanceof Movable && !IGNORED_ATOMS.some((t) => A.isType(t)));
 
 /** sleep() */
-const sleep = (ds: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ds));
+const sleep = (ms: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ms));
 
 /** Every open launcher, by its admin */
 const launchers = new Map<Player, CentcomPodLauncher>();
@@ -193,10 +193,10 @@ export class CentcomPodLauncher implements ClickIntercept {
       button("Admin Sound Volume", "soundVolume", pod.soundVolume !== POD_SOUND_VOLUME, "Choose the volume for the sound to play at. Default values are between 1 and 100, but hey, do whatever. Im a tooltip, not a cop."),
     ]);
     html += section("Delay timers?", [
-      button("Custom Falling Duration", "fallDuration", pod.fallDuration !== 4, "Set how long the animation for the pod falling lasts. Create dramatic, slow falling pods!"),
-      button("Custom Landing Time", "landingDelay", pod.landingDelay !== 20, "Choose the amount of time it takes for the supplypod to hit the station. By default this value is 0.5 seconds."),
-      button("Custom Opening Time", "openingDelay", pod.openingDelay !== 30, "Choose the amount of time it takes for the supplypod to open after landing. Useful for giving whatevers inside the pod a nice dramatic entrance! By default this value is 3 seconds."),
-      button("Custom Leaving Time", "departureDelay", pod.departureDelay !== 30, "Choose the amount of time it takes for the supplypod to leave after landing. By default this value is 3 seconds."),
+      button("Custom Falling Duration", "fallDuration", pod.fallDuration !== 400, "Set how long the animation for the pod falling lasts. Create dramatic, slow falling pods!"),
+      button("Custom Landing Time", "landingDelay", pod.landingDelay !== 2000, "Choose the amount of time it takes for the supplypod to hit the station. By default this value is 0.5 seconds."),
+      button("Custom Opening Time", "openingDelay", pod.openingDelay !== 3000, "Choose the amount of time it takes for the supplypod to open after landing. Useful for giving whatevers inside the pod a nice dramatic entrance! By default this value is 3 seconds."),
+      button("Custom Leaving Time", "departureDelay", pod.departureDelay !== 3000, "Choose the amount of time it takes for the supplypod to leave after landing. By default this value is 3 seconds."),
     ]);
     html += section(
       "Style?",
@@ -415,9 +415,9 @@ export class CentcomPodLauncher implements ClickIntercept {
           openingDelay: "Enter the time it takes for the pod to open after landing, in seconds",
           departureDelay: "Enter the time it takes for the pod to leave after opening, in seconds",
         }[action];
-        const timeInput = user ? await prompts.num(user, "Delay Time", prompt, initial * 0.1) : null;
+        const timeInput = user ? await prompts.num(user, "Delay Time", prompt, initial / 1000) : null;
         if (timeInput === null) return false;
-        pod[action] = 10 * timeInput;
+        pod[action] = 1000 * timeInput;
         return true;
       }
 
@@ -650,7 +650,7 @@ export class CentcomPodLauncher implements ClickIntercept {
     const podString = this.effectBurst ? "5 pods" : "a pod";
     let whomString = "";
     for (const M of whoDyin) whomString += `${keyName(M)}, `;
-    const delayString = pod.landingDelay === POD_LANDING_DELAY ? "" : ` Delay=${pod.landingDelay * 0.1}s`;
+    const delayString = pod.landingDelay === POD_LANDING_DELAY ? "" : ` Delay=${pod.landingDelay / 1000}s`;
     const damageString = pod.damage === 0 ? "" : ` Dmg=${pod.damage}`;
     let explosionString = "";
     const B = pod.explosionSize;

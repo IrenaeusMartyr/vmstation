@@ -21,7 +21,7 @@ test("station machines", async () => {
   btn.stat = 0;
   const wasDense = pod.density;
   btn.attackHand(u);
-  await passTime(15);
+  await passTime(1500);
   assert.notEqual(pod.density, wasDense, "button toggled the shutters");
   // Recharger
   const gun = world.spawn<any>("/obj/item/gun/energy/laser", floor);

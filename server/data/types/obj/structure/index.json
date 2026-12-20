@@ -5,8 +5,8 @@
    "pressureResistance": 8,
    "maxIntegrity": 300,
    "interactionFlagsAtom": 6,
-   "climbTime": 20,
-   "climbStun": 20,
+   "climbTime": 2000,
+   "climbStun": 2000,
    "climbable": false,
    "broken": 0,
    "layer": 2.9

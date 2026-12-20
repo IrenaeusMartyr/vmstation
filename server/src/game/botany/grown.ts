@@ -359,7 +359,7 @@ export class FireLemon extends Grown {
     this.iconState = "firelemon_active";
     this.changed();
     this.playSound("sound/weapons/armbomb.ogg", 75, true, -3);
-    this.addTimer(() => this.prime(), rand(10, 60));
+    this.addTimer(() => this.prime(), rand(10, 60) * 100);
   }
   /** burn(): it goes off as it burns */
   override burn() {
@@ -602,7 +602,7 @@ export class Nettle extends Grown {
     super.pickup(user);
     const stung = this.stingHand(user);
     if (stung && this.isType("/obj/item/reagent_containers/food/snacks/grown/nettle/death") && prob(50) && user instanceof Living) {
-      user.paralyze(100);
+      user.paralyze(10000);
       user.toChat("<span class='userdanger'>You are stunned by the Deathnettle as you try picking it up!</span>");
     }
   }
@@ -698,7 +698,7 @@ export class KillerTomato extends Grown {
     if (this.awakening || user.loc?.isType("/turf/open/space")) return;
     user.toChat("<span class='notice'>You begin to awaken the Killer Tomato...</span>");
     this.awakening = true;
-    this.addTimer(() => this.awaken(), 30);
+    this.addTimer(() => this.awaken(), 3000);
   }
   awaken() {
     if (this.destroyed) return;
@@ -719,7 +719,7 @@ export class Glowshroom extends Structure {
   override type = "/obj/structure/glowshroom";
   override anchored = true;
   override density = false;
-  delay = 1200;
+  delay = 120000;
   floor = 0;
   generation = 1;
   spreadIntoAdjacentChance = 60;
@@ -744,7 +744,7 @@ export class Glowshroom extends Structure {
       S.adjustProduction(rand(-3, 6));
       S.adjustEndurance(rand(-3, 6));
     }
-    this.delay = this.delay - S.production * 100;
+    this.delay = this.delay - S.production * 10_000;
     this.objIntegrity = this.maxIntegrity = S.endurance;
     const G = S.getGene("/datum/plant_gene/trait/glow") as TraitGene | null;
     if (G) {

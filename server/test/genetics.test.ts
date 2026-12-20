@@ -18,7 +18,7 @@ test("genetics", async () => {
   const { prompts } = await import("../src/game/input");
   await bootGame();
   M.setupGenetics();
-  world.time = 100000;
+  world.time = 10000000;
   let floor = null as any;
   for (const t of world.level(world.stationZ)!.turfs) {
     if (!t || t.density || !t.isType("/turf/open/floor") || t.isBlocked()) continue;
@@ -126,7 +126,7 @@ test("genetics", async () => {
   monkey.reagents.add("/datum/reagent/medicine/mutadone", 5);
   monkey.reagents.metabolize(monkey, true);
   const before = new Set(world.mobs);
-  await passTime(25);
+  await passTime(2500);
   assert.ok(monkey.destroyed, "monkey gone");
   assert.ok([...world.mobs].some((m: any) => !before.has(m) && m.isType("/mob/living/carbon/human") && m.loc === floor && m.name === m.realName), "a human stands where the monkey was");
 

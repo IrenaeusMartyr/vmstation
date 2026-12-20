@@ -176,7 +176,7 @@ addVerb({ name: "boo", label: "Boo!", category: "Ghost", available: (p) => !!gho
     const light = n.contents.find((c) => c.isType("/obj/machinery/light")) as (Atom & { flicker?(times?: number): void }) | undefined;
     if (light?.flicker) {
       light.flicker();
-      g.bootime = world.time + 600;
+      g.bootime = world.time + 60000;
       return;
     }
   }

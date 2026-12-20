@@ -80,27 +80,27 @@ export class Girder extends Structure {
   private async buildFalseWall(S: Stack, user: Mob, path: string, short: string, start: string | null, done: string) {
     if (S.getAmount() < 2) return void user.toChat(`<span class='warning'>${short}</span>`);
     if (start) user.toChat(`<span class='notice'>${start}</span>`);
-    if (!(await this.plate(S, user, 20, 2))) return;
+    if (!(await this.plate(S, user, 2000, 2))) return;
     user.toChat(`<span class='notice'>${done} Push on it to open or close the passage.</span>`);
     this.becomes(path);
   }
   private async buildWall(S: Stack, user: Mob, path: string, amount: number, short: string) {
     if (S.getAmount() < amount) return void user.toChat(`<span class='warning'>${short}</span>`);
     user.toChat("<span class='notice'>You start adding plating...</span>");
-    if (!(await this.plate(S, user, 40, amount))) return;
+    if (!(await this.plate(S, user, 4000, amount))) return;
     user.toChat("<span class='notice'>You add the plating.</span>");
     this.becomesWall(path);
   }
   private async reinforce(S: Stack, user: Mob) {
     if (this.state === GirderState.Reinf) {
       user.toChat("<span class='notice'>You start finalizing the reinforced wall...</span>");
-      if (!(await this.plate(S, user, 50, 1))) return;
+      if (!(await this.plate(S, user, 5000, 1))) return;
       user.toChat("<span class='notice'>You fully reinforce the wall.</span>");
       this.becomesWall("/turf/closed/wall/r_wall");
       return;
     }
     user.toChat("<span class='notice'>You start reinforcing the girder...</span>");
-    if (!(await this.plate(S, user, 60, 1))) return;
+    if (!(await this.plate(S, user, 6000, 1))) return;
     user.toChat("<span class='notice'>You reinforce the girder.</span>");
     this.becomes("/obj/structure/girder/reinforced");
   }
@@ -139,7 +139,7 @@ export class Girder extends Structure {
     addFingerprint(this, user);
     if (W.isType("/obj/item/gun/energy/plasmacutter")) {
       user.toChat("<span class='notice'>You start slicing apart the girder...</span>");
-      if (await W.useTool(this, user, 40, 100)) {
+      if (await W.useTool(this, user, 4000, 100)) {
         user.toChat("<span class='notice'>You slice apart the girder.</span>");
         addFingerprint(newStack(METAL, this.loc, 2), user);
         this.qdel();
@@ -167,7 +167,7 @@ export class Girder extends Structure {
   override async screwdriverAct(user: Mob, tool: Item): Promise<boolean> {
     if (await super.screwdriverAct(user, tool)) return true;
     const was = this.state;
-    const turned = async () => (await tool.useTool(this, user, 40, 100)) && !this.destroyed && this.state === was;
+    const turned = async () => (await tool.useTool(this, user, 4000, 100)) && !this.destroyed && this.state === was;
     switch (was) {
       case GirderState.Displaced:
         user.visibleMessage(`<span class='warning'>${e(user.name)} disassembles the girder.</span>`, "<span class='notice'>You start to disassemble the girder...</span>", "You hear clanking and banging noises.");
@@ -198,7 +198,7 @@ export class Girder extends Structure {
   override async wirecutterAct(user: Mob, tool: Item): Promise<boolean> {
     if (this.state !== GirderState.ReinfStruts) return super.wirecutterAct(user, tool);
     user.toChat("<span class='notice'>You start removing the inner grille...</span>");
-    if ((await tool.useTool(this, user, 40, 100)) && !this.destroyed) {
+    if ((await tool.useTool(this, user, 4000, 100)) && !this.destroyed) {
       user.toChat("<span class='notice'>You remove the inner grille.</span>");
       newStack(PLASTEEL, this.getTurf(), 1);
       this.becomes("/obj/structure/girder");
@@ -209,7 +209,7 @@ export class Girder extends Structure {
     if (this.state === GirderState.Displaced) {
       if (!this.loc?.isType("/turf/open/floor")) user.toChat("<span class='warning'>A floor must be present to secure the girder!</span>");
       user.toChat("<span class='notice'>You start securing the girder...</span>");
-      if ((await tool.useTool(this, user, 40, 100)) && !this.destroyed) {
+      if ((await tool.useTool(this, user, 4000, 100)) && !this.destroyed) {
         user.toChat("<span class='notice'>You secure the girder.</span>");
         this.becomes("/obj/structure/girder");
       }
@@ -217,7 +217,7 @@ export class Girder extends Structure {
     }
     if (this.state === GirderState.Normal && this.canDisplace) {
       user.toChat("<span class='notice'>You start unsecuring the girder...</span>");
-      if ((await tool.useTool(this, user, 40, 100)) && !this.destroyed) {
+      if ((await tool.useTool(this, user, 4000, 100)) && !this.destroyed) {
         user.toChat("<span class='notice'>You unsecure the girder.</span>");
         this.becomes("/obj/structure/girder/displaced");
       }
@@ -243,9 +243,9 @@ export class Girder extends Structure {
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     switch (rcd.mode) {
       case RcdMode.FloorWall:
-        return { mode: RcdMode.FloorWall, delay: 20, cost: 8 };
+        return { mode: RcdMode.FloorWall, delay: 2000, cost: 8 };
       case RcdMode.Deconstruct:
-        return { mode: RcdMode.Deconstruct, delay: 20, cost: 13 };
+        return { mode: RcdMode.Deconstruct, delay: 2000, cost: 13 };
     }
     return false;
   }
@@ -286,7 +286,7 @@ export abstract class BoltlessGirder extends Girder {
     if (W.toolBehaviour === "welder") {
       if (!W.toolStartCheck(user, 0)) return false;
       user.toChat(`<span class='notice'>You start slicing apart ${this.slicingName()}...</span>`);
-      if ((await W.useTool(this, user, 40, 50)) && !this.destroyed) {
+      if ((await W.useTool(this, user, 4000, 50)) && !this.destroyed) {
         user.toChat(`<span class='notice'>You slice apart ${this.slicingName()}.</span>`);
         this.remains(this.sliced);
         this.qdel();
@@ -318,7 +318,7 @@ class BronzeGirder extends BoltlessGirder {
   protected override async layPlating(B: Stack, user: Mob) {
     if (B.getAmount() < 2) return void user.toChat("<span class='warning'>You need at least two bronze sheets to build a bronze wall!</span>");
     user.visibleMessage(`<span class='notice'>${e(user.name)} begins plating ${e(this.name)} with bronze...</span>`, "<span class='notice'>You begin constructing a bronze wall...</span>");
-    if (!(await this.plate(B, user, 50, 2))) return;
+    if (!(await this.plate(B, user, 5000, 2))) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)} plates ${e(this.name)} with bronze!</span>`, "<span class='notice'>You construct a bronze wall.</span>");
     this.getTurf()?.placeOnTop("/turf/closed/wall/mineral/bronze");
     this.qdel();

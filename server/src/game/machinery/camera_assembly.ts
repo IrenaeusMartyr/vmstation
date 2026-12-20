@@ -267,7 +267,7 @@ export class CameraAssembly extends Structure {
   async weld(W: Item, user: Mob) {
     if (!W.toolStartCheck(user, 3)) return false;
     user.toChat(`<span class='notice'>You start to weld ${e(this.name)}...</span>`);
-    return W.useTool(this, user, 20, 50, 3);
+    return W.useTool(this, user, 2000, 50, 3);
   }
 
   override deconstruct(_disassembled = true) {

@@ -24,7 +24,7 @@ import { prob } from "../util";
 import { MechEquipment, MECHA_MELEE, MECHA_RANGED } from "./equipment_base";
 import type { Mecha } from "./mecha";
 
-const sleep = (ds: number) => new Promise<void>((r) => globalProc.addTimer(r, ds));
+const sleep = (ms: number) => new Promise<void>((r) => globalProc.addTimer(r, ms));
 
 /** /obj/item/mecha_parts/mecha_equipment/weapon */
 export class MechWeapon extends MechEquipment {
@@ -143,10 +143,10 @@ export class MechHonker extends MechWeapon {
       M.setSleeping(0);
       M.stuttering += 20;
       adjustEarDamageOf(M, 0, 30);
-      M.paralyze(60);
+      M.paralyze(6000);
       if (prob(30)) {
-        M.stun(200);
-        M.unconscious(80);
+        M.stun(20000);
+        M.unconscious(8000);
       } else M.jitter(500);
     }
 
@@ -262,7 +262,7 @@ export class MechLauncher extends MechBallistic {
 /** /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang */
 export class MechFlashbangLauncher extends MechLauncher {
   override type = "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang";
-  detTime = 20;
+  detTime = 2000;
 
   override projInit(F: Movable) {
     const c = this.chassis!;
@@ -319,7 +319,7 @@ export class MechPunchingGlove extends MechLauncher {
   override projInit(PG: Movable) {
     if (!(PG instanceof PunchingGlove)) return;
     // has to be low sleep or it looks weird, the beam doesn't exist for very long so it's a non-issue
-    beam(this.chassis!, PG, "chain", undefined, this.missileRange * 20, this.missileRange + 2, undefined, 1);
+    beam(this.chassis!, PG, "chain", undefined, this.missileRange * 2000, this.missileRange + 2, undefined, 100);
   }
 }
 

@@ -92,7 +92,7 @@ export class ExtractionPack extends Item {
     if (!this.safeForLivingCreatures && ExtractionPack.hasLivingMobs(a)) return user.toChat(`<span class='warning'>${e(this.name)} is not safe for use with living creatures, they wouldn't survive the trip back!</span>`);
     if (!a.loc || a.loc !== a.getTurf() || a.anchored) return;
     user.toChat(`<span class='notice'>You start attaching the pack to ${e(a.name)}...</span>`);
-    void user.doAfter(50, a).then((ok) => {
+    void user.doAfter(5000, a).then((ok) => {
       if (ok) this.extract(a, user);
     });
   }
@@ -108,7 +108,7 @@ export class ExtractionPack extends Item {
     }
     const density = a.density;
     if (a instanceof Living) {
-      a.paralyze(320); // Keep them from moving during the extraction
+      a.paralyze(32000); // Keep them from moving during the extraction
       a.buckledTo?.unbuckleMob(a, true);
     } else {
       a.anchored = true;
@@ -118,26 +118,26 @@ export class ExtractionPack extends Item {
     holder.wear(a);
     a.forceMove(holder);
     holder.setBalloon("fulton_expand");
-    const at = (ds: number, fn: () => void) => holder.addTimer(() => !holder.destroyed && fn(), ds);
-    at(4, () => {
+    const at = (ms: number, fn: () => void) => holder.addTimer(() => !holder.destroyed && fn(), ms);
+    at(400, () => {
       holder.setBalloon("fulton_balloon");
       holder.playSound("sound/items/fultext_deploy.ogg", 50, true, -3);
       holder.pixelY = 10;
     });
-    at(64, () => {
+    at(6400, () => {
       holder.playSound("sound/items/fultext_launch.ogg", 50, true, -3);
       holder.pixelY = 64;
       // The launch wakes anyone up
       if (a instanceof Human) a.unconsciousUntil = 0;
     });
-    at(94, () => {
+    at(9400, () => {
       const t = beacon.destroyed ? null : beacon.getTurf();
       const floors = t ? [...world.turfsInRange(t, 1)].filter((x) => x !== t && x.isType("/turf/open") && !x.density) : [];
       holder.forceMove(floors.length ? pick(floors) : t ?? holder.getTurf());
       holder.pixelY = 10;
     });
-    at(164, () => holder.setBalloon("fulton_retract"));
-    at(173, () => {
+    at(16400, () => holder.setBalloon("fulton_retract"));
+    at(17300, () => {
       holder.setBalloon(null);
       holder.pixelY = 0;
       if (!(a instanceof Living)) {
@@ -155,7 +155,7 @@ export class ExtractionPack extends Item {
 export class FultonCore extends Item {
   override type = "/obj/item/fulton_core";
   override attackSelf(user: Mob) {
-    void user.doAfter(15, user).then((ok) => {
+    void user.doAfter(1500, user).then((ok) => {
       if (!ok || this.destroyed) return;
       world.spawn("/obj/structure/extraction_point", user.getTurf());
       this.qdel();

@@ -64,7 +64,7 @@ export class CrateMimic extends HostileAnimal {
       this.iconState = this.baseIcon;
       if (prob(15) && this.target instanceof Carbon) {
         const C = this.target;
-        C.paralyze(40);
+        C.paralyze(4000);
         C.visibleMessage(`<span class='danger'>The ${e(this.name)} knocks down the ${e(C.name)}!</span>`, `<span class='userdanger'>The ${e(this.name)} knocks you down!</span>`);
       }
     }
@@ -242,7 +242,7 @@ export class FlickerLightsSpell extends AoeTurfSpell {
   override type = `${SPELL}/aoe_turf/flicker_lights`;
   override name = "Flicker Lights";
   override desc = "You will trigger a large amount of lights around you to flicker.";
-  override chargeMax = 300;
+  override chargeMax = 30000;
   override clothesReq = false;
   override range = 14;
   override cast(targets: Atom[]) {
@@ -256,7 +256,7 @@ export class StatueBlindnessSpell extends AoeTurfSpell {
   override name = "Blindness";
   override desc = "Your prey will be momentarily blind for you to advance on them.";
   override message = "<span class='notice'>You glare your eyes.</span>";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = false;
   override range = 10;
   override cast(targets: Atom[]) {
@@ -312,18 +312,18 @@ export class HostileWizard extends HostileAnimal {
     if ([1, 2, 4, 8].includes(dir) && this.fireball?.castCheck(false, this)) {
       this.dir = dir;
       this.fireball.perform([target], true, this);
-      this.nextCast = world.time + 10;
+      this.nextCast = world.time + 1000;
       return r;
     }
     if (this.mm?.castCheck(false, this)) {
       this.mm.chooseTargets(this);
-      this.nextCast = world.time + 10;
+      this.nextCast = world.time + 1000;
       return r;
     }
     // Spam Blink when it can
     if (this.blink?.castCheck(false, this)) {
       this.blink.chooseTargets(this);
-      this.nextCast = world.time + 10;
+      this.nextCast = world.time + 1000;
     }
     return r;
   }
@@ -339,7 +339,7 @@ const CARP_COLORS: Record<string, string> = {
 /** CARP_COLORS_RARE */
 const CARP_COLORS_RARE: Record<string, string> = { silver: "#fdfbf3" };
 /** REGENERATION_DELAY: after taking damage, how long it takes for a megacarp's regeneration to begin */
-const REGENERATION_DELAY = 60;
+const REGENERATION_DELAY = 6000;
 
 export class Carp extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/carp";
@@ -386,7 +386,7 @@ export class Megacarp extends Carp {
     this.meleeDamageUpper += rand(10, 20);
     // Its health stays where it was, so it starts hurt and heals up
     this.maxHealth += rand(30, 60);
-    this.moveToDelay = rand(3, 7);
+    this.moveToDelay = rand(3, 7) * 100;
   }
   override adjustHealth(amount: number, update = true, forced = false): number {
     const r = super.adjustHealth(amount, update, forced);
@@ -433,7 +433,7 @@ class CofferAction extends CooldownAction {
   override iconIcon = "icons/mob/actions/actions_animal";
   override backgroundIconState = "bg_clock";
   override buttonIconState = "coffer";
-  override cooldownTime = 50;
+  override cooldownTime = 5000;
   override trigger(): boolean {
     if (!super.trigger()) return false;
     if (this.owner instanceof RegalRat) this.owner.fillCoffers();
@@ -449,7 +449,7 @@ class RiotAction extends CooldownAction {
   override iconIcon = "icons/mob/actions/actions_animal";
   override backgroundIconState = "bg_clock";
   override buttonIconState = "riot";
-  override cooldownTime = 80;
+  override cooldownTime = 8000;
   override trigger(): boolean {
     if (!super.trigger()) return false;
     if (this.owner) raiseArmy(this.owner);
@@ -468,7 +468,7 @@ export class RegalRat extends HostileAnimal {
     this.coffer.grant(this);
     this.riot.grant(this);
     // A ghost may take the throne
-    void import("../../ghost_poll").then(({ pollGhostCandidates }) => pollGhostCandidates("Do you want to play as the Royal Rat?", SpecialRole.Sentience, { pollTime: 100, ignoreCategory: "sentience_potion" })).then((c) => {
+    void import("../../ghost_poll").then(({ pollGhostCandidates }) => pollGhostCandidates("Do you want to play as the Royal Rat?", SpecialRole.Sentience, { pollTime: 10000, ignoreCategory: "sentience_potion" })).then((c) => {
       if (!c.length || this.client || this.destroyed) return;
       pick(c).setMob(this);
       notifyGhosts(`All rise for the rat king, ascendant to the throne in ${e(theName(this.getTurf()?.area.name ?? "maintenance"))}!`, { source: this, action: "orbit", flashwindow: false, header: "Sentient Rat Created" });
@@ -644,7 +644,7 @@ export class VenusHumanTrap extends HostileAnimal {
       else if (prob(this.graspPullChance)) {
         this.dir = dirTo(this.x, this.y, L.x, L.y); // staaaare
         L.step(dirTo(L.x, L.y, this.x, this.y)); // reel them in
-        L.paralyze(60); // you can't get away now
+        L.paralyze(6000); // you can't get away now
       }
     }
     if (this.grasping.size >= this.maxGrasps) return undefined;
@@ -665,7 +665,7 @@ export class VenusHumanTrap extends HostileAnimal {
   override openFire(theTarget: Atom) {
     if (!this.target || !this.clearLine(this.target)) return;
     const dist = Math.max(Math.abs(theTarget.x - this.x), Math.abs(theTarget.y - this.y));
-    beam(this, theTarget, "vine", "icons/effects/beam", dist * 2, dist + 2, "/obj/effect/ebeam/vine");
+    beam(this, theTarget, "vine", "icons/effects/beam", dist * 200, dist + 2, "/obj/effect/ebeam/vine");
     theTarget.attackAnimal(this);
   }
 
@@ -684,14 +684,14 @@ export class FlowerBud extends Resin {
     for (const [dx, dy] of [[-2, 2], [2, 2], [-2, -2], [2, -2]]) {
       const t = world.turfAt(this.x + dx, this.y + dy, this.z);
       // These don't move, so a second between updates is plenty
-      if (t) this.vines.push(beam(this, t, "vine", "icons/effects/beam", Infinity, 5, "/obj/effect/ebeam/vine", 10));
+      if (t) this.vines.push(beam(this, t, "vine", "icons/effects/beam", Infinity, 5, "/obj/effect/ebeam/vine", 1000));
     }
     this.addTimer(() => {
       if (this.destroyed) return;
       this.visibleMessage("<span class='danger'>the plant has borne fruit!</span>");
       world.spawn("/mob/living/simple_animal/hostile/venus_human_trap", this.getTurf());
       this.qdel();
-    }, 1200);
+    }, 120000);
   }
 }
 

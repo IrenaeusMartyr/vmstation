@@ -192,7 +192,7 @@ export class PictureFrame extends Sign {
   override async attackBy(I: Item, user: Mob) {
     if (this.canDecon && (I.isTool("screwdriver") || I.isTool("wrench"))) {
       user.toChat(`<span class='notice'>You start unsecuring ${escapeHtml(this.name)}...</span>`);
-      if (await I.useTool(this, user, 30, 50)) {
+      if (await I.useTool(this, user, 3000, 50)) {
         this.playSound("sound/items/deconstruct.ogg", 50, true);
         user.toChat(`<span class='notice'>You unsecure ${escapeHtml(this.name)}.</span>`);
         this.deconstruct(true);

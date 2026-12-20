@@ -90,7 +90,7 @@ class BurningBlue extends BurningExtract {
     user.visibleMessage(`<span class='danger'>${e(this.name)} flash-freezes the area!</span>`);
     const T = user.getTurf();
     if (T) {
-      for (const O of world.turfsInRange(T, 3)) if (O instanceof OpenTurf) O.makeSlippery(TurfWet.Permafrost, 10, 5);
+      for (const O of world.turfsInRange(T, 3)) if (O instanceof OpenTurf) O.makeSlippery(TurfWet.Permafrost, 1000, 500);
       for (const M of world.inRange(T, 5))
         if (M instanceof Carbon && M !== user) {
           M.bodytemperature = BODYTEMP_COLD_DAMAGE_LIMIT + 10; // Not quite cold enough to hurt.
@@ -296,7 +296,7 @@ class BurningOil extends BurningExtract {
   override type = "/obj/item/slimecross/burning/oil";
   protected override doEffect(user: Mob) {
     user.visibleMessage(`<span class='warning'>${e(user.name)} activates ${e(this.name)}. It's going to explode!</span>`, `<span class='danger'>You activate ${e(this.name)}. It crackles in anticipation</span>`);
-    this.addTimer(() => this.boom(), 50);
+    this.addTimer(() => this.boom(), 5000);
   }
 
   private boom() {

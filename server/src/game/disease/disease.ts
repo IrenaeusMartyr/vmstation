@@ -486,7 +486,7 @@ class Appendicitis extends Disease {
         if (prob(3)) {
           chat(M, "<span class='warning'>You feel a stabbing pain in your abdomen!</span>");
           M.adjustOrganLoss("appendix", 5);
-          M.stun(rand(40, 60));
+          M.stun(rand(40, 60) * 100);
           M.adjustToxLoss(1);
         }
         break;
@@ -562,7 +562,7 @@ class Brainrot extends Disease {
         if (prob(3)) {
           chat(M, "<span class='danger'>You lose consciousness...</span>");
           M.visibleMessage(`<span class='warning'>${e(M.name)} suddenly collapses!</span>`, "<span class='userdanger'>You suddenly collapse!</span>");
-          M.unconscious(rand(100, 200));
+          M.unconscious(rand(100, 200) * 100);
           if (prob(1)) M.emote("snore");
         }
         if (prob(15)) M.stuttering += 3;
@@ -847,18 +847,18 @@ class Gastrolosis extends Disease {
     const M = this.affectedMob;
     if (!(M instanceof Human)) return;
     if (M.speciesId === "snail") return void this.cure();
-    const lube = (ds: number) => {
+    const lube = (ms: number) => {
       const T = M.getTurf();
-      if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Lube, ds);
+      if (T instanceof OpenTurf) T.makeSlippery(TurfWet.Lube, ms);
     };
     switch (this.stage) {
       case 2:
         if (prob(2)) M.emote("gag");
-        if (prob(1)) lube(40);
+        if (prob(1)) lube(4000);
         break;
       case 3:
         if (prob(5)) M.emote("gag");
-        if (prob(5)) lube(100);
+        if (prob(5)) lube(10000);
         break;
       case 4: {
         const organOf = (path: string) => M.contents.find((o) => o.isType(path) && (o as Atom & { owner?: unknown }).owner === M);
@@ -892,7 +892,7 @@ class Gastrolosis extends Disease {
           return void this.cure();
         }
         if (prob(10)) M.emote("gag");
-        if (prob(10)) lube(100);
+        if (prob(10)) lube(10000);
         break;
       }
     }
@@ -967,7 +967,7 @@ class HeartFailure extends Disease {
         chat(H, "<span class='danger'>You feel a sharp pain in your chest!</span>");
         if (prob(25)) H.vomit(95);
         H.emote("cough");
-        H.paralyze(40);
+        H.paralyze(4000);
         H.losebreath += 4;
       }
       if (prob(3)) {
@@ -1112,7 +1112,7 @@ class DnaRetrovirus extends Disease {
         if (prob(10)) chat(M, "You feel very strange.");
         if (prob(4)) {
           chat(M, "<span class='danger'>You feel a stabbing pain in your head!</span>");
-          M.unconscious(40);
+          M.unconscious(4000);
         }
         if (prob(4)) chat(M, "<span class='danger'>Your stomach churns.</span>");
         break;
@@ -1205,7 +1205,7 @@ class Tuberculosis extends Disease {
         if (prob(10)) {
           M.adjustStaminaLoss(100);
           M.visibleMessage(`<span class='warning'>${e(M.name)} faints!</span>`, "<span class='userdanger'>You surrender yourself and feel at peace...</span>");
-          M.sleeping(M.amountSleeping() + 100);
+          M.sleeping(M.amountSleeping() + 10000);
         }
         if (prob(2)) {
           chat(M, "<span class='userdanger'>You feel your mind relax and your thoughts drift!</span>");
@@ -1214,7 +1214,7 @@ class Tuberculosis extends Disease {
         if (prob(10)) (M as Living & { vomit?(n: number): void }).vomit?.(20);
         if (prob(3) && M instanceof Human) {
           chat(M, `<span class='warning'><i>${pick(["Your stomach silently rumbles...", "Your stomach seizes up and falls limp, muscles dead and lifeless.", "You could eat a crayon"])}</i></span>`);
-          M.overeatduration = Math.max(M.overeatduration - 100, 0);
+          M.overeatduration = Math.max(M.overeatduration - 10000, 0);
           M.nutrition = Math.max(0, M.nutrition - 100);
         }
         if (prob(15)) {

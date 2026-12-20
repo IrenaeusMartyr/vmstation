@@ -100,7 +100,7 @@ abstract class GatewayCenter extends Gateway {
   }
   /** client.move_delay: a short pause after stepping through */
   delayStep(AM: Movable) {
-    if (AM instanceof Mob) AM.nextStep = Math.max(AM.nextStep, world.time + 5);
+    if (AM instanceof Mob) AM.nextStep = Math.max(AM.nextStep, world.time + 500);
   }
 }
 
@@ -118,7 +118,7 @@ export class StationGateway extends GatewayCenter {
     super.initialize();
     this.usePower = IDLE_POWER_USE;
     if (!theGateway) theGateway = this;
-    this.wait = bootedAt + (settings.game.gatewayDelayMinutes ?? 20) * 600;
+    this.wait = bootedAt + (settings.game.gatewayDelayMinutes ?? 20) * 60_000;
     this.awaygate = [...world.instancesOf(AwayGateway)][0] ?? null;
   }
   override destroy() {

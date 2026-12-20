@@ -16,7 +16,7 @@ test("unpowered, password and alarm-lock doors", async () => {
   const lvl = world.loadSpaceLevel("door types", "space", 12, 12, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
-  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 4));
 
   const U = world.spawn<any>("/obj/machinery/door/unpowered/shuttle", at(2, 2));

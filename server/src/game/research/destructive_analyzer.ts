@@ -52,7 +52,7 @@ export class DestructiveAnalyzer extends RndMachine {
     this.loadedItem = O;
     user.toChat(`<span class='notice'>You add the ${e(O.name)} to the ${e(this.name)}!</span>`);
     this.flick("d_analyzer_la");
-    this.addTimer(() => this.finishLoading(), 10);
+    this.addTimer(() => this.finishLoading(), 1000);
     this.linkedConsole?.updateUsrDialog();
     return true;
   }
@@ -91,7 +91,7 @@ export class DestructiveAnalyzer extends RndMachine {
     if (!innermode) {
       this.flick("d_analyzer_process");
       this.busy = true;
-      this.addTimer(() => this.resetBusy(), 24);
+      this.addTimer(() => this.resetBusy(), 2400);
       this.usePowerOnce(250);
       if (thing === this.loadedItem) this.loadedItem = null;
       // GetDeconstructableContents(): everything inside it

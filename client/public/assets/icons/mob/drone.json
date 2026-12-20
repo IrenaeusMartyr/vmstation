@@ -23,8 +23,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_maint_blue": {
@@ -37,8 +37,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_maint_red": {
@@ -51,8 +51,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_maint_green": {
@@ -65,8 +65,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_maint_pink": {
@@ -79,8 +79,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_maint_orange": {
@@ -93,8 +93,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "syndrone_item": {
@@ -112,8 +112,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_repair_dead": {
@@ -131,8 +131,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_repair_hat": {
@@ -155,8 +155,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_scout_hat": {
@@ -174,8 +174,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_repair_hacked_hat": {
@@ -188,13 +188,13 @@
    "dirs": 1,
    "frames": 7,
    "delay": [
-    60.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    6000,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
    ]
   },
   "drone_scout_hacked_dead": {
@@ -202,13 +202,13 @@
    "dirs": 1,
    "frames": 7,
    "delay": [
-    60.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    6000,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
    ]
   },
   "drone_scout_hacked": {
@@ -221,8 +221,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_scout_hacked_hat": {
@@ -240,10 +240,10 @@
    "dirs": 4,
    "frames": 4,
    "delay": [
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100,
+    100
    ]
   },
   "drone_supermatter:move": {
@@ -251,10 +251,10 @@
    "dirs": 4,
    "frames": 4,
    "delay": [
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100,
+    100
    ]
   },
   "drone_gem:move": {
@@ -262,8 +262,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_gem": {
@@ -296,8 +296,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    1.0
+    100,
+    100
    ]
   },
   "drone_clock_hat": {
@@ -310,10 +310,10 @@
    "dirs": 1,
    "frames": 4,
    "delay": [
-    0.65,
-    0.65,
-    0.65,
-    0.65
+    65,
+    65,
+    65,
+    65
    ]
   }
  }

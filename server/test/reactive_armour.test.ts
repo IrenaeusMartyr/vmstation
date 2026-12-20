@@ -49,7 +49,7 @@ test("reactive armour and manned turrets", async (t) => {
     const where = H.loc;
     assert.ok(!hit(A, H) && H.loc === where, "still recharging");
     A.empAct(1);
-    assert.ok(!A.active && A.iconState === "reactiveoff" && A.reactivearmorCooldown === world.time + 200);
+    assert.ok(!A.active && A.iconState === "reactiveoff" && A.reactivearmorCooldown === world.time + 20000);
   });
 
   await t.test("fire, repulse, tesla, table and stealth", () => {

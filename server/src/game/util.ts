@@ -60,11 +60,11 @@ export function shuffle<T>(list: T[]): T[] {
   }
   return list;
 }
-/** DisplayTimeText(): deciseconds as "right now", "5.5 seconds" or "1 hour and 2 minutes and 5 seconds" */
+/** DisplayTimeText(): milliseconds as "right now", "5.5 seconds" or "1 hour and 2 minutes and 5 seconds" */
 export function displayTimeText(timeValue: number, roundSecondsTo = 0.1): string {
   const floorTo = (x: number, to: number) => Math.round(Math.floor(x / to) * to * 1000) / 1000;
   const plural = (n: number, word: string) => `${n} ${word}${n !== 1 ? "s" : ""}`;
-  let second = floorTo(timeValue * 0.1, roundSecondsTo);
+  let second = floorTo(timeValue / 1000, roundSecondsTo);
   if (!second) return "right now";
   if (second < 60) return plural(second, "second");
   let minute = Math.floor(second / 60);
@@ -128,21 +128,21 @@ export function own<T>(record: Readonly<Record<string, T>>, key: unknown): T | u
 export function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-const DAY = 864000;
+const DAY = 86_400_000;
 /** SSticker.gametime_offset and round_start_time: when the shift began, by the station's clock (noon, by default) and the game's */
 export const stationClock = { offset: DAY / 2, roundStart: 0 };
-/** station_time(): deciseconds since midnight, by the station's clock */
-export const stationTimeDs = (wtime = world.time) => (((wtime - stationClock.roundStart + stationClock.offset) % DAY) + DAY) % DAY;
+/** station_time(): milliseconds since midnight, by the station's clock */
+export const stationTimeMs = (wtime = world.time) => (((wtime - stationClock.roundStart + stationClock.offset) % DAY) + DAY) % DAY;
 
 /** station_time_timestamp(): the station time as hh:mm:ss */
 export function stationTimeTimestamp(wtime: number) {
-  const total = Math.floor(stationTimeDs(wtime) / 10);
+  const total = Math.floor(stationTimeMs(wtime) / 1000);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(Math.floor(total / 3600) % 24)}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 }
 /** station_time_timestamp("hh:mm") */
 export function stationTime(wtime: number) {
-  const total = Math.floor(stationTimeDs(wtime) / 10);
+  const total = Math.floor(stationTimeMs(wtime) / 1000);
   const h = Math.floor(total / 3600) % 24;
   const m = Math.floor((total % 3600) / 60);
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
@@ -259,8 +259,8 @@ export function sanitize(t: string): string {
 
 /** shake_camera(): the view jolts about, a tile times the strength each way, for as many ticks as the duration */
 export function shakeCamera(M: Mob | null, duration: number, strength = 1) {
-  if (!M || !M.client || duration < 1) return;
-  M.client.sendFx({ kind: "shake", duration: duration * 100, strength });
+  if (!M || !M.client || duration < 100) return;
+  M.client.sendFx({ kind: "shake", duration, strength });
 }
 
 /** color_hex2num(): the red, green and blue of a #rrggbb colour added up */
@@ -271,8 +271,8 @@ export function colorHex2num(A: string | null): number {
 }
 
 /** flash_color(): the mob's screen tinted by a #rrggbb colour, or a colour matrix given as its rows of colours (red,
- *  green, blue, then the constant), fading back over flashTime deciseconds */
-export function flashColor(M: Mob | null, colour: string | string[], flashTime = 20) {
+ *  green, blue, then the constant), fading back over flashTime milliseconds */
+export function flashColor(M: Mob | null, colour: string | string[], flashTime = 2000) {
   if (!M?.client) return;
   const hex = /^#[0-9a-fA-F]{6}$/;
   const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
@@ -285,7 +285,7 @@ export function flashColor(M: Mob | null, colour: string | string[], flashTime =
     if (colour.length !== 4 || !colour.every((c) => hex.test(c))) return;
     matrix = colour.flatMap(rgb);
   }
-  M.client.sendFx({ kind: "color", colorSteps: [{ matrix, ms: 0 }, { matrix: null, ms: flashTime * 100 }] });
+  M.client.sendFx({ kind: "color", colorSteps: [{ matrix, ms: 0 }, { matrix: null, ms: flashTime }] });
 }
 
 /** rgb(rand(0, 255), rand(0, 255), rand(0, 255)) */

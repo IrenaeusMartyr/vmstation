@@ -16,7 +16,7 @@ export class Fluff extends Structure {
     if (item.isTool("wrench") && this.deconstructible) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} starts disassembling ${e(this.name)}...</span>`, `<span class='notice'>You start disassembling ${e(this.name)}...</span>`);
       item.playSound("sound/items/ratchet.ogg", 50, true);
-      if (await item.useTool(this, user, 50)) {
+      if (await item.useTool(this, user, 5000)) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} disassembles ${e(this.name)}!</span>`, `<span class='notice'>You break down ${e(this.name)} into scrap metal.</span>`);
         world.playSound(user, "sound/items/deconstruct.ogg", 50, true);
         world.spawn("/obj/item/stack/sheet/metal", this.getTurf());
@@ -99,7 +99,7 @@ export class EtherealBall extends Structure {
     this.lightColor = this.currentColor;
     this.color = this.currentColor;
     this.updateIcon();
-    this.timer = this.addTimer(() => this.discoFever(), 5, TimerFlag.Stoppable);
+    this.timer = this.addTimer(() => this.discoFever(), 500, TimerFlag.Stoppable);
   }
 }
 export class EtherealBallDeployer extends Item {

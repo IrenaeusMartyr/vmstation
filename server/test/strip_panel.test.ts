@@ -19,7 +19,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const windows: any[] = [];
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => windows.push(w) } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
-  const finish = (m: any) => m.tickDoAfters(world.time + 1e4);
+  const finish = (m: any) => m.tickDoAfters(world.time + 1000000);
   const flush = () => new Promise((r) => setImmediate(r));
 
   const a = world.spawn<any>("/mob/living/carbon/human", at(0));
@@ -85,7 +85,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   void a.doMob(b, 10);
   const [after, mob] = a.doAfters;
   assert.ok(after.end - after.start >= 17 && mob.end - mob.start < 11, "do_after slower, do_mob not");
-  a.tickDoAfters(world.time + 1e4);
+  a.tickDoAfters(world.time + 1000000);
   a.physiology.doAfterSpeed = 1;
 
   // Climbing a table: twenty deciseconds, the twenty decisecond stun after

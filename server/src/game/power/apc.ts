@@ -121,19 +121,19 @@ export class ApcWires extends Wires {
         // Short for a long while
         if (!A.shorted) {
           A.shorted = 1;
-          A.addTimer(() => A.reset(wire), 1200);
+          A.addTimer(() => A.reset(wire), 120000);
         }
         break;
       case WIRE_IDSCAN:
         // Unlock for a little while
         A.locked = false;
-        A.addTimer(() => A.reset(wire), 300);
+        A.addTimer(() => A.reset(wire), 30000);
         break;
       case WIRE_AI:
         // Disable AI control for a very short time
         if (!A.aidisabled) {
           A.aidisabled = 1;
-          A.addTimer(() => A.reset(wire), 10);
+          A.addTimer(() => A.reset(wire), 1000);
         }
         break;
     }
@@ -265,7 +265,7 @@ export class Apc extends PowerMachine implements UIHost {
       this.name = `${this.area?.name ?? "Unknown"} APC`;
       this.stat |= MAINT;
       this.updateIcon();
-      this.addTimer(() => this.update(), 5);
+      this.addTimer(() => this.update(), 500);
       if (this.area) this.area.apc = this;
       return;
     }
@@ -285,7 +285,7 @@ export class Apc extends PowerMachine implements UIHost {
     if (this.autoName) this.name = `${this.area?.name ?? "Unknown"} APC`;
     this.updateIcon();
     this.makeTerminal();
-    this.addTimer(() => this.update(), 5);
+    this.addTimer(() => this.update(), 500);
   }
 
   override destroy() {
@@ -441,7 +441,7 @@ export class Apc extends PowerMachine implements UIHost {
         W.playToolSound(this);
         user.toChat("<span class='notice'>You attempt to remove the power control board...</span>");
         return (async () => {
-          if (!(await W.useTool(this, user, 50))) return true;
+          if (!(await W.useTool(this, user, 5000))) return true;
           if (this.hasElectronics !== APC_ELECTRONICS_INSTALLED) return true;
           this.hasElectronics = APC_ELECTRONICS_MISSING;
           if (this.stat & BROKEN) {
@@ -463,7 +463,7 @@ export class Apc extends PowerMachine implements UIHost {
         user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts prying ${escapeHtml(this.integrationCog.name)} from ${escapeHtml(this.name)}...</span>`, `<span class='notice'>You painstakingly start tearing ${escapeHtml(this.integrationCog.name)} out of ${escapeHtml(this.name)}'s guts...</span>`);
         W.playToolSound(this);
         return (async () => {
-          if (await W.useTool(this, user, 100)) {
+          if (await W.useTool(this, user, 10000)) {
             user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} destroys ${escapeHtml(this.integrationCog?.name ?? "the cog")} in ${escapeHtml(this.name)}!</span>`, `<span class='notice'>${escapeHtml(this.integrationCog?.name ?? "The cog")} comes free with a clank and snaps in two as the machinery returns to normal!</span>`);
             this.playSound("sound/items/deconstruct.ogg", 50, true);
             this.integrationCog?.qdel();
@@ -540,7 +540,7 @@ export class Apc extends PowerMachine implements UIHost {
     if (!(this.opened && !this.hasElectronics && !this.terminal)) return false;
     if (!W.toolStartCheck(user, 3)) return true;
     user.visibleMessage(`${escapeHtml(user.name)} welds ${escapeHtml(this.name)}.`, "<span class='notice'>You start welding the APC frame...</span>", "<span class='italics'>You hear welding.</span>");
-    if (await W.useTool(this, user, 50, 50, 3)) {
+    if (await W.useTool(this, user, 5000, 50, 3)) {
       if (this.stat & BROKEN || this.opened === APC_COVER_REMOVED) {
         world.spawn("/obj/item/stack/sheet/metal", this.getTurf());
         user.visibleMessage(`${escapeHtml(user.name)} has cut ${escapeHtml(this.name)} apart with ${escapeHtml(W.name)}.`, "<span class='notice'>You disassembled the broken APC frame.</span>");
@@ -608,7 +608,7 @@ export class Apc extends PowerMachine implements UIHost {
     }
     user.visibleMessage(`${escapeHtml(user.name)} adds cables to the APC frame.`, "<span class='notice'>You start adding cables to the APC frame...</span>");
     this.playSound("sound/items/deconstruct.ogg", 50, true);
-    if (!(await user.doAfter(20, this))) return true;
+    if (!(await user.doAfter(2000, this))) return true;
     if (C.destroyed || C.amount < 10) return true;
     if (C.amount >= 10 && !this.terminal && this.opened && this.hasElectronics) {
       const N = getCableNode(hostTurf as Turf);
@@ -635,7 +635,7 @@ export class Apc extends PowerMachine implements UIHost {
     }
     user.visibleMessage(`${escapeHtml(user.name)} inserts the power control board into ${escapeHtml(this.name)}.`, "<span class='notice'>You start to insert the power control board into the frame...</span>");
     this.playSound("sound/items/deconstruct.ogg", 50, true);
-    if (await user.doAfter(10, this)) {
+    if (await user.doAfter(1000, this)) {
       if (!this.hasElectronics) {
         this.hasElectronics = APC_ELECTRONICS_INSTALLED;
         this.locked = false;
@@ -681,7 +681,7 @@ export class Apc extends PowerMachine implements UIHost {
     // The cover is the only thing broken: no need to remove the electronics to replace it
     if (!(this.stat & BROKEN) && this.opened === APC_COVER_REMOVED) {
       user.visibleMessage(`${escapeHtml(user.name)} replaces missing APC's cover.`, "<span class='notice'>You begin to replace APC's cover...</span>");
-      if (await user.doAfter(20, this)) {
+      if (await user.doAfter(2000, this)) {
         user.toChat("<span class='notice'>You replace missing APC's cover.</span>");
         W.qdel();
         this.opened = APC_COVER_OPENED;
@@ -694,7 +694,7 @@ export class Apc extends PowerMachine implements UIHost {
       return true;
     }
     user.visibleMessage(`${escapeHtml(user.name)} replaces the damaged APC frame with a new one.`, "<span class='notice'>You begin to replace the damaged APC frame...</span>");
-    if (await user.doAfter(50, this)) {
+    if (await user.doAfter(5000, this)) {
       user.toChat("<span class='notice'>You replace the damaged APC frame with a new one.</span>");
       W.qdel();
       this.stat &= ~BROKEN;
@@ -718,7 +718,7 @@ export class Apc extends PowerMachine implements UIHost {
     }
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} presses ${escapeHtml(W.name)} into ${escapeHtml(this.name)}!</span>`, `<span class='alloy'>You hold ${escapeHtml(W.name)} in place within ${escapeHtml(this.name)}, and it slowly begins to warm up...</span>`);
     this.playSound("sound/machines/click.ogg", 50, true);
-    if (!(await user.doAfter(70, this))) return true;
+    if (!(await user.doAfter(7000, this))) return true;
     user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} installs ${escapeHtml(W.name)} in ${escapeHtml(this.name)}!</span>`, "<span class='alloy'>Replicant alloy rapidly covers the APC's innards, replacing the machinery.</span><br><span class='brass'>This APC will now passively provide power for the cult!</span>");
     user.playSound("sound/machines/clockcult/integration_cog_install.ogg", 50, true);
     if (!user.transferItemTo(W, this)) return true;
@@ -739,13 +739,13 @@ export class Apc extends PowerMachine implements UIHost {
         user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s frame is too damaged to support a circuit.</span>`);
         return false;
       }
-      return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
+      return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 2000, cost: 1 };
     } else if (!this.cell) {
       if (this.stat & MAINT) {
         user.toChat("<span class='warning'>There's no connector for a power cell.</span>");
         return false;
       }
-      return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 50, cost: 10 };
+      return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 5000, cost: 10 };
     }
     user.toChat(`<span class='warning'>${escapeHtml(this.name)} has both electronics and a cell.</span>`);
     return false;
@@ -1046,7 +1046,7 @@ export class Apc extends PowerMachine implements UIHost {
     }
     malf.toChat("Beginning override of APC systems. This takes some time, and you cannot perform other actions during the process.");
     malf.malfhack = this;
-    malf.malfhacking = malf.addTimer(() => malf.malfhacked?.(this), 600, TimerFlag.Stoppable);
+    malf.malfhacking = malf.addTimer(() => malf.malfhacked?.(this), 60000, TimerFlag.Stoppable);
     malf.throwAlert?.("hackingapc", "/obj/screen/alert/hackingapc");
   }
 
@@ -1127,7 +1127,7 @@ export class Apc extends PowerMachine implements UIHost {
     }
     user.toChat(`<span class='notice'>AI accepted request. Transferring stored intelligence to ${escapeHtml(card.name)}...</span>`);
     occupier.toChat(`<span class='notice'>Transfer starting. You will be moved to ${escapeHtml(card.name)} shortly.</span>`);
-    if (!(await user.doAfter(50, this))) {
+    if (!(await user.doAfter(5000, this))) {
       occupier.toChat(`<span class='warning'>${escapeHtml(user.name)} was interrupted! Transfer canceled.</span>`);
       this.transferInProgress = false;
       return;
@@ -1315,7 +1315,7 @@ export class Apc extends PowerMachine implements UIHost {
     this.environ = 0;
     this.updateIcon();
     this.update();
-    this.addTimer(() => this.reset(APC_RESET_EMP), 600);
+    this.addTimer(() => this.reset(APC_RESET_EMP), 60000);
   }
 
   override blobAct() {
@@ -1358,7 +1358,7 @@ export class Apc extends PowerMachine implements UIHost {
       L.on = true;
       L.breakLightTube();
       L.on = false;
-      await sleep(0.5);
+      await sleep(50);
     }
   }
 

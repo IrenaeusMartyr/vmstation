@@ -17,8 +17,8 @@ const MAX_SERVANTS = 8;
 const SERVANT_POPULATION_THRESHOLD = 30;
 const PLAYERS_PER_EXTRA_SERVANT = 10;
 /** The Ark waits thirty minutes plus one per five players, to a maximum of thirty-five */
-const BASE_ARK_MINUTES = 30;
-const MAX_ARK_MINUTES = 35;
+const BASE_ARK_MINUTES = 3000;
+const MAX_ARK_MINUTES = 3500;
 const PLAYERS_PER_ARK_MINUTE = 5;
 
 /** /datum/game_mode/clockwork_cult */

@@ -23,7 +23,7 @@ export class CurseBlob extends AsteroidMob {
 
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.qdel(), 600);
+    this.addTimer(() => this.qdel(), 60000);
     this.playSound("sound/effects/curse1.ogg", 100, true, -1);
   }
 

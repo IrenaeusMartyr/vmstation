@@ -105,7 +105,7 @@ export class HandTele extends Item implements PortalCreator {
       return;
     }
     user.toChat("<span class='notice'>Locked In.</span>");
-    const created = createPortalPair(here, getTeleportTurf(T.getTurf()), this, 300, 1, "/obj/effect/portal", this.atmosLinkOverride);
+    const created = createPortalPair(here, getTeleportTurf(T.getTurf()), this, 30000, 1, "/obj/effect/portal", this.atmosLinkOverride);
     if (!created) {
       return;
     }

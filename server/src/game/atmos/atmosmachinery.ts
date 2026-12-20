@@ -282,7 +282,7 @@ export class AtmosMachinery extends Machinery {
       user.toChat(`<span class='warning'>As you begin unwrenching ${e(this.name)} a gush of air blows in your face... maybe you should reconsider?</span>`);
       unsafeWrenching = true;
     }
-    if (await I.useTool(this, user, 20, 50)) {
+    if (await I.useTool(this, user, 2000, 50)) {
       user.visibleMessage(`${e(user.name)} unfastens ${e(this.name)}.`, `<span class='notice'>You unfasten ${e(this.name)}.</span>`, "<span class='italics'>You hear ratchet.</span>");
       investigateLog(this, `was <span class='warning'>REMOVED</span> by ${keyName(user)}`, InvestigateSubject.Atmos);
       if (unsafeWrenching) this.unsafePressureRelease(user, internalPressure);

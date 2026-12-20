@@ -84,7 +84,7 @@ export class Soulstone extends Item {
   }
   /** Debilitating pain for anyone not meant to touch it */
   punish(user: Mob) {
-    (user as Living).unconscious?.(100);
+    (user as Living).unconscious?.(10000);
     user.toChat("<span class='userdanger'>Your body is wracked with debilitating pain!</span>");
   }
   override attack(target: Mob, user: Mob) {
@@ -141,7 +141,7 @@ export class Soulstone extends Item {
   async fetchGhost(t: Human, user: Mob | null) {
     if (user) user.toChat("<span class='userdanger'>Capture failed!</span>: The soul has already fled its mortal frame. You attempt to bring it back...");
     let p = [...world.players].find((x) => x.mob instanceof Observer && (x.mob as Observer).body === t) ?? null;
-    if (!p) p = (await pollGhostCandidates("Would you like to play as a Shade?", SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, pollTime: 50, ignoreCategory: "shade" })).at(0) ?? null;
+    if (!p) p = (await pollGhostCandidates("Would you like to play as a Shade?", SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, pollTime: 5000, ignoreCategory: "shade" })).at(0) ?? null;
     if (!p || t.destroyed || this.shade()) {
       if (!p) user?.toChat("<span class='danger'>There were no spirits willing to become a shade.</span>");
       return false;
@@ -345,7 +345,7 @@ export class Construct extends HostileAnimal {
     if (this.health < this.maxHealth) {
       this.adjustHealth(-5);
       if (this !== M) {
-        beam(M, this, "sendbeam", "icons/effects/beam", 4);
+        beam(M, this, "sendbeam", "icons/effects/beam", 400);
         M.visibleMessage(`<span class='danger'>${e(M.name)} repairs some of <b>${e(this.name)}'s</b> dents.</span>`, `<span class='cult'>You repair some of <b>${e(this.name)}'s</b> dents, leaving <b>${e(this.name)}</b> at <b>${Math.round(this.health)}/${this.maxHealth}</b> health.</span>`);
       } else M.visibleMessage(`<span class='danger'>${e(M.name)} repairs some of its own dents.</span>`, `<span class='cult'>You repair some of your own dents, leaving you at <b>${Math.round(M.health)}/${M.maxHealth}</b> health.</span>`);
     } else if (this !== M) M.toChat(`<span class='cult'>You cannot repair <b>${e(this.name)}'s</b> dents, as it has none!</span>`);
@@ -372,7 +372,7 @@ export class Construct extends HostileAnimal {
     if (target instanceof Shade && this.canRepairConstructs) {
       if (target.health >= target.maxHealth) return void this.toChat(`<span class='cult'>You cannot heal <b>${e(target.name)}</b>, as it is unharmed!</span>`), true;
       target.adjustBruteLoss(-25);
-      beam(this, target, "sendbeam", "icons/effects/beam", 4);
+      beam(this, target, "sendbeam", "icons/effects/beam", 400);
       this.visibleMessage(`<span class='danger'>${e(this.name)} heals ${e(target.name)}.</span>`);
       return;
     }
@@ -468,11 +468,11 @@ export class Wraith extends Construct {
   override runetype = "/datum/action/innate/cult/create_rune/tele";
   override playstyleString = "<b>You are a Wraith. Though relatively fragile, you are fast, deadly, can phase through walls, and your attacks will lower the cooldown on phasing.</b>";
   /** A second a hit */
-  attackRefund = 10;
+  attackRefund = 1000;
   /** Five seconds for putting a target into critical */
-  critRefund = 50;
+  critRefund = 5000;
   /** All of it for a kill */
-  killRefund = 250;
+  killRefund = 25000;
   /** AttackingTarget(): the refunds, for living non-cultists */
   override attackTarget(t: Atom): boolean {
     const prevStat = t instanceof Living && !cultHooks.isCultist(t) ? t.stat : null;
@@ -601,7 +601,7 @@ export class Harvester extends Construct {
       if (!parts.length) {
         // They have limbs we can't remove, and no parts we can: attack!
         if (undismemberable) return super.attackTarget(t);
-        t.paralyze(60);
+        t.paralyze(6000);
         this.visibleMessage(`<span class='danger'>${e(this.name)} knocks ${e(t.name)} down!</span>`);
         this.toChat(`<span class='cultlarge'>"Bring ${pThem(t)} to me."</span>`);
         return false;

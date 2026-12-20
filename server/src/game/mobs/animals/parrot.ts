@@ -67,7 +67,7 @@ export class Parrot extends SimpleAnimal {
   parrotSleepMax = 25;
   parrotSleepDur = 25;
   /** Lag between steps, in world ticks */
-  parrotSpeed = 5;
+  parrotSpeed = 500;
   parrotLastmove: Atom | null = null;
   parrotStuck = 0;
   parrotStuckThreshold = 10;
@@ -411,7 +411,7 @@ export class Parrot extends SimpleAnimal {
         this.parrotState = ParrotState.Swoop | ParrotState.Return;
         return;
       }
-      this.walkTo(I, 1, this.parrotSpeed);
+      this.walkTo(I, 1, this.parrotSpeed / 2);
       this.isStuck();
       return;
     }
@@ -432,7 +432,7 @@ export class Parrot extends SimpleAnimal {
         this.iconState = this.iconSit;
         return;
       }
-      this.walkTo(P, 1, this.parrotSpeed);
+      this.walkTo(P, 1, this.parrotSpeed / 2);
       this.isStuck();
       return;
     }
@@ -441,7 +441,7 @@ export class Parrot extends SimpleAnimal {
     if (state === (ParrotState.Swoop | ParrotState.Flee)) {
       this.walk(0);
       if (!(this.parrotInterest instanceof Living)) this.parrotState = ParrotState.Wander;
-      this.walkAway(this.parrotInterest, 1, this.parrotSpeed);
+      this.walkAway(this.parrotInterest, 1, this.parrotSpeed / 2);
       this.isStuck();
       return;
     }
@@ -472,7 +472,7 @@ export class Parrot extends SimpleAnimal {
         this.attacktext = pick(["claws at", "chomps"]);
         L.attackAnimal(this);
       } else {
-        this.walkTo(L, 1, this.parrotSpeed);
+        this.walkTo(L, 1, this.parrotSpeed / 2);
         this.isStuck();
       }
       return;

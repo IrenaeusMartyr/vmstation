@@ -57,10 +57,10 @@ class ExplosiveGuardian extends Guardian {
     if (!(A instanceof Obj) || !this.adjacent(A)) return;
     if (this.bombCooldown <= world.time && !this.stat) {
       this.toChat("<span class='danger'><B>Success! Bomb armed!</B></span>");
-      this.bombCooldown = world.time + 200;
+      this.bombCooldown = world.time + 20000;
       bombs.set(A, this);
       deltimer(this.disableTimers.get(A) ?? null);
-      this.disableTimers.set(A, this.addTimer(() => this.disable(A), 600));
+      this.disableTimers.set(A, this.addTimer(() => this.disable(A), 60000));
     } else this.toChat("<span class='danger'><B>Your powers are on cooldown! You must wait 20 seconds between bombs.</B></span>");
   }
 

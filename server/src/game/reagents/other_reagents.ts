@@ -74,7 +74,7 @@ export class WaterReagent extends Reagent {
     }
     const CT = this.coolingTemperature;
     if (reacVolume >= 5) {
-      T.makeSlippery(TurfWet.Water, 100, Math.min(reacVolume * 15, 600));
+      T.makeSlippery(TurfWet.Water, 10000, Math.min(reacVolume * 1500, 60000));
     }
     for (const M of T.contents) {
       (M as { applyWater?(): void }).applyWater?.();
@@ -154,7 +154,7 @@ class HolywaterReagent extends WaterReagent {
         livingSay(M, pick(["Av'te Nar'Sie", "Pa'lid Mors", "INO INO ORA ANA", "SAT ANA!", "Daim'niodeis Arc'iai Le'eones", "R'ge Na'sie", "Diabo us Vo'iscum", "Eld' Mon Nobis"]), { forced: "holy water" });
         if (prob(10)) {
           M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} starts having a seizure!</span>`, "<span class='userdanger'>You have a seizure!</span>");
-          M.unconscious(120);
+          M.unconscious(12000);
           M.toChat(`<span class='cultlarge'>${pick(["Your blood is your bond - you are nothing without it", "Do not forget your place", "All that power, and you still fail?", "If you cannot scour this poison, I shall scour your meager life!"])}.</span>`);
         }
       } else if (isServant(M) && prob(8)) {
@@ -225,7 +225,7 @@ class LubeReagent extends Reagent {
       return;
     }
     if (reacVolume >= 1) {
-      T.makeSlippery(this.lubeKind, 150, Math.min(reacVolume * 20, 120));
+      T.makeSlippery(this.lubeKind, 15000, Math.min(reacVolume * 2000, 12000));
     }
   }
 }
@@ -342,8 +342,8 @@ class MutationtoxinReagent extends Reagent {
     }
     H.toChat("<span class='warning'><b>You crumple in agony as your flesh wildly morphs into new forms!</b></span>");
     H.visibleMessage(`<b>${escapeHtml(H.name)}</b> falls to the ground and screams as ${pTheir(H)} skin bubbles and froths!`); // 'froths' sounds painful when used with SKIN.
-    H.paralyze(60);
-    H.addTimer(() => this.mutate(H), 30);
+    H.paralyze(6000);
+    H.addTimer(() => this.mutate(H), 3000);
   }
 
   private mutate(H: Human): void {
@@ -664,7 +664,7 @@ class BluespaceReagent extends Reagent {
       M.toChat("<span class='warning'>You feel unstable...</span>");
       M.jitter(2);
       this.currentCycle = 1;
-      M.addTimer(() => bluespaceShuffle(M), 30);
+      M.addTimer(() => bluespaceShuffle(M), 3000);
     }
     super.onMobLife(M);
   }
@@ -1023,7 +1023,7 @@ class DryingAgentReagent extends Reagent {
 
   override reactionTurf(T: Turf, reacVolume: number): void {
     if (T instanceof OpenTurf) {
-      T.makeDry(WET_ALL, true, reacVolume * 50); // 50 deciseconds per unit
+      T.makeDry(WET_ALL, true, reacVolume * 5000); // 5 seconds per unit
     }
   }
 

@@ -32,7 +32,7 @@ test("explosive wires", async () => {
   // A timer sets the fuse from its saved time
   const color = [...g.wires.colors.keys()][0];
   const timer = give("/obj/item/assembly/timer");
-  timer.savedTime = 4;
+  timer.savedTime = 400;
   g.wires.attachAssembly(color, timer);
   assert.equal(g.detTime, 40);
   assert.equal(timer.connected, g.wires);

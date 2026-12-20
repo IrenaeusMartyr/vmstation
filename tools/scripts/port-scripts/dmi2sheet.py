@@ -49,8 +49,8 @@ def parse_dmi_description(text):
             elif key == "frames":
                 current["frames"] = int(value)
             elif key == "delay":
-                # delays are in deciseconds, we keep them that way. client converts.
-                current["delay"] = [float(x) for x in value.split(",")]
+                # The dmi's delays are in deciseconds; the sheet keeps milliseconds
+                current["delay"] = [round(float(x) * 100, 3) for x in value.split(",")]
             elif key == "loop":
                 current["loop"] = int(value)
             elif key == "rewind":

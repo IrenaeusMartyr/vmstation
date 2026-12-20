@@ -144,7 +144,7 @@ export class Mecha extends Obj implements Topicable {
   canMove = 0;
   occupant: Living | null = null;
   /** make a step in step_in/10 sec */
-  stepIn = 10;
+  stepIn = 1000;
   /** What direction will the mech face when entered/powered on? */
   dirIn = 2;
   /** How much energy the mech will consume each time it moves. A backup for when leg actuators affect the energy drain */
@@ -193,16 +193,16 @@ export class Mecha extends Obj implements Topicable {
   maxEquip = 3;
   stepsound: string | null = "sound/mecha/mechstep.ogg";
   turnsound: string | null = "sound/mecha/mechturn.ogg";
-  meleeCooldown = 10;
+  meleeCooldown = 1000;
   meleeCanHit = 1;
   /** set to true if an AI or MMI is piloting */
   siliconPilot = false;
   /** Time taken to enter the mech */
-  enterDelay = 40;
+  enterDelay = 4000;
   /** Time to exit mech */
-  exitDelay = 20;
+  exitDelay = 2000;
   /** Time that mech pilot is put to sleep for if mech is destroyed */
-  destructionSleepDuration = 20;
+  destructionSleepDuration = 2000;
   /** Set to false for open-cockpit mechs */
   enclosed = true;
   /** if the mech has a different icon when piloted by an AI or MMI */
@@ -233,7 +233,7 @@ export class Mecha extends Obj implements Topicable {
   zoomMode = 0;
   smoke = 5;
   smokeReady = 1;
-  smokeCooldown = 100;
+  smokeCooldown = 10000;
   phasing = false;
   phasingEnergyDrain = 200;
   /** icon_state when phasing */
@@ -241,8 +241,8 @@ export class Mecha extends Obj implements Topicable {
   /** If we are strafing */
   strafe = false;
   nextsmash = 0;
-  /** deciseconds */
-  smashcooldown = 3;
+  /** milliseconds */
+  smashcooldown = 300;
   /** sight flags to give to the occupant (e.g. mech mining scanner gives meson-like vision) */
   occupantSightFlags = 0;
   mousePointer: string | null = null;
@@ -645,7 +645,7 @@ export class Mecha extends Obj implements Topicable {
       return 0;
     }
     if (this.internalTank?.connectedPort) {
-      if (world.time - this.lastMessage > 20) {
+      if (world.time - this.lastMessage > 2000) {
         this.occupantMessage("<span class='warning'>Unable to move while connected to the air system port!</span>");
         this.lastMessage = world.time;
       }
@@ -663,7 +663,7 @@ export class Mecha extends Obj implements Topicable {
     if (!this.processSpacemove(direction)) return 0;
     if (!this.hasCharge(this.stepEnergyDrain)) return 0;
     if (this.zoomMode) {
-      if (world.time - this.lastMessage > 20) {
+      if (world.time - this.lastMessage > 2000) {
         this.occupantMessage("Unable to move while in zoom mode.");
         this.lastMessage = world.time;
       }
@@ -712,7 +712,7 @@ export class Mecha extends Obj implements Topicable {
       this.forceMove(this.getTurf()?.getStep(this.dir) ?? null);
       this.usePower(this.phasingEnergyDrain);
       // VARSET_CALLBACK(src, can_move, TRUE)
-      this.addTimer(() => (this.canMove = 1), this.stepIn * 3);
+      this.addTimer(() => (this.canMove = 100), this.stepIn * 3);
       return false;
     }
     // mech was thrown
@@ -1014,7 +1014,7 @@ export class Mecha extends Obj implements Topicable {
       return false;
     }
     this.visibleMessage(`<span class='notice'>${e(user.name)} starts to insert an MMI into ${e(this.name)}.</span>`);
-    if (await user.doAfter(40, this)) {
+    if (await user.doAfter(4000, this)) {
       if (!this.occupant) return this.mmiMovedInside(mmiAsOc, user);
       user.toChat("<span class='warning'>Occupant detected!</span>");
     } else user.toChat("<span class='notice'>You stop inserting the MMI.</span>");
@@ -1443,7 +1443,7 @@ export class Mecha extends Obj implements Topicable {
     }
     // prevent spamming this message with back-to-back EMPs
     if (!this.equipmentDisabled && this.occupant) this.occupant.toChat("<span=danger>Error -- Connection to equipment control unit has been lost.</span>");
-    this.addTimer(() => this.restoreEquipment(), 30, TimerFlag.Unique | TimerFlag.Override, "restore_equipment");
+    this.addTimer(() => this.restoreEquipment(), 3000, TimerFlag.Unique | TimerFlag.Override, "restore_equipment");
     this.equipmentDisabled = 1;
   }
 
@@ -1982,7 +1982,7 @@ export class Mecha extends Obj implements Topicable {
           this.occupantMessage("<span class='warning'>Recalibration failed!</span>");
           this.logMessage("Recalibration of coordination system failed with 1 error.");
         }
-      }, 100);
+      }, 10000);
     }
   }
 

@@ -711,7 +711,7 @@
     "/datum/material/iron": 700,
     "/datum/material/glass": 50
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "buildPath": {
     "$type": "/obj/item/stock_parts/cell/empty"
    },
@@ -961,7 +961,7 @@
     "/datum/material/titanium": 300,
     "/datum/material/bluespace": 100
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "buildPath": {
     "$type": "/obj/item/stock_parts/cell/bluespace/empty"
    },
@@ -3602,7 +3602,7 @@
    "materials": {
     "/datum/material/iron": 40000
    },
-   "constructionTime": 350,
+   "constructionTime": 35000,
    "category": [
     "Cyborg"
    ]
@@ -3620,7 +3620,7 @@
    "materials": {
     "/datum/material/iron": 5000
    },
-   "constructionTime": 350,
+   "constructionTime": 35000,
    "category": [
     "Cyborg"
    ]
@@ -3638,7 +3638,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Cyborg"
    ]
@@ -3656,7 +3656,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Cyborg"
    ]
@@ -3674,7 +3674,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Cyborg"
    ]
@@ -3692,7 +3692,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Cyborg"
    ]
@@ -3710,7 +3710,7 @@
    "materials": {
     "/datum/material/iron": 15000
    },
-   "constructionTime": 500,
+   "constructionTime": 50000,
    "category": [
     "Cyborg"
    ]
@@ -3730,7 +3730,7 @@
     "/datum/material/glass": 15000,
     "/datum/material/diamond": 10000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3750,7 +3750,7 @@
     "/datum/material/glass": 15000,
     "/datum/material/bananium": 1000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3769,7 +3769,7 @@
     "/datum/material/iron": 2000,
     "/datum/material/glass": 2000
    },
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3790,7 +3790,7 @@
     "/datum/material/silver": 4000,
     "/datum/material/gold": 3000
    },
-   "constructionTime": 80,
+   "constructionTime": 8000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3810,7 +3810,7 @@
     "/datum/material/glass": 6000,
     "/datum/material/diamond": 2000
    },
-   "constructionTime": 80,
+   "constructionTime": 8000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3831,7 +3831,7 @@
     "/datum/material/gold": 2000,
     "/datum/material/diamond": 2000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3850,7 +3850,7 @@
     "/datum/material/iron": 200000,
     "/datum/material/titanium": 5000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3871,7 +3871,7 @@
     "/datum/material/plasma": 8000,
     "/datum/material/uranium": 8000
    },
-   "constructionTime": 80,
+   "constructionTime": 8000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3891,7 +3891,7 @@
     "/datum/material/gold": 2000,
     "/datum/material/uranium": 1000
    },
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3911,7 +3911,7 @@
     "/datum/material/plasma": 4000,
     "/datum/material/titanium": 5000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3932,7 +3932,7 @@
     "/datum/material/titanium": 5000,
     "/datum/material/diamond": 3000
    },
-   "constructionTime": 80,
+   "constructionTime": 8000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3951,7 +3951,7 @@
     "/datum/material/iron": 1000,
     "/datum/material/glass": 500
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3969,7 +3969,7 @@
    "materials": {
     "/datum/material/iron": 5000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -3988,7 +3988,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/glass": 5000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -4007,7 +4007,7 @@
     "/datum/material/iron": 10000,
     "/datum/material/glass": 5000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -4026,7 +4026,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/glass": 15000
    },
-   "constructionTime": 80,
+   "constructionTime": 8000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -4046,7 +4046,7 @@
     "/datum/material/glass": 4000,
     "/datum/material/silver": 4000
    },
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -4067,7 +4067,7 @@
     "/datum/material/plasma": 5000,
     "/datum/material/uranium": 6000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -4086,7 +4086,7 @@
     "/datum/material/gold": 2000,
     "/datum/material/uranium": 1000
    },
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "category": [
     "Cyborg Upgrade Modules"
    ]
@@ -4106,7 +4106,7 @@
     "/datum/material/glass": 1500,
     "/datum/material/gold": 200
    },
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "category": [
     "Misc"
    ]
@@ -4689,7 +4689,7 @@
     "/datum/material/gold": 10000,
     "/datum/material/uranium": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -4710,7 +4710,7 @@
     "/datum/material/gold": 1500,
     "/datum/material/uranium": 1500
    },
-   "constructionTime": 20,
+   "constructionTime": 2000,
    "category": [
     "Exosuit Ammunition",
     "Ammo"
@@ -4920,7 +4920,7 @@
    "desc": "This cybernetic brain implant will allow you to force your hand muscles to contract, preventing item dropping. Twitch ear to toggle.",
    "id": "ci-antidrop",
    "buildType": 18,
-   "constructionTime": 60,
+   "constructionTime": 6000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 600,
@@ -4944,7 +4944,7 @@
    "desc": "This implant will automatically give you back control over your central nervous system, reducing downtime when stunned.",
    "id": "ci-antistun",
    "buildType": 18,
-   "constructionTime": 60,
+   "constructionTime": 6000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 600,
@@ -4968,7 +4968,7 @@
    "desc": "This simple implant adds an internals connector to your back, allowing you to use internals without a mask and protecting you from being choked.",
    "id": "ci-breather",
    "buildType": 18,
-   "constructionTime": 35,
+   "constructionTime": 3500,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 250
@@ -4990,7 +4990,7 @@
    "desc": "These cybernetic eyes will display a diagnostic HUD over everything you see. Wiggle eyes to control.",
    "id": "ci-diaghud",
    "buildType": 18,
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 600,
@@ -5014,7 +5014,7 @@
    "desc": "A pair of cybernetic eyes that can emit multicolored light",
    "id": "ci-gloweyes",
    "buildType": 18,
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 1000
@@ -5036,7 +5036,7 @@
    "desc": "These cybernetic eyes will display a medical HUD over everything you see. Wiggle eyes to control.",
    "id": "ci-medhud",
    "buildType": 18,
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 600,
@@ -5060,7 +5060,7 @@
    "desc": "This implant with synthesize and pump into your bloodstream a small amount of nutriment when you are starving.",
    "id": "ci-nutriment",
    "buildType": 18,
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "materials": {
     "/datum/material/iron": 500,
     "/datum/material/glass": 500,
@@ -5083,7 +5083,7 @@
    "desc": "This implant with synthesize and pump into your bloodstream a small amount of nutriment when you are hungry.",
    "id": "ci-nutrimentplus",
    "buildType": 18,
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 600,
@@ -5107,7 +5107,7 @@
    "desc": "This implant will attempt to revive you if you lose consciousness. For the faint of heart!",
    "id": "ci-reviver",
    "buildType": 18,
-   "constructionTime": 60,
+   "constructionTime": 6000,
    "materials": {
     "/datum/material/iron": 800,
     "/datum/material/glass": 800,
@@ -5131,7 +5131,7 @@
    "desc": "These cybernetic eyes will display a security HUD over everything you see. Wiggle eyes to control.",
    "id": "ci-sechud",
    "buildType": 18,
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 600,
@@ -5160,7 +5160,7 @@
     "/datum/material/glass": 1500,
     "/datum/material/silver": 1500
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "buildPath": {
     "$type": "/obj/item/organ/cyberimp/arm/surgery"
    },
@@ -5178,7 +5178,7 @@
    "desc": "These cybernetic eyes will give you Thermal vision. Vertical slit pupil included.",
    "id": "ci-thermals",
    "buildType": 18,
-   "constructionTime": 60,
+   "constructionTime": 6000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 600,
@@ -5204,7 +5204,7 @@
    "desc": "This implant will allow you to use gas from environment or your internals for propulsion in zero-gravity areas.",
    "id": "ci-thrusters",
    "buildType": 18,
-   "constructionTime": 80,
+   "constructionTime": 8000,
    "materials": {
     "/datum/material/iron": 4000,
     "/datum/material/glass": 2000,
@@ -5233,7 +5233,7 @@
     "/datum/material/glass": 1500,
     "/datum/material/silver": 1500
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "buildPath": {
     "$type": "/obj/item/organ/cyberimp/arm/toolset"
    },
@@ -5251,7 +5251,7 @@
    "desc": "These reactive micro-shields will protect you from welders and flashes without obscuring your vision.",
    "id": "ci-welding",
    "buildType": 18,
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 400
@@ -5273,7 +5273,7 @@
    "desc": "These cybernetic eyes will give you X-ray vision. Blinking is futile.",
    "id": "ci-xray",
    "buildType": 18,
-   "constructionTime": 60,
+   "constructionTime": 6000,
    "materials": {
     "/datum/material/iron": 600,
     "/datum/material/glass": 600,
@@ -5301,7 +5301,7 @@
    "desc": "A cybernetic heart",
    "id": "cybernetic_heart",
    "buildType": 18,
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "materials": {
     "/datum/material/iron": 500,
     "/datum/material/glass": 500
@@ -5323,7 +5323,7 @@
    "desc": "An upgraded cybernetic heart",
    "id": "cybernetic_heart_u",
    "buildType": 18,
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "materials": {
     "/datum/material/iron": 500,
     "/datum/material/glass": 500,
@@ -5346,7 +5346,7 @@
    "desc": "A cybernetic liver",
    "id": "cybernetic_liver",
    "buildType": 18,
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "materials": {
     "/datum/material/iron": 500,
     "/datum/material/glass": 500
@@ -5368,7 +5368,7 @@
    "desc": "An upgraded cybernetic liver",
    "id": "cybernetic_liver_u",
    "buildType": 18,
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "materials": {
     "/datum/material/iron": 500,
     "/datum/material/glass": 500
@@ -5390,7 +5390,7 @@
    "desc": "A pair of cybernetic lungs.",
    "id": "cybernetic_lungs",
    "buildType": 18,
-   "constructionTime": 40,
+   "constructionTime": 4000,
    "materials": {
     "/datum/material/iron": 500,
     "/datum/material/glass": 500
@@ -5412,7 +5412,7 @@
    "desc": "A pair of upgraded cybernetic lungs.",
    "id": "cybernetic_lungs_u",
    "buildType": 18,
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "materials": {
     "/datum/material/iron": 500,
     "/datum/material/glass": 500,
@@ -5803,7 +5803,7 @@
     "/datum/material/uranium": 25000,
     "/datum/material/titanium": 20000
    },
-   "constructionTime": 600,
+   "constructionTime": 60000,
    "category": [
     "Durand"
    ]
@@ -5821,7 +5821,7 @@
    "materials": {
     "/datum/material/iron": 25000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Durand"
    ]
@@ -5841,7 +5841,7 @@
     "/datum/material/glass": 15000,
     "/datum/material/silver": 2000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Durand"
    ]
@@ -5860,7 +5860,7 @@
     "/datum/material/iron": 10000,
     "/datum/material/silver": 4000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Durand"
    ]
@@ -5879,7 +5879,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/silver": 4000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Durand"
    ]
@@ -5898,7 +5898,7 @@
     "/datum/material/iron": 10000,
     "/datum/material/silver": 4000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Durand"
    ]
@@ -5917,7 +5917,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/silver": 4000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Durand"
    ]
@@ -5937,7 +5937,7 @@
     "/datum/material/glass": 10000,
     "/datum/material/silver": 10000
    },
-   "constructionTime": 300,
+   "constructionTime": 30000,
    "category": [
     "Durand"
    ]
@@ -6197,7 +6197,7 @@
    "materials": {
     "/datum/material/iron": 20000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Firefighter"
    ]
@@ -6279,7 +6279,7 @@
     "/datum/material/plasma": 16000,
     "/datum/material/titanium": 16000
    },
-   "constructionTime": 250,
+   "constructionTime": 25000,
    "category": [
     "Equipment"
    ],
@@ -6304,7 +6304,7 @@
     "/datum/material/plasma": 2000,
     "/datum/material/titanium": 2000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Equipment"
    ],
@@ -6329,7 +6329,7 @@
     "/datum/material/silver": 3000,
     "/datum/material/titanium": 16000
    },
-   "constructionTime": 250,
+   "constructionTime": 25000,
    "category": [
     "Equipment"
    ],
@@ -6565,7 +6565,7 @@
     "/datum/material/diamond": 10000,
     "/datum/material/titanium": 10000
    },
-   "constructionTime": 600,
+   "constructionTime": 60000,
    "category": [
     "Gygax"
    ]
@@ -6583,7 +6583,7 @@
    "materials": {
     "/datum/material/iron": 20000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Gygax"
    ]
@@ -6603,7 +6603,7 @@
     "/datum/material/glass": 5000,
     "/datum/material/diamond": 2000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Gygax"
    ]
@@ -6622,7 +6622,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/diamond": 1000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Gygax"
    ]
@@ -6641,7 +6641,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/diamond": 2000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Gygax"
    ]
@@ -6660,7 +6660,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/diamond": 1000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Gygax"
    ]
@@ -6679,7 +6679,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/diamond": 2000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Gygax"
    ]
@@ -6699,7 +6699,7 @@
     "/datum/material/glass": 10000,
     "/datum/material/diamond": 2000
    },
-   "constructionTime": 300,
+   "constructionTime": 30000,
    "category": [
     "Gygax"
    ]
@@ -6919,7 +6919,7 @@
     "/datum/material/iron": 700,
     "/datum/material/glass": 60
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "buildPath": {
     "$type": "/obj/item/stock_parts/cell/high/empty"
    },
@@ -7110,7 +7110,7 @@
    "materials": {
     "/datum/material/iron": 20000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "H.O.N.K"
    ]
@@ -7130,7 +7130,7 @@
     "/datum/material/glass": 5000,
     "/datum/material/bananium": 5000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "H.O.N.K"
    ]
@@ -7149,7 +7149,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/bananium": 5000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "H.O.N.K"
    ]
@@ -7168,7 +7168,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/bananium": 5000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "H.O.N.K"
    ]
@@ -7187,7 +7187,7 @@
     "/datum/material/iron": 15000,
     "/datum/material/bananium": 5000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "H.O.N.K"
    ]
@@ -7206,7 +7206,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/bananium": 5000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "H.O.N.K"
    ]
@@ -7226,7 +7226,7 @@
     "/datum/material/glass": 10000,
     "/datum/material/bananium": 10000
    },
-   "constructionTime": 300,
+   "constructionTime": 30000,
    "category": [
     "H.O.N.K"
    ]
@@ -7245,7 +7245,7 @@
     "/datum/material/silver": 150,
     "/datum/material/glass": 80
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "buildPath": {
     "$type": "/obj/item/stock_parts/cell/hyper/empty"
    },
@@ -7992,7 +7992,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/bananium": 5000
    },
-   "constructionTime": 300,
+   "constructionTime": 30000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8011,7 +8011,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8030,7 +8030,7 @@
    "materials": {
     "/datum/material/iron": 6000
    },
-   "constructionTime": 20,
+   "constructionTime": 2000,
    "category": [
     "Exosuit Ammunition",
     "Ammo"
@@ -8052,7 +8052,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/silver": 5000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8072,7 +8072,7 @@
     "/datum/material/iron": 10000,
     "/datum/material/diamond": 6500
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8091,7 +8091,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8109,7 +8109,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8131,7 +8131,7 @@
     "/datum/material/gold": 2000,
     "/datum/material/silver": 3000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8149,7 +8149,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8170,7 +8170,7 @@
     "/datum/material/silver": 2000,
     "/datum/material/plasma": 5000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8191,7 +8191,7 @@
     "/datum/material/glass": 1000,
     "/datum/material/silver": 500
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8210,7 +8210,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8231,7 +8231,7 @@
     "/datum/material/gold": 6000,
     "/datum/material/silver": 8000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8251,7 +8251,7 @@
     "/datum/material/iron": 500,
     "/datum/material/gold": 500
    },
-   "constructionTime": 20,
+   "constructionTime": 2000,
    "category": [
     "Exosuit Ammunition",
     "Ammo"
@@ -8272,7 +8272,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/bananium": 10000
    },
-   "constructionTime": 500,
+   "constructionTime": 50000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8290,7 +8290,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8311,7 +8311,7 @@
     "/datum/material/silver": 6000,
     "/datum/material/uranium": 2000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8330,7 +8330,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8349,7 +8349,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8368,7 +8368,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8387,7 +8387,7 @@
    "materials": {
     "/datum/material/iron": 4000
    },
-   "constructionTime": 20,
+   "constructionTime": 2000,
    "category": [
     "Exosuit Ammunition",
     "Ammo"
@@ -8409,7 +8409,7 @@
     "/datum/material/gold": 8000,
     "/datum/material/diamond": 2000
    },
-   "constructionTime": 250,
+   "constructionTime": 25000,
    "buildPath": {
     "$type": "/obj/item/mecha_parts/mecha_equipment/medical/mechmedbeam"
    },
@@ -8431,7 +8431,7 @@
     "/datum/material/iron": 5000,
     "/datum/material/glass": 2500
    },
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8452,7 +8452,7 @@
     "/datum/material/gold": 6000,
     "/datum/material/silver": 8000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8472,7 +8472,7 @@
     "/datum/material/iron": 500,
     "/datum/material/gold": 500
    },
-   "constructionTime": 20,
+   "constructionTime": 2000,
    "category": [
     "Exosuit Ammunition",
     "Ammo"
@@ -8493,7 +8493,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/bananium": 5000
    },
-   "constructionTime": 300,
+   "constructionTime": 30000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8514,7 +8514,7 @@
     "/datum/material/glass": 1000,
     "/datum/material/plasma": 2000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8534,7 +8534,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/gold": 5000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8553,7 +8553,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/bananium": 7500
    },
-   "constructionTime": 400,
+   "constructionTime": 40000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8575,7 +8575,7 @@
     "/datum/material/plasma": 25000,
     "/datum/material/silver": 20000
    },
-   "constructionTime": 1200,
+   "constructionTime": 120000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8597,7 +8597,7 @@
     "/datum/material/gold": 1000,
     "/datum/material/silver": 2000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8616,7 +8616,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8635,7 +8635,7 @@
    "materials": {
     "/datum/material/iron": 6000
    },
-   "constructionTime": 20,
+   "constructionTime": 2000,
    "category": [
     "Exosuit Ammunition",
     "Ammo"
@@ -8657,7 +8657,7 @@
     "/datum/material/iron": 5000,
     "/datum/material/glass": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8677,7 +8677,7 @@
     "/datum/material/iron": 3000,
     "/datum/material/glass": 2000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8697,7 +8697,7 @@
     "/datum/material/iron": 10000,
     "/datum/material/diamond": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8717,7 +8717,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/silver": 8000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8736,7 +8736,7 @@
    "materials": {
     "/datum/material/iron": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -8754,7 +8754,7 @@
    "materials": {
     "/datum/material/iron": 500
    },
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "category": [
     "Misc"
    ]
@@ -8774,7 +8774,7 @@
     "/datum/material/glass": 500,
     "/datum/material/silver": 200
    },
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "category": [
     "Misc"
    ]
@@ -9045,7 +9045,7 @@
     "/datum/material/iron": 1000,
     "/datum/material/glass": 500
    },
-   "constructionTime": 75,
+   "constructionTime": 7500,
    "buildPath": {
     "$type": "/obj/item/mmi"
    },
@@ -9202,7 +9202,7 @@
    "desc": "Warn a coder if you see this.",
    "id": "default_nanites",
    "buildType": 256,
-   "constructionTime": 50,
+   "constructionTime": 5000,
    "category": [],
    "researchIcon": "icons/obj/device.dmi",
    "researchIconState": "nanite_program",
@@ -10267,7 +10267,7 @@
    "materials": {
     "/datum/material/iron": 20000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Odysseus"
    ]
@@ -10286,7 +10286,7 @@
     "/datum/material/iron": 6000,
     "/datum/material/glass": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Odysseus"
    ]
@@ -10304,7 +10304,7 @@
    "materials": {
     "/datum/material/iron": 6000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Odysseus"
    ]
@@ -10322,7 +10322,7 @@
    "materials": {
     "/datum/material/iron": 7000
    },
-   "constructionTime": 130,
+   "constructionTime": 13000,
    "category": [
     "Odysseus"
    ]
@@ -10340,7 +10340,7 @@
    "materials": {
     "/datum/material/iron": 6000
    },
-   "constructionTime": 120,
+   "constructionTime": 12000,
    "category": [
     "Odysseus"
    ]
@@ -10358,7 +10358,7 @@
    "materials": {
     "/datum/material/iron": 7000
    },
-   "constructionTime": 130,
+   "constructionTime": 13000,
    "category": [
     "Odysseus"
    ]
@@ -10376,7 +10376,7 @@
    "materials": {
     "/datum/material/iron": 12000
    },
-   "constructionTime": 180,
+   "constructionTime": 18000,
    "category": [
     "Odysseus"
    ]
@@ -10554,7 +10554,7 @@
     "/datum/material/plasma": 20000,
     "/datum/material/titanium": 20000
    },
-   "constructionTime": 300,
+   "constructionTime": 30000,
    "category": [
     "Phazon"
    ]
@@ -10572,7 +10572,7 @@
    "materials": {
     "/datum/material/iron": 20000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Phazon"
    ]
@@ -10592,7 +10592,7 @@
     "/datum/material/glass": 5000,
     "/datum/material/plasma": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Phazon"
    ]
@@ -10611,7 +10611,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/plasma": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Phazon"
    ]
@@ -10630,7 +10630,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/plasma": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Phazon"
    ]
@@ -10649,7 +10649,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/plasma": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Phazon"
    ]
@@ -10668,7 +10668,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/plasma": 10000
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Phazon"
    ]
@@ -10688,7 +10688,7 @@
     "/datum/material/glass": 10000,
     "/datum/material/plasma": 20000
    },
-   "constructionTime": 300,
+   "constructionTime": 30000,
    "category": [
     "Phazon"
    ]
@@ -11102,7 +11102,7 @@
     "/datum/material/glass": 1350,
     "/datum/material/gold": 500
    },
-   "constructionTime": 75,
+   "constructionTime": 7500,
    "buildPath": {
     "$type": "/obj/item/mmi/posibrain"
    },
@@ -11614,7 +11614,7 @@
    "materials": {
     "/datum/material/iron": 20000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Ripley"
    ]
@@ -11632,7 +11632,7 @@
    "materials": {
     "/datum/material/iron": 15000
    },
-   "constructionTime": 150,
+   "constructionTime": 15000,
    "category": [
     "Ripley",
     "Firefighter"
@@ -11651,7 +11651,7 @@
    "materials": {
     "/datum/material/iron": 15000
    },
-   "constructionTime": 150,
+   "constructionTime": 15000,
    "category": [
     "Ripley",
     "Firefighter"
@@ -11670,7 +11670,7 @@
    "materials": {
     "/datum/material/iron": 15000
    },
-   "constructionTime": 150,
+   "constructionTime": 15000,
    "category": [
     "Ripley",
     "Firefighter"
@@ -11689,7 +11689,7 @@
    "materials": {
     "/datum/material/iron": 15000
    },
-   "constructionTime": 150,
+   "constructionTime": 15000,
    "category": [
     "Ripley",
     "Firefighter"
@@ -11709,7 +11709,7 @@
     "/datum/material/iron": 20000,
     "/datum/material/glass": 7500
    },
-   "constructionTime": 200,
+   "constructionTime": 20000,
    "category": [
     "Ripley",
     "Firefighter"
@@ -11729,7 +11729,7 @@
     "/datum/material/iron": 10000,
     "/datum/material/plasma": 10000
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "category": [
     "Exosuit Equipment"
    ]
@@ -12411,7 +12411,7 @@
     "/datum/material/iron": 700,
     "/datum/material/glass": 70
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "buildPath": {
     "$type": "/obj/item/stock_parts/cell/super/empty"
    },
@@ -12824,7 +12824,7 @@
     "/datum/material/iron": 750,
     "/datum/material/glass": 750
    },
-   "constructionTime": 100,
+   "constructionTime": 10000,
    "buildPath": {
     "$type": "/obj/item/assembly/flash/handheld"
    },

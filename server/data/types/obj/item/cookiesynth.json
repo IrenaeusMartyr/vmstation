@@ -10,7 +10,7 @@
    "matter": 10,
    "toxin": 0,
    "cooldown": 0,
-   "cooldowndelay": 10,
+   "cooldowndelay": 1000,
    "wClass": 3
   },
   "parent": "/obj/item"

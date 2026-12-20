@@ -110,7 +110,7 @@ class Explosive extends VineMutation {
       v.qdel();
       return 0;
     }
-    v.addTimer(() => v.qdel(), 5);
+    v.addTimer(() => v.qdel(), 500);
     return 1;
   }
   override onDeath(v: Spacevine) {
@@ -274,7 +274,7 @@ export class Spacevine extends Structure {
     if (item.sharpness) dealt *= 4;
     if (item.damtype === "fire") dealt *= 4;
     for (const m of this.mutations) dealt = m.onHit(this, user, item, dealt);
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     user.doAttackAnimation?.(this, item);
     this.takeDamage(dealt, item.damtype === "fire" ? "burn" : "brute", "melee", true);
     return true;
@@ -470,7 +470,7 @@ export class Kudzu extends Seed {
   }
   override async attackSelf(user: Mob) {
     user.visibleMessage(`<span class='danger'>${e(user.name)} begins throwing seeds on the ground...</span>`);
-    if (!(await user.doAfter(50, user))) return;
+    if (!(await user.doAfter(5000, user))) return;
     if (this.plant(user)) user.toChat("<span class='notice'>You plant the kudzu. You monster.</span>");
   }
   /** Copy() keeps the vine mutations */

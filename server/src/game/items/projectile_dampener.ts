@@ -19,7 +19,7 @@ import { Cyborg } from "../mobs/silicon";
 import { doSparks } from "../effects/effects";
 
 /** PKBORG_DAMPEN_CYCLE_DELAY */
-const PKBORG_DAMPEN_CYCLE_DELAY = 20;
+const PKBORG_DAMPEN_CYCLE_DELAY = 2000;
 const FIELDS_ICON = "icons/effects/fields";
 
 /** /datum/proximity_monitor/advanced/peaceborg_dampener. Only use square radius for this */
@@ -46,7 +46,7 @@ export class PeaceborgDampener extends AdvancedField {
           if (!(L instanceof Living)) continue;
           // I know it's bad
           L.visibleMessage(`<span class='warning'>${e(L.name)} is knocked off of ${e(R.name)} by the charge in ${e(R.name)}'s chassis induced by ${e(this.name)}!</span>`);
-          L.paralyze(10);
+          L.paralyze(1000);
           R.unbuckleMob(L);
           doSparks(5, false, L);
         }

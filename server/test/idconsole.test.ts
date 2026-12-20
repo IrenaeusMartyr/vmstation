@@ -63,8 +63,8 @@ test("id console", async () => {
   assert.equal(victim.registeredName, "New Name");
 
   // Job slots: the cooldown is shared, and a slot opened here closes again at once
-  con.changePositionCooldown = 30;
-  world.time = 10000;
+  con.changePositionCooldown = 3000;
+  world.time = 1000000;
   const chef = JOBS.get("Cook")!;
   chef.totalPositions = 0;
   await con.uiAct(h, "mode", { mode_target: 2 });

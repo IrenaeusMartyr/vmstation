@@ -32,7 +32,7 @@ function dream(C: Carbon): void {
 function dreamSequence(C: Carbon, fragments: string[]): void {
   if (C.destroyed || C.stat !== Stat.Unconscious || C.inCritical()) return void dreaming.delete(C);
   C.toChat(`<span class='notice'><i>... ${fragments.shift()} ...</i></span>`);
-  if (fragments.length) C.addTimer(() => dreamSequence(C, fragments), rand(10, 30));
+  if (fragments.length) C.addTimer(() => dreamSequence(C, fragments), rand(10, 30) * 100);
   else dreaming.delete(C);
 }
 

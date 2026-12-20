@@ -205,7 +205,7 @@ export class Drone extends SimpleAnimal {
 
   override empAct(severity: number) {
     super.empAct(severity);
-    this.stun(100);
+    this.stun(10000);
     this.toChat("<span class='danger'><b>ER@%R: MME^RY CO#RU9T!</b> R&$b@0tin)...</span>");
     if (severity === 1) {
       this.adjustBruteLoss(this.heavyEmpDamage);
@@ -314,7 +314,7 @@ export class Drone extends SimpleAnimal {
       else if (choice === "Cannibalize") {
         if (D.health >= D.maxHealth) return D.toChat("<span class='warning'>You're already in perfect condition!</span>");
         D.visibleMessage(`<span class='notice'>${e(D.name)} begins to cannibalize parts from ${e(this.name)}.</span>`, `<span class='notice'>You begin to cannibalize parts from ${e(this.name)}...</span>`);
-        if (await D.doAfter(60, this, { needHands: false })) {
+        if (await D.doAfter(6000, this, { needHands: false })) {
           D.visibleMessage(`<span class='notice'>${e(D.name)} repairs itself using ${e(this.name)}'s remains!</span>`, `<span class='notice'>You repair yourself using ${e(this.name)}'s remains.</span>`);
           D.adjustBruteLoss(-this.maxHealth);
           world.spawn("/obj/effect/decal/cleanable/oil/streak", this.getTurf());
@@ -331,7 +331,7 @@ export class Drone extends SimpleAnimal {
     if (user.getActiveHeld()) return user.toChat("<span class='warning'>Your hands are full!</span>"), true;
     void (async () => {
       this.visibleMessage(`<span class='warning'>${e(user.name)} starts picking up ${e(this.name)}.</span>`, `<span class='userdanger'>${e(user.name)} starts picking you up!</span>`);
-      if (!(await user.doAfter(20, this))) return;
+      if (!(await user.doAfter(2000, this))) return;
       this.visibleMessage(`<span class='warning'>${e(user.name)} picks up ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} picks you up!</span>`);
       if (this.buckledTo) return user.toChat(`<span class='warning'>${e(this.name)} is buckled to ${e(this.buckledTo.name)} and cannot be picked up!</span>`);
       user.toChat(`<span class='notice'>You pick ${e(this.name)} up.</span>`);
@@ -353,7 +353,7 @@ export class Drone extends SimpleAnimal {
       return;
     }
     user.visibleMessage(`<span class='notice'>${e(user.name)} begins to reactivate ${e(this.name)}.</span>`, `<span class='notice'>You begin to reactivate ${e(this.name)}...</span>`);
-    if (await user.doAfter(30, this)) {
+    if (await user.doAfter(3000, this)) {
       this.revive(true);
       user.visibleMessage(`<span class='notice'>${e(user.name)} reactivates ${e(this.name)}!</span>`, `<span class='notice'>You reactivate ${e(this.name)}.</span>`);
       this.alertDrones(droneNetConnect(this.name));
@@ -371,7 +371,7 @@ export class Drone extends SimpleAnimal {
       if (this.health >= this.maxHealth) return user.toChat(`<span class='warning'>${e(this.name)}'s screws can't get any tighter!</span>`), true;
       void (async () => {
         user.toChat(`<span class='notice'>You start to tighten loose screws on ${e(this.name)}...</span>`);
-        if (await item.useTool(this, user, 80)) {
+        if (await item.useTool(this, user, 8000)) {
           this.adjustBruteLoss(-this.getBruteLoss());
           const self = this === (user as Mob);
           const their = pTheir(user);
@@ -385,7 +385,7 @@ export class Drone extends SimpleAnimal {
     if (item.toolBehaviour === "wrench" && user !== this) {
       void (async () => {
         user.visibleMessage(`<span class='notice'>${e(user.name)} starts resetting ${e(this.name)}...</span>`, `<span class='notice'>You press down on ${e(this.name)}'s factory reset control...</span>`);
-        if (await item.useTool(this, user, 50, 50)) {
+        if (await item.useTool(this, user, 5000, 50)) {
           user.visibleMessage(`<span class='notice'>${e(user.name)} resets ${e(this.name)}!</span>`, `<span class='notice'>You reset ${e(this.name)}'s directives to factory defaults!</span>`);
           this.updateDroneHack(false);
         }
@@ -426,11 +426,11 @@ export class Drone extends SimpleAnimal {
       this.mind.specialRole = "hacked drone";
       this.ventcrawler = 0;
       // Gotta go slow
-      this.speed = 1;
+      this.speed = 100;
       messageAdmins(`${keyName(this)} became a hacked drone hellbent on ${clockwork ? "serving Ratvar" : "destroying the station"}!`);
     } else {
       if (!this.hacked) return;
-      this.stun(40);
+      this.stun(4000);
       this.visibleMessage(`<span class='info'>${e(this.name)}'s display glows a content blue!</span>`, "<font size=3 color='#0000CC'><b>ERROR: LAW OVERRIDE DETECTED</b></font>");
       this.toChat("<span class='info'><b>From now on, these are your laws:</b></span>");
       this.laws = String(initial(this.type, "laws") ?? "");

@@ -63,7 +63,7 @@ test("rare species", async () => {
   assert.ok(angel.movementType & 2, "scalying: " + angel.said.join("|") + " lying=" + angel.lying + " stat=" + angel.stat);
   assert.ok(states(angel).includes("m_wingsopen_angel_BEHIND"), "wings open");
   assert.equal(angel.species.spaceMove(angel), true);
-  angel.stun(10);
+  angel.stun(1000);
   assert.ok(!(angel.movementType & 2), "stunned out of the air");
   assert.ok(angel.said.some((m: string) => m.includes("wings spazz out")));
 

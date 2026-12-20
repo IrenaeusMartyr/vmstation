@@ -96,7 +96,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
   uvCycles = 6;
   /** Cooldown for the occupant's door messages (relaymove()) */
   messageCooldown = 0;
-  breakoutTime = 300;
+  breakoutTime = 30000;
   wires: SuitStorageUnitWires | null = null;
   uiKind = "ssu";
   uiSize: [number, number] = [400, 305];
@@ -182,7 +182,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
     if (this.occupant || this.helmet || this.suit || this.storage) return user.toChat("<span class='warning'>It's too cluttered inside to fit in!</span>"), true;
     if (target === user) user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts squeezing into ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You start working your way into ${escapeHtml(this.name)}...</span>`);
     else target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts shoving ${escapeHtml(target.name)} into ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} starts shoving you into ${escapeHtml(this.name)}!</span>`);
-    if (!(await user.doMob(target, 30))) return true;
+    if (!(await user.doMob(target, 3000))) return true;
     if (this.occupant || this.helmet || this.suit || this.storage) return true;
     if (target === user) user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} slips into ${escapeHtml(this.name)} and closes the door behind ${pThem(user)}!</span>`, `<span class=notice'>You slip into ${escapeHtml(this.name)}'s cramped space and shut its door.</span>`);
     else target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} pushes ${escapeHtml(target.name)} into ${escapeHtml(this.name)} and shuts its door!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} shoves you into ${escapeHtml(this.name)} and shuts the door!</span>`);
@@ -207,7 +207,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
         mobOccupant.adjustFireLoss(this.uvSuper ? rand(20, 36) : rand(10, 16));
         mobOccupant.emote("scream");
       }
-      this.addTimer(() => this.cook(), 50);
+      this.addTimer(() => this.cook(), 5000);
       return;
     }
     this.uvCycles = 6;
@@ -250,7 +250,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
   relaymove(user: Mob) {
     if (this.locked) {
       if (this.messageCooldown <= world.time) {
-        this.messageCooldown = world.time + 50;
+        this.messageCooldown = world.time + 5000;
         user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s door won't budge!</span>`);
       }
       return;
@@ -279,7 +279,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
       addFingerprint(this, user);
       if (this.locked) {
         this.visibleMessage(`<span class='notice'>You see ${escapeHtml(user.name)} kicking against the doors of ${escapeHtml(this.name)}!</span>`, "<span class='notice'>You start kicking against the doors...</span>");
-        this.addTimer(() => this.resistOpen(user), 300);
+        this.addTimer(() => this.resistOpen(user), 30000);
       } else {
         this.openMachine();
         this.dumpContents();

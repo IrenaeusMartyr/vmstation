@@ -95,7 +95,7 @@ export class PressurePlate extends Item {
   removableSignaller = true;
   active = false;
   canTrigger = true;
-  triggerDelay = 10;
+  triggerDelay = 1000;
   private readonly tileOverlay = { icon: "icons/turf/floors", state: "pp_overlay" };
 
   override initialize() {
@@ -179,8 +179,8 @@ export class SyncHolder extends AbstractEffect {
 /** /obj/item/desynchronizer */
 export class Desynchronizer extends Item {
   override type = "/obj/item/desynchronizer";
-  maxDuration = 3000;
-  duration = 300;
+  maxDuration = 300000;
+  duration = 30000;
   lastUse = 0;
   nextUse = 0;
   syncHolder: SyncHolder | null = null;
@@ -201,9 +201,9 @@ export class Desynchronizer extends Item {
 
   override altClick(user: Mob) {
     if (!(user instanceof Living) || !user.canUseTopic(this, true, user.isType("/mob/living/carbon/monkey"))) return true;
-    void prompts.num(user, "Desynchronizer", "Set the duration (5-300):", this.duration / 10).then((n) => {
+    void prompts.num(user, "Desynchronizer", "Set the duration (5-300):", this.duration / 1000).then((n) => {
       if (!n) return;
-      this.duration = Math.min(Math.max(n * 10, 50), this.maxDuration);
+      this.duration = Math.min(Math.max(n * 1000, 5000), this.maxDuration);
       user.toChat(`<span class='notice'>You set the duration to ${displayTimeText(this.duration)}.</span>`);
     });
     return true;
@@ -362,13 +362,13 @@ export class ReverseBearTrap extends Item {
     if (!this.ticking) return;
     this.timeLeft--;
     // Beepbeepbeepbeepbeep
-    this.soundloop2.midLength = Math.max(0.5, this.timeLeft - 5);
+    this.soundloop2.midLength = Math.max(50, (this.timeLeft - 5) * 100);
     if (!this.timeLeft || !(this.loc instanceof Living)) {
       this.playSound("sound/machines/microwave/microwave-end.ogg", 100, false);
       this.soundloop.stop();
       this.soundloop2.stop();
       if (this.loc instanceof Mob) this.loc.toChat("<span class='userdanger'>*ding*</span>");
-      this.addTimer(() => this.snap(), 2);
+      this.addTimer(() => this.snap(), 200);
     }
   }
 
@@ -391,7 +391,7 @@ export class ReverseBearTrap extends Item {
     const t = this.timeLeft;
     const fearString = t <= 5 ? "agonizingly" : t <= 20 ? "desperately" : t <= 40 ? "panickedly" : t <= 50 ? "shakily" : "";
     C.visibleMessage(`<span class='danger'>${e(C.name)} fiddles with and pulls at ${e(this.name)}...</span>`, `<span class='danger'>You ${fearString} try to pull at ${e(this.name)}...</span>`, "<i>You hear clicking and ticking.</i>");
-    if (!(await C.doAfter(20, this))) {
+    if (!(await C.doAfter(2000, this))) {
       this.struggling = false;
       return;
     }
@@ -413,7 +413,7 @@ export class ReverseBearTrap extends Item {
     }
     target.visibleMessage(`<span class='warning'>${e(user.name)} starts forcing ${e(this.name)} onto ${e(target.name)}'s head!</span>`, `<span class='userdanger'>${e(target.name)} starts forcing ${e(this.name)} onto your head!</span>`, "<i>You hear clanking.</i>");
     user.toChat(`<span class='danger'>You start forcing ${e(this.name)} onto ${e(target.name)}'s head...</span>`);
-    if (!(await user.doAfter(30, target)) || head()) return;
+    if (!(await user.doAfter(3000, target)) || head()) return;
     target.visibleMessage(`<span class='warning'>${e(user.name)} forces and locks ${e(this.name)} onto ${e(target.name)}'s head!</span>`, `<span class='userdanger'>${e(target.name)} locks ${e(this.name)} onto your head!</span>`, "<i>You hear a click, and then a timer ticking down.</i>");
     user.toChat(`<span class='danger'>You force ${e(this.name)} onto ${e(target.name)}'s head and click the padlock shut.</span>`);
     if (user instanceof Human) user.dropItemToGround(this);
@@ -500,7 +500,7 @@ export class Megaphone extends Item {
       return;
     }
     this.playSound("sound/items/megaphone.ogg", 100, false, 1);
-    this.spamcheck = world.time + 50;
+    this.spamcheck = world.time + 5000;
     for (const span of this.voicespan) if (!args.spans.includes(span)) args.spans.push(span);
   }
 
@@ -604,7 +604,7 @@ export class ElectroadaptivePseudocircuit extends Item {
     this.iconState = `${initial(this.type, "iconState")}_recharging`;
     this.updateIcon();
     // 40W of cost for one fabrication = 20 seconds of recharge time; this is to prevent spamming
-    const rechargeTime = Math.min(600, circuitCost * 5);
+    const rechargeTime = Math.min(60000, circuitCost * 5);
     this.addTimer(() => this.recharge(), rechargeTime);
     return true;
   }

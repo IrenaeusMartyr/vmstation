@@ -116,14 +116,14 @@ class AirAlarmWires extends Wires {
           A.shorted = true;
           A.updateIcon();
         }
-        A.addTimer(() => A.reset(wire), 1200);
+        A.addTimer(() => A.reset(wire), 120000);
         break;
       case WIRE_IDSCAN:
         A.locked = !A.locked;
         break;
       case WIRE_AI:
         A.aidisabled = true;
-        A.addTimer(() => A.reset(wire), 100);
+        A.addTimer(() => A.reset(wire), 10000);
         break;
       case WIRE_PANIC:
         if (!A.shorted) {
@@ -175,7 +175,7 @@ const TLV_LIMITS = ["min2", "min1", "max1", "max2"] as const;
 export class AirAlarm extends Machinery implements UIHost {
   override type = "/obj/machinery/airalarm";
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
-    if (this.buildstage === 0 && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
+    if (this.buildstage === 0 && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 2000, cost: 1 };
     return false;
   }
   override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
@@ -566,7 +566,7 @@ export class AirAlarm extends Machinery implements UIHost {
       case 1:
         if (item.isTool("crowbar")) {
           user.visibleMessage(`${e(user.name)} removes the electronics from ${e(this.name)}.`, "<span class='notice'>You start prying out the circuit...</span>");
-          if (await item.useTool(this, user, 20) && this.buildstage === 1) {
+          if (await item.useTool(this, user, 2000) && this.buildstage === 1) {
             user.toChat("<span class='notice'>You remove the air alarm electronics.</span>");
             world.spawn("/obj/item/electronics/airalarm", this.getTurf());
             this.buildstage = 0;
@@ -578,7 +578,7 @@ export class AirAlarm extends Machinery implements UIHost {
           const coil = item as Item & { amount: number; use(n: number): boolean };
           if (coil.amount < 5) return user.toChat("<span class='warning'>You need five lengths of cable to wire the air alarm!</span>"), true;
           user.visibleMessage(`${e(user.name)} wires the air alarm.`, "<span class='notice'>You start wiring the air alarm...</span>");
-          if (await user.doAfter(20, this) && coil.amount >= 5 && this.buildstage === 1) {
+          if (await user.doAfter(2000, this) && coil.amount >= 5 && this.buildstage === 1) {
             coil.use(5);
             user.toChat("<span class='notice'>You wire the air alarm.</span>");
             this.wires?.repair();

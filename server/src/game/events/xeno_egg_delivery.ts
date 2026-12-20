@@ -14,7 +14,7 @@ import { getAreaName } from "../util";
 
 class XenoEggDelivery extends Effect {
   override type = "/obj/effect/spawner/xeno_egg_delivery";
-  announcementTime = 1200;
+  announcementTime = 120000;
 
   override initialize() {
     super.initialize();

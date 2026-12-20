@@ -100,7 +100,7 @@ export class EtherealSpecies extends Species {
     this.specUpdatehealth(H);
     H.toChat("<span class='notice'>You feel the light of your body leave you.</span>");
     // We're out for 10 seconds, 20 for a heavy pulse
-    H.addTimer(() => this.stopEmp(H), severity === EMP_LIGHT ? 100 : 200, TimerFlag.Unique | TimerFlag.Override, "ethereal_stop_emp");
+    H.addTimer(() => this.stopEmp(H), severity === EMP_LIGHT ? 10000 : 20000, TimerFlag.Unique | TimerFlag.Override, "ethereal_stop_emp");
   }
 
   /** on_emag_act() */
@@ -111,7 +111,7 @@ export class EtherealSpecies extends Species {
     H.visibleMessage(`<span class='danger'>${e(H.name)} starts flickering in an array of colors!</span>`);
     this.handleEmag(H);
     // Disco mode for 30 seconds! This doesn't affect the ethereal at all besides either annoying some players, or making someone look badass.
-    H.addTimer(() => this.stopEmag(H), 300);
+    H.addTimer(() => this.stopEmag(H), 30000);
     return true;
   }
 
@@ -131,7 +131,7 @@ export class EtherealSpecies extends Species {
     this.currentColor = pick(ETHEREAL_COLORS);
     this.specUpdatehealth(H);
     // Call ourselves every 0.5 seconds to change color
-    H.addTimer(() => this.handleEmag(H), 5);
+    H.addTimer(() => this.handleEmag(H), 500);
   }
 
   private stopEmag(H: Human) {

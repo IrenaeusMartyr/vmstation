@@ -42,7 +42,7 @@ export class Compressor extends PowerMachine {
     this.addTimer(() => {
       this.locateMachinery();
       if (!this.turbine) this.stat |= BROKEN;
-    }, 1);
+    }, 100);
   }
   refreshParts() {
     this.efficiency = (partRating(this, "/obj/item/stock_parts/manipulator") || 2) / 6;
@@ -125,7 +125,7 @@ export class Turbine extends PowerMachine implements UIHost {
       this.locateMachinery();
       if (!this.compressor) this.stat |= BROKEN;
       this.connectToNetwork();
-    }, 1);
+    }, 100);
   }
   refreshParts() {
     this.productivity = (partRating(this, "/obj/item/stock_parts/capacitor") || 6) / 6;
@@ -217,7 +217,7 @@ export class TurbineComputer extends Computer implements UIHost {
   uiSize: [number, number] = [350, 280];
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.locateMachinery(), 2);
+    this.addTimer(() => this.locateMachinery(), 200);
   }
   locateMachinery() {
     const all = [...world.instancesOf(Compressor)];

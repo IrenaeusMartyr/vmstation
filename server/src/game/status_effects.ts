@@ -20,7 +20,7 @@ import { escapeHtml } from "../engine/atom";
 export type StatusType = "unique" | "replace" | "refresh" | "multiple";
 export interface StatusDef {
   id: string;
-  /** deciseconds, -1 for until removed */
+  /** milliseconds, -1 for until removed */
   duration: number;
   tickInterval?: number;
   statusType?: StatusType;
@@ -82,7 +82,7 @@ export function applyStatus(m: Living, id: string, ...args: unknown[]): StatusEf
   }
   const duration = typeof s.data.duration === "number" ? s.data.duration : def.duration;
   s.expires = duration === -1 ? Infinity : world.time + duration;
-  s.nextTick = world.time + (def.tickInterval ?? 10);
+  s.nextTick = world.time + (def.tickInterval ?? 1000);
   ACTIVE.add(s);
   m.updateHud();
   return s;
@@ -126,7 +126,7 @@ export function statusAlerts(m: Living) {
 
 class StatusSubsystem extends Subsystem {
   override name = "Status effects";
-  override wait = 2;
+  override wait = 200;
   override priority = 40;
   override fire() {
     const now = world.time;
@@ -138,7 +138,7 @@ class StatusSubsystem extends Subsystem {
       }
       if (s.nextTick <= now) {
         s.def.tick?.(s);
-        s.nextTick = now + (s.def.tickInterval ?? 10);
+        s.nextTick = now + (s.def.tickInterval ?? 1000);
       }
       if (s.expires <= now) removeOne(s);
     }
@@ -170,24 +170,24 @@ async function removeStrand(owner: Living, user: Mob, delay: number) {
 // /obj/screen/alert/status_effect/strandling/Click()
 world.events.on("alertClicked", (m: Mob, id: string) => {
   if (id !== `status_${STRANDLING}` || !(m instanceof Living)) return;
-  void removeStrand(m, m, 35);
+  void removeStrand(m, m, 3500);
 });
 Human.removeOwnStrand = (h) => {
   if (!hasStatus(h, STRANDLING)) return false;
-  void removeStrand(h, h, 35);
+  void removeStrand(h, h, 3500);
   return true;
 };
 Human.cutStrand = (C, user) => {
   if (!hasStatus(C, STRANDLING)) return false;
-  void removeStrand(C, user, 15);
+  void removeStrand(C, user, 1500);
   return true;
 };
 
 // ---- trance (debuffs.dm): the hypnotic flash and hypnotic stupor; the next thing heard becomes a hypnosis ----
 defineStatus({
   id: "trance",
-  duration: 300,
-  tickInterval: 10,
+  duration: 30000,
+  tickInterval: 1000,
   alert: "trance",
   examineText: "<span class='warning'>SUBJECTPRONOUN seems slow and unfocused.</span>",
   apply: (s, duration, stun = true) => {
@@ -201,7 +201,7 @@ defineStatus({
     return true;
   },
   tick: (s) => {
-    if (s.data.stun) s.owner.stun(60);
+    if (s.data.stun) s.owner.stun(6000);
     s.owner.dizziness = 20;
   },
   remove: (s) => {
@@ -219,16 +219,16 @@ world.events.on("modifyHeard", (m: Mob, speaker: Mob, out: { text: string }) => 
   // cure_trauma_type(hypnosis) then gain_trauma(hypnosis, phrase) a second later
   if (m instanceof Human) {
     cureTraumaType(m, "/datum/brain_trauma/hypnosis", 2);
-    m.addTimer(() => void gainTrauma(m as Human, "/datum/brain_trauma/hypnosis", 2, text), 10);
+    m.addTimer(() => void gainTrauma(m as Human, "/datum/brain_trauma/hypnosis", 2, text), 1000);
   }
-  m.addTimer(() => m.stun(60), 15);
+  m.addTimer(() => m.stun(6000), 1500);
 });
 
 // ---- sleeping (debuffs.dm): stamina comes back, the drink wears off, and you dream and snore ----
 defineStatus({
   id: "sleeping",
   duration: -1,
-  tickInterval: 10,
+  tickInterval: 1000,
   alert: "asleep",
   tick: (s) => {
     const L = s.owner;
@@ -272,9 +272,9 @@ function defineFreon(id: string, duration: number, canMelt: boolean) {
     },
   });
 }
-defineFreon("frozen", 100, true);
+defineFreon("frozen", 10000, true);
 /** freon/watcher: the watcher's freezing beam, briefly */
-defineFreon("frozen_watcher", 8, false);
+defineFreon("frozen_watcher", 800, false);
 /** IsFrozen() */
 export function isFrozen(m: Living) {
   return hasStatus(m, "frozen") || hasStatus(m, "frozen_watcher");
@@ -285,7 +285,7 @@ world.events.on("resist", (L: Living, held: { handled: boolean }) => {
   if (held.handled || !isFrozen(L)) return;
   held.handled = true;
   L.toChat("You start breaking out of the ice cube!");
-  void L.doMob(L, 40).then((ok) => {
+  void L.doMob(L, 4000).then((ok) => {
     if (!ok || !isFrozen(L)) return;
     L.toChat("You break out of the ice cube!");
     removeStatus(L, "frozen");
@@ -310,7 +310,7 @@ defineStatus({
 // ---- throat_soothed (neutral.dm): honey and menthol stop the nervous cough ----
 defineStatus({
   id: "throat_soothed",
-  duration: 600,
+  duration: 60000,
   statusType: "refresh",
   apply: (s) => void s.owner.traits.add(Trait.SoothedThroat),
   remove: (s) => void s.owner.traits.delete(Trait.SoothedThroat),
@@ -319,7 +319,7 @@ defineStatus({
 // ---- regenerative_core (buffs.dm): a legion core holds you together for a minute ----
 defineStatus({
   id: "Regenerative Core",
-  duration: 600,
+  duration: 60000,
   statusType: "replace",
   alert: "regenerative_core",
   apply: (s) => {
@@ -343,7 +343,7 @@ void Stat;
 // ---- pacify (debuffs.dm): the hypnotic flash's fallback ----
 defineStatus({
   id: "pacify",
-  duration: 100,
+  duration: 10000,
   statusType: "replace",
   apply: (s, duration) => {
     if (typeof duration === "number") s.data.duration = duration;
@@ -371,9 +371,9 @@ Living.hypnosisVulnerable = hypnosisVulnerable;
 
 export interface StackingDef {
   id: string;
-  /** Deciseconds between decays once decay starts */
+  /** Milliseconds between decays once decay starts */
   tickInterval: number;
-  /** Deciseconds added before the next decay whenever stacks are gained */
+  /** Milliseconds added before the next decay whenever stacks are gained */
   delayBeforeDecay: number;
   /** Stacks lost per decay */
   stackDecay?: number;
@@ -423,7 +423,7 @@ export function addStacks(s: StatusEffect, stacksAdded: number): boolean {
       data.thresholdCrossed = false;
     }
     // Refreshes the time until decay
-    if (stacksAdded > 0) s.nextTick += d.delayBeforeDecay * 100;
+    if (stacksAdded > 0) s.nextTick += d.delayBeforeDecay;
     data.stacks = Math.min(data.stacks, d.maxStacks);
     data.overlay = { ...data.overlay, state: `${d.overlayState}${data.stacks}` };
     data.underlay = { ...data.underlay, state: `${d.underlayState}${data.stacks}` };
@@ -478,8 +478,8 @@ export function defineStackingStatus(d: StackingDef) {
 /** /datum/status_effect/stacking/saw_bleed: cleaving saw cuts building to a burst of two hundred damage */
 defineStackingStatus({
   id: "saw_bleed",
-  tickInterval: 6,
-  delayBeforeDecay: 5,
+  tickInterval: 600,
+  delayBeforeDecay: 50000,
   stackThreshold: 10,
   maxStacks: 10,
   overlayFile: "icons/effects/bleed",

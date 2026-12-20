@@ -168,7 +168,7 @@ export class FloorSafe extends Safe {
 }
 
 // ---- the gym ----
-defineStatus({ id: "exercised", duration: 1200 });
+defineStatus({ id: "exercised", duration: 120000 });
 function exercised(user: Mob) {
   addMoodEvent(user, "exercise", "exercise");
   if (user instanceof Living) applyStatus(user, "exercised");
@@ -198,7 +198,7 @@ export class WeightMachine extends Structure {
     this.objFlags |= IN_USE;
     this.iconState = this.inUseState;
     user.dir = SOUTH;
-    user.stun(80);
+    user.stun(8000);
     user.forceMove(this.getTurf());
     user.visibleMessage(`<B>${e(user.name)} is ${pick(["pushing it to the limit", "going into overdrive", "burning with determination", "rising up to the challenge", "getting strong now", "getting ripped"])}!</B>`);
     void this.animateMachine(user).then(() => {
@@ -218,24 +218,24 @@ export class WeightMachine extends Structure {
       user.pixelY = 5;
       for (let reps = 1; reps <= 6 && user.loc === this.loc; reps++) {
         for (let inner = reps; inner > 0; inner--) {
-          await sleep(3);
+          await sleep(300);
           user.pixelY = user.pixelY === 3 ? 5 : 3;
         }
         this.playSound("goon/sound/effects/spring.ogg", 60, true);
       }
-      await sleep(3);
+      await sleep(300);
       user.pixelY = 2;
-      await sleep(3);
+      await sleep(300);
       this.lifting = false;
       this.updateIcon();
       return;
     }
     for (let lifts = 1; lifts <= 6 && user.loc === this.loc; lifts++) {
-      await sleep(3);
+      await sleep(300);
       user.pixelY = -2;
-      await sleep(3);
+      await sleep(300);
       user.pixelY = -4;
-      await sleep(3);
+      await sleep(300);
       this.playSound("goon/sound/effects/spring.ogg", 60, true);
     }
   }

@@ -8,8 +8,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    5.0,
-    5.0
+    500,
+    500
    ]
   },
   "spacedragon_dead": {

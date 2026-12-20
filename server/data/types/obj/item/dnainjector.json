@@ -854,7 +854,7 @@
  },
  "/obj/item/dnainjector/timed": {
   "vars": {
-   "duration": 600
+   "duration": 60000
   },
   "parent": "/obj/item/dnainjector"
  },

@@ -102,7 +102,7 @@ export class LaserPointer extends Item {
       log(LogCategory.Attack, `${user.userkey} shone a laser pointer in ${S.userkey ?? S.name}'s sensors`);
       if (prob(chance)) {
         S.flashAct(1, false, true);
-        S.paralyze(rand(100, 200));
+        S.paralyze(rand(100, 200) * 100);
         S.toChat("<span class='danger'>Your sensors were overloaded by a laser!</span>");
         outmsg = `<span class='notice'>You overload ${e(S.name)} by shining ${e(this.name)} at ${pTheir(S)} sensors.</span>`;
       } else outmsg = `<span class='warning'>You fail to overload ${e(S.name)} by shining ${e(this.name)} at ${pTheir(S)} sensors!</span>`;

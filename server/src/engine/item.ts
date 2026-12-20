@@ -312,8 +312,8 @@ export class Item extends Obj {
   /** Stuff you can put in our suit storage slot (the original var was called `allowed`, renamed so it doesn't fight Obj.allowed()) */
   allowedItems: string[] | null = null;
   equipDelaySelf = 0;
-  equipDelayOther = 20;
-  stripDelay = 40;
+  equipDelayOther = 2000;
+  stripDelay = 4000;
   siemensCoefficient = 1;
   permeabilityCoefficient = 1;
   /** flags_inv: what this hides (masks hide face, helmets hide hair etc) */
@@ -371,7 +371,7 @@ export class Item extends Obj {
     return SuicideDamage.None;
   }
 
-  /** CanItemAutoclick(): the deciseconds between the clicks of a press held down with this in the active hand, 0 for none */
+  /** CanItemAutoclick(): the milliseconds between the clicks of a press held down with this in the active hand, 0 for none */
   canItemAutoclick(_object: Atom | null, _params: Record<string, number>): number {
     return 0;
   }
@@ -610,9 +610,9 @@ export class Item extends Obj {
    * `amount` is fuel, sheets or charges spent at the end (welders, stacks); with no delay the start check runs here.
    * Silent unless it's given a volume.
    */
-  async useTool(target: Atom, user: Mob, delayDs: number, volume = 0, amount = 0, extraChecks?: () => boolean): Promise<boolean> {
-    if (!delayDs && !this.toolStartCheck(user, amount)) return false;
-    const delay = delayDs * this.toolspeed;
+  async useTool(target: Atom, user: Mob, delayMs: number, volume = 0, amount = 0, extraChecks?: () => boolean): Promise<boolean> {
+    if (!delayMs && !this.toolStartCheck(user, amount)) return false;
+    const delay = delayMs * this.toolspeed;
     this.playToolSound(target, volume);
     if (delay) {
       const toolCheck = () => this.toolCheckCallback(user, amount, extraChecks);
@@ -621,7 +621,7 @@ export class Item extends Obj {
     } else if (extraChecks && !extraChecks()) return false;
     if (amount && !this.use(amount)) return false;
     // MIN_TOOL_SOUND_DELAY: only play the end sound if there was a real wait
-    if (delay >= 20) this.playToolSound(target, volume);
+    if (delay >= 2000) this.playToolSound(target, volume);
     return true;
   }
 
@@ -739,7 +739,7 @@ export class Item extends Obj {
     if (grav > STANDARD_GRAVITY) {
       const gravPower = Math.min(3, grav - STANDARD_GRAVITY);
       user.toChat(`<span class='notice'>You start picking up ${escapeHtml(this.name)}...</span>`);
-      void user.doMob(this, 30 * gravPower).then((ok) => ok && user.putInActiveHand(this, true));
+      void user.doMob(this, 3000 * gravPower).then((ok) => ok && user.putInActiveHand(this, true));
       return true;
     }
     if (this.loc === user && !this.allowAttackHandDrop(user)) return false;

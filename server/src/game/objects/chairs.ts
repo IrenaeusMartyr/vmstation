@@ -224,7 +224,7 @@ export class ChairItem extends Item {
     super.afterAttack(target, user, proximity, params);
     if (!proximity || !prob(this.breakChance)) return;
     user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} smashes ${escapeHtml(this.name)} to pieces against ${escapeHtml(target.name)}</span>`);
-    if (target instanceof Carbon && target.health < target.maxHealth * 0.5) target.paralyze(20);
+    if (target instanceof Carbon && target.health < target.maxHealth * 0.5) target.paralyze(2000);
     this.smash();
   }
 }

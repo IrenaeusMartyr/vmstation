@@ -99,7 +99,7 @@ export class Clothing extends Item {
     globalProc.addTimer(() => {
       const Shreds = world.spawn("/obj/effect/decal/cleanable/shreds", T);
       Shreds.desc = `The sad remains of what used to be ${name}.`;
-    }, 1);
+    }, 100);
     this.deconstruct(false);
   }
   /** damaged_clothes: similar to machine's BROKEN stat and structure's broken var */
@@ -351,7 +351,7 @@ export class IdCard extends Card {
     const acc = getAccount(this.account);
     if (!acc) return void (await this.setNewAccount(user));
     if (world.time < acc.withdrawDelay) {
-      acc.bankCardTalk(`<span class='warning'>ERROR: UNABLE TO LOGIN DUE TO SCHEDULED MAINTENANCE. MAINTENANCE IS SCHEDULED TO COMPLETE IN ${(acc.withdrawDelay - world.time) / 10} SECONDS.</span>`, true);
+      acc.bankCardTalk(`<span class='warning'>ERROR: UNABLE TO LOGIN DUE TO SCHEDULED MAINTENANCE. MAINTENANCE IS SCHEDULED TO COMPLETE IN ${(acc.withdrawDelay - world.time) / 1000} SECONDS.</span>`, true);
       return;
     }
     const amountToRemove = Math.floor((await prompts.num(user, "Withdraw Funds", `How much do you want to withdraw? Current Balance: ${acc.balance}`, 5)) ?? 0);
@@ -994,7 +994,7 @@ export class Welder extends Item {
     if (user === H) {
       const where = escapeHtml(getBodypart(H, checkZone(user.zoneSelected))?.name ?? "limb");
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts to fix some of the dents on ${escapeHtml(H.name)}'s ${where}.</span>`, `<span class='notice'>You start fixing some of the dents on your ${where}.</span>`);
-      if (!(await user.doMob(H, 50))) return;
+      if (!(await user.doMob(H, 5000))) return;
     }
     const { itemHealRobotic } = await import("../mobs/limbs");
     itemHealRobotic(H, user, 15, 0);
@@ -1198,7 +1198,7 @@ export class ExperimentalWelder extends Welder {
   override process() {
     const r = super.process();
     if (this.getFuel() < this.maxFuel && this.nextrefueltick < world.time) {
-      this.nextrefueltick = world.time + 10;
+      this.nextrefueltick = world.time + 1000;
       this.reagents.add(FUEL, 1);
     }
     return r;

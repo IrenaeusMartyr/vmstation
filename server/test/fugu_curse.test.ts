@@ -82,7 +82,7 @@ test("fugu and curse blob", async () => {
   const bhp = blob.health;
   assert.equal(blob.attackHand(user), false, "ignores others");
   assert.equal(blob.health, bhp);
-  await wait(4);
+  await wait(400);
   assert.ok(blob.x < floor.x + 4, "drifting at its target");
   assert.notEqual(blob.getTurf(), floor, "never onto its target's turf");
   // Its target down, it fades

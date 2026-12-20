@@ -45,7 +45,7 @@ export class Transformer extends Machinery {
   transformDead = false;
   transformStanding = false;
   /** One minute between uses */
-  cooldownDuration = 600;
+  cooldownDuration = 60000;
   cooldown = false;
   cooldownTimer = 0;
   robotCellCharge = 5000;
@@ -66,7 +66,7 @@ export class Transformer extends Machinery {
 
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (this.cooldown && (user.isType("/mob/living/silicon") || user.isType("/mob/dead/observer"))) l.push(`It will be ready in ${Math.ceil((this.cooldownTimer - world.time) / 10)} seconds.`);
+    if (this.cooldown && (user.isType("/mob/living/silicon") || user.isType("/mob/dead/observer"))) l.push(`It will be ready in ${Math.ceil((this.cooldownTimer - world.time) / 1000)} seconds.`);
     return l;
   }
 
@@ -126,7 +126,7 @@ export class Transformer extends Machinery {
     H.emote("scream");
     // Hurt the human, but don't try to kill them
     H.adjustBruteLoss(Math.max(0, 80 - H.getBruteLoss()));
-    await sleep(5);
+    await sleep(500);
     this.usePowerOnce(5000);
     const R = robotize(H);
     if (!R) return;
@@ -141,13 +141,13 @@ export class Transformer extends Machinery {
       R.lawsync();
     }
     log(LogCategory.Game, `${H.userkey ?? H.name} was turned into a cyborg by a robotics factory at ${this.x},${this.y},${this.z}`);
-    this.addTimer(() => void this.unlockNewRobot(R), 50);
+    this.addTimer(() => void this.unlockNewRobot(R), 5000);
   }
 
   /** unlock_new_robot() */
   async unlockNewRobot(R: Cyborg) {
     this.playSound("sound/machines/ping.ogg", 50, false);
-    await sleep(30);
+    await sleep(3000);
     if (R.destroyed) return;
     R.setLockdown(false);
     R.notifyAi(BorgNotify.NewBorg);

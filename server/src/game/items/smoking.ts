@@ -142,7 +142,7 @@ export class Match extends Item {
 /** /obj/item/clothing/mask/cigarette, with its brands, rollies, cigars and pipes as typetree subtypes */
 export class Cigarette extends Mask {
   override type = "/obj/item/clothing/mask/cigarette";
-  dragtime = 100;
+  dragtime = 10000;
   nextdragtime = 0;
   lit = false;
   startsLit = false;

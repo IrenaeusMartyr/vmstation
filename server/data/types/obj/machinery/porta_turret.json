@@ -48,7 +48,7 @@
    "hasCover": 1,
    "cover": null,
    "lastFired": 0,
-   "shotDelay": 15,
+   "shotDelay": 1500,
    "checkRecords": 1,
    "criminals": 1,
    "authWeapons": 0,
@@ -260,7 +260,7 @@
  "/obj/machinery/porta_turret/syndicate/shuttle": {
   "vars": {
    "scanRange": 9,
-   "shotDelay": 3,
+   "shotDelay": 300,
    "stunProjectile": {
     "$type": "/obj/item/projectile/bullet/p50/penetrator/shuttle"
    },

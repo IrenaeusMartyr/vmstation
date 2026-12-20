@@ -57,7 +57,7 @@ export class OperatingComputer extends Computer implements UIHost {
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/disk/surgery")) {
       user.visibleMessage(`${e(user.name)} begins to load the ${e(item.name)} in the ${e(this.name)}...`, `You begin to load a surgery protocol from the ${e(item.name)}...`, "You hear the chatter of a floppy drive.");
-      void user.doAfter(10, this).then((ok) => {
+      void user.doAfter(1000, this).then((ok) => {
         if (!ok) return;
         for (const p of surgeryDiskContents(item)) this.advancedSurgeries.add(p);
         updateUIs(this);
@@ -115,12 +115,12 @@ export class SurgicalProcessorItem extends Item {
     if (!proximity) return;
     if (target instanceof Item && target.isType("/obj/item/disk/surgery")) {
       user.toChat(`<span class='notice'>You load the surgery protocol from ${e(target.name)} into ${e(this.name)}.</span>`);
-      void user.doAfter(10, target).then((ok) => ok && surgeryDiskContents(target).forEach((p) => this.advancedSurgeries.add(p)));
+      void user.doAfter(1000, target).then((ok) => ok && surgeryDiskContents(target).forEach((p) => this.advancedSurgeries.add(p)));
       return;
     }
     if (target instanceof OperatingComputer) {
       user.toChat(`<span class='notice'>You copy surgery protocols from ${e(target.name)} into ${e(this.name)}.</span>`);
-      void user.doAfter(10, target).then((ok) => ok && target.advancedSurgeries.forEach((p) => this.advancedSurgeries.add(p)));
+      void user.doAfter(1000, target).then((ok) => ok && target.advancedSurgeries.forEach((p) => this.advancedSurgeries.add(p)));
     }
   }
 }

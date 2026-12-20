@@ -33,8 +33,8 @@ export class Honkbot extends Bot {
 
   honksound = "sound/items/bikehorn.ogg";
   spamFlag = false;
-  cooldowntime = 30;
-  cooldowntimehorn = 10;
+  cooldowntime = 3000;
+  cooldowntimehorn = 1000;
   /** The original sets this to the target's name after a honk, leaving it chasing a name it can never reach */
   target: Carbon | string | null = null;
   oldtargetName: string | null = null;
@@ -65,7 +65,7 @@ export class Honkbot extends Bot {
   sensorBlink() {
     this.iconState = "honkbot-c";
     const token = ++this.blinkToken;
-    this.addTimer(() => token === this.blinkToken && this.updateIcon(), 5);
+    this.addTimer(() => token === this.blinkToken && this.updateIcon(), 500);
   }
   /** react_ping(): the first sound on creation */
   reactPing() {
@@ -73,7 +73,7 @@ export class Honkbot extends Bot {
     this.spamFlag = true;
     this.sensorBlink();
     // Calibrates before starting to honk
-    this.addTimer(() => this.spamFlagFalse(), 18);
+    this.addTimer(() => this.spamFlagFalse(), 1800);
   }
   reactBuzz() {
     this.playSound("sound/machines/buzz-sigh.ogg", 50, true, -1);
@@ -119,14 +119,14 @@ export class Honkbot extends Bot {
   override attackHand(H: Mob) {
     if (H.intent === Intent.Harm) {
       this.retaliate(H);
-      this.addTimer(() => this.reactBuzz(), 5);
+      this.addTimer(() => this.reactBuzz(), 500);
     }
     return super.attackHand(H);
   }
   override attackBy(W: Item, user: Mob) {
     if (!W.isTool("screwdriver") && W.force && !this.target && W.damtype !== "stamina") {
       this.retaliate(user);
-      this.addTimer(() => this.reactBuzz(), 5);
+      this.addTimer(() => this.reactBuzz(), 500);
     }
     return super.attackBy(W, user);
   }
@@ -188,7 +188,7 @@ export class Honkbot extends Bot {
         this.spamFlag = true;
         this.iconState = "honkbot-e";
         const token = ++this.blinkToken;
-        this.addTimer(() => token === this.blinkToken && this.updateIcon(), 30);
+        this.addTimer(() => token === this.blinkToken && this.updateIcon(), 3000);
       }
       this.addTimer(() => this.spamFlagFalse(), this.cooldowntimehorn);
     }
@@ -213,7 +213,7 @@ export class Honkbot extends Bot {
       // Far less damage than the H.O.N.K.
       adjustEarDamage(C, 0, 5);
       C.jitteriness = Math.max(C.jitteriness, 50, 0);
-      C.paralyze(60);
+      C.paralyze(6000);
       // Players can't spam it
       if (this.client) this.spamFlag = true;
       if (this.emagged <= 1) {
@@ -226,7 +226,7 @@ export class Honkbot extends Bot {
       C.visibleMessage(`<span class='danger'>${e(this.name)} has honked ${e(C.name)}!</span>`, `<span class='userdanger'>${e(this.name)} has honked you!</span>`);
     } else {
       C.stuttering = 20;
-      C.paralyze(80);
+      C.paralyze(8000);
       this.addTimer(() => this.spamFlagFalse(), this.cooldowntime);
     }
   }
@@ -266,7 +266,7 @@ export class Honkbot extends Bot {
           return true;
         }
         const olddist = this.dist(target);
-        this.walkTo(target, 1, 4);
+        this.walkTo(target, 1, 200);
         if (this.dist(target) >= olddist) this.frustration++;
         else this.frustration = 0;
         break;
@@ -306,7 +306,7 @@ export class Honkbot extends Bot {
     this.anchored = false;
     for (const C of world.mobsInView(this, 7)) {
       if (!(C instanceof Carbon) || C.stat || C.handcuffed) continue;
-      if (C.name === this.oldtargetName && world.time < this.lastFound + 100) continue;
+      if (C.name === this.oldtargetName && world.time < this.lastFound + 10000) continue;
       this.threatlevel = assessThreat(C, this.judgementCriteria());
       if (this.threatlevel <= 3) {
         // Keep the range short for patrolling
@@ -355,7 +355,7 @@ export class Honkbot extends Bot {
         const t = this.target;
         if (!(C instanceof Carbon) || (t && typeof t !== "string" && this.dist(t) <= 1)) return;
         C.visibleMessage(`<span class='warning'>${pick([`${e(C.name)} dives out of ${e(this.name)}'s way!`, `${e(C.name)} stumbles over ${e(this.name)}!`, `${e(C.name)} jumps out of ${e(this.name)}'s path!`, `${e(C.name)} trips over ${e(this.name)} and falls!`, `${e(C.name)} topples over ${e(this.name)}!`, `${e(C.name)} leaps out of ${e(this.name)}'s way!`])}</span>`);
-        C.paralyze(10);
+        C.paralyze(1000);
         this.playSound("sound/misc/sadtrombone.ogg", 50, true, -1);
         if (!this.client) this.botSpeak("Honk!");
         this.sensorBlink();

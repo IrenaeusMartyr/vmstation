@@ -190,7 +190,7 @@ export class PowerMachine extends Machinery {
   override destroy() {
     this.disconnectFromNetwork();
     const T = this.getTurf();
-    if (T) globalProc.addTimer(() => updateCableIconsOnTurf(T), 3);
+    if (T) globalProc.addTimer(() => updateCableIconsOnTurf(T), 300);
     super.destroy();
   }
 
@@ -808,7 +808,7 @@ export class CableCoil extends Stack {
     void (async () => {
       if (user === H) {
         user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts to fix some of the wires in ${escapeHtml(H.name)}'s ${zoneName(zone)}.</span>`, `<span class='notice'>You start fixing some of the wires in ${H === user ? "your" : `${escapeHtml(H.name)}'s`} ${zoneName(zone)}.</span>`);
-        if (!(await user.doMob(H, 50))) return true;
+        if (!(await user.doMob(H, 5000))) return true;
       }
       const { itemHealRobotic } = await import("../mobs/limbs");
       if (itemHealRobotic(H, user, 0, 15)) this.use(1);
@@ -946,7 +946,7 @@ export class Terminal extends PowerMachine {
     if (this.master && !this.master.canTerminalDismantle()) return;
     user.visibleMessage(`${escapeHtml(user.name)} dismantles the power terminal from ${escapeHtml(this.master?.name ?? "nothing")}.`, "<span class='notice'>You begin to cut the cables...</span>");
     this.playSound("sound/items/deconstruct.ogg", 50, true);
-    if (await I.useTool(this, user, 50)) {
+    if (await I.useTool(this, user, 5000)) {
       if (this.master && !this.master.canTerminalDismantle()) return;
       if (prob(50) && electrocuteMob(user, this.powernet, this, 1, true)) {
         if (this.master) doSparks(5, true, this.master);

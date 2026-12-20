@@ -341,7 +341,7 @@ export class Sparks extends Effect {
     this.playSound("sparks", 100, true);
     const T = this.loc;
     if (T?.isTurf()) world.events.emit("hotspotExpose", T, 1000, 100);
-    globalProc.addTimer(() => this.qdel(), 20);
+    globalProc.addTimer(() => this.qdel(), 2000);
   }
   override destroy() {
     const T = this.loc;
@@ -360,7 +360,7 @@ export class Steam extends Effect {
   override type = "/obj/effect/particle_effect/steam";
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.qdel(), 20);
+    this.addTimer(() => this.qdel(), 2000);
   }
 }
 
@@ -409,10 +409,10 @@ export class EffectSystem {
     let j = 0;
     const stepOnce = () => {
       if (E instanceof Movable && !E.destroyed) E.step(direction);
-      if (++j < stepsAmt) globalProc.addTimer(stepOnce, 5);
-      else globalProc.addTimer(() => this.decrementTotalEffect(), 20);
+      if (++j < stepsAmt) globalProc.addTimer(stepOnce, 500);
+      else globalProc.addTimer(() => this.decrementTotalEffect(), 2000);
     };
-    globalProc.addTimer(stepOnce, 5);
+    globalProc.addTimer(stepOnce, 500);
   }
 
   /** decrement_total_effect() */
@@ -447,10 +447,10 @@ export function doSparks(n: number, c: boolean, source: Atom | null, sparkType =
   sparks.start();
 }
 
-/** temp_visual: a short-lived effect that clears itself up after `duration` deciseconds, facing a random way */
+/** temp_visual: a short-lived effect that clears itself up after `duration` milliseconds, facing a random way */
 export class TempVisual extends Effect {
   override type = "/obj/effect/temp_visual";
-  duration = 10;
+  duration = 1000;
   randomdir = true;
   /** timerid: its deletion when the duration is up, which subtypes may cancel and replace */
   protected timerid: TimerId | null = null;
@@ -466,7 +466,7 @@ export class TempVisual extends Effect {
 /** temp_visual/decoy: a copy of something's appearance left behind for a moment */
 export class Decoy extends TempVisual {
   override type = "/obj/effect/temp_visual/decoy";
-  override duration = 15;
+  override duration = 1500;
   private mimicOverlays: Overlay[] = [];
   /** Initialize(mapload, mimiced_atom): looks just like the atom, facing its way, and can't be clicked */
   mimic(A: Atom) {
@@ -496,7 +496,7 @@ export class FadingDecoy extends Decoy {
   override type = "/obj/effect/temp_visual/decoy/fading";
   override initialize() {
     super.initialize();
-    world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: 0, ms: this.duration * 100 }] }, this);
+    world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: 0, ms: this.duration }] }, this);
   }
 }
 

@@ -103,7 +103,7 @@ export class MobSpawn extends Effect {
   override initialize() {
     super.initialize();
     // Spawned mid-round (a legion dying, a crate opened): corpses appear right away
-    if (this.instant || (this.roundstart && SSticker.phase === "playing")) this.addTimer(() => this.create(null), 1);
+    if (this.instant || (this.roundstart && SSticker.phase === "playing")) this.addTimer(() => this.create(null), 100);
     else if (this.ghostUsable && !this.roundstart) registerSpawner(this);
   }
   override destroy() {

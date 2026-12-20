@@ -109,7 +109,7 @@ test("clockwork scripture", async () => {
   assert.equal(penalised.checkOffstationPenalty(), true);
   s.getTurf = getTurf;
   assert.equal(penalised.powerCost, 50, "doubled");
-  assert.equal(penalised.channelTime, 20);
+  assert.equal(penalised.channelTime, 2000);
 
   // Kindle: the next click fires a bolt of light
   const victim = human(2);

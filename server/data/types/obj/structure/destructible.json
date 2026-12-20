@@ -346,9 +346,9 @@
    "lightColor": "#FA8282",
    "breakSound": "sound/effects/glassbr2.ogg",
    "breakMessage": "<span class='warning'>The blood-red crystal falls to the floor and shatters!</span>",
-   "healDelay": 25,
+   "healDelay": 2500,
    "lastHeal": 0,
-   "corruptDelay": 50,
+   "corruptDelay": 5000,
    "lastCorrupt": 0
   },
   "parent": "/obj/structure/destructible/cult"

@@ -323,7 +323,7 @@ export class Storage extends Item implements UIHost {
 
   removeFromStorage(item: Item, user: Mob) {
     updateUIs(this);
-    this.addTimer(() => updateUIs(this), 1);
+    this.addTimer(() => updateUIs(this), 100);
     void user;
   }
 
@@ -718,7 +718,7 @@ export async function bluespaceDumpContentAt(S: Storage, dest: Atom, M: Mob): Pr
   if (!dumpingLocation || !bagT || !destT) return false; // runtimes on the missing turf
   if (bagT.z === destT.z && distance(M, dumpingLocation) < BLUESPACE_DUMPING_RANGE) {
     if (await dumpingLocation.storageContentsDumpAct(S, M)) {
-      beam(M, dumpingLocation, "rped_upgrade", "icons/effects/beam", 5);
+      beam(M, dumpingLocation, "rped_upgrade", "icons/effects/beam", 500);
       return true;
     }
   }

@@ -65,7 +65,7 @@ export class ReactiveArmour extends Clothing {
   override empAct(severity: number) {
     super.empAct(severity);
     this.setActive(false);
-    this.reactivearmorCooldown = world.time + 200;
+    this.reactivearmorCooldown = world.time + 20000;
   }
   override hitReaction(owner: Mob, _hitby: Atom, attackText: string, _finalBlockChance: number, _damage: number, _attackType: AttackType): boolean {
     if (!this.active || !prob(this.hitReactionChance)) return false;
@@ -145,13 +145,13 @@ export class ReactiveStealthArmour extends ReactiveArmour {
   }
   protected override react(owner: Living, attackText: string) {
     const E = world.spawn<Illusion>("/mob/living/simple_animal/hostile/illusion/escape", owner.loc);
-    E.copyParent(owner, 50);
+    E.copyParent(owner, 5000);
     E.giveTarget(owner); // so it starts running right away
     E.goto(owner, E.moveToDelay, E.minimumDistance);
     owner.alpha = 0;
     // We pretend to be hit, since blocking it would stop the message otherwise
     owner.visibleMessage(`<span class='danger'>${e(owner.name)} is hit by ${attackText} in the chest!</span>`);
-    this.addTimer(() => (owner.alpha = 255), 40);
+    this.addTimer(() => (owner.alpha = 255), 4000);
     return false;
   }
 }
@@ -216,7 +216,7 @@ export class ReactiveTableArmour extends ReactiveArmour {
     const who = e(owner.name);
     owner.visibleMessage(`<span class='danger'>The reactive teleport system flings ${who} clear of ${attackText} and slams ${pThem(owner)} into a fabricated table!</span>`);
     owner.visibleMessage(`<font color='red' size='3'>${who} GOES ON THE TABLE!!!</font>`);
-    owner.paralyze(40);
+    owner.paralyze(4000);
     const picked = flungTo(owner, this.teleRange);
     if (!picked) return null;
     owner.forceMove(picked);

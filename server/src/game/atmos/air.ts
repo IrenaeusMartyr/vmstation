@@ -371,7 +371,7 @@ function processCell(src: Turf, fireCount: number) {
   const adjacentTurfs = src.atmosAdjacentTurfs ? ([...src.atmosAdjacentTurfs] as OpenTurf[]) : [];
   let ourExcitedGroup = src.excitedGroup;
   let adjacentTurfsLength = adjacentTurfs.length;
-  let cachedAtmosCooldown = src.atmosCooldown + 1;
+  let cachedAtmosCooldown = src.atmosCooldown + 100;
   const planetAtmos = src.planetaryAtmos;
   if (planetAtmos) adjacentTurfsLength++;
   const ourAir = src.air;
@@ -794,7 +794,7 @@ type Pipenet = { process(): unknown; destroyed?: boolean };
 
 class AirSubsystem extends Subsystem {
   override name = "air";
-  override wait = 5;
+  override wait = 500;
   override priority = 20;
   timesFired = 0;
   excitedGroups = new Set<ExcitedGroup>();
@@ -873,7 +873,7 @@ class AirSubsystem extends Subsystem {
   }
 
   processAtmosMachinery() {
-    const seconds = this.wait * 0.1;
+    const seconds = this.wait / 1000;
     for (const M of [...this.atmosMachinery]) {
       if (M.destroyed) {
         this.atmosMachinery.delete(M);
@@ -1107,14 +1107,14 @@ gasHooks.freonAct = (location) => {
     O.makeFrozenVisual?.();
   }
   for (const L of T.contents) if (L instanceof Living && L.bodytemperature <= 50) world.events.emit("freonFreeze", L);
-  T.makeSlippery(TurfWet.Permafrost, 50);
+  T.makeSlippery(TurfWet.Permafrost, 5000);
   return true;
 };
 /** turf/open/water_vapor_gas_act(): water vapour wets the floor and washes it */
 gasHooks.waterVaporAct = (location) => {
   const T = location as OpenTurf;
   if (!(T instanceof OpenTurf)) return false;
-  T.makeSlippery(TurfWet.Water, 100, 50);
+  T.makeSlippery(TurfWet.Water, 10000, 5000);
   for (const M of T.contents) if (M.isType("/mob/living/simple_animal/slime")) (M as Atom & { applyWater?(): void }).applyWater?.();
   world.events.emit("cleanAct", T, 2);
   for (const O of [...T.contents]) if (O.isType("/obj/effect/decal/cleanable")) O.qdel();

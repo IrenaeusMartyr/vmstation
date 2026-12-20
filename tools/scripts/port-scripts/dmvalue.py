@@ -49,7 +49,8 @@ def split_top(s, sep=","):
 _NUM = re.compile(r"^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$", re.I)
 
 
-# time defines that follow their number: 20 MINUTES, in deciseconds
+# time defines that follow their number: 20 MINUTES, in deciseconds as in DM (timevars.py makes the type vars
+# that are times milliseconds afterwards)
 _TIME = re.compile(r"^(\d+\.?\d*)\s+(SECONDS|MINUTES|HOURS)$")
 _TIME_UNITS = {"SECONDS": 10, "MINUTES": 600, "HOURS": 36000}
 _RGB = re.compile(r"^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$")

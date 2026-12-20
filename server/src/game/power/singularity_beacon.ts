@@ -12,8 +12,8 @@ import { PowerMachine } from "./power";
 import { singularities } from "./singularity";
 
 const DRAW = 1500;
-/** How often it reports, in deciseconds */
-const REPORT_INTERVAL = 80;
+/** How often it reports, in milliseconds */
+const REPORT_INTERVAL = 8000;
 
 export class SingularityBeacon extends PowerMachine {
   override type = "/obj/machinery/power/singularity_beacon";

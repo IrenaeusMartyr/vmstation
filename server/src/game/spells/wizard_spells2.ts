@@ -48,14 +48,14 @@ export class BarnyardCurse extends TargetedSpell {
   override desc = "This spell dooms an unlucky soul to possess the speech and facial attributes of a barnyard animal.";
   override school = "transmutation";
   override chargeType: Spell["chargeType"] = "recharge";
-  override chargeMax = 150;
+  override chargeMax = 15000;
   override chargeCounter = 0;
   override clothesReq = false;
   override statAllowed = false;
   override invocation = "KN'A FTAGHU, PUCK 'BTHNK!";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 7;
-  override cooldownMin = 30;
+  override cooldownMin = 3000;
   override selectionType: Spell["selectionType"] = "range";
   override actionIconState = "barn";
   override cast(targets: Atom[], user: Mob | null) {
@@ -100,9 +100,9 @@ export class InfiniteGuns extends TargetedSpell {
   override includeUser = true;
   override range = -1;
   override school = "conjuration";
-  override chargeMax = 750;
+  override chargeMax = 75000;
   override clothesReq = true;
-  override cooldownMin = 10;
+  override cooldownMin = 1000;
   override actionIconState = "bolt_action";
   summonPath = "/obj/item/gun/ballistic/rifle/boltaction/enchanted";
   override cast(targets: Atom[]) {
@@ -131,7 +131,7 @@ export class Lichdom extends TargetedSpell {
   override name = "Bind Soul";
   override desc = "A dark necromantic pact that can forever bind your soul to an item of your choosing. So long as both your body and the item remain intact and on the same plane you can revive from death, though the time between reincarnations grows steadily with use, along with the weakness that the new skeleton body will experience upon 'birth'. Note that becoming a lich destroys all internal organs except the brain.";
   override school = "necromancy";
-  override chargeMax = 10;
+  override chargeMax = 1000;
   override clothesReq = false;
   override centcomCancast = false;
   override invocation = "NECREM IMORTIUM!";
@@ -139,7 +139,7 @@ export class Lichdom extends TargetedSpell {
   override range = -1;
   // It cannot be improved
   override levelMax = 0;
-  override cooldownMin = 10;
+  override cooldownMin = 1000;
   override includeUser = true;
   override actionIcon = "icons/mob/actions/actions_spells";
   override actionIconState = "skeleton";
@@ -160,7 +160,7 @@ export class Lichdom extends TargetedSpell {
     }
     if (!marked) return void M.toChat("<span class='warning'>None of the items you hold are suitable for emplacement of your fragile soul.</span>");
     if (user) user.playSound("sound/effects/pope_entry.ogg", 100);
-    if (!(await M.doAfter(50, marked, { needHands: false }))) return void M.toChat(`<span class='warning'>Your soul snaps back to your body as you stop ensouling ${e(marked.name)}!</span>`);
+    if (!(await M.doAfter(5000, marked, { needHands: false }))) return void M.toChat(`<span class='warning'>Your soul snaps back to your body as you stop ensouling ${e(marked.name)}!</span>`);
     marked.name = `ensouled ${marked.name}`;
     marked.desc += "\nA terrible aura surrounds this item, its very existence is offensive to life itself...";
     marked.color = "#003300";
@@ -197,7 +197,7 @@ export class Phylactery extends Item {
   /** The mind it holds: whoever this body's person is now */
   mindCurrent: Mob | null = null;
   mindName = "";
-  respawnTime = 1800;
+  respawnTime = 180000;
   private rising = false;
   override initialize() {
     super.initialize();
@@ -270,7 +270,7 @@ export class Phylactery extends Item {
       const wheresWizdo = dirName(dirTo(bodyTurf.x, bodyTurf.y, itemTurf.x, itemTurf.y));
       if (wheresWizdo) {
         oldBody.visibleMessage(`<span class='warning'>Suddenly ${e(oldBody.name)}'s corpse falls to pieces! You see a strange energy rise from the remains, and speed off towards the ${wheresWizdo}!</span>`);
-        beam(bodyTurf, itemTurf, "lichbeam", "icons/effects/beam", 10 + 10 * this.resurrections, Infinity);
+        beam(bodyTurf, itemTurf, "lichbeam", "icons/effects/beam", 1000 + 1000 * this.resurrections, Infinity);
       }
       (oldBody as Living).dust?.();
     }
@@ -289,8 +289,8 @@ export class RodForm extends TargetedSpell {
   override desc = "Take on the form of an immovable rod, destroying all in your path. Purchasing this spell multiple times will also increase the rod's damage and travel range.";
   override clothesReq = true;
   override humanReq = false;
-  override chargeMax = 250;
-  override cooldownMin = 100;
+  override chargeMax = 25000;
+  override cooldownMin = 10000;
   override range = -1;
   override includeUser = true;
   override invocation = "CLANG!";
@@ -321,13 +321,13 @@ export class ConjurePresents extends ConjureSpell {
   override name = "Conjure Presents!";
   override desc = "This spell lets you reach into S-space and retrieve presents! Yay!";
   override school = "santa";
-  override chargeMax = 600;
+  override chargeMax = 60000;
   override clothesReq = false;
   override antimagicAllowed = true;
   override invocation = "HO HO HO";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 3;
-  override cooldownMin = 50;
+  override cooldownMin = 5000;
   override summonType = ["/obj/item/a_gift"];
   override summonLifespan = 0;
   override summonAmt = 5;
@@ -341,8 +341,8 @@ export class Shapeshift extends TargetedSpell {
   override desc = "Take on the shape of another for a time to use their natural abilities. Once you've made your choice it cannot be changed.";
   override clothesReq = false;
   override humanReq = false;
-  override chargeMax = 200;
-  override cooldownMin = 50;
+  override chargeMax = 20000;
+  override cooldownMin = 5000;
   override range = -1;
   override includeUser = true;
   override invocation = "RAC'WA NO!";
@@ -444,8 +444,8 @@ export class BatForm extends Shapeshift {
   override name = "Bat Form";
   override desc = "Take on the shape a space bat.";
   override invocation = "Squeak!";
-  override chargeMax = 50;
-  override cooldownMin = 50;
+  override chargeMax = 5000;
+  override cooldownMin = 5000;
   override shapeshiftType: string | null = "/mob/living/simple_animal/hostile/retaliate/bat";
 }
 
@@ -546,11 +546,11 @@ export class SoulTap extends SelfSpell {
   override name = "Soul Tap";
   override desc = "Fuel your spells using your own soul!";
   override school = "necromancy";
-  override chargeMax = 10;
+  override chargeMax = 1000;
   override invocation = "AT ANY COST!";
   override invocationType: Spell["invocationType"] = "shout";
   override levelMax = 0;
-  override cooldownMin = 10;
+  override cooldownMin = 1000;
   override actionIcon = "icons/mob/actions/actions_spells";
   override actionIconState = "soultap";
   override cast(_targets: Atom[], user: Mob | null) {
@@ -577,14 +577,14 @@ export class SpacetimeDistortion extends Spell {
   override type = `${SPELL}/spacetime_dist`;
   override name = "Spacetime Distortion";
   override desc = "Entangle the strings of space-time in an area around you, randomizing the layout and making proper movement impossible. The strings vibrate...";
-  override chargeMax = 300;
-  duration = 150;
+  override chargeMax = 30000;
+  duration = 15000;
   override range = 7;
   effects: SpacetimeDist[] = [];
   ready = true;
   override centcomCancast = false;
   override sound = "sound/effects/magic.ogg";
-  override cooldownMin = 300;
+  override cooldownMin = 30000;
   override levelMax = 0;
   override actionIconState = "spacetime";
   override canCast(user: Mob | null = this.owner) {
@@ -711,13 +711,13 @@ export class InstantSummons extends TargetedSpell {
   override name = "Instant Summons";
   override desc = "This spell can be used to recall a previously marked item to your hand from anywhere in the universe.";
   override school = "transmutation";
-  override chargeMax = 100;
+  override chargeMax = 10000;
   override clothesReq = false;
   override invocation = "GAR YOK";
   override invocationType: Spell["invocationType"] = "whisper";
   override range = -1;
   override levelMax = 0;
-  override cooldownMin = 100;
+  override cooldownMin = 10000;
   override includeUser = true;
   markedItem: Movable | null = null;
   override actionIconState = "summons";
@@ -844,14 +844,14 @@ export class TheTraps extends ConjureSpell {
   override type = `${SPELL}/aoe_turf/conjure/the_traps`;
   override name = "The Traps!";
   override desc = "Summon a number of traps around you. They will damage and enrage any enemies that step on them.";
-  override chargeMax = 250;
-  override cooldownMin = 50;
+  override chargeMax = 25000;
+  override cooldownMin = 5000;
   override clothesReq = true;
   override invocation = "CAVERE INSIDIAS";
   override invocationType: Spell["invocationType"] = "shout";
   override range = 3;
   override summonType = ["/obj/structure/trap/stun", "/obj/structure/trap/fire", "/obj/structure/trap/chill", "/obj/structure/trap/damage"];
-  override summonLifespan = 3000;
+  override summonLifespan = 300000;
   override summonAmt = 5;
   override actionIconState = "the_traps";
   override postSummon(T: Atom, user: Mob | null) {
@@ -868,7 +868,7 @@ export class VoiceOfGod extends Spell {
   override name = "Voice of God";
   override desc = "Speak with an incredibly compelling voice, forcing listeners to obey your commands.";
   // Set by each command
-  override chargeMax = 1200;
+  override chargeMax = 120000;
   override cooldownMin = 0;
   override levelMax = 1;
   override clothesReq = false;

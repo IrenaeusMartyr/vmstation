@@ -15,7 +15,7 @@ test("brig timer", async () => {
   const lvl = world.loadSpaceLevel("brig test", "space", 12, 12, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
-  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 
   const door = world.spawn<any>("/obj/machinery/door/window/brigdoor/security/cell/northleft", at(5, 5), { mapId: "Cell 1" });
   door.hasPower = () => true;
@@ -49,7 +49,7 @@ test("brig timer", async () => {
   timer.process(1);
   assert.ok(String(timer.maptext).includes("CELL 1") && String(timer.maptext).includes("00:0"), String(timer.maptext));
 
-  timer.activationTime = world.time - 20;
+  timer.activationTime = world.time - 2000;
   timer.process(1);
   assert.ok(!timer.timing && timer.timerDuration === 0, "ran out");
   await wait(1300);

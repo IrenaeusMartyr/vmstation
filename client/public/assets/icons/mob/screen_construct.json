@@ -38,8 +38,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "artificer_health7": {
@@ -82,8 +82,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "floating_health7": {
@@ -126,8 +126,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "behemoth_health7": {
@@ -170,8 +170,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "harvester_health7": {

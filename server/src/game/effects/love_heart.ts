@@ -12,13 +12,13 @@ const ABOVE_MOB_LAYER = 4.1;
 /** /obj/effect/temp_visual/love_heart */
 class LoveHeart extends TempVisual {
   override type = "/obj/effect/temp_visual/love_heart";
-  override duration = 25;
+  override duration = 2500;
 
   override initialize() {
     super.initialize();
     this.pixelX = rand(-10, 10);
     this.pixelY = rand(-10, 10);
-    world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 32, alpha: 0, ms: this.duration * 100 }] }, this);
+    world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 32, alpha: 0, ms: this.duration }] }, this);
   }
 }
 

@@ -75,7 +75,7 @@ function thermiteMelt(T: Turf, user: Mob | null): void {
       addHiddenprint(melted, user);
     }
   }
-  fakefire.addTimer(() => fakefire.qdel(), 100);
+  fakefire.addTimer(() => fakefire.qdel(), 10000);
 }
 
 // clean_react(): it's only loose powder

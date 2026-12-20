@@ -56,7 +56,7 @@ test("votes", async () => {
     await new Promise((r) => setTimeout(r, 5));
   };
   const finish = () => {
-    world.time = (SSvote.startedTime ?? 0) + settings.game.votePeriod + 20;
+    world.time = (SSvote.startedTime ?? 0) + settings.game.votePeriod + 2000;
     SSvote.fire();
   };
 
@@ -76,9 +76,9 @@ test("votes", async () => {
   await click(carl, "1");
   assert.deepEqual([...SSvote.choices], [["Restart Round", 2], ["Continue Playing", 0]]);
   assert.ok(windows.get(carl).includes("Restart Round</a> (2 votes)"));
-  world.time = SSvote.startedTime! + 100;
+  world.time = SSvote.startedTime! + 10000;
   SSvote.fire();
-  assert.ok(windows.get(bob).includes(`Time Left: ${Math.round((settings.game.votePeriod - 100) / 10)} s`));
+  assert.ok(windows.get(bob).includes(`Time Left: ${Math.floor((settings.game.votePeriod - 10000) / 1000)} s`));
   // Admins online with +SERVER keep the server up
   finish();
   assert.ok(heard(carl, "<b>Restart Round:</b> 2"));

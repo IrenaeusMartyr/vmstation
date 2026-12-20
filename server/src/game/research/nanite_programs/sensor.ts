@@ -58,7 +58,7 @@ class Repeater extends Sensor {
   }
   override trigger() {
     if (!super.trigger()) return false;
-    this.addTimer(() => this.sendCode(), this.delay * 10);
+    this.addTimer(() => this.sendCode(), this.delay * 1000);
     return true;
   }
 }

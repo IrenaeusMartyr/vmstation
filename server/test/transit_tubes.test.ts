@@ -21,7 +21,7 @@ test("transit tubes", async () => {
   };
   const wait = async (cond: () => boolean, ms = 8000) => {
     const end = Date.now() + ms;
-    while (!cond() && Date.now() < end) await passTime(0.5);
+    while (!cond() && Date.now() < end) await passTime(50);
     return cond();
   };
   // West terminus (tube to the east), a straight run, an S-bend down a row (curve, diagonal step, curve) and the
@@ -37,8 +37,8 @@ test("transit tubes", async () => {
   const pod = world.spawn<any>("/obj/structure/transit_tube_pod", at(3, 5));
   pod.dir = 4;
   // Stations launch pods on their own; hold this one until we're aboard
-  a.launchCooldown = world.time + 600;
-  b.launchCooldown = world.time + 600;
+  a.launchCooldown = world.time + 60000;
+  b.launchCooldown = world.time + 60000;
 
   // Board: the station opens, and walking in from the boarding side puts you in the pod
   const h = world.spawn<any>("/mob/living/carbon/human", at(3, 4));
@@ -61,7 +61,7 @@ test("transit tubes", async () => {
   // The pod's own air kept the rider breathing
   assert.ok(pod.returnAir().get("o2") > 0);
   // Out the far side
-  b.launchCooldown = world.time + 600;
+  b.launchCooldown = world.time + 60000;
   pod.relaymove(h, (({ 1: 2, 2: 1, 4: 8, 8: 4 }) as any)[b.boardingDir]);
   assert.equal(h.loc, at(9, 4), "climbed out");
 

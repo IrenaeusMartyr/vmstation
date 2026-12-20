@@ -162,12 +162,12 @@ export class Lungs extends Organ {
       if (CO2pp > this.safeCo2Max) {
         // The first breath with too much CO2 starts a counter: they pass out after about twelve seconds
         if (!H.co2overloadtime) H.co2overloadtime = world.time;
-        else if (world.time - H.co2overloadtime > 120) {
-          H.unconscious(60);
+        else if (world.time - H.co2overloadtime > 12000) {
+          H.unconscious(6000);
           // Hurt them a little, to let them know it means business
           H.applyDamage(3, this.co2DamageType);
           // Thirty seconds in: start killing them, for their own good
-          if (world.time - H.co2overloadtime > 300) H.applyDamage(8, this.co2DamageType);
+          if (world.time - H.co2overloadtime > 30000) H.applyDamage(8, this.co2DamageType);
           H.throwAlert("too_much_co2", "/obj/screen/alert/too_much_co2");
         }
         // Some chance for them to notice something is wrong
@@ -220,9 +220,9 @@ export class Lungs extends Organ {
     const SApp = pp(g("n2o"));
     if (SApp > this.SAParaMin) {
       // Sixty gives them a second to wake up and run away a bit
-      H.unconscious(60);
+      H.unconscious(6000);
       // Enough to make them sleep as well
-      if (SApp > this.SASleepMin) H.sleeping(Math.max(H.amountSleeping() + 40, 200));
+      if (SApp > this.SASleepMin) H.sleeping(Math.max(H.amountSleeping() + 4000, 20000));
     } else if (SApp > 0.01) {
       // Only a little sleeping gas: a warning
       if (prob(20)) {

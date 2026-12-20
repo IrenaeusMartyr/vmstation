@@ -35,7 +35,7 @@ export class BorgStun extends Item {
     if (isCyborg(user) && !user.cell?.use(this.chargeCost)) return undefined;
     user.doAttackAnimation(M);
     if (!(M instanceof Living)) return undefined;
-    M.paralyze(100);
+    M.paralyze(10000);
     M.applyEffect(5, EffectType.Stutter);
     M.visibleMessage(`<span class='danger'>${e(user.name)} has prodded ${e(M.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} has prodded you with ${e(this.name)}!</span>`);
     this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
@@ -128,7 +128,7 @@ export class CyborgHug extends Item {
         } else user.visibleMessage(`<span class='userdanger'>${e(user.name)} shocks ${e(M.name)}. It does not seem to have an effect</span>`, `<span class='danger'>You shock ${e(M.name)} to no effect.</span>`);
         this.playSound("sound/effects/sparks2.ogg", 50, true, -1);
         if (isCyborg(user) && user.cell) user.cell.charge -= 500;
-        this.scooldown = world.time + 20;
+        this.scooldown = world.time + 2000;
         break;
       case HugMode.Crush:
         if (this.ccooldown >= world.time || M.health < 0) break;
@@ -137,7 +137,7 @@ export class CyborgHug extends Item {
         this.playSound("sound/weapons/smash.ogg", 50, true, -1);
         M.adjustBruteLoss(15);
         if (isCyborg(user) && user.cell) user.cell.charge -= 300;
-        this.ccooldown = world.time + 10;
+        this.ccooldown = world.time + 1000;
         break;
     }
     return undefined;
@@ -197,7 +197,7 @@ export class BorgCharger extends Item {
           return;
         }
         user.toChat(`<span class='notice'>You connect to ${e(M.name)}'s power line...</span>`);
-        while (await user.doAfter(15, M)) {
+        while (await user.doAfter(1500, M)) {
           if (user.destroyed || !user.cell || this.mode !== ChargerMode.Draw) return;
           if (M.stat & (NOPOWER | BROKEN) || !M.anchored) break;
           if (!user.cell.give(150)) break;
@@ -209,7 +209,7 @@ export class BorgCharger extends Item {
         if (!cell) return;
         if (!cell.charge) user.toChat(`<span class='warning'>${e(target.name)} has no power!</span>`);
         user.toChat(`<span class='notice'>You connect to ${e(target.name)}'s power port...</span>`);
-        while (await user.doAfter(15, target)) {
+        while (await user.doAfter(1500, target)) {
           if (user.destroyed || !user.cell || this.mode !== ChargerMode.Draw) return;
           if (cell.destroyed || target.destroyed) return;
           if (cell !== target && cell.loc !== target) return;
@@ -225,7 +225,7 @@ export class BorgCharger extends Item {
       if (!cell) return;
       if (cell.charge >= cell.maxcharge) user.toChat(`<span class='warning'>${e(target.name)} is already charged!</span>`);
       user.toChat(`<span class='notice'>You connect to ${e(target.name)}'s power port...</span>`);
-      while (await user.doAfter(15, target)) {
+      while (await user.doAfter(1500, target)) {
         if (user.destroyed || !user.cell || this.mode !== ChargerMode.Charge) return;
         if (cell.destroyed || target.destroyed) return;
         if (cell !== target && cell.loc !== target) return;
@@ -271,7 +271,7 @@ export class HarmAlarm extends Item {
       for (const M of carbonsHearing()) if (!M.getEarProtection()) M.confused += 6;
       this.audibleMessage("<font color='red' size='7'>HUMAN HARM</font>");
       this.getTurf()?.playSound("sound/ai/harmalarm.ogg", 70, true);
-      this.cooldown = world.time + 200;
+      this.cooldown = world.time + 20000;
       log(LogCategory.Game, `${keyName(user)} used a Cyborg Harm Alarm in ${areaCoord(user)}`);
       if (isCyborg(user)) user.connectedAi?.toChat(`<br><span class='notice'>NOTICE - Peacekeeping 'HARM ALARM' used by: ${e(user.name)}</span><br>`);
       return;
@@ -285,7 +285,7 @@ export class HarmAlarm extends Item {
           C.jitter(10);
           break;
         case 2:
-          C.paralyze(40);
+          C.paralyze(4000);
           C.confused += 10;
           C.stuttering += 15;
           C.jitter(25);
@@ -293,7 +293,7 @@ export class HarmAlarm extends Item {
       }
     }
     this.getTurf()?.playSound("sound/machines/warning-buzzer.ogg", 130, true);
-    this.cooldown = world.time + 600;
+    this.cooldown = world.time + 60000;
     log(LogCategory.Game, `${keyName(user)} used an emagged Cyborg Harm Alarm in ${areaCoord(user)}`);
   }
 }
@@ -306,14 +306,14 @@ export enum TreatMode {
   DispenseIcecream = 4,
 }
 /** click_cooldown_override of the lollipop and gumball casings */
-const TREAT_CLICK_COOLDOWN = 2;
+const TREAT_CLICK_COOLDOWN = 200;
 
 /** /obj/item/borg/lollipop: treats handed out or fired, recharging one at a time */
 export class TreatFabricator extends Item {
   override type = "/obj/item/borg/lollipop";
   candy = 30;
   candymax = 30;
-  chargeDelay = 10;
+  chargeDelay = 1000;
   charging = false;
   mode = TreatMode.DispenseLollipop;
   firedelay = 0;
@@ -386,7 +386,7 @@ export class TreatFabricator extends Item {
     const BB = world.spawn<Projectile>(path, from);
     BB.damage = this.hitdamage;
     if (this.hitdamage) BB.nodamage = false;
-    BB.speed = 0.5;
+    BB.speed = 50;
     if (color) BB.color = color;
     BB.preparePixelProjectile(target, user);
     BB.firer = user;

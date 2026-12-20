@@ -119,12 +119,12 @@ export class DisablerCooler extends BorgUpgrade {
       user.toChat("<span class='notice'>There's no disabler in this unit!</span>");
       return false;
     }
-    if (T.chargeDelay <= 2) {
+    if (T.chargeDelay <= 200) {
       R.toChat("<span class='notice'>A cooling unit is already installed!</span>");
       user.toChat("<span class='notice'>There's no room for another cooling unit!</span>");
       return false;
     }
-    T.chargeDelay = Math.max(2, T.chargeDelay - 4);
+    T.chargeDelay = Math.max(200, T.chargeDelay - 400);
     return true;
   }
   override deactivate(R: Cyborg, user: Mob | null = null) {
@@ -335,7 +335,7 @@ export class SelfRepair extends BorgUpgrade {
         cell.use(this.powercost);
       } else cell.use(5);
       this.repairTick = 0;
-      if (world.time - 2000 > this.msgCooldown) {
+      if (world.time - 200000 > this.msgCooldown) {
         let msgmode = "standby";
         if (cyborg.health < 0) msgmode = "critical";
         else if (cyborg.health < cyborg.maxHealth) msgmode = "normal";
@@ -470,7 +470,7 @@ export class ExpandBoard extends BorgUpgrade {
       R.notransform = false;
       R.resize = 2;
       R.hasExpanded = true;
-    }, 2 + 4 * 12);
+    }, 200 + 400 * 12);
     return true;
   }
   /** deactivate(): resize = 0.5 halves the doubled size */

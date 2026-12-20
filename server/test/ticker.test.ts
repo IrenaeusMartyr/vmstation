@@ -53,7 +53,7 @@ test("ticker", async () => {
   assert.ok(!broadcasts.some((m) => m.includes("Tip of the round")));
   // Nobody's here: the countdown goes back to its full length and waits for a player (a departure, the thirty-fifth round)
   const full = (await import("../src/config")).settings.server.lobbyCountdownSeconds * 10;
-  SSticker.setTimeLeft(310);
+  SSticker.setTimeLeft(31000);
   SSticker.fire();
   SSticker.fire();
   assert.equal(SSticker.getTimeLeft(), full, "waiting for a player, from the top");
@@ -63,7 +63,7 @@ test("ticker", async () => {
   SSticker.fire();
   assert.equal(SSticker.getTimeLeft(), full, "still waiting");
   first.inPanel = false;
-  SSticker.setTimeLeft(310);
+  SSticker.setTimeLeft(31000);
   SSticker.fire();
   SSticker.fire();
   assert.ok(broadcasts.includes("<span class='purple'><b>Tip of the round: </b>Wear your helmet</span>"));
@@ -104,7 +104,7 @@ test("ticker", async () => {
 
   // Reboot(): an admin's round end delay holds it
   SSticker.delayEnd = true;
-  await SSticker.reboot("Round ended.", "proper completion", 1);
+  await SSticker.reboot("Round ended.", "proper completion", 100);
   assert.ok(broadcasts.includes("<span class='boldannounce'>An admin has delayed the round end.</span>"));
   assert.equal(SSticker.endState, "undefined");
 });

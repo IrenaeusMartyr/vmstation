@@ -105,7 +105,7 @@ export class GangSpraycan extends Spraycan {
       return;
     }
     user.toChat("<span class='notice'>You start spraying your gang's tag...</span>");
-    if (!(await user.doAfter(50, t))) return;
+    if (!(await user.doAfter(5000, t))) return;
     for (const a of area.turfs) for (const c of [...a.contents]) if (c instanceof GangTag) c.qdel();
     for (const other of gangs) other.territories.delete(area.type);
     const tag = world.spawn<GangTag>("/obj/effect/decal/gang_tag", t);
@@ -129,7 +129,7 @@ export class RecruitmentPen extends Pen {
       user.toChat("<span class='warning'>They're already in a gang!</span>");
       return;
     }
-    this.cooldown = world.time + 300;
+    this.cooldown = world.time + 30000;
     target.toChat("<span class='warning'>You feel a tiny prick!</span>");
     if (target.hasTrait(Trait.Mindshield) || ["Captain", "Head of Security", "Head of Personnel"].includes(target.job ?? "")) {
       target.toChat("<span class='warning'>You feel a headache, but it passes.</span>");
@@ -219,7 +219,7 @@ export class Dominator extends Machinery {
     this.anchored = true;
     // The old formula: more territory = shorter timer. 7-ish minutes baseline
     const secs = Math.max(180, 480 - g.territories.size * 20);
-    this.ends = world.time + secs * 10;
+    this.ends = world.time + secs * 1000;
     g.dominator = this;
     this.iconState = "dominator-active";
     priorityAnnounce(`Network breach detected in ${area.name}. The ${g.name} Gang is attempting to seize control of the station!`, "Station Takeover Alert", "sound/ai/intercept");
@@ -246,7 +246,7 @@ export class Dominator extends Machinery {
 /** influence: 1 per territory per minute-ish, like the original gangtool income */
 class GangSubsystem extends Subsystem {
   override name = "gangs";
-  override wait = 600;
+  override wait = 60000;
   override priority = 87;
   override fire() {
     for (const g of gangs) {

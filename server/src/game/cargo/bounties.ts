@@ -16,8 +16,8 @@ import type { AdvanceDisease } from "../disease/advance";
 import type { Reagents } from "../reagents/holder";
 import { pick, rand } from "../util";
 
-/** The cargo console's printer cooldown, in deciseconds */
-const PRINTER_TIMEOUT = 10;
+/** The cargo console's printer cooldown, in milliseconds */
+const PRINTER_TIMEOUT = 1000;
 
 /** REF(): what the console's claim links point at */
 let nextRef = 1;

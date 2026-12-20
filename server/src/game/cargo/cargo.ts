@@ -334,7 +334,7 @@ export class CargoConsole extends Computer implements UIHost {
           investigateLog(this, `${keyName(user)} sent the supply shuttle away.`, InvestigateSubject.Cargo);
         } else {
           investigateLog(this, `${keyName(user)} called the supply shuttle.`, InvestigateSubject.Cargo);
-          this.say(`The supply shuttle has been called and will arrive in ${supply.timeLeft(600)} minutes.`);
+          this.say(`The supply shuttle has been called and will arrive in ${supply.timeLeft(60_000)} minutes.`);
           SSshuttle.moveShuttle("supply", "supply_home", true);
         }
         changed = true;

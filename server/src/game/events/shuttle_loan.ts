@@ -26,7 +26,7 @@ enum LoanDispatch {
 }
 
 /** The supply shuttle comes home five minutes after it's loaned */
-const LOAN_RETURN_TIME = 3000;
+const LOAN_RETURN_TIME = 300000;
 
 const RESUPPLY_PACKS = ["/datum/supply_pack/emergency/equipment", "/datum/supply_pack/security/supplies", "/datum/supply_pack/organic/food", "/datum/supply_pack/emergency/weedcontrol", "/datum/supply_pack/engineering/tools", "/datum/supply_pack/engineering/engiequipment", "/datum/supply_pack/science/robotics", "/datum/supply_pack/science/plasma", "/datum/supply_pack/medical/supplies"];
 

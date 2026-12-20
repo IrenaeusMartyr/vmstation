@@ -27,7 +27,7 @@ test("rpd, pipe construction, hand tele", async () => {
   rpd.pDir = 4;
   rpd.preAttack(floor, h);
   rpd.preAttack(floor.getStep(4), h);
-  await passTime(0.5);
+  await passTime(50);
   const fits = [floor, floor.getStep(4)].map((t: any) => t.contents.find((c: any) => c.isType("/obj/item/pipe")));
   assert.ok(fits[0] && fits[1], "two fittings");
   const wrench = world.spawn<any>("/obj/item/wrench", floor);
@@ -39,7 +39,7 @@ test("rpd, pipe construction, hand tele", async () => {
   assert.equal(pipelineOf(pipes[0]), pipelineOf(pipes[1]), "connected into one line");
   pipelineOf(pipes[0])!.air.gases.o2 = 1;
   wrench.meleeAttackChain(h, pipes[1], {} as any);
-  await passTime(3);
+  await passTime(300);
   assert.ok(pipes[1].destroyed, "unwrenched");
   assert.ok(floor.getStep(4).contents.some((c: any) => c.isType("/obj/item/pipe")), "the fitting comes back");
   assert.ok((pipelineOf(pipes[0])!.air.gases.o2 ?? 0) > 0.4, "gas kept");

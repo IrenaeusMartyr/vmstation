@@ -500,7 +500,7 @@
    "desc": "This implant will automatically give you back control over your central nervous system, reducing downtime when stunned.",
    "implantColor": "#FFFF00",
    "slot": "brain_antistun",
-   "stunCapAmount": 40
+   "stunCapAmount": 4000
   },
   "parent": "/obj/item/organ/cyberimp/brain"
  },
@@ -908,7 +908,7 @@
    ],
    "lastPump": 0,
    "addColour": true,
-   "pumpDelay": 30,
+   "pumpDelay": 3000,
    "bloodLoss": 100,
    "healBrute": 0,
    "healBurn": 0,
@@ -918,7 +918,7 @@
  },
  "/obj/item/organ/heart/cursed/wizard": {
   "vars": {
-   "pumpDelay": 60,
+   "pumpDelay": 6000,
    "healBrute": 25,
    "healBurn": 25,
    "healOxy": 25
@@ -975,13 +975,13 @@
    "status": 2,
    "beating": true,
    "trueName": "baseline placebo referencer",
-   "cooldownLow": 300,
-   "cooldownHigh": 300,
+   "cooldownLow": 30000,
+   "cooldownHigh": 30000,
    "nextActivation": 0,
    "humanOnly": false,
    "active": false,
    "mindControlUses": 1,
-   "mindControlDuration": 1800,
+   "mindControlDuration": 180000,
    "activeMindControl": false
   },
   "parent": "/obj/item/organ/heart"
@@ -989,38 +989,38 @@
  "/obj/item/organ/heart/gland/access": {
   "vars": {
    "trueName": "anagraphic electro-scrambler",
-   "cooldownLow": 600,
-   "cooldownHigh": 1200,
+   "cooldownLow": 60000,
+   "cooldownHigh": 120000,
    "uses": 1,
    "iconState": "mindshock",
    "mindControlUses": 3,
-   "mindControlDuration": 900
+   "mindControlDuration": 90000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/blood": {
   "vars": {
    "trueName": "pseudonuclear hemo-destabilizer",
-   "cooldownLow": 1200,
-   "cooldownHigh": 1800,
+   "cooldownLow": 120000,
+   "cooldownHigh": 180000,
    "uses": -1,
    "iconState": "egg",
    "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
    "mindControlUses": 3,
-   "mindControlDuration": 1500
+   "mindControlDuration": 150000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/chem": {
   "vars": {
    "trueName": "intrinsic pharma-provider",
-   "cooldownLow": 50,
-   "cooldownHigh": 50,
+   "cooldownLow": 5000,
+   "cooldownHigh": 5000,
    "uses": -1,
    "iconState": "viral",
    "mindControlUses": 3,
-   "mindControlDuration": 1200,
+   "mindControlDuration": 120000,
    "possibleReagents": []
   },
   "parent": "/obj/item/organ/heart/gland"
@@ -1028,51 +1028,51 @@
  "/obj/item/organ/heart/gland/egg": {
   "vars": {
    "trueName": "roe/enzymatic synthesizer",
-   "cooldownLow": 300,
-   "cooldownHigh": 400,
+   "cooldownLow": 30000,
+   "cooldownHigh": 40000,
    "uses": -1,
    "iconState": "egg",
    "lefthandFile": "icons/mob/inhands/misc/food_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/misc/food_righthand.dmi",
    "mindControlUses": 2,
-   "mindControlDuration": 1800
+   "mindControlDuration": 180000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/electric": {
   "vars": {
    "trueName": "electron accumulator/discharger",
-   "cooldownLow": 800,
-   "cooldownHigh": 1200,
+   "cooldownLow": 80000,
+   "cooldownHigh": 120000,
    "iconState": "species",
    "uses": -1,
    "mindControlUses": 2,
-   "mindControlDuration": 900
+   "mindControlDuration": 90000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/heal": {
   "vars": {
    "trueName": "organic replicator",
-   "cooldownLow": 200,
-   "cooldownHigh": 400,
+   "cooldownLow": 20000,
+   "cooldownHigh": 40000,
    "uses": -1,
    "humanOnly": true,
    "iconState": "health",
    "mindControlUses": 3,
-   "mindControlDuration": 3000
+   "mindControlDuration": 300000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/mindshock": {
   "vars": {
    "trueName": "neural crosstalk uninhibitor",
-   "cooldownLow": 400,
-   "cooldownHigh": 700,
+   "cooldownLow": 40000,
+   "cooldownHigh": 70000,
    "uses": -1,
    "iconState": "mindshock",
    "mindControlUses": 1,
-   "mindControlDuration": 6000,
+   "mindControlDuration": 600000,
    "broadcastedMobs": []
   },
   "parent": "/obj/item/organ/heart/gland"
@@ -1080,97 +1080,97 @@
  "/obj/item/organ/heart/gland/plasma": {
   "vars": {
    "trueName": "effluvium sanguine-synonym emitter",
-   "cooldownLow": 1200,
-   "cooldownHigh": 1800,
+   "cooldownLow": 120000,
+   "cooldownHigh": 180000,
    "iconState": "slime",
    "uses": -1,
    "mindControlUses": 1,
-   "mindControlDuration": 800
+   "mindControlDuration": 80000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/quantum": {
   "vars": {
    "trueName": "quantic de-observation matrix",
-   "cooldownLow": 150,
-   "cooldownHigh": 150,
+   "cooldownLow": 15000,
+   "cooldownHigh": 15000,
    "uses": -1,
    "iconState": "emp",
    "mindControlUses": 2,
-   "mindControlDuration": 1200
+   "mindControlDuration": 120000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/slime": {
   "vars": {
    "trueName": "gastric animation galvanizer",
-   "cooldownLow": 600,
-   "cooldownHigh": 1200,
+   "cooldownLow": 60000,
+   "cooldownHigh": 120000,
    "uses": -1,
    "iconState": "slime",
    "mindControlUses": 1,
-   "mindControlDuration": 2400
+   "mindControlDuration": 240000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/spiderman": {
   "vars": {
    "trueName": "araneae cloister accelerator",
-   "cooldownLow": 450,
-   "cooldownHigh": 900,
+   "cooldownLow": 45000,
+   "cooldownHigh": 90000,
    "uses": -1,
    "iconState": "spider",
    "mindControlUses": 2,
-   "mindControlDuration": 2400
+   "mindControlDuration": 240000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/transform": {
   "vars": {
    "trueName": "anthropmorphic transmorphosizer",
-   "cooldownLow": 900,
-   "cooldownHigh": 1800,
+   "cooldownLow": 90000,
+   "cooldownHigh": 180000,
    "uses": -1,
    "humanOnly": true,
    "iconState": "species",
    "mindControlUses": 7,
-   "mindControlDuration": 300
+   "mindControlDuration": 30000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/trauma": {
   "vars": {
    "trueName": "white matter randomiser",
-   "cooldownLow": 800,
-   "cooldownHigh": 1200,
+   "cooldownLow": 80000,
+   "cooldownHigh": 120000,
    "uses": 5,
    "iconState": "emp",
    "mindControlUses": 3,
-   "mindControlDuration": 1800
+   "mindControlDuration": 180000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/ventcrawling": {
   "vars": {
    "trueName": "pliant cartilage enabler",
-   "cooldownLow": 1800,
-   "cooldownHigh": 2400,
+   "cooldownLow": 180000,
+   "cooldownHigh": 240000,
    "uses": 1,
    "iconState": "vent",
    "mindControlUses": 4,
-   "mindControlDuration": 1800
+   "mindControlDuration": 180000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
  "/obj/item/organ/heart/gland/viral": {
   "vars": {
    "trueName": "contamination incubator",
-   "cooldownLow": 1800,
-   "cooldownHigh": 2400,
+   "cooldownLow": 180000,
+   "cooldownHigh": 240000,
    "uses": 1,
    "iconState": "viral",
    "mindControlUses": 1,
-   "mindControlDuration": 1800
+   "mindControlDuration": 180000
   },
   "parent": "/obj/item/organ/heart/gland"
  },
@@ -1679,10 +1679,10 @@
    "oldSpecies": {
     "$type": "/datum/species/human"
    },
-   "livingTransformationTime": 30,
+   "livingTransformationTime": 3000,
    "convertsLiving": false,
-   "reviveTimeMin": 450,
-   "reviveTimeMax": 700
+   "reviveTimeMin": 45000,
+   "reviveTimeMax": 70000
   },
   "parent": "/obj/item/organ"
  },

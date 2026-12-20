@@ -416,7 +416,7 @@
       {"type": "/area/ruin/space/has_grav/deepstorage/hydroponics"}
     ],
     "bj": [
-      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"sloganDelay": 700}},
+      {"type": "/obj/machinery/vending/hydroseeds", "vars": {"sloganDelay": 70000}},
       {"type": "/obj/machinery/atmospherics/pipe/simple/supplymain/hidden", "vars": {"dir": 4}},
       {"type": "/turf/open/floor/plasteel"},
       {"type": "/area/ruin/space/has_grav/deepstorage/hydroponics"}

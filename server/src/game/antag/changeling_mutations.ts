@@ -152,7 +152,7 @@ export class ArmBlade extends Item implements GrownItem {
     if (A.hasPower()) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} jams ${e(this.name)} into the airlock and starts prying it open!</span>`, `<span class='warning'>We start forcing the ${e(A.name)} open.</span>`, "<span class='italics'>You hear a metal screeching sound.</span>");
       A.playSound("sound/machines/airlock_alien_prying.ogg", 100, true);
-      if (!(await user.doAfter(100, A))) return;
+      if (!(await user.doAfter(10000, A))) return;
     }
     user.visibleMessage(`<span class='warning'>${e(user.name)} forces the airlock to open with ${their(user)} ${e(this.name)}!</span>`, `<span class='warning'>We force the ${e(A.name)} to open.</span>`, "<span class='italics'>You hear a metal screeching sound.</span>");
     void A.open(2);
@@ -227,7 +227,7 @@ class TentacleProjectile extends Projectile {
   private chain: Beam | null = null;
 
   override fire(angle: number | null = null, directTarget: Atom | null = null) {
-    if (this.firer) this.chain = beam(this.firer, this, "tentacle", "icons/effects/beam", Infinity, Infinity, "/obj/effect/ebeam", 1);
+    if (this.firer) this.chain = beam(this.firer, this, "tentacle", "icons/effects/beam", Infinity, Infinity, "/obj/effect/ebeam", 100);
     super.fire(angle, directTarget);
   }
 
@@ -520,7 +520,7 @@ class OrganicSpaceSuit extends organicClothing(Clothing) {
   private processTick(): void {
     if (this.destroyed) return;
     if (this.loc instanceof Human) this.loc.reagents.add("/datum/reagent/medicine/salbutamol", REAGENTS_METABOLISM);
-    this.addTimer(() => this.processTick(), 20);
+    this.addTimer(() => this.processTick(), 2000);
   }
 }
 

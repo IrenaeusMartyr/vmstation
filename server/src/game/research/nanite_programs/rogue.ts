@@ -80,7 +80,7 @@ class NerveDecay extends NaniteProgram {
       host.dropAllHeld();
     } else if (prob(4)) {
       host.toChat("<span class='warning'>You can't feel your legs!</span>");
-      host.paralyze(30);
+      host.paralyze(3000);
     }
   }
 }

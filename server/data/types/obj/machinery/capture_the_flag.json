@@ -10,7 +10,7 @@
    "teamSpan": "",
    "points": 0,
    "pointsToWin": 3,
-   "respawnCooldown": 150,
+   "respawnCooldown": 15000,
    "controlPoints": 0,
    "controlPointsToWin": 180,
    "teamMembers": [],

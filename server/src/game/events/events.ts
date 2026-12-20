@@ -400,7 +400,7 @@ class AuroraCaelus extends RoundEvent {
       if (S.destroyed) return;
       if (S.lightRange > newLight) {
         S.lightRange = Math.max(newLight, S.lightRange - 0.2);
-        S.addTimer(step, 30);
+        S.addTimer(step, 3000);
         return;
       }
       S.lightRange = newLight;
@@ -448,16 +448,16 @@ export enum EventResult {
   Interrupted,
 }
 
-/** The deciseconds between random events, before Summon Events speeds them up: 3 to 10 minutes */
-const DEFAULT_FREQUENCY_LOWER = 1800;
-const DEFAULT_FREQUENCY_UPPER = 6000;
+/** The milliseconds between random events, before Summon Events speeds them up: 3 to 10 minutes */
+const DEFAULT_FREQUENCY_LOWER = 180000;
+const DEFAULT_FREQUENCY_UPPER = 600000;
 /** The admins' ten seconds to cancel a random event */
-const CANCEL_WINDOW = 100;
+const CANCEL_WINDOW = 10000;
 
 class EventSubsystem extends Subsystem {
   override name = "events";
   /** The default wait: two seconds */
-  override wait = 20;
+  override wait = 2000;
   override priority = 95;
   /** scheduled: the world.time a random event can next be picked */
   nextEvent = 0;
@@ -467,7 +467,7 @@ class EventSubsystem extends Subsystem {
   triggering = new Set<string>();
   /** Controls whose max_occurrences an EVENT_CANT_RUN set to 0 */
   cantRun = new Set<string>();
-  /** Summon Events: wizard events only, between these many deciseconds apart */
+  /** Summon Events: wizard events only, between these many milliseconds apart */
   wizardMode = false;
   frequencyLower = DEFAULT_FREQUENCY_LOWER;
   frequencyUpper = DEFAULT_FREQUENCY_UPPER;
@@ -480,7 +480,7 @@ class EventSubsystem extends Subsystem {
   /** toggleWizardmode() */
   toggleWizardmode(): void {
     this.wizardMode = !this.wizardMode;
-    const state = this.wizardMode ? `enabled, events will occur every ${this.frequencyLower / 600} to ${this.frequencyUpper / 600} minutes` : "disabled";
+    const state = this.wizardMode ? `enabled, events will occur every ${this.frequencyLower / 60000} to ${this.frequencyUpper / 60000} minutes` : "disabled";
     messageAdmins(`Summon Events has been ${state}!`);
     log(LogCategory.Game, `Summon Events was ${state}!`);
   }
@@ -494,15 +494,15 @@ class EventSubsystem extends Subsystem {
   summonEvents() {
     if (!this.wizardMode) {
       // 1 to 5 minutes
-      this.frequencyLower = 600;
-      this.frequencyUpper = 3000;
+      this.frequencyLower = 60000;
+      this.frequencyUpper = 300000;
       this.toggleWizardmode();
     } else {
       // The upper bound falls a minute each time, making the average time between events lessen
-      this.frequencyUpper -= 600;
+      this.frequencyUpper -= 60000;
       if (this.frequencyUpper < this.frequencyLower) this.frequencyUpper = this.frequencyLower;
       this.reschedule();
-      messageAdmins(`Summon Events intensifies, events will now occur every ${this.frequencyLower / 600} to ${this.frequencyUpper / 600} minutes.`);
+      messageAdmins(`Summon Events intensifies, events will now occur every ${this.frequencyLower / 60000} to ${this.frequencyUpper / 60000} minutes.`);
       log(LogCategory.Game, "Summon Events was increased!");
       return;
     }
@@ -530,8 +530,8 @@ class EventSubsystem extends Subsystem {
     const v = typeExists(e.path) ? resolvedVars(e.path) : {};
     const maxOccurrences = this.cantRun.has(e.id) ? 0 : Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);
     if ((this.counts.get(e.id) ?? 0) >= maxOccurrences) return false;
-    const earliestDs = Math.ceil((v.earliestStart !== undefined ? Number(v.earliestStart) : (e.earliest ?? 0) * 600) * gameOptions.eventsMinTimeMul);
-    if (earliestDs >= (world.time - SSticker.roundStartTime)) return false;
+    const earliestMs = Math.ceil((v.earliestStart !== undefined ? Number(v.earliestStart) : (e.earliest ?? 0) * 60000) * gameOptions.eventsMinTimeMul);
+    if (earliestMs >= (world.time - SSticker.roundStartTime)) return false;
     if (!!(v.wizardevent ?? e.wizard) !== this.wizardMode) return false;
     if (playersAmt < Math.ceil(Number(v.minPlayers ?? e.minPlayers ?? 0) * gameOptions.eventsMinPlayersMul)) return false;
     const black = Array.isArray(v.gamemodeBlacklist) ? (v.gamemodeBlacklist as unknown[]).map(String) : [];

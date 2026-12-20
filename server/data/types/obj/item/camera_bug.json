@@ -15,7 +15,7 @@
    "buggedCameras": [],
    "trackMode": 0,
    "lastTracked": 0,
-   "refreshInterval": 50,
+   "refreshInterval": 5000,
    "trackedName": null,
    "tracking": null,
    "lastFound": null,

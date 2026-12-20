@@ -114,7 +114,7 @@ const snailcrawlers = new WeakSet<Carbon>();
 function lubricate(snail: Atom): boolean {
   const OT = snail.getTurf();
   if (OT instanceof OpenTurf) {
-    OT.makeSlippery(TurfWet.Lube, 20);
+    OT.makeSlippery(TurfWet.Lube, 2000);
     return true;
   }
   return false;
@@ -270,7 +270,7 @@ class AngelSpecies extends Species {
       for (let i = 1; i < 5; i++) {
         H.addTimer(() => {
           H.step(olddir);
-          H.spin(1, 1);
+          H.spin(100, 100);
         }, i);
       }
     }
@@ -412,7 +412,7 @@ export async function drainVictim(H: Carbon, V: VampireTongue) {
     H.toChat(`<span class='warning'>${e(victim.name)} doesn't have blood!</span>`);
     return;
   }
-  V.drainCooldown = world.time + 30;
+  V.drainCooldown = world.time + 3000;
   if (antiMagicCheck(victim, false, true, false, 0)) {
     victim.toChat(`<span class='warning'>${e(H.name)} tries to bite you, but stops before touching you!</span>`);
     H.toChat(`<span class='warning'>${e(victim.name)} is blessed! You stop just in time to avoid catching fire.</span>`);
@@ -423,7 +423,7 @@ export async function drainVictim(H: Carbon, V: VampireTongue) {
     H.toChat(`<span class='warning'>${e(victim.name)} reeks of garlic! you can't bring yourself to drain such tainted blood.</span>`);
     return;
   }
-  if (!(await H.doAfter(30, victim))) return;
+  if (!(await H.doAfter(3000, victim))) return;
   // How much capacity we have left to absorb blood
   const bloodVolumeDifference = BLOOD_VOLUME_MAXIMUM - H.bloodVolume;
   const drainedBlood = Math.min(victim.bloodVolume, VAMP_DRAIN_AMOUNT, bloodVolumeDifference);

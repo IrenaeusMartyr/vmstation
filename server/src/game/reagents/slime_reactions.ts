@@ -107,10 +107,10 @@ function deleteLater(h: Reagents) {
   const M = extractOf(h);
   if (!M) return;
   deltimer(qdelTimers.get(M));
-  qdelTimers.set(M, M.addTimer(() => deleteExtract(h, {}), 55, TimerFlag.Stoppable));
+  qdelTimers.set(M, M.addTimer(() => deleteExtract(h, {}), 5500, TimerFlag.Stoppable));
 }
 /** addtimer() on the reaction datum: it runs whether or not the extract is still around */
-const after = (ds: number, fn: () => void) => globalProc.addTimer(fn, ds);
+const after = (ms: number, fn: () => void) => globalProc.addTimer(fn, ms);
 /** The delayed callbacks check `holder && holder.my_atom` first */
 const stillThere = (h: Reagents) => !!h.owner && !h.owner.destroyed;
 
@@ -148,7 +148,7 @@ function goldSummon(id: string, message: string, amount: number, name: string, m
     id,
     (h) => {
       turfOf(h)?.visibleMessage(`<span class='danger'>${message}</span>`);
-      after(50, () => chemicalMobSpawn(h, amount, name, mobClass, faction, random));
+      after(5000, () => chemicalMobSpawn(h, amount, name, mobClass, faction, random));
       deleteLater(h);
     },
     true,
@@ -220,7 +220,7 @@ def(
   "slimefreeze",
   (h) => {
     turfOf(h)?.visibleMessage("<span class='danger'>The slime extract starts to feel extremely cold!</span>");
-    after(50, () => {
+    after(5000, () => {
       if (stillThere(h)) spawnAir(turfOf(h), "n2", 50, 2.7);
     });
     deleteLater(h);
@@ -234,7 +234,7 @@ def(
   "slimefire",
   (h) => {
     turfOf(h)?.visibleMessage("<span class='danger'>The slime extract begins to vibrate adorably!</span>");
-    after(50, () => {
+    after(5000, () => {
       if (stillThere(h)) spawnAir(turfOf(h), "plasma", 50, 1000);
     });
     deleteLater(h);
@@ -291,7 +291,7 @@ def(
     messageAdminsHtml(`Slime Explosion reaction started at ${escapeHtml(where)}. Last Fingerprint: ${escapeHtml(lastkey ?? "N/A")}`);
     log(LogCategory.Game, `Slime Explosion reaction started at ${where}. Last Fingerprint: ${lastkey ?? "N/A"}.`);
     T.visibleMessage("<span class='danger'>The slime extract begins to vibrate violently !</span>");
-    after(50, () => {
+    after(5000, () => {
       if (stillThere(h)) explosion(turfOf(h), 1, 3, 6);
     });
     deleteLater(h);
@@ -326,7 +326,7 @@ def("slime_territory", (h) => void spawnAt(h, "/obj/item/areaeditor/blueprints/s
 def(
   "slimestop",
   (h) => {
-    after(50, () => {
+    after(5000, () => {
       const extract = h.owner;
       const T = extract?.getTurf();
       if (T) world.spawn("/obj/effect/timestop", T);
@@ -361,7 +361,7 @@ function slimeClusterbuster(h: Reagents, type: string, loc: Atom | null, message
   S.visibleMessage(`<span class='danger'>${message}</span>`);
   S.iconState = `${String(resolvedVars(type).iconState ?? S.iconState)}_active`;
   S.active = true;
-  S.addTimer(() => S.detonate(), rand(15, 60));
+  S.addTimer(() => S.detonate(), rand(15, 60) * 100);
   h.owner?.qdel();
 }
 def("slimeRNG", (h, createdVolume) => {

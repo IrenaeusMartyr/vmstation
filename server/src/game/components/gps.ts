@@ -78,7 +78,7 @@ export class GpsItemComponent extends GpsComponent {
     this.parent.cutOverlay(this.working);
     this.parent.addOverlay(this.empOverlay);
     // If a new EMP happens, remove the old timer so it doesn't reactivate early
-    this.parent.addTimer(() => this.reboot(), 300, TimerFlag.Unique | TimerFlag.Override, "gps_reboot");
+    this.parent.addTimer(() => this.reboot(), 30000, TimerFlag.Unique | TimerFlag.Override, "gps_reboot");
     closeAllFor(this.parent);
   }
 

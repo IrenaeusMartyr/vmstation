@@ -13,8 +13,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "blue adult slime eat": {
@@ -22,8 +22,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "blue baby slime": {
@@ -31,8 +31,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "blue baby slime eat": {
@@ -40,8 +40,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "blue baby slime dead": {
@@ -94,8 +94,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "dark blue adult slime eat": {
@@ -103,8 +103,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "dark blue baby slime": {
@@ -112,8 +112,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "dark blue baby slime eat": {
@@ -121,8 +121,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "dark blue baby slime dead": {
@@ -145,8 +145,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "green adult slime eat": {
@@ -154,8 +154,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "green baby slime": {
@@ -163,8 +163,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "green baby slime eat": {
@@ -172,8 +172,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "green baby slime dead": {
@@ -196,8 +196,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "grey adult slime eat": {
@@ -205,8 +205,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "grey baby slime": {
@@ -214,8 +214,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "grey baby slime eat": {
@@ -223,8 +223,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "grey baby slime dead": {
@@ -247,8 +247,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "purple adult slime eat": {
@@ -256,8 +256,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "purple baby slime": {
@@ -265,8 +265,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "purple baby slime eat": {
@@ -274,8 +274,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "purple baby slime dead": {
@@ -298,8 +298,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "orange adult slime eat": {
@@ -307,8 +307,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "orange baby slime": {
@@ -316,8 +316,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "orange baby slime eat": {
@@ -325,8 +325,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "orange baby slime dead": {
@@ -349,8 +349,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pink adult slime eat": {
@@ -358,8 +358,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "pink baby slime": {
@@ -367,8 +367,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pink baby slime eat": {
@@ -376,8 +376,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "pink baby slime dead": {
@@ -400,8 +400,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "dark purple adult slime eat": {
@@ -409,8 +409,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "dark purple baby slime": {
@@ -418,8 +418,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "dark purple baby slime eat": {
@@ -427,8 +427,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "dark purple baby slime dead": {
@@ -451,8 +451,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "red adult slime eat": {
@@ -460,8 +460,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "red baby slime": {
@@ -469,8 +469,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "red baby slime eat": {
@@ -478,8 +478,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "red baby slime dead": {
@@ -502,8 +502,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "yellow adult slime eat": {
@@ -511,8 +511,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "yellow baby slime": {
@@ -520,8 +520,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "yellow baby slime eat": {
@@ -529,8 +529,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "yellow baby slime dead": {
@@ -553,8 +553,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "gold adult slime eat": {
@@ -562,8 +562,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "gold baby slime": {
@@ -571,8 +571,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "gold baby slime eat": {
@@ -580,8 +580,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "gold baby slime dead": {
@@ -604,8 +604,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "metal adult slime eat": {
@@ -613,8 +613,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "metal baby slime": {
@@ -622,8 +622,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "metal baby slime eat": {
@@ -631,8 +631,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "metal baby slime dead": {
@@ -655,8 +655,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "silver adult slime eat": {
@@ -664,8 +664,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "silver baby slime": {
@@ -673,8 +673,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "silver baby slime eat": {
@@ -682,8 +682,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "silver baby slime dead": {
@@ -701,8 +701,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "light pink adult slime eat": {
@@ -710,8 +710,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "light pink baby slime": {
@@ -719,8 +719,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "light pink baby slime eat": {
@@ -728,8 +728,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "light pink baby slime dead": {
@@ -752,8 +752,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "black adult slime eat": {
@@ -761,8 +761,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "black baby slime": {
@@ -770,8 +770,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "black baby slime eat": {
@@ -779,8 +779,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "black baby slime dead": {
@@ -803,12 +803,12 @@
    "dirs": 1,
    "frames": 6,
    "delay": [
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
    ]
   },
   "rainbow adult slime eat": {
@@ -816,12 +816,12 @@
    "dirs": 1,
    "frames": 6,
    "delay": [
-    0.66,
-    0.66,
-    0.66,
-    0.66,
-    0.66,
-    0.66
+    66,
+    66,
+    66,
+    66,
+    66,
+    66
    ]
   },
   "rainbow baby slime": {
@@ -829,12 +829,12 @@
    "dirs": 1,
    "frames": 6,
    "delay": [
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
    ]
   },
   "rainbow baby slime eat": {
@@ -842,12 +842,12 @@
    "dirs": 1,
    "frames": 6,
    "delay": [
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
    ]
   },
   "rainbow baby slime dead": {
@@ -870,8 +870,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "adamantine adult slime eat": {
@@ -879,8 +879,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "adamantine baby slime": {
@@ -888,8 +888,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "adamantine baby slime eat": {
@@ -897,8 +897,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "adamantine baby slime dead": {
@@ -921,8 +921,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "oil adult slime eat": {
@@ -930,8 +930,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "oil baby slime": {
@@ -939,8 +939,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "oil baby slime eat": {
@@ -948,8 +948,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "oil baby slime dead": {
@@ -977,34 +977,34 @@
    "dirs": 1,
    "frames": 28,
    "delay": [
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    3.0
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    300
    ]
   },
   "bluespace adult slime eat": {
@@ -1012,8 +1012,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "bluespace baby slime": {
@@ -1021,34 +1021,34 @@
    "dirs": 1,
    "frames": 28,
    "delay": [
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    3.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    3.0
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    300,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    300
    ]
   },
   "bluespace baby slime eat": {
@@ -1056,8 +1056,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "bluespace baby slime dead": {
@@ -1085,8 +1085,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pyrite adult slime eat": {
@@ -1094,8 +1094,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "pyrite baby slime": {
@@ -1103,8 +1103,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pyrite baby slime eat": {
@@ -1112,8 +1112,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pyrite baby slime dead": {
@@ -1136,8 +1136,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "sepia adult slime eat": {
@@ -1145,8 +1145,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "sepia baby slime": {
@@ -1154,8 +1154,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "sepia baby slime eat": {
@@ -1163,8 +1163,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "sepia baby slime dead": {
@@ -1187,8 +1187,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "cerulean adult slime eat": {
@@ -1196,8 +1196,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "cerulean baby slime": {
@@ -1205,8 +1205,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "cerulean baby slime eat": {
@@ -1214,8 +1214,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    2.0,
-    2.0
+    200,
+    200
    ]
   },
   "cerulean baby slime dead": {

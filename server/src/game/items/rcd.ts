@@ -424,7 +424,7 @@ export class Rcd extends Construction implements UIHost {
   /** detonate_pulse(): the malf AI's Destroy RCDs; five seconds to get rid of it */
   detonatePulse() {
     this.audibleMessage(`<span class='danger'><b>${e(this.name)} begins to vibrate and buzz loudly!</b></span>`, undefined, `<span class='danger'><b>${e(this.name)} begins vibrating violently!</b></span>`);
-    this.addTimer(() => void this.detonatePulseExplode(), 50);
+    this.addTimer(() => void this.detonatePulseExplode(), 5000);
   }
 
   private async detonatePulseExplode() {
@@ -471,7 +471,7 @@ export class Arcd extends Rcd {
   override async afterAttack(A: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
     await super.afterAttack(A, user, proximity, params);
     if (!this.rangeCheck(A, user)) return;
-    if (this.targetCheck(A)) beam(user, A, "rped_upgrade", "icons/effects/beam", 30);
+    if (this.targetCheck(A)) beam(user, A, "rped_upgrade", "icons/effects/beam", 3000);
     await this.rcdCreate(A, user);
   }
 }
@@ -516,9 +516,9 @@ export class Rld extends Construction {
   floorcost = 15;
   launchcost = 5;
   deconcost = 10;
-  walldelay = 10;
-  floordelay = 10;
-  decondelay = 15;
+  walldelay = 1000;
+  floordelay = 1000;
+  decondelay = 1500;
   colorChoice: string | null = null;
   private pickColor: PickColorAction | null = null;
 
@@ -585,7 +585,7 @@ export class Rld extends Construction {
       case RldMode.Remove:
         if (!A.isType("/obj/machinery/light") || !this.checkResource(this.deconcost, user)) return;
         user.toChat(`<span class='notice'>You start deconstructing ${e(A.name)}...</span>`);
-        beam(user, A, "nzcrentrs_power", "icons/effects/beam", 15);
+        beam(user, A, "nzcrentrs_power", "icons/effects/beam", 1500);
         this.loc?.playSound("sound/machines/click.ogg", 50, true);
         if (!(await user.doAfter(this.decondelay, A))) return;
         if (!this.useResource(this.deconcost, user)) return;
@@ -598,7 +598,7 @@ export class Rld extends Construction {
           // the floor light's cost is checked, and the wall light's paid
           if (!this.checkResource(this.floorcost, user)) return;
           user.toChat("<span class='notice'>You start building a wall light...</span>");
-          beam(user, A, "nzcrentrs_power", "icons/effects/beam", 15);
+          beam(user, A, "nzcrentrs_power", "icons/effects/beam", 1500);
           this.loc?.playSound("sound/machines/click.ogg", 50, true);
           this.loc?.playSound("sound/effects/light_flicker.ogg", 50, false);
           if (!(await user.doAfter(this.floordelay, A))) return;
@@ -635,7 +635,7 @@ export class Rld extends Construction {
         if (A.isType("/turf/open/floor")) {
           if (!this.checkResource(this.floorcost, user)) return;
           user.toChat("<span class='notice'>You start building a floor light...</span>");
-          beam(user, A, "nzcrentrs_power", "icons/effects/beam", 15);
+          beam(user, A, "nzcrentrs_power", "icons/effects/beam", 1500);
           this.loc?.playSound("sound/machines/click.ogg", 50, true);
           this.loc?.playSound("sound/effects/light_flicker.ogg", 50, true);
           if (!(await user.doAfter(this.floordelay, A))) return;

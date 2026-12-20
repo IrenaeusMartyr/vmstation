@@ -207,7 +207,7 @@ export function healthScan(user: Mob, M: Living, mode = HealthScanMode.Limbs, ad
   if (M.tod && (M.stat === Stat.Dead || (M.hasTrait(Trait.FakeDeath) && !advanced))) {
     say(`<span class='info'>Time of Death:</span> ${M.tod}`);
     const tdelta = Math.round((world.time - M.timeOfDeath));
-    if (tdelta < DEFIB_TIME_LIMIT * 10) say(`<span class='danger'>Subject died ${displayTimeText(tdelta)} ago, defibrillation may be possible!</span>`);
+    if (tdelta < DEFIB_TIME_LIMIT * 1000) say(`<span class='danger'>Subject died ${displayTimeText(tdelta)} ago, defibrillation may be possible!</span>`);
   }
 
   for (const D of diseasesOf(M)) {
@@ -564,7 +564,7 @@ export class DnaScanner extends Machinery {
   /** The matter bin rating: sharpens the console's pulses */
   precisionCoeff = 0;
   messageCooldown = 0;
-  breakoutTime = 1200;
+  breakoutTime = 120000;
   /** RefreshParts() */
   refreshParts() {
     this.scanLevel = 0;
@@ -631,7 +631,7 @@ export class DnaScanner extends Machinery {
   relaymove(user: Mob) {
     if (user.stat || this.locked) {
       if (this.messageCooldown <= world.time) {
-        this.messageCooldown = world.time + 50;
+        this.messageCooldown = world.time + 5000;
         user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s door won't budge!</span>`);
       }
       return;

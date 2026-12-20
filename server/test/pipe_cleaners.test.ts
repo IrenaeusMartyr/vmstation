@@ -52,7 +52,7 @@ test("pipe cleaners", async (t) => {
     assert.ok(rcl.active);
     for (let i = 0; i < 3; i++) {
       user.step(4);
-      await passTime(4);
+      await passTime(400);
     }
     assert.equal(user.getTurf(), at(3));
     assert.deepEqual([1, 2, 3].map((i) => pieces(at(i))), [["4-8"], ["4-8"], ["0-8"]]);

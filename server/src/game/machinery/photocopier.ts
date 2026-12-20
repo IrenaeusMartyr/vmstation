@@ -69,7 +69,7 @@ export class Photocopier extends Machinery implements UIHost {
 
   /** sleep(15) between copies */
   private pause() {
-    return new Promise<void>((r) => this.addTimer(r, 15));
+    return new Promise<void>((r) => this.addTimer(r, 1500));
   }
 
   async uiAct(usr: Mob, action: string) {
@@ -289,7 +289,7 @@ export class Photocopier extends Machinery implements UIHost {
     addFingerprint(this, user);
     if (target === user) user.visibleMessage(`${e(user.name)} starts climbing onto the photocopier!`, "<span class='notice'>You start climbing onto the photocopier...</span>");
     else user.visibleMessage(`<span class='warning'>${e(user.name)} starts putting ${e(target.name)} onto the photocopier!</span>`, `<span class='notice'>You start putting ${e(target.name)} onto the photocopier...</span>`);
-    if (await user.doAfter(20, this)) {
+    if (await user.doAfter(2000, this)) {
       // check if the photocopier/target still exists.
       if (target.destroyed || this.destroyed || !this.adjacent(target)) return true;
       if (target === user) user.visibleMessage(`${e(user.name)} climbs onto the photocopier!`, "<span class='notice'>You climb onto the photocopier.</span>");

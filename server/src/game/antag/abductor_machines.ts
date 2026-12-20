@@ -66,7 +66,7 @@ export class AbductorPad extends AbductorMachine {
       target.forceMove(this.teleportTarget);
       world.spawn("/obj/effect/temp_visual/dir_setting/ninja", target.getTurf(), { dir: target.dir });
       target.toChat("<span class='warning'>The instability of the warp leaves you disoriented!</span>");
-      target.stun(60);
+      target.stun(6000);
     }
   }
   /** Retrieve(): a specimen (or an abductor recalled by implant) appears on the pad */
@@ -83,7 +83,7 @@ export class AbductorPad extends AbductorMachine {
   /** MobToLoc(): one person beamed down, after the eight-second warning flash */
   mobToLoc(place: Turf, target: Living) {
     world.spawn("/obj/effect/temp_visual/teleport_abductor", place);
-    this.addTimer(() => this.doMobToLoc(place, target), 80);
+    this.addTimer(() => this.doMobToLoc(place, target), 8000);
   }
   doPadToLoc(place: Turf) {
     this.flick("alien-pad");
@@ -96,7 +96,7 @@ export class AbductorPad extends AbductorMachine {
   /** PadToLoc(): everyone on the pad beamed down */
   padToLoc(place: Turf) {
     world.spawn("/obj/effect/temp_visual/teleport_abductor", place);
-    this.addTimer(() => this.doPadToLoc(place), 80);
+    this.addTimer(() => this.doPadToLoc(place), 8000);
   }
 }
 
@@ -120,7 +120,7 @@ export class AbductorConsole extends AbductorMachine implements AbductorConsoleL
     super.initialize();
     abductorConsoles.add(this);
     // LateInitialize(): find the team's other machines once the whole map is in
-    this.addTimer(() => this.lateInitialize(), 1);
+    this.addTimer(() => this.lateInitialize(), 100);
   }
   override destroy() {
     abductorConsoles.delete(this);
@@ -145,7 +145,7 @@ export class AbductorConsole extends AbductorMachine implements AbductorConsoleL
   override attackHand(user: Mob) {
     if (!hasTraining(user)) {
       user.toChat("<span class='warning'>You start mashing alien buttons at random!</span>");
-      void user.doAfter(100, this).then((ok) => {
+      void user.doAfter(10000, this).then((ok) => {
         if (ok) this.teleporterSend();
       });
       return true;
@@ -355,7 +355,7 @@ export class AbductorExperiment extends AbductorMachine {
   flash = " - || - ";
   console: AbductorConsole | null = null;
   messageCooldown = 0;
-  breakoutTime = 450;
+  breakoutTime = 45000;
 
   override updateIconState() {
     this.iconState = this.stateOpen ? "experiment-open" : "experiment";
@@ -388,7 +388,7 @@ export class AbductorExperiment extends AbductorMachine {
   relaymove(user: Mob) {
     if (user.stat !== Stat.Conscious) return;
     if (this.messageCooldown <= world.time) {
-      this.messageCooldown = world.time + 50;
+      this.messageCooldown = world.time + 5000;
       user.toChat(`<span class='warning'>${e(this.name)}'s door won't budge!</span>`);
     }
   }
@@ -459,11 +459,11 @@ export class AbductorExperiment extends AbductorMachine {
       this.history.push(H);
       this.abducteeMinds.push(H);
       this.say("Processing specimen...");
-      await sleep(5);
+      await sleep(500);
       if (type === 1) H.toChat("<span class='warning'>You feel violated.</span>");
       else if (type === 2) H.toChat("<span class='warning'>You feel yourself being sliced apart and put back together.</span>");
       else if (type === 3) H.toChat("<span class='warning'>You feel intensely watched.</span>");
-      await sleep(5);
+      await sleep(500);
       userAbductor.getTeam()?.abductees.push(mindOf(H));
       makeAbductee(H);
       for (const G of H.contents) if (G instanceof Gland && G.owner === H) {
@@ -489,7 +489,7 @@ export class AbductorExperiment extends AbductorMachine {
 
   /** SendBack(): asleep and uncuffed, to the release point or to arrivals */
   sendBack(H: Human) {
-    H.sleeping(160);
+    H.sleeping(16000);
     if (H.handcuffed) H.unequip(H.handcuffed, true);
     const target = this.console?.pad?.teleportTarget;
     if (target) return void H.forceMove(target);
@@ -587,7 +587,7 @@ export class AbductorOptable extends OpTable {
       any = true;
       for (const chem of AbductorOptable.INJECTED) if (C.reagents.amount(chem) < 1) C.reagents.add(chem, 1);
     }
-    if (any && !this.destroyed) this.addTimer(() => this.process(), 20);
+    if (any && !this.destroyed) this.addTimer(() => this.process(), 2000);
     else this.processing = false;
   }
 }

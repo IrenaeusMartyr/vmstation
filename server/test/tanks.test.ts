@@ -101,7 +101,7 @@ test("tanks", async () => {
   assert.ok(h.held.includes(bomb), "in hand");
   assert.equal(bomb.iconState, plasma.iconState);
   bomb.assemblyPulsed(holder, holder.left);
-  await passTime(12);
+  await passTime(1200);
   assert.equal(plasma.air.totalMoles(), 0, "the gas spat out");
   assert.ok(!plasma.destroyed);
   // The wrench takes it apart

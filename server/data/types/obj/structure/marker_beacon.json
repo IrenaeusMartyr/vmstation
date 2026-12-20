@@ -21,7 +21,7 @@
    "anchored": true,
    "lightRange": 2,
    "lightPower": 3,
-   "removeSpeed": 15
+   "removeSpeed": 1500
   },
   "parent": "/obj/structure"
  }

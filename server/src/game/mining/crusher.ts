@@ -43,7 +43,7 @@ const DAMAGE_HEAL_ORDER = ["brute", "burn", "oxy"] as const;
 
 defineStatus({
   id: "crusher_mark",
-  duration: 300, // Leave for thirty seconds and the mark fades
+  duration: 30000, // Leave for thirty seconds and the mark fades
   statusType: "replace",
   apply(s, hammer) {
     if (!isLarge(s.owner)) return false;
@@ -88,7 +88,7 @@ function bloodDrunkHealing(s: StatusEffect) {
 }
 defineStatus({
   id: "blooddrunk",
-  duration: 10,
+  duration: 1000,
   tickInterval: 0,
   statusType: "unique",
   alert: "blooddrunk",
@@ -117,7 +117,7 @@ export class KineticCrusher extends TwoHanded {
   override type = "/obj/item/twohanded/kinetic_crusher";
   trophies: CrusherTrophy[] = [];
   charged = true;
-  chargeTime = 15;
+  chargeTime = 1500;
   detonationDamage = 50;
   backstabBonus = 30;
   lightOn = false;
@@ -366,7 +366,7 @@ export class TailSpikeTrophy extends CrusherTrophy {
       this.addTimer(() => {
         if (l.destroyed || user.destroyed) return;
         if (!l.anchored || l.isType("/mob/living/simple_animal/hostile/megafauna")) l.step(dirTo(user.x, user.y, l.x, l.y));
-      }, 1);
+      }, 100);
       l.adjustFireLoss(this.bonusValue);
     }
   }
@@ -410,12 +410,12 @@ export class BlasterTubesTrophy extends CrusherTrophy {
     marker.iconState = magma ? "lava" : "chronobolt";
     marker.damage = this.bonusValue;
     marker.nodamage = false;
-    if (!magma) marker.speed = 2;
+    if (!magma) marker.speed = 200;
     this.deadlyShot = false;
   }
   override onMarkDetonation() {
     this.deadlyShot = true;
-    this.addTimer(() => (this.deadlyShot = false), 300, TimerFlag.Unique | TimerFlag.Override, "resetDeadlyShot");
+    this.addTimer(() => (this.deadlyShot = false), 30000, TimerFlag.Unique | TimerFlag.Override, "resetDeadlyShot");
   }
 }
 /** The Hierophant's talisman: a wall only you can walk through */

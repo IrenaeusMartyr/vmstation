@@ -210,7 +210,7 @@ export class Alien extends Carbon {
   override life(seconds: number) {
     super.life(seconds);
     if (this.destroyed || this.stat === Stat.Dead) return;
-    if (this.moveDelayAdd > 0) this.moveDelayAdd = Math.max(0, this.moveDelayAdd - rand(1, 2));
+    if (this.moveDelayAdd > 0) this.moveDelayAdd = Math.max(0, this.moveDelayAdd - rand(1, 2) * 100);
     // handle_fire(): burning heats them up
     if (this.onFire) this.bodytemperature += BODYTEMP_HEATING_MAX;
   }
@@ -224,9 +224,9 @@ export class Alien extends Carbon {
   override adjustStaminaLoss(_amount: number) {
     return 0;
   }
-  override stun(ds: number, ignoreCanstun = false) {
-    super.stun(ds, ignoreCanstun);
-    this.moveDelayAdd = Math.min(this.moveDelayAdd + Math.floor(ds / 2), 10);
+  override stun(ms: number, ignoreCanstun = false) {
+    super.stun(ms, ignoreCanstun);
+    this.moveDelayAdd = Math.min(this.moveDelayAdd + Math.floor(ms / 2), 1000);
   }
 
   /** get_eye_protection(): cybernetic implants plus natural protection */
@@ -258,7 +258,7 @@ export class Alien extends Carbon {
         break;
       case 3:
         takeOverallDamage(this, 30, 0);
-        if (prob(50)) this.unconscious(20);
+        if (prob(50)) this.unconscious(2000);
         adjustEarDamageOf(this, 15, 60);
         break;
     }
@@ -421,7 +421,7 @@ export class AlienHumanoid extends Alien {
         if (U && T) this.step(dirTo(U.x, U.y, T.x, T.y));
       };
       away();
-      this.addTimer(away, 1);
+      this.addTimer(away, 100);
       hitverb = "slams";
     }
     this.playSound("punch", 25, true, -1);
@@ -434,7 +434,7 @@ export class AlienHumanoid extends Alien {
   altIcon = LEAP_ICON;
   leapOnClick = false;
   pounceCooldown = 0;
-  pounceCooldownTime = 30;
+  pounceCooldownTime = 3000;
   sneaking = false;
   drooling = false;
   override restrained() {
@@ -543,16 +543,16 @@ export class AlienHunter extends AlienHumanoid {
       if (hit instanceof Human && hit.checkShields(this, 0, `the ${e(this.name)}`, "thrown")) blocked = true;
       if (!blocked) {
         hit.visibleMessage(`<span class='danger'>${e(this.name)} pounces on ${e(hit.name)}!</span>`, `<span class='userdanger'>${e(this.name)} pounces on you!</span>`);
-        hit.paralyze(100);
+        hit.paralyze(10000);
         this.addTimer(() => {
           const T = hit.getTurf();
           if (T && !this.destroyed) this.step(dirTo(this.x, this.y, T.x, T.y));
-        }, 2);
-      } else this.paralyze(40);
+        }, 200);
+      } else this.paralyze(4000);
       this.toggleLeap(false);
     } else if (hit.density && !hit.canPass(this, hit.getTurf()!, this.getTurf())) {
       this.visibleMessage(`<span class='danger'>${e(this.name)} smashes into ${e(hit.name)}!</span>`, `<span class='alertalien'>${e(this.name)} smashes into ${e(hit.name)}!</span>`);
-      this.paralyze(40);
+      this.paralyze(4000);
     }
     if (this.leaping) this.leapEnd();
     return false;
@@ -688,7 +688,7 @@ export class Larva extends Alien {
       const tryMove = () => {
         const here = this.getTurf();
         if (this.destroyed || !here || here === target || here.z !== target.z) return;
-        if (this.step(dirTo(here.x, here.y, target.x, target.y))) this.addTimer(tryMove, 1);
+        if (this.step(dirTo(here.x, here.y, target.x, target.y))) this.addTimer(tryMove, 100);
       };
       tryMove();
     }
@@ -915,7 +915,7 @@ export function attackAlien(A: Atom, M: Alien) {
         A.visibleMessage(`<span class='danger'>${e(M.name)} disarms ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} disarms you!</span>`);
       } else {
         A.playSound("sound/weapons/pierce.ogg", 25, true, -1);
-        A.paralyze(100);
+        A.paralyze(10000);
         log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} tackled ${A.userkey ?? "npc"}/${A.name}`);
         A.visibleMessage(`<span class='danger'>${e(M.name)} tackles ${e(A.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} tackles you down!</span>`);
       }
@@ -930,7 +930,7 @@ export function attackAlien(A: Atom, M: Alien) {
         let damage = rand(15, 30);
         if (damage >= 25) {
           damage = rand(20, 40);
-          if ((A.unconsciousUntil - world.time) < 300) A.unconscious(rand(200, 300));
+          if ((A.unconsciousUntil - world.time) < 30000) A.unconscious(rand(200, 300) * 100);
           A.visibleMessage(`<span class='danger'>${e(M.name)} wounds ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} wounds you!</span>`);
         } else A.visibleMessage(`<span class='danger'>${e(M.name)} slashes ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes you!</span>`);
         let zone = ranZone(M.zoneSelected);
@@ -945,7 +945,7 @@ export function attackAlien(A: Atom, M: Alien) {
     if (M.intent === Intent.Disarm) {
       A.playSound("sound/weapons/pierce.ogg", 25, true, -1);
       if (prob(95)) {
-        A.paralyze(20);
+        A.paralyze(2000);
         A.visibleMessage(`<span class='danger'>${e(M.name)} tackles ${e(A.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} tackles you down!</span>`);
       } else {
         const I = A.getActiveHeld();
@@ -968,7 +968,7 @@ export function attackAlien(A: Atom, M: Alien) {
         A.uneqActive();
         A.visibleMessage(`<span class='danger'>${e(M.name)} disarmed ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} has disabled ${e(A.name)}'s active module!</span>`);
       } else {
-        A.stun(40);
+        A.stun(4000);
         A.step(dirTo(M.x, M.y, A.x, A.y));
         A.visibleMessage(`<span class='danger'>${e(M.name)} has forced back ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} has forced back ${e(A.name)}!</span>`);
       }
@@ -1022,7 +1022,7 @@ export function attackAlien(A: Atom, M: Alien) {
 
 type VentLike = Atom & { welded: boolean; updateIcon(): void };
 async function clawVent(V: VentLike, user: Alien) {
-  if (!V.welded || !(await user.doAfter(20, V))) return;
+  if (!V.welded || !(await user.doAfter(2000, V))) return;
   user.visibleMessage(`${e(user.name)} furiously claws at ${e(V.name)}!`, "You manage to clear away the stuff blocking the vent");
   V.welded = false;
   V.updateIcon();
@@ -1031,7 +1031,7 @@ async function clawVent(V: VentLike, user: Alien) {
 async function digRock(T: Turf, user: Alien) {
   user.toChat("<span class='notice'>You start digging into the rock...</span>");
   T.playSound("sound/effects/break_stone.ogg", 50, true);
-  if (await user.doAfter(40, T)) {
+  if (await user.doAfter(4000, T)) {
     user.toChat("<span class='notice'>You tunnel into the rock.</span>");
     (T as Turf & { getsDrilled?(u: Mob): void }).getsDrilled?.(user);
   }
@@ -1044,7 +1044,7 @@ function alienAttackAlien(T: Alien, M: Alien) {
     case Intent.Help:
       T.setResting(false, true);
       for (const k of ["stunnedUntil", "knockdownUntil", "immobilizedUntil", "paralyzedUntil", "unconsciousUntil"] as const) T[k] = Math.max(0, T[k] - 6000);
-      T.sleepingUntil = Math.max(0, T.sleepingUntil - 100);
+      T.sleepingUntil = Math.max(0, T.sleepingUntil - 10000);
       T.updateMobility();
       T.visibleMessage(`<span class='notice'>${e(M.name)} nuzzles ${e(T.name)} trying to wake ${pronounThem(T)} up!</span>`);
       return;
@@ -1121,7 +1121,7 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
     if (prob(90)) {
       T.playSound("punch", 25, true, -1);
       T.visibleMessage(`<span class='danger'>${e(M.name)} kicks ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} kicks you!</span>`);
-      if (T.stat !== Stat.Dead && damage > 4.9) T.unconscious(rand(100, 200));
+      if (T.stat !== Stat.Dead && damage > 4.9) T.unconscious(rand(100, 200) * 100);
       T.applyDamage(damage, "brute", ranZone(M.zoneSelected));
     } else {
       T.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
@@ -1136,7 +1136,7 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
       T.visibleMessage(`<span class='danger'>${e(M.name)} punches ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} punches you!</span>`);
       // Regular humans have a very small chance of knocking an alien down
       if (T.stat !== Stat.Dead && (damage > 9 || prob(5))) {
-        T.unconscious(40);
+        T.unconscious(4000);
         T.visibleMessage(`<span class='danger'>${e(M.name)} knocks ${e(T.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} knocks you down!</span>`);
       }
       T.applyDamage(damage, "brute", ranZone(M.zoneSelected));
@@ -1148,7 +1148,7 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
   } else if (M.intent === Intent.Disarm) {
     if (T.lying) {
       if (prob(5)) {
-        T.unconscious(40);
+        T.unconscious(4000);
         T.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
         T.visibleMessage(`<span class='danger'>${e(M.name)} pushed ${e(T.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} pushed you down!</span>`);
       } else if (prob(50)) {

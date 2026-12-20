@@ -43,7 +43,7 @@ export class Mop extends Item {
   reagents!: Reagents;
   /** What it soaks up */
   mopcap = 15;
-  mopspeed = 15;
+  mopspeed = 1500;
 
   override initialize() {
     super.initialize();
@@ -107,7 +107,7 @@ export class AdvancedMop extends Mop {
 /** /obj/item/soap */
 export class Soap extends Item {
   override type = "/obj/item/soap";
-  cleanspeed = 35;
+  cleanspeed = 3500;
   uses = 100;
 
   override examine(user: Mob) {

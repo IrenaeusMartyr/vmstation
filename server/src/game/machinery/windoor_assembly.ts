@@ -55,7 +55,7 @@ export class WindoorAssembly extends Structure {
     if (this.state === "01") {
       if (item.isTool("welder") && !this.anchored) {
         user.visibleMessage(`${e(user.name)} disassembles the windoor assembly.`, "<span class='notice'>You start to disassemble the windoor assembly...</span>");
-        if (!(await item.useTool(this, user, 40, 50))) return true;
+        if (!(await item.useTool(this, user, 4000, 50))) return true;
         say("You disassemble the windoor assembly.");
         world.spawn("/obj/item/stack/sheet/rglass", this.getTurf(), { amount: 5 });
         if (this.secure) world.spawn("/obj/item/stack/rods", this.getTurf(), { amount: 4 });
@@ -66,7 +66,7 @@ export class WindoorAssembly extends Structure {
         const clash = () => this.getTurf()?.contents.some((c) => c.isType("/obj/machinery/door/window") && c.dir === this.dir);
         if (clash()) return user.toChat("<span class='warning'>There is already a windoor in that location!</span>"), true;
         user.visibleMessage(`${e(user.name)} secures the windoor assembly to the floor.`, "<span class='notice'>You start to secure the windoor assembly to the floor...</span>");
-        if (!(await item.useTool(this, user, 40, 100)) || this.anchored) return true;
+        if (!(await item.useTool(this, user, 4000, 100)) || this.anchored) return true;
         if (clash()) return user.toChat("<span class='warning'>There is already a windoor in that location!</span>"), true;
         say("You secure the windoor assembly.");
         this.anchored = true;
@@ -75,7 +75,7 @@ export class WindoorAssembly extends Structure {
       }
       if (item.isTool("wrench") && this.anchored) {
         user.visibleMessage(`${e(user.name)} unsecures the windoor assembly to the floor.`, "<span class='notice'>You start to unsecure the windoor assembly to the floor...</span>");
-        if (!(await item.useTool(this, user, 40, 100)) || !this.anchored) return true;
+        if (!(await item.useTool(this, user, 4000, 100)) || !this.anchored) return true;
         say("You unsecure the windoor assembly.");
         this.anchored = false;
         this.rename();
@@ -84,7 +84,7 @@ export class WindoorAssembly extends Structure {
       if (item instanceof Stack && item.isType("/obj/item/stack/sheet/plasteel") && !this.secure) {
         if (item.amount < 2) return user.toChat("<span class='warning'>You need more plasteel to do this!</span>"), true;
         say("You start to reinforce the windoor with plasteel...");
-        if (!(await user.doAfter(40, this)) || this.secure || item.amount < 2) return true;
+        if (!(await user.doAfter(4000, this)) || this.secure || item.amount < 2) return true;
         item.use(2);
         say("You reinforce the windoor.");
         this.secure = true;
@@ -93,7 +93,7 @@ export class WindoorAssembly extends Structure {
       }
       if (item instanceof Stack && item.isType("/obj/item/stack/cable_coil") && this.anchored) {
         user.visibleMessage(`${e(user.name)} wires the windoor assembly.`, "<span class='notice'>You start to wire the windoor assembly...</span>");
-        if (!(await user.doAfter(40, this)) || !this.anchored || this.state !== "01") return true;
+        if (!(await user.doAfter(4000, this)) || !this.anchored || this.state !== "01") return true;
         if (!item.use(1)) return user.toChat("<span class='warning'>You need more cable to do this!</span>"), true;
         say("You wire the windoor.");
         this.state = "02";
@@ -105,7 +105,7 @@ export class WindoorAssembly extends Structure {
     // state "02"
     if (item.isTool("wirecutter")) {
       user.visibleMessage(`${e(user.name)} cuts the wires from the airlock assembly.`, "<span class='notice'>You start to cut the wires from airlock assembly...</span>");
-      if (!(await item.useTool(this, user, 40, 100)) || this.state !== "02") return true;
+      if (!(await item.useTool(this, user, 4000, 100)) || this.state !== "02") return true;
       say("You cut the windoor wires.");
       world.spawn("/obj/item/stack/cable_coil", user.getTurf(), { amount: 1 });
       this.state = "01";
@@ -116,7 +116,7 @@ export class WindoorAssembly extends Structure {
       if (!user.transferItemTo(item, this)) return true;
       item.playSound("sound/items/screwdriver.ogg", 100, true);
       user.visibleMessage(`${e(user.name)} installs the electronics into the airlock assembly.`, "<span class='notice'>You start to install electronics into the airlock assembly...</span>");
-      if (!(await user.doAfter(40, this)) || this.electronics || this.destroyed) {
+      if (!(await user.doAfter(4000, this)) || this.electronics || this.destroyed) {
         item.forceMove(this.getTurf());
         return true;
       }
@@ -128,7 +128,7 @@ export class WindoorAssembly extends Structure {
     if (item.isTool("screwdriver")) {
       if (!this.electronics) return true;
       user.visibleMessage(`${e(user.name)} removes the electronics from the airlock assembly.`, "<span class='notice'>You start to uninstall electronics from the airlock assembly...</span>");
-      if (!(await item.useTool(this, user, 40, 100)) || !this.electronics) return true;
+      if (!(await item.useTool(this, user, 4000, 100)) || !this.electronics) return true;
       say("You remove the airlock electronics.");
       this.electronics.forceMove(this.getTurf());
       this.electronics = null;
@@ -142,7 +142,7 @@ export class WindoorAssembly extends Structure {
     if (item.isTool("crowbar")) {
       if (!this.electronics) return user.toChat("<span class='warning'>The assembly is missing electronics!</span>"), true;
       user.visibleMessage(`${e(user.name)} pries the windoor into the frame.`, "<span class='notice'>You start prying the windoor into the frame...</span>");
-      if (!(await item.useTool(this, user, 40, 100)) || !this.electronics) return true;
+      if (!(await item.useTool(this, user, 4000, 100)) || !this.electronics) return true;
       say("You finish the windoor.");
       this.finish();
       return true;

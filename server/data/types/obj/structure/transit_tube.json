@@ -12,7 +12,7 @@
    "tubeConstruction": {
     "$type": "/obj/structure/c_transit_tube"
    },
-   "exitDelay": 1,
+   "exitDelay": 100,
    "enterDelay": 0
   },
   "parent": "/obj/structure"
@@ -111,14 +111,14 @@
    "name": "station tube station",
    "iconState": "closed_station0",
    "desc": "The lynchpin of the transit system.",
-   "exitDelay": 1,
-   "enterDelay": 2,
+   "exitDelay": 100,
+   "enterDelay": 200,
    "tubeConstruction": {
     "$type": "/obj/structure/c_transit_tube/station"
    },
    "openStatus": 2,
    "podMoving": 0,
-   "cooldownDelay": 50,
+   "cooldownDelay": 5000,
    "launchCooldown": 0,
    "reverseLaunch": 0,
    "baseIcon": "station0"

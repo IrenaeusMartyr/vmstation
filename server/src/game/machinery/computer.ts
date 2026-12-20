@@ -15,7 +15,7 @@ export class Computer extends Machinery {
   iconScreen = "generic";
   brightnessOn = 1;
   /** time_to_screwdrive: how long disconnecting the monitor takes */
-  timeToScrewdrive = 20;
+  timeToScrewdrive = 2000;
   /** Ratvar's kind */
   clockwork = false;
   override initialize() {

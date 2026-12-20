@@ -33,9 +33,9 @@ import { game } from "../hooks";
 import type { Ripple } from "./ripple";
 
 /** SHUTTLE_RIPPLE_TIME: how long before arriving the ripples show where it will land */
-export const SHUTTLE_RIPPLE_TIME = 100;
+export const SHUTTLE_RIPPLE_TIME = 10000;
 /** PARALLAX_LOOP_TIME: how long before arriving the stars start to slow down */
-export const PARALLAX_LOOP_TIME = 25;
+export const PARALLAX_LOOP_TIME = 2500;
 /** The bounds of a shuttle's engine coefficient, and how many engines get one that started without any to full speed */
 const ENGINE_COEFF_MIN = 0.5;
 const ENGINE_COEFF_MAX = 2;
@@ -268,9 +268,9 @@ const PORT_DEFAULTS: Record<string, PortVars> = {
   "/obj/docking_port/mobile/emergency/backup": { id: "backup", name: "backup shuttle", dir: EAST, portDirection: WEST },
   "/obj/docking_port/mobile/emergency/shuttle_build": { id: "emergency", name: "emergency shuttle", dir: EAST, portDirection: WEST },
   "/obj/docking_port/mobile/pod": { id: "pod", name: "escape pod", launchStatus: LaunchStatus.Unlaunched },
-  "/obj/docking_port/mobile/arrivals": { id: "arrivals", name: "arrivals shuttle", dir: WEST, portDirection: SOUTH, callTime: Infinity, ignitionTime: 50 },
-  "/obj/docking_port/mobile/pirate": { id: "pirateship", name: "pirate shuttle", rechargeTime: 1800 },
-  "/obj/docking_port/mobile/supply": { id: "supply", name: "supply shuttle", callTime: 600, dir: WEST, portDirection: EAST, movementForce: { KNOCKDOWN: 0, THROW: 0 } },
+  "/obj/docking_port/mobile/arrivals": { id: "arrivals", name: "arrivals shuttle", dir: WEST, portDirection: SOUTH, callTime: Infinity, ignitionTime: 5000 },
+  "/obj/docking_port/mobile/pirate": { id: "pirateship", name: "pirate shuttle", rechargeTime: 180000 },
+  "/obj/docking_port/mobile/supply": { id: "supply", name: "supply shuttle", callTime: 60000, dir: WEST, portDirection: EAST, movementForce: { KNOCKDOWN: 0, THROW: 0 } },
   "/obj/docking_port/mobile/elevator": { id: "elevator", name: "elevator", movementForce: { KNOCKDOWN: 0, THROW: 0 } },
   "/obj/docking_port/mobile/assault_pod": { id: "steel_rain", name: "assault pod" },
   "/obj/docking_port/mobile/auxillary_base": { id: "colony_drop", name: "auxillary base" },
@@ -401,9 +401,9 @@ export class Shuttle {
   timer = 0;
   private lastTimerLength = 0;
   /** Time spent in transit */
-  callTime = 100;
+  callTime = 10000;
   /** Time spent starting the engines */
-  ignitionTime = 55;
+  ignitionTime = 5500;
   /** Time spent after arrival before it can begin ignition */
   rechargeTime = 0;
   /** Time spent after transit landing before actually arriving */
@@ -414,7 +414,8 @@ export class Shuttle {
   destination: string | null = null;
   previous: string | null = null;
   launchStatus = LaunchStatus.NoLaunch;
-  movementForce = { KNOCKDOWN: 3, THROW: 0 };
+  /** KNOCKDOWN is milliseconds of paralysis */
+  movementForce = { KNOCKDOWN: 300, THROW: 0 };
   /** engine_coeff: what its engines make of its flight times */
   engineCoeff = 1;
   /** current_engines and initial_engines: the power of the engines it has and had at first */
@@ -492,8 +493,8 @@ export class Shuttle {
   }
 
   /** timeLeft(): what's left of the timer, in seconds by default; a timer not running reads as the call time */
-  timeLeft(divisor = 10): number {
-    if (divisor <= 0) divisor = 10;
+  timeLeft(divisor = 1000): number {
+    if (divisor <= 0) divisor = 1000;
     const remaining = !this.timer ? this.callTime * this.engineCoeff : Math.max(0, this.timer - world.time);
     return Math.round(remaining / divisor);
   }
@@ -732,7 +733,7 @@ export class Shuttle {
         break;
       case ShuttleMode.Recall:
         if (!this.initiateDocking(this.previous)) {
-          this.setTimer(20);
+          this.setTimer(2000);
           return;
         }
         break;
@@ -914,7 +915,8 @@ export class Shuttle {
       this.hiddenTurfs = newHiddenTurfs.map(turfKey);
     }
     // mob/afterShuttleMove(): the bump shakes the view of everyone aboard, a quarter as much for the buckled
-    const shakeForce = Math.max(this.movementForce.THROW, this.movementForce.KNOCKDOWN);
+    // shake_force = max(THROW, KNOCKDOWN) milliseconds: each point of throw counts as a tenth of a second
+    const shakeForce = Math.max(this.movementForce.THROW * 100, this.movementForce.KNOCKDOWN);
     for (const { thing: m } of moved) if (m instanceof Mob) shakeCamera(m, m.buckledTo ? shakeForce * 0.25 : shakeForce, 1);
     for (const { thing: m } of moved) if (!m.destroyed) this.lateShuttleMove(m, movementDirection);
     log(LogCategory.Shuttle, `${this.name} (${this.id}) moved to ${dockId ? docks.get(dockId)?.name ?? dockId : "transit"} at ${x},${y},${z}`);

@@ -10,7 +10,7 @@ import { Carbon, Human } from "./mobs/human";
 /** SSfire_burning: twenty fire damage every two seconds to whatever is still alight, and fireproof things go out */
 class FireBurningSubsystem extends Subsystem {
   override name = "fire_burning";
-  override wait = 20;
+  override wait = 2000;
   override priority = 40;
   override fire() {
     for (const O of [...Obj.burning].reverse()) {
@@ -30,7 +30,7 @@ class FireBurningSubsystem extends Subsystem {
 /** SSacid: acid_processing() on everything with acid on it, until it runs out */
 class AcidSubsystem extends Subsystem {
   override name = "acid";
-  override wait = 20;
+  override wait = 2000;
   override priority = 40;
   override fire() {
     for (const O of [...Obj.acidProcessing].reverse()) {

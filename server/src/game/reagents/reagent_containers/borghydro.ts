@@ -27,7 +27,7 @@ export class BorgHypo extends ReagentContainer {
   chargeCost = 50;
   chargeTick = 0;
   /** Time it takes for shots to recharge (in seconds) */
-  rechargeTime = 5;
+  rechargeTime = 500;
   /** If the hypospray can go through armor or thick material */
   bypassProtection = 0;
   reagentList: Reagents[] = [];
@@ -159,7 +159,7 @@ export class BorgShaker extends BorgHypo {
   override possibleTransferAmounts = [5, 10, 20];
   /** Lots of reagents all regenerating at once, so the charge cost is lower. They also regenerate faster. */
   override chargeCost = 20;
-  override rechargeTime = 3;
+  override rechargeTime = 300;
   override acceptsReagentUpgrades = false;
 
   /** Can't inject stuff with a shaker, can we? //not with that attitude */

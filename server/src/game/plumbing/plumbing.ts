@@ -19,7 +19,7 @@ export const enum DuctLayer {
 export const DUCT_LAYER_DEFAULT = DuctLayer.Third;
 
 /** SSfluids: SS_TICKER with a wait of 20 ticks, a second at twenty frames a second */
-export const SSfluids = Master.add(new ProcessingSubsystem("Fluids", 10));
+export const SSfluids = Master.add(new ProcessingSubsystem("Fluids", 1000));
 
 /** What a ductnet needs from the ducts it holds (ducts.ts), kept as an interface so the two modules don't import each other */
 export interface DuctLike extends Atom {

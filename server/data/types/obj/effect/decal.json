@@ -56,7 +56,7 @@
  },
  "/obj/effect/decal/cleanable/ash/snappop_phoenix": {
   "vars": {
-   "respawnTime": 300
+   "respawnTime": 30000
   },
   "parent": "/obj/effect/decal/cleanable/ash"
  },

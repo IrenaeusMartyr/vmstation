@@ -88,7 +88,7 @@
    "lefthandFile": "icons/mob/inhands/equipment/banners_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
    "desc": "A banner with Nanotrasen's logo on it.",
-   "slowdown": 2,
+   "slowdown": 200,
    "throwSpeed": 0,
    "throwRange": 1,
    "force": 200,
@@ -348,7 +348,7 @@
    ],
    "trophies": [],
    "charged": true,
-   "chargeTime": 15,
+   "chargeTime": 1500,
    "detonationDamage": 50,
    "backstabBonus": 30,
    "lightOn": false,
@@ -616,7 +616,7 @@
    "actionsTypes": [],
    "itemFlags": 16,
    "spinning": false,
-   "spinCooldown": 250,
+   "spinCooldown": 25000,
    "dashToggled": true
   },
   "parent": "/obj/item/twohanded/required"
@@ -631,7 +631,7 @@
    "wClass": 4,
    "throwRange": 0,
    "primed": false,
-   "detTime": 100,
+   "detTime": 10000,
    "quality": 1,
    "attacher": "UNKNOWN"
   },
@@ -697,7 +697,7 @@
    "reqDefib": true,
    "combat": false,
    "grabGhost": false,
-   "tlimit": 9000
+   "tlimit": 900000
   },
   "parent": "/obj/item/twohanded"
  },

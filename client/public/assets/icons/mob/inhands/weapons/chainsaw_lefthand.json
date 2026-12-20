@@ -13,9 +13,9 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    0.4,
-    0.4,
-    0.4
+    40,
+    40,
+    40
    ]
   },
   "mounted_chainsaw": {

@@ -289,7 +289,7 @@ export class ReagentGrinder extends Machinery {
     this.powerChange();
     if (!this.beaker || this.stat & (NOPOWER | BROKEN)) return;
     this.operateFor(50, false, true);
-    this.addTimer(() => this.mixComplete(), 50);
+    this.addTimer(() => this.mixComplete(), 5000);
   }
 
   mixComplete() {

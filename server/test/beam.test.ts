@@ -18,14 +18,14 @@ test("beams", async () => {
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const a = world.spawn<any>("/obj/item/crowbar", here);
   const b = world.spawn<any>("/obj/item/crowbar", at(3));
-  const bm = beam(a, b, "lightning1", "icons/effects/beam", 50, 10);
+  const bm = beam(a, b, "lightning1", "icons/effects/beam", 5000, 10);
   assert.equal(bm.elements.length, 3, "a segment per tile");
   assert.equal(bm.elements[0].turn, 90, "facing east");
   b.forceMove(at(5));
-  await passTime(4);
+  await passTime(400);
   assert.equal(bm.elements.length, 5, "redrawn when the end moved");
   b.forceMove(world.turfAt(here.x + 20, here.y, here.z) ?? at(5));
-  await passTime(4);
+  await passTime(400);
   if (b.x - a.x >= 10) assert.ok(bm.finished && !bm.elements.length, "snaps when too far");
   bm.end();
 

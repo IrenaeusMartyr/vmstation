@@ -16,7 +16,7 @@
    "righthandFile": "icons/mob/inhands/equipment/banners_righthand.dmi",
    "inspirationAvailable": true,
    "moraleTime": 0,
-   "moraleCooldown": 600
+   "moraleCooldown": 60000
   },
   "parent": "/obj/item"
  },

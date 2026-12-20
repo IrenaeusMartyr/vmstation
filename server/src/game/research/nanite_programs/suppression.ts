@@ -19,7 +19,7 @@ class Sleepy extends NaniteProgram {
     const host = this.host;
     host.toChat("<span class='warning'>You start to feel very sleepy...</span>");
     host.drowsyness += 20;
-    host.addTimer(() => host.sleeping(200), rand(60, 200));
+    host.addTimer(() => host.sleeping(20000), rand(60, 200) * 100);
     return true;
   }
 }
@@ -27,7 +27,7 @@ class Sleepy extends NaniteProgram {
 /** Paralysis */
 class Paralyzing extends NaniteProgram {
   override activeEffect() {
-    this.host.stun(40);
+    this.host.stun(4000);
   }
   override enablePassiveEffect() {
     super.enablePassiveEffect();
@@ -53,7 +53,7 @@ class NeuralShock extends NaniteProgram {
   override trigger() {
     if (!super.trigger()) return false;
     this.host.playSound("sparks", 75, true, -1);
-    this.host.paralyze(80);
+    this.host.paralyze(8000);
     return true;
   }
 }

@@ -21,7 +21,7 @@
    "anchored": false,
    "maxOccupants": 1,
    "maxDrivers": 1,
-   "movedelay": 2,
+   "movedelay": 200,
    "lastmove": 0,
    "keyTypeExact": true,
    "canmove": true,
@@ -258,7 +258,7 @@
  },
  "/obj/vehicle/sealed": {
   "vars": {
-   "enterDelay": 20
+   "enterDelay": 2000
   },
   "parent": "/obj/vehicle"
  },
@@ -269,8 +269,8 @@
    "defaultDriverMove": false,
    "carTraits": 0,
    "engineSound": "sound/vehicles/carrev.ogg",
-   "engineSoundLength": 20,
-   "escapeTime": 60
+   "engineSoundLength": 2000,
+   "escapeTime": 6000
   },
   "parent": "/obj/vehicle/sealed"
  },
@@ -291,9 +291,9 @@
     "fire": 80,
     "acid": 80
    },
-   "enterDelay": 20,
+   "enterDelay": 2000,
    "maxOccupants": 50,
-   "movedelay": 0.6,
+   "movedelay": 60,
    "carTraits": 1,
    "keyType": {
     "$type": "/obj/item/bikehorn"

@@ -12,7 +12,7 @@ import { escapeHtml } from "../../engine/atom";
 
 /** Remember to update if the sprite changes */
 const HOURGLASS_STATES = 7;
-const MINUTE = 600;
+const MINUTE = 60000;
 
 /** /obj/item/hourglass */
 export class Hourglass extends Item {

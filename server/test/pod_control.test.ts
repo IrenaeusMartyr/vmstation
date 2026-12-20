@@ -21,7 +21,7 @@ test("mass driver console", async () => {
   console_.stat = 0;
   console_.allowed = () => true;
   // Its link is made a tick after initialisation
-  await passTime(1);
+  await passTime(100);
   assert.equal(console_.connected, driver, "found its driver");
   const crate = world.spawn<any>("/obj/structure/closet/crate", at(4, 5));
   const user = world.spawn<any>("/mob/living/carbon/human", at(3, 6));
@@ -31,9 +31,9 @@ test("mass driver console", async () => {
   console_.uiAct(user, "act", { tp: 100 });
   assert.equal(console_.time, 120, "capped at two minutes");
   console_.uiAct(user, "act", { alarm: 1 });
-  await passTime(7);
+  await passTime(700);
   assert.equal(door.density, false, "doors open");
-  await passTime(20);
+  await passTime(2000);
   assert.ok(crate.x > 4 || crate.throwing, "launched");
   assert.ok(console_.uiData().html.includes("Firing Sequence"));
 });

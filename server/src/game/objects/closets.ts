@@ -54,7 +54,7 @@ export class Closet extends Structure {
   large = true;
   /** Never solid: you can always pass over it */
   wallMounted: boolean | number = false;
-  breakoutTime = 1200;
+  breakoutTime = 120000;
   messageCooldown = 0;
   canWeldShut = true;
   /** Lies down, so nothing dense can be on top of it when it opens or shuts */
@@ -81,7 +81,7 @@ export class Closet extends Structure {
   override initialize() {
     super.initialize();
     // Placed shut by the map: it takes in whatever the map put on the same tile
-    if (world.mapload && !this.opened) this.addTimer(() => this.takeContents(), 1);
+    if (world.mapload && !this.opened) this.addTimer(() => this.takeContents(), 100);
     this.populateContents();
     if (!this.destroyed) this.updateIcon();
   }
@@ -307,7 +307,7 @@ export class Closet extends Structure {
       if (W.isTool("welder")) {
         if (!W.toolStartCheck(user, 0)) return true;
         user.toChat(`<span class='notice'>You begin cutting ${name} apart...</span>`);
-        if (!(await W.useTool(this, user, 40, 50)) || !this.opened) return true;
+        if (!(await W.useTool(this, user, 4000, 50)) || !this.opened) return true;
         user.visibleMessage(`<span class='notice'>${who} slices apart ${name}.</span>`, `<span class='notice'>You cut ${name} apart with ${tool}.</span>`, "<span class='italics'>You hear welding.</span>");
       } else user.visibleMessage(`<span class='notice'>${who} cut apart ${name}.</span>`, `<span class='notice'>You cut ${name} apart with ${tool}.</span>`);
       this.deconstruct(true);
@@ -316,7 +316,7 @@ export class Closet extends Structure {
     if (W.isTool("welder") && this.canWeldShut) {
       if (!W.toolStartCheck(user, 0)) return true;
       user.toChat(`<span class='notice'>You begin ${this.welded ? "unwelding" : "welding"} ${name}...</span>`);
-      if (!(await W.useTool(this, user, 40, 50)) || this.opened) return true;
+      if (!(await W.useTool(this, user, 4000, 50)) || this.opened) return true;
       this.welded = !this.welded;
       this.afterWeld(this.welded);
       user.visibleMessage(`<span class='notice'>${who} ${this.welded ? "welds shut" : "unwelded"} ${name}.</span>`, `<span class='notice'>You ${this.welded ? "weld" : "unwelded"} ${name} with ${tool}.</span>`, "<span class='italics'>You hear welding.</span>");
@@ -357,9 +357,9 @@ export class Closet extends Structure {
       return true;
     }
     const stoodAt = this.loc;
-    if (await user.doMob(O, 40, { extraChecks: () => this.loc === stoodAt })) {
+    if (await user.doMob(O, 4000, { extraChecks: () => this.loc === stoodAt })) {
       user.visibleMessage(`<span class='notice'>${who} stuffs ${what}`, `<span class='notice'>You stuff ${what}`, "<span class='italics'>You hear a loud metal bang.</span>");
-      if (!O.isType("/mob/living/silicon")) O.paralyze(40);
+      if (!O.isType("/mob/living/silicon")) O.paralyze(4000);
       O.forceMove(T);
       this.close();
     }
@@ -371,7 +371,7 @@ export class Closet extends Structure {
     if (user.stat || !this.loc?.isTurf() || !(user instanceof Living)) return;
     if (!this.locked) return void this.containerResist(user);
     if (this.messageCooldown > world.time) return;
-    this.messageCooldown = world.time + 50;
+    this.messageCooldown = world.time + 5000;
     user.toChat(`<span class='warning'>${e(this.name)}'s door won't budge!</span>`);
   }
   /** container_resist(): straight out if it isn't held shut, and otherwise two minutes of pushing */
@@ -520,7 +520,7 @@ export class InfiniteCloset extends Closet {
   replicatingType: string | null = null;
   stopReplicatingAt = 4;
   /** Set to 0 to disable auto-closing */
-  autoCloseTime = 150;
+  autoCloseTime = 15000;
   override initialize() {
     super.initialize();
     SSobj.processing.add(this);
@@ -549,9 +549,9 @@ registerType("/obj/structure/closet/infinite", InfiniteCloset);
 // ---- cardboardbox.dm ----
 
 /** SNAKE_SPAM_TICKS: how long between cardboard box openings that trigger the '!' */
-const SNAKE_SPAM_TICKS = 600;
+const SNAKE_SPAM_TICKS = 60000;
 /** CONFIG_GET(number/movedelay/walk_delay) */
-const WALK_DELAY = 4;
+const WALK_DELAY = 400;
 
 /** Just a box... that walks about with whoever is inside */
 export class CardboardBox extends Closet {

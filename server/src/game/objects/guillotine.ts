@@ -16,11 +16,11 @@ import { Stack } from "../items/items";
 
 const MAX_SHARP = 10;
 const DECAP_MIN_SHARP = 7;
-const ANIMATION_LENGTH = 9;
+const ANIMATION_LENGTH = 900;
 const HEAD_OFFSET = 16;
 const LAYER_DIFF = 1.2;
-const ACTIVATE_DELAY = 30;
-const WRENCH_DELAY = 10;
+const ACTIVATE_DELAY = 3000;
+const WRENCH_DELAY = 1000;
 type Blade = "raised" | "moving" | "dropped" | "sharpening";
 
 export class Guillotine extends Structure {
@@ -76,7 +76,7 @@ export class Guillotine extends Structure {
           this.blade = "moving";
           this.setState("guillotine_drop");
           // two short so the sound and the cut land with the animation
-          this.addTimer(() => this.dropBlade(user), ANIMATION_LENGTH - 2);
+          this.addTimer(() => this.dropBlade(user), ANIMATION_LENGTH - 200);
         });
       } else this.unbuckleAllMobs();
       return true;
@@ -98,7 +98,7 @@ export class Guillotine extends Structure {
         // the crowd is pleased; bigger crowds clap for longer
         let delay = 0;
         for (const m of world.mobsInView(this, 7)) if (m instanceof Human && m.stat === 0) {
-          const d = delay++ * 0.3;
+          const d = delay++ * 30;
           m.addTimer(() => m.emote("clap"), d);
         }
       } else {
@@ -117,7 +117,7 @@ export class Guillotine extends Structure {
       if (this.blade !== "raised") return user.toChat("<span class='warning'>You need to raise the blade in order to sharpen it!</span>"), true;
       if (this.bladeSharpness >= MAX_SHARP) return user.toChat("<span class='warning'>The blade is sharp enough!</span>"), true;
       this.blade = "sharpening";
-      const ok = await user.doAfter(7, this);
+      const ok = await user.doAfter(700, this);
       this.blade = "raised";
       if (ok) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} sharpens the large blade of the guillotine.</span>`, "<span class='notice'>You sharpen the large blade of the guillotine.</span>");
@@ -136,7 +136,7 @@ export class Guillotine extends Structure {
   private async repairBlade(plasteel: Stack, user: Mob) {
     user.toChat("<span class='notice'>You start repairing the guillotine with the plasteel.</span>");
     if (this.bladeSharpness >= MAX_SHARP) return user.toChat("<span class='notice'>The guillotine is already fully repaired!</span>");
-    if (!(await user.doAfter(100, user))) return user.toChat("<span class='notice'>You stop repairing the guillotine with the plasteel.</span>");
+    if (!(await user.doAfter(10000, user))) return user.toChat("<span class='notice'>You stop repairing the guillotine with the plasteel.</span>");
     this.bladeSharpness = Math.min(MAX_SHARP, this.bladeSharpness + 3);
     plasteel.use(1);
     user.toChat("<span class='notice'>You repair the guillotine with the plasteel.</span>");

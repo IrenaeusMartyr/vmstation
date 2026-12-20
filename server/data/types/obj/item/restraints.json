@@ -1,7 +1,7 @@
 {
  "/obj/item/restraints": {
   "vars": {
-   "breakouttime": 600
+   "breakouttime": 60000
   },
   "parent": "/obj/item"
  },
@@ -25,7 +25,7 @@
    "materials": {
     "/datum/material/iron": 500
    },
-   "breakouttime": 600,
+   "breakouttime": 60000,
    "armor": {
     "melee": 0,
     "bullet": 0,
@@ -62,7 +62,7 @@
     "/datum/material/iron": 150,
     "/datum/material/glass": 75
    },
-   "breakouttime": 300,
+   "breakouttime": 30000,
    "cuffsound": "sound/weapons/cablecuff.ogg"
   },
   "parent": "/obj/item/restraints/handcuffs"
@@ -143,7 +143,7 @@
    "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
    "materials": [],
-   "breakouttime": 450,
+   "breakouttime": 45000,
    "trashtype": {
     "$type": "/obj/item/restraints/handcuffs/cable/zipties/used"
    },
@@ -175,7 +175,7 @@
    "iconState": "cuff",
    "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
-   "breakouttime": 450,
+   "breakouttime": 45000,
    "trashtype": {
     "$type": "/obj/item/restraints/handcuffs/energy/used"
    },
@@ -208,7 +208,7 @@
   "vars": {
    "name": "fake handcuffs",
    "desc": "Fake handcuffs meant for gag purposes.",
-   "breakouttime": 10
+   "breakouttime": 1000
   },
   "parent": "/obj/item/restraints/handcuffs"
  },
@@ -226,8 +226,8 @@
    "flags1": 32,
    "throwforce": 0,
    "wClass": 3,
-   "slowdown": 7,
-   "breakouttime": 300
+   "slowdown": 700,
+   "breakouttime": 30000
   },
   "parent": "/obj/item/restraints"
  },
@@ -249,7 +249,7 @@
    "armed": 1,
    "iconState": "e_snare",
    "trapDamage": 0,
-   "breakouttime": 30,
+   "breakouttime": 3000,
    "itemFlags": 64,
    "flags1": 0
   },
@@ -257,7 +257,7 @@
  },
  "/obj/item/restraints/legcuffs/beartrap/energy/cyborg": {
   "vars": {
-   "breakouttime": 20
+   "breakouttime": 2000
   },
   "parent": "/obj/item/restraints/legcuffs/beartrap/energy"
  },
@@ -277,7 +277,7 @@
    "name": "bola",
    "desc": "A restraining device designed to be thrown at the target. Upon connecting with said target, it will wrap around their legs, making it difficult for them to move quickly.",
    "iconState": "bola",
-   "breakouttime": 35,
+   "breakouttime": 3500,
    "gender": {
     "$raw": "NEUTER"
    },
@@ -290,8 +290,8 @@
    "name": " Nar'Sien bola",
    "desc": "A strong bola, bound with dark magic that allows it to pass harmlessly through Nar'Sien cultists. Throw it to trip and slow your victim.",
    "iconState": "bola_cult",
-   "breakouttime": 60,
-   "knockdown": 20
+   "breakouttime": 6000,
+   "knockdown": 2000
   },
   "parent": "/obj/item/restraints/legcuffs/bola"
  },
@@ -302,7 +302,7 @@
    "iconState": "ebola",
    "hitsound": "sound/weapons/taserhit.ogg",
    "wClass": 2,
-   "breakouttime": 60
+   "breakouttime": 6000
   },
   "parent": "/obj/item/restraints/legcuffs/bola"
  },
@@ -311,7 +311,7 @@
    "name": "gonbola",
    "desc": "Hey, if you have to be hugged in the legs by anything, it might as well be this little guy.",
    "iconState": "gonbola",
-   "breakouttime": 300,
+   "breakouttime": 30000,
    "slowdown": 0
   },
   "parent": "/obj/item/restraints/legcuffs/bola"
@@ -321,8 +321,8 @@
    "name": "reinforced bola",
    "desc": "A strong bola, made with a long steel chain. It looks heavy, enough so that it could trip somebody.",
    "iconState": "bola_r",
-   "breakouttime": 70,
-   "knockdown": 20
+   "breakouttime": 7000,
+   "knockdown": 2000
   },
   "parent": "/obj/item/restraints/legcuffs/bola"
  }

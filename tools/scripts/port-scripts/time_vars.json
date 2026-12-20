@@ -1,0 +1,845 @@
+{
+ "_doc": "The type vars that are times. DM keeps them in deciseconds; the port keeps milliseconds, so dm2types.py and dmm2json.py multiply each of these by 100 (timevars.py). A var counts for a type at or under one of its paths, unless the type is at or under one of its except paths. nested: a list var whose named keys are the times",
+ "vars": {
+  "adaptationCooldown": [
+   "/mob/camera/disease"
+  ],
+  "aimingTime": [
+   "/obj/item/gun/energy/beam_rifle"
+  ],
+  "aimingTimeFireThreshold": [
+   "/obj/item/gun/energy/beam_rifle"
+  ],
+  "aimingTimeIncreaseAngleMultiplier": [
+   "/obj/item/gun/energy/beam_rifle"
+  ],
+  "aimingTimeIncreaseUserMovement": [
+   "/obj/item/gun/energy/beam_rifle"
+  ],
+  "aimingTimeLeft": [
+   "/obj/item/gun/energy/beam_rifle"
+  ],
+  "alarmDelay": [
+   "/obj/machinery/camera"
+  ],
+  "alertDelay": [
+   "/obj/machinery/newscaster"
+  ],
+  "announcementTime": [
+   "/obj/effect/spawner/xeno_egg_delivery"
+  ],
+  "approvalTime": [
+   "/obj/item/station_charter"
+  ],
+  "askDelay": [
+   "/obj/item/mmi/posibrain"
+  ],
+  "atmosBuildSpeed": [
+   "/obj/item/pipe_dispenser"
+  ],
+  "autoCloseTime": [
+   "/obj/structure/closet/infinite"
+  ],
+  "autoplaceMaxTime": [
+   "/mob/camera/blob"
+  ],
+  "baseCooldownAdd": [
+   "/obj/item/slimepotion"
+  ],
+  "baseSpeedAdd": [
+   "/obj/item/slimepotion"
+  ],
+  "beltBuildSpeed": [
+   "/obj/item/pipe_dispenser"
+  ],
+  "boostSpeed": [
+   "/obj/item/flightpack"
+  ],
+  "breakoutTime": [
+   "/obj/machinery/abductor/experiment",
+   "/obj/machinery/atmospherics/components/unary/cryo_cell",
+   "/obj/machinery/dna_scannernew",
+   "/obj/machinery/fat_sucker",
+   "/obj/machinery/gulag_teleporter",
+   "/obj/machinery/implantchair",
+   "/obj/machinery/nanite_chamber",
+   "/obj/machinery/public_nanite_chamber",
+   "/obj/machinery/suit_storage_unit",
+   "/obj/structure/bodycontainer",
+   "/obj/structure/closet"
+  ],
+  "breakouttime": [
+   "/obj/item",
+   "/obj/item/clothing",
+   "/obj/item/restraints/handcuffs",
+   "/obj/item/restraints/legcuffs/beartrap/energy",
+   "/obj/item/restraints/legcuffs/bola",
+   "/obj/item/restraints/legcuffs/bola/cult"
+  ],
+  "burstTime": [
+   "/obj/item/resonator"
+  ],
+  "calibrating": [
+   "/obj/machinery/telecomms/message_server"
+  ],
+  "callHelpCooldownAmt": [
+   "/mob/living/simple_animal/hostile/megafauna/swarmer_swarm_beacon"
+  ],
+  "callTime": [
+   "/obj/docking_port/mobile"
+  ],
+  "chargeDelay": [
+   "/obj/item/borg/lollipop",
+   "/obj/item/gun/energy"
+  ],
+  "chargeTime": [
+   "/obj/item/twohanded/kinetic_crusher"
+  ],
+  "chaseTime": [
+   "/mob/living/simple_animal/hostile/asteroid/goldgrub"
+  ],
+  "chaserCooldown": [
+   "/mob/living/simple_animal/hostile/megafauna/hierophant",
+   "/obj/item/hierophant_club"
+  ],
+  "chaserSpeed": [
+   "/mob/living/simple_animal/hostile/megafauna/hierophant",
+   "/obj/item/hierophant_club"
+  ],
+  "checkDelay": [
+   "/obj/item/gun/medbeam"
+  ],
+  "cleanspeed": [
+   "/obj/item/soap"
+  ],
+  "clickCooldownOverride": [
+   "/obj/item/ammo_casing"
+  ],
+  "clickDelay": [
+   "/obj/item/melee/powerfist"
+  ],
+  "climbStun": [
+   "/obj/structure"
+  ],
+  "climbTime": [
+   "/obj/structure"
+  ],
+  "constructionTime": [
+   "/datum/design"
+  ],
+  "convertTime": [
+   "/obj/effect/clockwork/sigil/submission"
+  ],
+  "cooldown": [
+   "/obj/item/assembly/flash/hypnotic",
+   "/obj/item/camera",
+   "/obj/item/melee/classic_baton",
+   "/obj/item/mining_scanner",
+   "/obj/item/sequence_scanner",
+   "/obj/item/slimecross/consuming",
+   "/obj/item/slimecross/reproductive",
+   "/obj/item/swapper",
+   "/obj/item/t_scanner/adv_mining_scanner",
+   "/obj/item/toy/prize",
+   "/obj/machinery/computer/shuttle/ferry/request",
+   "/obj/machinery/doppler_array",
+   "/obj/machinery/loot_locator",
+   "/obj/machinery/ticket_machine",
+   "/obj/structure/academy_wizard_spawner"
+  ],
+  "cooldownAdd": [
+   "/obj/machinery/anomalous_crystal",
+   "/obj/machinery/anomalous_crystal/emitter",
+   "/obj/machinery/anomalous_crystal/refresher",
+   "/obj/machinery/anomalous_crystal/theme_warp"
+  ],
+  "cooldownDelay": [
+   "/obj/structure/transit_tube/station"
+  ],
+  "cooldownDuration": [
+   "/obj/machinery/manned_turret",
+   "/obj/machinery/transformer"
+  ],
+  "cooldownMax": [
+   "/obj/item/relic"
+  ],
+  "cooldownTime": [
+   "/datum/action/cooldown",
+   "/obj/item/analyzer",
+   "/obj/item/hierophant_club",
+   "/obj/item/toy/eightball",
+   "/obj/item/toy/eightball/haunted",
+   "/obj/item/voodoo",
+   "/obj/machinery/ai_slipper",
+   "/obj/machinery/droneDispenser",
+   "/obj/machinery/droneDispenser/hivebot",
+   "/obj/machinery/droneDispenser/swarmer",
+   "/obj/machinery/droneDispenser/syndrone"
+  ],
+  "cooldowndelay": [
+   "/obj/item/cookiesynth"
+  ],
+  "cooldowntime": [
+   "/mob/living/simple_animal/bot/honkbot",
+   "/obj/item/clothing/suit/space/chronos"
+  ],
+  "cooldowntimehorn": [
+   "/mob/living/simple_animal/bot/honkbot"
+  ],
+  "corruptDelay": [
+   "/obj/structure/destructible/cult/pylon"
+  ],
+  "cprTime": [
+   "/mob/living/carbon"
+  ],
+  "createCooldown": [
+   "/obj/item/lava_staff"
+  ],
+  "createDelay": [
+   "/obj/item/lava_staff"
+  ],
+  "creationTime": [
+   "/obj/item/holosign_creator"
+  ],
+  "cycledelay": [
+   "/obj/machinery/hydroponics"
+  ],
+  "deconSpeed": [
+   "/obj/structure/window"
+  ],
+  "delay": [
+   "/obj/item/ammo_casing",
+   "/obj/item/gun/energy/beam_rifle",
+   "/obj/item/implant/explosive",
+   "/obj/machinery/rnd/server",
+   "/obj/structure/glowshroom"
+  ],
+  "departureDelay": [
+   "/obj/structure/closet/supplypod"
+  ],
+  "deployTime": [
+   "/obj/structure/barricade/security"
+  ],
+  "designateTime": [
+   "/obj/machinery/computer/camera_advanced/shuttle_docker"
+  ],
+  "destroySpeed": [
+   "/obj/item/pipe_dispenser"
+  ],
+  "destructionSleepDuration": [
+   "/obj/mecha"
+  ],
+  "detTime": [
+   "/obj/item/grenade",
+   "/obj/item/grown/bananapeel/bombanana",
+   "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang",
+   "/obj/item/twohanded/required/gibtonite"
+  ],
+  "disposalBuildSpeed": [
+   "/obj/item/pipe_dispenser"
+  ],
+  "dissipateDelay": [
+   "/obj/singularity",
+   "/obj/singularity/energy_ball"
+  ],
+  "dragtime": [
+   "/obj/item/clothing/mask/cigarette"
+  ],
+  "drillDelay": [
+   "/obj/item/mecha_parts/mecha_equipment/drill"
+  ],
+  "duration": [
+   "/obj/effect/mine/pickup/bloodbath",
+   "/obj/effect/mine/pickup/speed",
+   "/obj/effect/temp_visual",
+   "/obj/effect/temp_visual/decoy",
+   "/obj/effect/temp_visual/gib_animation",
+   "/obj/effect/temp_visual/love_heart",
+   "/obj/effect/temp_visual/medical_holosign",
+   "/obj/effect/temp_visual/warp_cube",
+   "/obj/effect/timestop",
+   "/obj/effect/timestop/wizard",
+   "/obj/item/desynchronizer",
+   "/obj/item/dnainjector/timed",
+   "/obj/item/grenade/antigravity"
+  ],
+  "earliestStart": [
+   "/datum/round_event_control"
+  ],
+  "emittercd": [
+   "/mob/living/silicon/pai"
+  ],
+  "emitteroverloadcd": [
+   "/mob/living/silicon/pai"
+  ],
+  "endDuration": [
+   "/datum/weather"
+  ],
+  "engineSoundLength": [
+   "/obj/vehicle/sealed/car"
+  ],
+  "enterDelay": [
+   "/obj/mecha",
+   "/obj/structure/transit_tube",
+   "/obj/vehicle/sealed"
+  ],
+  "equipCooldown": [
+   "/obj/item/mecha_parts/mecha_equipment"
+  ],
+  "equipDelayOther": [
+   "/obj/item",
+   "/obj/item/clothing",
+   "/obj/item/clothing/gloves",
+   "/obj/item/clothing/head/foilhat",
+   "/obj/item/clothing/head/helmet",
+   "/obj/item/clothing/mask",
+   "/obj/item/clothing/mask/breath",
+   "/obj/item/clothing/shoes",
+   "/obj/item/clothing/shoes/magboots"
+  ],
+  "equipDelaySelf": [
+   "/obj/item/clothing"
+  ],
+  "escapeTime": [
+   "/obj/vehicle/sealed/car"
+  ],
+  "exitDelay": [
+   "/obj/mecha",
+   "/obj/structure/transit_tube"
+  ],
+  "extinguishCooldown": [
+   "/obj/item/clothing/suit/space/eva/plasmaman",
+   "/obj/item/clothing/under/plasmaman"
+  ],
+  "fallDuration": [
+   "/obj/structure/closet/supplypod"
+  ],
+  "fastPressureStepIn": [
+   "/obj/mecha/working/ripley"
+  ],
+  "fireDelay": [
+   "/obj/item/gun",
+   "/obj/machinery/power/emitter",
+   "/obj/structure/particle_accelerator/particle_emitter"
+  ],
+  "flashcd": [
+   "/obj/item/assembly/flash/armimplant"
+  ],
+  "generateDelay": [
+   "/obj/item/reagent_containers/spray/chemsprayer/janitor",
+   "/obj/item/reagent_containers/spray/waterflower/cyborg"
+  ],
+  "gibtime": [
+   "/obj/machinery/gibber"
+  ],
+  "growthCooldownHigh": [
+   "/obj/structure/alien/weeds"
+  ],
+  "growthCooldownLow": [
+   "/obj/structure/alien/weeds"
+  ],
+  "harvestTime": [
+   "/obj/structure/flora/ash"
+  ],
+  "healDelay": [
+   "/obj/structure/destructible/cult/pylon"
+  ],
+  "hitDuration": [
+   "/obj/item/projectile/hallucination"
+  ],
+  "hitDurationWall": [
+   "/obj/item/projectile/hallucination"
+  ],
+  "ignitionTime": [
+   "/obj/docking_port/mobile"
+  ],
+  "inertiaMoveDelay": [
+   "/atom/movable"
+  ],
+  "initialFiringTime": [
+   "/obj/structure/legionturret"
+  ],
+  "injectionCooldown": [
+   "/obj/machinery/implantchair"
+  ],
+  "interval": [
+   "/obj/machinery/harvester"
+  ],
+  "knockdown": [
+   "/obj/item/projectile",
+   "/obj/item/projectile/magic/spell/juggernaut",
+   "/obj/item/restraints/legcuffs/bola",
+   "/obj/item/restraints/legcuffs/bola/cult"
+  ],
+  "landingDelay": [
+   "/obj/structure/closet/supplypod",
+   "/obj/structure/closet/supplypod/bluespacepod"
+  ],
+  "lastTime": [
+   "/obj/structure/chair/e_chair"
+  ],
+  "lastUse": [
+   "/obj/item/extinguisher"
+  ],
+  "lifespan": [
+   "/obj/effect/anomaly",
+   "/obj/item/implant/tracking/c38"
+  ],
+  "lifespanPostmortem": [
+   "/obj/item/implant/tracking"
+  ],
+  "lifetime": [
+   "/obj/effect/clockwork/spatial_gateway",
+   "/obj/effect/meteor"
+  ],
+  "livingTransformationTime": [
+   "/obj/item/organ/zombie_infection"
+  ],
+  "lockedStripDelay": [
+   "/obj/item/clothing/suit/space/hardsuit/flightsuit"
+  ],
+  "losePatienceTimeout": [
+   "/mob/living/simple_animal/hostile"
+  ],
+  "manualplaceMinTime": [
+   "/mob/camera/blob"
+  ],
+  "maxDuration": [
+   "/obj/item/desynchronizer"
+  ],
+  "maximumFireDelay": [
+   "/obj/machinery/power/emitter"
+  ],
+  "meleeCooldown": [
+   "/obj/mecha"
+  ],
+  "midLength": [
+   "/datum/looping_sound"
+  ],
+  "minimumFireDelay": [
+   "/obj/machinery/power/emitter"
+  ],
+  "minimumTimeBetweenWarnings": [
+   "/obj/machinery/computer/bank_machine"
+  ],
+  "mopspeed": [
+   "/obj/item/mop"
+  ],
+  "moraleCooldown": [
+   "/obj/item/banner"
+  ],
+  "moveDelay": [
+   "/mob/camera/disease"
+  ],
+  "moveToDelay": [
+   "/mob/living/simple_animal/hostile"
+  ],
+  "movedelay": [
+   "/obj/vehicle",
+   "/obj/vehicle/sealed/car/clowncar"
+  ],
+  "movespeed": [
+   "/obj/effect/dummy/phased_mob/spell_jaunt"
+  ],
+  "openingDelay": [
+   "/obj/structure/closet/supplypod"
+  ],
+  "overheatTime": [
+   "/obj/item/gun/energy/kinetic_accelerator"
+  ],
+  "paintSpeed": [
+   "/obj/item/pipe_dispenser"
+  ],
+  "paralyze": [
+   "/obj/item/projectile",
+   "/obj/item/projectile/magic/spell/magic_missile"
+  ],
+  "parrotSpeed": [
+   "/mob/living/simple_animal/parrot"
+  ],
+  "phaseTimeLength": [
+   "/obj/effect/chronos_cam"
+  ],
+  "plumbingBuildSpeed": [
+   "/obj/item/pipe_dispenser"
+  ],
+  "pointRegenDelay": [
+   "/mob/living/simple_animal/hostile/boss"
+  ],
+  "pounceCooldownTime": [
+   "/mob/living/carbon/alien/humanoid"
+  ],
+  "prearrivalTime": [
+   "/obj/docking_port/mobile"
+  ],
+  "productionTime": [
+   "/obj/machinery/droneDispenser"
+  ],
+  "projectileDelay": [
+   "/obj/item/mecha_parts/mecha_equipment/weapon"
+  ],
+  "pumpDelay": [
+   "/obj/item/organ/heart/cursed"
+  ],
+  "rackDelay": [
+   "/obj/item/gun/ballistic"
+  ],
+  "rangedCooldownTime": [
+   "/mob/living/simple_animal/hostile"
+  ],
+  "rapidFireDelay": [
+   "/mob/living/simple_animal/hostile"
+  ],
+  "reactivearmorCooldownDuration": [
+   "/obj/item/clothing/suit/armor/reactive"
+  ],
+  "rechargeCooldown": [
+   "/obj/item/clothing/glasses/judicial_visor"
+  ],
+  "rechargeDelay": [
+   "/obj/item/clothing/suit/space/hardsuit/shielded"
+  ],
+  "rechargeTime": [
+   "/obj/docking_port/mobile",
+   "/obj/item/reagent_containers/borghypo",
+   "/obj/item/reagent_containers/borghypo/borgshaker",
+   "/obj/item/toy/talking",
+   "/obj/item/toy/talking/codex_gigas"
+  ],
+  "rechargingRate": [
+   "/obj/item/clothing/shoes/bhop"
+  ],
+  "recordInterval": [
+   "/obj/machinery/computer/monitor"
+  ],
+  "refreshInterval": [
+   "/obj/item/camera_bug"
+  ],
+  "regrowthTimeHigh": [
+   "/obj/structure/flora/ash"
+  ],
+  "regrowthTimeLow": [
+   "/obj/structure/flora/ash"
+  ],
+  "removeSpeed": [
+   "/obj/structure/marker_beacon"
+  ],
+  "replenishCooldown": [
+   "/obj/machinery/implantchair"
+  ],
+  "resetCooldown": [
+   "/obj/item/lava_staff"
+  ],
+  "resetTime": [
+   "/obj/machinery/rnd/experimentor"
+  ],
+  "respawnCooldown": [
+   "/obj/machinery/capture_the_flag"
+  ],
+  "respawnTime": [
+   "/obj/effect/decal/cleanable/ash/snappop_phoenix",
+   "/obj/item/phylactery",
+   "/obj/structure/life_candle"
+  ],
+  "reviveTime": [
+   "/obj/structure/cloth_pile"
+  ],
+  "reviveTimeMax": [
+   "/obj/item/organ/zombie_infection"
+  ],
+  "reviveTimeMin": [
+   "/obj/item/organ/zombie_infection"
+  ],
+  "sDelay": [
+   "/obj/item/clothing/suit/space/space_ninja"
+  ],
+  "scopedSlow": [
+   "/obj/item/gun/energy/beam_rifle"
+  ],
+  "scribeDelay": [
+   "/obj/effect/rune"
+  ],
+  "searchObjectsRegainTime": [
+   "/mob/living/simple_animal/hostile"
+  ],
+  "selfDelay": [
+   "/obj/item/reagent_containers/medigel",
+   "/obj/item/reagent_containers/pill/patch",
+   "/obj/item/stack/medical"
+  ],
+  "shakeTime": [
+   "/obj/item/toy/eightball",
+   "/obj/item/toy/eightball/haunted"
+  ],
+  "shotDelay": [
+   "/mob/living/simple_animal/bot/ed209",
+   "/obj/machinery/porta_turret",
+   "/obj/structure/legionturret"
+  ],
+  "slicingDuration": [
+   "/turf/closed/wall"
+  ],
+  "sloganDelay": [
+   "/obj/machinery/vending"
+  ],
+  "slowPressureStepIn": [
+   "/obj/mecha/working/ripley"
+  ],
+  "slowdown": [
+   "/obj/item",
+   "/obj/item/bodypart/head",
+   "/obj/item/chrono_eraser",
+   "/obj/item/clothing",
+   "/obj/item/clothing/head/helmet",
+   "/obj/item/clothing/head/helmet/space/chronos",
+   "/obj/item/clothing/shoes",
+   "/obj/item/clothing/shoes/clown_shoes",
+   "/obj/item/clothing/suit/hooded/cultrobes/berserker",
+   "/obj/item/clothing/suit/space/fragile",
+   "/obj/item/clothing/suit/space/hardsuit",
+   "/obj/item/clothing/suit/space/hardsuit/ancient",
+   "/obj/item/clothing/suit/space/space_ninja",
+   "/obj/item/gun/ballistic/minigun",
+   "/obj/item/reagent_containers/chemtank",
+   "/obj/item/storage",
+   "/obj/item/twohanded/ctf",
+   "/obj/item/watertank",
+   "/turf/open",
+   "/turf/open/floor",
+   "/turf/open/floor/grass/snow",
+   "/turf/open/floor/holofloor",
+   "/turf/open/floor/noslip",
+   "/turf/open/floor/plating/ashplanet",
+   "/turf/open/floor/plating/ashplanet/wateryrock",
+   "/turf/open/floor/plating/asteroid/snow",
+   "/turf/open/floor/plating/ice",
+   "/turf/open/lava",
+   "/turf/open/lava/plasma"
+  ],
+  "slowdownActive": [
+   "/obj/item/clothing/shoes/magboots"
+  ],
+  "slowdownGround": [
+   "/obj/item/flightpack"
+  ],
+  "smashcooldown": [
+   "/obj/mecha"
+  ],
+  "smokeCooldown": [
+   "/obj/mecha"
+  ],
+  "spawnTime": [
+   "/obj/structure/spawner"
+  ],
+  "speed": [
+   "/mob/living/simple_animal",
+   "/obj/effect/accelerated_particle",
+   "/obj/effect/step_trigger/thrower",
+   "/obj/effect/temp_visual/hierophant/chaser",
+   "/obj/item/projectile",
+   "/obj/item/projectile/magic/spell/juggernaut",
+   "/obj/item/projectile/magic/spell/magic_missile"
+  ],
+  "spinCooldown": [
+   "/obj/item/twohanded/required/cult_bastard"
+  ],
+  "spinDelay": [
+   "/obj/item/gun/ballistic/revolver"
+  ],
+  "sporeCooldown": [
+   "/obj/structure/blob/factory"
+  ],
+  "staffwait": [
+   "/obj/item/godstaff"
+  ],
+  "startLength": [
+   "/datum/looping_sound"
+  ],
+  "stealthcooldown": [
+   "/mob/living/simple_animal/hostile/guardian/assassin"
+  ],
+  "stepIn": [
+   "/obj/mecha"
+  ],
+  "stripDelay": [
+   "/obj/item",
+   "/obj/item/clothing",
+   "/obj/item/clothing/gloves",
+   "/obj/item/clothing/gloves/space_ninja",
+   "/obj/item/clothing/head/helmet",
+   "/obj/item/clothing/head/helmet/space/hardsuit",
+   "/obj/item/clothing/head/helmet/space/hardsuit/deathsquad",
+   "/obj/item/clothing/head/helmet/space/hardsuit/ert",
+   "/obj/item/clothing/head/helmet/space/plasmaman",
+   "/obj/item/clothing/head/soft",
+   "/obj/item/clothing/mask",
+   "/obj/item/clothing/shoes",
+   "/obj/item/clothing/shoes/clown_shoes",
+   "/obj/item/clothing/shoes/clown_shoes/banana_shoes",
+   "/obj/item/clothing/shoes/magboots",
+   "/obj/item/clothing/suit/space/fragile",
+   "/obj/item/clothing/suit/space/hardsuit",
+   "/obj/item/clothing/suit/space/hardsuit/flightsuit",
+   "/obj/item/clothing/suit/space/hardsuit/shielded",
+   "/obj/item/clothing/suit/space/space_ninja",
+   "/obj/item/clothing/under",
+   "/obj/item/clothing/under/plasmaman"
+  ],
+  "stunCapAmount": [
+   "/obj/item/organ/cyberimp/brain/anti_stun"
+  ],
+  "stunTime": [
+   "/obj/effect/mine/stun",
+   "/obj/structure/trap/stun",
+   "/obj/structure/trap/stun/hunter"
+  ],
+  "stunTimeCarbon": [
+   "/obj/item/melee/classic_baton"
+  ],
+  "stunTimeSilicon": [
+   "/obj/item/melee/classic_baton"
+  ],
+  "stunforce": [
+   "/obj/item/melee/baton"
+  ],
+  "succInt": [
+   "/obj/item/reagent_containers/food/snacks/lollipop"
+  ],
+  "swarmerSpawnCooldownAmt": [
+   "/mob/living/simple_animal/hostile/megafauna/swarmer_swarm_beacon"
+  ],
+  "telegraphDuration": [
+   "/datum/weather"
+  ],
+  "teleportCooldown": [
+   "/obj/machinery/quantumpad"
+  ],
+  "teleportSpeed": [
+   "/obj/machinery/launchpad",
+   "/obj/machinery/quantumpad"
+  ],
+  "time": [
+   "/datum/crafting_recipe",
+   "/datum/food_processor_process",
+   "/datum/surgery_step",
+   "/obj/item/hourglass"
+  ],
+  "timeBetweenTriggers": [
+   "/obj/structure/trap",
+   "/obj/structure/trap/ward"
+  ],
+  "timeBetweenUses": [
+   "/obj/structure/healingfountain"
+  ],
+  "timePerSyringe": [
+   "/obj/item/gun/chem"
+  ],
+  "timeToScrewdrive": [
+   "/obj/machinery/computer",
+   "/obj/machinery/computer/upload"
+  ],
+  "timeleft": [
+   "/obj/effect/forcefield"
+  ],
+  "timeout": [
+   "/datum/mood_event",
+   "/obj/screen/alert"
+  ],
+  "timer": [
+   "/obj/item/hot_potato"
+  ],
+  "tlimit": [
+   "/obj/item/twohanded/shockpaddles"
+  ],
+  "toggleCooldown": [
+   "/obj/item/clothing/head/helmet"
+  ],
+  "toolSpeed": [
+   "/obj/item/soapstone"
+  ],
+  "trackDelay": [
+   "/obj/item/multitool/ai_detect"
+  ],
+  "trailLifespan": [
+   "/obj/item/projectile/magic/spell/magic_missile"
+  ],
+  "transitBuildSpeed": [
+   "/obj/item/pipe_dispenser"
+  ],
+  "triggerDelay": [
+   "/obj/item/pressure_plate"
+  ],
+  "unstickTime": [
+   "/obj/item/clothing/mask/fakemoustache/sticky"
+  ],
+  "warmupTime": [
+   "/obj/machinery/computer/piratepad_control"
+  ],
+  "weatherDuration": [
+   "/datum/weather"
+  ],
+  "weatherDurationLower": [
+   "/datum/weather"
+  ],
+  "weatherDurationUpper": [
+   "/datum/weather"
+  ],
+  "zapCooldown": [
+   "/obj/machinery/power/tesla_coil"
+  ],
+  "arenaCooldown": [
+   "/mob/living/simple_animal/hostile/megafauna/hierophant"
+  ],
+  "channelTime": [
+   "/datum/clockwork_scripture"
+  ],
+  "chantInterval": [
+   "/datum/clockwork_scripture"
+  ],
+  "cooldownHigh": [
+   "/obj/item/organ/heart/gland"
+  ],
+  "cooldownLow": [
+   "/obj/item/organ/heart/gland"
+  ],
+  "dashCooldown": [
+   "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner"
+  ],
+  "eggCooldown": [
+   "/mob/living/simple_animal/hostile/alien"
+  ],
+  "enrageTime": [
+   "/mob/living/simple_animal/hostile/megafauna/bubblegum"
+  ],
+  "majorAttackCooldown": [
+   "/mob/living/simple_animal/hostile/megafauna/hierophant"
+  ],
+  "mindControlDuration": [
+   "/obj/item/organ/heart/gland"
+  ],
+  "plantCooldown": [
+   "/mob/living/simple_animal/hostile/alien"
+  ],
+  "timeoutTime": [
+   "/datum/clockwork_scripture"
+  ],
+  "wingTime": [
+   "/datum/emote/living/flap"
+  ]
+ },
+ "except": {
+  "detTime": [
+   "/obj/item/grenade/c4"
+  ]
+ },
+ "nested": {
+  "movementForce": {
+   "paths": [
+    "/obj/docking_port/mobile"
+   ],
+   "keys": [
+    "KNOCKDOWN"
+   ]
+  }
+ }
+}

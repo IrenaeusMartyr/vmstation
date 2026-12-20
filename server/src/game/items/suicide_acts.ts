@@ -37,7 +37,7 @@ const suicideMessage = (user: Mob, msg: string, selfMsg?: string) => user.visibl
 const desecration = () => pick(["sound/misc/desceration-01.ogg", "sound/misc/desceration-02.ogg", "sound/misc/desceration-01.ogg"]);
 
 /** sleep() inside a suicide_act */
-const wait = (user: Mob, ds: number) => new Promise<void>((r) => user.addTimer(r, ds));
+const wait = (user: Mob, ms: number) => new Promise<void>((r) => user.addTimer(r, ms));
 
 /** A message and a damage type, nothing more */
 function simple(path: string, damage: SuicideDamage, message: (user: Mob, I: Item) => string, sound?: string | ((I: Item) => string | null)) {
@@ -384,7 +384,7 @@ registerSuicideAct("/obj/item/twohanded/dualsaber", async (I, user) => {
       user.step(pick(ALL_DIRS));
       user.emote("spin");
       if (i === 3 && myhead) myhead.dropLimb();
-      await wait(user, 3);
+      await wait(user, 300);
     }
   } else suicideMessage(user, `${e(user.name)} begins beating ${pThem(user)}self to death with ${theName(e(I.name))}'s handle! It probably would've been cooler if ${pThey(user)} turned it on first!`);
   return Brute;
@@ -409,7 +409,7 @@ registerSuicideAct("/obj/item/hierophant_club", (I, user) => {
 for (const [path, verb] of [["/obj/item/pickaxe", `begins digging into %their chest`], ["/obj/item/shovel", "begins digging their own grave"]] as const) {
   registerSuicideAct(path, async (I, user) => {
     suicideMessage(user, `${e(user.name)} ${verb.replace("%their", pTheir(user))}!  ${trying(user)}`);
-    if (await I.useTool(user, user, 30, 50)) return Brute;
+    if (await I.useTool(user, user, 3000, 50)) return Brute;
     suicideMessage(user, `${e(user.name)} couldn't do it!`);
     return Shame;
   });
@@ -417,7 +417,7 @@ for (const [path, verb] of [["/obj/item/pickaxe", `begins digging into %their ch
 registerSuicideAct("/obj/item/reagent_containers/spray/cleaner", async (I, user) => {
   const S = I as Spray;
   suicideMessage(user, `${e(user.name)} is putting the nozzle of ${theName(e(I.name))} in ${pTheir(user)} mouth.  ${trying(user)}`);
-  if (await user.doMob(user, 30)) {
+  if (await user.doMob(user, 3000)) {
     // Not empty
     if (S.reagents.total >= S.amountPerTransferFromThis) {
       suicideMessage(user, `${e(user.name)} pulls the trigger!`);
@@ -465,10 +465,10 @@ registerSuicideAct("/obj/item/airlock_painter", (I, user) => {
 registerSuicideAct("/obj/item/wrench/medical", async (I, user) => {
   suicideMessage(user, `${e(user.name)} is praying to the medical wrench to take ${pTheir(user)} soul. ${trying(user)}`);
   // The stun stops them wandering off
-  if (user instanceof Living) user.stun(100, true);
+  if (user instanceof Living) user.stun(10000, true);
   I.loc?.playSound("sound/effects/pray.ogg", 50, true, -1);
   // Let the sound finish playing
-  await wait(user, 20);
+  await wait(user, 2000);
   if (user.destroyed) return SuicideDamage.None;
   for (const W of [...user.contents]) if (W.isType("/obj/item") && !W.isType("/obj/item/organ") && !W.isType("/obj/item/bodypart")) user.dropItem(W as Item);
   const W = world.spawn<Item>("/obj/item/wrench/medical", I.loc);
@@ -483,7 +483,7 @@ registerSuicideAct("/obj/item/pipe/directional", async (I, user) => {
     for (let i = 1; i <= 20; i++) {
       user.vomit(0, true, false, 4, false);
       if (prob(20)) user.spewOrgan();
-      await wait(user, 5);
+      await wait(user, 500);
     }
     user.bloodVolume = 0;
   }
@@ -504,8 +504,8 @@ registerSuicideAct("/obj/item/stack/packageWrap", (I, user) => {
 registerSuicideAct("/obj/item/storage/backpack/holding", async (I, user) => {
   suicideMessage(user, `${e(user.name)} is jumping into ${e(I.name)}! It looks like ${pTheyre(user)} trying to commit suicide.`);
   user.dropItem(I);
-  if (user instanceof Living) user.stun(100, true);
-  await wait(user, 20);
+  if (user instanceof Living) user.stun(10000, true);
+  await wait(user, 2000);
   I.playSound("rustle", 50, true, -5);
   user.qdel();
   return SuicideDamage.None;
@@ -516,14 +516,14 @@ registerSuicideAct("/obj/item/clothing/head/fedora", async (I, user) => {
   if (user instanceof Human && user.gender === "female") return SuicideDamage.None;
   suicideMessage(user, `${e(user.name)} is donning ${e(I.name)}! It looks like ${pTheyre(user)} trying to be nice to girls.`);
   user.say("M'lady.");
-  await wait(user, 10);
+  await wait(user, 1000);
   if (user instanceof Human) user.facialHairStyle = "Neckbeard";
   return Brute;
 });
 registerSuicideAct("/obj/item/clothing/head/chefhat", async (I, user) => {
   suicideMessage(user, `${e(user.name)} is donning ${e(I.name)}! It looks like ${pTheyre(user)} trying to become a chef.`);
   user.say("Bork Bork Bork!");
-  await wait(user, 20);
+  await wait(user, 2000);
   suicideMessage(user, `${e(user.name)} climbs into an imaginary oven!`);
   user.say("BOOORK!");
   user.playSound("sound/machines/ding.ogg", 50, true);
@@ -545,7 +545,7 @@ registerSuicideAct("/obj/item/clothing/shoes", async (I, user) => {
   // The miscellaneous kick in the head, kept as the other half
   suicideMessage(user, `${e(user.name)} is bashing ${pTheir(user)} own head in with ${e(I.name)}! Ain't that a kick in the head?`);
   for (let i = 0; i < 3; i++) {
-    await wait(user, 3);
+    await wait(user, 300);
     user.playSound("sound/weapons/genhit2.ogg", 50, true);
   }
   return Brute;
@@ -563,21 +563,21 @@ registerSuicideAct("/obj/item/seeds/watermelon", (I, user) => {
 registerSuicideAct("/obj/item/reagent_containers/food/snacks/grown/banana", async (I, user) => {
   suicideMessage(user, `${e(user.name)} is aiming ${e(I.name)} at ${pThem(user)}self! ${trying(user)}`);
   I.loc?.playSound("sound/items/bikehorn.ogg", 50, true, -1);
-  await wait(user, 25);
+  await wait(user, 2500);
   if (user.destroyed) return Oxy;
   user.say("BANG!");
-  await wait(user, 25);
+  await wait(user, 2500);
   if (user.destroyed) return Oxy;
   user.visibleMessage(`<B>${e(user.name)}</B> laughs so hard they begin to suffocate!`);
   return Oxy;
 });
 registerSuicideAct("/obj/item/paperplane", async (I, user) => {
   const eyes = user instanceof Carbon ? getOrgan(user, "eye_sight") : null;
-  if (user instanceof Living) user.stun(200);
+  if (user instanceof Living) user.stun(20000);
   suicideMessage(user, `${e(user.name)} jams ${e(I.name)} in ${pTheir(user)} nose. ${trying(user)}`);
   if (user instanceof Living) user.adjustBlurriness(6);
   eyes?.applyDamage(rand(6, 8));
-  await wait(user, 10);
+  await wait(user, 1000);
   return Brute;
 });
 registerSuicideAct("/obj/item/book/manual/wiki/toxins", async (I, user) => {
@@ -586,7 +586,7 @@ registerSuicideAct("/obj/item/book/manual/wiki/toxins", async (I, user) => {
   if (!user.destroyed && user instanceof Human) {
     const H = user;
     H.emote("spin");
-    await wait(H, 20);
+    await wait(H, 2000);
     const T = H.getTurf();
     for (const W of [...H.contents]) {
       if (!W.isType("/obj/item") || W.isType("/obj/item/organ") || W.isType("/obj/item/bodypart")) continue;
@@ -597,7 +597,7 @@ registerSuicideAct("/obj/item/book/manual/wiki/toxins", async (I, user) => {
     H.traits.add(Trait.Disfigured, "generic");
     H.bleedRate = 5;
     H.gibAnimation();
-    await wait(H, 3);
+    await wait(H, 300);
     // To make the body super-bloody
     H.adjustBruteLoss(1000);
     H.spawnGibs();

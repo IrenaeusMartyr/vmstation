@@ -46,7 +46,7 @@ export class Gorilla extends HostileAnimal {
     if (!r || !(t instanceof Living)) return r;
     if (prob(80)) t.throwAt(edgeTarget(t, this.dir), rand(1, 2), 7, this);
     else {
-      t.paralyze(20);
+      t.paralyze(2000);
       this.visibleMessage(`<span class='danger'>${e(this.name)} knocks ${e(t.name)} down!</span>`);
     }
     return r;
@@ -101,7 +101,7 @@ export class Gorilla extends HostileAnimal {
     if (this.stat !== Stat.Dead) {
       this.iconState = standing ? "standing" : "crawling";
       // Gorillas are slow when standing up
-      this.speed = standing ? 3 : 1;
+      this.speed = standing ? 300 : 100;
     }
     super.updateInhands();
   }

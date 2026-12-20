@@ -8,8 +8,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    3.0
+    100,
+    300
    ]
   },
   "advtaserstun1": {
@@ -37,8 +37,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    3.0
+    100,
+    300
    ]
   },
   "advtaserdisable1": {
@@ -91,8 +91,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "ionrifle1": {
@@ -145,8 +145,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "energykill1": {
@@ -194,8 +194,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "energystun4": {
@@ -223,8 +223,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "kineticgun": {
@@ -242,8 +242,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "energytackill1": {
@@ -291,8 +291,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "energytacstun4": {
@@ -320,8 +320,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "wormhole_projector2": {
@@ -334,8 +334,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    3.0
+    100,
+    300
    ]
   },
   "taser1": {
@@ -423,8 +423,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pulseDESTROY1": {
@@ -452,8 +452,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pulsestun1": {
@@ -481,8 +481,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pulsekill1": {
@@ -510,8 +510,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pulse_carbineDESTROY1": {
@@ -539,8 +539,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pulse_carbinestun1": {
@@ -568,8 +568,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "pulse_carbinekill1": {
@@ -597,8 +597,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "ioncarbine1": {
@@ -726,8 +726,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    3.0
+    100,
+    300
    ]
   },
   "armcannonstun1": {
@@ -755,8 +755,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    1.0,
-    3.0
+    100,
+    300
    ]
   },
   "armcannondisable1": {
@@ -804,8 +804,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "xray1": {
@@ -858,9 +858,9 @@
    "dirs": 4,
    "frames": 3,
    "delay": [
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100
    ]
   },
   "rocketlauncher": {
@@ -903,8 +903,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "protolaserkill0": {
@@ -912,8 +912,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    1.0
+    300,
+    100
    ]
   },
   "protolaserkill1": {
@@ -971,8 +971,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    3.0,
-    3.0
+    300,
+    300
    ]
   },
   "disabler1": {

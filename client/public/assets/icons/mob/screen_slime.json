@@ -48,8 +48,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    5.0,
-    5.0
+    500,
+    500
    ]
   },
   "slime_health6": {
@@ -57,8 +57,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    5.0,
-    5.0
+    500,
+    500
    ]
   },
   "slime_health7": {

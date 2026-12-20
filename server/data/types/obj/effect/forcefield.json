@@ -8,7 +8,7 @@
    "opacity": 0,
    "density": true,
    "CanAtmosPass": -2,
-   "timeleft": 300
+   "timeleft": 30000
   },
   "parent": "/obj/effect"
  },
@@ -34,7 +34,7 @@
    "icon": "icons/effects/cult_effects.dmi",
    "iconState": "cultshield",
    "CanAtmosPass": 0,
-   "timeleft": 200
+   "timeleft": 20000
   },
   "parent": "/obj/effect/forcefield"
  },
@@ -60,7 +60,7 @@
   "vars": {
    "name": "invisible blockade",
    "desc": "You're gonna be here awhile.",
-   "timeleft": 600
+   "timeleft": 60000
   },
   "parent": "/obj/effect/forcefield/mime"
  },
@@ -72,7 +72,7 @@
    "iconState": "slimebarrier_thick",
    "CanAtmosPass": 0,
    "opacity": true,
-   "timeleft": 100
+   "timeleft": 10000
   },
   "parent": "/obj/effect/forcefield"
  },

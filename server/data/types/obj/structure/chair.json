@@ -108,7 +108,7 @@
    "desc": "Looks absolutely SHOCKING!",
    "iconState": "echair0",
    "part": null,
-   "lastTime": 1,
+   "lastTime": 100,
    "itemChair": null
   },
   "parent": "/obj/structure/chair"

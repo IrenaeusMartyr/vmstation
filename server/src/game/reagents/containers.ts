@@ -41,7 +41,7 @@ export { Medigel } from "./reagent_containers/medigel";
 export const GROSS = 1024; // foodtype flags from the original
 const BREAKFAST = 8192;
 /** STOP_SERVING_BREAKFAST: breakfast only counts in the first 15 minutes of the round */
-const STOP_SERVING_BREAKFAST = 15 * 600;
+const STOP_SERVING_BREAKFAST = 15 * 60_000;
 
 function logChem(user: Mob, target: Atom, what: string, r: Reagents) {
   log(LogCategory.Attack, `${user.userkey}/${user.name} ${what} ${(target as Mob).userkey ?? ""}/${target.name}: ${r.list.map((e) => `${reagentName(e.type)} ${e.volume.toFixed(1)}u`).join(", ")}`);
@@ -68,7 +68,7 @@ export class Food extends ReagentContainer {
 
   /** food/checkLiked(): species (and quirk) food likes, with disgust and a mood */
   checkLiked(fraction: number, M: Mob) {
-    if (this.lastCheckTime + 50 >= world.time) return;
+    if (this.lastCheckTime + 5000 >= world.time) return;
     if (!(M instanceof Human)) return;
     const H = M;
     const ft = this.foodtype;
@@ -103,7 +103,7 @@ const IS_SHARP_ACCURATE = 2;
 const WEIGHT_CLASS_SMALL = 2;
 const NUTRITION_LEVEL_STARVING = 150;
 /** CLICK_CD_MELEE */
-const CLICK_CD_MELEE = 8;
+const CLICK_CD_MELEE = 800;
 
 /** A mob's nutrition, satiety and overeating (mob vars in the original; only humans keep them here) */
 type Eater = Carbon & { nutrition?: number; satiety?: number; overeatduration?: number };
@@ -489,7 +489,7 @@ export class Drink extends Food {
       if (user.isType("/mob/living/silicon/robot")) {
         (user as Mob & { cell?: { use(n: number): unknown } | null }).cell?.use(30);
         const holder = this.reagents;
-        if (refill) this.addTimer(() => holder.add(refill, trans), 600);
+        if (refill) this.addTimer(() => holder.add(refill, trans), 60000);
       }
     } else if (target.isDrainable()) {
       // A dispenser. Transfer FROM it TO us

@@ -52,6 +52,6 @@ test("soundbang and flash", async () => {
   const e = world.spawn<any>("/mob/living/carbon/human", at(9, 9));
   const fb = world.spawn<any>("/obj/item/grenade/flashbang", at(9, 9));
   fb.detonate();
-  assert.ok(e.paralyzedUntil > world.time + 150, "flattened");
+  assert.ok(e.paralyzedUntil > world.time + 15000, "flattened");
   assert.ok(ears(e).damage > 0, "ears hurt");
 });

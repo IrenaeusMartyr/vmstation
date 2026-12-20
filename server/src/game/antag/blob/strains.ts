@@ -245,7 +245,7 @@ class ZombifyingPodsReagent extends BlobReagent {
 
 /** turf/open/MakeSlippery(TURF_WET_LUBE, min_wet_time = 10 SECONDS, wet_time_to_add = 5 SECONDS) */
 function lubeTile(T: OpenTurf) {
-  T.makeSlippery(TurfWet.Lube, 100, 50);
+  T.makeSlippery(TurfWet.Lube, 10000, 5000);
 }
 
 // What the blob reagents do inside the body (on_mob_life and on_mob_end_metabolize)
@@ -343,7 +343,7 @@ export abstract class BlobStrain {
   /** core_process(): a second's worth of points and the core's regeneration */
   coreProcess() {
     if (this.resourceDelay <= world.time) {
-      this.resourceDelay = world.time + 10;
+      this.resourceDelay = world.time + 1000;
       this.overmind.addPoints(this.pointRate);
     }
     const core = this.overmind.blobCore;

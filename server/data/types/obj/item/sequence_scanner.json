@@ -20,7 +20,7 @@
    },
    "discovered": [],
    "ready": true,
-   "cooldown": 200
+   "cooldown": 20000
   },
   "parent": "/obj/item"
  }

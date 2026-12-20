@@ -111,7 +111,7 @@ export class MegaArachnidSnare extends Projectile {
 
 // ---- the leaper ----
 /** PLAYER_HOP_DELAY */
-const PLAYER_HOP_DELAY = 25;
+const PLAYER_HOP_DELAY = 2500;
 
 /**
  * Huge, carnivorous toads that spit an immobilizing toxin at its victims before leaping onto them.
@@ -218,7 +218,7 @@ export class Leaper extends JungleMob {
     const T = this.target;
     if (T && this.aiStatus === AIStatus.On && this.projectileReady && !this.userkey) {
       this.faceAtom(T);
-      this.addTimer(() => this.openFire(T), 5);
+      this.addTimer(() => this.openFire(T), 500);
     }
   }
 
@@ -228,7 +228,7 @@ export class Leaper extends JungleMob {
     this.hopping = true;
     this.notransform = true;
     world.spawn("/obj/effect/temp_visual/leaper_crush", newTurf);
-    this.addTimer(() => this.bellyFlopHop(newTurf), 30);
+    this.addTimer(() => this.bellyFlopHop(newTurf), 3000);
   }
 
   /** BellyFlopHop() */
@@ -324,7 +324,7 @@ export class LeaperBubble extends Structure {
   override initialize() {
     super.initialize();
     this.float(true);
-    this.addTimer(() => this.destroyed || this.qdel(), 100);
+    this.addTimer(() => this.destroyed || this.qdel(), 10000);
   }
   override destroy() {
     world.spawn("/obj/effect/temp_visual/leaper_projectile_impact", this.getTurf());
@@ -334,7 +334,7 @@ export class LeaperBubble extends Structure {
   override crossed(AM: Movable, oldLoc: Atom | null) {
     if (AM instanceof Living && !AM.isType(LEAPER)) {
       this.playSound(SNAP_SOUND, 50, true, -1);
-      AM.paralyze(50);
+      AM.paralyze(5000);
       leaperVenom(AM);
       this.qdel();
     }
@@ -366,7 +366,7 @@ const enum MookAttack {
   Recovery = 3,
 }
 /** ATTACK_INTERMISSION_TIME */
-const ATTACK_INTERMISSION_TIME = 5;
+const ATTACK_INTERMISSION_TIME = 500;
 
 /** Fragile but highly aggressive wanderers that pose a large threat in numbers. They leap at their target from afar with their hatchets */
 export class Mook extends JungleMob {
@@ -423,7 +423,7 @@ export class Mook extends JungleMob {
         this.addTimer(() => this.slashCombo(), ATTACK_INTERMISSION_TIME);
         return;
       }
-      this.addTimer(() => this.leapAttack(), ATTACK_INTERMISSION_TIME + rand(0, 3));
+      this.addTimer(() => this.leapAttack(), ATTACK_INTERMISSION_TIME + rand(0, 3) * 100);
       return;
     }
     this.attackState = MookAttack.Recovery;
@@ -436,9 +436,9 @@ export class Mook extends JungleMob {
     this.attackState = MookAttack.Active;
     this.updateIcons();
     this.slashAttack();
-    this.addTimer(() => this.slashAttack(), 3);
-    this.addTimer(() => this.slashAttack(), 6);
-    this.addTimer(() => this.attackRecovery(), 9);
+    this.addTimer(() => this.slashAttack(), 300);
+    this.addTimer(() => this.slashAttack(), 600);
+    this.addTimer(() => this.attackRecovery(), 900);
   }
 
   /** SlashAttack(): a step closer and a swing, through the air if they're not there */
@@ -626,7 +626,7 @@ export class Seedling extends JungleMob {
         return;
       }
     }
-    this.addTimer(() => this.volley(), 5);
+    this.addTimer(() => this.volley(), 500);
   }
 
   /** SolarBeamStartup(): it's more like requiem than final spark */
@@ -638,7 +638,7 @@ export class Seedling extends JungleMob {
     this.playSound("sound/effects/seedling_chargeup.ogg", 100, false);
     if (getDist(this, livingTarget) > 7) livingTarget.playSound("sound/effects/seedling_chargeup.ogg", 100, false);
     const id = (this.solarBeamIdentifier = world.time);
-    this.addTimer(() => this.beamu(livingTarget, id), 35);
+    this.addTimer(() => this.beamu(livingTarget, id), 3500);
   }
 
   /** Beamu(): the beam comes down on them from the sky, if it wasn't interrupted */
@@ -657,19 +657,19 @@ export class Seedling extends JungleMob {
       livingTarget.adjustFireStacks(0.2);
       livingTarget.igniteMob();
       livingTarget.playSound("sound/weapons/sear.ogg", 50, true);
-      this.addTimer(() => this.attackRecovery(), 5);
+      this.addTimer(() => this.attackRecovery(), 500);
       return;
     }
     this.attackRecovery();
   }
 
-  /** Volley(): thirteen shots of solar energy, one a decisecond */
+  /** Volley(): thirteen shots of solar energy, one every 100 ms */
   volley() {
     if (this.combatantState !== SeedlingState.Warmup || !this.target) return;
     this.combatantState = SeedlingState.Active;
     this.updateIcons();
-    for (let i = 1; i <= 13; i++) this.addTimer(() => this.inaccurateShot(), i);
-    this.addTimer(() => this.attackRecovery(), 14);
+    for (let i = 1; i <= 13; i++) this.addTimer(() => this.inaccurateShot(), i * 100);
+    this.addTimer(() => this.attackRecovery(), 1400);
   }
 
   /** InaccurateShot(): up to ten degrees off, unless they're close enough to aim straight at so as not to miss point blank */
@@ -695,7 +695,7 @@ export class Seedling extends JungleMob {
     this.updateIcons();
     this.rangedCooldown = world.time + this.rangedCooldownTime;
     if (this.target) this.faceAtom(this.target);
-    this.addTimer(() => this.resetNeutral(), 10);
+    this.addTimer(() => this.resetNeutral(), 1000);
   }
 
   /** ResetNeutral() */
@@ -761,9 +761,9 @@ export class SeedlingShot extends Projectile {
 /** /datum/status_effect/seedling_beam_indicator: an arrow on the target's screen pointing at the plant about to fire */
 defineStatus({
   id: SEEDLING_BEAM_INDICATOR,
-  duration: 30,
+  duration: 3000,
   statusType: "multiple",
-  tickInterval: 1,
+  tickInterval: 100,
   apply(s, targetPlant) {
     s.data.target = targetPlant;
   },

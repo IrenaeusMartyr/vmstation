@@ -18,9 +18,9 @@
    "dirs": 4,
    "frames": 3,
    "delay": [
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100
    ]
   },
   "fireplace_fire2": {
@@ -28,9 +28,9 @@
    "dirs": 4,
    "frames": 3,
    "delay": [
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100
    ]
   },
   "fireplace_fire3": {
@@ -38,9 +38,9 @@
    "dirs": 4,
    "frames": 3,
    "delay": [
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100
    ]
   },
   "fireplace_fire4": {
@@ -48,9 +48,9 @@
    "dirs": 4,
    "frames": 3,
    "delay": [
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100
    ]
   },
   "fireplace_glow": {
@@ -58,8 +58,8 @@
    "dirs": 4,
    "frames": 2,
    "delay": [
-    4.0,
-    1.0
+    400,
+    100
    ]
   },
   "firepit-active": {
@@ -67,9 +67,9 @@
    "dirs": 1,
    "frames": 3,
    "delay": [
-    1.0,
-    1.0,
-    1.0
+    100,
+    100,
+    100
    ]
   },
   "firepit": {

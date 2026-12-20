@@ -33,7 +33,7 @@ export const SESSION_SECONDS = 7 * 24 * 3600;
 /** How long a sign-in lasts at most, however often it is used: then the player signs in again */
 export const SESSION_MAX_SECONDS = 30 * 24 * 3600;
 /** How long a websocket ticket lasts */
-const TICKET_MS = 30_000;
+const TICKET_MS = 3000000;
 const MAX_TICKETS = 5000;
 
 export function toUserkey(name: string) {

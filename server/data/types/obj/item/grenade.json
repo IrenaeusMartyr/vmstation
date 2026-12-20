@@ -16,7 +16,7 @@
    "resistanceFlags": 4,
    "maxIntegrity": 40,
    "active": 0,
-   "detTime": 50,
+   "detTime": 5000,
    "displayTimer": 1,
    "clumsyCheck": 1
   },
@@ -29,7 +29,7 @@
    "itemState": "emp",
    "range": 7,
    "forcedValue": 0,
-   "duration": 300
+   "duration": 30000
   },
   "parent": "/obj/item/grenade"
  },
@@ -561,7 +561,7 @@
    "flags1": 32,
    "slotFlags": 512,
    "active": 0,
-   "detTime": 50,
+   "detTime": 5000,
    "displayTimer": 0,
    "range": 3
   },

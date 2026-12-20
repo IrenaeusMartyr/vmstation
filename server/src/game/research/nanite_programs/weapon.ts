@@ -77,7 +77,7 @@ class Explosive extends NaniteProgram {
       `<span class='warning'>${escapeHtml(host.name)} starts emitting a high-pitched buzzing, and ${pTheir(host)} skin begins to glow...</span>`,
       "<span class='userdanger'>You start emitting a high-pitched buzzing, and your skin begins to glow...</span>",
     );
-    this.addTimer(() => this.boom(), clamp(this.nanites!.naniteVolume * 0.35, 25, 150));
+    this.addTimer(() => this.boom(), clamp(this.nanites!.naniteVolume * 0.35, 25, 150) * 100);
     return true;
   }
   private boom() {
@@ -160,7 +160,7 @@ class MindControl extends NaniteProgram {
     super.disablePassiveEffect();
     unbrainwash(this.host);
     log(LogCategory.Game, `${keyName(this.host)} is no longer brainwashed by nanites.`);
-    this.cooldown = world.time + 450;
+    this.cooldown = world.time + 45000;
   }
 }
 

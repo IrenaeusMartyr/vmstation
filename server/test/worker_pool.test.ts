@@ -33,7 +33,7 @@ test("a worker loads no game code", async () => {
   assert.ok(reached.has(path.join(src, "engine/kernels/lighting.ts")), "the walk follows the imports");
 });
 
-test("worker pool", { timeout: 120_000 }, async () => {
+test("worker pool", { timeout: 12000000 }, async () => {
   const { pool, threadCount } = await import("../src/threads/pool");
   const { JobKind, lightingLayout, writeLighting, readLighting } = await import("../src/threads/jobs");
   const { traceLights } = await import("../src/engine/kernels/lighting");

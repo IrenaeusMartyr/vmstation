@@ -16,10 +16,10 @@ export class Squeak implements ItemAttachment {
   volume = 30;
   /** This is so shoes don't squeak every step */
   steps = 0;
-  stepDelay = 1;
+  stepDelay = 100;
   /** This is to stop squeak spam from inhand usage */
   lastUse = 0;
-  useDelay = 20;
+  useDelay = 2000;
   /** The disposal holder it's riding, whose turns are squeaked at */
   holder: Atom | null = null;
 

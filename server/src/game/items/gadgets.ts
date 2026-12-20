@@ -127,7 +127,7 @@ export class Tape extends Item {
   override async attackBy(I: Item, user: Mob) {
     if ((this.ruined && I.isTool("screwdriver")) || I.isType("/obj/item/pen")) {
       user.toChat("<span class='notice'>You start winding the tape back in...</span>");
-      if (await I.useTool(this, user, 120)) {
+      if (await I.useTool(this, user, 12000)) {
         user.toChat("<span class='notice'>You wound the tape back in.</span>");
         this.fix();
       }
@@ -243,7 +243,7 @@ export class TapeRecorder extends Item {
       if (this.recording && used < max) {
         t.usedCapacity++;
         used++;
-        this.addTimer(tick, 10);
+        this.addTimer(tick, 1000);
         return;
       }
       this.recording = false;
@@ -289,16 +289,16 @@ export class TapeRecorder extends Item {
       this.speak(htmlDecode(tape.storedinfo[i - 1].replace(/<[^>]*>/g, "")));
       if (tape.storedinfo.length < i + 1) {
         this.playsleepseconds = 1;
-        await sleep(10);
+        await sleep(1000);
         this.speak("End of recording.");
       } else this.playsleepseconds = tape.timestamp[i] - tape.timestamp[i - 1];
       if (this.playsleepseconds > 14) {
-        await sleep(10);
+        await sleep(1000);
         this.speak(`Skipping ${this.playsleepseconds} seconds of silence`);
         this.playsleepseconds = 1;
       }
       i++;
-      await sleep(10 * this.playsleepseconds);
+      await sleep(1000 * this.playsleepseconds);
     }
     this.playing = false;
     this.updateIcon();
@@ -328,7 +328,7 @@ export class TapeRecorder extends Item {
     P.name = "paper- 'Transcript'";
     user.putInHands(P);
     this.canprint = false;
-    this.addTimer(() => (this.canprint = true), 300);
+    this.addTimer(() => (this.canprint = true), 30000);
   }
 
   /** The Object verbs, for whoever has it on them */

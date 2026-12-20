@@ -1373,8 +1373,8 @@
    "dirs": 1,
    "frames": 2,
    "delay": [
-    12.0,
-    12.0
+    1200,
+    1200
    ]
   },
   "cultrobesalt_t": {

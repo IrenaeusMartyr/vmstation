@@ -151,7 +151,7 @@ export class Vape extends Mask {
       if (prob(5) && M instanceof Living) {
         this.getTurf()?.playSound("sound/effects/pop_expl.ogg", 50, false);
         M.applyDamage(20, "burn", "head");
-        M.paralyze(300);
+        M.paralyze(30000);
         doSparks(5, true, this);
         M.toChat(`<span class='userdanger'>${e(this.name)} suddenly explodes in your mouth!</span>`);
         this.qdel();

@@ -207,8 +207,8 @@ export class MinebotAIUpgrade extends SentiencePotion {
     sm.maxHealth = (base.maxHealth ?? 125) + (v.baseHealthAdd ?? 5);
     sm.meleeDamageLower = (base.meleeDamageLower ?? 15) + (v.baseDamageAdd ?? 1);
     sm.meleeDamageUpper = (base.meleeDamageUpper ?? 15) + (v.baseDamageAdd ?? 1);
-    sm.moveToDelay = (base.moveToDelay ?? 10) + (v.baseSpeedAdd ?? 1);
-    if (sm.storedGun) sm.storedGun.overheatTime += v.baseCooldownAdd ?? 10;
+    sm.moveToDelay = (base.moveToDelay ?? 1000) + (v.baseSpeedAdd ?? 100);
+    if (sm.storedGun) sm.storedGun.overheatTime += v.baseCooldownAdd ?? 1000;
     sm.updateHealth();
   }
 }

@@ -109,7 +109,7 @@ test("rcd and scanners", async () => {
   assert.equal(rw.rcdVals(h, rcd), false);
   const ircd = world.spawn<any>("/obj/item/construction/rcd/combat", h.getTurf());
   ircd.mode = RcdMode.Deconstruct;
-  assert.deepEqual(rw.rcdVals(h, ircd), { mode: RcdMode.Deconstruct, delay: 40, cost: 26 });
+  assert.deepEqual(rw.rcdVals(h, ircd), { mode: RcdMode.Deconstruct, delay: 4000, cost: 26 });
   assert.equal(world.spawn<any>("/obj/item/construction/rcd/combat", null).matter, 500);
 
   // the cyborg's runs off its cell, 72 a unit

@@ -24,7 +24,7 @@ export class BloodContractTarget extends AntagDatum {
   override showInRoundend = false;
   override showNameInCheckAntagonists = true;
   /** How long the frenzy and the knives last */
-  private readonly duration = 1200;
+  private readonly duration = 120000;
 
   override onGain(): void {
     super.onGain();

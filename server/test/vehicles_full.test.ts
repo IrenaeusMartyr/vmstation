@@ -109,7 +109,7 @@ test("vehicles in full", async () => {
   opener.doAfter = async () => true;
   opener.doMob = async () => true;
   car.attackHand(opener);
-  await passTime(0.5);
+  await passTime(50);
   assert.notEqual(victim.loc, car, "tumbled out of the trunk");
   // emag: the colourful buttons
   car.emagAct(clown);

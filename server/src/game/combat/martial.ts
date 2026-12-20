@@ -165,7 +165,7 @@ const DEFAULT_MARTIAL_ART: MartialArt = new DefaultMartialArt();
 function checkMartialCounter(weapon: Item, target: Human, user: Human): boolean {
   if (!target.checkBlock()) return false;
   target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} blocks ${escapeHtml(weapon.name)} and twists ${escapeHtml(user.name)}'s arm behind ${pTheir(user)} back!</span>`, "<span class='userdanger'>You block the attack!</span>");
-  user.stun(40);
+  user.stun(4000);
   return true;
 }
 martialCounterHook.check = checkMartialCounter;
@@ -197,7 +197,7 @@ export class KravMaga extends MartialArt {
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} leg sweeps ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} leg sweeps you!</span>`, undefined, D);
       A.playSound("sound/effects/hit_kick.ogg", 50, true, -1);
       D.applyDamage(5, "brute");
-      D.paralyze(40);
+      D.paralyze(4000);
       logc(A, D, "leg sweeped");
     } else if (s === "quick_choke") {
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} pounds ${escapeHtml(D.name)} on the chest!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} slams your chest! You can't breathe!</span>`, undefined, D);
@@ -284,7 +284,7 @@ export class SleepingCarp extends MartialArt {
     const i = D.getActiveHeld();
     if (i) D.dropItem(i);
     D.applyDamage(5, "brute", pick(["l_arm", "r_arm"]));
-    D.stun(60);
+    D.stun(6000);
     logc(A, D, "wrist wrenched (Sleeping Carp)");
     return true;
   }
@@ -298,7 +298,7 @@ export class SleepingCarp extends MartialArt {
     A.doAttackAnimation(D, null, "punch");
     D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} kicks ${escapeHtml(D.name)} in the back!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} kicks you in the back, making you stumble and fall!</span>`, undefined, D);
     D.step(D.dir);
-    D.paralyze(80);
+    D.paralyze(8000);
     D.playSound("sound/weapons/punch1.ogg", 50, true, -1);
     logc(A, D, "back-kicked (Sleeping Carp)");
     return true;
@@ -309,7 +309,7 @@ export class SleepingCarp extends MartialArt {
     D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} knees ${escapeHtml(D.name)} in the stomach!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} winds you with a knee in the stomach!</span>`, undefined, D);
     D.audibleMessage(`<b>${escapeHtml(D.name)}</b> gags!`);
     D.losebreath += 3;
-    D.stun(40);
+    D.stun(4000);
     D.playSound("sound/weapons/punch1.ogg", 50, true, -1);
     logc(A, D, "stomach kneed (Sleeping Carp)");
     return true;
@@ -321,7 +321,7 @@ export class SleepingCarp extends MartialArt {
     D.applyDamage(20, A.species.attackType ?? "brute", "head");
     D.dropAllHeld();
     D.playSound("sound/weapons/punch1.ogg", 50, true, -1);
-    D.stun(80);
+    D.stun(8000);
     logc(A, D, "head kicked (Sleeping Carp)");
     return true;
   }
@@ -353,7 +353,7 @@ export class SleepingCarp extends MartialArt {
     D.playSound("sound/weapons/punch1.ogg", 25, true, -1);
     if (prob(D.getBruteLoss()) && !D.lying) {
       D.visibleMessage(`<span class='warning'>${escapeHtml(D.name)} stumbles and falls!</span>`, "<span class='userdanger'>The blow sends you to the ground!</span>", undefined, D);
-      D.paralyze(80);
+      D.paralyze(8000);
     }
     logc(A, D, `${verb} (Sleeping Carp)`);
     return true;
@@ -429,7 +429,7 @@ export class CQC extends MartialArt {
     D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} slams ${escapeHtml(D.name)} into the ground!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} slams you into the ground!</span>`, undefined, D);
     A.playSound("sound/weapons/slam.ogg", 50, true, -1);
     D.applyDamage(10, "brute");
-    D.paralyze(120);
+    D.paralyze(12000);
     logc(A, D, "slammed (CQC)");
   }
   kick(A: Human, D: Human) {
@@ -443,7 +443,7 @@ export class CQC extends MartialArt {
     if (D.isParalyzed() && !D.stat) {
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} kicks ${escapeHtml(D.name)}'s head, knocking ${pThem(D)} out!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} kicks your head, knocking you out!</span>`);
       A.playSound("sound/weapons/genhit1.ogg", 50, true, -1);
-      D.setSleeping(300);
+      D.setSleeping(30000);
       D.adjustOrganLoss("brain", 15, 150);
       logc(A, D, "knocked out (Head kick)(CQC)");
     }
@@ -458,9 +458,9 @@ export class CQC extends MartialArt {
     if (this.restraining || D.stat) return;
     D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} locks ${escapeHtml(D.name)} into a restraining position!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} locks you into a restraining position!</span>`, undefined, D);
     D.adjustStaminaLoss(20);
-    D.stun(100);
+    D.stun(10000);
     this.restraining = true;
-    A.addTimer(() => (this.restraining = false), 50);
+    A.addTimer(() => (this.restraining = false), 5000);
     logc(A, D, "restrained (CQC)");
   }
   consecutive(A: Human, D: Human) {
@@ -501,7 +501,7 @@ export class CQC extends MartialArt {
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} leg sweeps ${escapeHtml(D.name)}!`, `<span class='userdanger'>${escapeHtml(A.name)} leg sweeps you!</span>`);
       A.playSound("sound/effects/hit_kick.ogg", 50, true, -1);
       D.applyDamage(10, "brute");
-      D.paralyze(60);
+      D.paralyze(6000);
       logc(A, D, "sweeped (CQC)");
     }
     return true;
@@ -526,7 +526,7 @@ export class CQC extends MartialArt {
     logc(A, D, "disarmed (CQC)");
     if (this.restraining && A.pulling === D) {
       D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} puts ${escapeHtml(D.name)} into a chokehold!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} puts you into a chokehold!</span>`);
-      D.setSleeping(400);
+      D.setSleeping(40000);
       this.restraining = false;
       if (A.grabState < GRAB_NECK) A.grabState = GRAB_NECK;
       logc(A, D, "knocked out (Chokehold)(CQC)");
@@ -580,7 +580,7 @@ export class Boxing extends MartialArt {
         D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} knocks ${escapeHtml(D.name)} out with a haymaker!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} knocks you out with a haymaker!</span>`);
         const hitPercent = (100 - armorBlock) / 100;
         if (hitPercent > 0) D.knockdown(200 * hitPercent);
-        D.setSleeping(100);
+        D.setSleeping(10000);
         logc(A, D, "knocked out (boxing) ");
       }
     }
@@ -641,11 +641,11 @@ export class Wrestling extends MartialArt {
     if (A.pulling !== D) return A.toChat(`<span class='warning'>You need to have ${escapeHtml(D.name)} in a cinch!</span>`);
     D.forceMove(A.loc);
     D.dir = dirTo(D.x, D.y, A.x, A.y);
-    D.stun(80);
+    D.stun(8000);
     D.visibleMessage(`<span class='danger'><B>${escapeHtml(A.name)} starts spinning around with ${escapeHtml(D.name)}!</B></span>`, `<span class='userdanger'>${escapeHtml(A.name)} starts spinning around with you!</span>`);
     A.emote("scream");
     for (let i = 0; i < 20; i++) {
-      const delay = i >= 17 ? 0.25 : i >= 14 ? 0.5 : i >= 9 ? 1 : i >= 5 ? 2 : 3;
+      const delay = i >= 17 ? 25 : i >= 14 ? 50 : i >= 9 ? 100 : i >= 5 ? 200 : 300;
       if (gone(A) || gone(D)) return;
       if (getDist(A, D) > 1) return A.toChat(`<span class='warning'>${escapeHtml(D.name)} is too far away!</span>`);
       if (!A.loc?.isTurf() || !D.loc?.isTurf()) return A.toChat(`<span class='warning'>You can't throw ${escapeHtml(D.name)} from here!</span>`);
@@ -667,7 +667,7 @@ export class Wrestling extends MartialArt {
       const T = edgeTarget(A, A.dir);
       if (T) {
         if (!D.stat) D.emote("scream");
-        D.throwAt(T, 10, 4, A, true, true, () => D.paralyze(20));
+        D.throwAt(T, 10, 4, A, true, true, () => D.paralyze(2000));
       }
     }
     logc(A, D, "has thrown with wrestling");
@@ -698,7 +698,7 @@ export class Wrestling extends MartialArt {
         A.toChat(`<span class='warning'>You can't slam ${escapeHtml(D.name)} here!</span>`);
         return settle();
       }
-      await sleep(1);
+      await sleep(100);
     }
     settle();
     if (!gone(A) && !gone(D)) {
@@ -710,7 +710,7 @@ export class Wrestling extends MartialArt {
       A.playSound("swing_hit", 50, true);
       if (!D.stat) {
         D.emote("scream");
-        D.paralyze(40);
+        D.paralyze(4000);
         const r = rand(1, 3);
         if (r === 2) D.adjustBruteLoss(rand(20, 30));
         else if (r === 3) D.exAct(3);
@@ -728,11 +728,11 @@ export class Wrestling extends MartialArt {
       // CheckStrikeTurf()
       A.addTimer(() => {
         if (getDist(A, T) <= 1) A.forceMove(T);
-      }, 4);
+      }, 400);
       D.visibleMessage(`<span class='danger'><B>${escapeHtml(A.name)} headbutts ${escapeHtml(D.name)}!</B></span>`, `<span class='userdanger'>${escapeHtml(A.name)} headbutts you!</span>`, undefined, D);
       D.adjustBruteLoss(rand(10, 20));
       A.playSound("swing_hit", 50, true);
-      D.unconscious(20);
+      D.unconscious(2000);
     }
     logc(A, D, "headbutted");
   }
@@ -745,7 +745,7 @@ export class Wrestling extends MartialArt {
     D.adjustBruteLoss(rand(10, 20));
     const T = edgeTarget(A, dirAwayVia(A, D, A));
     if (T) {
-      D.paralyze(20);
+      D.paralyze(2000);
       D.throwAt(T, 3, 2);
     }
     logc(A, D, "roundhouse-kicked");
@@ -765,7 +765,7 @@ export class Wrestling extends MartialArt {
       A.visibleMessage(`<span class='danger'><B>${escapeHtml(A.name)} climbs onto ${escapeHtml(surface.name)}!</B></span>`, `<span class='danger'><B>You climb onto ${escapeHtml(surface.name)}!</B></span>`);
       A.pixelY = 10;
       falling = true;
-      await sleep(10);
+      await sleep(1000);
     }
     if (gone(A) || gone(D)) {
       if (!gone(A)) A.pixelY = 0;
@@ -776,7 +776,7 @@ export class Wrestling extends MartialArt {
       if (falling) {
         A.visibleMessage("<span class='danger'><B>...and dives head-first into the ground, ouch!</B></span>", "<span class='userdanger'>...and dive head-first into the ground, ouch!</span>");
         A.adjustBruteLoss(rand(10, 20));
-        A.paralyze(60);
+        A.paralyze(6000);
       }
       return A.toChat(`<span class='warning'>${escapeHtml(D.name)} is too far away!</span>`);
     }
@@ -785,7 +785,7 @@ export class Wrestling extends MartialArt {
       return A.toChat(`<span class='warning'>You can't drop onto ${escapeHtml(D.name)} from here!</span>`);
     }
     A.turn = 90;
-    await sleep(10);
+    await sleep(1000);
     A.turn = 0;
     A.forceMove(D.loc);
     D.visibleMessage(`<span class='danger'><B>${escapeHtml(A.name)} leg-drops ${escapeHtml(D.name)}!</B></span>`, `<span class='userdanger'>${escapeHtml(A.name)} leg-drops you!</span>`);
@@ -793,7 +793,7 @@ export class Wrestling extends MartialArt {
     A.emote("scream");
     if (falling && (prob(33) || D.stat)) D.exAct(3);
     else D.adjustBruteLoss(rand(20, 30));
-    D.paralyze(40);
+    D.paralyze(4000);
     A.pixelY = 0;
     logc(A, D, "leg-dropped");
   }
@@ -813,7 +813,7 @@ export class Wrestling extends MartialArt {
     A.startPulling(D);
     A.holdGrab();
     D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} gets ${escapeHtml(D.name)} in a cinch!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} gets you in a cinch!</span>`, undefined, D);
-    D.stun(rand(60, 100));
+    D.stun(rand(60, 100) * 100);
     logc(A, D, "cinched");
     return true;
   }
@@ -846,7 +846,7 @@ export class PlasmaFist extends MartialArt {
       if (A.destroyed) break;
       A.dir = d;
       A.playSound("sound/weapons/punch1.ogg", 15, true, -1);
-      await sleep(1);
+      await sleep(100);
     }
   }
   /** Tornado(): a repulse cast on every turf around the user */
@@ -903,7 +903,7 @@ export class PsychoticBrawl extends MartialArt {
         break;
       case 2:
         A.emote("cry");
-        A.stun(20);
+        A.stun(2000);
         verb = "cried looking at";
         break;
       case 3:
@@ -932,8 +932,8 @@ export class PsychoticBrawl extends MartialArt {
         D.applyDamage(rand(5, 10), A.species.attackType ?? "brute", "head");
         A.applyDamage(rand(5, 10), A.species.attackType ?? "brute", "head");
         if (!D.slots.head?.isType("/obj/item/clothing/head/helmet") && !D.slots.head?.isType("/obj/item/clothing/head/hardhat")) D.adjustOrganLoss("brain", 5);
-        A.stun(rand(10, 45));
-        D.stun(rand(5, 30));
+        A.stun(rand(10, 45) * 100);
+        D.stun(rand(5, 30) * 100);
         break;
       }
       case 5:
@@ -945,7 +945,7 @@ export class PsychoticBrawl extends MartialArt {
         D.playSound("sound/effects/meteorimpact.ogg", 25, true, -1);
         // So stuff gets tossed around at the same time
         D.throwAt(edgeTarget(A, dirAwayVia(A, D, A)), 4, 2, A);
-        D.paralyze(60);
+        D.paralyze(6000);
         break;
       }
       default:
@@ -971,7 +971,7 @@ export class MushPunch extends MartialArt {
   id = "mushpunch";
   override harmAct(A: Human, D: Human) {
     A.toChat("<span class='spider'>You begin to wind up an attack...</span>");
-    void A.doAfter(25, D).then((ok) => {
+    void A.doAfter(2500, D).then((ok) => {
       if (!ok) return A.toChat("<span class='spider'><b>Your attack was interrupted!</b></span>");
       A.doAttackAnimation(D, null, "punch");
       const verb = pick(["punches", "smashes", "ruptures", "cracks"]);
@@ -980,7 +980,7 @@ export class MushPunch extends MartialArt {
       D.playSound("sound/effects/meteorimpact.ogg", 25, true, -1);
       // So stuff gets tossed around at the same time
       D.throwAt(edgeTarget(A, dirAwayVia(A, D, A)), 4, 2, A);
-      D.paralyze(20);
+      D.paralyze(2000);
       logc(A, D, `${verb} (Mushroom Punch)`);
     });
     return true; // Martial art code was a mistake
@@ -1015,7 +1015,7 @@ world.events.on("martialAttack", (A: Mob, D: Human, intent: Intent, out: { handl
   const done = intent === Intent.Harm ? art.harmAct(A, D) : intent === Intent.Disarm ? art.disarmAct(A, D) : intent === Intent.Grab ? art.grabAct(A, D) : false;
   if (done) {
     out.handled = true;
-    A.changeNextMove(8);
+    A.changeNextMove(800);
   }
 });
 // human/bullet_act(): some martial arts users can deflect projectiles

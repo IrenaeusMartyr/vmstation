@@ -22,7 +22,7 @@ const OPERATION_ORDER = ["l_leg", "r_leg", "r_arm", "l_arm", "head", "chest"];
 export class Harvester extends Machinery {
   override type = "/obj/machinery/harvester";
   override stateOpen = false;
-  interval = 20;
+  interval = 2000;
   harvesting = false;
   operationOrder: string[] = [];
   allowClothing = false;
@@ -37,9 +37,9 @@ export class Harvester extends Machinery {
   }
   /** RefreshParts(): each micro-laser tier shaves a tenth of a second off each cut */
   refreshParts() {
-    let maxTime = 40;
-    for (const p of componentParts(this)) if (p.isType("/obj/item/stock_parts/micro_laser")) maxTime -= Number((p as Item & { rating?: number }).rating ?? 1);
-    this.interval = Math.max(maxTime, 1);
+    let maxTime = 4000;
+    for (const p of componentParts(this)) if (p.isType("/obj/item/stock_parts/micro_laser")) maxTime -= Number((p as Item & { rating?: number }).rating ?? 1) * 100;
+    this.interval = Math.max(maxTime, 100);
   }
   override updateIconState() {
     const base = "harvester";
@@ -185,7 +185,7 @@ export class Harvester extends Machinery {
     if (this.stat & BROKEN) return l;
     if (this.stateOpen) l.push(`<span class='notice'>${e(this.name)} must be closed before harvesting.</span>`);
     else if (!this.harvesting) l.push(`<span class='notice'>Alt-click ${e(this.name)} to start harvesting.</span>`);
-    if (user.adjacent(this) || user.isType("/mob/dead")) l.push(`<span class='notice'>The status display reads: Harvest speed at <b>${this.interval * 0.1}</b> seconds per organ.</span>`);
+    if (user.adjacent(this) || user.isType("/mob/dead")) l.push(`<span class='notice'>The status display reads: Harvest speed at <b>${this.interval / 1000}</b> seconds per organ.</span>`);
     return l;
   }
 }

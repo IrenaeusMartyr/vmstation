@@ -154,10 +154,10 @@ export class DishDrive extends Machinery {
       this.visibleMessage(`<span class='notice'>${e(this.name)} ${pick(["whooshes", "bwooms", "fwooms", "pshooms"])} and beams ${disposed} stored item${disposed === 1 ? "" : "s"} into the nearby ${e(bin.name)}.</span>`);
       this.beamFlick();
       bin.playSound("sound/items/pshoom.ogg", 50, true);
-      beam(this, bin, "rped_upgrade", "icons/effects/beam", 5);
+      beam(this, bin, "rped_upgrade", "icons/effects/beam", 500);
       bin.updateIcon();
     }
-    this.timeSinceDishes = world.time + 600;
+    this.timeSinceDishes = world.time + 60000;
   }
 }
 registerType("/obj/machinery/dish_drive", DishDrive);

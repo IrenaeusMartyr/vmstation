@@ -6,7 +6,7 @@ import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
-const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 
 /** An open floor with `n` clear tiles east of it */
 function clearRow(world: any, n: number): any {
@@ -74,7 +74,7 @@ test("transforming weapons, the cleaving saw's bleed, and the blood-drunk miner"
   assert.ok(miner.minerSaw.active && miner.iconState === "miner_transformed" && miner.rapidMelee === 3, "opened");
   assert.ok(!miner.attackTarget(victim), "no swing straight after transforming");
   const nextTransform = miner.timeUntilNextTransform;
-  assert.ok(nextTransform >= world.time + 50 && nextTransform <= world.time + 100);
+  assert.ok(nextTransform >= world.time + 5000 && nextTransform <= world.time + 10000);
   miner.transformWeapon();
   assert.ok(miner.minerSaw.active, "not again for five seconds at least");
   victim.qdel();

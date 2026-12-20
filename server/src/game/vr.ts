@@ -37,7 +37,7 @@ const VR_ZONE_TRAIT = "vr_zone_trait";
 const VR_OUTFIT = "/datum/outfit/vr";
 const DEFAULT_CATEGORY = "default";
 /** 3 MINUTES */
-const CLEAN_INTERVAL = 1800;
+const CLEAN_INTERVAL = 180000;
 
 // ---- the outfits (clothing/outfits/vr.dm) ----
 
@@ -270,7 +270,7 @@ export class VrSleeper extends Machinery implements UIHost {
   override emagAct(_user: Mob | null) {
     this.youDieInTheGameYouDieForReal = true;
     doSparks(2, true, this);
-    this.addTimer(() => this.emagNotify(), 150);
+    this.addTimer(() => this.emagNotify(), 15000);
     return true;
   }
 
@@ -479,7 +479,7 @@ class DeadBarricade extends Effect {
 
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.respawn(), 1800);
+    this.addTimer(() => this.respawn(), 180000);
   }
 
   private respawn() {

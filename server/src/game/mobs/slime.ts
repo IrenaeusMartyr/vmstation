@@ -478,7 +478,7 @@ export class Slime extends SimpleAnimal {
       this.attacked += 10;
       if (prob(25)) {
         user.doAttackAnimation(this);
-        user.changeNextMove(8);
+        user.changeNextMove(800);
         user.toChat(`<span class='danger'>${e(W.name)} passes right through ${e(this.name)}!</span>`);
         return true;
       }
@@ -570,14 +570,14 @@ export class Slime extends SimpleAnimal {
     this.target = null;
     // we unbuckle the slime from the mob it latched onto
     if (this.buckledTo) this.feedstop(true);
-    this.sstun = world.time + rand(20, 60);
+    this.sstun = world.time + rand(20, 60) * 100;
     this.backingOff = true;
     if (user) this.stepAway(user, 15);
     this.addTimer(() => {
       if (user) this.stepAway(user, 15);
       this.backingOff = false;
       this.updateMobility();
-    }, 3);
+    }, 300);
   }
 
   /** mobility_flags & MOBILITY_MOVE: not while backing off, or frozen in the cold unless it's eating */
@@ -890,16 +890,16 @@ export class Slime extends SimpleAnimal {
         break;
       }
       let sleeptime = this.movementDelay();
-      if (sleeptime <= 0) sleeptime = 1;
+      if (sleeptime <= 0) sleeptime = 100;
       // this is about as fast as a player slime can go
-      await new Promise<void>((r) => this.addTimer(r, sleeptime + 2));
+      await new Promise<void>((r) => this.addTimer(r, sleeptime + 200));
     }
     this.aiproc = false;
   }
   /** Atkcool for 4.5 seconds */
   private coolAttack() {
     this.atkcool = true;
-    this.addTimer(() => (this.atkcool = false), 45);
+    this.addTimer(() => (this.atkcool = false), 4500);
   }
 
   handleMood() {

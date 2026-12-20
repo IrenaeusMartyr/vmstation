@@ -113,7 +113,7 @@ test("teleportation", async () => {
   left.putInHands(s1);
   right.putInHands(s2);
   s1.addTimer = (fn: () => void) => fn();
-  world.time = Math.max(world.time, 301);
+  world.time = Math.max(world.time, 30100);
   s1.attackSelf(left);
   assert.equal(left.getTurf(), b, "the user went to the other end");
   assert.equal(right.getTurf(), a, "and the other carrier came here");

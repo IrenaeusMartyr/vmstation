@@ -37,8 +37,8 @@ class DroneDispenser extends Machinery {
   private mode = DispenserMode.Ready;
   private timer = 0;
   /** 3 minutes */
-  protected cooldownTime = 1800;
-  protected productionTime = 30;
+  protected cooldownTime = 180000;
+  protected productionTime = 3000;
   /** The item the dispenser will create */
   protected dispenseType = "/obj/item/drone_shell";
   /** The most "idle" shells it will make before it stops production; 0 for no limit */
@@ -145,7 +145,7 @@ class DroneDispenser extends Machinery {
       }
       if (!I.toolStartCheck(user, 1)) return false;
       user.visibleMessage(`<span class='notice'>${e(user.name)} begins patching up ${e(this.name)} with ${e(I.name)}.</span>`, `<span class='notice'>You begin restoring the damage to ${e(this.name)}...</span>`);
-      if (!(await I.useTool(this, user, 40, 50, 1))) return false;
+      if (!(await I.useTool(this, user, 4000, 50, 1))) return false;
       user.visibleMessage(`<span class='notice'>${e(user.name)} fixes ${e(this.name)}!</span>`, `<span class='notice'>You restore ${e(this.name)} to operation.</span>`);
       this.stat &= ~BROKEN;
       this.objIntegrity = this.maxIntegrity;
@@ -190,7 +190,7 @@ class SyndroneDispenser extends DroneDispenser {
   override type = "/obj/machinery/droneDispenser/syndrone";
   protected override dispenseType = "/obj/item/drone_shell/syndrone";
   // If we're gonna be a jackass, go the full mile: a 10 second recharge
-  protected override cooldownTime = 100;
+  protected override cooldownTime = 10000;
   protected override endCreateMessage: string | null = "dispenses a suspicious drone shell.";
   protected override startingAmount = 25000;
 }
@@ -225,7 +225,7 @@ class HivebotFabricator extends DroneDispenser {
   protected override glassCost = 0;
   protected override powerUsed = 0;
   /** Only 1 second: hivebots are extremely weak */
-  protected override cooldownTime = 10;
+  protected override cooldownTime = 1000;
   protected override dispenseType = "/mob/living/simple_animal/hostile/hivebot";
   protected override beginCreateMessage: string | null = "closes and begins fabricating something within.";
   protected override endCreateMessage: string | null = "slams open, revealing a hivebot!";
@@ -242,7 +242,7 @@ class SwarmerFabricator extends DroneDispenser {
   protected override metalCost = 0;
   protected override glassCost = 0;
   /** 30 seconds */
-  protected override cooldownTime = 300;
+  protected override cooldownTime = 30000;
   /** Swarmers have no restraint */
   protected override maximumIdle = 0;
   protected override dispenseType = "/obj/effect/mob_spawn/swarmer";

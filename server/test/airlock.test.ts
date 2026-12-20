@@ -22,8 +22,8 @@ test("airlocks", async () => {
   const chat: string[] = [];
   h.toChat = (m: string) => chat.push(m);
   const settle = async () => {
-    await passTime(0.5);
-    for (const until = Date.now() + 3000; Date.now() < until && A.operating; ) await passTime(0.5);
+    await passTime(50);
+    for (const until = Date.now() + 3000; Date.now() < until && A.operating; ) await passTime(50);
   };
   assert.ok(A.wires, "wired");
   assert.ok(A.density && A.hasPower(), "shut and powered");
@@ -76,7 +76,7 @@ test("airlocks", async () => {
   assert.ok(A.canAIControl(h));
   A.wires.pulse(W.WIRE_AI, h);
   assert.ok(!A.canAIControl(h));
-  await passTime(15);
+  await passTime(1500);
   assert.ok(A.canAIControl(h), "back after a second");
 
   // a door remote: open, bolt and emergency toggles over ntnet
@@ -96,7 +96,7 @@ test("airlocks", async () => {
   // emagged: it opens, then it's bolted, dark and without power
   A.emergency = false;
   assert.equal(A.emagAct(h), true);
-  for (const until = Date.now() + 4000; Date.now() < until && !A.locked; ) await passTime(0.5);
+  for (const until = Date.now() + 4000; Date.now() < until && !A.locked; ) await passTime(50);
   assert.ok(!A.density && A.locked && !A.lights && A.emagged, "fried open");
   assert.ok(A.secondsMainPowerLost > 0 && A.secondsBackupPowerLost > 0);
   assert.equal(A.emagAct(h), false, "only once");
@@ -110,10 +110,10 @@ test("airlocks", async () => {
   const bar = world.spawn<any>("/obj/item/crowbar", here.getStep(4));
   h.putInHands(bar);
   await P.attackBy(bar, h);
-  await passTime(3);
+  await passTime(300);
   assert.ok(P.density, "powered, it holds");
   P.stat |= NOPOWER;
   await P.attackBy(bar, h);
-  for (const until = Date.now() + 3000; Date.now() < until && P.density; ) await passTime(0.5);
+  for (const until = Date.now() + 3000; Date.now() < until && P.density; ) await passTime(50);
   assert.ok(!P.density, "pried open unpowered");
 });

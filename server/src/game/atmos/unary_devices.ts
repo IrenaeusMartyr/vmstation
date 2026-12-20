@@ -86,7 +86,7 @@ abstract class VentBase extends UnaryComponent {
   override async welderAct(user: Mob, I: Item) {
     if (!(I as Item & { toolStartCheck?(u: Mob, amount: number): boolean }).toolStartCheck?.(user, 0) && !(I as Item & { isOn?(): boolean }).isOn?.()) return true;
     user.toChat(this.ventNoun === "vent" ? "<span class='notice'>You begin welding the vent...</span>" : "<span class='notice'>Now welding the scrubber.</span>");
-    if (await I.useTool(this, user, 20, 50)) {
+    if (await I.useTool(this, user, 2000, 50)) {
       if (!this.welded) {
         user.visibleMessage(this.ventNoun === "vent" ? `${e(user.name)} welds the vent shut.` : `${e(user.name)} welds the scrubber shut.`, this.ventNoun === "vent" ? "<span class='notice'>You weld the vent shut.</span>" : "You weld the scrubber shut.", this.ventNoun === "vent" ? "<span class='italics'>You hear welding.</span>" : "You hear welding.");
         this.welded = true;
@@ -102,7 +102,7 @@ abstract class VentBase extends UnaryComponent {
   }
   /** attack_alien(): xenos claw welded vents open */
   override async attackAlien(user: Mob) {
-    if (!this.welded || !(await user.doAfter(20, this))) return true;
+    if (!this.welded || !(await user.doAfter(2000, this))) return true;
     user.visibleMessage(`${e(user.name)} furiously claws at ${e(this.name)}!`, `You manage to clear away the stuff blocking the ${this.ventNoun === "vent" ? "vent" : "scrubber."}`, "You hear loud scraping noises.");
     this.welded = false;
     this.updateIcon();
@@ -502,7 +502,7 @@ export class OutletInjector extends UnaryComponent {
       return;
     }
     if ("set_volume_rate" in d) this.volumeRate = clamp(Number(d.set_volume_rate) || 0, 0, this.airs[0]?.volume ?? 200);
-    this.addTimer(() => this.broadcastStatus(), 2);
+    this.addTimer(() => this.broadcastStatus(), 200);
     if (!("status" in d)) this.updateIcon();
   }
   override canUnwrenchBy(user: Mob) {

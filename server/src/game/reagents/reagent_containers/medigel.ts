@@ -20,7 +20,7 @@ export class Medigel extends ReagentContainer {
   applyType = ReagentMethod.Patch;
   /** the thick gel is sprayed and then dries into patch like film. */
   applyMethod = "spray";
-  selfDelay = 30;
+  selfDelay = 3000;
   squirtMode = 0;
   squirtAmount = 5;
   private initialAmount = 0;

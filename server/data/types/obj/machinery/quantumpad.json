@@ -12,8 +12,8 @@
    "circuit": {
     "$type": "/obj/item/circuitboard/machine/quantumpad"
    },
-   "teleportCooldown": 400,
-   "teleportSpeed": 50,
+   "teleportCooldown": 40000,
+   "teleportSpeed": 5000,
    "teleporting": false,
    "powerEfficiency": 1,
    "mapPadId": "",

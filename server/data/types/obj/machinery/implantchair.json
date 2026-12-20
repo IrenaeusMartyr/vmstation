@@ -11,8 +11,8 @@
    "replenishing": false,
    "readyImplants": 5,
    "maxImplants": 5,
-   "injectionCooldown": 600,
-   "replenishCooldown": 6000,
+   "injectionCooldown": 60000,
+   "replenishCooldown": 600000,
    "implantType": {
     "$type": "/obj/item/implant/mindshield"
    },
@@ -20,7 +20,7 @@
    "autoReplenish": true,
    "special": false,
    "specialName": "special function",
-   "breakoutTime": 600
+   "breakoutTime": 60000
   },
   "parent": "/obj/machinery"
  },
@@ -29,7 +29,7 @@
    "name": "Neural Imprinter",
    "desc": "Used to <s>indoctrinate</s> rehabilitate hardened recidivists.",
    "specialName": "Imprint",
-   "injectionCooldown": 3000,
+   "injectionCooldown": 300000,
    "autoInject": false,
    "autoReplenish": false,
    "special": true,
@@ -45,7 +45,7 @@
    "special": true,
    "specialName": "Purge genome",
    "injectionCooldown": 0,
-   "replenishCooldown": 300
+   "replenishCooldown": 30000
   },
   "parent": "/obj/machinery/implantchair"
  }

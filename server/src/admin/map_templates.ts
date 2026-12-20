@@ -286,7 +286,7 @@ async function checkBombImpacts(p: Player) {
   }
   globalProc.addTimer(() => {
     for (const T of wipe) [T.color, T.maptext] = [null, null];
-  }, 100);
+  }, 10000);
 }
 
 addVerb({ name: "map_template_load", label: "Map template - Place", category: "Debug", rights: R_DEBUG, run: (p) => mapTemplatePlace(p) });

@@ -85,7 +85,7 @@
    "iconState": "nothing",
    "reappearing": false,
    "movedelay": 0,
-   "movespeed": 2,
+   "movespeed": 200,
    "density": false,
    "anchored": true,
    "invisibility": 60,

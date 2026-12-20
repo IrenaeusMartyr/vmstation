@@ -247,7 +247,7 @@ export class Floorbot extends Bot {
           this.mode = BotMode.Repairing;
           replaceWithLattice(target);
           this.audibleMessage(`<span class='danger'>${e(this.name)} makes an excited booping sound.</span>`);
-          this.addTimer(() => this.goIdle(), 5);
+          this.addTimer(() => this.goIdle(), 500);
         }
         this.setPath(null);
         return true;
@@ -326,7 +326,7 @@ export class Floorbot extends Bot {
       }
     } else if (!isFloorTurf(targetTurf)) return;
     const tileTurf = this.tiletype ? (resolvedVars(this.tiletype).turfType as string | null | undefined) ?? null : null;
-    const sleep = () => new Promise<void>((r) => this.addTimer(r, 50));
+    const sleep = () => new Promise<void>((r) => this.addTimer(r, 5000));
     if (isSpaceTurf(targetTurf)) {
       this.anchored = true;
       this.iconState = `${this.toolboxColor}floorbot-c`;

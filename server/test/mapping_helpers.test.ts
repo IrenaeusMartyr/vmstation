@@ -30,15 +30,15 @@ test("airlock mapping helpers", async () => {
   assert.equal(b.cyclelinkedairlock, a);
   const h = world.spawn<any>("/mob/living/carbon/human", t.getStep(4));
   await b.open(2);
-  await passTime(12);
+  await passTime(1200);
   assert.ok(!b.density, "b open");
   a.bumpopen(h);
-  await passTime(15);
+  await passTime(1500);
   assert.ok(b.density, "opening a closed b");
   // Unrestricted side: a door that needs access, but anyone from the east gets in
   a.reqAccess = [999];
   await a.close(2);
-  await passTime(12);
+  await passTime(1200);
   assert.equal(a.allowed(h), false);
   a.unresSides = 4;
   assert.equal(a.allowed(h), true, "unrestricted from the east");

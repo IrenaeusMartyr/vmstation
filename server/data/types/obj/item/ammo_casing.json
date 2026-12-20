@@ -321,7 +321,7 @@
    "projectileType": {
     "$type": "/obj/item/projectile/bullet/reusable/gumball"
    },
-   "clickCooldownOverride": 2
+   "clickCooldownOverride": 200
   },
   "parent": "/obj/item/ammo_casing/caseless"
  },
@@ -371,7 +371,7 @@
     "$type": "/obj/item/projectile/beam/weak/penetrator"
    },
    "variance": 0.8,
-   "clickCooldownOverride": 1
+   "clickCooldownOverride": 100
   },
   "parent": "/obj/item/ammo_casing/caseless/laser"
  },
@@ -382,7 +382,7 @@
    "projectileType": {
     "$type": "/obj/item/projectile/bullet/reusable/lollipop"
    },
-   "clickCooldownOverride": 2
+   "clickCooldownOverride": 200
   },
   "parent": "/obj/item/ammo_casing/caseless"
  },
@@ -641,7 +641,7 @@
    "eCost": 0,
    "fireSound": "sound/weapons/wave.ogg",
    "selectName": "gravity",
-   "delay": 50
+   "delay": 5000
   },
   "parent": "/obj/item/ammo_casing/energy"
  },
@@ -900,7 +900,7 @@
    },
    "selectName": "plasma burst",
    "fireSound": "sound/weapons/plasma_cutter.ogg",
-   "delay": 15,
+   "delay": 1500,
    "eCost": 25
   },
   "parent": "/obj/item/ammo_casing/energy"
@@ -910,7 +910,7 @@
    "projectileType": {
     "$type": "/obj/item/projectile/plasma/adv"
    },
-   "delay": 10,
+   "delay": 1000,
    "eCost": 10
   },
   "parent": "/obj/item/ammo_casing/energy/plasma"

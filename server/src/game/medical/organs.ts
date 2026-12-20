@@ -41,7 +41,7 @@ export const ORGAN_ZONE: Record<string, "head" | "chest"> = {
 };
 
 /** Organs process (decay) on SSobj, which fires every two seconds in the original */
-export const SSorgans = Master.add(new ProcessingSubsystem("Organs", 20, 41));
+export const SSorgans = Master.add(new ProcessingSubsystem("Organs", 2000, 41));
 
 export { DEFIB_TIME_LIMIT } from "../mobs/living";
 
@@ -323,7 +323,7 @@ export class Brain extends Organ {
         return true;
       }
       user.visibleMessage(`${escapeHtml(user.name)} starts to pour the contents of ${escapeHtml(O.name)} onto ${escapeHtml(this.name)}.`, `<span class='notice'>You start to slowly pour the contents of ${escapeHtml(O.name)} onto ${escapeHtml(this.name)}.</span>`);
-      if (!(await user.doAfter(60, this))) {
+      if (!(await user.doAfter(6000, this))) {
         user.toChat(`<span class='warning'>You failed to pour ${escapeHtml(O.name)} onto ${escapeHtml(this.name)}!</span>`);
         return true;
       }

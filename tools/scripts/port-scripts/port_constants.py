@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Lists the port's constants whose value isn't the one the original's #define of that name has.
 
-Compares UPPER_CASE constants, constants whose doc comment or trailing comment names a #define, and enum members. A define
-in deciseconds next to a constant in milliseconds is listed too, as are names that mean something else in the port: each
-line is a lead to look at.
+Compares UPPER_CASE constants, constants whose doc comment or trailing comment names a #define, and enum members. The
+port keeps times in milliseconds and DM in deciseconds, so a time define (one written with SECONDS, MINUTES or HOURS, or
+named like a time) matches a constant a hundred times it. Names that mean something else in the port are listed too:
+each line is a lead to look at.
 
 usage: port_constants.py <original repo root>
 """
@@ -20,6 +21,8 @@ UPPER = re.compile(r"(?<![.\w])([A-Z][A-Z0-9_]{3,})\s*(?::\s*number)?\s*=\s*([^,
 DOCUMENTED = re.compile(r"/\*\* ([A-Z][A-Z0-9_]{4,})\b[^\n]*\*/\s*\n\s*(?:(?:export|private|static|readonly|override|protected|const|let) )*\w+(?::\s*number)?\s*=\s*([^,;\n]+)")
 TRAILING = re.compile(r"=\s*([\d.]+)[,;]?\s*// ([A-Z][A-Z0-9_]{4,})\b")
 ENUM = re.compile(r"enum (\w+) \{(.*?)\n\}", re.S)
+TIME_NAME = re.compile(r"TIME|DELAY|COOLDOWN|DURATION|PERIOD|INTERVAL|LIFESPAN|LIFETIME|WAIT|TIMEOUT|_CD_")
+TIME_EXPR = re.compile(r"\b(?:SECONDS?|MINUTES?|HOURS?|DS2TICKS|TICKS2DS)\b")
 
 
 def sources(root, ending):
@@ -60,7 +63,7 @@ class Defines:
         for define in sorted(self.byKey.get(key(name), ())):
             for expr, where in self.raw[define]:
                 try:
-                    yield self.value(expr), define, where
+                    yield self.value(expr), define, where, bool(TIME_NAME.search(define) or TIME_EXPR.search(expr))
                 except (ValueError, SyntaxError, TypeError, ZeroDivisionError):
                     pass
 
@@ -98,12 +101,12 @@ def main():
                 except (ValueError, SyntaxError, TypeError, ZeroDivisionError):
                     continue
                 theirs = list(defines.values(name))
-                if not theirs or any(abs(value - t[0]) < 1e-6 for t in theirs):
+                if not theirs or any(abs(value - t[0]) < 1e-6 or (t[3] and abs(value - t[0] * 100) < 1e-6) for t in theirs):
                     continue
                 line = f"{os.path.relpath(path, ROOT)}:{text.count(chr(10), 0, at) + 1} {name} = {value}"
                 if line not in seen:
                     seen.add(line)
-                    print(line, " original:", ", ".join(f"{v} ({define}, {where})" for v, define, where in theirs[:2]))
+                    print(line, " original:", ", ".join(f"{v} ({define}, {where})" for v, define, where, _ in theirs[:2]))
 
 
 if __name__ == "__main__":

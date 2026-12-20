@@ -616,7 +616,7 @@
     "VD": [
       {"type": "/obj/effect/mapping_helpers/airlock/cyclelink_helper"},
       {"type": "/obj/machinery/door/airlock/external", "vars": {"idTag": "caravantrade1_bolt"}},
-      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 250, "dir": 2, "dwidth": 5, "height": 11, "id": "merchant", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "Merchant Caravan", "portDirection": 8, "preferredDirection": 4, "width": 21}},
+      {"type": "/obj/docking_port/mobile", "vars": {"callTime": 25000, "dir": 2, "dwidth": 5, "height": 11, "id": "merchant", "movementForce": {"KNOCKDOWN": 0, "THROW": 0}, "name": "Merchant Caravan", "portDirection": 8, "preferredDirection": 4, "width": 21}},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/shuttle/caravan/freighter4"}
     ],

@@ -52,8 +52,8 @@ const BODY_ZONE_L_ARM = "l_arm";
 const BODY_ZONE_R_ARM = "r_arm";
 
 /** world.time based sleep() */
-function sleep(A: Atom, ds: number): Promise<void> {
-  return new Promise((resolve) => A.addTimer(resolve, ds));
+function sleep(A: Atom, ms: number): Promise<void> {
+  return new Promise((resolve) => A.addTimer(resolve, ms));
 }
 
 /** get_held_index_of_item(): the hand holding it, counted from one (odd hands are left) */
@@ -148,7 +148,7 @@ function healAround(owner: Living) {
 defineStatus({
   id: HIPPOCRATIC_OATH,
   duration: -1,
-  tickInterval: 25,
+  tickInterval: 2500,
   statusType: "unique",
   examineText: "<span class='notice'>They seem to have an aura of healing and helpfulness about them.</span>",
   apply: (s) => {
@@ -268,14 +268,14 @@ export class MementoMori extends Clothing {
       if (owner instanceof Human) await this.memento(owner);
     } else {
       owner.toChat("<span class='warning'>You try to free your lifeforce from the pendant...</span>");
-      if (await owner.doAfter(40, owner)) this.mori();
+      if (await owner.doAfter(4000, owner)) this.mori();
     }
   }
 
   /** memento() */
   async memento(user: Human) {
     user.toChat("<span class='warning'>You feel your life being drained by the pendant...</span>");
-    if (await user.doAfter(40, user)) {
+    if (await user.doAfter(4000, user)) {
       user.toChat("<span class='notice'>Your lifeforce is now linked to the pendant! You feel like removing it would kill you, and yet you instinctively know that until then, you won't die.</span>");
       user.traits.add(Trait.NoDeath, "memento_mori");
       user.traits.add(Trait.NoHardCrit, "memento_mori");
@@ -439,7 +439,7 @@ export class WarpCube extends Item {
     world.spawn<WarpCubeVisual>("/obj/effect/temp_visual/warp_cube", linked.getTurf()).mimicWarp(user, linked.teleportColor, false);
     const linkHolder = world.spawn<Movable>("/obj/effect/warp_cube", T);
     user.forceMove(linkHolder); // mess around with loc so the user can't wander around
-    await sleep(this, 2.5);
+    await sleep(this, 250);
     if (user.destroyed) return void linkHolder.qdel();
     if (linked.destroyed) {
       user.forceMove(linkHolder.getTurf());
@@ -447,7 +447,7 @@ export class WarpCube extends Item {
       return;
     }
     linkHolder.forceMove(linked.getTurf());
-    await sleep(this, 2.5);
+    await sleep(this, 250);
     if (user.destroyed) return void linkHolder.qdel();
     this.teleporting = false;
     if (!linked.destroyed) linked.teleporting = false;
@@ -465,7 +465,7 @@ export class WarpCubeHolder extends Effect {
 /** /obj/effect/temp_visual/warp_cube: the user's likeness, tinted the cube's colour, fading out or in */
 export class WarpCubeVisual extends TempVisual {
   override type = "/obj/effect/temp_visual/warp_cube";
-  override duration = 5;
+  override duration = 500;
   outgoing = true;
   private mimicOverlays: Overlay[] = [];
 
@@ -495,8 +495,8 @@ export class WarpCubeVisual extends TempVisual {
     // The skewed, doubled transform can't be drawn; the turn and the fade are
     if (!this.outgoing) {
       this.alpha = 0;
-      world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: A.alpha, turn: 0, ms: this.duration * 100 }] }, this);
-    } else world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: 0, turn: 180, ms: this.duration * 100 }] }, this);
+      world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: A.alpha, turn: 0, ms: this.duration }] }, this);
+    } else world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, alpha: 0, turn: 180, ms: this.duration }] }, this);
   }
 
   override buildOverlays(): Overlay[] {
@@ -629,9 +629,9 @@ export class LavaStaff extends Item {
   transformString = "lava";
   resetTurfType = "/turf/open/floor/plating/asteroid/basalt";
   resetString = "basalt";
-  createCooldown = 100;
-  createDelay = 30;
-  resetCooldown = 50;
+  createCooldown = 10000;
+  createDelay = 3000;
+  resetCooldown = 5000;
   timer = 0;
   private static readonly bannedTurfs = ["/turf/open/space/transit", "/turf/closed"];
 
@@ -650,9 +650,9 @@ export class LavaStaff extends Item {
     if (!T.isType(this.turfType)) {
       const L = world.spawn<TempVisual>("/obj/effect/temp_visual/lavastaff", T);
       L.alpha = 0;
-      world.fx({ kind: "animate", id: L.id, offsets: [{ px: 0, py: 0, alpha: 255, ms: this.createDelay * 100 }] }, L);
+      world.fx({ kind: "animate", id: L.id, offsets: [{ px: 0, py: 0, alpha: 255, ms: this.createDelay }] }, L);
       user.visibleMessage(`<span class='danger'>${e(user.name)} points ${e(this.name)} at ${e(T.name)}!</span>`);
-      this.timer = world.time + this.createDelay + 1;
+      this.timer = world.time + this.createDelay + 100;
       if (await user.doAfter(this.createDelay, T)) {
         const oldName = T.name;
         if (T.terraformTurf(this.turfType)) {

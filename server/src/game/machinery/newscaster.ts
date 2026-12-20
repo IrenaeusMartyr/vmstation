@@ -330,7 +330,7 @@ export class Newscaster extends Machinery implements UIHost {
   paperRemaining = 15;
   securityCaster = false;
   unitNo = 0;
-  alertDelay = 500;
+  alertDelay = 50000;
   alert = false;
   scannedUser = "Unknown";
   msg = "";
@@ -386,7 +386,7 @@ export class Newscaster extends Machinery implements UIHost {
       this.addTimer(() => {
         this.stat |= NOPOWER;
         this.updateIcon();
-      }, rand(0, 15));
+      }, rand(0, 15) * 100);
     }
   }
 
@@ -452,7 +452,7 @@ export class Newscaster extends Machinery implements UIHost {
     if (I.isTool("wrench")) {
       user.toChat(`<span class='notice'>You start ${this.anchored ? "un" : ""}securing ${e(this.name)}...</span>`);
       I.playToolSound(this);
-      if (await I.useTool(this, user, 60)) {
+      if (await I.useTool(this, user, 6000)) {
         this.playSound("sound/items/deconstruct.ogg", 50, true);
         if (this.stat & BROKEN) {
           user.toChat(`<span class='warning'>The broken remains of ${e(this.name)} fall on the ground.</span>`);
@@ -471,7 +471,7 @@ export class Newscaster extends Machinery implements UIHost {
       if (this.stat & BROKEN) {
         if (!I.toolStartCheck(user, 0)) return true;
         user.visibleMessage(`${e(user.name)} is repairing ${e(this.name)}.`, `<span class='notice'>You begin repairing ${e(this.name)}...</span>`, "<span class='italics'>You hear welding.</span>");
-        if (await I.useTool(this, user, 40, 50)) {
+        if (await I.useTool(this, user, 4000, 50)) {
           if (!(this.stat & BROKEN)) return true;
           user.toChat(`<span class='notice'>You repair ${e(this.name)}.</span>`);
           this.objIntegrity = this.maxIntegrity;
@@ -1029,7 +1029,7 @@ export class Newspaper extends Item implements UIHost {
 
   /** notContent(): whether a censorship was in force when this was printed */
   notContent(L: number[]) {
-    for (let i = L.length - 1; i >= 0; i--) {
+    for (let i = L.length - 100; i >= 0; i--) {
       if (this.creationTime <= Math.abs(L[i])) continue;
       return L[i] > 0;
     }

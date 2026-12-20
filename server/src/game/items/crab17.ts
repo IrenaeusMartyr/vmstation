@@ -103,9 +103,9 @@ export class CheckoutMachine extends Structure {
   override initialize() {
     super.initialize();
     this.updateIcon();
-    this.addTimer(() => this.startUp(), 50);
+    this.addTimer(() => this.startUp(), 5000);
     // It destroys itself after 8 minutes
-    this.addTimer(() => this.qdel(), 4800);
+    this.addTimer(() => this.qdel(), 480000);
   }
   override destroy() {
     for (const B of this.accountsToRob) B.beingDumped = false;
@@ -148,7 +148,7 @@ export class CheckoutMachine extends Structure {
       owner.adjustMoney(amount);
       B.bankCardTalk(`You have lost ${percent}% of your funds! A spacecoin credit deposit machine is located at: ${this.getTurf()?.area.name}.`);
     }
-    this.addTimer(() => this.dump(), 150);
+    this.addTimer(() => this.dump(), 15000);
   }
   process() {
     const dir = pick([1, 2, 4, 8]);
@@ -171,7 +171,7 @@ export class CheckoutMachine extends Structure {
     const account = getAccount(W.account);
     if (!account) user.toChat("<span class='warning'>This card does not have a registered account!</span>");
     else if (!account.beingDumped) user.toChat("<span class='warning'>It appears that your funds are safe from draining!</span>");
-    else if ((await user.doAfter(40, this)) && account.beingDumped) {
+    else if ((await user.doAfter(4000, this)) && account.beingDumped) {
       user.toChat("<span class='warning'>You quickly cash out your funds to a more secure banking location. Funds are safu.</span>");
       account.beingDumped = false;
       account.withdrawDelay = 0;
@@ -187,7 +187,7 @@ export class DumpeetTarget extends Effect {
   bogdanoff: Human | null = null;
   override initialize() {
     super.initialize();
-    this.addTimer(() => this.startLaunch(), 100);
+    this.addTimer(() => this.startLaunch(), 10000);
     soundToPlayingPlayers("sound/items/dump_it.ogg", 20);
     deadchatBroadcast("Protocol CRAB-17 has been activated. A space-coin market has been launched at the station!", "", { turf: this.getTurf() });
   }
@@ -200,7 +200,7 @@ export class DumpeetTarget extends Effect {
       this.playSound("explosion", 80, true);
       world.spawn("/obj/structure/checkoutmachine", T, { bogdanoff: this.bogdanoff });
       this.qdel();
-    }, 5);
+    }, 500);
   }
 }
 
@@ -210,7 +210,7 @@ export class DumpeetFall extends Effect {
   override initialize() {
     super.initialize();
     world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 0, ms: 0 }, { px: 0, py: -8 - this.pixelZ, ms: 500 }] }, this);
-    this.addTimer(() => this.qdel(), 5);
+    this.addTimer(() => this.qdel(), 500);
   }
 }
 

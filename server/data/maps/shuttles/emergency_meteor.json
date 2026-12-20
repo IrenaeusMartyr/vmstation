@@ -71,7 +71,7 @@
       {"type": "/area/shuttle/escape/meteor"}
     ],
     "L": [
-      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dwidth": 20, "height": 40, "movementForce": {"KNOCKDOWN": 3, "THROW": 6}, "name": " a meteor with engines strapped to it", "width": 40}},
+      {"type": "/obj/docking_port/mobile/emergency", "vars": {"dwidth": 20, "height": 40, "movementForce": {"KNOCKDOWN": 300, "THROW": 6}, "name": " a meteor with engines strapped to it", "width": 40}},
       {"type": "/turf/open/floor/plating/asteroid"},
       {"type": "/area/shuttle/escape/meteor"}
     ]

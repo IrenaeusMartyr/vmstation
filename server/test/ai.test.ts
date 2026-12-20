@@ -39,7 +39,7 @@ test("the AI", async () => {
   // An alarm comes with a link to the camera that saw it
   ai.triggerAlarm("Fire", room, [cam], cam);
   assert.ok(ai.aiAlarms.Fire.has(room.name), "alarm listed");
-  await passTime(31);
+  await passTime(3100);
   assert.ok(said.some((m) => m.includes("Fire alarm detected") && m.includes("switchcamera")), "announced with a camera link");
   ai.cancelAlarm("Fire", room, cam);
   assert.ok(!ai.aiAlarms.Fire.has(room.name), "cleared");

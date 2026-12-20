@@ -229,7 +229,7 @@
    "pdaMsgs": [],
    "rcMsgs": [],
    "decryptkey": "password",
-   "calibrating": 9000
+   "calibrating": 900000
   },
   "parent": "/obj/machinery/telecomms"
  },

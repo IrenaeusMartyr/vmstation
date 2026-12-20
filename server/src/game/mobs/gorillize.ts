@@ -12,7 +12,7 @@ export function gorillize(C: Carbon): Living | null {
   const T = C.getTurf();
   if (C.notransform || !T) return null;
   C.notransform = true;
-  C.paralyze(1);
+  C.paralyze(100);
   SSblackbox.recordFeedback(FeedbackType.Amount, "gorillas_created", 1);
   for (const W of [...C.getEquippedItems(true), ...C.held]) {
     if (!W) continue;

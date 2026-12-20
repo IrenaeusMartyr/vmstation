@@ -127,7 +127,7 @@ export class BaseballBat extends Item {
     user.toChat("<span class='warning'>You begin gathering strength...</span>");
     this.getTurf()?.playSound("sound/magic/lightning_chargeup.ogg", 65, true);
     void (async () => {
-      if (await user.doAfter(90, this)) {
+      if (await user.doAfter(9000, this)) {
         user.toChat("<span class='userdanger'>You gather power! Time for a home run!</span>");
         this.homerunReady = true;
       }

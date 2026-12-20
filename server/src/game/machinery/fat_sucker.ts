@@ -51,7 +51,7 @@ export class FatSucker extends Machinery {
   nutrients = 0;
   /** one slab of meat gives about 52 nutrition */
   nutrientToMeat = 90;
-  breakoutTime = 600;
+  breakoutTime = 60000;
   /** in ticks, so about 20 seconds */
   nextFact = 10;
   private lightRed = false;
@@ -121,7 +121,7 @@ export class FatSucker extends Machinery {
       return;
     }
     this.occupant.toChat(`<span class='notice'>You enter ${e(this.name)}</span>`);
-    this.addTimer(() => this.startExtracting(), 20, TimerFlag.Override | TimerFlag.Unique, "start_extracting");
+    this.addTimer(() => this.startExtracting(), 2000, TimerFlag.Override | TimerFlag.Unique, "start_extracting");
     this.updateIcon();
   }
   /** open_machine(): out come the occupant and their fat */

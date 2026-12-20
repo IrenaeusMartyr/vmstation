@@ -7,7 +7,7 @@ import { passTime } from "./helpers/game_time";
 process.env.VMSTATION_ENV = "testing";
 process.env.VMSTATION_MAP = "BoxStation";
 
-const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
+const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) * 50));
 
 test("bots", async () => {
   const { bootGame } = await import("../src/game/index");
@@ -111,7 +111,7 @@ test("bots", async () => {
 
   // The firebot sprays someone on fire next to it. It only sprays once its speech cooldown is up, and world.time
   // stands still in unit tests, so move the clock on
-  world.time = 1000;
+  world.time = 100000;
   const fire = world.spawn<any>("/mob/living/simple_animal/bot/firebot", floor);
   const burning = world.spawn<any>("/mob/living/carbon/human", at(1, 0));
   burning.adjustFireStacks(5);

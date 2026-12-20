@@ -159,7 +159,7 @@ export class FreedomHeart extends Heart {
     if (!o) return;
     if (o.health < 5 && world.time > this.minNextAdrenaline) {
       // Anywhere from 4.5 to 10 minutes
-      this.minNextAdrenaline = world.time + rand(250, 600);
+      this.minNextAdrenaline = world.time + rand(250, 600) * 100;
       o.toChat("<span class='userdanger'>You feel yourself dying, but you refuse to give up!</span>");
       healOverallDamage(o, 15, 15, 0, BODYPART_ORGANIC);
       if (o.reagents.amount("/datum/reagent/medicine/ephedrine") < 20) o.reagents.add("/datum/reagent/medicine/ephedrine", 10);

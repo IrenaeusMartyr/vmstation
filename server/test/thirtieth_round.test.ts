@@ -38,10 +38,10 @@ test("thirtieth round", async () => {
   // ---- game time ----
   assert.equal(displayTimeText(300), "30 seconds", "times are shown from deciseconds");
   let polled: unknown = null;
-  void pollCandidates("Test?", null, { pollTime: 50 }, []).then((r) => (polled = r));
-  await passTime(40);
+  void pollCandidates("Test?", null, { pollTime: 5000 }, []).then((r) => (polled = r));
+  await passTime(4000);
   assert.equal(polled, null, "a poll's time is in deciseconds");
-  await passTime(10);
+  await passTime(1000);
   assert.deepEqual(polled, [], "and it closes once that much game time has passed");
 
   const watcher: any = world.spawn("/mob/living/carbon/human", floor);

@@ -315,7 +315,7 @@ export class Crayon extends Item implements UIHost {
       user.loc?.playSound("sound/effects/spray.ogg", 5, true, 5);
     }
     // wait_time is worked out (and tripled for murals) but never used: every drawing takes five seconds
-    if (!this.instant && !(await user.doAfter(50, target))) return chargesUsed;
+    if (!this.instant && !(await user.doAfter(5000, target))) return chargesUsed;
     if (this.textBuffer.length) drawing = this.textBuffer[0];
 
     const affectedTurfs: Turf[] = [];
@@ -483,7 +483,7 @@ export class Spraycan extends Crayon {
         // apply_effects(eyeblur = 5, jitter = 10)
         C.blurEyes(5);
         if (C.statusFlags & StatusFlag.CanStun && !C.hasTrait(Trait.StunImmune)) C.jitteriness = Math.max(C.jitteriness, 10);
-        flashColor(C, this.paintColor ?? "", 40);
+        flashColor(C, this.paintColor ?? "", 4000);
       }
       if (C instanceof Human && this.actuallyPaints) {
         C.lipStyle = "spray_face";

@@ -57,7 +57,7 @@ test("lobby", async () => {
 
   // Late join: the departments, named after their first job
   SSticker.phase = "playing";
-  SSticker.roundStartTime = world.time - 650;
+  SSticker.roundStartTime = world.time - 65000;
   const q = player("lobbylate");
   const lj = SSticker.lobbyPacket(q).lateJoin!;
   assert.deepEqual(lj.categories.map((c) => c.name), ["Command", "Engineering", "Supply", "Silicon", "Service", "Medical", "Science", "Security"]);

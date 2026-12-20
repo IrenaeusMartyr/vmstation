@@ -141,7 +141,7 @@ export class Telecomms extends Machinery implements SignalReceiver, UIHost {
     if (!this.on) return undefined;
     let sendCount = 0;
     // Apply some lag based on traffic rates
-    const netlag = Math.floor(this.traffic / 50);
+    const netlag = Math.floor(this.traffic / 50) * 100;
     if (netlag > (signal.data.slow ?? 0)) signal.data.slow = netlag;
     for (const machine of [...this.links]) {
       if (filter && !machine.isType(filter)) continue;
@@ -194,8 +194,8 @@ export class Telecomms extends Machinery implements SignalReceiver, UIHost {
     super.empAct(severity);
     if (prob(100 / severity) && !(this.stat & EMPED)) {
       this.stat |= EMPED;
-      const duration = (300 * 10) / severity;
-      this.addTimer(() => this.deEmp(), rand(duration - 20, duration + 20));
+      const duration = (300 * 1000) / severity;
+      this.addTimer(() => this.deEmp(), rand(duration - 2000, duration + 2000));
     }
   }
 
@@ -489,13 +489,13 @@ export class Bus extends Telecomms {
       // send to one linked processor unit
       if (this.relayInformation(signal, "/obj/machinery/telecomms/processor")) return;
       // failed to send to a processor, relay information anyway
-      signal.data.slow = (signal.data.slow ?? 0) + rand(1, 5);
+      signal.data.slow = (signal.data.slow ?? 0) + rand(1, 5) * 100;
     }
     // Try sending it!
     const trySend = [signal.serverType, "/obj/machinery/telecomms/hub", "/obj/machinery/telecomms/broadcaster"];
     let i = 0;
     for (const send of trySend) {
-      if (i) signal.data.slow = (signal.data.slow ?? 0) + rand(0, 1);
+      if (i) signal.data.slow = (signal.data.slow ?? 0) + rand(0, 1) * 100;
       i++;
       if (this.relayInformation(signal, send)) break;
     }
@@ -538,7 +538,7 @@ export class Processor extends Telecomms {
     if (machineFrom?.isType("/obj/machinery/telecomms/bus")) this.relayDirectInformation(signal, machineFrom);
     else {
       // no bus detected - send the signal to servers instead
-      signal.data.slow = (signal.data.slow ?? 0) + rand(5, 10);
+      signal.data.slow = (signal.data.slow ?? 0) + rand(5, 10) * 100;
       this.relayInformation(signal, signal.serverType);
     }
   }
@@ -630,7 +630,7 @@ export class Broadcaster extends Telecomms {
         globalProc.addTimer(() => {
           messageDelay = false;
           recentMessages = [];
-        }, 10);
+        }, 1000);
       }
       // Do a snazzy animation!
       this.flick("broadcaster_send");

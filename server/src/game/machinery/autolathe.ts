@@ -69,15 +69,15 @@ class AutolatheWires extends Wires {
     switch (wire) {
       case WIRE_HACK:
         A.adjustHacked(!A.hacked);
-        A.addTimer(() => A.reset(wire), 60);
+        A.addTimer(() => A.reset(wire), 6000);
         break;
       case WIRE_SHOCK:
         A.shocked = !A.shocked;
-        A.addTimer(() => A.reset(wire), 60);
+        A.addTimer(() => A.reset(wire), 6000);
         break;
       case WIRE_DISABLE:
         A.disabled = !A.disabled;
-        A.addTimer(() => A.reset(wire), 60);
+        A.addTimer(() => A.reset(wire), 6000);
         break;
     }
   }
@@ -185,7 +185,7 @@ export class Autolathe extends Machinery implements UIHost {
     if (O.isType("/obj/item/disk/design_disk")) {
       user.visibleMessage(`${escapeHtml(user.name)} begins to load \\the ${escapeHtml(O.name)} in \\the ${escapeHtml(this.name)}...`, `You begin to load a design from \\the ${escapeHtml(O.name)}...`, "You hear the chatter of a floppy drive.");
       this.busy = true;
-      return user.doAfter(14.4, this).then((ok) => {
+      return user.doAfter(1440, this).then((ok) => {
         if (ok) for (const B of (O as DesignDisk).blueprints) if (B) this.storedResearch.addDesign(B);
         this.busy = false;
         return true;
@@ -263,7 +263,7 @@ export class Autolathe extends Machinery implements UIHost {
       this.busy = true;
       this.usePowerOnce(power);
       this.iconState = "autolathe_n";
-      const time = isStack ? 32 : (32 * coeff * multiplier) ** 0.8;
+      const time = isStack ? 3200 : (32 * coeff * multiplier) ** 0.8;
       this.addTimer(() => this.makeItem(power, materialsUsed, customMaterials, multiplier, coeff, isStack), time);
     } else user.toChat(`<span class="alert">Not enough materials for this operation.</span>`);
     return true;

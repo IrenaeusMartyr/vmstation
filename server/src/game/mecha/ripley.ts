@@ -36,9 +36,9 @@ export class WorkingMecha extends Mecha {
 export class Ripley extends WorkingMecha {
   override type = "/obj/mecha/working/ripley";
   /** step_in while in low pressure conditions */
-  fastPressureStepIn = 1.5;
+  fastPressureStepIn = 150;
   /** step_in while in normal pressure conditions */
-  slowPressureStepIn = 2.0;
+  slowPressureStepIn = 200;
   cargo: Movable[] = [];
   cargoCapacity = 15;
   hides = 0;
@@ -193,7 +193,7 @@ export class Ripley extends WorkingMecha {
   /** relay_container_resist(): pushing a crate out of the hold from inside it */
   async relayContainerResist(user: Living, O: Movable) {
     user.toChat(`<span class='notice'>You lean on the back of ${e(O.name)} and start pushing so it falls out of ${e(this.name)}.</span>`);
-    if (await user.doAfter(300, O)) {
+    if (await user.doAfter(30000, O)) {
       if (!user || user.stat !== Stat.Conscious || user.loc !== this || O.loc !== this) return;
       user.toChat(`<span class='notice'>You successfully pushed ${e(O.name)} out of ${e(this.name)}!</span>`);
       O.forceMove(this.dropLocation());

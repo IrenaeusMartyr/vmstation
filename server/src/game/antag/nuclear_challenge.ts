@@ -26,10 +26,10 @@ import { allAntags } from "./antag";
 import { onSyndieBase } from "../levels";
 
 const CHALLENGE_TELECRYSTALS = 280;
-const CHALLENGE_TIME_LIMIT = 3000;
+const CHALLENGE_TIME_LIMIT = 300000;
 const CHALLENGE_MIN_PLAYERS = 50;
 /** 25 minutes, so the ops have at least 5 minutes before the shuttle is callable */
-const CHALLENGE_SHUTTLE_DELAY = 15000;
+const CHALLENGE_SHUTTLE_DELAY = 1500000;
 
 export class NuclearChallenge extends Item {
   override type = "/obj/item/nuclear_challenge";

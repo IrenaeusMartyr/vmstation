@@ -53,7 +53,7 @@ export class OpenTurf extends Turf {
     if (!S.massRemoveFromStorage) return false;
     if (srcObject.contents.length) {
       user.toChat("<span class='notice'>You start dumping out the contents...</span>");
-      if (!(await user.doAfter(20, srcObject))) return false;
+      if (!(await user.doAfter(2000, srcObject))) return false;
     }
     S.massRemoveFromStorage(this, [...srcObject.contents]);
     return true;
@@ -401,17 +401,17 @@ export class Floor extends OpenTurf {
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     switch (rcd.mode) {
       case RcdMode.FloorWall:
-        return { mode: RcdMode.FloorWall, delay: 20, cost: 16 };
+        return { mode: RcdMode.FloorWall, delay: 2000, cost: 16 };
       case RcdMode.Airlock:
-        return { mode: RcdMode.Airlock, delay: 50, cost: rcd.airlockGlass ? 20 : 16 };
+        return { mode: RcdMode.Airlock, delay: 5000, cost: rcd.airlockGlass ? 20 : 16 };
       case RcdMode.Deconstruct:
-        return { mode: RcdMode.Deconstruct, delay: 50, cost: 33 };
+        return { mode: RcdMode.Deconstruct, delay: 5000, cost: 33 };
       case RcdMode.WindowGrille:
-        return { mode: RcdMode.WindowGrille, delay: 10, cost: 4 };
+        return { mode: RcdMode.WindowGrille, delay: 1000, cost: 4 };
       case RcdMode.Machine:
-        return { mode: RcdMode.Machine, delay: 20, cost: 25 };
+        return { mode: RcdMode.Machine, delay: 2000, cost: 25 };
       case RcdMode.Computer:
-        return { mode: RcdMode.Computer, delay: 20, cost: 25 };
+        return { mode: RcdMode.Computer, delay: 2000, cost: 25 };
     }
     return false;
   }
@@ -725,7 +725,7 @@ export class Plating extends Floor {
         return true;
       }
       user.toChat("<span class='notice'>You begin reinforcing the floor...</span>");
-      void user.doAfter(30, this).then((ok) => {
+      void user.doAfter(3000, this).then((ok) => {
         if (!ok || R.getAmount() < 2 || this.isType("/turf/open/floor/engine")) return;
         this.placeOnTop("/turf/open/floor/engine");
         this.playSound("sound/items/deconstruct.ogg", 80, true);
@@ -828,7 +828,7 @@ export class AsteroidFloor extends Plating {
     if (item.toolBehaviour === "shovel" || item.toolBehaviour === "mining") {
       if (!this.canDig(user) || !user.loc?.isTurf()) return true;
       user.toChat("<span class='notice'>You start digging...</span>");
-      void item.useTool(this, user, 40, 50).then((ok) => {
+      void item.useTool(this, user, 4000, 50).then((ok) => {
         if (!ok || !this.canDig(user)) return;
         user.toChat("<span class='notice'>You dig a hole.</span>");
         this.getDug();
@@ -884,7 +884,7 @@ export class EngineFloor extends Floor {
   }
   override wrenchAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>You begin removing rods...</span>");
-    void tool.useTool(this, user, 30, 80).then((ok) => {
+    void tool.useTool(this, user, 3000, 80).then((ok) => {
       if (!ok || this.destroyed || !this.isType("/turf/open/floor/engine")) return;
       const rods = world.spawn<Item & { amount: number }>("/obj/item/stack/rods", this);
       rods.amount = 2;
@@ -982,7 +982,7 @@ export class Wall extends ClosedTurf {
     if (currentSize === STAGE_FOUR && prob(30)) this.dismantleWall();
   }
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
-    if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 40, cost: 26 };
+    if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 4000, cost: 26 };
     return false;
   }
   override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
@@ -995,8 +995,8 @@ export class Wall extends ClosedTurf {
   sheetType = "/obj/item/stack/sheet/metal";
   sheetAmount = 2;
   girderType = "/obj/structure/girder";
-  /** How long welding through it takes (deciseconds) */
-  slicingDuration = 100;
+  /** How long welding through it takes (milliseconds) */
+  slicingDuration = 10000;
   hardness = 40;
   override explosionBlock = 1;
 
@@ -1126,12 +1126,12 @@ export class Wall extends ClosedTurf {
 
   /** attack_paw() */
   override attackPaw(user: Mob) {
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     return this.attackHand(user);
   }
   /** attack_animal(): creatures that smash walls tear it down */
   override attackAnimal(M: Mob & { environmentSmash?: number }) {
-    M.changeNextMove(8);
+    M.changeNextMove(800);
     M.doAttackAnimation(this);
     if ((M.environmentSmash ?? 0) & (ENVIRONMENT_SMASH_WALLS | ENVIRONMENT_SMASH_RWALLS)) {
       this.playSound("sound/effects/meteorimpact.ogg", 100, true);
@@ -1142,7 +1142,7 @@ export class Wall extends ClosedTurf {
 
   override attackHand(user: Mob): boolean {
     if (super.attackHand(user)) return true;
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     user.toChat("<span class='notice'>You push the wall but nothing happens!</span>");
     this.playSound("sound/weapons/genhit.ogg", 25, true);
     return false;
@@ -1150,7 +1150,7 @@ export class Wall extends ClosedTurf {
 
   /** attackby(): fixing dents, mounting frames, taking it apart, or smashing through it, in that order */
   override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     if (!user.isAdvancedToolUser()) {
       user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
       return true;
@@ -1285,7 +1285,7 @@ export class RWall extends Wall {
   }
   /** attack_animal(): only creatures that smash reinforced walls get through */
   override attackAnimal(M: Mob & { environmentSmash?: number }) {
-    M.changeNextMove(8);
+    M.changeNextMove(800);
     M.doAttackAnimation(this);
     if (!M.environmentSmash) return true;
     if (M.environmentSmash & ENVIRONMENT_SMASH_RWALLS) {
@@ -1301,7 +1301,7 @@ export class RWall extends Wall {
   override tryDestroy(I: Item, user: Mob, _T: Turf): boolean | Promise<boolean> {
     if (!I.isType("/obj/item/pickaxe/drill/jackhammer")) return false;
     user.toChat(`<span class='notice'>You begin to smash though ${escapeHtml(this.name)}...</span>`);
-    return user.doAfter(50, this).then((ok) => {
+    return user.doAfter(5000, this).then((ok) => {
       if (!ok || this.destroyed) return true;
       I.playToolSound(this);
       this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} smashes through ${escapeHtml(this.name)} with ${escapeHtml(I.name)}!</span>`, "<span class='italics'>You hear the grinding of metal.</span>");
@@ -1341,31 +1341,31 @@ export class RWall extends Wall {
         if (tool("wirecutter")) return this.step(W, user, INTACT, SUPPORT_LINES, null, "You cut the outer grille.", 0);
         break;
       case SUPPORT_LINES:
-        if (tool("screwdriver")) return this.step(W, user, SUPPORT_LINES, COVER, "You begin unsecuring the support lines...", "You unsecure the support lines.", 40);
+        if (tool("screwdriver")) return this.step(W, user, SUPPORT_LINES, COVER, "You begin unsecuring the support lines...", "You unsecure the support lines.", 4000);
         if (tool("wirecutter")) return this.step(W, user, SUPPORT_LINES, INTACT, null, "You repair the outer grille.", 0);
         break;
       case COVER:
-        if (tool("welder")) return welder() ? this.step(W, user, COVER, CUT_COVER, "You begin slicing through the metal cover...", "You press firmly on the cover, dislodging it.", 60) : false;
-        if (tool("screwdriver")) return this.step(W, user, COVER, SUPPORT_LINES, "You begin securing the support lines...", "The support lines have been secured.", 40);
+        if (tool("welder")) return welder() ? this.step(W, user, COVER, CUT_COVER, "You begin slicing through the metal cover...", "You press firmly on the cover, dislodging it.", 6000) : false;
+        if (tool("screwdriver")) return this.step(W, user, COVER, SUPPORT_LINES, "You begin securing the support lines...", "The support lines have been secured.", 4000);
         break;
       case CUT_COVER:
-        if (tool("crowbar")) return this.step(W, user, CUT_COVER, ANCHOR_BOLTS, "You struggle to pry off the cover...", "You pry off the cover.", 100);
-        if (tool("welder")) return welder() ? this.step(W, user, CUT_COVER, COVER, "You begin welding the metal cover back to the frame...", "The metal cover has been welded securely to the frame.", 60) : false;
+        if (tool("crowbar")) return this.step(W, user, CUT_COVER, ANCHOR_BOLTS, "You struggle to pry off the cover...", "You pry off the cover.", 10000);
+        if (tool("welder")) return welder() ? this.step(W, user, CUT_COVER, COVER, "You begin welding the metal cover back to the frame...", "The metal cover has been welded securely to the frame.", 6000) : false;
         break;
       case ANCHOR_BOLTS:
-        if (tool("wrench")) return this.step(W, user, ANCHOR_BOLTS, SUPPORT_RODS, "You start loosening the anchoring bolts which secure the support rods to their frame...", "You remove the bolts anchoring the support rods.", 40);
-        if (tool("crowbar")) return this.step(W, user, ANCHOR_BOLTS, CUT_COVER, "You start to pry the cover back into place...", "The metal cover has been pried back into place.", 20);
+        if (tool("wrench")) return this.step(W, user, ANCHOR_BOLTS, SUPPORT_RODS, "You start loosening the anchoring bolts which secure the support rods to their frame...", "You remove the bolts anchoring the support rods.", 4000);
+        if (tool("crowbar")) return this.step(W, user, ANCHOR_BOLTS, CUT_COVER, "You start to pry the cover back into place...", "The metal cover has been pried back into place.", 2000);
         break;
       case SUPPORT_RODS:
-        if (tool("welder")) return welder() ? this.step(W, user, SUPPORT_RODS, SHEATH, "You begin slicing through the support rods...", "You slice through the support rods.", 100) : false;
+        if (tool("welder")) return welder() ? this.step(W, user, SUPPORT_RODS, SHEATH, "You begin slicing through the support rods...", "You slice through the support rods.", 10000) : false;
         if (tool("wrench")) {
           W.playToolSound(this, 100);
-          return this.step(W, user, SUPPORT_RODS, ANCHOR_BOLTS, "You start tightening the bolts which secure the support rods to their frame...", "You tighten the bolts anchoring the support rods.", 40, null);
+          return this.step(W, user, SUPPORT_RODS, ANCHOR_BOLTS, "You start tightening the bolts which secure the support rods to their frame...", "You tighten the bolts anchoring the support rods.", 4000, null);
         }
         break;
       case SHEATH:
-        if (tool("crowbar")) return this.step(W, user, SHEATH, -1, "You struggle to pry off the outer sheath...", "You pry off the outer sheath.", 100);
-        if (tool("welder")) return welder() ? this.step(W, user, SHEATH, SUPPORT_RODS, "You begin welding the support rods back together...", "You weld the support rods back together.", 100) : false;
+        if (tool("crowbar")) return this.step(W, user, SHEATH, -1, "You struggle to pry off the outer sheath...", "You pry off the outer sheath.", 10000);
+        if (tool("welder")) return welder() ? this.step(W, user, SHEATH, SUPPORT_RODS, "You begin welding the support rods back together...", "You weld the support rods back together.", 10000) : false;
         break;
     }
     return false;
@@ -1456,7 +1456,7 @@ export class Mineral extends ClosedTurf {
       user.toChat("<span class='notice'>You start picking...</span>");
       // Dwarfs (their alcohol vessel) dig twice as fast, tgstation PR #27761
       const dwarf = user.contents.some((c) => c.isType("/obj/item/organ/alcoholvessel"));
-      if (await I.useTool(this, user, dwarf ? 20 : 40, 50)) {
+      if (await I.useTool(this, user, dwarf ? 2000 : 4000, 50)) {
         if (!this.destroyed) {
           user.toChat("<span class='notice'>You finish cutting into the rock.</span>");
           this.getsDrilled(user);
@@ -1479,7 +1479,7 @@ export class Mineral extends ClosedTurf {
     for (const M of [...this.contents]) if (M.isType("/obj/effect/temp_visual/mining_overlay")) M.qdel();
     const flags = this.deferChange ? ChangeTurfFlag.DeferChange : 0;
     const T = this.scrapeAway(1, flags);
-    T.addTimer(() => T.afterChange(0), 1, TimerFlag.Unique, "AfterChange");
+    T.addTimer(() => T.afterChange(0), 100, TimerFlag.Unique, "AfterChange");
     // beautiful destruction
     T.playSound("sound/effects/break_stone.ogg", 50, true);
   }
@@ -1495,7 +1495,7 @@ export class Mineral extends ClosedTurf {
   override attackAlien(M: Mob): void {
     M.toChat("<span class='notice'>You start digging into the rock...</span>");
     this.playSound("sound/effects/break_stone.ogg", 50, true);
-    void M.doAfter(40, this).then((ok) => {
+    void M.doAfter(4000, this).then((ok) => {
       if (!ok) return;
       M.toChat("<span class='notice'>You tunnel into the rock.</span>");
       this.getsDrilled(M);

@@ -6,7 +6,7 @@
    "icon": "icons/obj/machines/research.dmi",
    "iconState": "tdoppler",
    "density": true,
-   "cooldown": 300,
+   "cooldown": 30000,
    "nextUse": 0
   },
   "parent": "/obj/machinery"

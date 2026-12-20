@@ -10,7 +10,7 @@
    "itemFlags": 128,
    "lefthandFile": "icons/mob/inhands/misc/devices_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/misc/devices_righthand.dmi",
-   "cooldown": 300,
+   "cooldown": 30000,
    "nextUse": 0
   },
   "parent": "/obj/item"

@@ -58,7 +58,7 @@ export class BagOfHolding extends Storage {
     if (!loccheck) return;
     if (isReebe(loccheck.z)) {
       user.visibleMessage(`<span class='warning'>An unseen force knocks ${e(user.name)} to the ground!</span>`, "<span class='big_brass'>\"I think not!\"</span>");
-      user.paralyze(60);
+      user.paralyze(6000);
       return;
     }
     user.toChat("<span class='danger'>The Bluespace interfaces of the two devices catastrophically malfunction!</span>");

@@ -23,7 +23,7 @@ const FORBIDDEN_TYPES = [
 /** if anything of these is found in the chasm, we don't drop things */
 const CHASM_SAFETIES = ["/obj/structure/lattice/catwalk", "/obj/structure/stone_tile"];
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
-const sleep = (ds: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ds));
+const sleep = (ms: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ms));
 
 /** /datum/component/chasm */
 export class ChasmComponent {
@@ -114,7 +114,7 @@ export class ChasmComponent {
       T.visibleMessage(`<span class='boldwarning'>${e(AM.name)} falls from above!</span>`);
       AM.forceMove(T);
       if (AM instanceof Living) {
-        AM.paralyze(100);
+        AM.paralyze(10000);
         AM.adjustBruteLoss(30);
       }
       fallingAtoms.delete(AM);
@@ -124,7 +124,7 @@ export class ChasmComponent {
     AM.visibleMessage(`<span class='boldwarning'>${e(AM.name)} falls into ${e(this.parent.name)}!</span>`, `<span class='userdanger'>${this.oblivionMessage}</span>`);
     if (AM instanceof Living) {
       AM.notransform = true;
-      AM.stun(200);
+      AM.stun(20000);
       AM.resting = true;
     }
     const oldcolor = AM.color;
@@ -134,7 +134,7 @@ export class ChasmComponent {
     for (let i = 0; i < 5; i++) {
       if (AM.destroyed) return;
       AM.pixelY--;
-      await sleep(2);
+      await sleep(200);
     }
     if (AM.destroyed) return;
     if (AM.isType("/mob/living/silicon/robot")) (AM as Mob & { mmi: Atom | null }).mmi?.qdel();

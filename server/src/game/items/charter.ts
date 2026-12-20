@@ -49,7 +49,7 @@ class StationCharter extends Item {
   used = false;
   nameType = "station";
   responseTimerId: TimerId | null = null;
-  approvalTime = 600;
+  approvalTime = 60000;
 
   override attackSelf(user: Mob) {
     void this.propose(user);

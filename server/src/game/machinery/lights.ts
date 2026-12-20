@@ -128,7 +128,7 @@ export class LightConstruct extends Structure {
           return true;
         }
         user.toChat(`<span class='notice'>You begin deconstructing ${e(this.name)}...</span>`);
-        if (await W.useTool(this, user, 30, 50)) {
+        if (await W.useTool(this, user, 3000, 50)) {
           const metal = world.spawn<Item & { amount: number; updateIcon(): void }>("/obj/item/stack/sheet/metal", this.getTurf());
           metal.amount = this.sheetsRefunded;
           metal.updateIcon();
@@ -255,8 +255,8 @@ export class Light extends Machinery {
         this.brightness = 4;
         if (prob(5)) this.breakLightTube(true);
       }
-      this.addTimer(() => void this.update(false), 1);
-    }, 2);
+      this.addTimer(() => void this.update(false), 100);
+    }, 200);
   }
 
   override destroy() {
@@ -536,7 +536,7 @@ export class Light extends Machinery {
         if (this.status !== LIGHT_OK) break;
         this.on = !this.on;
         this.update(false);
-        await sleep(rand(5, 15));
+        await sleep(rand(5, 15) * 100);
         if (this.destroyed) return;
       }
       this.on = this.status === LIGHT_OK;
@@ -555,7 +555,7 @@ export class Light extends Machinery {
 
   /** attack_hand(): take the tube or bulb out. A lit one burns unprotected hands */
   override attackHand(user: Mob) {
-    user.changeNextMove(8);
+    user.changeNextMove(800);
     if (this.status === LIGHT_EMPTY) {
       user.toChat(`There is no ${this.fitting} in this light.`);
       return true;
@@ -565,7 +565,7 @@ export class Light extends Machinery {
       if (user instanceof Human) {
         if (isEthereal(user)) {
           user.toChat(`<span class='notice'>You start channeling some power through the ${this.fitting} into your body.</span>`);
-          void user.doAfter(50, this).then((ok) => {
+          void user.doAfter(5000, this).then((ok) => {
             if (!ok) return;
             const s = etherealStomach(user);
             if (s) {
@@ -658,9 +658,9 @@ export class Light extends Machinery {
   async explode() {
     const T = this.getTurf();
     this.breakLightTube();
-    await sleep(2);
+    await sleep(200);
     explosion(T, 0, 0, 2, 2);
-    await sleep(1);
+    await sleep(100);
     this.qdel();
   }
 }

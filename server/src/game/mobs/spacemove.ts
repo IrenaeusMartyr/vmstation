@@ -179,7 +179,7 @@ world.events.on("newtonianMove", (AM: Movable, dir: number) => {
 /** SSspacedrift: drifting movables take a step every half second until they can stop */
 export class SpaceDriftSubsystem extends Subsystem {
   name = "Space Drift";
-  override wait = 5;
+  override wait = 500;
   processing = new Set<Movable>();
   fire() {
     for (const AM of [...this.processing]) {

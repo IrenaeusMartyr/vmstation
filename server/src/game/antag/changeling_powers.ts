@@ -213,7 +213,7 @@ class AbsorbDna extends ChangelingPower {
           break;
       }
       SSblackbox.recordFeedback(FeedbackType.NestedTally, "changeling_powers", 1, ["Absorb DNA", String(i)]);
-      if (!(await user.doMob(target, 150))) {
+      if (!(await user.doMob(target, 15000))) {
         user.toChat(`<span class='warning'>Our absorption of ${e(target.name)} has been interrupted!</span>`);
         changeling.isAbsorbing = false;
         return false;
@@ -397,20 +397,20 @@ class Biodegrade extends ChangelingPower {
     const cuffs = user.handcuffed;
     if (cuffs) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} vomits a glob of acid on ${their} ${e(cuffs.name)}!</span>`, "<span class='warning'>We vomit acidic ooze onto our restraints!</span>");
-      user.addTimer(() => this.dissolveHandcuffs(user, cuffs), 30);
+      user.addTimer(() => this.dissolveHandcuffs(user, cuffs), 3000);
       used = true;
     }
     const suit = user.slots.wear_suit as (typeof user.slots.wear_suit & { breakoutTime?: number }) | null;
     if (!used && suit?.breakoutTime) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} vomits a glob of acid across the front of ${their} ${e(suit.name)}!</span>`, "<span class='warning'>We vomit acidic ooze onto our straight jacket!</span>");
-      user.addTimer(() => this.dissolveStraightjacket(user, suit), 30);
+      user.addTimer(() => this.dissolveStraightjacket(user, suit), 3000);
       used = true;
     }
     if (!used && user.loc instanceof Closet) {
       const C = user.loc;
       C.visibleMessage(`<span class='warning'>${e(C.name)}'s hinges suddenly begin to melt and run!</span>`);
       user.toChat(`<span class='warning'>We vomit acidic goop onto the interior of ${e(C.name)}!</span>`);
-      user.addTimer(() => this.openCloset(user, C), 70);
+      user.addTimer(() => this.openCloset(user, C), 7000);
       used = true;
     }
     if (!used && user.loc?.isType("/obj/structure/spider/cocoon")) {
@@ -418,7 +418,7 @@ class Biodegrade extends ChangelingPower {
       C.visibleMessage(`<span class='warning'>${e(this.name)} shifts and starts to fall apart!</span>`);
       user.toChat("<span class='warning'>We secrete acidic enzymes from our skin and begin melting our cocoon...</span>");
       // Very short because it's just webs
-      user.addTimer(() => this.dissolveCocoon(user, C), 25);
+      user.addTimer(() => this.dissolveCocoon(user, C), 2500);
       used = true;
     }
     super.stingAction(user, null);
@@ -599,7 +599,7 @@ const FLESHMEND_STATUS = "fleshmend";
 /** /datum/status_effect/fleshmend: heals 10 brute and oxygen damage and 5 fire every second, unless on fire */
 defineStatus({
   id: FLESHMEND_STATUS,
-  duration: 100,
+  duration: 10000,
   alert: "fleshmend",
   alertState: (s) => (s.owner.onFire ? "fleshmend_fire" : "fleshmend"),
   tick: (s) => {
@@ -658,18 +658,18 @@ class LastResort extends ChangelingPower {
       if (H instanceof Human) {
         const eyes = getOrgan(H, "eye_sight");
         H.toChat("<span class='userdanger'>You are blinded by a shower of blood!</span>");
-        H.stun(20);
+        H.stun(2000);
         H.blurEyes(20);
         eyes?.applyDamage(5);
         H.confused += 3;
       } else if (H.isType("/mob/living/silicon") && H instanceof Living) {
         H.toChat("<span class='userdanger'>Your sensors are disabled by a shower of blood!</span>");
-        H.paralyze(60);
+        H.paralyze(6000);
       }
     }
     user.gib();
     // So it isn't killed in the explosion
-    await sleep(5);
+    await sleep(500);
     if (!turf) return true;
     const crab = world.spawn<Headslug>("/mob/living/simple_animal/hostile/headcrab", turf);
     for (const I of organs) I.forceMove(crab);
@@ -937,12 +937,12 @@ class HivemindLink extends ChangelingPower {
           target.toChat("<span class='changeling bold'>You can now communicate in the changeling hivemind, say \":g message\" to communicate!</span>");
           // So they don't choke to death while you interrogate them
           target.reagents.add("/datum/reagent/medicine/salbutamol", 40);
-          await sleep(1800);
+          await sleep(180000);
           break;
         }
       }
       SSblackbox.recordFeedback(FeedbackType.NestedTally, "changeling_powers", 1, [this.name, String(i)]);
-      if (!(await user.doMob(target, 20))) {
+      if (!(await user.doMob(target, 2000))) {
         end(`<span class='warning'>Our link with ${e(target.name)} has ended!</span>`, null);
         return false;
       }
@@ -1024,7 +1024,7 @@ const CHANGELING_PHEROMONE_MIN_DISTANCE = 10;
 /** CHANGELING_PHEROMONE_MAX_DISTANCE: they can smell your fear fifty meters away */
 const CHANGELING_PHEROMONE_MAX_DISTANCE = 25;
 /** CHANGELING_PHEROMONE_PING_TIME */
-const CHANGELING_PHEROMONE_PING_TIME = 20;
+const CHANGELING_PHEROMONE_PING_TIME = 2000;
 /** The agent pinpointer's range bands */
 const PINPOINTER_RANGE_MID = 8;
 const PINPOINTER_RANGE_FAR = 16;
@@ -1171,7 +1171,7 @@ class ResonantShriek extends ChangelingPower {
       }
       if (M.isType("/mob/living/silicon")) {
         M.client?.sendSound({ file: "sound/weapons/flash.ogg", volume: 100 });
-        M.paralyze(rand(100, 200));
+        M.paralyze(rand(100, 200) * 100);
       }
     }
     breakLights(user, 4);
@@ -1252,7 +1252,7 @@ class StrainedMuscles extends ChangelingPower {
       user.toChat("<span class='notice'>Our muscles relax.</span>");
       if (this.stacks >= 10) {
         user.toChat("<span class='danger'>We collapse in exhaustion.</span>");
-        user.paralyze(60);
+        user.paralyze(6000);
         user.emote("gasp");
       }
     }
@@ -1266,7 +1266,7 @@ class StrainedMuscles extends ChangelingPower {
       if (user.stat !== Stat.Conscious || user.staminaLoss >= 90) {
         this.active = false;
         user.toChat("<span class='notice'>Our muscles relax without the energy to strengthen them.</span>");
-        user.paralyze(40);
+        user.paralyze(4000);
         user.removeMovespeedModifier(MOVESPEED_ID_CHANGELING_MUSCLES);
         break;
       }
@@ -1274,12 +1274,12 @@ class StrainedMuscles extends ChangelingPower {
       // At first the changeling may regenerate stamina fast enough to nullify fatigue, but it stacks
       user.adjustStaminaLoss(this.stacks * 1.3);
       if (this.stacks === 11) user.toChat("<span class='warning'>Our legs are really starting to hurt...</span>");
-      await sleep(40);
+      await sleep(4000);
     }
     // The stacks fall away fairly quickly while it's off
     while (!this.active && this.stacks) {
       this.stacks--;
-      await sleep(20);
+      await sleep(2000);
     }
   }
 }

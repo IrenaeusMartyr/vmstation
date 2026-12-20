@@ -108,7 +108,7 @@
    "boltWording": "bolt",
    "magazineWording": "magazine",
    "cartridgeWording": "bullet",
-   "rackDelay": 5,
+   "rackDelay": 500,
    "recentRack": 0,
    "tacReloads": true,
    "canBeSawnOff": false
@@ -121,7 +121,7 @@
    "select": 1,
    "canSuppress": true,
    "burstSize": 3,
-   "fireDelay": 2,
+   "fireDelay": 200,
    "actionsTypes": [
     {
      "$type": "/datum/action/item_action/toggle_firemode"
@@ -148,7 +148,7 @@
    "fireSound": "sound/weapons/gunshot_smg.ogg",
    "canSuppress": false,
    "burstSize": 3,
-   "fireDelay": 1
+   "fireDelay": 100
   },
   "parent": "/obj/item/gun/ballistic/automatic"
  },
@@ -161,7 +161,7 @@
    "magType": {
     "$type": "/obj/item/ammo_box/magazine/smgm45"
    },
-   "fireDelay": 2,
+   "fireDelay": 200,
    "burstSize": 2,
    "pin": {
     "$type": "/obj/item/firing_pin/implant/pindicate"
@@ -251,7 +251,7 @@
    "coverOpen": false,
    "canSuppress": false,
    "burstSize": 3,
-   "fireDelay": 1,
+   "fireDelay": 100,
    "spread": 7,
    "pin": {
     "$type": "/obj/item/firing_pin/implant/pindicate"
@@ -315,7 +315,7 @@
    "magType": {
     "$type": "/obj/item/ammo_box/magazine/recharge"
    },
-   "fireDelay": 2,
+   "fireDelay": 200,
    "canSuppress": false,
    "burstSize": 0,
    "actionsTypes": [],
@@ -362,7 +362,7 @@
    "fireSound": "sound/weapons/gunshot_smg.ogg",
    "canSuppress": false,
    "burstSize": 3,
-   "fireDelay": 2,
+   "fireDelay": 200,
    "pin": {
     "$type": "/obj/item/firing_pin/implant/pindicate"
    },
@@ -428,7 +428,7 @@
    },
    "canSuppress": false,
    "burstSize": 3,
-   "fireDelay": 2,
+   "fireDelay": 200,
    "actionsTypes": [
     {
      "$type": "/datum/action/item_action/toggle_firemode"
@@ -552,7 +552,7 @@
    "magType": {
     "$type": "/obj/item/ammo_box/magazine/sniper_rounds"
    },
-   "fireDelay": 40,
+   "fireDelay": 4000,
    "burstSize": 1,
    "wClass": 3,
    "zoomable": true,
@@ -586,7 +586,7 @@
    "magType": {
     "$type": "/obj/item/ammo_box/magazine/m10mm/rifle"
    },
-   "fireDelay": 30,
+   "fireDelay": 3000,
    "burstSize": 1,
    "canUnsuppress": true,
    "canSuppress": true,
@@ -611,7 +611,7 @@
    "fireSound": "sound/weapons/gunshot_smg.ogg",
    "canSuppress": false,
    "burstSize": 4,
-   "fireDelay": 1,
+   "fireDelay": 100,
    "boltType": 2
   },
   "parent": "/obj/item/gun/ballistic/automatic"
@@ -694,7 +694,7 @@
    "magType": {
     "$type": "/obj/item/ammo_box/magazine/wt550m9"
    },
-   "fireDelay": 2,
+   "fireDelay": 200,
    "canSuppress": false,
    "burstSize": 0,
    "actionsTypes": [],
@@ -744,13 +744,13 @@
    "iconState": "minigun_spin",
    "itemState": "minigun",
    "flags1": 32,
-   "slowdown": 1,
+   "slowdown": 100,
    "slotFlags": null,
    "wClass": 5,
    "materials": [],
    "burstSize": 3,
    "automatic": 0,
-   "fireDelay": 1,
+   "fireDelay": 100,
    "weaponWeight": 3,
    "fireSound": "sound/weapons/laser.ogg",
    "magType": {
@@ -780,7 +780,7 @@
    "internalMagazine": true,
    "boltType": 3,
    "tacReloads": false,
-   "spinDelay": 10,
+   "spinDelay": 1000,
    "recentSpin": 0
   },
   "parent": "/obj/item/gun/ballistic"
@@ -1335,7 +1335,7 @@
    },
    "clumsyCheck": false,
    "fireSound": "sound/items/syringeproj.ogg",
-   "timePerSyringe": 250,
+   "timePerSyringe": 25000,
    "syringesLeft": 4,
    "maxSyringes": 4,
    "lastSynth": 0
@@ -1366,7 +1366,7 @@
    "oldRatio": 0,
    "selfcharge": 0,
    "chargeTick": 0,
-   "chargeDelay": 4,
+   "chargeDelay": 400,
    "useCyborgCell": false,
    "deadCell": false
   },
@@ -1418,12 +1418,12 @@
    "canMouseDown": true,
    "pin": null,
    "aiming": false,
-   "aimingTime": 12,
-   "aimingTimeFireThreshold": 5,
-   "aimingTimeLeft": 12,
-   "aimingTimeIncreaseUserMovement": 3,
-   "scopedSlow": 1,
-   "aimingTimeIncreaseAngleMultiplier": 0.3,
+   "aimingTime": 1200,
+   "aimingTimeFireThreshold": 500,
+   "aimingTimeLeft": 1200,
+   "aimingTimeIncreaseUserMovement": 300,
+   "scopedSlow": 100,
+   "aimingTimeIncreaseAngleMultiplier": 30,
    "lastProcess": 0,
    "lastangle": 0,
    "aimingLastangle": 0,
@@ -1442,7 +1442,7 @@
    "projectileDamage": 30,
    "projectileStun": 0,
    "projectileSettingPierce": true,
-   "delay": 25,
+   "delay": 2500,
    "lastfire": 0,
    "zoomCurrentViewIncrease": 0,
    "zoomTargetViewIncrease": 10,
@@ -1482,7 +1482,7 @@
     }
    ],
    "canCharge": false,
-   "fireDelay": 50,
+   "fireDelay": 5000,
    "TED": null,
    "field": null,
    "startpos": null
@@ -1722,7 +1722,7 @@
    "desc": "An energy gun with an experimental miniaturized nuclear reactor that automatically charges the internal power cell.",
    "iconState": "nucgun",
    "itemState": "nucgun",
-   "chargeDelay": 5,
+   "chargeDelay": 500,
    "pin": null,
    "canCharge": false,
    "ammoXOffset": 1,
@@ -1897,7 +1897,7 @@
    "flightXOffset": 15,
    "flightYOffset": 9,
    "automaticChargeOverlays": false,
-   "overheatTime": 16,
+   "overheatTime": 1600,
    "holdsCharge": false,
    "uniqueFrequency": false,
    "overheat": false,
@@ -1927,7 +1927,7 @@
    ],
    "weaponWeight": 1,
    "objFlags": 0,
-   "overheatTime": 20,
+   "overheatTime": 2000,
    "holdsCharge": true,
    "uniqueFrequency": true,
    "canFlashlight": false,
@@ -1979,7 +1979,7 @@
  "/obj/item/gun/energy/kinetic_accelerator/minebot": {
   "vars": {
    "triggerGuard": -1,
-   "overheatTime": 20,
+   "overheatTime": 2000,
    "holdsCharge": true,
    "uniqueFrequency": true
   },
@@ -2937,7 +2937,7 @@
    "fireSound": "sound/effects/splat.ogg",
    "force": 0,
    "maxCharges": 1,
-   "fireDelay": 1,
+   "fireDelay": 100,
    "throwforce": 0,
    "throwRange": 0,
    "throwSpeed": 0
@@ -3109,7 +3109,7 @@
    "itemState": "chronogun",
    "wClass": 3,
    "lastCheck": 0,
-   "checkDelay": 10,
+   "checkDelay": 1000,
    "maxRange": 8,
    "active": 0,
    "currentBeam": null,

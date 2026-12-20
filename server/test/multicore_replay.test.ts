@@ -49,7 +49,7 @@ function run(threads: string): Promise<any> {
   });
 }
 
-test("multicore replay", { timeout: 600_000 }, async () => {
+test("multicore replay", { timeout: 60000000 }, async () => {
   const [single, threaded] = await Promise.all([run("0"), run("auto")]);
   // The scene has to have done what it is there for, or matching proves little
   for (const what of ["flashlight carried", "t-ray on", "picture in picture", "camera static", "edge of space", "door", "light switch", "turf changed", "explosion", "shuttle moved"]) {

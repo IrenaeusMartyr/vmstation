@@ -48,7 +48,7 @@ export class NettingPortal extends Effect {
         teletarget = com.target;
       }
     }
-    this.addTimer(() => this.pop(teletarget), 30);
+    this.addTimer(() => this.pop(teletarget), 3000);
   }
 
   private pop(teletarget: Atom | null): void {
@@ -112,7 +112,7 @@ export class CyborgTrapProjectile extends TrapProjectile {
       }
     }
     // QDEL_IN(src, 10)
-    this.addTimer(() => this.destroyed || this.qdel(), 10);
+    this.addTimer(() => this.destroyed || this.qdel(), 1000);
     // the energy trap's own on_hit, which (unless this is already gone) leaves a second trap on a carbon
     return super.onHit(target, blocked);
   }

@@ -62,7 +62,7 @@ export class ExtinguisherCabinet extends Structure {
     if (I.isTool("wrench") && !this.storedExtinguisher) {
       user.toChat(`<span class='notice'>You start unsecuring ${e(this.name)}...</span>`);
       I.playToolSound(this);
-      if (await I.useTool(this, user, 60)) {
+      if (await I.useTool(this, user, 6000)) {
         this.playSound("sound/items/deconstruct.ogg", 50, true);
         user.toChat(`<span class='notice'>You unsecure ${e(this.name)}.</span>`);
         this.deconstruct(true);
@@ -200,7 +200,7 @@ export class FireaxeCabinet extends Structure {
       if (this.objIntegrity < this.maxIntegrity) {
         if (!I.toolStartCheck(user, 2)) return true;
         user.toChat(`<span class='notice'>You begin repairing ${e(this.name)}.</span>`);
-        if (await I.useTool(this, user, 40, 50, 2)) {
+        if (await I.useTool(this, user, 4000, 50, 2)) {
           this.objIntegrity = this.maxIntegrity;
           this.updateIcon();
           user.toChat(`<span class='notice'>You repair ${e(this.name)}.</span>`);
@@ -211,7 +211,7 @@ export class FireaxeCabinet extends Structure {
     if (I instanceof Stack && I.isType("/obj/item/stack/sheet/glass") && this.broken) {
       if (I.amount < 2) return user.toChat(`<span class='warning'>You need two glass sheets to fix ${e(this.name)}!</span>`), true;
       user.toChat(`<span class='notice'>You start fixing ${e(this.name)}...</span>`);
-      if ((await user.doAfter(20, this)) && I.use(2)) {
+      if ((await user.doAfter(2000, this)) && I.use(2)) {
         this.broken = false;
         this.objIntegrity = this.maxIntegrity;
         this.updateIcon();
@@ -318,7 +318,7 @@ export class FireaxeCabinet extends Structure {
   async toggleLock(user: Mob) {
     user.toChat("<span class='caution'> Resetting circuitry...</span>");
     this.playSound("sound/machines/locktoggle.ogg", 50, true);
-    if (await user.doAfter(20, this)) {
+    if (await user.doAfter(2000, this)) {
       user.toChat(`<span class='caution'>You ${this.locked ? "disable" : "re-enable"} the locking modules.</span>`);
       this.locked = !this.locked;
       this.updateIcon();
@@ -374,7 +374,7 @@ export class TankDispenser extends Structure implements UIHost {
       if (this.oxygentanks < TANK_DISPENSER_CAPACITY) this.oxygentanks++;
       else full = true;
     } else if (I.isTool("wrench")) {
-      await this.defaultUnfastenWrench(user, I, 20);
+      await this.defaultUnfastenWrench(user, I, 2000);
       return true;
     } else if (user.intent !== "harm") {
       user.toChat(`<span class='notice'>${e(I.name)} does not fit into ${e(this.name)}.</span>`);
@@ -433,7 +433,7 @@ export class Dresser extends Structure {
   override async attackBy(I: Item, user: Mob): Promise<boolean> {
     if (I.isTool("wrench")) {
       user.toChat(`<span class='notice'>You begin to ${this.anchored ? "unwrench" : "wrench"} ${e(this.name)}.</span>`);
-      if (await I.useTool(this, user, 20, 50)) {
+      if (await I.useTool(this, user, 2000, 50)) {
         user.toChat(`<span class='notice'>You successfully ${this.anchored ? "unwrench" : "wrench"} ${e(this.name)}.</span>`);
         this.anchored = !this.anchored;
       }
@@ -517,7 +517,7 @@ export class FilingCabinet extends Structure implements UIHost {
     this.iconState = `${base}-open`;
     this.addTimer(() => {
       this.iconState = base;
-    }, 5);
+    }, 500);
   }
   override async attackBy(P: Item, user: Mob): Promise<boolean> {
     if (P.isType("/obj/item/paper") || P.isType("/obj/item/folder") || P.isType("/obj/item/photo") || P.isType("/obj/item/documents")) {
@@ -528,7 +528,7 @@ export class FilingCabinet extends Structure implements UIHost {
     }
     if (P.isTool("wrench")) {
       user.toChat(`<span class='notice'>You begin to ${this.anchored ? "unwrench" : "wrench"} ${e(this.name)}.</span>`);
-      if (await P.useTool(this, user, 20, 50)) {
+      if (await P.useTool(this, user, 2000, 50)) {
         user.toChat(`<span class='notice'>You successfully ${this.anchored ? "unwrench" : "wrench"} ${e(this.name)}.</span>`);
         this.anchored = !this.anchored;
       }
@@ -805,7 +805,7 @@ export class JanitorialCart extends Structure implements UIHost {
     } else if (this.mybag) await this.mybag.attackBy(I, user);
     else if (I.isTool("crowbar")) {
       user.visibleMessage(`${e(user.name)} begins to empty the contents of ${e(this.name)}.`, `<span class='notice'>You begin to empty the contents of ${e(this.name)}...</span>`);
-      if (await I.useTool(this, user, 30)) {
+      if (await I.useTool(this, user, 3000)) {
         user.toChat(`<span class='notice'>You empty the contents of ${e(this.name)}'s bucket onto the floor.</span>`);
         if (this.loc) this.reagents.reaction(this.loc, 1);
         this.reagents.clear();

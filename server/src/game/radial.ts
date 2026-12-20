@@ -8,8 +8,8 @@ import { registerUI } from "./ui";
 import { sleep } from "../engine/datum";
 
 const NEXT_PAGE_ID = "__next__";
-/** DEFAULT_CHECK_DELAY: deciseconds between custom checks */
-const DEFAULT_CHECK_DELAY = 20;
+/** DEFAULT_CHECK_DELAY: milliseconds between custom checks */
+const DEFAULT_CHECK_DELAY = 2000;
 
 /** One choice: what show_radial_menu() returns for it, the slice's name, and its icon */
 export interface RadialChoice {
@@ -166,7 +166,7 @@ export async function showRadialMenu(user: Mob, anchor: Atom, choices: RadialCho
       if (opts.requireNear && !inRange(anchor, user, 1)) break;
       if (!menu.checksOut()) break;
       // stoplag(1)
-      await sleep(0.5);
+      await sleep(50);
     }
   }
   menu.hide();

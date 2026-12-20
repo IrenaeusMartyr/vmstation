@@ -72,7 +72,7 @@ export class CultAirlock extends Airlock {
       const throwtarget = getEdgeTargetTurf(this, dir);
       L.client?.sendSound({ file: pick(["sound/hallucinations/turn_around1.ogg", "sound/hallucinations/turn_around2.ogg"]), volume: 100, channel: "50", wait: true });
       L.client?.sendFx({ kind: "color", colorSteps: [{ matrix: [0x96 / 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ms: 0 }, { matrix: null, ms: 2000 }] });
-      if (L instanceof Living) L.paralyze(40);
+      if (L instanceof Living) L.paralyze(4000);
       if (throwtarget) L.throwAt(throwtarget, 5, 1, this);
     }
     return false;
@@ -151,9 +151,9 @@ export class CultStructure extends Structure {
   /** An Artificer's touch */
   cultRepair(by: Living) {
     if (this.objIntegrity >= this.maxIntegrity) return by.toChat(`<span class='cult'>You cannot repair ${e(this.name)}, as it's undamaged!</span>`);
-    by.changeNextMove(8);
+    by.changeNextMove(800);
     this.repairDamage(5);
-    beam(this, by, "sendbeam", "icons/effects/beam", 4);
+    beam(this, by, "sendbeam", "icons/effects/beam", 400);
     by.visibleMessage(`<span class='danger'>${e(by.name)} repairs <b>${e(this.name)}</b>.</span>`, `<span class='cult'>You repair <b>${e(this.name)}</b>, leaving it at <b>${Math.floor((this.objIntegrity * 100) / this.maxIntegrity)}%</b> stability.</span>`);
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
@@ -194,7 +194,7 @@ export class CultStructure extends Structure {
     const o = this.offerings.find((x) => x.id === choice);
     const t = this.getTurf();
     if (!o || !t || this.destroyed || !this.anchored || !user.adjacent(this) || (user instanceof Living && user.incapacitated()) || !isCultist(user) || this.cooldownUntil > world.time) return;
-    this.cooldownUntil = world.time + 2400;
+    this.cooldownUntil = world.time + 240000;
     for (const p of o.paths) world.spawn(p, t);
     user.toChat(`<span class='cult italic'>${this.offerMessage(o.name)}</span>`);
     log(LogCategory.Game, `${user.userkey} took a ${o.name} from the ${this.name}`);
@@ -243,8 +243,8 @@ export class Pylon extends CultStructure {
   override type = "/obj/structure/destructible/cult/pylon";
   override breakSound = "sound/effects/glassbr2.ogg";
   override breakMessage = "<span class='warning'>The blood-red crystal falls to the floor and shatters!</span>";
-  healDelay = 25;
-  corruptDelay = 50;
+  healDelay = 2500;
+  corruptDelay = 5000;
   nextCorrupt = 0;
   override initialize() {
     super.initialize();
@@ -341,7 +341,7 @@ export class CultGirder extends BoltlessGirder {
   protected override async layPlating(R: Stack, user: Mob) {
     if (R.getAmount() < 1) return void user.toChat("<span class='warning'>You need at least one sheet of runed metal to construct a runed wall!</span>");
     user.visibleMessage(`<span class='notice'>${e(user.name)} begins laying runed metal on ${e(this.name)}...</span>`, "<span class='notice'>You begin constructing a runed wall...</span>");
-    if (!(await this.plate(R, user, 50, 1))) return;
+    if (!(await this.plate(R, user, 5000, 1))) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)} plates ${e(this.name)} with runed metal.</span>`, "<span class='notice'>You construct a runed wall.</span>");
     this.getTurf()?.placeOnTop("/turf/closed/wall/mineral/cult");
     this.qdel();

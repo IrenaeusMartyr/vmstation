@@ -43,7 +43,7 @@ function getDir(A: Atom, B: Atom): number {
 
 /** shake_camera() */
 function shakeCamera(M: Living, duration: number, strength: number) {
-  M.client?.sendFx({ kind: "shake", duration: duration * 100, strength });
+  M.client?.sendFx({ kind: "shake", duration, strength });
 }
 
 /** /mob/living/simple_animal/hostile/megafauna/bubblegum */
@@ -62,7 +62,7 @@ export class Bubblegum extends Megafauna {
   /** The world.time its enrage ends */
   enrageTill = 0;
   /** How long it stays enraged */
-  enrageTime = 70;
+  enrageTime = 7000;
   /** Revving up a charge, and not to move */
   revvingCharge = false;
 
@@ -88,16 +88,16 @@ export class Bubblegum extends Megafauna {
   }
 
   /** SLEEP_CHECK_DEATH() */
-  protected async sleepCheckDeath(ds: number): Promise<boolean> {
-    await sleep(ds);
+  protected async sleepCheckDeath(ms: number): Promise<boolean> {
+    await sleep(ms);
     return this.alive();
   }
 
   override openFire(_t: Atom) {
     if (this.charging) return;
     this.angerModifier = Math.max(0, Math.min(20, (this.maxHealth - this.health) / 60));
-    this.enrageTime = Number(resolvedVars(this.type).enrageTime ?? 70) * Math.max(0.5, Math.min(1, this.angerModifier / 20));
-    this.rangedCooldown = world.time + 50;
+    this.enrageTime = Number(resolvedVars(this.type).enrageTime ?? 7000) * Math.max(0.5, Math.min(1, this.angerModifier / 20));
+    this.rangedCooldown = world.time + 5000;
     void this.attackSequence();
   }
 
@@ -129,39 +129,39 @@ export class Bubblegum extends Megafauna {
 
   /** triple_charge() */
   async tripleCharge() {
-    await this.charge(this.target, 6);
-    await this.charge(this.target, 4);
-    await this.charge(this.target, 2);
-    this.setRecoveryTime(15);
+    await this.charge(this.target, 600);
+    await this.charge(this.target, 400);
+    await this.charge(this.target, 200);
+    this.setRecoveryTime(1500);
   }
 
   /** hallucination_charge(): a ring of copies charging in; furious, three rings and a triple charge */
   async hallucinationCharge() {
     if (!this.smash || prob(33)) {
-      await this.hallucinationChargeAround(6, 8);
-      this.setRecoveryTime(10);
+      await this.hallucinationChargeAround(6, 800);
+      this.setRecoveryTime(1000);
     } else {
-      await this.hallucinationChargeAround(4, 9);
-      await this.hallucinationChargeAround(4, 8);
-      await this.hallucinationChargeAround(4, 7);
+      await this.hallucinationChargeAround(4, 900);
+      await this.hallucinationChargeAround(4, 800);
+      await this.hallucinationChargeAround(4, 700);
       await this.tripleCharge();
-      this.setRecoveryTime(20);
+      this.setRecoveryTime(2000);
     }
   }
 
   /** surround_with_hallucinations(): pairs of copies charging past the target five times, with it charging too */
   async surroundWithHallucinations() {
     for (let i = 1; i <= 5; i++) {
-      void this.hallucinationChargeAround(2, 8, 2, false, 4);
-      if (this.target instanceof Living || this.target?.isType("/mob")) await this.charge(this.target, 6);
-      else if (!(await this.sleepCheckDeath(6))) return;
+      void this.hallucinationChargeAround(2, 800, 2, false, 4);
+      if (this.target instanceof Living || this.target?.isType("/mob")) await this.charge(this.target, 600);
+      else if (!(await this.sleepCheckDeath(600))) return;
     }
-    this.setRecoveryTime(20);
+    this.setRecoveryTime(2000);
   }
 
   /** charge(): a red flash where it stands, then straight at the target's turf and two past it, trampling anything
    * in the way and striking out of the blood at the end */
-  async charge(chargeat: Atom | null = this.target, delay = 3, chargepast = 2) {
+  async charge(chargeat: Atom | null = this.target, delay = 300, chargepast = 2) {
     if (!chargeat) return;
     const chargeturf = chargeat.getTurf();
     if (!chargeturf) return;
@@ -180,8 +180,9 @@ export class Bubblegum extends Megafauna {
     world.fx({ kind: "animate", id: D.id, offsets: [{ px: 0, py: 0, alpha: 0, ms: 300 }] }, D);
     if (!(await this.sleepCheckDeath(delay))) return;
     this.revvingCharge = false;
-    const movespeed = 0.7;
-    this.walkTowards(T, movespeed);
+    const movespeed = 70;
+    // walk_towards()'s Lag counts ticks: half of the delay in milliseconds, as the ticks were
+    this.walkTowards(T, movespeed / 2);
     if (!(await this.sleepCheckDeath(dist(this, T) * movespeed))) return;
     // Cancel the movement
     this.walk(0);
@@ -242,7 +243,7 @@ export class Bubblegum extends Megafauna {
   /** bloodsmack() */
   async bloodsmack(T: Turf, handedness: boolean) {
     world.spawn(`${HANDS}/${handedness ? "rightsmack" : "leftsmack"}`, T);
-    if (!(await this.sleepCheckDeath(4))) return;
+    if (!(await this.sleepCheckDeath(400))) return;
     for (const L of [...T.contents]) {
       if (!(L instanceof Living) || this.factionCheckMob(L)) continue;
       L.toChat(`<span class='userdanger'>${e(this.name)} rends you!</span>`);
@@ -251,7 +252,7 @@ export class Bubblegum extends Megafauna {
       const limbToHit = L instanceof Carbon && L.getBodypart(zone) ? zone : null;
       L.applyDamage(10, "brute", limbToHit, L.runArmorCheck(limbToHit, "melee", null, null, this.armourPenetration));
     }
-    await this.sleepCheckDeath(3);
+    await this.sleepCheckDeath(300);
   }
 
   /** bloodgrab(): the helpless dragged through the blood to it, and devoured */
@@ -263,7 +264,7 @@ export class Bubblegum extends Megafauna {
       world.spawn(`${HANDS}/leftpaw`, T);
       world.spawn(`${HANDS}/leftthumb`, T);
     }
-    if (!(await this.sleepCheckDeath(6))) return;
+    if (!(await this.sleepCheckDeath(600))) return;
     for (const L of [...T.contents]) {
       if (!(L instanceof Living) || this.factionCheckMob(L) || L.stat === Stat.Conscious) continue;
       L.toChat(`<span class='userdanger'>${e(this.name)} drags you through the blood!</span>`);
@@ -271,9 +272,9 @@ export class Bubblegum extends Megafauna {
       const targetturf = this.getTurf()?.getStep(this.dir) ?? null;
       L.forceMove(targetturf);
       targetturf?.playSound("sound/magic/exit_blood.ogg", 100, true, -1);
-      this.addTimer(() => this.devour(L), 2);
+      this.addTimer(() => this.devour(L), 200);
     }
-    await this.sleepCheckDeath(1);
+    await this.sleepCheckDeath(100);
   }
 
   /** blood_warp(): from blood it's standing by, out of blood four to five tiles from the target, and enraged */
@@ -292,7 +293,7 @@ export class Bubblegum extends Megafauna {
     const DA = world.spawn<Decoy>("/obj/effect/temp_visual/decoy", this.loc);
     DA.mimic(this);
     DA.color = "#FF0000";
-    if (!(await this.sleepCheckDeath(3))) return false;
+    if (!(await this.sleepCheckDeath(300))) return false;
     DA.qdel();
     const pools = shuffle(ring());
     const foundBloodpool = pools.length ? pick(pools) : null;
@@ -326,7 +327,7 @@ export class Bubblegum extends Megafauna {
     if (!this.canEnrage) return false;
     this.enrageTill = world.time + this.enrageTime;
     this.updateApproach();
-    this.changeMoveDelay(3.75);
+    this.changeMoveDelay(375);
     this.addAtomColour(ENRAGE_COLOUR, ColourPriority.Temporary);
     this.addTimer(() => this.bloodEnrageEnd(), this.enrageTime);
     return true;
@@ -358,7 +359,7 @@ export class Bubblegum extends Megafauna {
   }
 
   /** hallucination_charge_around(): copies of it (and it, unless told otherwise) around the target, all charging in */
-  async hallucinationChargeAround(times = 4, delay = 6, chargepast = 0, useoriginal = true, radius = 0) {
+  async hallucinationChargeAround(times = 4, delay = 600, chargepast = 0, useoriginal = true, radius = 0) {
     const startingangle = rand(1, 360);
     if (!this.target) return;
     const chargeat = this.target.getTurf();
@@ -403,7 +404,7 @@ export class Bubblegum extends Megafauna {
   override attackTarget(t: Atom): boolean {
     if (this.charging) return false;
     const r = super.attackTarget(t);
-    if (r) this.recoveryTime = world.time + 20;
+    if (r) this.recoveryTime = world.time + 2000;
     return r;
   }
 
@@ -467,8 +468,8 @@ export class Bubblegum extends Megafauna {
         this.forceMove(A.getTurf());
         A.applyDamage(this instanceof BubblegumHallucination ? 15 : 30, "brute");
         A.getTurf()?.playSound("sound/effects/meteorimpact.ogg", 100, true);
-        shakeCamera(A, 4, 3);
-        shakeCamera(this, 2, 3);
+        shakeCamera(A, 400, 3);
+        shakeCamera(this, 200, 3);
       }
     }
     return super.bump(A);
@@ -486,7 +487,7 @@ export class BubblegumHallucination extends Bubblegum {
   }
 
   /** charge(): gone once it has charged */
-  override async charge(chargeat: Atom | null = this.target, delay = 3, chargepast = 2) {
+  override async charge(chargeat: Atom | null = this.target, delay = 300, chargepast = 2) {
     await super.charge(chargeat, delay, chargepast);
     this.qdel();
   }
