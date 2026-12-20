@@ -62,10 +62,6 @@
   },
   "parent": "/datum/config_entry/flag"
  },
- "/datum/config_entry/flag/allow_metadata": {
-  "vars": {},
-  "parent": "/datum/config_entry/flag"
- },
  "/datum/config_entry/flag/allow_random_events": {
   "vars": {},
   "parent": "/datum/config_entry/flag"
@@ -247,10 +243,6 @@
   "parent": "/datum/config_entry/flag"
  },
  "/datum/config_entry/flag/humans_need_surnames": {
-  "vars": {},
-  "parent": "/datum/config_entry/flag"
- },
- "/datum/config_entry/flag/ic_printing": {
   "vars": {},
   "parent": "/datum/config_entry/flag"
  },
@@ -700,14 +692,6 @@
    }
   },
   "parent": "/datum/config_entry"
- },
- "/datum/config_entry/number/abductor_scaling_coeff": {
-  "vars": {
-   "configEntryValue": 15,
-   "integer": false,
-   "minVal": 1
-  },
-  "parent": "/datum/config_entry/number"
  },
  "/datum/config_entry/number/afk_period": {
   "vars": {
@@ -1224,14 +1208,6 @@
  "/datum/config_entry/number/reopen_roundstart_suicide_roles_delay": {
   "vars": {
    "minVal": 30
-  },
-  "parent": "/datum/config_entry/number"
- },
- "/datum/config_entry/number/revival_brain_life": {
-  "vars": {
-   "configEntryValue": -1,
-   "integer": false,
-   "minVal": -1
   },
   "parent": "/datum/config_entry/number"
  },

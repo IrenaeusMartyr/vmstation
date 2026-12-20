@@ -20,7 +20,8 @@ This report only covers features that are **absent**. Features that exist but be
   wheel) and the owner chose to leave the other five for now. Seven are settings for the server operator that
   the port fixes at the original's default, and six are admin tools.
 - **The code the original has but never reaches is now finished or ported**, apart from four settings that
-  have no feature behind them. See [In the original but never reached](#in-the-original-but-never-reached).
+  no code reads, which the owner had removed. See
+  [In the original but never reached](#in-the-original-but-never-reached).
 - **Everything else the searches turned up** was removed on purpose, belongs to BYOND and has no meaning in a
   browser, or is code the original itself can never reach.
 
@@ -120,6 +121,7 @@ the decision is written down; "owner" means the project owner asked for it in co
 | End credits | `_onclick/hud/credits.dm` and Hide Credits. The original doesn't come with `contributors.dmi` | featurefix-ledger |
 | Airlock headbutting | Bumping a bolted airlock head first | featurefix-ledger |
 | The drunkenness alert | The screen alert for being drunk | featurefix-ledger |
+| `IC_PRINTING`, `REVIVAL_BRAIN_LIFE`, `ABDUCTOR_SCALING_COEFF`, `ALLOW_METADATA` | Four settings that no code of the original reads. Their config entries and their lines in `game_options.txt` are taken out of the port | Owner; featurefix-ledger, thirty-ninth round |
 
 Behaviour changed on purpose, where the original's own text is therefore not in the port:
 
@@ -168,7 +170,6 @@ as the original's code meant them to, as departures.
 | The wrestling help verb | Defined but never given to anyone | Works: wrestlers have Recall Teachings |
 | Shadow mend and the void price, Inath-neq's endowment, the component injector | Nothing in the game makes them | Ported as the original defines them. Nothing in the game makes them here either |
 | The `archaeology`, `beetlejuice` and `magnetic_catch` components | Nothing uses them | Ported, and the component injector can give them. Nothing uses them here either |
-| `IC_PRINTING`, `REVIVAL_BRAIN_LIFE`, `ABDUCTOR_SCALING_COEFF`, `ALLOW_METADATA` | Settings that no code reads | Still absent. There is nothing for them to switch: integrated circuits and OOC notes are not in the original's code, abductors come as one team, and no brain decays with time |
 
 ## Ported since the review
 
