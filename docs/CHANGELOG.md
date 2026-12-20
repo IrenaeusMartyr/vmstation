@@ -25,6 +25,16 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **bugfix** The AI satellite's turret controls take the access their maps give them
 - **rscadd** Consoles, machines and items that talk show their words over them with runechat, and radios nearby pick them up
 - **bugfix** An item's action button, such as the glowstick's Toggle Light, shows the item in its own colour
+- **rscadd** Runechat: what someone in a locker, mech or sleeper says, or a held thing says, shows over whatever holds them
+- **tweak** Runechat clears the heads of big creatures and shows whispers in italics
+- **rscadd** Runechat looks like current /tg/station's: pixel fonts with an outline, the radio, emote and language icons in front, bold yelling, italic emotes, colour by voice, and messages that stack without overlapping
+- **rscadd** Emphasis in what you say: |italics|, +bold+, _underline_ and ^small^, in the chat and over your head
+- **rscadd** Preferences to turn off runechat for emotes, and for ghosts
+- **rscadd** A Drunk alert shows while you're drunk enough to slur
+- **bugfix** The Ichorial Stain and Clone Decay alerts show their icons
+- **tweak** The Status tab shows the game mode to everyone, not only the lobby and the dead
+- **rscadd** The holodeck's Thunderdome program plays the Thunderdome song to whoever is inside
+- **bugfix** Carrying a potted plant disguises you as the plant, and putting it down undisguises you
 
 ## 19 December 2026
 

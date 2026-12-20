@@ -1302,6 +1302,7 @@ export class Carbon extends Living {
     if (this.silent) this.silent = Math.max(this.silent - ticks, 0);
     if (this.druggy) this.adjustDrugginess(-1);
     if (this.drunkenness) Carbon.handleDrunkennessHook?.(this);
+    else this.clearAlert("drunk");
   }
   /** Dizziness: the view lurches twice, three deciseconds each, further the dizzier they are, then back */
   private swayView() {

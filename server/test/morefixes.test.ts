@@ -407,12 +407,57 @@ test("2026-12-20 morefixes", async () => {
     p.conn.send = (type: string, payload: any) => (sent.push([type, payload]), send(type, payload));
     const h = world.spawn<any>("/mob/living/carbon/human", at(0));
     p.setMob(h);
-    const console: any = world.spawn("/obj/machinery/computer/teleporter", at(2));
-    console.say("Calibration complete.");
+    const tele: any = world.spawn("/obj/machinery/computer/teleporter", at(2));
+    tele.say("Calibration complete.");
     assert.ok(sent.some(([t, d]) => t === "runechat" && JSON.stringify(d).includes("Calibration complete.")), "runechat over the console");
     assert.ok(p.chat.some((m: string) => m.includes("Calibration complete.") && m.includes("beeps")), "and the line in the chat");
+    // Runechat made better (departures): what's held shows over who holds it, in its own colour and size
+    const rc = () => sent.filter(([t]) => t === "runechat").map(([, d]) => d);
+    const holder = world.spawn<any>("/mob/living/carbon/human", at(1));
+    const pen: any = world.spawn("/obj/item/pen", at(1));
+    assert.ok(holder.putInActiveHand(pen));
+    sent.length = 0;
+    pen.say("Click.");
+    const held = rc().find((d) => d.text === "Click.");
+    assert.equal(held?.target, holder.id, "over the one holding it");
+    assert.ok(held.classes.includes("small"), "small, as a thing's words are");
+    // As current tgstation: five seconds, a yell is bold, the colour comes from the voice, emotes are italic emotes
+    assert.equal(rc().find((d) => d.text === "Click.")?.lifespan, 50);
+    const { speak: say, applyMessageEmphasis } = await import("../src/game/speech");
+    sent.length = 0;
+    say(holder, "help me!!");
+    const yell = rc().find((d) => d.text === "Help me!!");
+    assert.ok(yell?.classes.includes("yell"), "a yell is bold");
+    const { colorizeString } = await import("../src/game/runechat");
+    assert.equal(yell.color, colorizeString(holder.getVoice()), "coloured by the voice");
+    sent.length = 0;
+    holder.emote("wave");
+    const waved = rc().find((d) => d.classes.includes("emote"));
+    assert.ok(waved?.classes.includes("italics"), "an emote is in italics");
+    // No emotes over heads for those who turned them off
+    p.prefs.seeRcEmotes = false;
+    sent.length = 0;
+    holder.emote("wave");
+    assert.ok(!rc().some((d) => d.classes.includes("emote")), "see_rc_emotes off");
+    p.prefs.seeRcEmotes = true;
+    // A language the listener knows that shows its icon: draconic, which common speakers see the icon of
+    const { languageIconFor } = await import("../src/game/languages");
+    assert.equal(languageIconFor("galactic_common", h), null, "no icon for common, understood");
+    assert.ok(languageIconFor("draconic", h), "an icon for draconic");
+    // Emphasis, in the chat as in runechat
+    assert.equal(applyMessageEmphasis("a |big| +bold+ _under_ ^small^ \\|not\\|"), "a <i>big</i> <b>bold</b> <u>under</u> <small>small</small> |not|");
+    // a whisper is in italics
+    const { speak } = await import("../src/game/speech");
+    sent.length = 0;
+    speak(holder, "psst", "whisper");
+    assert.ok(rc().find((d) => d.text === "Psst")?.classes.includes("italics"), "a whisper is in italics");
+    sent.length = 0;
+    speak(holder, "hello there");
+    assert.ok(!rc().find((d) => d.text === "Hello there")?.classes.includes("italics"), "speech isn't");
     world.players.delete(p);
-    console.qdel();
+    tele.qdel();
+    pen.qdel();
+    holder.qdel();
     h.qdel();
   }
   // ---- the glowstick's Toggle Light button is the glowstick, colour and all (item_action/ApplyIcon()) ----
@@ -450,6 +495,84 @@ test("2026-12-20 morefixes", async () => {
     plasma.qdel();
     h.qdel();
     axe.qdel();
+    clean();
+  }
+  // ---- 28. the drunk alert, as current tgstation shows it, and status alerts drawn with the icon state that exists ----
+  {
+    clean();
+    const h = world.spawn<any>("/mob/living/carbon/human", at(0));
+    h.toChat = () => {};
+    const { Carbon } = await import("../src/game/mobs/human");
+    h.drunkenness = 20;
+    (Carbon as any).handleDrunkennessHook(h);
+    assert.equal(h.screenAlerts.get("drunk"), "/obj/screen/alert/drunk", "drunk");
+    h.drunkenness = 2;
+    (Carbon as any).handleDrunkennessHook(h);
+    assert.ok(!h.screenAlerts.has("drunk"), "sobered up");
+    const { applyStatus, statusAlerts } = await import("../src/game/status_effects");
+    applyStatus(h, "ichorial_stain");
+    const stain = statusAlerts(h).find((a: any) => a.id === "status_ichorial_stain");
+    assert.equal(stain?.state, "ichoral_stain", "the stain's icon state is the one in the dmi");
+    h.qdel();
+  }
+  // ---- 29. everyone sees the game mode in the status panel (a departure) ----
+  {
+    const { SSticker } = await import("../src/game/ticker");
+    const p = player("ck_statmode");
+    const h = world.spawn<any>("/mob/living/carbon/human", at(0));
+    p.setMob(h);
+    const hide = SSticker.hideMode;
+    SSticker.hideMode = true;
+    assert.deepEqual(SSticker.statLines(p).find(([k]) => k === "Game Mode"), ["Game Mode", "Secret"], "hidden: Secret");
+    SSticker.hideMode = false;
+    assert.ok(SSticker.statLines(p).some(([k]) => k === "Game Mode"), "shown to the living");
+    SSticker.hideMode = hide;
+    world.players.delete(p);
+    h.qdel();
+  }
+  // ---- 30. the holodeck's Thunderdome plays its song to whoever is inside (a departure) ----
+  {
+    const c = [...world.atoms.values()].find((a: any) => a.type === "/obj/machinery/computer/holodeck") as any;
+    assert.ok(c?.linked, "a holodeck");
+    c.stat = 0;
+    const p = player("ck_dome");
+    const sounds: any[] = [];
+    p.sendSound = (pkt: any) => sounds.push(pkt);
+    p.prefs.hearAmbience = true;
+    const h = world.spawn<any>("/mob/living/carbon/human", c.linked.turfs.find((t: any) => !t.density));
+    p.setMob(h);
+    c.currentCd = 0;
+    const dome = c.programCache.find((x: any) => x.type === "/area/holodeck/rec_center/thunderdome");
+    assert.ok(dome, "the Thunderdome program");
+    c.uiAct(h, "load_program", { type: dome.type });
+    assert.ok(c.program.type.endsWith("/thunderdome"), "loaded");
+    const song = sounds.find((s) => s.channel === "holodeck_music" && !s.stop);
+    assert.ok(song && song.loop && /THUNDERDOME/.test(song.file), "the song loops");
+    sounds.length = 0;
+    h.forceMove(c.getTurf());
+    c.process(2);
+    assert.ok(sounds.some((s) => s.channel === "holodeck_music" && s.stop), "stops on leaving");
+    c.emergencyShutdown();
+    world.players.delete(p);
+    h.qdel();
+  }
+  // ---- 31. whoever carries a potted plant looks like the plant (the tactical component) ----
+  {
+    clean();
+    const h = world.spawn<any>("/mob/living/carbon/human", at(0));
+    const viewer = world.spawn<any>("/mob/living/carbon/human", at(2));
+    h.toChat = () => {};
+    const plant = world.spawn<any>("/obj/item/twohanded/required/kirbyplants", at(0));
+    const { game } = await import("../src/game/hooks");
+    const look = () => game.viewerAppearance(viewer, h, h.appearance()) as any;
+    assert.notEqual(look().state, plant.iconState, "a person");
+    assert.ok(h.putInActiveHand(plant), "picked up");
+    assert.equal(look().state, plant.iconState, "looks like the plant");
+    assert.equal(look().icon, plant.icon);
+    h.dropItemToGround(plant);
+    assert.notEqual(look().state, plant.iconState, "a person again once it's put down");
+    h.qdel();
+    viewer.qdel();
     clean();
   }
 });

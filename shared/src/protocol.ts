@@ -597,6 +597,8 @@ export interface RunechatPacket {
   classes: string[];
   /** In deciseconds */
   lifespan: number;
+  /** The language's icon in front of the words, for a language that shows one to this listener (display_icon_type()) */
+  lang?: { icon: string; state: string };
 }
 
 export interface FxPacket {

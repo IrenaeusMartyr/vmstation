@@ -278,6 +278,9 @@ export interface Preferences {
   chatOnMap: boolean;
   maxChatLength: number;
   seeChatNonMob: boolean;
+  /** see_rc_emotes, chat_on_ghosts: runechat for emotes, and for ghosts' (later tgstation's) */
+  seeRcEmotes: boolean;
+  chatOnGhosts: boolean;
   /** uses_glasses_colour: coloured glasses tint the view. Off by default, toggled by alt-clicking worn glasses */
   usesGlassesColour: boolean;
   /** clientfps: frames a second the client draws, 0 for the server's tick rate */
@@ -380,6 +383,8 @@ export function defaultPreferences(name: string): Preferences {
     chatOnMap: true,
     maxChatLength: 110,
     seeChatNonMob: true,
+    seeRcEmotes: true,
+    chatOnGhosts: true,
     usesGlassesColour: false,
     clientfps: 60,
     ambientOcclusion: true,

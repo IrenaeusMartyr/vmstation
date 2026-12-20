@@ -112,6 +112,9 @@ export function hasStatus(m: Living, id: string) {
   return statusEffects(m).find((s) => s.def.id === id) ?? null;
 }
 
+/** Alerts whose icon_state the original misspells, so they showed no picture: the state the icon file has */
+const ALERT_STATE_FIX: Record<string, string> = { ichorial_stain: "ichoral_stain", slime_clonedecay: "slime_clone" };
+
 /** the screen alerts for a mob's effects */
 export function statusAlerts(m: Living) {
   const out: { id: string; icon: string; state: string; name: string; desc: string; dir?: number }[] = [];
@@ -119,7 +122,8 @@ export function statusAlerts(m: Living) {
     if (!s.def.alert) continue;
     const v = resolvedVars(`/obj/screen/alert/status_effect/${s.def.alert}`);
     const icon = typeof v.icon === "string" ? v.icon.replace(/\.dmi$/, "") : "icons/mob/screen_alert";
-    out.push({ id: `status_${s.def.id}`, icon, state: s.def.alertState?.(s) ?? String(v.iconState ?? s.def.alert), name: String(v.name ?? s.def.id), desc: s.def.alertDesc?.(s) ?? String(v.desc ?? ""), dir: s.def.alertDir?.(s) });
+    const state = s.def.alertState?.(s) ?? String(v.iconState ?? s.def.alert);
+    out.push({ id: `status_${s.def.id}`, icon, state: ALERT_STATE_FIX[state] ?? state, name: String(v.name ?? s.def.id), desc: s.def.alertDesc?.(s) ?? String(v.desc ?? ""), dir: s.def.alertDir?.(s) });
   }
   return out;
 }

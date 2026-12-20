@@ -603,6 +603,8 @@ export function showChoices(p: Player) {
       dat += `<b>Show Runechat Chat Bubbles:</b> ${link(pr.chatOnMap ? "Enabled" : "Disabled", { preference: "chat_on_map" })}<br>`;
       dat += `<b>Runechat message char limit:</b> ${link(String(pr.maxChatLength), { preference: "max_chat_length", task: "input" })}<br>`;
       dat += `<b>See Runechat for non-mobs:</b> ${link(pr.seeChatNonMob ? "Enabled" : "Disabled", { preference: "see_chat_non_mob" })}<br>`;
+      dat += `<b>See Runechat emotes:</b> ${link(pr.seeRcEmotes !== false ? "Enabled" : "Disabled", { preference: "see_rc_emotes" })}<br>`;
+      dat += `<b>See Runechat for ghosts:</b> ${link(pr.chatOnGhosts !== false ? "Enabled" : "Disabled", { preference: "chat_on_ghosts" })}<br>`;
       dat += "<br>";
       dat += `<b>Action Buttons:</b> ${link(pr.buttonsLocked ? "Locked In Place" : "Unlocked", { preference: "action_buttons" })}<br>`;
       dat += `<b>Keybindings:</b> ${link(pr.hotkeys ? "Hotkeys" : "Default", { preference: "hotkeys" })}<br>`;
@@ -1253,6 +1255,12 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
         break;
       case "see_chat_non_mob":
         pr.seeChatNonMob = !pr.seeChatNonMob;
+        break;
+      case "see_rc_emotes":
+        pr.seeRcEmotes = pr.seeRcEmotes === false;
+        break;
+      case "chat_on_ghosts":
+        pr.chatOnGhosts = pr.chatOnGhosts === false;
         break;
       case "action_buttons":
         pr.buttonsLocked = !pr.buttonsLocked;
