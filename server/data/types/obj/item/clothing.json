@@ -2647,6 +2647,17 @@
   },
   "parent": "/obj/item/clothing/head/collectable"
  },
+ "/obj/item/clothing/head/collectable/slime_cap": {
+  "vars": {
+   "name": "collectable slime cap!",
+   "desc": "It just latches right in place!",
+   "clothingFlags": 2048,
+   "iconState": "headslime",
+   "dynamicHairSuffix": "",
+   "itemState": "headslime"
+  },
+  "parent": "/obj/item/clothing/head/collectable"
+ },
  "/obj/item/clothing/head/collectable/swat": {
   "vars": {
    "name": "collectable SWAT helmet",

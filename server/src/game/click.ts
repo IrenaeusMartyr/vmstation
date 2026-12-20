@@ -123,6 +123,12 @@ export function canSeeAtom(mob: Mob, target: Atom): boolean {
 
 /** Drag and drop: dragging stuff onto you (pick up), onto tables, onto hud slots, mobs into machines */
 export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
+  // A ghost is dead, so incapacitated below. observer/MouseDrop() comes first: a ghost dragged by an admin ghost onto
+  // a mob (cmd_ghost_drag()). A ghost's drag does nothing else
+  if (mob instanceof Observer) {
+    if (to && from instanceof Observer) world.events.emit("ghostDrag", from, to, mob);
+    return;
+  }
   // Held in an aggressive grab you can still drag yourself onto your captor (the piggyback ride)
   if (mob.incapacitated(false, true)) return;
   if (slot && from instanceof Item) {

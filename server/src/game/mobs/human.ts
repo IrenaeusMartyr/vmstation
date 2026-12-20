@@ -3204,10 +3204,15 @@ export class Human extends Carbon {
     if (this.bleedRate) this.toChat("<span class='danger'>You are bleeding!</span>");
     const stamina = this.getStaminaLoss();
     if (stamina) this.toChat(stamina > 30 ? "<span class='info'>You're completely exhausted.</span>" : "<span class='info'>You feel fatigued.</span>");
-    // The original tests the mildest threshold first, so only it is ever reached
+    // A departure: the original tests the mildest threshold first, so only "sick" and "lightheaded" are ever reached
     if (selfAware) {
-      if (this.toxLoss > 10) this.toChat("<span class='danger'>You feel sick.</span>");
-      if (this.oxyLoss > 10) this.toChat("<span class='danger'>You feel lightheaded.</span>");
+      const tox = this.toxLoss, oxy = this.oxyLoss;
+      if (tox > 40) this.toChat("<span class='danger'>You feel very unwell!</span>");
+      else if (tox > 20) this.toChat("<span class='danger'>You feel nauseated.</span>");
+      else if (tox > 10) this.toChat("<span class='danger'>You feel sick.</span>");
+      if (oxy > 30) this.toChat("<span class='danger'>You're choking!</span>");
+      else if (oxy > 20) this.toChat("<span class='danger'>Your thinking is clouded and distant.</span>");
+      else if (oxy > 10) this.toChat("<span class='danger'>You feel lightheaded.</span>");
     }
     if (!this.hasTrait(Trait.NoHunger)) {
       const n = this.nutrition;

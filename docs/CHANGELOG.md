@@ -24,3 +24,37 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **bugfix** Bloody hands and gloves no longer smear blood on everything they touch, the floor included
 - **bugfix** When two questions are stacked on top of each other, a click meant for the first no longer answers the second
 - **bugfix** The AI and cyborgs no longer knock on windows, or use other things as if by hand, from afar
+- **bugfix** Oily footprints no longer have a bloody footprint under them, and oily shoes look stained
+- **bugfix** Examining footprints names the shoes that made them
+- **bugfix** The engineering scanner goggles' Toggle Mode button shows the mode they are in
+- **bugfix** Advanced surgery designs show their icons on the R&D console
+- **bugfix** Binoculars are lowered when you take a step
+- **bugfix** A reinforced window unfastened from the floor shows its frame on all four sides when moved, instead of keeping the side it joined its neighbour by
+- **bugfix** Cannabis and other plants from the goon sprites show their pictures in lists
+- **tweak** The emergency shuttle can be called with a reason of any length
+- **tweak** A jetpack fits in the suit storage of a space suit or hardsuit
+- **tweak** Ambience and the station hum stop in a vacuum and while you are deaf
+- **tweak** A supermatter delamination no longer makes people hallucinate, irradiates them or upsets their mood
+- **rscadd** Hovering over a ghost's HUD buttons names them in the bottom left
+- **tweak** Clicking a closed fire extinguisher cabinet opens it; the next click takes the extinguisher
+- **rscadd** The syndicate base's dock doors open when a hijacked emergency shuttle lands there
+- **rscadd** The round end report is in colour
+- **bugfix** Admins can change the gamemode, the secret gamemode and the rest of the Game Panel from the lobby
+- **tweak** Changing the gamemode or the map is announced to everyone and put in the admin log; in the lobby the new map can be loaded at once
+- **bugfix** Text in windows can be copied, and what you type or paste into a window's field stays when it refreshes
+- **bugfix** Admins can drag a ghost onto a mob to put that player in it
+- **rscadd** Whatever you drag is shown under the cursor
+- **bugfix** The library's books no longer fail to load when the server starts
+- **rscadd** The chat's settings (the cog) have Icon size and Scaling for the map: stretch to fit, 32, 48, 64 or 96 pixel icons, and nearest neighbour, point sampling or bilinear scaling
+- **bugfix** The chat's settings menu fits the chat and scrolls, and its icons sit beside their labels
+- **rscadd** Cancel Camera View in the OOC tab puts your view back on your own character
+- **rscadd** Ghosts can hold Shift and turn the mouse wheel to widen or narrow their view
+- **bugfix** Punches, kicks, bites and claws play their whole animation over the target instead of a white streak
+- **bugfix** The luxury shuttle's ticket booth gives change and lets you aboard when you pay too much
+- **bugfix** An EMP makes an anti-drop implant's hands throw what they were gripping
+- **bugfix** A space ninja's suit can copy the research from a technology disk, which wipes the disk
+- **bugfix** The Self-Aware quirk tells you how bad your poisoning and suffocation are, not only that you feel sick or lightheaded
+- **bugfix** Synthetic fugitives and the russian fugitive hunters are told their story
+- **bugfix** Plain and ghost chili pepper bounties can come up, not only the ice pepper one
+- **rscadd** The collectable hats crate can hold the collectable slime cap
+- **rscadd** Wrestlers have Recall Teachings

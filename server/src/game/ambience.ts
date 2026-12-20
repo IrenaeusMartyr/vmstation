@@ -4,6 +4,8 @@
 //  - area/Entered(): the looping ship hum (CHANNEL_BUZZ) the first time you enter an area, then a 35%
 //    chance of one of the area's ambientsounds (CHANNEL_AMBIENCE), at most once a minute
 // the client has toggles for both kinds of ambience (the original SOUND_AMBIENCE / SOUND_SHIP_AMBIENCE prefs)
+//  - a departure: the deaf, and anyone in air too thin to carry a sound, hear neither; the original sends them to
+//    everyone. Space keeps its own ambience, which is music more than sound
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import { Mob } from "../engine/mob";
@@ -11,6 +13,7 @@ import type { Player } from "../net/player";
 import { Living } from "./mobs/living";
 import { stringsFile } from "./strings";
 import { pick, prob } from "./util";
+import { Master, Subsystem } from "../controllers/master";
 
 const strip = (f: string) => f.replace(/\.(ogg|wav)$/, "");
 
@@ -44,6 +47,18 @@ export function stopTitleMusic(p: Player) {
 // Per client state, like client.ambience_playing and client.played
 const shipHum = new WeakSet<Player>();
 const playedUntil = new WeakMap<Player, number>();
+/** Who an ambient sound was last sent to, so going deaf can cut it off */
+const ambienceHeard = new WeakSet<Player>();
+
+/** SOUND_MINIMUM_PRESSURE: air thinner than this carries no sound, in kPa */
+const SOUND_MINIMUM_PRESSURE = 10;
+/** Whether the mob hears no ship hum or ambience: deaf, or in air too thin for sound. Space's ambience is let through */
+function ambienceMuted(m: Living): { all: boolean; hum: boolean } {
+  if (!m.canHear()) return { all: true, hum: true };
+  const T = m.getTurf();
+  if (!T || world.pressureAt(T) >= SOUND_MINIMUM_PRESSURE) return { all: false, hum: false };
+  return { all: !T.area.isType("/area/space"), hum: true };
+}
 
 /** Original area/Entered for a living mob with a client */
 export function enteredArea(m: Living, oldLoc: Atom | null) {
@@ -51,13 +66,15 @@ export function enteredArea(m: Living, oldLoc: Atom | null) {
   if (!p?.connected) return;
   const area = m.getTurf()?.area;
   if (!area || oldLoc?.getTurf()?.area === area) return;
-  startShipHum(p);
-  if (!p.prefs.hearAmbience) return;
+  const muted = ambienceMuted(m);
+  if (!muted.hum) startShipHum(p);
+  if (!p.prefs.hearAmbience || muted.all) return;
   const sounds = area.ambientsounds;
   if (!sounds?.length || !prob(35)) return;
   // client.played, reset by a timer a minute later
   if ((playedUntil.get(p) ?? 0) > world.time) return;
   p.sendSound({ file: strip(pick(sounds)), volume: 25, channel: "ambience" });
+  ambienceHeard.add(p);
   playedUntil.set(p, world.time + 600);
 }
 
@@ -71,8 +88,30 @@ function startShipHum(p: Player) {
 // Spawning in places you in an area before your client is attached, so area/Entered never saw you: start the hum
 // as you take control of a living body, like it would for anyone walking in
 world.events.on("mobLogin", (m: Mob, p: Player) => {
-  if (m instanceof Living && p.connected) startShipHum(p);
+  if (m instanceof Living && p.connected && !ambienceMuted(m).hum) startShipHum(p);
 });
+
+/** Every two seconds: the hum and ambience stop for whoever has gone deaf or into a vacuum, and the hum comes back
+ *  for whoever hears again */
+class AmbienceSubsystem extends Subsystem {
+  override name = "Ambience";
+  override wait = 20;
+  override priority = 10;
+  fire() {
+    for (const p of world.players) {
+      const m = p.mob;
+      if (!(m instanceof Living) || !p.connected || p.inLobby) continue;
+      const muted = ambienceMuted(m);
+      if (muted.hum && shipHum.has(p)) stopShipHum(p);
+      else if (!muted.hum) startShipHum(p);
+      if (muted.all && ambienceHeard.has(p)) {
+        ambienceHeard.delete(p);
+        p.sendSound({ file: "", volume: 0, channel: "ambience", stop: true });
+      }
+    }
+  }
+}
+Master.add(new AmbienceSubsystem());
 
 world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
   if (m instanceof Living && m.client) enteredArea(m, old);

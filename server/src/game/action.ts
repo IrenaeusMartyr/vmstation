@@ -119,7 +119,11 @@ export abstract class Action extends Datum {
     super.destroy();
   }
 
+  /** Brings the action's own look up to date before the button is drawn */
+  protected refreshLook(): void {}
+
   private syncButton(): void {
+    this.refreshLook();
     const b = this.button;
     b.name = this.name;
     b.desc = this.desc ?? undefined;
@@ -211,10 +215,22 @@ export interface ActionItem {
 export class ItemAction extends Action {
   override checkFlags: number = ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Lying | ActionCheck.Conscious;
 
+  /** The item's sprite as the button last drew it; an action given an icon of its own no longer matches it */
+  private drawn: { icon: string; state: string };
+
   constructor(readonly target: ActionItem) {
     super();
     this.iconIcon = target.icon;
     this.buttonIconState = target.iconState;
+    this.drawn = { icon: target.icon, state: target.iconState };
+  }
+
+  /** ApplyIcon(): the button is the item as it looks now, so goggles switched to another mode show it */
+  protected override refreshLook(): void {
+    if (this.iconIcon !== this.drawn.icon || this.buttonIconState !== this.drawn.state) return;
+    this.iconIcon = this.target.icon;
+    this.buttonIconState = this.target.iconState;
+    this.drawn = { icon: this.iconIcon, state: this.buttonIconState };
   }
 
   override trigger(): boolean {

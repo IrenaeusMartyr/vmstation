@@ -19,13 +19,13 @@ import { registerType } from "../../engine/registry";
 import { initial, resolvedVars, typeExists, newlistContents } from "../../engine/typetree";
 import { canHeartattack, setHeartattack } from "./internal_organs/heart";
 import { Organ, insertOrgan, organs } from "./organs";
-import { Human, Carbon } from "../mobs/human";
+import { Human, Carbon, heldIndexName } from "../mobs/human";
 import { ORGAN_TRAIT, type Trait } from "../../engine/traits";
 import { JETPACK_SPEED, Living } from "../mobs/living";
 import { airOf, assumeAir } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";
 import { adjustPlasma, getPlasma } from "../antag/xeno_organs";
-import { pTheir, prob } from "../util";
+import { pTheir, pick, prob } from "../util";
 import { prompts } from "../input";
 import { radialImageOf } from "../radial";
 
@@ -122,8 +122,25 @@ export class AntiDrop extends BrainImp {
   }
   override empAct(severity: number) {
     super.empAct(severity);
-    // release_items() empties the list that the original then goes through for things to throw, so nothing is thrown
-    if (this.owner && this.active) this.release();
+    const o = this.owner;
+    if (!o) return;
+    // A departure: release_items() empties the list that the original then goes through for things to throw, so
+    // nothing is ever thrown. Here the hands spasm and throw what they gripped
+    const range = severity ? 10 : 5;
+    const thrown = this.active ? this.stored.filter((I) => !I.destroyed && o.held.includes(I)) : [];
+    if (this.active) {
+      this.release();
+      this.active = false;
+    }
+    for (const I of thrown) {
+      const hand = heldIndexName(o.held.indexOf(I) + 1);
+      const targets = world.oview(o, range);
+      if (!targets.length) break;
+      o.unequip(I, true);
+      I.forceMove(o.getTurf());
+      I.throwAt(pick(targets), range, 2);
+      o.toChat(`<span class='warning'>Your ${hand} spasms and throws the ${escapeHtml(I.name)}!</span>`);
+    }
   }
 }
 

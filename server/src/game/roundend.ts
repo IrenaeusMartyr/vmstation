@@ -328,8 +328,36 @@ function showRoundendReport(p: Player, previous: boolean): void {
     if (!fs.existsSync(file)) return;
     content = fs.readFileSync(file, "utf8");
   }
-  p.openWindow({ id: "roundend", kind: "html", title: "Round End Report", width: 800, height: 600, data: { html: content } });
+  p.openWindow({ id: "roundend", kind: "html", title: "Round End Report", width: 800, height: 600, data: { html: `<style>${ROUNDEND_CSS}</style><div class='roundend-report'>${content}</div>` } });
 }
+
+/**
+ * html/browser/roundend.css, which the original's report window loads (roundend_report.add_stylesheet()): what
+ * survived or succeeded in green, what didn't in red, each section in a panel underlined in its colour. Kept to the
+ * report, as the page has the rest of the game's styles in it
+ */
+const ROUNDEND_CSS = `
+.roundend-report { background-color: #272727; color: #efefef; padding: 6px; }
+.roundend-report .greentext { color: #90ee90; font-weight: bold; }
+.roundend-report .greentext_alt { color: green; }
+.roundend-report .redtext { color: #ef2f3c; font-weight: bold; }
+.roundend-report .bluetext { color: #517fff; font-weight: bold; }
+.roundend-report .neutraltext { font-weight: bold; }
+.roundend-report .marooned { color: rgb(109, 109, 255); font-weight: bold; }
+.roundend-report .header { font-size: 24px; font-weight: bold; }
+.roundend-report .big { font-size: 24px; }
+.roundend-report .medaltext { color: #add8e6; }
+.roundend-report .codephrase { color: #ef2f3c; }
+.roundend-report .redborder { border-bottom: 2px solid #ef2f3c; }
+.roundend-report .greenborder { border-bottom: 2px solid #90ee90; }
+.roundend-report .clockborder { border-bottom: 2px solid #B18B25; }
+.roundend-report .stationborder { border-bottom: 2px solid #add8e6; }
+.roundend-report li { margin-bottom: 0.2rem; }
+.roundend-report .panel { background-color: #313131; padding: 10px; border-radius: 10px; margin-bottom: 5px; }
+.roundend-report .tooltip_container { position: relative; font-size: 24px; }
+.roundend-report .tooltip_hover { visibility: hidden; position: absolute; z-index: 1; width: 220px; font-size: 14px; border: 4px solid #272727; background: #363636; color: white; top: 100%; left: 30px; }
+.roundend-report .tooltip_container:hover .tooltip_hover { visibility: visible; }
+`;
 
 /** give_show_report_button(): an action button and a chat link to see the report again */
 function giveShowReportButton(p: Player): void {

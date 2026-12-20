@@ -35,7 +35,6 @@ import { doSparks, Effect } from "../effects/effects";
 import type { Countdown } from "../effects/countdown";
 import { spawnAnomaly, stepTowards, type FluxAnomaly } from "../effects/anomalies";
 import { partRating } from "../machinery/construction";
-import { addMoodEvent } from "../mood";
 import { messageAdmins } from "../announce";
 import { roundInProgress } from "../gamemodes/round_state";
 import { log, LogCategory } from "../../log";
@@ -78,8 +77,6 @@ const PLASMA_RELEASE_MODIFIER = 750;
 const OXYGEN_RELEASE_MODIFIER = 325;
 const REACTION_POWER_MODIFIER = 0.55;
 const MATTER_POWER_CONVERSION = 10;
-const DETONATION_RADS = 200;
-const DETONATION_HALLUCINATION = 600;
 const WARNING_DELAY = 60;
 const CRITICAL_TEMPERATURE = 10000;
 const SUPERMATTER_COUNTDOWN_TIME = 300;
@@ -281,20 +278,17 @@ export class Supermatter extends PowerMachine {
     if (!this.destroyed) this.explode();
   }
 
-  /** explode(): rads and hallucinations for everyone on the level, then the singularity (and maybe an energy ball) */
+  /**
+   * explode(): the singularity (and maybe an energy ball). A departure: the original's also sends a wave over the
+   * level, hallucinations for humans (600 * sqrt(1 / (distance + 1)), 50 to 300) and radiation for the living
+   * (200 * sqrt(1 / (distance + 1))), and gives everyone on the level the "delam" mood event. Those are left out
+   */
   explode() {
     const z = this.z;
-    for (const m of [...world.mobs]) {
-      if (!(m instanceof Living) || m.z !== z || m.stat === 2) continue;
-      const d = dist(m, this);
-      if (m instanceof Human) (m as Human & { hallucination?: number }).hallucination = ((m as Human & { hallucination?: number }).hallucination ?? 0) + Math.max(50, Math.min(300, DETONATION_HALLUCINATION * Math.sqrt(1 / (d + 1))));
-      m.radAct(DETONATION_RADS * Math.sqrt(1 / (d + 1)));
-    }
     for (const p of world.players) {
       if (p.mob?.z !== z) continue;
       p.sendSound({ file: "sound/magic/charge", volume: 100 });
       p.mob.toChat("<span class='boldannounce'>You feel reality distort for a moment...</span>");
-      addMoodEvent(p.mob, "delam", "/datum/mood_event/delam");
     }
     const t = this.getTurf();
     investigateLog(this, "has collapsed into a singularity.", InvestigateSubject.Supermatter);

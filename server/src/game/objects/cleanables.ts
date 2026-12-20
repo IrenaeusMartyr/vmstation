@@ -187,6 +187,15 @@ export class Footprints extends Blood {
   /** shoe_types: what made them */
   shoeTypes = new Set<string>();
 
+  /**
+   * A departure: the original's footprints keep their type's icon_state, "blood1", under the prints, so every tile
+   * of them showed a red print facing south as well, oil and xeno prints included. Only the prints are drawn
+   */
+  override initialize() {
+    super.initialize();
+    this.iconState = "";
+  }
+
   override crossed(O: Movable, oldLoc: Atom | null) {
     super.crossed(O, oldLoc);
     this.footstep(O, "entered");
@@ -221,9 +230,14 @@ export class Footprints extends Blood {
   }
   override examine(user: Mob) {
     const out = super.examine(user);
+    // The original's lines end in "\n" as well as being joined by one, which left a blank line after each; here the
+    // examine's <br> between them is enough
     if (this.shoeTypes.size) {
-      out.push("You recognise the footprints as belonging to:\n");
-      for (const shoe of this.shoeTypes) out.push(`Some <B>${escapeHtml(String(initial(shoe, "name") ?? ""))}</B>.\n`);
+      out.push("You recognise the footprints as belonging to:");
+      for (const shoe of this.shoeTypes) {
+        const icon = `<span data-icon='${escapeHtml(String(initial(shoe, "icon") ?? ""))}' data-state='${escapeHtml(String(initial(shoe, "iconState") ?? ""))}'></span>`;
+        out.push(`${icon} Some <B>${escapeHtml(String(initial(shoe, "name") ?? shoe))}</B>.`);
+      }
     }
     return out;
   }

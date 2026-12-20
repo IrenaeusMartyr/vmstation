@@ -84,6 +84,8 @@ export interface Appearance {
   invisible?: boolean;
   /** 0 = clicks go through, 1 = pixel perfect, 2 = whole tile. Same as byond mouse_opacity */
   mouseOpacity?: number;
+  /** mouse_drag_pointer is MOUSE_ACTIVE_POINTER: while it's dragged, the thing itself is drawn under the cursor */
+  dragPointer?: boolean;
   /** maptext shown on the atom (runechat bubbles live elsewhere): plain text, optionally behind a "#rrggbb|" colour */
   maptext?: string;
   /** maptext_x and maptext_y, from the atom's bottom left corner. Without them the text is centred on the atom */
@@ -625,6 +627,8 @@ export interface FxPacket {
   rise?: boolean;
   /** flick with an icon and overlay: flick_overlay_view(), the icon state drawn over the atom for `duration` ms */
   overlay?: boolean;
+  /** attack: the icon is a visual effect (ATTACK_EFFECT_*) played through its frames; left out, it is the item used */
+  effect?: boolean;
   /** flick with an icon and overlay: the overlay's pixel offsets */
   px?: number;
   py?: number;

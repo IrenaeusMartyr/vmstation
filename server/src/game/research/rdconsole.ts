@@ -68,8 +68,14 @@ const live = <T extends { destroyed: boolean }>(x: T | null): x is T => !!x && !
 
 /** icon2html() of a type's initial icon */
 const iconOf = (path: string, icon?: string | null, state?: string | null) => `<span data-icon='${e(String(icon ?? initial(path, "icon") ?? ""))}' data-state='${e(String(state ?? initial(path, "iconState") ?? ""))}'></span>`;
-/** /datum/design/icon_html(): the research_designs spritesheet entry */
-const designIcon = (D: Design) => (D.buildPath ? iconOf(D.buildPath, D.researchIcon, D.researchIconState) : "");
+/**
+ * /datum/design/icon_html(): the research_designs spritesheet entry. A design with a research_icon of its own, such as
+ * a surgery (surgery.dmi's surgery_chest and the rest), has no build_path, and is drawn from its research_icon
+ */
+const designIcon = (D: Design) => {
+  if (D.researchIcon) return `<span data-icon='${e(D.researchIcon.replace(/\.dmi$/, ""))}' data-state='${e(D.researchIconState ?? "")}'></span>`;
+  return D.buildPath ? iconOf(D.buildPath, null, D.researchIconState) : "";
+};
 
 export class RndConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/rdconsole";

@@ -288,10 +288,16 @@ export class LuxuryShuttleBooth extends Forcefield {
     if (paid() >= this.threshold) {
       for (const I of countedMoney) if (I instanceof Obj) I.qdel();
       this.payees.set(AM, paid() - this.threshold);
-      // Giving change dereferences a holochip that was never made: the original stops right here, the money taken
-      // and the passenger not let through, until they pay the exact fare
-      if (paid() > 0) return;
-      this.say(`<span class='robot'>Welcome aboard, ${e(AM.name)}!</span>`);
+      // A departure: giving change dereferences a holochip that was never made, so the original stops right here, the
+      // money taken and the passenger not let through, until they pay the exact fare. Here the change is given
+      const change = paid() > 0;
+      if (change) {
+        const HC = world.spawn<Holochip>("/obj/item/holochip", AM.getTurf()!, { credits: paid() });
+        HC.updateIcon();
+        if (!(AM instanceof Human) || !AM.putInHands(HC)) (AM as Living).startPulling(HC, true);
+        this.payees.set(AM, 0);
+      }
+      this.say(`<span class='robot'>Welcome aboard, ${e(AM.name)}!${change ? " Here is your change." : ""}</span>`);
       LuxuryShuttleBooth.approvedPassengers.add(AM);
       LuxuryShuttleBooth.checkTimes.delete(AM);
       return;

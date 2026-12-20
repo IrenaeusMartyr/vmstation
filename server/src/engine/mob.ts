@@ -626,7 +626,7 @@ export class Mob extends Movable {
 
   /** do_attack_animation(): wiggle at something we hit, with the item or an effect icon (ATTACK_EFFECT_SMASH etc) over it */
   doAttackAnimation(target: Atom, item?: Item | null, visualEffectIcon?: string | null) {
-    if (visualEffectIcon && !item) world.fx({ kind: "attack", id: this.id, target: target.id, icon: "icons/effects/effects", state: visualEffectIcon }, this);
+    if (visualEffectIcon && !item) world.fx({ kind: "attack", id: this.id, target: target.id, icon: "icons/effects/effects", state: visualEffectIcon, effect: true }, this);
     else world.fx({ kind: "attack", id: this.id, target: target.id, icon: item?.icon, state: item?.iconState }, this);
   }
 

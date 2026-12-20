@@ -125,7 +125,20 @@ test("space ninja", async () => {
   // A data disk never has research on it
   const disk = world.spawn<any>("/obj/item/disk/tech_disk", at(0));
   suit.attackBy(disk, h);
-  assert.ok(chat.at(-1)!.includes("No research information detected."));
+  assert.ok(chat.at(-1)!.includes("No research information detected."), "a blank disk has nothing the suit lacks");
+  // A departure: a disk holding a node the suit lacks is copied into the suit and wiped
+  const full = world.spawn<any>("/obj/item/disk/tech_disk", at(0));
+  full.storedResearch.researchNodeId("bluespace_basic", true, false, false);
+  assert.ok(!suit.storedResearch.researchedNodes.has("bluespace_basic"));
+  const wait = h.doAfter;
+  h.doAfter = async () => true;
+  suit.attackBy(full, h);
+  for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r));
+  h.doAfter = wait;
+  assert.ok(chat.some((m) => m.includes("Research information detected, processing...")));
+  assert.ok(chat.at(-1)!.includes("Data analyzed and updated. Disk erased."));
+  assert.ok(suit.storedResearch.researchedNodes.has("bluespace_basic"), "the suit has the node");
+  assert.ok(!full.storedResearch.researchedNodes.has("bluespace_basic"), "and the disk is wiped");
 
   // Shutting down: only "No" stops it
   const alert = prompts.alert;

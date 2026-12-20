@@ -343,7 +343,7 @@ export class Binoculars extends TwoHanded {
   override wield(user: Mob) {
     super.wield(user);
     if (!this.wielded) return;
-    // RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(unwield))
+    // RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(unwield)): the "mobMoved" listener below
     this.listeningTo = user;
     user.visibleMessage(`${e(user.name)} holds ${e(this.name)} up to ${pTheir(user)} eyes.`, `You hold ${e(this.name)} up to your eyes.`);
     this.itemState = "binoculars_wielded";
@@ -391,6 +391,12 @@ export class Binoculars extends TwoHanded {
     }
   }
 }
+
+/** COMSIG_MOVABLE_MOVED on whoever holds binoculars up: a step, or being moved, lowers them */
+const binocularsMoved = (m: Mob) => {
+  for (const I of m.held) if (I instanceof Binoculars && I.wielded && I.listeningTo === m) I.unwield(m);
+};
+world.events.on("mobMoved", binocularsMoved);
 world.events.on("movableMoved", (AM: Atom) => {
   if (!(AM instanceof Mob)) return;
   for (const B of AM.held) if (B instanceof Binoculars && B.listeningTo === AM) B.unwield(AM);

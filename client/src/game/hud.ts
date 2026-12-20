@@ -80,6 +80,18 @@ const HUMAN_LAYOUT: [string, number, number, number, number, string, string?][] 
   ["r_store", 10, 20, 1, 5, "pocket"],
 ];
 
+/** The names of the original's screen objects (screen_objects.dm, ghost.dm, human.dm), by the key of the element */
+const SCREEN_NAMES: Record<string, string> = {
+  w_uniform: "i_clothing", wear_suit: "o_clothing", wear_id: "id", wear_mask: "mask", neck: "neck", back: "back",
+  l_store: "storage1", r_store: "storage2", s_store: "suit storage", gloves: "gloves", glasses: "eyes", ears: "ears",
+  head: "head", shoes: "shoes", belt: "belt", l_hand: "left hand", r_hand: "right hand", toggle: "toggle",
+  swap1: "swap hand", swap2: "swap hand", equip: "equip", intent: "intent", move: "run/walk toggle", zone: "damage zone",
+  resist: "resist", pull: "stop pulling", drop: "drop", throw: "throw/catch", rest: "rest", craft: "crafting menu",
+  internals: "toggle internals", mood: "mood", health: "health", healthdoll: "health doll", language: "language menu",
+  storageclose: "close", "ghost-jumptomob": "Jump to mob", "ghost-orbit": "Orbit", "ghost-reenter_corpse": "Reenter corpse",
+  "ghost-teleport": "Teleport", "ghost-pai": "pAI Candidate",
+};
+
 export class Hud {
   scene: MapScene;
   data: HudPacket = { kind: "none" };
@@ -146,6 +158,9 @@ export class Hud {
 
   private addEl(e: Omit<El, "objs" | "w" | "h"> & { w?: number; h?: number }): El {
     const el: El = { ...e, objs: [], w: e.w ?? TILE, h: e.h ?? TILE };
+    // The screen object's name, which BYOND's status bar shows under the mouse; what's in it, an alert or an action
+    // button names itself over this
+    el.label ??= SCREEN_NAMES[e.key];
     this.els.push(el);
     return el;
   }

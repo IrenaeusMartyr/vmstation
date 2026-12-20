@@ -109,9 +109,16 @@ export class BodyBag extends Closet {
     if (this.tagged) out.push({ icon: this.icon, state: "bodybag_label", layer: 0.5 });
     return out;
   }
+  /** open(): an open bag isn't drawn under the cursor when dragged, a closed one is */
+  override open(user: Atom | null = null): boolean {
+    if (!super.open(user)) return false;
+    this.mouseDragPointer = 0;
+    return true;
+  }
   override close(user: Atom | null = null): boolean {
     if (!super.close(user)) return false;
     this.density = false;
+    this.mouseDragPointer = 1;
     return true;
   }
   /** attackby(): a pen labels it and wirecutters take the label off; nothing else does anything to it */

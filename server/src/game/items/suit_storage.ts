@@ -86,5 +86,10 @@ const LISTS: [path: string, allowed: string[], onlyIfUnset?: boolean][] = [
 /** The suit's allowed list, given the one its type came with */
 export function suitStorageList(type: string, own: string[] | null): string[] | null {
   const entry = LISTS.find(([path]) => type === path || type.startsWith(`${path}/`));
-  return !entry || (entry[2] && own) ? own : entry[1];
+  const list = !entry || (entry[2] && own) ? own : entry[1];
+  // A departure: a space suit or hardsuit carries a jetpack in its suit storage, where the original takes only an
+  // internals tank (a plasmaman's suit already took any tank)
+  if (list && (type === "/obj/item/clothing/suit/space" || type.startsWith("/obj/item/clothing/suit/space/")) && !list.includes(JETPACK)) return [...list, JETPACK];
+  return list;
 }
+const JETPACK = "/obj/item/tank/jetpack";

@@ -120,6 +120,9 @@ class Input {
     if (this.typingElsewhere()) return;
     const key = byondKey(e);
     if (!key) return;
+    // Ctrl+C (or Ctrl+X) with text selected in a window or the chat copies it, rather than going to the game as a
+    // hotkey. In a field, the input bar included, Ctrl+V and the rest are the field's already
+    if ((e.ctrlKey || e.metaKey) && (key === "C" || key === "X") && !this.inputFocused() && (window.getSelection()?.toString() ?? "") !== "") return;
     if (key === "Tab") {
       e.preventDefault();
       this.tab();

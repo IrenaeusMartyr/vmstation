@@ -37,8 +37,9 @@ export enum ShuttleUnlock {
 
 /** ENGINES_START_TIME: the engines fire this long before launch */
 export const ENGINES_START_TIME = 100;
-/** CALL_SHUTTLE_REASON_LENGTH: the shortest reason accepted above green alert */
-export const CALL_SHUTTLE_REASON_LENGTH = 12;
+/** CALL_SHUTTLE_REASON_LENGTH: the shortest reason accepted above green alert. A departure: the original wants 12
+ *  characters, here any reason will do */
+export const CALL_SHUTTLE_REASON_LENGTH = 1;
 /** HYPERSPACE_END_TIME */
 const HYPERSPACE_END_TIME = 5;
 /** /obj/docking_port/mobile callTime, which a timer that isn't running reads as */
@@ -694,6 +695,7 @@ class ShuttleSubsystem extends Subsystem {
             minorAnnounce("Corruption detected in shuttle navigation protocols. Please contact your supervisor.", "SYSTEM ERROR:", true);
           }
           this.moveToDock(sh, destinationDock);
+          if (destinationDock === "emergency_syndicate") openSyndicateDock(sh);
           this.mode = ShuttleMode.Endgame;
           this.timer = 0;
           world.events.emit("shuttleArrived", sh);
@@ -781,4 +783,21 @@ export function onCentCom(A: Atom): boolean {
   if (onDepartedShuttle(A)) return true;
   if (!isCentcomLevel(T.z)) return false;
   return T.area.isType("/area/centcom");
+}
+
+/**
+ * A departure: the syndicate base's blast doors at its shuttle dock (/obj/machinery/door/poddoor/shuttledock) open
+ * when the hijacked emergency shuttle docks there. The original has their check() but nothing calls it, so they
+ * stayed shut
+ */
+function openSyndicateDock(sh: Shuttle) {
+  const turfs = sh.turfs();
+  if (!turfs.length) return;
+  const z = turfs[0].z;
+  const xs = turfs.map((t) => t.x), ys = turfs.map((t) => t.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs) - 2, Math.max(...xs) + 2, Math.min(...ys) - 2, Math.max(...ys) + 2];
+  for (const A of world.atoms.values()) {
+    if (A.z !== z || A.x < x0 || A.x > x1 || A.y < y0 || A.y > y1 || !A.isType("/obj/machinery/door/poddoor/shuttledock")) continue;
+    void (A as Atom & { open(): Promise<boolean> }).open();
+  }
 }

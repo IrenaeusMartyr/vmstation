@@ -69,7 +69,7 @@ test("fugitives", async () => {
   assert.match(fugReport, /<B>\d<\/B> fugitives took refuge on /);
   assert.ok(!fugReport.includes("</div>"), "the panel is left open");
 
-  // The hunters: the sleeper's backstory names their team; the russians' story goes nowhere
+  // The hunters: the sleeper's backstory names their team; the russians are told their story (a departure)
   const chat = new Map<any, string[]>();
   const wake = (path: string, x: number) => {
     const pod = world.spawn<any>(path, at(x, 8));
@@ -90,7 +90,8 @@ test("fugitives", async () => {
   assert.equal(hunt.roundendCategory, "Fugitive");
   assert.ok(chat.get(cop)!.some((m) => m.includes("I am a member of the Spacepol!")));
   assert.ok(chat.get(cop)!.some((m) => m.includes("Your current objectives:")));
-  assert.ok(!chat.get(cop2)!.some((m) => m.includes("Ay blyat")), "the russian story goes to the datum");
+  assert.ok(chat.get(cop2)!.some((m) => m.includes("Ay blyat")), "the russian hears the russians' story");
+  assert.ok(!chat.get(cop)!.some((m) => m.includes("Ay blyat")), "the space cop doesn't");
 
   // One fugitive captured while the (human) hunters live; every one captured is never the badass victory
   assert.equal(hunters.getResult(), F.FugitiveResult.HunterVictory);
