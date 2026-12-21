@@ -12,6 +12,8 @@ import { mapGroups, spendBudget, type RoleGroup } from "./spawner_budget";
 import { placeExplorationConsoles } from "./exploration";
 import { SHIP_TEMPLATES } from "./ships";
 import { claimLine } from "./claims";
+import { SEED_GROUP, SEED_SHIP, SEED_SHIP_COST, SEED_SHIP_FUEL, seedShipDestination } from "./seedship";
+import { settings } from "../../config";
 import { tickSkies } from "./planet_life";
 import { rand, pick } from "../util";
 
@@ -86,6 +88,8 @@ export function setupOvermap() {
   placeExplorationConsoles();
   // Who lives out there, and who visits
   const shipGroups: RoleGroup[] = VISITING_SHIPS.filter((V) => !SSshuttle.getShuttle(V.id)).map((V) => ({ id: V.group, cost: V.cost, keep: () => void spawnVisitingShip(V.id, V.template), drop: () => {} }));
+  // The seed ship is weighed first: by default its twenty sleepers are the whole budget
+  if (settings.game.seedShip && !SSshuttle.getShuttle(SEED_SHIP)) shipGroups.push({ id: SEED_GROUP, cost: SEED_SHIP_COST, first: true, keep: () => void spawnSeedShip(), drop: () => {} });
   if (process.env.VMSTATION_NO_PLANETS !== "1") spendBudget(lava, [...mapGroups(), ...shipGroups]);
   info(`overmap: ${[...sectors.values()].map((s) => `${s.name} (${s.x},${s.y})`).join(", ")}`);
 }
@@ -98,6 +102,20 @@ export function spawnVisitingShip(id: string, template: string) {
   const [x, y] = cellAt(4, 7);
   // They have been out a while: three quarters of their plasma is left
   return makeShip(sh, { x, y, fuel: 0.75 });
+}
+
+/** The seed ship, at the end of its voyage: in orbit over the world it was sent to, which its arrival charts */
+export function spawnSeedShip() {
+  const worlds = PLANETS.map((P) => sectors.get(P.id)).filter((s): s is Sector => !!s);
+  const dest = worlds.length ? pick(worlds) : null;
+  // The bridge's arrival report names the world, so it is chosen before the ship is drawn
+  seedShipDestination.id = dest?.id ?? null;
+  seedShipDestination.name = dest?.name ?? "a world not yet named";
+  const sh = SSshuttle.loadInTransit(SEED_SHIP, SHIP_TEMPLATES[SEED_SHIP]());
+  if (!sh) return null;
+  const [x, y] = dest ? [dest.x, dest.y] : cellAt(4, 7);
+  if (dest) dest.known = true;
+  return makeShip(sh, { x, y, fuel: SEED_SHIP_FUEL });
 }
 
 /** The empty level made later (the pirates' and the fugitives' events): it is the void */

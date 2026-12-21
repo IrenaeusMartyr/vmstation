@@ -24,6 +24,9 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** The lizards' scout ship and the Syndicate's survey vessel are redrawn as full ships, with an armoury or a lab, a sick bay, a hold of gear, an airlock and two engine rooms. Every off-station role wakes with the tools of its job
 - **rscadd** Station cargo buys spice
 - **soundadd** Ships, helms, the exploration console, refuelling, the planets and the spice have sound effects
+- **rscadd** The seed ship: the Free Colonies' vessel Dandelion arrives over one of the planets with twenty colonists in cryogenic sleep: a captain, an executive captain, a marshal and deputies, engineers, doctors, a quartermaster and settlers. They are humans, lizards, ethereals, plasmamen and squid, they speak Galactic Uncommon, and their job is to settle a world. The ship has its own reactor, air, sick bay, armoury, workshop and a hold of everything a colony starts with
+- **rscadd** The seed ship has its own ID system: its doors answer only to the ship's cards, and the executive captain's registry console writes posts and access onto them
+- **tweak** By default the seed ship's colonists are all of a round's off-station ghost roles besides lavaland's. Raise VMSTATION_GHOST_ROLE_BUDGET to have the settlements and other ships as well, or set VMSTATION_SEED_SHIP=false
 - **rscadd** Food can be made by using one ingredient on another, such as a steak on a bun, without opening the crafting menu. Where more than one dish fits, you are asked which
 - **bugfix** You can take the pizza out of a pizza box held in your other hand
 - **bugfix** Clicking the empty part of a hand slot, around the item in it, switches to that hand

@@ -725,6 +725,7 @@ import "./overmap/helm";
 import "./overmap/roles";
 import "./overmap/engines";
 import "./overmap/claims";
+import "./overmap/seedship";
 import "./overmap/spice";
 import "./overmap/exploration";
 import "./overmap/setup";

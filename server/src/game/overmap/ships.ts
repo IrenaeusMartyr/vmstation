@@ -11,12 +11,12 @@ import { PlanetGrid, type Legend } from "./planet_builder";
 import { HELM } from "./helm";
 import { FUEL_PORT } from "./engines";
 
-type Obj = string | MapAtom;
-const o = (type: string, vars: Record<string, unknown>): MapAtom => ({ type, vars });
-const paper = (name: string, info: string) => o("/obj/item/paper", { name, info });
-const light = (dir: number) => o("/obj/machinery/light/small", { dir });
+export type Obj = string | MapAtom;
+export const o = (type: string, vars: Record<string, unknown>): MapAtom => ({ type, vars });
+export const paper = (name: string, info: string) => o("/obj/item/paper", { name, info });
+export const light = (dir: number) => o("/obj/machinery/light/small", { dir });
 
-interface Hull {
+export interface Hull {
   area: string;
   wall: string;
   floor: string;
@@ -26,7 +26,7 @@ interface Hull {
 }
 
 /** What every ship is made of: hull, glass, doors, the airlock, the engines and their fuel ports */
-function hull(H: Hull, rooms: Record<string, { floor?: string; objs: Obj[] }>): Record<string, Legend> {
+export function hull(H: Hull, rooms: Record<string, { floor?: string; objs: Obj[] }>): Record<string, Legend> {
   const at = (objs: Obj[] = [], floor = H.floor): Legend => ({ turf: floor, area: H.area, objs });
   const L: Record<string, Legend> = {
     W: { turf: H.wall, area: H.area },
@@ -53,7 +53,7 @@ function hull(H: Hull, rooms: Record<string, { floor?: string; objs: Obj[] }>): 
   return L;
 }
 
-function build(name: string, rows: string[], legend: Record<string, Legend>): MapJson {
+export function build(name: string, rows: string[], legend: Record<string, Legend>): MapJson {
   const w = rows[0].length;
   for (const r of rows) if (r.length !== w) throw new Error(`${name}: a row is ${r.length} wide, not ${w}: ${r}`);
   const g = new PlanetGrid(w, rows.length, "/turf/template_noop", "/area/template_noop");
@@ -61,7 +61,7 @@ function build(name: string, rows: string[], legend: Record<string, Legend>): Ma
   return g.toMap(name);
 }
 
-const PORT = { dir: NORTH, portDirection: EAST, preferredDirection: NORTH, callTime: 150, ignitionTime: 50, movementForce: { KNOCKDOWN: 0, THROW: 0 } };
+export const PORT = { dir: NORTH, portDirection: EAST, preferredDirection: NORTH, callTime: 150, ignitionTime: 50, movementForce: { KNOCKDOWN: 0, THROW: 0 } };
 
 // ================= the Lizard Empire's scout =================
 defineType("/area/shuttle/lizard_scout", "/area/shuttle", { name: "Sees-Far-Horizons", blobAllowed: false });

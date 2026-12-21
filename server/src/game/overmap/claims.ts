@@ -33,13 +33,14 @@ const FLAG_ITEM = "/obj/item/claim_flag";
 const FLAG = "/obj/structure/claim_flag";
 defineType(FLAG_ITEM, "/obj/item", {
   name: "claim flag",
-  desc: "A flag on a telescoping pole, to be planted on a world.",
+  desc: "A flag on a telescoping pole, to be planted on a world. Collapsed, it fits in a pack.",
   icon: "icons/obj/banner.dmi",
   iconState: "banner",
   itemState: "banner",
   lefthandFile: "icons/mob/inhands/equipment/banners_lefthand.dmi",
   righthandFile: "icons/mob/inhands/equipment/banners_righthand.dmi",
-  wClass: 4,
+  // Normal sized: the roles that carry one have it in their pack
+  wClass: 3,
   force: 8,
   side: "nanotrasen",
 });

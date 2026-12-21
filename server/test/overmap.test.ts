@@ -2,7 +2,9 @@
 // shuttles flown as ships (launch, burns, the brake, the autopilot, docking), charting, the exploration console,
 // CentCom out of reach, the ghost role budget, the visiting ships, the Isenmark settlers' Sol Common and the spice.
 // Then what the redo added: engines that burn plasma and won't fly without it, the fuel port, the tug, claim flags,
-// the redrawn ships, the planets' settlements and sites, their weather, the sandworm and the cargo that buys spice
+// the redrawn ships, the planets' settlements and sites, their weather, the sandworm and the cargo that buys spice.
+// Then the seed ship: twenty sleepers of five kinds who speak Galactic Uncommon, paid for before anything else, with
+// its own access and registry console, ten thrusters on a tenth of their plasma, and a hull that fits a landing pad
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -20,6 +22,7 @@ test("the overmap", async () => {
   const { SSshuttle } = await import("../src/game/shuttle/emergency");
   const { docks, ShuttleMode, transit } = await import("../src/game/shuttle/shuttle");
   const { returnAir } = await import("../src/game/atmos/air");
+  const seed = await import("../src/game/overmap/seedship");
   await bootGame();
 
   // ---- the sectors: the station in the middle, lavaland beside it, the planets uncharted ----
@@ -31,7 +34,7 @@ test("the overmap", async () => {
   for (const P of PLANETS) {
     const s = om.sectors.get(P.id)!;
     assert.ok(s, `${P.name} is a sector`);
-    assert.ok(!s.known, `${P.name} starts uncharted`);
+    assert.equal(s.known, P.id === seed.seedShipDestination.id, `${P.name} starts uncharted, unless the seed ship came to it`);
     assert.equal(world.level(s.levels[0])?.trait, "planet");
     assert.ok(docks.get(`${P.id}_pad`)?.z === s.levels[0], `${P.name} has a landing pad`);
   }
@@ -133,12 +136,31 @@ test("the overmap", async () => {
 
   // ---- the ghost role budget: lavaland first, then the planets and the ships ----
   assert.equal(budget.lavaland, lavalandCost(lava.levels), "lavaland counted");
+  const seedPicked = [...budget.picked];
   assert.ok(budget.picked.length + budget.dropped.length >= 5, "every group was weighed");
   for (const id of budget.dropped) assert.ok(![...world.atoms.values()].some((a: any) => a.budgetGroup === id && !a.destroyed), `${id} cleared`);
   let kept = false;
   let dropped = false;
   spendBudget(lava.levels, [{ id: "a", cost: 1, keep: () => (kept = true), drop: () => {} }, { id: "b", cost: 99, keep: () => {}, drop: () => (dropped = true) }], budget.lavaland + 1);
   assert.ok(kept && dropped, "kept what fits, dropped what doesn't");
+  // What goes first is weighed against the whole budget, before lavaland; the rest get what both leave
+  const went: string[] = [];
+  const group = (id: string, cost: number, first = false) => ({ id, cost, first, keep: () => void went.push(id), drop: () => {} });
+  spendBudget(lava.levels, [group("one", 1), group("two", 2), group("ship", 20, true)], budget.lavaland + 21);
+  assert.deepEqual(went, ["ship", "one"], "the first group, then what's left after it and lavaland");
+  went.length = 0;
+  spendBudget(lava.levels, [group("one", 1), group("ship", 20, true)], 20);
+  assert.deepEqual(went, ["ship"], "at twenty points the seed ship is everything");
+  went.length = 0;
+  spendBudget(lava.levels, [group("one", 1), group("ship", 20, true)], 19);
+  assert.ok(!went.includes("ship"), "and under twenty it doesn't come");
+  // Lavaland always spawns: its roles are on the map before the budget is counted, and no budget removes them
+  const { MobSpawn } = await import("../src/game/mob_spawn");
+  const lavaRoles = () => [...world.instancesOf(MobSpawn)].filter((S: any) => lava.levels.includes(S.z) && S.ghostUsable && !S.roundstart && !S.destroyed).length;
+  const lavaBefore = lavaRoles();
+  assert.ok(lavaBefore > 0 && budget.lavaland >= lavaBefore, "lavaland has its ghost roles, with the seed ship holding every point");
+  spendBudget(lava.levels, [group("one", 1)], 0);
+  assert.equal(lavaRoles(), lavaBefore, "and keeps them with no budget at all");
 
   // ---- a visiting ship: in space, flown to a pad ----
   const { spawnVisitingShip } = await import("../src/game/overmap/setup");
@@ -176,7 +198,11 @@ test("the overmap", async () => {
   const deposit = [...world.level(planetLevels.get("saffra")!.z)!.turfs].flatMap((t: any) => (t ? [...t.contents] : [])).find((a: any) => a.isType("/obj/structure/spice_deposit")) as any;
   const harvester = world.spawn<any>("/mob/living/carbon/human", deposit.getTurf());
   harvester.doAfter = async () => true;
+  // No wormsign from this dig: the worm has its own part further down
+  const dice = Math.random;
+  Math.random = () => 0.99;
   await deposit.harvest(harvester);
+  Math.random = dice;
   assert.ok(harvester.allItems().some((i: any) => i.isType("/obj/item/reagent_containers/food/snacks/spice")), "a handful of spice");
   const { getDNA } = await import("../src/game/genetics/dna");
   const { TELEPATHY, MINDREAD, TK } = await import("../src/game/genetics/mutation");
@@ -351,4 +377,106 @@ test("the overmap", async () => {
   const handful = world.spawn<any>("/obj/item/reagent_containers/food/snacks/spice", consoleHome.getTurf());
   const report = exportItemAndContents(handful, undefined, { dryRun: true });
   assert.ok([...report.totalValue.values()].reduce((n, v) => n + v, 0) >= 200, "a handful of spice sells");
+
+  // ---- the seed ship: the whole default budget, in orbit over the world it was sent to ----
+  {
+  const { settings } = await import("../src/config");
+  const D = om.ships.get(seed.SEED_SHIP)!;
+  assert.ok(D && om.inSpace(D), "the seed ship is out in space");
+  if (settings.game.ghostRoleBudget === 20) assert.ok(seedPicked.length === 1 && seedPicked[0] === seed.SEED_GROUP, "by default it takes every point");
+  const world0 = om.sectors.get(seed.seedShipDestination.id!)!;
+  assert.ok(world0?.known && D.x === world0.x && D.y === world0.y, "over its world, which its arrival charts");
+  const aboard = D.shuttle.turfs().flatMap((t: any) => [...t.contents]);
+  const all = aboard.flatMap(everything);
+  assert.ok(all.some((a: any) => a.isType("/obj/item/paper") && String(a.info).includes(world0.name)), "the arrival report names it");
+  const pods = aboard.filter((a: any) => a.isType("/obj/effect/mob_spawn/human/seed_ship"));
+  assert.equal(pods.length, seed.SEED_SHIP_COST, "twenty sleepers, a point each");
+  assert.ok(pods.every((S: any) => S.budgetGroup === seed.SEED_GROUP && S.ghostUsable !== false), "all of them the ship's");
+  const count = (post: string) => pods.filter((S: any) => S.type === `/obj/effect/mob_spawn/human/seed_ship${post}`).length;
+  assert.deepEqual([count("/captain"), count("/executive"), count("/marshal"), count("/deputy"), count("/chief"), count("/engineer"), count("/doctor"), count("/quartermaster"), count("")], [1, 1, 1, 2, 1, 2, 2, 1, 9], "a captain, an executive captain, security, engineering, doctors, a quartermaster and nine settlers");
+  assert.ok(aboard.some((a: any) => a instanceof Helm), "a helm on the bridge");
+  assert.equal(eng.thrustersOf(D.shuttle).length, 10, "ten thrusters");
+  assert.ok(eng.thrustersOf(D.shuttle).every((T: any) => T.heater()), "each fed by a heater");
+  assert.equal(aboard.filter((a: any) => a instanceof eng.FuelPort).length, 2, "a fuel port for each bank");
+  const seedTank = eng.fuelOf(D.shuttle);
+  assert.ok(Math.abs(seedTank.fuel / seedTank.capacity - seed.SEED_SHIP_FUEL) < 0.01, "and a tenth of its plasma left");
+  for (const type of ["/obj/machinery/power/rtg/advanced", "/obj/machinery/portable_atmospherics/canister/air", "/obj/machinery/autolathe", "/obj/machinery/sleeper", "/obj/mecha/working/ripley", "/obj/item/survivalcapsule", "/obj/item/claim_flag/settlers", "/obj/item/circuitboard/machine/smes", "/obj/item/solar_assembly", "/obj/item/seeds/wheat"]) assert.ok(all.some((a: any) => a.isType(type)), `${type} aboard`);
+
+  // Whoever wakes is of one of the Colonies' kinds, speaks Galactic Uncommon, and carries the ship's access
+  const wake = (post: string, kind: string) => {
+    const pod = pods.find((S: any) => S.type === `/obj/effect/mob_spawn/human/seed_ship${post}` && !S.destroyed)!;
+    const spot = pod.getTurf();
+    pod.kind = kind;
+    pod.create(null);
+    const m = [...spot.contents].find((a: any) => a.isType("/mob/living/carbon/human") && !woken.includes(a)) as any;
+    pod.special(m, null);
+    woken.push(m);
+    assert.ok(pod.destroyed, "a sleeper wakes one colonist");
+    return m;
+  };
+  const woken: any[] = [];
+  const chief = wake("/chief", "/datum/species/plasmaman");
+  assert.equal(chief.species.id, "plasmaman");
+  assert.ok(chief.internal && chief.slots.head?.isType("/obj/item/clothing/head/helmet/space/plasmaman"), "a plasmaman wakes sealed in, breathing from the tank");
+  assert.ok(everything(chief).some((i: any) => i.isType("/obj/item/areaeditor/blueprints")), "the chief engineer has the blueprints");
+  const exec = wake("/executive", "/datum/species/lizard");
+  assert.equal(exec.species.id, "lizard");
+  const colonist = wake("", "/datum/species/ethereal");
+  for (const m of [chief, exec, colonist]) assert.ok(m.hasLanguage("galactic_uncommon") && !m.canSpeakLanguage("galactic_common") && m.getLanguageHolder().selectedDefaultLanguage === "galactic_uncommon", "Galactic Uncommon, not Common");
+  assert.ok(exec.hasLanguage("draconic"), "a lizard keeps Draconic");
+  assert.ok(everything(colonist).some((i: any) => i.isType("/obj/item/claim_flag/settlers")), "a settler carries the Colonies' flag");
+  const A = seed.SHIP_ACCESS;
+  assert.deepEqual([...chief.slots.wear_id.access].sort(), [A.crew, A.command, A.engineering], "the chief engineer's card");
+  assert.deepEqual([...colonist.slots.wear_id.access], [A.crew], "a settler's card");
+  assert.equal(colonist.slots.wear_id.assignment, "Settler");
+  const doorNamed = (name: string) => aboard.find((a: any) => a.isType("/obj/machinery/door/airlock") && a.name === name) as any;
+  assert.ok(doorNamed("Engineering").allowed(chief) && !doorNamed("Engineering").allowed(colonist), "engineering opens for engineers");
+  assert.ok(doorNamed("Bridge").allowed(exec) && !doorNamed("Bridge").allowed(colonist), "the bridge for command");
+  assert.ok(doorNamed("port lock").allowed(colonist) && !doorNamed("port lock").allowed(pilot), "and the locks for the crew, not for strangers");
+
+  // Every off-station role's pack holds what its outfit lists: nothing too big to go in is quietly lost
+  const { equipOutfit } = await import("../src/game/jobs");
+  const { resolvedVars } = await import("../src/engine/typetree");
+  const posts = ["", "/captain", "/executive", "/marshal", "/deputy", "/chief", "/engineer", "/doctor", "/quartermaster"].map((p) => `/datum/outfit/seed_ship${p}`);
+  for (const outfit of [...posts, "/datum/outfit/colonist", "/datum/outfit/colonist/mayor", "/datum/outfit/tundra_settler", "/datum/outfit/plasmaman_native", "/datum/outfit/lizard_scout", "/datum/outfit/syndicate_explorer"]) {
+    const model = world.spawn<any>("/mob/living/carbon/human", exec.getTurf());
+    equipOutfit(model, outfit);
+    const listed = (resolvedVars(outfit) as any).backpackContents as Record<string, number>;
+    const packed = [...(model.slots.back?.contents ?? [])];
+    for (const [type, n] of Object.entries(listed)) assert.equal(packed.filter((i: any) => i.type === type).length, n, `${outfit}: ${n} ${type} in the pack`);
+    if (posts.includes(outfit)) for (const slot of ["w_uniform", "shoes", "back", "wear_id"]) assert.ok(model.slots[slot], `${outfit}: ${slot}`);
+    model.qdel();
+  }
+
+  // The registry: the executive captain's console writes the ship's access onto a card
+  const registry = aboard.find((a: any) => a instanceof seed.ShipRegistry) as any;
+  assert.ok(registry, "a registry console in the executive office");
+  const blank = world.spawn<any>("/obj/item/card/id", exec.getTurf());
+  exec.putInHands(blank);
+  registry.attackBy(blank, exec);
+  assert.equal(registry.card, blank, "it takes a card");
+  assert.ok(!registry.uiAct(colonist, "post", { post: "deputy" }) && !blank.access.includes(A.security), "a settler can't write to it");
+  assert.ok(registry.uiAct(exec, "post", { post: "deputy" }));
+  assert.deepEqual([...blank.access].sort(), [A.crew, A.security], "a deputy's doors");
+  assert.equal(blank.assignment, "Deputy");
+  assert.ok(registry.uiAct(exec, "access", { access: A.medical }) && blank.access.includes(A.medical), "one access at a time too");
+  assert.ok(!registry.uiAct(exec, "access", { access: 1 }), "but only the ship's own");
+  assert.ok(String(registry.uiData().html).includes("Deputy"));
+  assert.ok(registry.uiAct(exec, "eject", {}) && !registry.card && blank.loc !== registry, "and gives it back");
+
+  // She fits a landing pad, and setting down costs her two moles a thruster
+  const isen = om.sectors.get("isenmark")!;
+  [D.x, D.y] = [isen.x, isen.y];
+  D.vx = D.vy = 0;
+  assert.ok(om.dock(D, "isenmark_pad"), `the seed ship can set down on a pad: ${D.status}`);
+  for (let i = 0; i < 400 && D.shuttle.currentDock !== "isenmark_pad"; i++) {
+    world.time += 10;
+    D.shuttle.check();
+    om.SSovermap.fire();
+  }
+  assert.equal(D.shuttle.currentDock, "isenmark_pad", "the seed ship lands on Isenmark");
+  assert.ok(D.shuttle.turfs().every((t: any) => t.z === isen.levels[0]), "all of her");
+  assert.ok(Math.abs(seedTank.fuel - eng.fuelOf(D.shuttle).fuel - eng.DOCK_FUEL * 10) < 0.01, "for twenty moles");
+  assert.equal(om.launchCost(D) * 10, 120, "and lifting off again would cost a hundred and twenty");
+  }
 });

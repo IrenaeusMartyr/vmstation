@@ -1,7 +1,9 @@
 // The ghost role budget (a departure, docs/2026-12-20-space.md): off the station, how many ghost roles a round has
 // is limited by points. Lavaland's spawners are counted first, as its ruins already placed them, and share the points
 // with what's left: the planets' settlements and the ships, picked at random until the points run out. A settlement
-// that isn't picked is still there, empty; a ship that isn't picked doesn't come.
+// that isn't picked is still there, empty; a ship that isn't picked doesn't come. The seed ship (seedship.ts) is
+// weighed before any of them, lavaland included: when the points cover its twenty sleepers it comes, and by default
+// that is all the points there are.
 import { world } from "../../engine/world";
 import { settings } from "../../config";
 import { MobSpawn } from "../mob_spawn";
@@ -13,6 +15,8 @@ import { shuffle } from "../util";
 export interface RoleGroup {
   id: string;
   cost: number;
+  /** Weighed before lavaland and before the rest, against the whole budget (the seed ship) */
+  first?: boolean;
   keep(): void;
   drop(): void;
 }
@@ -53,14 +57,20 @@ export function mapGroups(): RoleGroup[] {
   }));
 }
 
-/** Picks the groups: lavaland's cost first, then the rest in a random order while the points last */
+/** Picks the groups: those that go first, then lavaland's cost, then the rest in a random order while the points last */
 export function spendBudget(lavalandLevels: number[], groups: RoleGroup[], total = settings.game.ghostRoleBudget) {
   budget.total = total;
   budget.lavaland = lavalandCost(lavalandLevels);
   budget.picked = [];
   budget.dropped = [];
-  let left = total - budget.lavaland;
-  for (const G of shuffle([...groups])) {
+  let left = total;
+  const order = [...groups.filter((G) => G.first), null, ...shuffle(groups.filter((G) => !G.first))];
+  for (const G of order) {
+    // Lavaland's roles are already on the map: they are paid for after whatever goes first, picked or not
+    if (!G) {
+      left -= budget.lavaland;
+      continue;
+    }
     if (G.cost <= left) {
       left -= G.cost;
       budget.picked.push(G.id);

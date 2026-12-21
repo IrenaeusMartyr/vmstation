@@ -150,6 +150,8 @@ export interface AppSettings {
     spaceBudget: number;
     /** Not in the original: the points for off-station ghost roles, lavaland's and the overmap's */
     ghostRoleBudget: number;
+    /** Not in the original: the seed ship comes, when the ghost role budget covers its twenty sleepers */
+    seedShip: boolean;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
     roundstartNoHardCheck: string[];
     /** ROUNDSTART_TRAITS: characters can take quirks */
@@ -402,6 +404,7 @@ export function loadSettings(): AppSettings {
       lavalandBudget: num("LAVALAND_BUDGET", 60),
       spaceBudget: num("SPACE_BUDGET", 16),
       ghostRoleBudget: num("GHOST_ROLE_BUDGET", 20),
+      seedShip: bool("SEED_SHIP", true),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       roundstartTraits: bool("ROUNDSTART_TRAITS", true),
       joinWithMutantHumans: bool("JOIN_WITH_MUTANT_HUMANS", false),

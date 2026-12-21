@@ -113,7 +113,7 @@ defineType("/datum/outfit/plasmaman_native", "/datum/outfit", {
   belt: T("/obj/item/storage/belt/utility/full"),
   lPocket: T("/obj/item/radio"),
   rPocket: T("/obj/item/extinguisher/mini"),
-  backpackContents: { "/obj/item/clothing/head/helmet/space/plasmaman": 1, "/obj/item/tank/internals/plasmaman/belt/full": 1, "/obj/item/pickaxe": 1, "/obj/item/reagent_containers/food/condiment/milk": 1, "/obj/item/flashlight/lantern": 1 },
+  backpackContents: { "/obj/item/clothing/head/helmet/space/plasmaman": 1, "/obj/item/tank/internals/plasmaman/belt/full": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/reagent_containers/food/condiment/milk": 1, "/obj/item/flashlight/lantern": 1 },
 });
 defineType("/obj/effect/mob_spawn/human/plasmaman_native", "/obj/effect/mob_spawn/human", {
   ...SLEEPER,
@@ -174,7 +174,7 @@ defineType("/datum/outfit/syndicate_explorer", "/datum/outfit", {
   belt: T("/obj/item/storage/belt/utility/full"),
   lPocket: T("/obj/item/mining_scanner"),
   rPocket: T("/obj/item/gps/mining"),
-  backpackContents: { "/obj/item/storage/box/survival": 1, "/obj/item/pickaxe": 1, "/obj/item/kitchen/knife/combat/survival": 1, "/obj/item/claim_flag/syndicate": 1, "/obj/item/shovel": 1, "/obj/item/tank/internals/emergency_oxygen/engi": 1 },
+  backpackContents: { "/obj/item/storage/box/survival": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/kitchen/knife/combat/survival": 1, "/obj/item/claim_flag/syndicate": 1, "/obj/item/shovel": 1, "/obj/item/tank/internals/emergency_oxygen/engi": 1 },
 });
 defineType("/obj/effect/mob_spawn/human/syndicate_explorer", "/obj/effect/mob_spawn/human", {
   ...SLEEPER,
