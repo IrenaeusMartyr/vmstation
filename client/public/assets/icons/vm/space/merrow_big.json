@@ -1,0 +1,98 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 8,
+ "states": {
+  "mangrove": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mangrove2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mangrove3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skiff": {
+   "offset": 3,
+   "dirs": 4,
+   "frames": 1
+  },
+  "skiff_wrecked": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lifeboat": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "funnel": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chandelier": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "great_lamp": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "great_lamp_lit": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "whale_skull": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "angler": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "angler_dead": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "snapper": {
+   "offset": 22,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "snapper_dead": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

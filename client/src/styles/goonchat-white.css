@@ -259,6 +259,10 @@
 .chat-output.light .suppradio {color: #a8732b;}
 .chat-output.light .servradio {color: #6eaa2c;}
 .chat-output.light .syndradio {color: #6d3f40;}
+.chat-output.light .surveyradio { color: #2f6fc4; }
+.chat-output.light .empireradio { color: #b8860b; }
+.chat-output.light .ledgerradio { color: #b03030; }
+.chat-output.light .coloniesradio { color: #1f9a8c; }
 .chat-output.light .centcomradio {color: #686868;}
 .chat-output.light .aiprivradio {color: #ff00ff;}
 .chat-output.light .redteamradio {color: #ff0000;}

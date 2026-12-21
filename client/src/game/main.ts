@@ -1,6 +1,7 @@
 // The game page. Builds the layout (map | stat + chat), starts phaser, wires the network up
 import "../styles/base.css";
 import "../styles/game.css";
+import "../styles/frontier.css";
 import "../styles/ui-themes.css";
 import "../styles/goonchat-white.css";
 import "../styles/goonchat-dark.css";
@@ -24,6 +25,8 @@ import "./kinds_paper";
 import "./kinds_language";
 import "./kinds_toys";
 import "./kinds_contract";
+import "./frontier/windows";
+import "./frontier/manual";
 import "./kinds_mining";
 import "./kinds_launchpad";
 import "./kinds_atmos";

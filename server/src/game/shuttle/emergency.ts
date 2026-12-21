@@ -3,6 +3,7 @@
 // fires its engines (held there while anything hostile is about), flies to CentCom, and lands at the Syndicate's dock
 // instead if it was hijacked. A recall flies it home taking as long as it had flown. With too few of the crew left
 // alive, or nothing left that can call it, it comes by itself.
+import { isFrontier } from "../frontier/mode";
 import { SSmapping } from "../map_config";
 import { Subsystem, Master } from "../../controllers/master";
 import { world, type MapJson } from "../../engine/world";
@@ -47,7 +48,7 @@ const HYPERSPACE_END_TIME = 5;
 const PORT_CALL_TIME = 100;
 const HOUR = 36000;
 /** The hyperspace level's size */
-const TRANSIT_SIZE = 200;
+const TRANSIT_SIZE = isFrontier() ? 265 : 200;
 /** initial(SSshuttle.emergencyCallTime) */
 export const EMERGENCY_CALL_TIME = 6000;
 
@@ -122,6 +123,8 @@ class ShuttleSubsystem extends Subsystem {
     transit.size = TRANSIT_SIZE;
     for (let y = 1; y <= TRANSIT_SIZE; y++) for (let x = 1; x <= TRANSIT_SIZE; x++) world.spawnTurfRaw("/turf/open/space/transit", x, y, lvl.z, "/area/space");
     for (const D of [...docks.values()]) if (D instanceof RandomDock && D.pendingPlacement) D.place();
+    // The frontier has no station to evacuate or supply: its ships are loaded by frontier/reach.ts
+    if (isFrontier()) return;
     const emergencyTemplate = this.mapShuttles.emergency ?? "emergency_box";
     const away = docks.get("emergency_away");
     if (away) this.emergency = this.load("emergency", emergencyTemplate, away);
@@ -152,7 +155,8 @@ class ShuttleSubsystem extends Subsystem {
   loadInTransit(id: string, template: string | MapJson): Shuttle | null {
     const size: [number, number] | null = typeof template === "string" ? Shuttle.templateSize(template) : [template.size[0], template.size[1]];
     const reservation = {};
-    const spot = size && reserveTransit(reservation, 2 * Math.max(...size));
+    const reach = typeof template === "string" ? null : Shuttle.reachOf(template);
+    const spot = size && reserveTransit(reservation, isFrontier() && reach !== null ? 2 * reach + 1 : 2 * Math.max(...size));
     if (!spot) {
       warn(`no room in transit for ${typeof template === "string" ? template : template.name}`);
       return null;

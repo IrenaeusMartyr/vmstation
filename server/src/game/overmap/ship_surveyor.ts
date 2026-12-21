@@ -7,6 +7,10 @@
 // bay; then the hold, as wide as she goes, with the arms and suit room at one end and the lock at the other; and a
 // forked tail of two engine pods either side of her reactor, three thrusters a side fed through a fuel port in each
 // pod. One tank in the stern feeds a main up her spine, and a vent off it in every room.
+// In a frontier round (docs/2026-12-21-frontier.md) she is the company's cutter: nobody sleeps in her, so the sleepers
+// are bunks, her doors answer to the Syndicate's cards, a reactor stands in the stern where the generator did, a shield
+// generator where the rover was parked, a cannon looks out of the arms room, half the marked deck in the hold is a
+// cargo pad, and the bridge has a sensors and a tactical station.
 import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { world, type MapJson } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -23,6 +27,9 @@ import { Draft, at, many, mount, named, o, paper, type Mark, type Mount } from "
 import { HELM } from "./helm";
 import { FUEL_PORT } from "./engines";
 import { PORT } from "./ships";
+import { isFrontier } from "../frontier/mode";
+import { shipAccess } from "../frontier/access";
+import * as FR from "../frontier/parts";
 
 const AREA = "/area/shuttle/syndicate_explorer";
 defineType(AREA, "/area/shuttle", { name: "SSV Long Division", blobAllowed: false, ambientsounds: ["sound/ambience/ambidanger.ogg", "sound/ambience/ambitech.ogg"] });
@@ -127,6 +134,10 @@ class BurnBin extends Structure {
 registerType(BURN, BurnBin);
 
 export function syndicateSurveyor(): MapJson {
+  const F = isFrontier();
+  /** What a frontier round has, or what the station's has */
+  const fr = <A, B>(frontier: A, station: B) => (F ? frontier : station);
+  const access = shipAccess("syndicate");
   const plan = [
     "........##GGG##.........",
     ".......##bbbbb##........",
@@ -157,7 +168,7 @@ export function syndicateSurveyor(): MapJson {
   ];
   const D = Draft.ship("SSV Long Division", plan);
   const floor = (turf: string, ...objs: Mark[]): Mark => ({ turf, area: AREA, objs: objs.flat() as never });
-  const door = (name: string, type = HATCH, under = BLACK) => floor(under, o(type, { name }), "/obj/machinery/door/firedoor");
+  const door = (name: string, type = HATCH, under = BLACK, opens = access.crew) => floor(under, o(type, fr({ name, reqAccess: [opens] }, { name })), "/obj/machinery/door/firedoor");
   D.lay({
     "#": { turf: HULL, area: AREA },
     "%": { turf: BULKHEAD, area: AREA },
@@ -178,22 +189,22 @@ export function syndicateSurveyor(): MapJson {
     k: floor(RED),
     e: floor(PLATING),
     r: floor(PLATING),
-    1: door("Bridge", "/obj/machinery/door/airlock/command/glass", RED),
+    1: door("Bridge", "/obj/machinery/door/airlock/command/glass", RED, access.command),
     2: door("Crew Quarters"),
     3: door("Compound Lab", "/obj/machinery/door/airlock/research/glass"),
     4: door("Mess", "/obj/machinery/door/airlock/glass"),
     5: door("Sick Bay", "/obj/machinery/door/airlock/medical/glass"),
     6: floor(PLATING, o("/obj/machinery/door/airlock/highsecurity", { name: "Observation" })),
     7: door("Hold", "/obj/machinery/door/airlock/mining/glass", RED),
-    8: door("Arms and Suits", "/obj/machinery/door/airlock/security"),
+    8: door("Arms and Suits", "/obj/machinery/door/airlock/security", BLACK, access.security),
     9: floor("/turf/open/floor/plasteel/freezer", o("/obj/machinery/door/airlock", { name: "Head" })),
     A: door("Port Engine Pod", "/obj/machinery/door/airlock/engineering", PLATING),
     Z: door("Starboard Engine Pod", "/obj/machinery/door/airlock/engineering", PLATING),
     0: door("Reactor", "/obj/machinery/door/airlock/engineering/glass", PLATING),
     // The lock: an inner door, the chamber and the outer door, which is where she docks
-    I: floor(PLATING, o("/obj/machinery/door/airlock/external", { name: "inner lock" }), o("/obj/effect/mapping_helpers/airlock/cyclelink_helper", { dir: EAST })),
+    I: floor(PLATING, o("/obj/machinery/door/airlock/external", fr({ name: "inner lock", reqAccess: [access.crew] }, { name: "inner lock" })), o("/obj/effect/mapping_helpers/airlock/cyclelink_helper", { dir: EAST })),
     x: floor(PLATING),
-    O: floor(PLATING, o("/obj/machinery/door/airlock/external", { name: "outer lock" }), o("/obj/effect/mapping_helpers/airlock/cyclelink_helper", { dir: WEST }), o("/obj/docking_port/mobile", { ...PORT, id: "syndicate_explorer", name: "SSV Long Division" })),
+    O: floor(PLATING, o("/obj/machinery/door/airlock/external", fr({ name: "outer lock", reqAccess: [access.crew] }, { name: "outer lock" })), o("/obj/effect/mapping_helpers/airlock/cyclelink_helper", { dir: WEST }), o("/obj/docking_port/mobile", { ...PORT, id: "syndicate_explorer", name: fr("SV Long Division", "SSV Long Division") })),
     H: floor(PLATING, "/obj/structure/shuttle/engine/heater", o("/obj/structure/window/reinforced", { dir: NORTH })),
     E: floor("/turf/open/floor/plating/airless", "/obj/structure/shuttle/engine/propulsion/burst"),
   });
@@ -233,7 +244,7 @@ export function syndicateSurveyor(): MapJson {
       f: ["/obj/structure/filingcabinet", "/obj/item/folder/syndicate/mining", "/obj/item/folder/syndicate/blue", named("/obj/item/storage/bag/trash", "burn bag", "For whatever the court must never see. It smells of old smoke."), "/obj/item/lighter/greyscale"],
       y: [named("/obj/item/twohanded/required/kirbyplants/dead", "the ship's plant", "It was alive when the last crew signed for it. It is on the manifest, so it stays.")],
       // ---- crew quarters ----
-      S: explorer(),
+      S: fr<Mark, Mark>(["/obj/structure/bed", "/obj/item/bedsheet/syndie"], explorer()),
       u: locker("explorer's locker", "/obj/item/clothing/suit/hooded/explorer", "/obj/item/clothing/mask/gas/syndicate", "/obj/item/clothing/under/syndicate/tacticool", "/obj/item/storage/fancy/cigarettes/cigpack_syndicate"),
       V: "/obj/machinery/vending/cigarette/syndicate",
       d: [named("/obj/structure/table/wood", "card table"), at("/obj/item/toy/cards/deck/syndicate", -5, 3), at("/obj/item/reagent_containers/food/drinks/bottle/vodka", 8, 6), at("/obj/item/storage/fancy/cigarettes/cigpack_syndicate", 3, -5), at("/obj/item/lighter", -8, -6)],
@@ -341,13 +352,23 @@ export function syndicateSurveyor(): MapJson {
       q: [table, at("/obj/machinery/cell_charger", 0, 4), at("/obj/item/stock_parts/cell/high", -6, -6), at("/obj/item/stock_parts/cell/high", 6, -6)],
       "0": "/obj/machinery/space_heater",
       ")": o("/obj/machinery/computer/operating", { dir: NORTH }),
+      // ---- what only a frontier round has ----
+      σ: o(FR.SENSORS, { dir: SOUTH }),
+      τ: o(FR.TACTICAL, { dir: SOUTH }),
+      π: o("/obj/structure/chair/comfy/shuttle", { dir: NORTH }),
+      λ: FR.REACTOR,
+      ε: o(FR.ENGINEERING, { dir: NORTH }),
+      ζ: FR.SHIELD_GENERATOR,
+      γ: o(`${FR.GUN}/cannon`, { dir: WEST, name: "breech cannon 'Remainder'" }),
+      μ: `${FR.SHELL_RACK}/slug`,
+      φ: FR.CARGO_PAD,
     },
     [
       "                        ",
-      "         nCHTt          ",
-      "        j  P            ",
+      fr("         σCHTτ          ", "         nCHTt          "),
+      fr("        jπ P π          ", "        j  P            "),
       "       ι<     >J        ",
-      "      fΔ        y       ",
+      fr("      fΔtn      y       ", "      fΔ        y       "),
       "                        ",
       "   SuSuSuV   aLvMF      ",
       "  O              ,  =   ",
@@ -360,12 +381,12 @@ export function syndicateSurveyor(): MapJson {
       "     &mN     r U)       ",
       "                        ",
       "  1236 oo*    %#iI xW   ",
-      "  9             _-      ",
-      "  8      R     Ω        ",
+      fr("  γ          _-φφφ      ", "  9             _-      "),
+      fr("    8μ   ζ   RΩφφφ      ", "  8      R     Ω        "),
       "  5 74 ` hl      GB }   ",
       "                        ",
-      " [   B  /\\    {  0   ]  ",
-      " A   '  |q:   ;  αs  E  ",
+      fr(" [   B  |λ    {  0   ]  ", " [   B  /\\    {  0   ]  "),
+      fr(" A   '     ε: ;  αs  E  ", " A   '  |q:   ;  αs  E  "),
       "   ( '           β (    ",
       "                        ",
       "                        ",

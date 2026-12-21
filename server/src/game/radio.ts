@@ -24,6 +24,7 @@ import {
 import { VirtualSpeaker, VocalSignal } from "./broadcasting";
 import { MODE_DEPARTMENT, MODE_INTERCOM, MODE_L_HAND, MODE_R_HAND, MODE_WHISPER, MODE_WHISPER_CRIT, SPAN_COMMAND, stars } from "./speech";
 import { SSticker } from "./ticker";
+import { isFrontier } from "./frontier/mode";
 
 /** The listening bit of a channel's setting */
 const FREQ_LISTENING = 1;
@@ -341,6 +342,16 @@ export class Radio extends Item implements UIHost {
       signal.data.compression = 0;
       signal.transmissionMethod = Transmission.Superspace;
       // reaches all Z-levels
+      signal.levels = [0];
+      signal.broadcast();
+      return;
+    }
+
+    // Not in the original: on the frontier there is no telecommunications to go through. Ships and Candlewick relay for
+    // each other, so a radio reaches everyone in the system tuned to it
+    if (isFrontier()) {
+      signal.data.compression = 0;
+      signal.transmissionMethod = Transmission.Subspace;
       signal.levels = [0];
       signal.broadcast();
       return;

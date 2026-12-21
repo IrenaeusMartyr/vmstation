@@ -1,0 +1,35 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 8,
+ "states": {
+  "stalker": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ]
+  },
+  "stalker_dead": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mosshorn": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "mosshorn_dead": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

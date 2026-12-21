@@ -10,6 +10,7 @@ import { ABSTRACT, Item, SuicideDamage } from "../engine/item";
 import { registerType } from "../engine/registry";
 import { subtypesOf, resolvedVars, initial, pathOf } from "../engine/typetree";
 import { settings } from "../config";
+import { isFrontier } from "./frontier/mode";
 import { Effect } from "./effects/effects";
 import { Human } from "./mobs/human";
 import { holidayHooks } from "./mobs/species";
@@ -131,7 +132,7 @@ export function holidays(now = new Date()): Map<string, HolidayDef> {
 /** SSevents.getHoliday(): today's holidays celebrated, and a station name that knows about them */
 function getHoliday() {
   active = null;
-  if (holidays().size) setStationName(newStationName());
+  if (holidays().size && !isFrontier()) setStationName(newStationName());
 }
 export const isHoliday = (name: string) => holidays().has(name);
 /** build_seasonal_hats(): the hats today's holidays give drones that have none */

@@ -5,6 +5,7 @@ import { h, clear } from "../ui/dom";
 import { scheduleBox } from "../ui/schedule";
 import { titleCanvas } from "../ui/title_screen";
 import { net } from "./net";
+import { musterBoard } from "./frontier/muster";
 
 class Lobby {
   el!: HTMLElement;
@@ -41,6 +42,8 @@ class Lobby {
   render() {
     const d = this.data;
     if (!d || !this.visible) return;
+    // The board keeps its place when somebody signs on elsewhere
+    const scrolled = this.el.querySelector(".muster .ships")?.scrollTop ?? 0;
     clear(this.el);
     if (d.titleScreen) {
       this.el.style.backgroundImage = `url("${d.titleScreen.replace(/"/g, "")}")`;
@@ -48,9 +51,14 @@ class Lobby {
       this.el.style.backgroundImage = "";
       this.el.append(this.titleCanvas());
     }
-    this.el.append(this.playerOptions(d));
+    // A frontier round has the muster board: four ships and the posts aboard them
+    this.el.classList.toggle("frontier", !!d.muster);
+    if (d.muster) this.el.append(musterBoard(d, d.muster, (action, extra) => this.send(action, extra)));
+    else this.el.append(this.playerOptions(d));
     if (d.schedule?.enabled) this.el.append(this.serverSchedule(d.schedule));
-    if (this.showJobs && d.lateJoin) this.el.append(this.lateChoices(d.lateJoin));
+    const ships = this.el.querySelector(".muster .ships");
+    if (ships) ships.scrollTop = scrolled;
+    if (this.showJobs && d.lateJoin && !d.muster) this.el.append(this.lateChoices(d.lateJoin));
   }
 
   /** new_player_panel(): the 250x265 "New Player Options" browser popup */

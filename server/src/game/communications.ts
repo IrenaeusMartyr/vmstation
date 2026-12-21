@@ -16,6 +16,12 @@ export const RADIO_CHANNEL_CENTCOM = "CentCom";
 export const RADIO_CHANNEL_CTF_RED = "Red Team";
 export const RADIO_CHANNEL_CTF_BLUE = "Blue Team";
 
+/** Not in the original: the frontier's crews, a channel to a faction (game/frontier/factions.ts) */
+export const RADIO_CHANNEL_SURVEY = "Survey";
+export const RADIO_CHANNEL_EMPIRE = "Empire";
+export const RADIO_CHANNEL_LEDGER = "Ledger";
+export const RADIO_CHANNEL_COLONIES = "Colonies";
+
 export const RADIO_KEY_COMMON = ";";
 export const MODE_TOKEN_BINARY = ":b";
 export const MODE_TOKEN_DEPARTMENT = ":h";
@@ -30,6 +36,10 @@ export const MAX_FREQ = 1489;
 export const FREQ_SYNDICATE = 1213;
 export const FREQ_CTF_RED = 1215;
 export const FREQ_CTF_BLUE = 1217;
+export const FREQ_SURVEY = 1221;
+export const FREQ_EMPIRE = 1223;
+export const FREQ_LEDGER = 1225;
+export const FREQ_COLONIES = 1227;
 export const FREQ_CENTCOM = 1337;
 export const FREQ_SUPPLY = 1347;
 export const FREQ_SERVICE = 1349;
@@ -79,6 +89,10 @@ export const RADIO_CHANNELS: Readonly<Record<string, number>> = {
   [RADIO_CHANNEL_AI_PRIVATE]: FREQ_AI_PRIVATE,
   [RADIO_CHANNEL_CTF_RED]: FREQ_CTF_RED,
   [RADIO_CHANNEL_CTF_BLUE]: FREQ_CTF_BLUE,
+  [RADIO_CHANNEL_SURVEY]: FREQ_SURVEY,
+  [RADIO_CHANNEL_EMPIRE]: FREQ_EMPIRE,
+  [RADIO_CHANNEL_LEDGER]: FREQ_LEDGER,
+  [RADIO_CHANNEL_COLONIES]: FREQ_COLONIES,
 };
 
 /** GLOB.reverseradiochannels: frequency to channel name */
@@ -98,6 +112,11 @@ export const CHANNEL_TOKENS: Readonly<Record<string, string>> = {
   [RADIO_CHANNEL_SERVICE]: ":v",
   binary: MODE_TOKEN_BINARY,
   [RADIO_CHANNEL_AI_PRIVATE]: ":o",
+  // The frontier's crews only have the one, so it answers to :h
+  [RADIO_CHANNEL_SURVEY]: MODE_TOKEN_DEPARTMENT,
+  [RADIO_CHANNEL_EMPIRE]: MODE_TOKEN_DEPARTMENT,
+  [RADIO_CHANNEL_LEDGER]: MODE_TOKEN_DEPARTMENT,
+  [RADIO_CHANNEL_COLONIES]: MODE_TOKEN_DEPARTMENT,
 };
 
 /** GLOB.freqtospan: the chat colour of each department frequency */
@@ -114,6 +133,10 @@ const FREQ_TO_SPAN: ReadonlyMap<number, string> = new Map([
   [FREQ_CENTCOM, "centcomradio"],
   [FREQ_CTF_RED, "redteamradio"],
   [FREQ_CTF_BLUE, "blueteamradio"],
+  [FREQ_SURVEY, "surveyradio"],
+  [FREQ_EMPIRE, "empireradio"],
+  [FREQ_LEDGER, "ledgerradio"],
+  [FREQ_COLONIES, "coloniesradio"],
 ]);
 
 /** get_radio_span() */

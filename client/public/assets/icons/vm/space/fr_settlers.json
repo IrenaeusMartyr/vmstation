@@ -1,0 +1,66 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "specimen_cabinet": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "specimen_cabinet_door": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "specimen_cabinet_open": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "charter_frame": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "patch_1": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "patch_2": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "patch_3": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burdock_sign": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burr": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dash_hen": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "lashed_load": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

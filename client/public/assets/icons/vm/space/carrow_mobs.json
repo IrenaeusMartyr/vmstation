@@ -1,0 +1,50 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 16,
+ "states": {
+  "warden": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "warden_angry": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "warden_dead": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tender": {
+   "offset": 33,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "tender_dead": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

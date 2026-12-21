@@ -1,0 +1,73 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 16,
+ "states": {
+  "lampcrab": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "lampcrab_dead": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "heron": {
+   "offset": 9,
+   "dirs": 4,
+   "frames": 1
+  },
+  "heron_dead": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ray": {
+   "offset": 14,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ray_dead": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "eel": {
+   "offset": 19,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "eel_dead": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jelly": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "jelly_dead": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "contractor": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "director": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deputy": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "route": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "technician": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "physician": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "analyst": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "agent": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "intern": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jacket_agent": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jacket_board": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

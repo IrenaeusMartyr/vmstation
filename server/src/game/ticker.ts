@@ -1,4 +1,5 @@
 // SSticker. The round lifecycle: lobby countdown -> setup -> playing -> round end -> reboot
+import { frontierGame, isFrontier } from "./frontier/mode";
 import { dataCore } from "./datacore";
 import { collectRoundtype } from "./gamemodes/recent_modes";
 import { rollSyndicateCodewords } from "./antag/codewords";
@@ -191,6 +192,7 @@ class TickerSubsystem extends Subsystem {
       canJoinLate: this.phase === "playing",
       newPolls: newPollsOf(p),
       schedule: this.scheduleInfo(),
+      muster: isFrontier() ? frontierGame.musterPacket(p) : undefined,
       jobs: this.phase === "playing"
         ? jobList().filter((j) => !j.silicon || j.title === "Cyborg").map((j) => ({
             id: j.title, title: j.title, slots: j.totalPositions, filled: j.currentPositions, department: j.department, banned: jobAvailableTo(j, p) ?? undefined,
@@ -240,13 +242,14 @@ class TickerSubsystem extends Subsystem {
     world.broadcast(`<span class='boldannounce'>Starting game...</span>`);
     // Loaded here rather than with the ticker: the modes bring in most of the game
     const modes = await import("./gamemodes/game_mode");
-    const runnable = modes.runnableModes(ready);
-    const mode = this.chooseMode(ready, runnable, modes);
+    const runnable = isFrontier() ? [] : modes.runnableModes(ready);
+    const mode = isFrontier() ? modes.pickMode("frontier") : this.chooseMode(ready, runnable, modes);
     if (!mode) return this.revertToLobby(ready);
     this.mode = mode;
     // Choose the antagonists, then hand out the jobs
     let canContinue = mode.preSetup();
-    const jobs = canContinue ? divideOccupations(ready, this.triai) : null;
+    // The frontier's crews signed for their posts on the muster board: there is no lottery
+    const jobs = canContinue ? (isFrontier() ? frontierGame.assignPosts(ready) : divideOccupations(ready, this.triai)) : null;
     if (canContinue) {
       const jobError = jobs ? validateRequiredJobs(mode.requiredJobs) : null;
       if (jobError) mode.setupError = jobError;
@@ -279,7 +282,7 @@ class TickerSubsystem extends Subsystem {
       this.spawnPreassigned(p, mode.preassignedSpawnPoint(mind) ?? latejoinSpawnPoint());
     }
     const joined = ready.filter((p) => !p.inLobby);
-    if (![...jobs.values()].includes("Captain")) for (const p of joined) p.toChat("Captainship not forced on anyone.");
+    if (!isFrontier() && ![...jobs.values()].includes("Captain")) for (const p of joined) p.toChat("Captainship not forced on anyone.");
     // Those turned away by the job lottery stay in the lobby, unreadied
     for (const p of ready) if (p.inLobby) p.mind = null;
     // transfer_characters(): the new crew fade in from the splash screen, held still for three seconds
@@ -448,7 +451,7 @@ class TickerSubsystem extends Subsystem {
     this.queuedPlayers = this.queuedPlayers.filter((x) => x !== p);
     this.queueDelay = 4;
     const crew = this.spawnCrew(p, rank, true, arrivalsDocked);
-    if (crew) deadchatBroadcast(` has arrived at the station at ${deadchatName(getAreaName(crew))}.`, `<span class='game'>${deadchatName(crew.realName)} (${escapeHtml(rank)})`, { follow: crew, type: "arrivalrattle" });
+    if (crew) deadchatBroadcast(` has arrived at ${isFrontier() ? "the Reach" : "the station"} at ${deadchatName(getAreaName(crew))}.`, `<span class='game'>${deadchatName(crew.realName)} (${escapeHtml(rank)})`, { follow: crew, type: "arrivalrattle" });
   }
 
   /** check_queue(): with the hard popcap gone everyone queued may join; otherwise the first in line is offered a free slot */
@@ -601,8 +604,8 @@ class TickerSubsystem extends Subsystem {
   sendTipOfTheRound(): void {
     let m = this.selectedTip;
     if (!m) {
-      const randomtips = [...stringsFile("tips.txt"), ...stringsFile("../vm/tips.txt")];
-      const memetips = stringsFile("sillytips.txt");
+      const randomtips = isFrontier() ? stringsFile("../vm/frontier_tips.txt") : [...stringsFile("tips.txt"), ...stringsFile("../vm/tips.txt")];
+      const memetips = isFrontier() ? [] : stringsFile("sillytips.txt");
       if (randomtips.length && prob(95)) m = pick(randomtips);
       else if (memetips.length) m = pick(memetips);
     }
@@ -620,13 +623,14 @@ class TickerSubsystem extends Subsystem {
 
   statLines(p: Player | null = null): [string, string][] {
     const out: [string, string][] = [];
+    if (isFrontier()) out.push(...frontierGame.statLines(p));
     out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
     out.push(["Round ID", String(this.roundId || "N/A")]);
     // mob/dead/Stat(): the mode, Secret while it's hidden. The original shows it to the lobby and the dead only; here
     // everyone sees it, the living too (a departure). Before the round, how many are in the lobby, and for admins how
     // many of them are ready
     const dead = !!p && (p.inLobby || !p.mob || p.mob.isType("/mob/dead"));
-    out.push(["Game Mode", this.hideMode ? "Secret" : this.modeChoice]);
+    out.push(["Game Mode", isFrontier() ? "the Lantern Reach" : this.hideMode ? "Secret" : this.modeChoice]);
     if (this.phase === "lobby") out.push(["Time To Start", this.startsIn()]);
     if (dead && !this.hasRoundStarted()) {
       const lobby = [...world.players].filter((x) => x.connected && x.inLobby && !x.inPanel);
@@ -639,7 +643,7 @@ class TickerSubsystem extends Subsystem {
     out.push(["Server Time", `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`]);
     const t = Math.floor(world.time / 10);
     out.push(["Round Time", `${pad(Math.floor(t / 3600) % 24)}:${pad(Math.floor((t % 3600) / 60))}:${pad(t % 60)}`]);
-    out.push(["Station Time", stationTimeTimestamp(world.time)]);
+    out.push([isFrontier() ? "Ship's Time" : "Station Time", stationTimeTimestamp(world.time)]);
     out.push(["Time Dilation", SStime_track.dilationText()]);
     return out;
   }

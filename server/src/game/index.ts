@@ -713,7 +713,9 @@ import { reportAltAccounts } from "../admin/alts";
 import { checkIpIntel } from "../admin/ipintel";
 import "./vote";
 import "./who";
-import { forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
+import { SSmapping, forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
+import { placeLavalandMarks } from "./frontier/lavaland_marks";
+import { setStationName } from "./station_name";
 import { Human } from "./mobs/human";
 import { SSblackbox } from "./blackbox";
 import "../controllers/time_track";
@@ -730,7 +732,11 @@ import "./overmap/seedship";
 import "./overmap/spice";
 import "./overmap/exploration";
 import "./overmap/setup";
-import { loadPlanets } from "./overmap/planets";
+import { PLANETS, loadPlanets } from "./overmap/planets";
+import { isFrontier } from "./frontier/mode";
+import { buildCandlewick } from "./frontier/candlewick";
+import { FRONTIER_PLANETS } from "./frontier/worlds";
+import "./frontier/index";
 
 registerType("/datum", Datum);
 registerType("/atom", Atom);
@@ -752,6 +758,40 @@ const MAPS: Record<string, string> = {
   /** Hallways lined with fixtures, for walking around (same script) */
   LightingHalls: "map_files/debug/LightingHalls.json",
 };
+
+/** Lavaland's level: the outpost's map, its ruins, rivers and caves */
+function loadLavaland() {
+  const [lava] = world.loadMap("map_files/Mining/Lavaland.json", "mining");
+  // SSmapping: the ruins, then the lava rivers, then the caves the random rocks rolled (with their monsters)
+  let t = Date.now();
+  if (process.env.VMSTATION_NO_RUINS !== "1") placeLavaRuins(lava);
+  const ruinsMs = Date.now() - t;
+  t = Date.now();
+  spawnRivers(lava);
+  const riversMs = Date.now() - t;
+  t = Date.now();
+  digCaves(lava);
+  info(`lavaland: ruins ${ruinsMs}ms, rivers ${riversMs}ms, caves ${Date.now() - t}ms`);
+  return lava;
+}
+
+/**
+ * The rest of bootGame() for a frontier round (docs/2026-12-21-frontier.md): Candlewick in the station's place, the
+ * worlds, and the Drift. No station, no away mission. The ships are loaded with the overmap (frontier/reach.ts)
+ */
+function bootFrontier(t0: number) {
+  setStationName("the Lantern Reach");
+  SSmapping.config.mapName = "Candlewick";
+  world.loadMap(buildCandlewick(), "station");
+  if (process.env.VMSTATION_NO_LAVALAND !== "1") placeLavalandMarks(loadLavaland().z);
+  PLANETS.push(...FRONTIER_PLANETS);
+  if (process.env.VMSTATION_NO_PLANETS !== "1") loadPlanets();
+  // The Drift: every derelict of deep space there is room for
+  world.loadSpaceLevel("The Drift", "space", 255, 255, process.env.VMSTATION_NO_RUINS === "1" ? [] : pickSpaceRuins(255, 255, []));
+  setupMapTransitions();
+  info(`the frontier booted in ${Date.now() - t0}ms`);
+  Master.initAll();
+}
 
 export async function bootGame() {
   const t0 = Date.now();
@@ -786,6 +826,7 @@ export async function bootGame() {
   world.loadMap("map_files/generic/CentCom.json", "centcom");
   // SSmapping.PreInit(): FORCE_MAP, or the map data/next_map.json names; then the maps that can be voted or rotated to
   const forced = process.env.VMSTATION_MAP || settings.server.map;
+  if (isFrontier()) return bootFrontier(t0);
   const station = forced ? forceMapConfig(MAPS[forced] ?? MAPS.BoxStation, forced) : loadStationConfig();
   loadMapList();
   closeMapJobs();
@@ -793,19 +834,7 @@ export async function bootGame() {
   // LoadGroup(): extra trait sets are ignored and levels without one get the defaults
   if (station.traits.length && station.traits.length !== stationLevels.length) warn(`WARNING: ${station.traits.length} trait sets specified for ${stationLevels.length} z-levels in ${station.mapPath}!`);
   // Lavaland, for the miners (and the ashwalkers, and the lava dwarfs)
-  if (process.env.VMSTATION_NO_LAVALAND !== "1") {
-    const [lava] = world.loadMap("map_files/Mining/Lavaland.json", "mining");
-    // SSmapping: the ruins, then the lava rivers, then the caves the random rocks rolled (with their monsters)
-    let t = Date.now();
-    if (process.env.VMSTATION_NO_RUINS !== "1") placeLavaRuins(lava);
-    const ruinsMs = Date.now() - t;
-    t = Date.now();
-    spawnRivers(lava);
-    const riversMs = Date.now() - t;
-    t = Date.now();
-    digCaves(lava);
-    info(`lavaland: ruins ${ruinsMs}ms, rivers ${riversMs}ms, caves ${Date.now() - t}ms`);
-  }
+  if (process.env.VMSTATION_NO_LAVALAND !== "1") loadLavaland();
   // Not in the original: the overmap's four planets, each a level of its own (overmap/planets.ts)
   if (process.env.VMSTATION_NO_PLANETS !== "1") loadPlanets();
   // Deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station

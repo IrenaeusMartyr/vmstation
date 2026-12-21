@@ -18,6 +18,9 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
+import { isFrontier } from "../frontier/mode";
+import { shipAccess } from "../frontier/access";
+import * as FR from "../frontier/parts";
 
 const AREA = "/area/shuttle/lizard_scout";
 defineType(AREA, "/area/shuttle", { name: "Sees-Far-Horizons", blobAllowed: false, ambientsounds: ["sound/ambience/ambigen10.ogg", "sound/ambience/ambigen12.ogg", "sound/ambience/ambimystery.ogg"] });
@@ -25,29 +28,29 @@ const LIZARDS = "lizard_scouts";
 
 // ---- what she is made of ----
 /** The Empire gilds its hulls: titanium under a skin of bronze, with ports of amber glass */
-const HULL = "/turf/closed/wall/mineral/titanium/imperial";
+export const HULL = "/turf/closed/wall/mineral/titanium/imperial";
 defineType(HULL, "/turf/closed/wall/mineral/titanium", { name: "gilded hull", desc: "Shuttle titanium under a skin of beaten bronze. The Empire does not send plain ships.", color: "#d9a441" });
-const BULKHEAD = "/turf/closed/wall/mineral/titanium/imperial/inner";
+export const BULKHEAD = "/turf/closed/wall/mineral/titanium/imperial/inner";
 defineType(BULKHEAD, HULL, { name: "bronzed bulkhead", desc: "An inner wall, darker than the hull and worn smooth at shoulder height by scaled hides.", color: "#a97a2b" });
 const PORT_GLASS = "/obj/structure/window/shuttle/imperial";
 defineType(PORT_GLASS, "/obj/structure/window/shuttle", { name: "amber port", desc: "Thick amber glass in a gilded frame. Everything outside looks like late afternoon.", color: "#ffc766" });
-const PORT_SPAWNER = "/obj/effect/spawner/structure/window/shuttle/imperial";
+export const PORT_SPAWNER = "/obj/effect/spawner/structure/window/shuttle/imperial";
 defineType(PORT_SPAWNER, "/obj/effect/spawner/structure/window/shuttle", { spawnList: [{ $type: "/obj/structure/grille" }, { $type: PORT_GLASS }] });
-const HATCH = "/obj/machinery/door/airlock/gold";
+export const HATCH = "/obj/machinery/door/airlock/gold";
 
 // ---- what she is furnished with: sprites of their own, tools/scripts/art/make_space_scout_icons.py ----
 const SCOUT_ICONS = "icons/vm/space/scout";
-const BANNER = "/obj/structure/sign/sun_banner";
+export const BANNER = "/obj/structure/sign/sun_banner";
 defineType(BANNER, "/obj/structure/sign", { name: "banner of the Sun", desc: "The Empire's sign on green cloth: a gold sun, and a talon laid across it. Wherever one hangs is the Empire, as far as its crew are concerned.", icon: SCOUT_ICONS, iconState: "sun_banner", buildableSign: 0 });
-const SKULL = "/obj/structure/sign/wall_skull";
+export const SKULL = "/obj/structure/sign/wall_skull";
 defineType(SKULL, "/obj/structure/sign", { name: "mounted skull", desc: "A horned skull on a plaque of dark wood. Whatever it was, it was bigger than the one who killed it.", icon: SCOUT_ICONS, iconState: "wall_skull", buildableSign: 0 });
-const LAMP = "/obj/structure/basking_lamp";
+export const LAMP = "/obj/structure/basking_lamp";
 defineType(LAMP, "/obj/structure", { name: "basking lamp", desc: "A heat lamp on a bronze stand, turned up as far as it goes. The crew sleep better for an hour under it.", icon: SCOUT_ICONS, iconState: "basking_lamp", anchored: true, density: true, lightRange: 3, lightPower: 0.9, lightColor: "#FFB45A" });
-const BRAZIER = "/obj/structure/brazier";
+export const BRAZIER = "/obj/structure/brazier";
 defineType(BRAZIER, "/obj/structure", { name: "bronze brazier", desc: "A bowl of coals on three legs. It has not been let go out since the ship was launched, and the air plant has never forgiven it.", icon: SCOUT_ICONS, iconState: "brazier", anchored: true, density: true, lightRange: 3, lightPower: 0.8, lightColor: "#FAA019" });
-const RUG = "/obj/structure/hide_rug";
+export const RUG = "/obj/structure/hide_rug";
 defineType(RUG, "/obj/structure", { name: "goliath hide", desc: "The plated hide of a goliath, laid flat for a rug. Warm underfoot, if your feet are the right kind.", icon: SCOUT_ICONS, iconState: "hide_rug", anchored: true, density: false, layer: 2.45 });
-const DRUM = "/obj/structure/war_drum";
+export const DRUM = "/obj/structure/war_drum";
 defineType(DRUM, "/obj/structure", { name: "war drum", desc: "Hide stretched over a bronze-banded shell. It is beaten at landfall, and when the standard goes in.", icon: SCOUT_ICONS, iconState: "war_drum", anchored: true, density: true });
 /** /obj/structure/war_drum: beaten with an open hand, and heard through the ship */
 class WarDrum extends Structure {
@@ -62,7 +65,7 @@ class WarDrum extends Structure {
   }
 }
 registerType(DRUM, WarDrum);
-const ORRERY = "/obj/structure/orrery";
+export const ORRERY = "/obj/structure/orrery";
 defineType(ORRERY, "/obj/structure", { name: "orrery of the Ninth Sector", desc: "A lit sun of gold glass on a bronze stand, and four worlds on two rings going round it. The Empire's scouts engrave a world when they find it, and pin it when they have planted a standard there.", icon: SCOUT_ICONS, iconState: "orrery", anchored: true, density: true, lightRange: 2, lightPower: 0.7, lightColor: "#F2CF4A" });
 /** /obj/structure/orrery: its four worlds say what the scouts have found and what the Empire holds */
 class Orrery extends Structure {
@@ -85,11 +88,24 @@ class Orrery extends Structure {
 }
 registerType(ORRERY, Orrery);
 
+/** What the Empire sleeps in, on its frontier ships (its sprite is with the Ninth Noon's: make_frontier_lizard_icons.py) */
+export const NEST = "/obj/structure/bed/lizard_nest";
+defineType(NEST, "/obj/structure/bed", { name: "sleeping nest", desc: "A bronze bowl as wide as you are tall with your tail round you, padded with hides and warmed from under.", icon: "icons/vm/space/fr_lizard", iconState: "nest_hide", anchored: true });
+
 const BRONZE = "/turf/open/floor/bronze";
 const DARK = "/turf/open/floor/plasteel/dark";
 const PLATING = "/turf/open/floor/plating";
 
+/**
+ * In a frontier round (docs/2026-12-21-frontier.md) she is one of the Empire's ships and not a berth for ghosts: nests
+ * where the scouts slept, the imperial crews' access on her doors, sensors and a tactical station on the bridge, a
+ * cannon and a cargo pad in the hold, and a reactor and a shield generator in the stern where the generator and its
+ * cells were. `fr` picks between the two
+ */
 export function lizardScout(): MapJson {
+  const F = isFrontier();
+  const fr = <A, B>(frontier: A, station: B) => (F ? frontier : station);
+  const A = shipAccess("lizard");
   const D = Draft.ship("Sees-Far-Horizons", [
     "........##GGG##........",
     ".......##bbbbb##.......",
@@ -118,7 +134,8 @@ export function lizardScout(): MapJson {
     "....EE..#######..EE....",
   ]);
   const floor = (turf: string, ...objs: Obj[]): Legend => ({ turf, area: AREA, objs });
-  const door = (name: string, type = HATCH) => floor(DARK, o(type, { name }), "/obj/machinery/door/firedoor");
+  const door = (name: string, type = HATCH, access = A.crew) => floor(DARK, o(type, fr({ name, reqAccess: [access] }, { name })), "/obj/machinery/door/firedoor");
+  const lock = (name: string) => o("/obj/machinery/door/airlock/external", fr({ name, reqAccess: [A.crew] }, { name }));
   D.lay({
     "#": { turf: HULL, area: AREA },
     "%": { turf: BULKHEAD, area: AREA },
@@ -133,20 +150,20 @@ export function lizardScout(): MapJson {
     h: floor("/turf/open/floor/plasteel"),
     e: floor(PLATING),
     r: floor("/turf/open/floor/engine"),
-    1: door("Bridge", "/obj/machinery/door/airlock/command/glass"),
+    1: door("Bridge", "/obj/machinery/door/airlock/command/glass", A.command),
     2: door("Shrine of the Sun"),
-    3: door("Armoury", "/obj/machinery/door/airlock/security"),
+    3: door("Armoury", "/obj/machinery/door/airlock/security", A.security),
     4: door("The Den"),
     5: door("Sick Bay", "/obj/machinery/door/airlock/medical/glass"),
     6: door("Galley", "/obj/machinery/door/airlock/glass"),
     7: door("Hold", "/obj/machinery/door/airlock/mining/glass"),
-    8: door("Port Engine", "/obj/machinery/door/airlock/engineering"),
-    9: door("Reactor", "/obj/machinery/door/airlock/engineering/glass"),
-    0: door("Starboard Engine", "/obj/machinery/door/airlock/engineering"),
+    8: door("Port Engine", "/obj/machinery/door/airlock/engineering", A.engineering),
+    9: door("Reactor", "/obj/machinery/door/airlock/engineering/glass", A.engineering),
+    0: door("Starboard Engine", "/obj/machinery/door/airlock/engineering", A.engineering),
     // The lock: an inner door, the chamber and the outer door, which is where she docks
-    I: floor(PLATING, o("/obj/machinery/door/airlock/external", { name: "inner lock" }), o("/obj/effect/mapping_helpers/airlock/cyclelink_helper", { dir: EAST })),
+    I: floor(PLATING, lock("inner lock"), o("/obj/effect/mapping_helpers/airlock/cyclelink_helper", { dir: EAST })),
     x: floor(PLATING),
-    O: floor(PLATING, o("/obj/machinery/door/airlock/external", { name: "outer lock" }), o("/obj/effect/mapping_helpers/airlock/cyclelink_helper", { dir: WEST }), o("/obj/docking_port/mobile", { ...PORT, id: "lizard_scout", name: "Sees-Far-Horizons" })),
+    O: floor(PLATING, lock("outer lock"), o("/obj/effect/mapping_helpers/airlock/cyclelink_helper", { dir: WEST }), o("/obj/docking_port/mobile", { ...PORT, id: "lizard_scout", name: "Sees-Far-Horizons" })),
     H: floor(PLATING, "/obj/structure/shuttle/engine/heater", o("/obj/structure/window/reinforced", { dir: NORTH })),
     E: floor("/turf/open/floor/plating/airless", "/obj/structure/shuttle/engine/propulsion/burst"),
   });
@@ -154,7 +171,7 @@ export function lizardScout(): MapJson {
   // ---- the paint on her decks ----
   D.trim("c", "yellow").trim("b", "yellow").trim("a", "red").trim("d", "brown").trim("m", "blue").trim("h", "yellow").trim("g", "green");
 
-  const scout = () => o("/obj/effect/mob_spawn/human/lizard_scout", { budgetGroup: LIZARDS });
+  const scout = () => fr<Obj, Obj>(NEST, o("/obj/effect/mob_spawn/human/lizard_scout", { budgetGroup: LIZARDS }));
   const table = "/obj/structure/table/reinforced";
   const bronze = "/obj/structure/table/bronze";
   const rack = "/obj/structure/rack";
@@ -258,10 +275,10 @@ export function lizardScout(): MapJson {
     },
     [
       "                       ",
-      "         nNHTt         ",
+      fr("         n H t         ", "         nNHTt         "),
       "           P           ",
-      "       <   `   >       ",
-      "      wy       yW      ",
+      fr("           `           ", "       <   `   >       "),
+      fr("      wyN     T W      ", "      wy       yW      "),
       "                       ",
       "     j   J   aAqQz     ",
       "     ' *       x '     ",
@@ -273,18 +290,65 @@ export function lizardScout(): MapJson {
       "    R__  Y     fc$;    ",
       "    B iui-   C    !    ",
       "                       ",
-      "   12& 33 4   = 9056   ",
+      fr("   12& 33 4     9056   ", "   12& 33 4   = 9056   "),
       "    +  {}              ",
       "                       ",
-      "   78 @  %  kkk33  d   ",
+      fr("      @ 8%  kkk7   d   ", "   78 @  %  kkk33  d   "),
       "                       ",
-      "   s  U g G   O U  s   ",
+      fr("   s  U         U  s   ", "   s  U g G   O U  s   "),
       "   ?X   m     o   X?   ",
       "                       ",
       "                       ",
     ],
     "the furniture",
   );
+  if (F) {
+    D.lay(
+      {
+        S: o(FR.SENSORS, { dir: SOUTH }),
+        T: o(FR.TACTICAL, { dir: SOUTH }),
+        "<": o("/obj/structure/chair/comfy/shuttle", { dir: NORTH, name: "sensors seat" }),
+        ">": o("/obj/structure/chair/comfy/shuttle", { dir: NORTH, name: "tactical seat" }),
+        A: FR.SENSOR_ARRAY,
+        G: o(`${FR.GUN}/cannon`, { dir: WEST, name: "Sharp Word", desc: "A breech cannon where a scout ship was never meant to have one. The deck round it has been strengthened twice, once before it was fired and once after." }),
+        s: `${FR.SHELL_RACK}/slug`,
+        p: FR.CARGO_PAD,
+        Q: o(FR.REQUISITIONS, { dir: SOUTH }),
+        R: o(FR.REACTOR, { name: "scout's reactor" }),
+        Z: FR.SHIELD_GENERATOR,
+        E: o(FR.ENGINEERING, { dir: EAST }),
+        f: at(FR.FIELD_SCANNER, 0, -8),
+      },
+      [
+        "                       ",
+        "         fS T          ",
+        "          < >          ",
+        "                       ",
+        "               A       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "                       ",
+        "             Q         ",
+        "            ppp        ",
+        "            ppp        ",
+        "   Gs                  ",
+        "                       ",
+        "        E              ",
+        "         R   Z         ",
+        "                       ",
+        "                       ",
+      ],
+      "the frontier's fittings",
+    );
+  }
 
   // ---- what hangs on her walls ----
   const sign = (type: string, vars?: Record<string, unknown>, side?: number) => mount(type, "sign", vars, side);
@@ -455,7 +519,7 @@ export function lizardScout(): MapJson {
     "                       ",
     "                       ",
     "        ---            ",
-    "                       ",
+    fr("         -             ", "                       "),
     "                       ",
     "                       ",
   ]);

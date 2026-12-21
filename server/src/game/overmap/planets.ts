@@ -69,6 +69,7 @@ export function describeAtmos(gas: string): string {
   const total = gases.reduce((n, [, v]) => n + Number(v), 0) || 1;
   const names: Record<string, string> = { o2: "oxygen", n2: "nitrogen", co2: "carbon dioxide", plasma: "plasma", n2o: "nitrous oxide" };
   const mix = gases.map(([k, v]) => `${Math.round((Number(v) / total) * 100)}% ${names[k] ?? k}`).join(", ");
+  if (total < 5) return `next to none, and that ${mix}; ${Math.round(t - 273.15)}&deg;C`;
   return `${mix}; ${Math.round(t - 273.15)}&deg;C`;
 }
 

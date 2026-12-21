@@ -30,6 +30,7 @@ import { crosslinkedLevels, TRANSITIONEDGE } from "../space_transition";
 import "./ripple";
 import { prompts } from "../input";
 import { game } from "../hooks";
+import { isFrontier } from "../frontier/mode";
 import type { Ripple } from "./ripple";
 
 /** SHUTTLE_RIPPLE_TIME: how long before arriving the ripples show where it will land */
@@ -689,7 +690,19 @@ export class Shuttle {
   /** The middle of this shuttle's room on the hyperspace level, reserved for it if it has none */
   transitSpot(): { x: number; y: number } | null {
     // The port sits in the middle, and the shuttle can reach its full length out from it any way round
-    return reserveTransit(this, 2 * Math.max(this.width, this.height));
+    if (!isFrontier() || !this.width) return reserveTransit(this, 2 * Math.max(this.width, this.height));
+    // The frontier keeps eight ships and their visitors in flight at once, with their ports amidships: only what they need
+    return reserveTransit(this, 2 * Math.max(this.dwidth, this.width - 1 - this.dwidth, this.dheight, this.height - 1 - this.dheight) + 1);
+  }
+  /** How far a template reaches from its port, whichever way it's furthest */
+  static reachOf(map: MapJson): number | null {
+    const isPort = (k: string) => map.keys[k]?.some((a) => a.type.startsWith("/obj/docking_port/mobile"));
+    const [w, h] = map.size;
+    for (let r = 0; r < map.levels[0].length; r++) {
+      const c = map.levels[0][r].split(" ").findIndex(isPort);
+      if (c >= 0) return Math.max(c, w - 1 - c, r, h - 1 - r);
+    }
+    return null;
   }
 
   releaseTransit() {

@@ -1,0 +1,1 @@
+{"width": 64, "height": 64, "columns": 17, "states": {"ray": {"offset": 0, "dirs": 4, "frames": 4, "delay": [4.0, 4.0, 4.0, 4.0]}, "ray_dead": {"offset": 16, "dirs": 1, "frames": 1}}}

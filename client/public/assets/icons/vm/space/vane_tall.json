@@ -1,0 +1,1 @@
+{"width": 64, "height": 160, "columns": 10, "states": {"flare": {"offset": 0, "dirs": 1, "frames": 6, "delay": [1.5, 1.5, 1.5, 1.5, 1.5, 1.5]}, "still0": {"offset": 6, "dirs": 1, "frames": 1}, "still1": {"offset": 7, "dirs": 1, "frames": 1}, "mast": {"offset": 8, "dirs": 1, "frames": 2, "delay": [9.0, 9.0]}}}

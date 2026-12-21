@@ -1,0 +1,200 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "mark_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mark_1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mark_2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mark_3": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mark_4": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mark_5": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mark_6": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mark_7": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mark_8": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_0": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_1": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_growth": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_team": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_silence": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_time": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_hang": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_sign": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ticker": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 15,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "org_chart": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "punch_clock": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    5.0,
+    5.0
+   ]
+  },
+  "sculpture": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shredder": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ]
+  },
+  "fish_tank": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "espresso": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ]
+  },
+  "polygraph": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "partition": {
+   "offset": 47,
+   "dirs": 4,
+   "frames": 1
+  },
+  "projection": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "core_rack": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "exhibit_case": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

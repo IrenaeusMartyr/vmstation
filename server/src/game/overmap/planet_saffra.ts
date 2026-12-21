@@ -17,6 +17,7 @@ import { A, PAD, PAD_X, PAD_Y, PLANET_SIZE, middle, type Zone } from "./planet_p
 import { Draft, at, many, named, o, paper, type Obj } from "./drafting";
 import { BEACON, BEACON_TOP, BLOCK, CABLE, CAIRN, CAP, DEW, Dice, EYE, FLAGS, GRAVEL, MARK, ORES, PAN, PLANKS, RIB, RIB_TOP, RIM, ROVER_L, ROVER_R, SALT, SAND, SHALLOW, SINTER, SKULL, SLICK, STAKE, STONE, TENT_L, TENT_R, THOPTER, THUMPER, VARIANTS, VEIN, VERTEBRA, VERTEBRA_SMALL, WIND_WALL } from "./planet_saffra_parts";
 import { RIG_H, RIG_HATCH, RIG_W, goldenMean } from "./planet_saffra_rig";
+import { saffraMarks } from "./planet_saffra_marks";
 
 const W = PLANET_SIZE;
 const H = PLANET_SIZE;
@@ -195,6 +196,7 @@ export function buildSaffra(g: PlanetGrid, seed: number) {
   prove(L);
   seams(L);
   dress(L);
+  saffraMarks(g);
 }
 
 // ================= the lie of the land =================

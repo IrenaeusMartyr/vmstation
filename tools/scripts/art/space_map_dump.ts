@@ -34,9 +34,12 @@ const { SSiconSmooth } = await import("../../../server/src/game/smoothing");
 const { PLANETS, PLANET_SIZE } = await import("../../../server/src/game/overmap/planets");
 const { PlanetGrid } = await import("../../../server/src/game/overmap/planet_builder");
 const { SHIP_TEMPLATES } = await import("../../../server/src/game/overmap/ships");
-await import("../../../server/src/game/overmap/seedship");
+await import("../../../server/src/game/frontier/ships/index");
+const { FRONTIER_PLANETS } = await import("../../../server/src/game/frontier/worlds");
+const { buildCandlewick } = await import("../../../server/src/game/frontier/candlewick");
+SHIP_TEMPLATES.candlewick = buildCandlewick;
 
-const P = PLANETS.find((p) => p.id === what);
+const P = [...PLANETS, ...FRONTIER_PLANETS].find((p) => p.id === what);
 seedRandom();
 let map;
 // The game's own handlers keep a server alive through an error: here one is the end of it

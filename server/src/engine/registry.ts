@@ -97,40 +97,64 @@ const NULLABLE = new Set(["reqAccess", "reqOneAccess"]);
 /** Apply a bunch of vars to an object, but only ones it actually has a field for */
 export function applyVars(thing: Datum, vars: Record<string, unknown>, given = false) {
   const t = thing as unknown as Record<string, unknown>;
-  for (const [rawKey, raw] of Object.entries(vars)) {
+  for (const rawKey of Object.keys(vars)) {
     const k = RENAMED[rawKey] ?? rawKey;
-    if (PROTECTED.has(k)) continue;
-    if (!(k in t)) continue;
-    if (!Object.prototype.hasOwnProperty.call(t, k) && !isWritable(t, k)) continue;
-    const v = normalize(raw);
-    if (v === undefined) continue;
-    const cur = t[k];
-    // The original loves "var/list/foo = null" (lazy lists, datums made in New()). Our lists and objects always exist, so keep them.
-    // Not the access lists: a map's req_access = null is how it says its own req_access_txt applies (gen_access())
-    if (v === null && cur !== null && typeof cur === "object" && !(given && NULLABLE.has(k))) continue;
-    // A dm list going into a Map field: keep it a Map (an associative list fills it)
-    if (cur instanceof Map) {
-      if (v && typeof v === "object" && !Array.isArray(v)) t[k] = new Map(Object.entries(v as Record<string, unknown>));
-      continue;
-    }
-    // A dm list going into a Set field: keep it a Set
-    if (cur instanceof Set && Array.isArray(v)) {
-      t[k] = new Set(v);
-      continue;
-    }
-    // Don't stuff a string into a number field or whatever. DM is loosely typed; TypeScript is not
-    if (typeof cur === "number" && typeof v === "string" && v.trim() !== "" && !isNaN(Number(v))) {
-      t[k] = Number(v);
-    } else if (typeof cur === "number" && typeof v === "boolean") {
-      t[k] = v ? 1 : 0;
-    } else if (typeof cur === "boolean" && typeof v === "number") {
-      t[k] = v !== 0;
-    } else if (typeof cur === "function") {
-      continue; // A var named the same as a method. No
-    } else {
-      t[k] = v;
-    }
+    if (PROTECTED.has(k) || !takes(t, k)) continue;
+    applyVar(t, k, normalize(vars[rawKey]), given);
   }
+}
+/** Whether it has a field of that name that can be set */
+const takes = (t: Record<string, unknown>, k: string) => k in t && (Object.prototype.hasOwnProperty.call(t, k) || isWritable(t, k));
+
+function applyVar(t: Record<string, unknown>, k: string, v: unknown, given: boolean) {
+  if (v === undefined) return;
+  const cur = t[k];
+  // The original loves "var/list/foo = null" (lazy lists, datums made in New()). Our lists and objects always exist, so keep them.
+  // Not the access lists: a map's req_access = null is how it says its own req_access_txt applies (gen_access())
+  if (v === null && cur !== null && typeof cur === "object" && !(given && NULLABLE.has(k))) return;
+  // A dm list going into a Map field: keep it a Map (an associative list fills it)
+  if (cur instanceof Map) {
+    if (v && typeof v === "object" && !Array.isArray(v)) t[k] = new Map(Object.entries(v as Record<string, unknown>));
+    return;
+  }
+  // A dm list going into a Set field: keep it a Set
+  if (cur instanceof Set && Array.isArray(v)) {
+    t[k] = new Set(v);
+    return;
+  }
+  // Don't stuff a string into a number field or whatever. DM is loosely typed; TypeScript is not
+  if (typeof cur === "number" && typeof v === "string" && v.trim() !== "" && !isNaN(Number(v))) t[k] = Number(v);
+  else if (typeof cur === "number" && typeof v === "boolean") t[k] = v ? 1 : 0;
+  else if (typeof cur === "boolean" && typeof v === "number") t[k] = v !== 0;
+  // A var named the same as a method. No
+  else if (typeof cur === "function") return;
+  else t[k] = v;
+}
+
+/** A type's own vars, sorted out once: which of them its class has a field for, and what each comes to. Everything made
+ *  of a type is given these, and most of a server's start used to go on working them out again for every atom. Keyed by
+ *  the vars themselves, so a type defined again is looked at again */
+interface Plan {
+  cls: Ctor;
+  /** `raw` is kept for a list or an object, which each thing needs a copy of its own of */
+  steps: { k: string; v: unknown; raw?: unknown }[];
+}
+const plans = new WeakMap<Record<string, unknown>, Plan>();
+function applyTypeVars(thing: Datum, vars: Record<string, unknown>, cls: Ctor) {
+  const t = thing as unknown as Record<string, unknown>;
+  let P = plans.get(vars);
+  if (!P || P.cls !== cls) {
+    P = { cls, steps: [] };
+    for (const [rawKey, raw] of Object.entries(vars)) {
+      const k = RENAMED[rawKey] ?? rawKey;
+      if (PROTECTED.has(k) || !takes(t, k) || typeof t[k] === "function") continue;
+      const v = normalize(raw);
+      if (v === undefined) continue;
+      P.steps.push(v && typeof v === "object" ? { k, v: null, raw } : { k, v });
+    }
+    plans.set(vars, P);
+  }
+  for (const S of P.steps) applyVar(t, S.k, S.raw === undefined ? S.v : normalize(S.raw), false);
 }
 
 /** Make a datum of a type without putting it anywhere. vars from typetree get applied */
@@ -143,7 +167,7 @@ export function create<T extends Datum = Datum>(path: string, extraVars?: Record
   const Cls = classFor(path);
   const thing = new Cls() as T;
   thing.type = path;
-  if (typeExists(path)) applyVars(thing, resolvedVars(path));
+  if (typeExists(path)) applyTypeVars(thing, resolvedVars(path), Cls);
   if (extraVars) applyVars(thing, extraVars, true);
   return thing;
 }

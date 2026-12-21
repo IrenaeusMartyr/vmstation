@@ -1,0 +1,57 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 10,
+ "states": {
+  "head": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hand": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drum0": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drum1": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "torso": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giant_bed": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giant_table": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giant_chair": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "giant_loom": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rover": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 8,
+ "states": {
+  "reactor": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "reactor_low": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "reactor_off": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "reactor_broken": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "shield": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "shield_off": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shield_broken": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "gun_laser": {
+   "offset": 35,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "gun_laser_firing": {
+   "offset": 51,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "gun_cannon": {
+   "offset": 71,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_cannon_open": {
+   "offset": 75,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_cannon_firing": {
+   "offset": 79,
+   "dirs": 4,
+   "frames": 5,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "gun_missile": {
+   "offset": 99,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_missile_open": {
+   "offset": 103,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gun_missile_firing": {
+   "offset": 107,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2
+   ]
+  },
+  "gun_broken": {
+   "offset": 131,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pod_tube": {
+   "offset": 135,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pod_tube_gone": {
+   "offset": 139,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

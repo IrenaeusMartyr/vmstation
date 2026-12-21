@@ -30,7 +30,10 @@ export const SIDES: Side[] = [
 ];
 const sideOf = (id: string) => SIDES.find((s) => s.id === id) ?? SIDES[0];
 
-const FLAG_ITEM = "/obj/item/claim_flag";
+/** What a frontier round does with a flag instead (frontier/markers.ts): true when it has dealt with it */
+export const claimHooks = { plant: null as null | ((flag: ClaimFlagItem, user: Mob) => boolean) };
+
+export const FLAG_ITEM = "/obj/item/claim_flag";
 const FLAG = "/obj/structure/claim_flag";
 defineType(FLAG_ITEM, "/obj/item", {
   name: "claim flag",
@@ -86,6 +89,7 @@ export class ClaimFlagItem extends Item {
   side = "nanotrasen";
 
   override attackSelf(user: Mob): void {
+    if (claimHooks.plant?.(this, user)) return;
     void this.plant(user);
   }
 

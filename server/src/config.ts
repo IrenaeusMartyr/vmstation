@@ -28,6 +28,8 @@ export interface AppSettings {
     tickRate: number;
     /** FORCE_MAP: always load this station (a key of the map table in game/index.ts); empty loads data/next_map.json */
     map: string;
+    /** Not in the original: which game this server runs. "frontier" is ships, crews and worlds (game/frontier); "station" the station */
+    game: "frontier" | "station";
     lobbyCountdownSeconds: number; motd: string;
     /** ROUND_END_COUNTDOWN: seconds between the round end report and the reboot */
     roundEndCountdown: number;
@@ -152,6 +154,11 @@ export interface AppSettings {
     ghostRoleBudget: number;
     /** Not in the original: the seed ship comes, when the ghost role budget covers its twenty sleepers */
     seedShip: boolean;
+    /** Not in the original: the influence that wins a frontier round, and how many minutes one may last */
+    frontierInfluence: number;
+    frontierMinutes: number;
+    /** Not in the original: how many minutes after dying a player may sign on with a frontier crew again */
+    frontierRespawnMinutes: number;
     /** Not in the original, for debugging: every off-station ghost role and ship comes, whatever the budget */
     allGhostRoles: boolean;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
@@ -321,6 +328,7 @@ export function loadSettings(): AppSettings {
       maxPlayers: num("MAX_PLAYERS", 60),
       tickRate: num("TICK_RATE", 20),
       map: env("MAP"),
+      game: env("GAME", "station").trim().toLowerCase() === "frontier" ? "frontier" : "station",
       lobbyCountdownSeconds: num("LOBBY_SECONDS", 180),
       motd: env("MOTD"),
       roundEndCountdown: num("ROUND_END_COUNTDOWN", 90),
@@ -407,6 +415,9 @@ export function loadSettings(): AppSettings {
       spaceBudget: num("SPACE_BUDGET", 16),
       ghostRoleBudget: num("GHOST_ROLE_BUDGET", 20),
       seedShip: bool("SEED_SHIP", true),
+      frontierInfluence: num("FRONTIER_INFLUENCE", 1000),
+      frontierMinutes: num("FRONTIER_MINUTES", 150),
+      frontierRespawnMinutes: num("FRONTIER_RESPAWN_MINUTES", 3),
       allGhostRoles: bool("ALL_GHOST_ROLES", false),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       roundstartTraits: bool("ROUNDSTART_TRAITS", true),

@@ -1,0 +1,184 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "sun_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_3": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_4": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_5": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_6": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_7": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_8": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pillar": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gong": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spear_stand": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "horned_head": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tusks": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "worm_jaw": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "forge_fire": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "anvil": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quench": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nest_hide": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nest_green": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nest_red": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "clutch": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "urns": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "drying_meat": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "telescope": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "star_globe": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "hide_wall": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "noon_dial": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tapestry_0": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tapestry_1": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "deck_bell": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

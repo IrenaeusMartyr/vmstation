@@ -15,6 +15,7 @@ import { Land, OUT, GRASS, DIRT, BOARDS, WATER, SHALLOWS, COBBLE, PATH, MOWN, FO
 import { village } from "./planet_verdance_village";
 import { sites } from "./planet_verdance_sites";
 import { rand, pick } from "../util";
+import { verdanceMarks } from "./planet_verdance_marks";
 
 const EDGE = "/turf/closed/indestructible/rock";
 const STONE = ROCK("terran");
@@ -31,6 +32,7 @@ export function buildVerdance(g: PlanetGrid, seed: number) {
   sites(land, ridge);
   growth(land);
   wildlife(land);
+  verdanceMarks(g);
 }
 
 // ---- the lie of the land ----

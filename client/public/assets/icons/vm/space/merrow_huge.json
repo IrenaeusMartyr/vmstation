@@ -1,0 +1,39 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 8,
+ "states": {
+  "bell": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bell_ring": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "door": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "wheel": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

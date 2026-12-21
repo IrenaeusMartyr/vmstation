@@ -23,6 +23,7 @@ import { V, CRYSTAL, CRYSTAL_TALL, CRYSTAL_CLUSTER, LIQUID, AREA, RUIN, CAVE, MI
 import { buildSite, SITE } from "./planet_vesper_site";
 import { buildHalls, HALLS_W, HALLS_H, WAY } from "./planet_vesper_halls";
 import { rand, pick, prob, shuffle } from "../util";
+import { vesperMarks } from "./planet_vesper_marks";
 
 const ash = F("ash");
 const SIZE = PLANET_SIZE;
@@ -126,6 +127,7 @@ export function buildVesper(g: PlanetGrid, seed: number) {
   padHut(g);
   discoveries(g, W, compass(vault, heart));
   lostShift(g, W);
+  vesperMarks(g);
 }
 
 const middleOf = (z: Zone): Pt => [Math.round((z.x0 + z.x1) / 2), Math.round((z.y0 + z.y1) / 2)];

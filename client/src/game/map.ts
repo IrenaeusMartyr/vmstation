@@ -5,6 +5,7 @@ import { TITLE_ART } from "../ui/title_screen";
 import { playCinematic, preloadCinematic } from "./cinematic";
 import { RadialMenu } from "./radial";
 import Phaser from "phaser";
+import { showCard } from "./frontier/card";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket, RunechatPacket } from "@vmstation/shared";
 import { EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
 import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, colourMatrixOf, iconImg, type StateDef } from "./icons";
@@ -1056,6 +1057,11 @@ export class MapScene extends Phaser.Scene {
         el.style.opacity = "0";
       });
       setTimeout(() => el.remove(), (f.duration ?? 3000) + 100);
+      return;
+    }
+    if (f.kind === "card" && f.title) {
+      const host = this.game.canvas.parentElement;
+      if (host) showCard(host, f.title, f.text ?? "", f.color ?? "#ffb84a", f.duration ?? 5500);
       return;
     }
     if (f.kind === "cinematic" && f.steps?.length) {

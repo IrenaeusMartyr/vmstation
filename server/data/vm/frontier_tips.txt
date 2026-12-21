@@ -1,0 +1,26 @@
+A flag on a survey marker pays influence every minute, for as long as it stands. Two people and a rifle left beside it are worth more than a third flag.
+A world where one crew holds every marker pays them half as much again. Breaking a full set is often worth more than starting your own.
+The field scanner logs life, landmarks and markers. The first crew to log a thing is paid most, so take one on every landing.
+Lifting off a world costs three times the plasma that leaving a dock does. Check the gauge before you land, not after.
+Running silent means others see you from less than half as far, at half speed and with cold guns and no shields. A nebula hides you too, and blinds you.
+A boarding pod won't go through a good shield. Bring theirs under forty percent before you load anybody into the tube.
+The reactor can't feed everything at once. Move power to the engines to run, to the shields to stay, to the sensors to look first.
+A wrecked console can be mended with five lengths of cable and a welder. Nothing on your bridge is ever lost for good.
+Feed metal or plasteel into the engineering console and it goes to the hull. A crippled ship has no guns until her frame is braced.
+Guns don't load themselves. The gunner aims from the tactical console, and somebody on the gun deck has to carry the shells.
+Candlewick is a truce port: no gun will fire near it. It is also the only place that will buy anything from anyone.
+Everything ordered on the requisitions console lands on your cargo pad. Keep the pad clear, or it lands nowhere.
+Contracts pay credits and influence, and any crew may take up to three. The courier ones are easy money if you are going there anyway.
+The Snuffers put out lights for a living. They hunt whoever is alone, slow and lit up. Try to be none of those.
+A derelict in the Drift is worth boarding for what is left aboard. Bring internals, a light and somebody to watch the door.
+Your cutter can hold one world while the flagship takes another. A crew with both ships in one place is using half a fleet.
+Markers send crates down now and then: fuel, metal, medicine or data, by what the marker pays. Somebody has to be there to pick them up.
+Say it with :h and only your faction hears it. Say it with ; and the whole Reach does, which is sometimes the point.
+You can hail any ship on your sensors from the sensors console. A truce made for one world is still a truce.
+Die, and you may sign on again with any crew that has a place after a few minutes. Your old crew would rather you stayed with them.
+The Gravel tears at the hull of anything going through it at more than half speed. Go slowly, or go round.
+Storms drift. The one across your course now may not be there by the time you have finished arguing about it.
+Merrow's squalls, Isenmark's blizzards and Saffra's sandstorms all give a warning first. Be indoors by the end of it.
+Vesper IX is nothing but fuel. A tank filled there and carried back aboard is a flight you didn't have to buy.
+On Saffra, the worm feels anything that stands on sand. Rock, salt and the harvester's decks are safe. Mostly.
+The Builders left a pillar on every world. Nobody has read them all.

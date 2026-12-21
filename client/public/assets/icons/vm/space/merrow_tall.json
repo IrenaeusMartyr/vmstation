@@ -1,0 +1,117 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 16,
+ "states": {
+  "kelp": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "kelp2": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "kelp3": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "lamp": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "lamp_dead": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "netpole": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tide_gauge": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "column": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    8.0,
+    8.0,
+    8.0,
+    8.0
+   ]
+  },
+  "column_broken": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "listener0": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "listener1": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "listener2": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rib_ue": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rib_uw": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rib_de": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rib_dw": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

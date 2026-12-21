@@ -7,6 +7,26 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 ## 21 December 2026
 
 #### irenaeusmartyr
+- **rscadd** The game is now a space exploration game. There is no station: four factions, Nanotrasen, the Lizard Empire, the Syndicate and the Free Colonies, crew ships of their own in a system called the Lantern Reach and compete for its worlds. A server setting still runs the station game
+- **rscadd** The lobby has a muster board: pick a faction and a post, see who else has signed on, and wake up aboard your ship when the round starts
+- **rscadd** Every world has survey markers. Plant your flag in one and it earns influence and credits for as long as it flies, and more if you hold most of the world. The first faction to 1000 influence takes the Reach
+- **rscadd** Ships have a star map, a helm, sensors, tactical, engineering, requisitions and contracts stations, each a real machine that can be broken and mended. A reactor shares its power between engines, shields, guns and sensors
+- **rscadd** Ships fight: beam projectors, cannon and missile racks loaded by hand, shields, holes in real compartments, running silent, and boarding pods. Raiders called Snuffers hunt the lanes
+- **rscadd** Between the worlds are a belt of rock, nebulae that hide you, ion storms, and a star it is best not to park beside
+- **rscadd** Five new ships: the Nanotrasen cruiser Perihelion and cutter Footnote, the Empire's galleon Ninth Noon, the Syndicate raider Compound Interest and the Free Colonies' tender Burdock. The Dandelion and the two older scouts are refitted
+- **rscadd** Candlewick, a neutral port with docks, a market, a tavern, an inn, a surgery and a chapel, where goods come cheapest and work is posted
+- **rscadd** Four new worlds: Merrow, all sea and tide; Gloam, a dark forest of fungus; Vane, a town hanging in a gas giant's clouds; and Carrow, a dead moon with something buried under it
+- **rscadd** Field scanners find and log each world's discoveries. The first faction to log one gets the credit
+- **rscadd** Sentry guns to guard a marker, shelter capsules for outposts, and crates of what the ground yields sent up to your ship
+- **rscadd** Signals between the worlds: come alongside one and decide what to do about it
+- **rscadd** Candlewick's yard refits ships: more power, stronger shields, quicker guns, and one refit that only your faction can order
+- **rscadd** Captains and mates can make accords with other crews at a chart table, and break them
+- **rscadd** Snuffers raid held markers. You are told where, and paid for stopping them
+- **rscadd** Three minutes after dying you can sign on again with any crew
+- **rscadd** A Field Manual that explains all of it, on the muster board and in the verbs
+- **imageadd** Hundreds of new sprites for the ships, crews, port and worlds
+- **soundadd** New sounds for guns, shields, engines, scanners and stations, and music for the lobby, for battle, for the dark between and for each world
+- **tweak** The server starts faster
 - **rscadd** The three ships of space and the four planets are drawn again from nothing, room by room and field by field, with lights, alarms, air, signs and floor markings throughout
 - **rscadd** The lizards' scout ship is a gilded hunting ship: a bronze bridge with an orrery that shows which worlds the Empire holds, a shrine to the Sun, an armoury, a den round a pit of hot sand, a galley with live hens, and a war drum you can beat
 - **rscadd** The Syndicate's survey vessel has a listening post, a chart of every world's claims, shutters for all its ports, a compound lab with something sealed in a cage, an observation cell, and a bin for burning papers

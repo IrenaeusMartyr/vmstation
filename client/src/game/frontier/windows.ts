@@ -1,0 +1,383 @@
+// The frontier's windows (docs/2026-12-21-frontier.md): the helm, the sensors, tactical, engineering, requisitions, the
+// contracts board and the chart table. The server's side of each is in server/src/game/frontier/consoles.ts and helm.ts.
+import { h } from "../../ui/dom";
+import { registerWindow, type WinCtx } from "../windows";
+import { askConfirm, askText } from "../dialogs";
+import { StarMap, type Chart, type ChartPick } from "./starmap";
+import { clock, credits, dot, gauge, logSection, redraw, section, shipBar, twoPanes, type ShipLine } from "./parts";
+
+/** The window's own chart, made once and told what has moved */
+function chart(c: WinCtx, map: Chart, into: HTMLElement, pick: (p: ChartPick) => void): StarMap {
+  let M = c.state.map as StarMap | undefined;
+  if (!M) {
+    M = c.state.map = new StarMap();
+    into.append(M.el);
+  }
+  M.onPick = pick;
+  M.set(map);
+  return M;
+}
+const dead = (c: WinCtx) => section(c, "dead", "fr-page", 1, () => [h("p", { class: "bad" }, "This station isn't joined to a ship.")]);
+const btn = (label: string, fn: () => void, cls = "", disabled = false, title = "") => h("button", { class: cls, onclick: fn, disabled, title: title || undefined }, label);
+
+// ---- helm ----
+interface HelmData {
+  ship: ShipLine;
+  map: Chart;
+  flying: boolean;
+  igniting: boolean;
+  docking: string | null;
+  docked: string | null;
+  speed: number;
+  top: number;
+  heading: string;
+  engineEffect: number;
+  fuel: number;
+  fuelMax: number;
+  engines: number;
+  fed: number;
+  launchCost: number;
+  burnCost: number;
+  dockCost: number;
+  autopilot: string | null;
+  towed: boolean;
+  status: string;
+  hazard: string | null;
+  places: { id: string; name: string; color: string; bearing: string; cost: number | null; reach: boolean }[];
+  here: { name: string; docks: { id: string; name: string }[]; land: boolean } | null;
+  cutter: { name: string; home: boolean; towed: boolean } | null;
+}
+const ROSE: [number, string, string][] = [[9, "\u2196", "north-west"], [1, "\u2191", "north"], [5, "\u2197", "north-east"], [8, "\u2190", "west"], [0, "\u25a0", "brake"], [4, "\u2192", "east"], [10, "\u2199", "south-west"], [2, "\u2193", "south"], [6, "\u2198", "south-east"]];
+registerWindow("ship_helm", (c) => {
+  const d = c.data as HelmData;
+  if (!d.ship) return void dead(c);
+  shipBar(c, d.ship);
+  const { left, side } = twoPanes(c);
+  chart(c, d.map, left, (p) => {
+    if (p.kind === "sector") c.act("autopilot", { sector: p.id });
+    else if (p.kind === "contact") c.act("course", { contact: p.id });
+    else c.act("course", { x: p.x, y: p.y });
+  });
+  const free = d.flying && !d.docking && !d.towed;
+  section(c, "now", "", [d.flying, d.igniting, d.docking, d.docked, d.speed, d.top, d.heading, d.fuel, d.fed, d.engines, d.autopilot, d.status, d.hazard, d.towed], () => [
+    h("h3", null, "Under way"),
+    h("div", { class: "fr-row" }, h("span", { class: "grow" }, d.igniting ? "Engines igniting" : d.docking ? `Coming in to ${d.docking}` : d.docked ? `Down at ${d.docked}` : d.flying ? `Heading ${d.heading}` : "Down"), h("span", { class: "num" }, `${d.speed} of ${d.top} sectors/min`)),
+    h("div", { class: "fr-row" }, gauge("Plasma", d.fuelMax ? d.fuel / d.fuelMax : 0, `${d.fuel} mol`), h("span", { class: "num" }, `${d.fed} of ${d.engines} thrusters fed`)),
+    d.autopilot && h("div", { class: "fr-row" }, h("span", { class: "grow gold" }, `Autopilot: ${d.autopilot}`), btn("Let go", () => c.act("autopilot_off"))),
+    d.towed && h("p", { class: "gold" }, "Under tow. The helm is locked."),
+    d.hazard && h("p", { class: "bad" }, d.hazard),
+    d.status && h("p", { class: "dim" }, d.status),
+  ], side);
+  section(c, "fly", "", [free, d.flying, d.igniting, d.burnCost, d.launchCost], () => [
+    d.flying
+      ? h("div", null, h("div", { class: "fr-rose" }, ...ROSE.map(([dir, sign, name]) => btn(sign, () => (dir ? c.act("burn", { dir }) : c.act("brake")), dir ? "" : "hot", !free, dir ? `Burn ${name}` : "Brake"))), h("p", { class: "dim", style: "text-align:center" }, `A burn takes ${d.burnCost} mol. Coasting is free.`))
+      : h("div", { style: "margin:8px 0" }, btn(d.igniting ? "Igniting\u2026" : "Lift off", () => c.act("launch"), "go", d.igniting), h("span", { class: "dim", style: "margin-left:8px" }, `${d.launchCost} mol`)),
+  ], side);
+  section(c, "here", "", d.here, () => (d.here ? [
+    h("h3", null, d.here.name),
+    h("div", { class: "fr-list" }, ...d.here.docks.map((D) => h("div", { class: "fr-row" }, h("span", { class: "grow" }, D.name), btn("Dock", () => c.act("dock", { dock: D.id })))),
+      !d.here.docks.length && h("div", { class: "dim" }, "No free berth we fit."),
+      d.here.land && h("div", { class: "fr-row" }, h("span", { class: "grow" }, "Open ground"), btn("Pick a spot", () => c.act("designate")))),
+  ] : []), side);
+  section(c, "places", "", [d.places, d.towed], () => [
+    h("h3", null, "Set a course"),
+    h("div", { class: "fr-list" }, ...d.places.map((p) => h("div", { class: "fr-row pick", title: p.reach ? "" : "Not enough plasma", onclick: () => c.act("autopilot", { sector: p.id }) }, dot(p.color), h("span", { class: "grow" }, p.name, h("br"), h("span", { class: "dim" }, p.bearing)), h("span", { class: p.reach ? "num" : "num bad" }, p.cost === null ? "no engines" : `${p.cost} mol`)))),
+    h("p", { class: "dim" }, "Click the chart: a world to go to it, empty space to go there, a ship to fall in with her, a signal to come up beside it."),
+    d.places.length < 4 && h("p", { class: "dim" }, "Worlds go on the chart as the sensors find them. A long scan reaches furthest."),
+  ], side);
+  section(c, "cutter", "", d.cutter, () => (d.cutter ? [
+    h("h3", null, d.cutter.name),
+    h("div", { class: "fr-row" }, h("span", { class: "grow dim" }, d.cutter.home ? "In her berth at Candlewick." : d.cutter.towed ? "Coming home on the tug's line." : "Out of her berth."), !d.cutter.home && !d.cutter.towed && btn("Call her home", () => c.act("cutter_home"))),
+  ] : []), side);
+  logSection(c, d.ship, side);
+}, true);
+
+// ---- sensors ----
+interface Look {
+  id: string;
+  name: string;
+  color: string;
+  kind: string;
+  lines: string[];
+  near: boolean;
+  ours: boolean;
+  /** What can be done about a signal, from beside it */
+  answers?: { id: string; label: string; no: string | null }[];
+}
+interface SensorsData {
+  ship: ShipLine;
+  map: Chart;
+  range: number;
+  power: number;
+  array: boolean;
+  contacts: { id: string; name: string; kind: string; color: string; d: number; ours: boolean }[];
+  look: Look | null;
+  ping: number;
+  here: { id: string; name: string; surveyed: boolean; can: boolean } | null;
+  surveying: number | null;
+  report: { name: string; desc: string; lines: string[]; markers: { name: string; pays: string; holder: string | null; color: string | null; at: string }[] } | null;
+  surveyed: { id: string; name: string }[];
+  logbook: { title: string; sector: string; note: string; by: string; first: boolean }[];
+}
+registerWindow("ship_sensors", (c) => {
+  const d = c.data as SensorsData;
+  if (!d.ship) return void dead(c);
+  shipBar(c, d.ship);
+  const { left, side } = twoPanes(c);
+  chart(c, d.map, left, (p) => (p.kind === "contact" ? c.act("look", { id: p.id }) : p.kind === "sector" && d.surveyed.some((s) => s.id === p.id) && c.act("report", { id: p.id })));
+  const hail = async (id: string, name: string) => {
+    const text = await askText(`To ${name}:`, "", "Hail");
+    if (text) c.act("hail", { id, text });
+  };
+  section(c, "scan", "", [d.range, d.ping, d.here, d.surveying, d.array], () => [
+    h("h3", null, "Instruments"),
+    h("div", { class: "fr-row" }, h("span", { class: "grow" }, `Seeing ${d.range} sectors`), btn(d.ping ? `Long scan (${d.ping}s)` : "Long scan", () => c.act("ping"), "", d.ping > 0, "Charts the nearest world we haven't. Everyone near will know we did it.")),
+    d.here?.can && h("div", { class: "fr-row" }, h("span", { class: "grow" }, d.surveying !== null ? `Surveying: ${d.surveying}s` : d.here.surveyed ? `${d.here.name} is surveyed` : `Over ${d.here.name}`), btn(d.here.surveyed ? "Survey again" : "Survey", () => c.act("survey"), d.here.surveyed ? "" : "go", d.surveying !== null)),
+  ], side);
+  section(c, "contacts", "", [d.contacts, d.look?.id], () => [
+    h("h3", null, "Contacts"),
+    h("div", { class: "fr-list" }, ...(d.contacts.length ? d.contacts.map((x) => h("div", { class: `fr-row pick${d.look?.id === x.id ? " sel" : ""}`, onclick: () => c.act("look", { id: x.id }) }, dot(x.color), h("span", { class: "grow" }, x.name), h("span", { class: "num" }, `${x.d}`))) : [h("div", { class: "dim" }, "Nothing but stars.")])),
+  ], side);
+  section(c, "look", "", d.look, () => (d.look ? [
+    h("h3", null, d.look.name),
+    ...d.look.lines.map((l) => h("p", null, l)),
+    h("div", { class: "fr-row" }, d.look.kind !== "wreck" && d.look.kind !== "signal" && btn("Hail", () => void hail(d.look!.id, d.look!.name)), d.look.kind === "wreck" && btn("Haul in her hold", () => c.act("haul", { id: d.look!.id }), "go", !d.look.near, d.look.near ? "" : "Come right up to it and stop")),
+    d.look.answers?.length ? h("div", { class: "fr-answers" }, ...d.look.answers.map((a) => btn(a.no ? `${a.label} (${a.no})` : a.label, () => c.act("answer", { id: d.look!.id, answer: a.id }), "", !!a.no))) : null,
+  ] : []), side);
+  section(c, "report", "", [d.report, d.surveyed], () => [
+    d.surveyed.length > 0 && h("h3", null, "Surveys"),
+    h("div", { class: "fr-row", style: "flex-wrap:wrap" }, ...d.surveyed.map((s) => btn(s.name, () => c.act("report", { id: s.id }), d.report?.name === s.name ? "on" : ""))),
+    ...(d.report ? [h("p", null, h("i", null, d.report.desc)), ...d.report.lines.map((l) => h("p", { html: l })), d.report.markers.length > 0 && h("div", { class: "fr-list" }, ...d.report.markers.map((m) => h("div", { class: "fr-row" }, dot(m.color), h("span", { class: "grow" }, m.name, h("br"), h("span", { class: "dim" }, `${m.pays}. ${m.holder ?? "unclaimed"}`)), h("span", { class: "num" }, m.at))))] : []),
+  ], side);
+  section(c, "logbook", "", d.logbook, () => (d.logbook.length ? [
+    h("h3", null, "Written down"),
+    h("div", { class: "fr-list" }, ...d.logbook.map((l) => h("div", { title: l.note }, h("b", null, l.title), h("span", { class: "dim" }, ` ${l.sector}, by ${l.by}${l.first ? "" : ". Not the first"}`)))),
+  ] : []), side);
+  logSection(c, d.ship, side);
+}, true);
+
+// ---- tactical ----
+interface TacticalData {
+  ship: ShipLine;
+  map: Chart;
+  gunPower: number;
+  generator: boolean;
+  truce: boolean;
+  contacts: { id: string; name: string; color: string; d: number; kind: string }[];
+  target: (Look & { d: number }) | null;
+  guns: { id: number; label: string; kind: string; range: number; loaded: string[]; holds: number; no: string | null; wait: number; reload: number }[];
+  pods: { id: number; riders: string[]; ready: boolean; wait: number }[];
+  podRange: number;
+  surface: { name: string; markers: { id: number; name: string; holder: string | null }[] } | null;
+}
+const SHELLS: Record<string, string> = { slug: "iron slug", breacher: "breaching shell", ion: "ion shell", missile: "missile" };
+registerWindow("ship_tactical", (c) => {
+  const d = c.data as TacticalData;
+  if (!d.ship) return void dead(c);
+  shipBar(c, d.ship);
+  const { left, side } = twoPanes(c);
+  const M = chart(c, d.map, left, (p) => p.kind === "contact" && c.act("target", { id: p.id }));
+  M.rings = [...new Set(d.guns.map((g) => g.range))].map((r) => ({ r, color: "rgba(255,110,80,0.32)" }));
+  const S = d.ship;
+  section(c, "stance", "", [S.shieldsUp, S.silent, S.alert, d.truce, d.generator], () => [
+    h("div", { class: "fr-row" }, btn(S.shieldsUp ? "Lower shields" : "Raise shields", () => c.act("shields"), S.shieldsUp ? "on" : "go", !d.generator), btn(S.silent ? "End silence" : "Run silent", () => c.act("silent"), S.silent ? "on" : ""), btn(S.alert ? "Stand down" : "Red alert", () => c.act("alert"), "hot")),
+    d.truce && h("p", { class: "gold" }, "Under Candlewick's lamp. Guns stay in."),
+  ], side);
+  section(c, "targets", "", [d.contacts, d.target?.id], () => [
+    h("h3", null, "Targets"),
+    h("div", { class: "fr-list" }, ...(d.contacts.length ? d.contacts.map((x) => h("div", { class: `fr-row pick${d.target?.id === x.id ? " sel" : ""}`, onclick: () => c.act("target", { id: x.id }) }, dot(x.color), h("span", { class: "grow" }, x.name), h("span", { class: "num" }, `${x.d}`))) : [h("div", { class: "dim" }, "Nobody in sight.")])),
+    ...(d.target ? d.target.lines.map((l) => h("p", { class: "dim" }, l)) : []),
+  ], side);
+  section(c, "guns", "", [d.guns, d.target?.id, d.target?.d], () => [
+    h("h3", null, "Guns"),
+    ...d.guns.map((g) => {
+      const far = !!d.target && d.target.d > g.range;
+      const holds = g.holds ? (g.loaded.length ? g.loaded.map((k) => SHELLS[k] ?? k).join(", ") : "empty: load by hand") : "needs no shell";
+      return h("div", { class: "fr-gun" }, h("span", null, g.label[0].toUpperCase() + g.label.slice(1)), h("span", { class: "shells" }, `${holds}. Reaches ${g.range}`), btn(g.no ? (g.wait ? `${g.wait}s` : g.no) : far ? "Too far" : "Fire", () => c.act("fire", { gun: g.id }), "hot", !!g.no || !d.target || far));
+    }),
+    d.guns.length > 1 && btn("Fire everything that bears", () => c.act("salvo"), "hot", !d.target || !d.guns.some((g) => !g.no)),
+  ], side);
+  section(c, "pods", "", [d.pods, d.surface, d.target?.id, d.target?.kind], () => (d.pods.length ? [
+    h("h3", null, "Boarding pods"),
+    ...d.pods.map((p, i) => h("div", { class: "fr-list", style: "margin-bottom:6px" },
+      h("div", { class: "fr-row" }, h("span", { class: "grow" }, `Tube ${i + 1}: ${p.ready ? (p.riders.length ? p.riders.join(", ") : "nobody strapped in") : `next pod in ${p.wait}s`}`)),
+      p.ready && p.riders.length > 0 && h("div", { class: "fr-row", style: "flex-wrap:wrap" },
+        d.target?.kind === "ship" && btn(`Board ${d.target.name}`, () => c.act("board", { pod: p.id }), "hot"),
+        d.surface && btn(`Drop on ${d.surface.name}`, () => c.act("drop", { pod: p.id })),
+        ...(d.surface?.markers ?? []).map((m) => btn(m.name, () => c.act("drop", { pod: p.id, marker: m.id }), "", false, m.holder ? `Held by ${m.holder}` : "Unclaimed"))))),
+  ] : []), side);
+  logSection(c, d.ship, side);
+}, true);
+
+// ---- engineering ----
+interface EngineeringData {
+  ship: ShipLine;
+  output: number;
+  full: number;
+  max: number;
+  power: { id: string; given: number; gets: number; effect: number; does: string }[];
+  frame: number;
+  frameMax: number;
+  crippled: boolean;
+  fuel: number;
+  fuelMax: number;
+  speed: number;
+  machines: { name: string; where: string; state: number; broken: boolean }[];
+}
+const SYSTEM_NAMES: Record<string, string> = { engines: "Engines", shields: "Shields", guns: "Guns", sensors: "Sensors" };
+registerWindow("ship_engineering", (c) => {
+  const d = c.data as EngineeringData;
+  if (!d.ship) return void dead(c);
+  shipBar(c, d.ship);
+  if (!c.state.page) c.body.append((c.state.page = h("div", { class: "fr-page" })));
+  const page = c.state.page as HTMLElement;
+  const used = d.power.reduce((n, p) => n + p.given, 0);
+  section(c, "power", "", [d.power, d.output, d.full], () => [
+    h("h3", null, `Reactor: ${d.output} of ${d.full} units. ${Math.max(0, d.output - used)} spare`),
+    used > d.output && h("p", { class: "bad" }, "More has been promised than there is. Everything is running short."),
+    h("div", { class: "fr-power" }, ...d.power.flatMap((p) => [
+      h("b", null, SYSTEM_NAMES[p.id]),
+      h("div", { class: "fr-cells" }, btn("0", () => c.act("power", { system: p.id, units: 0 }), "", p.given === 0, "Cut its power"), ...Array.from({ length: d.max }, (_, i) => btn("", () => c.act("power", { system: p.id, units: i + 1 }), i < p.given ? (i < p.gets ? "lit" : "lit short") : "", i >= p.given && i + 1 - p.given > d.output - used, `${i + 1} units`))),
+      h("span", { class: "dim" }, p.does),
+    ])),
+    h("div", { class: "fr-row", style: "margin-top:10px" }, h("span", { class: "dim" }, "Set for"), ...["cruising", "battle", "surveying", "running"].map((id) => btn(id, () => c.act("preset", { id })))),
+  ], page);
+  section(c, "frame", "", [d.frame, d.frameMax, d.crippled, d.fuel, d.fuelMax], () => [
+    h("h3", null, "Hull"),
+    h("div", { class: "fr-row" }, gauge("Frame", d.frame / d.frameMax, `${d.frame} of ${d.frameMax}`), gauge("Plasma", d.fuelMax ? d.fuel / d.fuelMax : 0, `${d.fuel} of ${d.fuelMax} mol`)),
+    h("p", { class: "dim" }, d.frame < d.frameMax ? "Feed metal or plasteel into this station's press to brace the frame. Holes in the deck want mending where they are." : "The frame is sound."),
+  ], page);
+  section(c, "machines", "", d.machines, () => [
+    h("h3", null, "Machines"),
+    h("div", { class: "fr-list" }, ...d.machines.map((m) => h("div", { class: "fr-row" }, h("span", { class: "grow" }, m.name[0].toUpperCase() + m.name.slice(1), h("span", { class: "dim" }, `  ${m.where}`)), m.broken ? h("span", { class: "bad" }, "wrecked: cable, then weld") : gauge("", m.state / 100, `${m.state}%`)))),
+  ], page);
+  logSection(c, d.ship, page);
+}, true);
+
+// ---- requisitions ----
+interface TradeData {
+  ship: ShipLine;
+  credits: number;
+  harbour: boolean;
+  pads: number;
+  wares: { id: string; name: string; desc: string; group: string; cost: number }[];
+  stores: { id: string; name: string; count: number }[];
+  lots: { name: string; count: number; worth: number }[];
+  refits: { yard: boolean; room: number; known: number; list: { id: string; name: string; desc: string; does: string; cost: number; finds: number; own: string | null; fitted: boolean; back: number }[] };
+}
+/** What Candlewick's yard will do to her, and what it has */
+function refits(c: WinCtx, d: TradeData) {
+  const R = d.refits;
+  const fitted = R.list.filter((x) => x.fitted).length;
+  const card = (x: (typeof R.list)[number]) => {
+    const short = R.known < x.finds;
+    return h("div", { class: `fr-ware${x.fitted ? " fitted" : ""}` }, h("b", null, x.name, x.own && h("span", { class: "own" }, `${x.own} only`)), h("span", { class: "does" }, x.does), h("p", null, x.desc),
+      h("footer", null, x.fitted ? h("span", { class: "good" }, "Fitted") : h("span", { class: "gold" }, credits(x.cost)), !x.fitted && x.finds > 0 && h("span", { class: short ? "bad" : "dim" }, `${x.finds} in the log`),
+        x.fitted ? btn(`Take out, ${credits(x.back)} back`, async () => { if (await askConfirm(`Have the yard take out the ${x.name.toLowerCase()} for ${credits(x.back)}?`)) c.act("unfit", { id: x.id }); }, "", !R.yard) : btn("Fit it", () => c.act("refit", { id: x.id }), "", !R.yard || short || fitted >= R.room || x.cost > d.credits)));
+  };
+  return [
+    h("p", { class: "dim" }, R.yard ? "The yard at Candlewick, alongside. It works while you wait." : "The yard is at Candlewick: she has to be lying in harbour for any of this."),
+    h("p", null, `${fitted} of ${R.room} refits in her. ${R.known} entr${R.known === 1 ? "y" : "ies"} in our logbook.`),
+    h("div", { class: "fr-wares" }, ...R.list.map(card)),
+  ];
+}
+registerWindow("ship_requisitions", (c) => {
+  const d = c.data as TradeData;
+  if (!d.ship) return void dead(c);
+  shipBar(c, d.ship);
+  const groups = [...new Set(d.wares.map((w) => w.group))];
+  const tabs = ["Sell", ...groups, "Refits"];
+  const tab = (c.state.tab ??= groups[0]) as string;
+  section(c, "tabs", "fr-tabs", [tab, d.credits], () => [
+    ...tabs.map((t) => btn(t, () => { c.state.tab = t; redraw(c); }, t === tab ? "on" : "")),
+    h("span", { class: "gold", style: "margin-left:auto;font-size:16px" }, credits(d.credits)),
+  ]);
+  section(c, "page", "fr-page", [tab, d.lots, d.stores, d.credits, d.harbour, d.pads, tab === "Refits" && d.refits], () => {
+    if (tab === "Refits") return refits(c, d);
+    const note = !d.pads ? h("p", { class: "bad" }, "No working cargo pad aboard. Nothing can come or go.") : h("p", { class: "dim" }, d.harbour ? "Lying at Candlewick: harbour prices, and orders are on the pad in seconds." : "Out of harbour: a carrier brings it, in about a minute, for a quarter more.");
+    if (tab !== "Sell") return [note, h("div", { class: "fr-wares" }, ...d.wares.filter((w) => w.group === tab).map((w) => h("div", { class: "fr-ware" }, h("b", null, w.name), h("p", null, w.desc), h("footer", null, h("span", { class: "gold" }, credits(w.cost)), btn("Order", () => c.act("order", { id: w.id }), "", w.cost > d.credits || !d.pads)))))];
+    const total = d.lots.reduce((n, l) => n + l.worth, 0);
+    return [
+      h("h3", null, "On the cargo pad"),
+      d.lots.length ? h("div", { class: "fr-list" }, ...d.lots.map((l) => h("div", { class: "fr-row" }, h("span", { class: "grow" }, `${l.count} ${l.name}`), h("span", { class: l.worth ? "gold" : "dim" }, l.worth ? credits(l.worth) : "no buyer")))) : h("p", { class: "dim" }, "Nothing. Set ore, sheets, food, hides or curios on the pad and they will be priced here."),
+      h("div", { class: "fr-row" }, btn(`Sell for ${credits(total)}`, () => c.act("sell"), "go", !total)),
+      h("h3", null, "Put by at our markers"),
+      h("div", { class: "fr-list" }, ...d.stores.map((s) => h("div", { class: "fr-row" }, h("span", { class: "grow" }, `${s.count} crate${s.count === 1 ? "" : "s"} of ${s.name}`), btn("Send for one", () => c.act("collect", { id: s.id }), "", !s.count || !d.pads)))),
+      h("p", { class: "dim" }, "A marker we hold for seven minutes puts by a crate of whatever its ground is good for."),
+    ];
+  });
+}, true);
+
+// ---- contracts ----
+interface Job {
+  id: string;
+  kind: string;
+  title: string;
+  from: string;
+  desc: string;
+  credits: number;
+  influence: number;
+  done: number;
+  need: number;
+  goods: boolean;
+  left: number;
+}
+interface ContractsData {
+  ship: ShipLine | null;
+  faction: { name: string; color: string } | null;
+  limit: number;
+  mine: Job[];
+  open: Job[];
+  others: { title: string; by: string; color: string }[];
+}
+registerWindow("ship_contracts", (c) => {
+  const d = c.data as ContractsData;
+  shipBar(c, d.ship);
+  const job = (j: Job, mine: boolean) => h("div", { class: "fr-job" },
+    h("header", null, h("b", null, j.title), h("span", { class: "gold" }, credits(j.credits)), h("span", null, `+${j.influence} influence`)),
+    h("p", null, j.desc),
+    h("footer", null, h("span", { class: "grow dim" }, mine ? `${j.kind === "hold" ? `Held ${clock(j.done)} of ${clock(j.need)}` : `${j.done} of ${j.need}`}. ${clock(j.left)} left` : `For ${j.from}`),
+      mine && j.goods && btn("Hand in what is on the pad", () => c.act("hand", { id: j.id }), "go"),
+      mine ? btn("Give it up", async () => { if (await askConfirm(`Give up "${j.title}"? It goes back on the board.`)) c.act("drop", { id: j.id }); }) : btn("Take it", () => c.act("take", { id: j.id }), "go", !d.faction || d.mine.length >= d.limit)));
+  section(c, "page", "fr-page", [d.mine, d.open, d.others], () => [
+    d.mine.length > 0 && h("h3", null, `Ours, ${d.mine.length} of ${d.limit}`),
+    ...d.mine.map((j) => job(j, true)),
+    h("h3", null, "On the board"),
+    ...(d.open.length ? d.open.map((j) => job(j, false)) : [h("p", { class: "dim" }, "Bare wood and old nails. More goes up every minute or so.")]),
+    d.others.length > 0 && h("h3", null, "Taken by others"),
+    ...d.others.map((o) => h("div", { class: "fr-row" }, dot(o.color), h("span", { class: "grow" }, o.title), h("span", { class: "dim" }, o.by))),
+  ]);
+}, true);
+
+// ---- the chart table ----
+interface TableData {
+  map: Chart;
+  standings: { target: number; secondsLeft: number | null; factions: { id: string; name: string; color: string; influence: number; markers: number }[] };
+  worlds: { name: string; color: string; desc: string; markers: { name: string; pays: string; holder: string | null; color: string | null }[] | null }[];
+  work: { title: string; done: number; need: number }[];
+  accords: { speaks: boolean; cost: number; others: { id: string; name: string; color: string; crew: number; with: string | null; ours: boolean; offered: boolean; offers: boolean }[] } | null;
+}
+registerWindow("reach_table", (c) => {
+  const d = c.data as TableData;
+  const { left, side } = twoPanes(c);
+  chart(c, d.map, left, () => {});
+  const S = d.standings;
+  section(c, "race", "", [S.factions, S.secondsLeft === null ? null : Math.floor(S.secondsLeft / 5)], () => [
+    h("h3", null, `First to ${S.target} influence takes the Reach`),
+    h("div", { class: "fr-race" }, ...S.factions.map((f) => h("div", { class: "lane", style: `--c:${f.color}`, title: `${f.markers} markers held` }, h("span", { style: `color:${f.color}` }, f.name), h("span", { class: "track" }, h("i", { style: `width:${Math.min(100, (f.influence / S.target) * 100)}%` })), h("span", { class: "n" }, String(f.influence))))),
+    S.secondsLeft !== null && h("p", { class: "dim" }, `The survey closes in ${clock(S.secondsLeft)}.`),
+  ], side);
+  const A = d.accords;
+  if (A) section(c, "accords", "", A, () => [
+    h("h3", null, "Accords"),
+    ...A.others.map((o) => h("div", { class: "fr-row" }, dot(o.color), h("span", { class: "grow" }, o.name),
+      o.ours ? btn("Break it", async () => { if (await askConfirm(`Break our accord with ${o.name}? It costs ${A.cost} influence, and everybody will hear of it.`)) c.act("break"); }, "danger", !A.speaks)
+        : o.with ? h("span", { class: "dim" }, `with ${o.with}`) : o.offered ? h("span", { class: "dim" }, "offered") : o.offers ? btn("Take their offer", () => c.act("offer", { to: o.id }), "go", !A.speaks) : btn("Offer", () => c.act("offer", { to: o.id }), "", !A.speaks || !o.crew || A.others.some((x) => x.ours)))),
+    h("p", { class: "dim" }, A.speaks ? "No guns, no drawn flags, and each other's ships on the chart, until one side breaks it." : "The captain or the mate speaks for a crew."),
+  ], side);
+  section(c, "worlds", "", d.worlds, () => [
+    h("h3", null, "Worlds"),
+    ...d.worlds.map((w) => h("div", { class: "fr-list", style: "margin-bottom:6px" }, h("div", { class: "fr-row", title: w.desc }, dot(w.color), h("b", { class: "grow" }, w.name), !w.markers && h("span", { class: "dim" }, "not surveyed")), ...(w.markers ?? []).map((m) => h("div", { class: "fr-row" }, dot(m.color), h("span", { class: "grow" }, m.name), h("span", { class: "dim" }, m.holder ?? m.pays))))),
+  ], side);
+}, true);
+export type { ChartPick };

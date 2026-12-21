@@ -30,6 +30,10 @@ import { SPACE_OBJECTS, spaceScreen } from "./sprites";
 import { world } from "../../engine/world";
 import { BROKEN } from "../machinery/machinery";
 import { pickWeight } from "../util";
+import { isFrontier } from "../frontier/mode";
+import { FACTIONS, POST_KINDS, type PostId } from "../frontier/factions";
+import { postAccess } from "../frontier/access";
+import * as FR from "../frontier/parts";
 
 export const SEED_SHIP = "seed_ship";
 export const SEED_GROUP = "seed_ship";
@@ -69,6 +73,9 @@ const POSTS: { id: string; title: string; access: number[] }[] = [
   { id: "quartermaster", title: "Quartermaster", access: [A.crew, A.stores] },
   { id: "settler", title: "Settler", access: [A.crew] },
 ];
+/** The frontier's posts (frontier/factions.ts), which the ship has in place of her own in a frontier round */
+const FRONTIER_POSTS: typeof POSTS = POST_KINDS.map((P) => ({ id: P.id, title: FACTIONS.settlers.titles[P.id], access: postAccess("settlers", P.id) }));
+const shipPosts = () => (isFrontier() ? FRONTIER_POSTS : POSTS);
 const postOf = (id: string) => POSTS.find((P) => P.id === id)!;
 
 // ================= who is aboard =================
@@ -311,7 +318,7 @@ export class ShipRegistry extends Computer implements UIHost {
     if (!C) return { html: `${dat}<i>No card. Use an identification card on the console.</i><br><br><span style='color:#888'>A card with Command access on the one using the console unlocks it.</span>` };
     dat += `<b>Card:</b> ${e(C.registeredName ?? "unregistered")} <span style='color:#888'>(${e(C.assignment ?? "no post")})</span> ${link("eject", "[Eject]")}<br><br>`;
     dat += "<b>Post</b><br>";
-    dat += POSTS.map((P) => link("post", C.assignment === P.title ? `<b>${e(P.title)}</b>` : e(P.title), { post: P.id })).join(" &middot; ");
+    dat += shipPosts().map((P) => link("post", C.assignment === P.title ? `<b>${e(P.title)}</b>` : e(P.title), { post: P.id })).join(" &middot; ");
     dat += `<br>${link("post", "Strike from the manifest", { post: "" })}<br><br><b>Access</b><br>`;
     for (const [n, label] of ACCESS_LABELS) dat += `${link("access", C.access.includes(n) ? `<span style='color:#60ff80'>&#9632; ${label}</span>` : `&#9633; ${label}`, { access: n })}<br>`;
     return { html: dat };
@@ -335,7 +342,7 @@ export class ShipRegistry extends Computer implements UIHost {
     const own = ACCESS_LABELS.map(([n]) => n);
     switch (action) {
       case "post": {
-        const P = POSTS.find((X) => X.id === params.post);
+        const P = shipPosts().find((X) => X.id === params.post);
         C.access = [...C.access.filter((n) => !own.includes(n as never)), ...(P?.access ?? [])];
         C.assignment = P?.title ?? "Unassigned";
         C.updateLabel();
@@ -383,6 +390,8 @@ const DECKS = {
 
 // ---- what she is furnished with: sprites of their own, tools/scripts/art/make_space_seedship_icons.py ----
 const SEED_ICONS = "icons/vm/space/seedship";
+/** Drawn for the frontier: tools/scripts/art/make_frontier_settlers_icons.py */
+const FRONTIER_ICONS = "icons/vm/space/fr_settlers";
 /** The Colonies' seal, three tiles by three, let into the deck: one decal a tile */
 const SEAL = "/obj/effect/turf_decal/dandelion_seal";
 defineType(SEAL, "/obj/effect/turf_decal", { icon: SEED_ICONS, iconState: "seal_4" });
@@ -414,6 +423,26 @@ const door = (type: string, name: string, ...access: number[]): Obj[] => [o(type
 /** A locker that answers to the ship's access, in the colours of its department */
 const locker = (name: string, access: number, look: string, ...objs: Obj[]): Obj[] => [o("/obj/structure/closet/secure_closet", { name, reqAccess: [access], iconState: look }), ...objs];
 
+const SPECIMENS = "/obj/structure/closet/specimen_cabinet";
+defineType(SPECIMENS, "/obj/structure/closet", { name: "specimen cabinet", desc: "Glass-fronted drawers, labelled in three hands. Most of them are empty, and somebody means to do something about that.", icon: FRONTIER_ICONS, iconState: "specimen_cabinet", iconDoor: "specimen_cabinet", anchored: true });
+const CHARTER_SIGN = "/obj/structure/sign/colonies_charter";
+defineType(CHARTER_SIGN, "/obj/structure/sign", { name: "the Colonies' charter", desc: "Framed. A page of small print, twenty signatures under it in twenty hands, and room at the bottom for more.", icon: FRONTIER_ICONS, iconState: "charter_frame" });
+
+// ---- what is written aboard her in a frontier round ----
+const TI = FACTIONS.settlers.titles;
+const ARRIVAL = "<center><b>FCV DANDELION</b><br>AUTOMATED ARRIVAL REPORT</center><br>Voyage complete. Destination: <b>the Lantern Reach</b>.<br><br>All sleepers viable. Pods opened. Hull sound. Reactor nominal. Gene bank at temperature.<br><br><b>The charts said:</b> eight worlds round an old orange star, unclaimed.<br><b>The long glass says:</b> eight worlds, a port the size of a town by the star, and three other flags.<br><br>The port calls itself <b>Candlewick</b> and will dock anybody. Our tender <i>Burdock</i>, sent ahead under her own power, is on a berth there with the rent paid.<br><br>Every world has steel markers standing on it that nobody here put up. The other flags count a world by them. So must we.<br><br>The Colonies' instruction stands: <i>settle, and endure</i>.";
+const WATCH = "Watch the plasma gauge. Then watch it again.<br>Anything that hails us gets an answer: who we are, and that we were asleep when this started.<br>Anything that <b>doesn't</b> hail us gets the shields.<br><br>The horn for the gun bays is the intercom. Say which side.";
+const RECKONING = "<b>Where we are.</b> In the Lantern Reach, a long burn out from the star.<br><br><b>The worlds, as the long glass sees them.</b><br>A green one: water, weather, things growing. <i>The one the Colonies sent us for.</i><br>A white one: ice, forest, a breathable cold.<br>A violet one: the air is plasma. Nothing of ours lives there, but the ship drinks plasma.<br>A golden one: sand, and something large under it.<br>And four more the charts didn't have at all.<br><br><b>Rules of the road.</b> Coasting is free. Lifting off a world costs three times what leaving a dock does. She is broad: put her on a pad, or on ground you have looked at first.";
+const SIGNALS = "<b>The company:</b> talks on every band at once, mostly to itself.<br><b>The Empire:</b> drums, then coordinates.<br><b>The Syndicate:</b> nothing. We can see their ship. They still say nothing.<br><b>Candlewick:</b> prices.<br><b>Someone else:</b> between the worlds, no transponder, asking after our cargo in a friendly way. Told them it was dandelions.<br><br>The open channel is open: everyone in the Reach hears it. What is ours goes on the Colonies' channel.";
+const CHARTER = `<center><b>THE FREE COLONIES</b><br><i>to those who wake</i></center><br>You were chosen from every people the Colonies hold, because a colony of one kind fails the first time the weather is wrong for that kind.<br><br><b>The ${TI.captain}</b> chooses the ground, and answers for it.<br><b>The ${TI.mate}</b> keeps the watches, the registry and the peace.<br><b>The ${TI.helm}</b> gets us there; <b>the ${TI.gunner}</b> sees that we arrive.<br><b>The ${TI.chief}</b> and engineers keep the ship alive, and build what she leaves behind.<br><b>The doctors</b> keep us all at that.<br><b>The naturalists</b> write down what is there before we tread on it.<br><b>The deputies</b> go first down the ramp.<br><b>The ${TI.quartermaster}</b> keeps the hold, and gives out of it.<br><b>The settlers</b> are the colony.<br><br>Plant the flag. Raise walls. Put seed in the ground before you do anything clever.`;
+const manifest = () => `<center><b>FCV DANDELION: MANIFEST</b></center><br>${POST_KINDS.map((P) => `<b>${TI[P.id]}</b>${P.slots > 1 ? `, ${P.slots} of them` : P.slots < 0 ? ", as many as wake" : ""}`).join("<br>")}<br><br><b>The registry.</b> Use a card on the console, pick the post, and the card opens that post's doors: Crew, Command, Security, Sick Bay, Engineering, Stores. Blank cards are in the locker in Records. The Burdock's doors take the same cards. Nobody else's do.<br><br><b>The desk.</b> The counter in the wall opens onto the muster hall. Hand cards across it; do not let the hall into the office.`;
+const WAKING = `<b>First:</b> the doctors, to see to the rest.<br><b>Then:</b> the ${TI.chief}, to see to the ship.<br><b>Then:</b> the captain and myself.<br><b>Then:</b> the pilot, the marshal and deputies, the engineers, the naturalists, the storekeeper.<br><b>Last:</b> the settlers, when there is somewhere to put them.<br><br><i>The ship woke us all at once. I have stopped arguing with it.</i>`;
+const LAW = "<b>One.</b> Nobody is left outside.<br><b>Two.</b> The hold belongs to the colony. Taking from it without the storekeeper's word is theft from all of us.<br><b>Three.</b> The armoury opens on the captain's word or the marshal's, and for the colony's defence only.<br><b>Four.</b> The guns are the marshal's too. We load them. We do not fire first at anyone who has answered a hail.<br><b>Five.</b> We needed a boarding bay more than we needed a cell. Whoever has earned the cell can sit on the bench and think about that.";
+const LOADER = "<b>The loader</b> lifts a tonne and digs through rock. She is the only one we have. The shutters open onto the hold: drive her through, do not carry her equipment. Charge her on the pad before she goes out, not after she stops.<br><br><b>Aunt Prudence</b> was going to cut the town's first quarry. Now she takes shields off people. She wants no shells, only power, so ask Engineering for some before you ask her for anything.<br><br>Do not stand between her and the hull. There is a mark on the deck. That is why there is a mark on the deck.";
+const LEDGER = "<b>What the Dandelion carries.</b><br><br><b>North wall, port:</b> building stock, power kits, fittings, the seed vault, rations, the field hospital, prospecting gear, survey and signals.<br><b>North wall, starboard:</b> suits and air, shelter, the schoolroom, the orchard, the instruments.<br><b>Deck bays:</b> the same again, so that losing one bay loses nothing outright. Two rovers. Fuel and water.<br><b>The pen:</b> one cow, two hens. They slept the voyage as we did and woke in a better temper.<br><br><b>The pad.</b> Orders land on it and goods sell off it. Keep it clear, or the next crate comes down on the last one.<br><b>The guns.</b> Eight shells to a rack, two racks a side. They are not stock. Do not sell them.<br><br>Everything goes out against a signature. <i>It all belongs to the colony, which is why one person holds the pen.</i>";
+const STANDING = "<b>The reactor.</b> One, in the hall aft, feeding two cell banks, feeding a trunk under the spine with a breaker on every deck. That runs the lights. What is left over is shared from the engineering station between the engines, the shields, the guns and the sensors, and there is never enough for all four. <b>Ask what the bridge is about to do before you decide.</b><br><br><b>In the same hall:</b> the shield generator to starboard of it, the works of the sensor dish to port. If any of the three is hit, that is where you run.<br><br><b>The air.</b> Two tanks on the plant, and in reserve two canisters of air, one of oxygen, one of nitrogen, a scrubber and a pump. Shut a deck's fire doors before you patch it.<br><br><b>The thrusters.</b> Ten, in two banks of five, each with its own engine room and fuel port. Two moles a thruster for a second of thrust or for setting down, four to leave a dock, twelve to lift off a world. A reserve canister stands on each port, not yet wrenched on: wrench them on before you need them.<br><br><b>Outposts.</b> Everything a building wants is in the hold. The blueprints are in my bag.";
+const NATURALIST = "Three scanners. Take one, bring it back.<br><br>They tick faster near anything nobody has logged. Stand within two paces of the thing and use the scanner on it. <b>The first to log it is the one who found it</b>, and there are three other ships' worth of people who know that.<br><br>So far:<br>- something under the sand (do not go and look)<br>- lichens, eleven kinds<br>- pillars, one a world, which are not natural and are therefore not my department, except that they are the most interesting thing I have ever seen<br><br>Press flowers flat. Label the drawer.";
+
 const COLS = 39;
 const ROWS = 36;
 /** A layer that is blank but for these rows, the first of them at `top` */
@@ -442,7 +471,15 @@ class Lines {
   }
 }
 
+/**
+ * In a frontier round (docs/2026-12-21-frontier.md) she is a flagship rather than an arrival: the crew wake in pods
+ * already open, the bridge has sensors, tactical and the chart of the Reach, a reactor stands where the isotope cells
+ * did, the hold has a cargo pad and a gun in each quarter, the workshop a beam projector, and what was the cell is
+ * the boarding bay. `fr` picks between the two
+ */
 function seedShip(): MapJson {
+  const F = isFrontier();
+  const fr = <A, B>(frontier: A, station: B) => (F ? frontier : station);
   const D = Draft.ship(NAME, [
     "...............#GGGGGGG#...............",
     ".............#GbbbpppbbbG#.............",
@@ -462,18 +499,18 @@ function seedShip(): MapJson {
     ".#################CCC#################.",
     ".#mmmmmmmmmWnnnnn%ccc%sssssss%aaa%jjj#.",
     ".Gmmmmmmmmm8nnnnnDcXcJsssssssKaaa%jjj#.",
-    ".#mmmmmmmmmWnnnnn%ccc%sssssss%%%%WjjjG.",
+    fr(".#mmmmmmmmmWnnnnn%ccc%sssssss%%%%Wjjj#.", ".#mmmmmmmmmWnnnnn%ccc%sssssss%%%%WjjjG."),
     ".#mmmmmmmmmWnnnnn%ccc%sssssssssssLjjj#.",
     "##################CCC##################",
     "GggggggWoookkkkkk%ccc%wwwwwwwwwwvvvvvv#",
     "Ggggggg!oookkkkkk9ccc0wwwwwwwwwwvvvvvv#",
-    "GggggggWoookkkkkk%ccc%wwwwwwwwwwvvvvvvG",
+    fr("GggggggWoookkkkkk%ccc%wwwwwwwwwwvvvvvv#", "GggggggWoookkkkkk%ccc%wwwwwwwwwwvvvvvvG"),
     "#ggggggWoookkkkkk%ccc%wwwwwwwwwwvvvvvv#",
     "##################CCC#############SS###",
     "###hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh###",
     "<lIhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOl>",
     "###hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh###",
-    "###hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh###",
+    fr("#uuhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhuu#".replaceAll("u", "$"), "###hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh###"),
     "###################N###################",
     "#eeeeee%ttttttttt%fff%rrrrrrrrr%eeeeee#",
     "#eeeeee{tttttttttAfffRrrrrrrrrr}eeeeee#",
@@ -539,7 +576,7 @@ function seedShip(): MapJson {
     j: floor(STEEL, K.security),
     J: floor(DARK, K.security, door("/obj/machinery/door/airlock/security/glass", "Marshal's Office", A.security)),
     K: floor(DARK, K.security, door("/obj/machinery/door/airlock/highsecurity", "Armoury", A.security, A.command)),
-    L: floor(STEEL, K.security, door("/obj/machinery/door/airlock/security/glass", "Cell", A.security)),
+    L: floor(STEEL, K.security, door("/obj/machinery/door/airlock/security/glass", fr("Boarding Bay", "Cell"), A.security)),
     // The mess: garden, galley and tables
     g: floor("/turf/open/floor/grass", K.mess),
     o: floor("/turf/open/floor/plasteel/cafeteria", K.mess),
@@ -554,6 +591,8 @@ function seedShip(): MapJson {
     // The hold and its two locks
     h: floor(STEEL, K.hold),
     l: floor(PLATING, K.hold),
+    // The gun bays let into her quarters
+    $: floor(PLATING, K.hold),
     "<": floor(PLATING, K.hold, o("/obj/machinery/door/airlock/external", { name: "port lock", reqAccess: [A.crew] }), cycle(EAST)),
     I: floor(PLATING, K.hold, o("/obj/machinery/door/airlock/external", { name: "port inner hatch", reqAccess: [A.crew] }), cycle(WEST)),
     O: floor(PLATING, K.hold, o("/obj/machinery/door/airlock/external", { name: "starboard inner hatch", reqAccess: [A.crew] }), cycle(EAST)),
@@ -593,14 +632,17 @@ function seedShip(): MapJson {
       C: console("crew", "sleeper monitor"),
       r: [glass, at("/obj/item/radio", -6, 4, { name: "bridge radio" }), at("/obj/item/gps", 6, 2), at("/obj/item/megaphone", 0, -6)],
       A: console("station_alert", "ship's alarms"),
+      7: o(FR.SENSORS, { dir: SOUTH }),
+      8: o(FR.TACTICAL, { dir: SOUTH }),
+      6: FR.WAR_TABLE,
       n: [
         glass,
-        paper("arrival report", `<center><b>FCV DANDELION</b><br>AUTOMATED ARRIVAL REPORT</center><br>Voyage complete. Destination: <b>${seedShipDestination.name}</b>.<br><br>All twenty sleepers viable. Hull sound. Reactor nominal. Air plant nominal. Gene bank at temperature.<br><b>Plasma at one tenth.</b> Braking used the rest. A landing costs little and a launch from a world costs a great deal: put her down where you mean to stay.<br><br>Unexpected: a station of the Nanotrasen company holds the middle of this sector, and other ships are abroad. None of this was here when the charts were drawn.<br><br>The Colonies' instruction stands: <i>settle, and endure</i>.`),
+        F ? paper("arrival report", ARRIVAL) : paper("arrival report", `<center><b>FCV DANDELION</b><br>AUTOMATED ARRIVAL REPORT</center><br>Voyage complete. Destination: <b>${seedShipDestination.name}</b>.<br><br>All twenty sleepers viable. Hull sound. Reactor nominal. Air plant nominal. Gene bank at temperature.<br><b>Plasma at one tenth.</b> Braking used the rest. A landing costs little and a launch from a world costs a great deal: put her down where you mean to stay.<br><br>Unexpected: a station of the Nanotrasen company holds the middle of this sector, and other ships are abroad. None of this was here when the charts were drawn.<br><br>The Colonies' instruction stands: <i>settle, and endure</i>.`),
         at("/obj/item/twohanded/binoculars", 6, -4),
       ],
       T: [
         glass,
-        paper("charter of the Dandelion", "<center><b>THE FREE COLONIES</b><br><i>to those who wake</i></center><br>You were chosen from every people the Colonies hold, because a colony of one kind fails the first time the weather is wrong for that kind.<br><br><b>The captain</b> flies the ship and chooses the ground.<br><b>The executive captain</b> keeps the manifest, the registry and the peace between departments.<br><b>The marshal</b> and deputies keep the law, which is short: nobody is left outside.<br><b>The chief engineer</b> and engineers keep the ship alive, and then take her apart to build the town.<br><b>The doctors</b> keep the twenty at twenty.<br><b>The quartermaster</b> keeps the hold, and gives out of it.<br><b>The settlers</b> are the colony. Everyone else is there to keep them alive long enough to become one.<br><br>Plant the flag. Raise walls. Put seed in the ground before you do anything clever."),
+        F ? paper("charter of the Dandelion", CHARTER) : paper("charter of the Dandelion", "<center><b>THE FREE COLONIES</b><br><i>to those who wake</i></center><br>You were chosen from every people the Colonies hold, because a colony of one kind fails the first time the weather is wrong for that kind.<br><br><b>The captain</b> flies the ship and chooses the ground.<br><b>The executive captain</b> keeps the manifest, the registry and the peace between departments.<br><b>The marshal</b> and deputies keep the law, which is short: nobody is left outside.<br><b>The chief engineer</b> and engineers keep the ship alive, and then take her apart to build the town.<br><b>The doctors</b> keep the twenty at twenty.<br><b>The quartermaster</b> keeps the hold, and gives out of it.<br><b>The settlers</b> are the colony. Everyone else is there to keep them alive long enough to become one.<br><br>Plant the flag. Raise walls. Put seed in the ground before you do anything clever."),
         at("/obj/item/flashlight/lamp", -8, 6),
       ],
       a: console("atmos_alert", "air plant alarms"),
@@ -609,22 +651,22 @@ function seedShip(): MapJson {
       "<": seat(NORTH, "port watch seat"),
       ">": seat(NORTH, "starboard watch seat"),
       y: plant,
-      j: [glass, at("/obj/item/reagent_containers/food/drinks/mug/coco", -4, 4), at("/obj/item/clipboard", 6, -2), paper("port watch, standing orders", "Watch the plasma gauge. Then watch it again.<br>Anything that hails us gets the captain, not an answer.<br>If the company's station sends a ship, <b>do not run</b>: we cannot afford the burn, and they will know it.")],
+      j: [glass, at("/obj/item/reagent_containers/food/drinks/mug/coco", -4, 4), at("/obj/item/clipboard", 6, -2), F ? paper("port watch, standing orders", WATCH) : paper("port watch, standing orders", "Watch the plasma gauge. Then watch it again.<br>Anything that hails us gets the captain, not an answer.<br>If the company's station sends a ship, <b>do not run</b>: we cannot afford the burn, and they will know it.")],
       J: [glass, at("/obj/item/reagent_containers/food/drinks/mug", 4, 4), at("/obj/item/camera", -6, 0), "/obj/item/camera_film"],
       h: HOLO_TABLE,
       o: seat(EAST, "astrogator's seat"),
       O: seat(WEST, "signaller's seat"),
-      w: [glass, paper("astrogator's reckoning", "<b>Where we are.</b> Where the Colonies' charts said there would be four quiet worlds round a small star, and nothing else.<br><br><b>What is here.</b> The four worlds, and in the middle of them a station that was not on any chart, with a burning moon beside it that it is busy digging up. Ships come and go from it all day.<br><br><b>The worlds, as the long glass sees them.</b><br>A green one: water, weather, things growing. <i>The one the Colonies sent us for.</i><br>A white one: ice, forest, a breathable cold.<br>A violet one: the air is plasma. Nothing of ours lives there, but the ship drinks plasma.<br>A golden one: sand, and something large under it.<br><br>The ship put herself in orbit over whichever was nearest when her fuel ran low. It may not be the one we would have chosen."), at("/obj/item/twohanded/binoculars", -6, 4), at("/obj/item/pen", 8, -4)],
+      w: [glass, F ? paper("pilot's reckoning", RECKONING) : paper("astrogator's reckoning", "<b>Where we are.</b> Where the Colonies' charts said there would be four quiet worlds round a small star, and nothing else.<br><br><b>What is here.</b> The four worlds, and in the middle of them a station that was not on any chart, with a burning moon beside it that it is busy digging up. Ships come and go from it all day.<br><br><b>The worlds, as the long glass sees them.</b><br>A green one: water, weather, things growing. <i>The one the Colonies sent us for.</i><br>A white one: ice, forest, a breathable cold.<br>A violet one: the air is plasma. Nothing of ours lives there, but the ship drinks plasma.<br>A golden one: sand, and something large under it.<br><br>The ship put herself in orbit over whichever was nearest when her fuel ran low. It may not be the one we would have chosen."), at("/obj/item/twohanded/binoculars", -6, 4), at("/obj/item/pen", 8, -4)],
       x: o("/obj/structure/chair/office/light", { dir: WEST }),
       z: o("/obj/structure/chair/office/light", { dir: EAST }),
-      W: [glass, at("/obj/item/radio", -6, 4, { name: "long-range set" }), at("/obj/item/taperecorder", 6, 2), paper("signals log", "<b>Hailed on waking:</b> nobody.<br><b>Heard:</b> a great deal. The station talks on every band at once, mostly to itself, in a Common that has drifted a long way from the one in our books.<br><br>They do not know what we are. Our transponder says FREE COLONIES VESSEL and they have never heard of the Free Colonies.<br><br>Recommend we say who we are before somebody guesses.")],
+      W: [glass, at("/obj/item/radio", -6, 4, { name: "long-range set" }), at("/obj/item/taperecorder", 6, 2), F ? paper("signals log", SIGNALS) : paper("signals log", "<b>Hailed on waking:</b> nobody.<br><b>Heard:</b> a great deal. The station talks on every band at once, mostly to itself, in a Common that has drifted a long way from the one in our books.<br><br>They do not know what we are. Our transponder says FREE COLONIES VESSEL and they have never heard of the Free Colonies.<br><br>Recommend we say who we are before somebody guesses.")],
       k: ["/obj/structure/closet/emcloset", "/obj/item/storage/toolbox/emergency", "/obj/item/tank/internals/emergency_oxygen", "/obj/item/tank/internals/emergency_oxygen"],
       f: "/obj/structure/closet/firecloset",
     },
     from(1,
-      "               CrAnHTagM               ",
+      fr("               Ar7nHT8gM               ", "               CrAnHTagM               "),
       "             y  j< c >J  y             ",
-      "           wx    o h O    zW           ",
+      fr("           wx    o 6 O    zW           ", "           wx    o h O    zW           "),
       "          k                 f          ",
     ),
     "the bridge",
@@ -659,9 +701,9 @@ function seedShip(): MapJson {
       z: o("/obj/structure/chair/office/light", { dir: WEST }),
       u: [
         glass, at("/obj/item/paper_bin", -8, 4), at("/obj/item/pen", -8, 4), at("/obj/item/stamp", 8, 6),
-        paper("ship's manifest", `<center><b>FCV DANDELION: MANIFEST</b></center><br>${POSTS.map((P) => `<b>${P.title}</b>`).join("<br>")}<br><br>One captain, one executive captain, one marshal, two deputies, one chief engineer, two engineers, two doctors, one quartermaster, nine settlers.<br><br><b>The registry.</b> Use a card on the console, pick the post, and the card opens that post's doors: Crew, Command, Security, Sick Bay, Engineering, Stores. Blank cards are in the locker in Records. The ship's cards mean nothing to the company's doors, and theirs mean nothing to ours.<br><br><b>The desk.</b> The counter in the wall opens onto the muster hall. Hand cards across it; do not let the hall into the office.`),
+        F ? paper("ship's manifest", manifest()) : paper("ship's manifest", `<center><b>FCV DANDELION: MANIFEST</b></center><br>${POSTS.map((P) => `<b>${P.title}</b>`).join("<br>")}<br><br>One captain, one executive captain, one marshal, two deputies, one chief engineer, two engineers, two doctors, one quartermaster, nine settlers.<br><br><b>The registry.</b> Use a card on the console, pick the post, and the card opens that post's doors: Crew, Command, Security, Sick Bay, Engineering, Stores. Blank cards are in the locker in Records. The ship's cards mean nothing to the company's doors, and theirs mean nothing to ours.<br><br><b>The desk.</b> The counter in the wall opens onto the muster hall. Hand cards across it; do not let the hall into the office.`),
       ],
-      U: [glass, at("/obj/item/flashlight/lamp", -6, 8), at("/obj/item/clipboard", 6, 0), at("/obj/item/hand_labeler", -4, -6), paper("the order of waking", "<b>First:</b> the doctors, to see to the rest.<br><b>Then:</b> the chief engineer, to see to the ship.<br><b>Then:</b> the captain and myself.<br><b>Then:</b> the marshal and deputies, the engineers, the quartermaster.<br><b>Last:</b> the settlers, when there is somewhere to put them.<br><br><i>The ship wakes us in whatever order it likes. I have stopped arguing with it.</i>")],
+      U: [glass, at("/obj/item/flashlight/lamp", -6, 8), at("/obj/item/clipboard", 6, 0), at("/obj/item/hand_labeler", -4, -6), F ? paper("the order of waking", WAKING) : paper("the order of waking", "<b>First:</b> the doctors, to see to the rest.<br><b>Then:</b> the chief engineer, to see to the ship.<br><b>Then:</b> the captain and myself.<br><b>Then:</b> the marshal and deputies, the engineers, the quartermaster.<br><b>Last:</b> the settlers, when there is somewhere to put them.<br><br><i>The ship wakes us in whatever order it likes. I have stopped arguing with it.</i>")],
       Y: o("/obj/structure/chair/office/light", { dir: NORTH }),
       l: locker("executive captain's locker", A.command, "hop", "/obj/item/gun/energy/e_gun/mini", "/obj/item/megaphone", "/obj/item/clothing/suit/armor/vest", "/obj/item/storage/box/survival", "/obj/item/gps"),
       j: "/obj/structure/filingcabinet/chestdrawer",
@@ -686,6 +728,7 @@ function seedShip(): MapJson {
   for (let i = 0; i < 9; i++) D.put(18 + (i % 3), 6 + Math.floor(i / 3), `${SEAL}/t${i}`);
 
   // ================= the cryo deck: twenty sleepers =================
+  const start = (post: PostId): Legend => ({ turf: CIRCUIT, objs: [OPEN_POD, o(FR.CREW_START, { post })] });
   const pod = (id?: string): Legend => ({ turf: CIRCUIT, objs: [o(id ? `${SPAWN}/${id}` : SPAWN, { budgetGroup: SEED_GROUP })] });
   const waking = (...extra: Obj[]): Obj[] => [o("/obj/structure/closet/wardrobe/mixed", { name: "waking locker" }), ...many("/obj/item/storage/box/survival", 2), ...many("/obj/item/clothing/suit/hooded/wintercoat", 2), "/obj/item/clothing/under/colony", "/obj/item/clothing/under/dress/colony", ...extra];
   D.lay(
@@ -707,8 +750,26 @@ function seedShip(): MapJson {
       t: [table, at("/obj/item/bedsheet/blue", -4, 4), at("/obj/item/bedsheet/blue", 2, 0), at("/obj/item/storage/firstaid/regular", 6, -6), "/obj/item/healthanalyzer"],
       r: ["/obj/structure/bed/roller", "/obj/item/bedsheet/medical"],
       G: SEED_BANK,
+      // The frontier's crew, each at the foot of their own pod
+      a: start("captain"),
+      b: start("mate"),
+      c: start("helm"),
+      d: start("gunner"),
+      e: start("chief"),
+      f: start("engineer"),
+      g: start("surgeon"),
+      h: start("surveyor"),
+      i: start("marine"),
+      j: start("quartermaster"),
+      k: start("hand"),
+      "+": FR.CREW_ARRIVAL,
     },
-    from(11,
+    F ? from(11,
+      "   pabpcdpef YYK       KYY iipijpkkp   ",
+      "           +               +           ",
+      "              +                        ",
+      "   pfgpghphZ Str       Zt pkkpkkpGGp   ",
+    ) : from(11,
       "   p12p34p45 YYK       KYY 99p99p9Gp   ",
       "                                       ",
       "                                       ",
@@ -754,7 +815,7 @@ function seedShip(): MapJson {
       "&": [table, "/obj/machinery/recharger", at("/obj/item/taperecorder", 8, -6)],
       "%": [table, at("/obj/item/storage/box/handcuffs", -6, 4), at("/obj/item/storage/box/zipties", 6, 4), at("/obj/item/twohanded/binoculars", 0, -6)],
       f: "/obj/structure/filingcabinet",
-      m: [wood, at("/obj/item/flashlight/lamp/green", -8, 8), at("/obj/item/pen", 6, 0), paper("the law aboard", "<b>One.</b> Nobody is left outside.<br><b>Two.</b> The hold belongs to the colony. Taking from it without the quartermaster's word is theft from all twenty.<br><b>Three.</b> The armoury opens on the captain's word or the marshal's, and for the colony's defence only.<br><b>Four.</b> A stranger is a guest until they are a threat. Decide which slowly.<br><b>Five.</b> The cell is for a night. A colony of twenty cannot afford a prisoner.")],
+      m: [wood, at("/obj/item/flashlight/lamp/green", -8, 8), at("/obj/item/pen", 6, 0), F ? paper("the law aboard", LAW) : paper("the law aboard", "<b>One.</b> Nobody is left outside.<br><b>Two.</b> The hold belongs to the colony. Taking from it without the quartermaster's word is theft from all twenty.<br><b>Three.</b> The armoury opens on the captain's word or the marshal's, and for the colony's defence only.<br><b>Four.</b> A stranger is a guest until they are a threat. Decide which slowly.<br><b>Five.</b> The cell is for a night. A colony of twenty cannot afford a prisoner.")],
       N: [wood, at("/obj/item/storage/fancy/donut_box", -2, 4), at("/obj/item/reagent_containers/food/drinks/coffee", 10, -2), at("/obj/item/clipboard", -6, -6)],
       C: o("/obj/structure/chair/office/light", { dir: NORTH, name: "marshal's chair" }),
       b: o("/obj/structure/chair", { dir: EAST, name: "bench" }),
@@ -763,15 +824,20 @@ function seedShip(): MapJson {
       A: [rack, at("/obj/item/gun/energy/e_gun", 0, 6), at("/obj/item/gun/energy/e_gun", 0, 0), at("/obj/item/gun/energy/laser", 0, -6)],
       a: [rack, at("/obj/item/gun/ballistic/shotgun/doublebarrel", 0, 4), at("/obj/item/storage/box/beanbag", -6, -4), at("/obj/item/storage/box/flashbangs", 6, -4)],
       k: [rack, at("/obj/item/shield/riot", -4, 2), at("/obj/item/shield/riot", 4, 2), "/obj/item/clothing/suit/space/hardsuit/security", paper("armoury tally", "2 energy guns. 1 laser. 1 shotgun, with beanbags: start with those.<br>2 shields. 1 hard suit.<br><br>Signed out to: <i>nobody, and I would like it to stay that way.</i>")],
+      // The boarding bay, where the cell would be: what goes across with the party, and the pod it goes in
+      "<": [rack, at("/obj/item/clothing/suit/space/hardsuit/security", 0, 4), at("/obj/item/clothing/suit/space/hardsuit/security", 0, -4), "/obj/item/tank/internals/oxygen", "/obj/item/tank/internals/oxygen"],
+      ",": [rack, at("/obj/item/crowbar/power", -4, 4), at("/obj/item/twohanded/fireaxe", 0, -2), at("/obj/item/restraints/handcuffs/cable/zipties", 6, 6), at("/obj/item/restraints/handcuffs/cable/zipties", 8, 2)],
+      ">": ["/obj/structure/closet/emcloset", ...many("/obj/item/clothing/mask/breath", 3)],
+      ";": o(FR.POD_TUBE, { dir: EAST }),
       // The cell
       J: ["/obj/structure/bed", "/obj/item/bedsheet/orange"],
       t: "/obj/structure/toilet",
       i: [o("/obj/structure/table", { name: "cell table" }), at("/obj/item/toy/cards/deck", -4, 2), at("/obj/item/reagent_containers/food/drinks/mug", 8, 4), "/obj/item/book/random"],
     },
     from(16,
-      "  qVIcBeB B MdHSv      $$&%fp Aak J t  ",
+      fr("  qVIcBeB B MdHSv      $$&%fp Aak <,>  ", "  qVIcBeB B MdHSv      $$&%fp Aak J t  "),
       "   U                                   ",
-      "     c                b mN  E       i  ",
+      fr("     c                b mN  E       ;  ", "     c                b mN  E       i  "),
       "  gF3cr Bhp LRT w       C              ",
     ),
     "sick bay and the marshal's office",
@@ -780,9 +846,9 @@ function seedShip(): MapJson {
   // ================= the mess and garden, and the workshop =================
   const messRows = from(21,
     " ,,,,(n ?*@oG:;x       AA]{}wcv PC| qS ",
-    " F           II                        ",
-    " f    b R =sT1tT        iBzi           ",
-    " )[aaWh d #suuuu      -- U  /OHmX   Q  ",
+    fr(" F           II                      6 ", " F           II                        "),
+    fr(" f 2  b R =sT1tT        iBzi           ", " f    b R =sT1tT        iBzi           "),
+    fr(" )[34Wh d #suuuu      -- U  /OHmX   Q  ", " )[aaWh d #suuuu      -- U  /OHmX   Q  "),
   );
   D.lay(
     {
@@ -795,6 +861,12 @@ function seedShip(): MapJson {
       a: ALGAE,
       W: "/obj/structure/reagent_dispensers/watertank",
       h: [wood, at("/obj/item/cultivator", -6, 4), at("/obj/item/shovel/spade", 4, 4), at("/obj/item/plant_analyzer", 8, -4), at("/obj/item/reagent_containers/glass/bucket", -6, -6), paper("gardener's almanac", "Four trays. They fed nobody on the voyage, because nobody was awake to eat. They are here so that somebody remembers how before it matters.<br><br><b>Wheat first.</b> Then potatoes. Then whatever you miss most.<br><br>The algae tanks are not food. People have tried.<br><br>The real seed is not here. It is in the gene bank on the cryo deck, and in the vault crates in the hold, and it does not come out until there is ground to put it in.")],
+      // The naturalist's corner, in a frontier round
+      2: o("/obj/structure/chair/office/light", { dir: SOUTH, name: "naturalist's stool" }),
+      3: [glass, at(FR.FIELD_SCANNER, -7, 6), at(FR.FIELD_SCANNER, 7, 6), at(FR.FIELD_SCANNER, 0, -2), paper("naturalist's notes", NATURALIST)],
+      4: [SPECIMENS, "/obj/item/camera", "/obj/item/camera_film", "/obj/item/storage/box/beakers"],
+      // The rock cutter that became a gun
+      6: o(`${FR.GUN}/laser`, { dir: EAST, name: "Aunt Prudence", desc: "A rock cutter from the town's quarry stores, bolted to the deck and pointed at a hole in the hull. It is a beam projector now. Somebody has painted a dandelion on the housing, and a name." }),
       F: "/obj/structure/flora/ausbushes/ywflowers",
       f: "/obj/structure/flora/ausbushes/ppflowers",
       b: "/obj/structure/flora/ausbushes/fernybush",
@@ -842,7 +914,7 @@ function seedShip(): MapJson {
       "|": { turf: "/turf/open/floor/mech_bay_recharge_floor", objs: ["/obj/mecha/working/ripley"] },
       q: [rack, at("/obj/item/mecha_parts/mecha_equipment/drill", -4, 4), at("/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp", 4, -2)],
       S: "/obj/machinery/suit_storage_unit/standard_unit",
-      Q: [rack, at("/obj/item/storage/toolbox/mechanical", 0, 4), at("/obj/item/stock_parts/cell/high", -6, -4), at("/obj/item/stock_parts/cell/high", 6, -4), paper("the loader", "She lifts a tonne and digs through rock. She is the only one we have.<br><br>The shutters in the deck-side wall open onto the hold: drive her through, do not carry her equipment.<br>Charge her on the pad before she goes out, not after she stops.")],
+      Q: [rack, at("/obj/item/storage/toolbox/mechanical", 0, 4), at("/obj/item/stock_parts/cell/high", -6, -4), at("/obj/item/stock_parts/cell/high", 6, -4), F ? paper("the loader, and Aunt Prudence", LOADER) : paper("the loader", "She lifts a tonne and digs through rock. She is the only one we have.<br><br>The shutters in the deck-side wall open onto the hold: drive her through, do not carry her equipment.<br>Charge her on the pad before she goes out, not after she stops.")],
     },
     messRows,
     "the mess and the workshop",
@@ -850,7 +922,12 @@ function seedShip(): MapJson {
 
   // ================= the hold: everything a colony starts with =================
   const bay = (type: string, name: string, ...objs: Obj[]): Obj[] => [o(type, { name }), ...objs];
-  const holdRows = from(26,
+  const holdRows = F ? from(26,
+    "   Eaabb cde fgh          kls tu       ",
+    "                                       ",
+    "   12 J    a de mm        bc C z  32   ",
+    " 4    qTyn c fg xw  RO    de W  H    5 ",
+  ) : from(26,
     "   Eaabb cde fgh      kls bci tu       ",
     "                                       ",
     "   J     aa de mm     hk bc fg  C z    ",
@@ -876,10 +953,19 @@ function seedShip(): MapJson {
       u: bay("/obj/structure/closet/crate/wooden", "instruments", "/obj/item/instrument/guitar", "/obj/item/instrument/violin", "/obj/item/instrument/harmonica", ...many("/obj/item/candle", 6), "/obj/item/storage/box/matches"),
       x: "/obj/structure/reagent_dispensers/fueltank",
       w: "/obj/structure/reagent_dispensers/watertank",
+      // The gun bays: a cannon in each quarter, its shells on the rack inside the coaming
+      1: `${FR.SHELL_RACK}/slug`,
+      2: `${FR.SHELL_RACK}/breacher`,
+      3: `${FR.SHELL_RACK}/ion`,
+      4: o(`${FR.GUN}/cannon`, { dir: WEST, name: "port cannon" }),
+      5: o(`${FR.GUN}/cannon`, { dir: EAST, name: "starboard cannon" }),
+      // The trading corner
+      R: o(FR.REQUISITIONS, { dir: NORTH }),
+      O: o(FR.CONTRACTS, { dir: NORTH }),
       // The quartermaster's cage
       J: "/obj/structure/filingcabinet/chestdrawer",
       q: locker("quartermaster's locker", A.stores, "qm", "/obj/item/clipboard", "/obj/item/hand_labeler", "/obj/item/storage/belt/utility/full", "/obj/item/flashlight/seclite", "/obj/item/gps", "/obj/item/radio", "/obj/item/megaphone"),
-      T: [table, at("/obj/item/paper_bin", -6, 4), at("/obj/item/pen", -6, 4), at("/obj/item/stamp", 8, 2), paper("hold ledger", "<b>What the Dandelion carries, by bay.</b><br><br><b>North wall, port:</b> building stock, power kits, fittings, the seed vault, rations, the field hospital, prospecting gear, survey and signals.<br><b>North wall, starboard:</b> suits and air, shelter, the schoolroom, a power kit, fittings, the orchard, the instruments.<br><b>Deck bays:</b> the same again, so that losing one bay loses nothing outright. Two rovers. Fuel and water.<br><b>The pen:</b> one cow, two hens. They slept the voyage as we did and woke in a better temper.<br><br>Everything goes out against a signature. <i>It all belongs to the colony, which is why one person holds the pen.</i>")],
+      T: [table, at("/obj/item/paper_bin", -6, 4), at("/obj/item/pen", -6, 4), at("/obj/item/stamp", 8, 2), F ? paper("hold ledger", LEDGER) : paper("hold ledger", "<b>What the Dandelion carries, by bay.</b><br><br><b>North wall, port:</b> building stock, power kits, fittings, the seed vault, rations, the field hospital, prospecting gear, survey and signals.<br><b>North wall, starboard:</b> suits and air, shelter, the schoolroom, a power kit, fittings, the orchard, the instruments.<br><b>Deck bays:</b> the same again, so that losing one bay loses nothing outright. Two rovers. Fuel and water.<br><b>The pen:</b> one cow, two hens. They slept the voyage as we did and woke in a better temper.<br><br>Everything goes out against a signature. <i>It all belongs to the colony, which is why one person holds the pen.</i>")],
       y: o("/obj/structure/chair/office/light", { dir: NORTH }),
       n: [table, at("/obj/item/hand_labeler", -4, 4), at("/obj/item/clipboard", 6, 0), "/obj/item/storage/box/lights/mixed"],
       // The pen
@@ -891,15 +977,20 @@ function seedShip(): MapJson {
     holdRows,
     "the hold",
   );
-  D.lay({ P: { turf: "/turf/open/floor/grass" } }, from(28, "                               PPPPP   ", "                               PPPPP   "));
+  const pen = fr("                             PPPP      ", "                               PPPPP   ");
+  D.lay({ P: { turf: "/turf/open/floor/grass" } }, from(28, pen, pen));
+  if (F) for (let r = 27; r <= 29; r++) for (let c = 22; c <= 24; c++) D.put(c, r, FR.CARGO_PAD);
   // The cage and the pen are fenced with glass, each with a gate in its north side
   const pane = (dir: number) => o("/obj/structure/window/reinforced", { dir });
-  for (const c of [3, 4, 6]) D.put(c, 28, pane(NORTH));
-  D.put(5, 28, o("/obj/machinery/door/window/brigdoor/northleft", { name: "Quartermaster's Cage", reqAccess: [A.stores] }));
-  for (const r of [28, 29]) D.put(6, r, pane(EAST));
-  for (const c of [31, 32, 34, 35]) D.put(c, 28, pane(NORTH));
-  D.put(33, 28, o("/obj/machinery/door/window/northleft", { name: "pen gate" }));
-  for (const r of [28, 29]) D.put(31, r, pane(WEST));
+  const cage = fr([6, 7, 9], [3, 4, 6]);
+  for (const c of cage) D.put(c, 28, pane(NORTH));
+  D.put(fr(8, 5), 28, o("/obj/machinery/door/window/brigdoor/northleft", { name: "Quartermaster's Cage", reqAccess: [A.stores] }));
+  for (const r of [28, 29]) D.put(fr(9, 6), r, pane(EAST));
+  for (const c of fr([29, 30, 32], [31, 32, 34, 35])) D.put(c, 28, pane(NORTH));
+  D.put(fr(31, 33), 28, o("/obj/machinery/door/window/northleft", { name: "pen gate" }));
+  for (const r of [28, 29]) D.put(fr(29, 31), r, pane(WEST));
+  // In a frontier round the guns are beyond them, so each is closed on that side too
+  if (F) for (const r of [28, 29]) D.put(6, r, pane(WEST)).put(32, r, pane(EAST));
 
   // ================= engineering: the engine rooms, the air plant, the control room, the reactor hall =================
   D.lay(
@@ -930,7 +1021,7 @@ function seedShip(): MapJson {
       N: [
         table,
         at("/obj/item/clipboard", -6, 2),
-        paper("chief engineer's standing notes", "<b>The reactor.</b> Four sealed isotope cells in the hall aft, feeding two cell banks, feeding a trunk under the spine with a breaker on every deck. They have run the ship for the whole voyage and will run her another: nothing aboard needs wiring. On the ground, a building wants its own power. There is a generator, solar panels and wall frames in the hold's power kits, and blueprints in my bag.<br><br><b>The air.</b> Two tanks on the plant, and in reserve two canisters of air, one of oxygen, one of nitrogen, a scrubber and a pump. Enough to fill the first building. After that we breathe what the world gives us, or we scrub it.<br><br><b>The thrusters.</b> Ten, in two banks of five, each bank with its own engine room and its own fuel port. They burn plasma out of the heaters: two moles a thruster for a second of thrust or for setting down, four to leave a dock, twelve to lift off a world, and there are ten of them. We arrive with six hundred moles, a tenth of what she holds. <b>That is a landing, one change of mind, and a little flying between.</b> A reserve canister stands on each port, not yet wrenched on: wrench them on before you need them. A tank or sheets of solid plasma feed her too. After that, we find plasma or she is a building."),
+        F ? paper("chief engineer's standing notes", STANDING) : paper("chief engineer's standing notes", "<b>The reactor.</b> Four sealed isotope cells in the hall aft, feeding two cell banks, feeding a trunk under the spine with a breaker on every deck. They have run the ship for the whole voyage and will run her another: nothing aboard needs wiring. On the ground, a building wants its own power. There is a generator, solar panels and wall frames in the hold's power kits, and blueprints in my bag.<br><br><b>The air.</b> Two tanks on the plant, and in reserve two canisters of air, one of oxygen, one of nitrogen, a scrubber and a pump. Enough to fill the first building. After that we breathe what the world gives us, or we scrub it.<br><br><b>The thrusters.</b> Ten, in two banks of five, each bank with its own engine room and its own fuel port. They burn plasma out of the heaters: two moles a thruster for a second of thrust or for setting down, four to leave a dock, twelve to lift off a world, and there are ten of them. We arrive with six hundred moles, a tenth of what she holds. <b>That is a landing, one change of mind, and a little flying between.</b> A reserve canister stands on each port, not yet wrenched on: wrench them on before you need them. A tank or sheets of solid plasma feed her too. After that, we find plasma or she is a building."),
       ],
       // The reactor hall
       M: console("monitor", "cell bank monitor"),
@@ -941,19 +1032,24 @@ function seedShip(): MapJson {
       g: [rack, at("/obj/item/clothing/suit/radiation", 0, 2), at("/obj/item/clothing/head/radiation", 0, 8), "/obj/item/clothing/glasses/meson", "/obj/item/clothing/gloves/color/yellow"],
       R: "/obj/structure/closet/radiation",
       e: "/obj/structure/closet/firecloset",
+      1: o(FR.REACTOR, { name: "the Dandelion's reactor", desc: "She was built round it. It has been lit since the day she left, and the frost on the cryo deck is the only thing aboard that is older than its last service." }),
+      2: FR.SHIELD_GENERATOR,
+      3: FR.SENSOR_ARRAY,
+      4: o(FR.ENGINEERING, { dir: NORTH }),
       z: bay("/obj/structure/closet/crate/radiation", "spent cell casings"),
     },
     from(31,
       " jxu F  Daaon sp  L L  MtS SgR   F uwj ",
       "                         T T           ",
-      " k  P                    C C      P  k ",
-      "           c hmW  AqN e  C C  z        ",
+      fr(" k  P                  3  1  2    P  k ", " k  P                    C C      P  k "),
+      fr("           c hmW  q4N e       z        ", "           c hmW  AqN e  C C  z        "),
     ),
     "engineering",
   );
   // The cells stand in a pit of live deck, between two columns of their coolant, with a lamp let into the floor before them
   D.lay({ P: { turf: "/turf/open/floor/circuit/green" } }, from(33, "                         PPP           ", "                         PPP           "));
-  D.put(24, 34, PYLON).put(28, 34, PYLON).put(26, 32, "/obj/machinery/light/floor");
+  if (F) D.put(26, 34, PYLON);
+  D.put(fr(25, 24), 34, PYLON).put(fr(27, 28), 34, PYLON).put(26, 32, "/obj/machinery/light/floor");
 
   // ================= what hangs on her walls =================
   const sign = (type: string, side?: number) => mount(type, "sign", undefined, side);
@@ -974,6 +1070,8 @@ function seedShip(): MapJson {
     Z: sign("/obj/structure/sign/warning/electricshock", side),
     S: sign("/obj/structure/sign/warning/securearea", side),
     T: sign("/obj/structure/sign/warning/fire", side),
+    H: sign(CHARTER_SIGN, side),
+    N: sign("/obj/structure/sign/departments/science", side),
     M: sign("/obj/structure/sign/departments/medbay/alt", side),
     Y: sign("/obj/structure/sign/departments/security", side),
     G: sign("/obj/structure/sign/departments/botany", side),
@@ -1005,7 +1103,7 @@ function seedShip(): MapJson {
     fittings(SOUTH),
     pick({
       4: "            KALF       PLI             ",
-      9: "       l    L   PQ   KI   L F  l       ",
+      9: fr("       l    L   PQ   HI   L F  l       ", "       l    L   PQ   KI   L F  l       "),
       14: "     L    L   I        K     L   L     ",
       19: "   L   X L    L        L I L   l   l   ",
       24: "    L    k   L F          L   X  1  L  ",
@@ -1017,14 +1115,14 @@ function seedShip(): MapJson {
   );
   // Along the spine, and where a room's only wall is to its side
   D.hang(fittings(WEST), new Lines().dot(18, 16, "M").dot(18, 18, "L").dot(18, 19, "A").dot(18, 21, "G").dot(18, 23, "L").dot(18, 24, "C").dot(1, 32, "l").dot(12, 18, "W").rows(), "the fittings on west walls");
-  D.hang(fittings(EAST), new Lines().dot(20, 21, "O").dot(20, 16, "Y").dot(20, 18, "L").dot(20, 19, "P").dot(20, 23, "L").dot(20, 24, "E").dot(37, 32, "l").dot(36, 17, "l").rows(), "the fittings on east walls");
+  D.hang(fittings(EAST), new Lines().dot(20, 21, "O").dot(20, 16, "Y").dot(20, 18, "L").dot(20, 19, "P").dot(20, 23, "L").dot(20, 24, "E").dot(37, 32, "l").dot(36, fr(16, 17), "l").rows(), "the fittings on east walls");
   D.put(18, 19, plant).put(20, 21, "/obj/structure/closet/emcloset").put(18, 24, "/obj/structure/closet/firecloset").put(20, 11, plant).put(18, 14, plant);
   // Lights let into the deck where the spine's walls are glass
   for (const r of [11, 14]) D.put(19, r, "/obj/machinery/light/floor");
 
   // ================= the marks on her decks =================
   const BOT = "/obj/effect/turf_decal/bot";
-  D.decal("abcdefghiklstuxw", holdRows, BOT);
+  D.decal("abcdefghiklstuxw", F ? holdRows.map((row) => row.replace(/[123456]/g, " ")) : holdRows, BOT);
   D.decal("aon", from(31, "         aaon                          "), BOT);
   D.decal("]w-O", messRows, BOT);
   D.stripes("s", from(21, "                                  s    "));
@@ -1036,7 +1134,14 @@ function seedShip(): MapJson {
   D.decal("|", from(22, "                                   |   ", "                                   |   "), "/obj/effect/turf_decal/stripes/line", { dir: EAST });
   D.decal("d", from(27, "   d                               d   "), "/obj/effect/turf_decal/delivery");
   D.decal("<", from(27, "      <     <   <                      "), "/obj/effect/turf_decal/arrows", { dir: WEST });
-  D.decal(">", from(27, "                      >   >     >      "), "/obj/effect/turf_decal/arrows", { dir: EAST });
+  D.decal(">", from(27, fr("                          >     >      ", "                      >   >     >      ")), "/obj/effect/turf_decal/arrows", { dir: EAST });
+  if (F) {
+    // The cargo pad's edge, the gun bays, and the boarding pod's deck
+    D.stripes("s", from(27, "                      sss              ", "                      sss              ", "                      sss              "));
+    D.stripes("s", from(29, " ss                                 ss "), "red");
+    D.stripes("s", from(17, "                                   ss  ", "                                   ss  "), "red");
+    D.stripes("s", from(21, "                                     s ", "                                     s ", "                                     s "), "red");
+  }
   // The apron in front of the sleepers, where a pod's lid comes down
   D.stripes("a", from(12, "    aaaaaaaa               aaaaaaa     ", "    aaaaaaa                aaaaa       "), "white");
 

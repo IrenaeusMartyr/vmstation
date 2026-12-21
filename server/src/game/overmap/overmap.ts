@@ -17,16 +17,17 @@ import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { DockStatus, LaunchStatus, ShuttleMode, TransitTurf, docks, transit, shuttleHooks, type DockingPort, type Shuttle } from "../shuttle/shuttle";
 import { log, LogCategory } from "../../log";
+import { isFrontier } from "../frontier/mode";
 import { BURN_FUEL, DOCK_FUEL, LAUNCH_FUEL, PLANET_LAUNCH, canFire, fire, fitEngines, fuelOf, thrusterSound, thrustersOf } from "./engines";
 
 /** The overmap's size in sectors */
-export const OVERMAP_SIZE = 15;
+export const OVERMAP_SIZE = isFrontier() ? 31 : 15;
 /** How long a docking approach takes once the ship has stopped over the sector */
 export const DOCKING_APPROACH = 30;
 /** Slower than this (sectors a second) and the ship counts as stopped */
 export const STOPPED_SPEED = 0.015;
 
-export type SectorKind = "station" | "planet" | "debris" | "void";
+export type SectorKind = "station" | "planet" | "debris" | "void" | "star" | "derelict";
 
 /** /obj/effect/overmap/visitable: a place on the overmap and the levels that are there */
 export interface Sector {
@@ -133,7 +134,7 @@ export function launchCost(S: OvermapShip) {
   return LAUNCH_FUEL * (sectorOfLevel(S.shuttle.z)?.kind === "planet" ? PLANET_LAUNCH : 1);
 }
 /** What the autopilot would burn, each thruster, to get to a sector and set down there */
-export function courseCost(S: OvermapShip, sector: Sector): number {
+export function courseCost(S: OvermapShip, sector: { x: number; y: number }): number {
   const thrust = thrustOf(S);
   if (!thrust) return Infinity;
   const from = inSpace(S) ? S : (sectorOfLevel(S.shuttle.z) ?? S);
@@ -149,7 +150,7 @@ export function maxSpeed(S: OvermapShip) {
   const engines = engineCount(S);
   if (!engines) return 0;
   const mass = Math.max(1, S.shuttle.tiles.length);
-  return Math.min(0.2, 0.04 + (0.06 * engines) / Math.sqrt(mass / 30));
+  return Math.min(0.2, 0.04 + (0.06 * engines) / Math.sqrt(mass / 30)) * overmapHooks.speed(S);
 }
 
 /** How much speed one burn adds */
@@ -200,7 +201,22 @@ export function makeShip(sh: Shuttle, opts: { stealth?: boolean; x?: number; y?:
 }
 
 /** What the helm module does to a new ship: its console becomes a helm */
+/** Somewhere an autopilot can steer for that isn't a sector: a point in space, or something that moves, which it falls in
+ *  with at `hold` sectors off */
+export interface Bound {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  vx?: number;
+  vy?: number;
+  hold?: number;
+}
+/** Where an autopilot's course goes */
+export const boundFor = (S: OvermapShip, id: string): Bound | null => sectors.get(id) ?? overmapHooks.bound(S, id);
 export const overmapHooks = {
+  /** A course to somewhere that isn't a sector (frontier/helm.ts) */
+  bound: (_S: OvermapShip, _id: string): Bound | null => null,
   fitHelm: (_S: OvermapShip) => {},
   /** The docks its consoles and helm list */
   destinations: (_sh: Shuttle): string[] => [],
@@ -208,6 +224,11 @@ export const overmapHooks = {
   setup: () => {},
   /** The helm speaks to those aboard, with a sound (helm.ts) */
   announce: (_S: OvermapShip, _message: string, _sound: string | null) => {},
+  /** How well its engines are doing, with 1 as they should: a frontier ship shares its reactor's power out */
+  speed: (_S: OvermapShip) => 1,
+  /** Whether a ship has a sector on its chart, and putting it there: a frontier faction keeps its own (frontier/charts.ts) */
+  charted: (_S: OvermapShip, s: Sector) => s.known,
+  chart: (_S: OvermapShip, s: Sector) => void (s.known = true),
   /** Once a second: the planets' weather (planet_life.ts) */
   tick: () => {},
 };
@@ -310,7 +331,7 @@ export function dock(S: OvermapShip, dockId: string, user: Mob | null = null): b
 
 /** The autopilot: to a sector, and onto a dock there if it's given one */
 export function setAutopilot(S: OvermapShip, sectorId: string, dockId: string | null = null, user: Mob | null = null): boolean {
-  const sector = sectors.get(sectorId);
+  const sector = boundFor(S, sectorId);
   if (!sector) return false;
   if (!engineCount(S)) return (S.status = "No working engines: a thruster needs an engine heater beside it."), false;
   if (!S.towed) {
@@ -370,8 +391,8 @@ function fly(S: OvermapShip) {
   if (S.y === 0 || S.y === OVERMAP_SIZE - 1) S.vy = 0;
   // Somewhere never charted is charted by going there
   const s = sectorAt(S.x, S.y);
-  if (s && !s.known && Math.hypot(S.x - s.x, S.y - s.y) < 0.5) {
-    s.known = true;
+  if (s && !overmapHooks.charted(S, s) && Math.hypot(S.x - s.x, S.y - s.y) < 0.5) {
+    overmapHooks.chart(S, s);
     S.status = `New sector charted: ${s.name}.`;
     overmapHooks.announce(S, `New sector charted: ${s.name}.`, "sound/machines/ping.ogg");
   }
@@ -380,24 +401,29 @@ function fly(S: OvermapShip) {
 
 /** The autopilot's steering: at its best speed towards the sector, slowing down to stop right over it */
 function steer(S: OvermapShip) {
-  const target = sectors.get(S.autopilot!.sector);
-  if (!target) return void (S.autopilot = null);
+  const target = boundFor(S, S.autopilot!.sector);
+  if (!target) {
+    S.autopilot = null;
+    return void (S.status = "Autopilot: lost it.");
+  }
   const dx = target.x - S.x;
   const dy = target.y - S.y;
-  const dist = Math.hypot(dx, dy);
+  const away = Math.hypot(dx, dy);
+  const dist = Math.max(0, away - (target.hold ?? 0));
   const max = S.towed ? TUG_SPEED : maxSpeed(S);
   const thrust = S.towed ? TUG_SPEED / 4 : thrustOf(S);
   if (!max) return void (S.autopilot = null);
-  if (dist < 0.05 && speedOf(S) <= thrust) {
+  if (!target.hold && dist < 0.05 && speedOf(S) <= thrust) {
     [S.x, S.y, S.vx, S.vy] = [target.x, target.y, 0, 0];
     const dockId = S.autopilot!.dock;
+    const place = sectors.get(S.autopilot!.sector);
     S.autopilot = null;
-    if (!dockId) S.status = `Arrived: ${target.name}.`;
+    if (!dockId || !place) S.status = `Arrived: ${target.name}.`;
     else if (!dock(S, dockId)) {
       // A tug doesn't give up: another dock there, or it waits for this one
-      const other = S.towed ? docksFor(S, target).find((D) => S.shuttle.canDock(String(D.mapId)) === DockStatus.CanDock) : null;
+      const other = S.towed ? docksFor(S, place).find((D) => S.shuttle.canDock(String(D.mapId)) === DockStatus.CanDock) : null;
       if (other && dock(S, String(other.mapId))) return;
-      if (S.towed) S.autopilot = { sector: target.id, dock: dockId };
+      if (S.towed) S.autopilot = { sector: place.id, dock: dockId };
       else overmapHooks.announce(S, S.status, "sound/machines/buzz-sigh.ogg");
     }
     return;
@@ -405,8 +431,10 @@ function steer(S: OvermapShip) {
   // The speed it can still stop from, given how far there is to go
   const want = Math.min(max, Math.sqrt(2 * thrust * dist), dist);
   // Right over it but still moving: stop where it is
-  const tvx = dist > 1e-6 ? (dx / dist) * want : 0;
-  const tvy = dist > 1e-6 ? (dy / dist) * want : 0;
+  let tvx = dist > 1e-6 ? (dx / away) * want + (target.vx ?? 0) : (target.vx ?? 0);
+  let tvy = dist > 1e-6 ? (dy / away) * want + (target.vy ?? 0) : (target.vy ?? 0);
+  const over = Math.hypot(tvx, tvy) / max;
+  if (over > 1) [tvx, tvy] = [tvx / over, tvy / over];
   let ax = tvx - S.vx;
   let ay = tvy - S.vy;
   let a = Math.hypot(ax, ay);

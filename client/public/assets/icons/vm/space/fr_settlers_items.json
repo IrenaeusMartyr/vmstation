@@ -1,0 +1,27 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 4,
+ "states": {
+  "colony_pilot": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "colony_naturalist": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "colony_storekeeper": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "colony_chief": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

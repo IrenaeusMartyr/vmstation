@@ -84,6 +84,12 @@ export function shipMarks(viewer: OvermapShip | null, x: number, y: number, rang
   return out;
 }
 
+/** What the frontier's helm shows and does instead (frontier/helm.ts) */
+export const helmHooks = {
+  data: null as null | ((S: OvermapShip) => object | null),
+  act: null as null | ((S: OvermapShip, helm: Helm, user: Mob, action: string, params: Record<string, unknown>) => boolean | null),
+};
+
 const ARROWS: [number, string][][] = [
   [[NORTHWEST, "&#8662;"], [NORTH, "&#8657;"], [NORTHEAST, "&#8663;"]],
   [[WEST, "&#8656;"], [0, "Brake"], [EAST, "&#8658;"]],
@@ -109,6 +115,10 @@ export class Helm extends ShuttleDocker implements UIHost {
   override initialize() {
     super.initialize();
     this.landingTurfs = [...LANDING_TURFS];
+    if (helmHooks.data) {
+      this.uiKind = "ship_helm";
+      this.uiSize = [900, 660];
+    }
   }
 
   ship(): OvermapShip | null {
@@ -138,6 +148,10 @@ export class Helm extends ShuttleDocker implements UIHost {
   uiData() {
     const S = this.ship();
     const sh = S?.shuttle;
+    if (S && helmHooks.data) {
+      const data = helmHooks.data(S);
+      if (data) return data;
+    }
     if (!S || !sh) return { html: "<center><b>Warning: Shuttle connection severed!</b></center>" };
     const here = currentSector(S);
     const flying = inSpace(S);
@@ -204,6 +218,11 @@ export class Helm extends ShuttleDocker implements UIHost {
     if (S.towed && action !== "designate") {
       key(false);
       S.status = "Under tow: the helm is locked until the tug lets go.";
+      return true;
+    }
+    const dealt = helmHooks.act?.(S, this, user, action, params);
+    if (dealt !== null && dealt !== undefined) {
+      key(dealt);
       return true;
     }
     switch (action) {

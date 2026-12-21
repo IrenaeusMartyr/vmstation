@@ -1,0 +1,236 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "seal_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_3": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_4": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_5": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_6": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_7": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_8": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_0": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_1": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_2": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_3": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_4": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_5": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_6": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_7": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_8": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_9": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_10": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_11": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_12": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_13": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_14": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "runner_15": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "telescope": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "spectrograph": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "core_rack": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "case_shell": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "case_leaf": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "case_crystal": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "case_tablet": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plinth": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "register": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    10.0,
+    10.0
+   ]
+  },
+  "banner": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plaque": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_file": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_smile": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_sign": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bunk": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sample_fridge": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    8.0
+   ]
+  }
+ }
+}

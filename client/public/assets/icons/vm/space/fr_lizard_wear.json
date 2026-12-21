@@ -1,0 +1,87 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "crew": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "captain": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "claw": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wind": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thunder": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "forge": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mender": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "star": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hoard": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talon": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cuirass": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apron": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "starcloak": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mantle": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "talon_helm": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sun_crest": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

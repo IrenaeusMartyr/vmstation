@@ -32,14 +32,17 @@ SSresearch.load();
 const { PLANETS, PLANET_SIZE } = await import("../../../server/src/game/overmap/planets");
 const { PlanetGrid } = await import("../../../server/src/game/overmap/planet_builder");
 const { SHIP_TEMPLATES } = await import("../../../server/src/game/overmap/ships");
-await import("../../../server/src/game/overmap/seedship");
+await import("../../../server/src/game/frontier/ships/index");
+const { FRONTIER_PLANETS } = await import("../../../server/src/game/frontier/worlds");
+const { buildCandlewick } = await import("../../../server/src/game/frontier/candlewick");
+SHIP_TEMPLATES.candlewick = buildCandlewick;
 const eng = await import("../../../server/src/game/overmap/engines");
 
 process.on("uncaughtException", (e) => {
   console.error(e);
   process.exit(1);
 });
-const P = PLANETS.find((p) => p.id === what);
+const P = [...PLANETS, ...FRONTIER_PLANETS].find((p) => p.id === what);
 seedRandom();
 let map;
 if (P) {

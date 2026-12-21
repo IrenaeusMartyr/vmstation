@@ -1,0 +1,110 @@
+// The field manual (docs/2026-12-21-frontier.md): how the Lantern Reach is played, for whoever has just woken up aboard.
+// Opened from the OOC tab, the welcome aboard and the muster board. Its figures are the server's (frontier/manual.ts).
+import { h } from "../../ui/dom";
+import { registerWindow } from "../windows";
+import { redraw, section } from "./parts";
+
+interface ManualData {
+  target: number;
+  minutes: number;
+  respawn: number;
+  crate: number;
+  post: { title: string; ship: string; brief: string; color: string } | null;
+  guns: { name: string; range: number; reload: number; takes: string[] }[];
+  pod: number;
+  truce: number;
+}
+type Page = (d: ManualData) => (string | [string, string][])[];
+const PAGES: [string, Page][] = [
+  ["First hour", (d) => [
+    `Four crews want this system. The first to ${d.target} influence takes it. If nobody has that much after ${d.minutes} minutes, whoever has the most does.`,
+    [
+      ["1. Wake up", "Find the bridge. Somebody takes the helm, somebody the sensors, somebody engineering. A crew of two can fly her; a crew of one can too, badly."],
+      ["2. Pick a world", "The nearest is on your chart already. Click it on the helm's chart and the autopilot does the rest. The sensors find others as you go, and a long scan finds them sooner."],
+      ["3. Survey it", "From orbit, at the sensors station. It pays, and it tells you what the air will do to you."],
+      ["4. Land", "The helm lists the landing pad, or picks bare ground with the designator. Send a party: flags, field scanner, guns, a doctor. Leave somebody aboard."],
+      ["5. Plant flags", "In the survey markers, and nowhere else. Every flag pays by the minute until somebody pulls it up."],
+      ["6. Go again", "Sell what you brought back, buy fuel, take a contract, and be at the next world before anybody notices you have left this one."],
+    ],
+  ]],
+  ["Markers and logs", (d) => [
+    "Influence comes from holding places and from being first to know about them.",
+    [
+      ["Survey markers", "A steel post, chest high, four or five to a world. Use a claim flag on an empty one. To take somebody else's, pull their flag out with an empty hand: it takes a while, and they are told where you are."],
+      ["What a marker pays", `One influence and some credits a minute. A crew that holds more than half of a world's markers gets half as much again from each. Every ${d.crate} minutes a marker that pays ore, plasma, food or samples puts a crate by: send for it at the requisitions console.`],
+      ["Keeping one", "Stand by it, or leave a sentry gun, or build round it. A marker nobody watches belongs to whoever walks up."],
+      ["Raids", "Snuffers land for flags as well, once the round is under way, and more often for the leader's. You are told where. Hold them off and it pays; leave the marker to them and the flag is gone in a minute or two."],
+      ["Field scanner", "Use it in your hand and it says which way the nearest unrecorded thing is. Within two paces it logs it. Point it at a living creature to log that too. The first crew to log a thing gets the influence; the rest get a little money."],
+    ],
+  ]],
+  ["Flying", () => [
+    "A ship under way keeps going until somebody stops her.",
+    [
+      ["Plasma", "Every burn costs some, landing costs more, and lifting off a world costs three times what leaving a dock does. The helm shows what each course will take. Fill the fuel ports with plasma sheets, a tank, or a canister wrenched on."],
+      ["Courses", "Click anywhere on the helm's chart: a world, empty space, or a ship to fall in with her."],
+      ["Signals", "Violet rings on the chart are something nobody has a name for. Come right up beside one, and the sensors station will say what it is and what might be done about it. Whatever you choose is done."],
+      ["Landing", "Stop over the place, then choose a dock or use the landing designator. Everyone who should be aboard had better be."],
+      ["The Gravel", "A belt of rock with gaps in it. At more than half speed it comes in through the wall."],
+      ["Nebulae", "They halve your sensors and hide you from everybody else's."],
+      ["Ion storms", "They wander, bleed shields and short machines. Go round."],
+      ["The Lantern", "Pretty. Hot."],
+      ["Your cutter", "She waits in her berth at Candlewick. The helm can call her, and anybody can fly her. Two ships can hold two worlds."],
+    ],
+  ]],
+  ["Power and repairs", () => [
+    "The reactor makes so much and no more. The engineering station shares it out.",
+    [
+      ["Engines", "Speed, and how hard she turns."],
+      ["Shields", "How much they hold and how fast they come back. They have to be raised at tactical first."],
+      ["Guns", "How soon each is ready again. With none, none of them fire."],
+      ["Sensors", "How far you see, and how well the guns aim."],
+      ["Wrecked machines", "Five lengths of cable, then a welder. Nothing aboard is ever past mending."],
+      ["The frame", "Feed metal or plasteel into the engineering station. A crippled ship limps, and has no guns, until her frame is back over a third."],
+      ["Holes", "Mend them where they are: metal, a welder, and air from the stores. Shut the doors first."],
+    ],
+  ]],
+  ["Fighting", (d) => [
+    "It is never the quickest way to win. Sometimes it is the way to stop somebody else.",
+    [
+      ...d.guns.map((g): [string, string] => [g.name, `Reaches ${g.range} sectors, ready again in about ${g.reload} seconds. ${g.takes.length ? `Loaded by hand with ${g.takes.join(", ")}.` : "Needs power and nothing else."}`]),
+      ["Aiming", "Pick the target at the tactical station. Slower, nearer and out in the open all make her easier to hit, and you too."],
+      ["Shells", "Slugs break hulls, breaching shells open rooms to space, ion shells strip shields. They are in the racks on the gun deck."],
+      ["Boarding pods", `Climb in, and tactical sends you: into a ship within ${d.pod} sectors whose shields are down or nearly, or down onto the world below. It goes one way.`],
+      ["Running silent", "Others see you from less than half as far. No shields, no guns, half speed."],
+      ["The Snuffers", "Raiders. They hunt whoever is alone, and they board. Breaking one pays, and her hold is adrift afterwards."],
+      ["Accords", "A captain or mate can offer another crew an accord at a chart table: no guns, no drawn flags, and each other's ships on the chart. Breaking one costs influence, and everybody hears."],
+      ["Candlewick", `No gun fires within ${d.truce} sectors of it. Everybody drinks there. Be civil.`],
+    ],
+  ]],
+  ["Money and work", () => [
+    "Credits belong to the whole faction. Everybody aboard can see how many there are.",
+    [
+      ["Selling", "Put it on the cargo pad and sell it at the requisitions console: ore, sheets, hides, meat, crops, spice, most things with a use."],
+      ["Buying", "Fuel, shells, flags, shelters, guns, medicine. It comes down on the same pad: at once in harbour, in about a minute and for a quarter more anywhere else."],
+      ["Refits", "Candlewick's yard will change your ship while she lies in harbour: more power, stronger shields, quicker guns. A flagship has room for three, a cutter for two, and the best want a logbook with something in it. See the requisitions console."],
+      ["Contracts", "Up to three at a time from the contracts board: things to fetch, parcels, surveys, raiders to break, markers to mind. Influence as well as money."],
+      ["Salvage", "The Drift is full of dead ships. So is anywhere there has just been a fight: bring the ship alongside the wreck and take what is left at the sensors station."],
+    ],
+  ]],
+  ["Dying", (d) => [
+    "It happens. There are four crews and always a berth.",
+    [
+      ["Doctors", "Your body stays where it fell. Somebody who gets it to a sick bay soon can have you back in it."],
+      ["Signing on again", `${d.respawn} minutes after you die you can go back to the muster board and sign on as somebody new, with any crew that has room. A link in the chat tells you when, and Sign On Again is in the OOC tab.`],
+      ["Talking", "The headset: :h for your own faction, ; for everybody in the Reach. The sensors station can hail another ship."],
+    ],
+  ]],
+];
+
+registerWindow("field_manual", (c) => {
+  const d = c.data as ManualData;
+  const at = (c.state.page as number) ?? 0;
+  c.body.style.setProperty("--ship", d.post?.color ?? "#ffb84a");
+  section(c, "manual", "fr-manual", [at, d], () => [
+    h("nav", {}, ...PAGES.map(([name], i) => h("button", { class: i === at ? "on" : "", onclick: () => ((c.state.page = i), redraw(c)) }, name))),
+    h("article", {},
+      at === 0 && d.post ? h("div", { class: "you" }, h("b", {}, `${d.post.title}, ${d.post.ship}`), h("p", {}, d.post.brief)) : null,
+      h("h2", {}, PAGES[at][0]),
+      ...PAGES[at][1](d).map((x) => (typeof x === "string" ? h("p", { class: "lead" }, x) : h("dl", {}, ...x.flatMap(([a, b]) => [h("dt", {}, a), h("dd", {}, b)]))))),
+  ]);
+});

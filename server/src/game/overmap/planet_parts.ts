@@ -24,7 +24,7 @@ export const DESERT_AIR = "o2=21;n2=79;TEMP=318";
 // ---- ground ----
 export const F = (id: string) => `/turf/open/floor/planetary/${id}`;
 /** A floor of a planet: it keeps the planet's air, and digging it up leaves itself */
-function planetFloor(id: string, parent: string, air: string, vars: Record<string, unknown> = {}) {
+export function planetFloor(id: string, parent: string, air: string, vars: Record<string, unknown> = {}) {
   defineType(F(id), parent, { initialGasMix: air, planetaryAtmos: true, baseturfs: { $type: F(id) }, ...vars });
 }
 planetFloor("grass", "/turf/open/floor/grass", TERRAN_AIR, { name: "grass", desc: "Real grass, for once.", baseturfs: { $type: F("dirt") } });
@@ -55,7 +55,7 @@ export const ROCK = (id: string) => `/turf/closed/mineral/random/planet/${id}`;
 export const PLAIN_ROCK = (id: string) => `/turf/closed/mineral/planet/${id}`;
 /** Rock that's all one ore */
 export const ORE_ROCK = (ore: string, id: string) => `/turf/closed/mineral/${ore}/planet/${id}`;
-function planetRock(id: string, floor: string, air: string, parent = "/turf/closed/mineral", oreWeights: Record<string, number> = {}) {
+export function planetRock(id: string, floor: string, air: string, parent = "/turf/closed/mineral", oreWeights: Record<string, number> = {}) {
   const common = { turfType: { $type: floor }, baseturfs: { $type: floor }, initialGasMix: air };
   defineType(PLAIN_ROCK(id), parent, common);
   const chances: Record<string, number> = {};
@@ -88,9 +88,9 @@ defineType("/area/planet", "/area", {
   ambientsounds: [],
   flags1: 0,
 });
-const RUIN_SOUNDS = ["sound/ambience/ambiruin.ogg", "sound/ambience/ambiruin2.ogg", "sound/ambience/ambiruin3.ogg", "sound/ambience/ambiruin4.ogg", "sound/ambience/ambimystery.ogg", "sound/ambience/ambidanger.ogg"];
-const CAVE_SOUNDS = ["sound/ambience/ambicave.ogg", "sound/ambience/ambimine.ogg", "sound/ambience/ambidanger2.ogg"];
-function planetAreas(id: string, name: string, outside: string[], settlement: string[]) {
+export const RUIN_SOUNDS = ["sound/ambience/ambiruin.ogg", "sound/ambience/ambiruin2.ogg", "sound/ambience/ambiruin3.ogg", "sound/ambience/ambiruin4.ogg", "sound/ambience/ambimystery.ogg", "sound/ambience/ambidanger.ogg"];
+export const CAVE_SOUNDS = ["sound/ambience/ambicave.ogg", "sound/ambience/ambimine.ogg", "sound/ambience/ambidanger2.ogg"];
+export function planetAreas(id: string, name: string, outside: string[], settlement: string[]) {
   defineType(A(id), "/area/planet", { name, ambientsounds: outside });
   defineType(`${A(id)}/building`, A(id), { name: `${name} Settlement`, outdoors: false, requiresPower: false, alwaysUnpowered: false, powerEnviron: true, powerEquip: true, powerLight: true, ambientsounds: settlement });
   defineType(`${A(id)}/ruin`, A(id), { name: `${name} Ruins`, outdoors: false, ambientsounds: RUIN_SOUNDS });

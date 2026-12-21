@@ -26,6 +26,7 @@ import { IdCard } from "./items/items";
 import { applyPrefName, CustomNameId } from "./mobs/naming";
 import { SSmapping } from "./map_config";
 import { playtimeLock } from "./job_exp";
+import { isFrontier } from "./frontier/mode";
 import { addAntagRepChange, antagRepChange } from "./antag_rep";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSblackbox, FeedbackType } from "./blackbox";
@@ -130,6 +131,12 @@ export class Job {
 
   /** override_latejoin_spawn(): true when the job places latejoiners itself rather than on the arrivals shuttle */
   overrideLatejoinSpawn(): boolean {
+    return false;
+  }
+
+  /** Not in the original: a job with a place of its own to start in (the frontier's crews, aboard their ships) puts them
+   *  there itself, and says so */
+  place(_H: Mob, _latejoin: boolean): boolean {
     return false;
   }
 
@@ -305,6 +312,8 @@ export function departmentOf(title: string): string {
 export function loadJobs() {
   JOBS.clear();
   for (const p of subtypesOf("/datum/job")) {
+    // The frontier's posts, or the station's jobs: never both (game/frontier/crew.ts)
+    if (p.startsWith("/datum/job/frontier/") !== isFrontier()) continue;
     const title = String(resolvedVars(p).title ?? "");
     if (!title || title === "NOPE") continue;
     const job = new (JOB_CLASSES.get(p) ?? Job)(p);
@@ -887,14 +896,15 @@ export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player |
   const mind = mindOf(H);
   mind.assignedRole = rank;
   // At roundstart the crew are placed at their workstations
-  if (!latejoin) joinRoundstartPoint(H, rank);
+  const placed = job?.place(H, latejoin) ?? false;
+  if (!latejoin && !placed) joinRoundstartPoint(H, rank);
   let M: Mob = H;
   if (job) M = job.equip(H, false, true, latejoin, null, p);
   M.toChat(`<b>You are the ${escapeHtml(rank)}.</b>`);
   if (job) {
     M.toChat(`<b>As the ${escapeHtml(rank)} you answer directly to ${escapeHtml(job.supervisors)}. Special circumstances may change this.</b>`);
     job.radioHelpMessage(M);
-    if (settings.game.minimalAccessThreshold) M.toChat(`<span class='notice'><B>As this station was initially staffed with a ${jobState.minimalAccess ? "full crew, only your job's necessities" : "skeleton crew, additional access may"} have been added to your ID card.</B></span>`);
+    if (settings.game.minimalAccessThreshold && !isFrontier()) M.toChat(`<span class='notice'><B>As this station was initially staffed with a ${jobState.minimalAccess ? "full crew, only your job's necessities" : "skeleton crew, additional access may"} have been added to your ID card.</B></span>`);
   }
   const relatedPolicy = getPolicy(rank);
   if (relatedPolicy) M.toChat(relatedPolicy);

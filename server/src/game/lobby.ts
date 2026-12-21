@@ -14,6 +14,7 @@ import { prompts } from "./input";
 import { makeObserver } from "./mobs/observer";
 import { SSshuttle, ShuttleMode } from "./shuttle/emergency";
 import { displayTimeText } from "./util";
+import { frontierGame, isFrontier } from "./frontier/mode";
 import { requiredPlaytimeRemaining } from "./job_exp";
 import { daysUntilOldEnough } from "./player_age";
 import {
@@ -196,6 +197,7 @@ export function lobbyAction(p: Player, action: string, payload: Record<string, u
   if (!p.inLobby) return;
   // new_player_panel() runs its new polls query again on every Topic
   void refreshNewPolls(p);
+  if (isFrontier() && frontierGame.musterAction(p, action, payload)) return;
   switch (action) {
     case "ready": {
       // Ready and Not Ready only count before the round; Observe goes straight to the observer's confirmation
@@ -213,6 +215,8 @@ export function lobbyAction(p: Player, action: string, payload: Record<string, u
       lateJoin(p, payload.override === true);
       return;
     case "join":
+      // The muster board is the only way aboard on the frontier: it keeps the crews even
+      if (isFrontier()) return;
       if (typeof payload.job === "string") void SSticker.joinLate(p, payload.job);
       return;
     case "setup":

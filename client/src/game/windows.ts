@@ -34,12 +34,18 @@ const TGUI_KINDS = new Set([
 ]);
 /** Interfaces in the syndicate style */
 const SYNDICATE_KINDS = new Set(["uplink", "synd_contract", "launchpad_remote"]);
+/** The frontier's bridge windows, which have a look of their own (styles/frontier.css) */
+const isFrontierKind = (kind: string) => kind.startsWith("ship_") || kind === "reach_table" || kind === "field_manual";
 export function themeFor(kind: string) {
+  if (isFrontierKind(kind)) return "fr";
   return TGUI_KINDS.has(kind) ? "theme-tgui" : "theme-browser";
 }
 const renderers = new Map<string, Renderer>();
-export function registerWindow(kind: string, fn: Renderer) {
+/** Kinds that change their own page in place: it isn't emptied for them on every update */
+const patching = new Set<string>();
+export function registerWindow(kind: string, fn: Renderer, patches = false) {
   renderers.set(kind, fn);
+  if (patches) patching.add(kind);
 }
 
 interface Win {
@@ -223,11 +229,27 @@ class WindowManager {
     w.el.style.zIndex = String(++this.z);
   }
 
+  /** A page that keeps itself up to date: handed over as it is, except when the window was showing something else */
+  private patch(w: Win, fn: Renderer) {
+    if (w.state.patching !== w.pkt.kind) {
+      clear(w.body);
+      w.state = { patching: w.pkt.kind };
+    }
+    fn(this.context(w));
+  }
+  private context(w: Win): WinCtx {
+    const id = w.pkt.id;
+    // Ids like "admin:panel" route to the "admin" handler on the server
+    const uiId = id.includes(":") && !id.startsWith("atom-") ? id.split(":")[0] : id;
+    return { id, data: w.pkt.data, body: w.body, state: w.state, act: (action, params = {}) => net.ui(uiId, action, params), close: () => this.close(id, true) };
+  }
+
   private render(w: Win) {
     w.stale = false;
     // A ghost watching: the window shows but its controls don't work (the server ignores them anyway)
     w.el.classList.toggle("readonly", !!w.pkt.readOnly);
     const fn = renderers.get(w.pkt.kind) ?? renderers.get("generic")!;
+    if (patching.has(w.pkt.kind)) return this.patch(w, fn);
     // Keep scroll position across refreshes, otherwise lists jump around every second. So do the parts of a window
     // that scroll by themselves, marked with data-scroll
     const scroll = w.body.scrollTop;
@@ -242,17 +264,7 @@ class WindowManager {
     const fieldAt = inBody && !activeName ? [...w.body.querySelectorAll(FIELDS)].indexOf(active!) : -1;
     const typed = inBody && TEXT_FIELD(active!) ? { value: active!.value, start: active!.selectionStart, end: active!.selectionEnd } : null;
     clear(w.body);
-    const id = w.pkt.id;
-    // Ids like "admin:panel" route to the "admin" handler on the server
-    const uiId = id.includes(":") && !id.startsWith("atom-") ? id.split(":")[0] : id;
-    fn({
-      id,
-      data: w.pkt.data,
-      body: w.body,
-      state: w.state,
-      act: (action, params = {}) => net.ui(uiId, action, params),
-      close: () => this.close(id, true),
-    });
+    fn(this.context(w));
     w.body.scrollTop = scroll;
     for (const e of w.body.querySelectorAll<HTMLElement>("[data-scroll]")) {
       const at = inner.get(e.dataset.scroll!);

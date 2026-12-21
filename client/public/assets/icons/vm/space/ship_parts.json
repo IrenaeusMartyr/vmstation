@@ -1,0 +1,443 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "sensors": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "tactical": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "tactical_alert": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "engineering": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "requisitions": {
+   "offset": 72,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "contracts": {
+   "offset": 88,
+   "dirs": 4,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "reach_table": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "sensor_array": {
+   "offset": 112,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "sensor_array_off": {
+   "offset": 116,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sensor_array_broken": {
+   "offset": 117,
+   "dirs": 1,
+   "frames": 5,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "cargo_pad": {
+   "offset": 122,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cargo_pad_active": {
+   "offset": 123,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "shell_slug": {
+   "offset": 131,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shell_breacher": {
+   "offset": 132,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shell_ion": {
+   "offset": 133,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shell_missile": {
+   "offset": 134,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shell_rack": {
+   "offset": 135,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_slug_1": {
+   "offset": 136,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_slug_2": {
+   "offset": 137,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_slug_3": {
+   "offset": 138,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_slug_4": {
+   "offset": 139,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_slug_5": {
+   "offset": 140,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_slug_6": {
+   "offset": 141,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_slug_7": {
+   "offset": 142,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_slug_8": {
+   "offset": 143,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_breacher_1": {
+   "offset": 144,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_breacher_2": {
+   "offset": 145,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_breacher_3": {
+   "offset": 146,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_breacher_4": {
+   "offset": 147,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_breacher_5": {
+   "offset": 148,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_breacher_6": {
+   "offset": 149,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_breacher_7": {
+   "offset": 150,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_breacher_8": {
+   "offset": 151,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_ion_1": {
+   "offset": 152,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_ion_2": {
+   "offset": 153,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_ion_3": {
+   "offset": 154,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_ion_4": {
+   "offset": 155,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_ion_5": {
+   "offset": 156,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_ion_6": {
+   "offset": 157,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_ion_7": {
+   "offset": 158,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_ion_8": {
+   "offset": 159,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_missile_1": {
+   "offset": 160,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_missile_2": {
+   "offset": 161,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_missile_3": {
+   "offset": 162,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_missile_4": {
+   "offset": 163,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_missile_5": {
+   "offset": 164,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_missile_6": {
+   "offset": 165,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_missile_7": {
+   "offset": 166,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_missile_8": {
+   "offset": 167,
+   "dirs": 1,
+   "frames": 1
+  },
+  "field_scanner": {
+   "offset": 168,
+   "dirs": 1,
+   "frames": 1
+  },
+  "field_scanner_near": {
+   "offset": 169,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    4.0,
+    4.0
+   ]
+  },
+  "field_scanner_hot": {
+   "offset": 171,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    1.5,
+    1.5
+   ]
+  },
+  "marker": {
+   "offset": 173,
+   "dirs": 1,
+   "frames": 1
+  },
+  "marker_nanotrasen": {
+   "offset": 174,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "marker_lizard": {
+   "offset": 177,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "marker_syndicate": {
+   "offset": 180,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "marker_settlers": {
+   "offset": 183,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "marker_contested": {
+   "offset": 186,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ]
+  },
+  "hull_patch": {
+   "offset": 190,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shield_ripple": {
+   "offset": 191,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "hull_spark": {
+   "offset": 197,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "supply_drop": {
+   "offset": 203,
+   "dirs": 1,
+   "frames": 1
+  },
+  "supply_drop_open": {
+   "offset": 204,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

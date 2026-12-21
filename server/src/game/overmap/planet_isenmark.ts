@@ -15,6 +15,7 @@ import { Draft, at, many } from "./drafting";
 import { pick, prob, rand } from "../util";
 import { ice, soot, GLACIER_BLUE, BEAR, BLOCKS, CAIRN, CARVED_POST, DRIFT, FIELD_FLAG, FISH_RACK, FLARE_POT, FOX, FUR_BED, GLACIER, GOAT, HIDE_DOOR, HIDE_FRAME, HIDE_WALL, ICE_RIDGE, ICE_SHARD, IGLOO, LAMP, LOG_BENCH, NEST, PELT, PELT_BROWN, PIT, SLED, SLED_LOADED, SNOW_BLOCKS, STEAM, WAY_POLE, WIND_FENCE, WIND_FENCE_V, WOODPILE, add, area, ash, blackIce, clearing, deck, den, drift, earth, field, house, isIce, isLand, isSnow, lakeIce, onlyFlora, packed, patch, river, riverIce, rows, scour, sleeper, snow, track, wood } from "./planet_isenmark_parts";
 import { discoveries, sites } from "./planet_isenmark_sites";
+import { isenmarkMarks } from "./planet_isenmark_marks";
 
 const FISH = "/obj/item/reagent_containers/food/snacks/icefish";
 const HIDE = "/obj/item/stack/sheet/animalhide/generic";
@@ -80,6 +81,7 @@ export function buildIsenmark(g: PlanetGrid, seed: number) {
 
   discoveries(g, (x, y) => Math.hypot(x - VX, (y - VY) * 1.4) > 34 && !(y < PAD_Y + PAD.height + 8 && Math.abs(x - PAD_X) < PAD.dwidth + 8));
   wildlife(g);
+  isenmarkMarks(g);
 }
 
 // ---- the land ----

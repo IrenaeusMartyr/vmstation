@@ -1,0 +1,115 @@
+{
+ "width": 96,
+ "height": 128,
+ "columns": 8,
+ "states": {
+  "skylight1": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skylight2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skylight3": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "parasol1": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "parasol2": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "parasol3": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shelftrunk1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shelftrunk2": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "choir1": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "choir2": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "hearthcap1": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hearthcap2": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mother": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "sun": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "tent": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tent_torn": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

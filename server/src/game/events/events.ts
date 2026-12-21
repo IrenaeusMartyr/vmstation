@@ -1,5 +1,6 @@
 // SSevents and the random events of modules/events. Each event control's weight, earliest start, minimum players,
 // maximum occurrences, holiday and alert settings come from its /datum/round_event_control type.
+import { isFrontier } from "../frontier/mode";
 import { debrisLocs } from "../gamemodes/meteors";
 import { spawnRod } from "../effects/immovable_rod";
 import { stationName } from "../station_name";
@@ -517,7 +518,8 @@ class EventSubsystem extends Subsystem {
   /** fire(): a random event when it's time, then every running event's tick */
   override fire() {
     if (SSticker.phase !== "playing") return;
-    if (this.nextEvent <= world.time) {
+    // The station's events happen to a station: the frontier has its own (frontier/)
+    if (!isFrontier() && this.nextEvent <= world.time) {
       void this.runRandom();
       this.reschedule();
     }

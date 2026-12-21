@@ -409,6 +409,43 @@ export interface LobbyPacket {
   openLateChoices?: boolean;
   /** The server schedule, when it has one */
   schedule?: ServerScheduleInfo;
+  /** A frontier round's muster board (not in the original): it takes the place of the ready button and the job list */
+  muster?: MusterPacket;
+}
+
+export interface MusterPost {
+  id: string;
+  title: string;
+  duty: string;
+  brief: string;
+  officer: boolean;
+  /** -1 for as many as come */
+  slots: number;
+  filled: number;
+  holders: string[];
+  banned: boolean;
+}
+export interface MusterFaction {
+  id: string;
+  name: string;
+  color: string;
+  motto: string;
+  desc: string;
+  ship: { id: string; name: string; hull: string; desc: string; integrity: number; shields: number; sensors: number; quiet: boolean };
+  cutter: { name: string; hull: string };
+  crew: number;
+  influence: number;
+  /** Why it isn't taking anyone on */
+  closed: string | null;
+  posts: MusterPost[];
+}
+export interface MusterPacket {
+  /** What the player has signed for, before the round */
+  mine: { faction: string; post: string } | null;
+  /** The influence that wins, and how long the round has left in seconds (null before it starts) */
+  target: number;
+  secondsLeft: number | null;
+  factions: MusterFaction[];
 }
 
 export interface HelloPacket {
@@ -602,8 +639,9 @@ export interface RunechatPacket {
 }
 
 export interface FxPacket {
-  /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
-  kind: "attack" | "flick" | "shake" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen" | "color" | "animate";
+  /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving). card: `title` across
+   * the view with `text` under it, for `duration` ms: where a frontier ship has come to */
+  kind: "attack" | "flick" | "shake" | "beam" | "speech" | "splash" | "card" | "maptext" | "cinematic" | "screen" | "color" | "animate";
   /** animate: the atom's sprites translated through these pixel offsets, each reached over `ms`, looping while `loop`;
    * an empty list puts it back (animate() on a transform). A step may also fade the atom to an alpha (0-255), turn
    * its sprites about their middles to an angle (degrees clockwise) or grow it to a multiple of its size; left out,
@@ -617,6 +655,7 @@ export interface FxPacket {
   steps?: { state?: string; ms: number; flick?: boolean }[];
   /** maptext: text floating over a tile for a moment (the radiation scanner's readings) */
   text?: string;
+  title?: string;
   color?: string;
   id?: number;
   target?: number;
