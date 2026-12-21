@@ -321,7 +321,7 @@ registerWindow("bans", (c) => {
 registerWindow("spawn", (c) => {
   const q = h("input", { placeholder: "search types (e.g. toolbox)", "data-key": "q", value: c.state.q ?? c.data.q ?? "", style: "width:100%" }) as HTMLInputElement;
   q.addEventListener("keydown", (e) => { if (e.key === "Enter") { c.state.q = q.value; c.act("searchtypes", { q: q.value }); } });
-  c.body.append(q, h("div", { class: "dim" }, IN_PANEL ? "Enter to search, click to spawn it at the middle of the map." : "Enter to search, click to spawn under you."), ...c.data.results.map((t: string) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("spawn", { type: t, count: 1 }); } }, t))));
+  c.body.append(q, h("div", { class: "dim" }, IN_PANEL ? "Enter to search, then click one and click the map where it goes (with the map closed, it goes at the middle of the map)." : "Enter to search, click to spawn under you."), ...c.data.results.map((t: string) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("spawn", { type: t, count: 1 }); } }, t))));
 });
 
 // Character customization editor. Every field of a human's looks in one window

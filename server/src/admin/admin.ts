@@ -1,12 +1,12 @@
 // admin verbs. The ranks (low to high): mentor, moderator, admin,
 // superadmin, developer, gamemaster. set them in VMSTATION_ADMINS
 import { showTraitorPanel } from "./traitor_panel";
-import { addVerb } from "../game/verbs";
+import { addVerb, adminContextItems } from "../game/verbs";
 import { applyCluwneBan, honkAtEverybody } from "./cluwne_ban";
 import { world } from "../engine/world";
-import { escapeHtml } from "../engine/atom";
-import type { Atom } from "../engine/atom";
+import { escapeHtml, Atom } from "../engine/atom";
 import { Mob, Stat } from "../engine/mob";
+import type { Turf } from "../engine/turf";
 import type { Player } from "../net/player";
 import { kickDiscordAccount, playersByUserkey } from "../net/room";
 import { Living } from "../game/mobs/living";
@@ -272,7 +272,7 @@ const ACTION_RIGHTS: Record<string, number> = {
   setvar: R_VAREDIT,
   ban: R_BAN, unban: R_BAN, bans: R_BAN,
   startnow: R_SERVER, delay: R_SERVER, endround: R_SERVER, reboot: R_SERVER, console: R_SERVER, setrank: R_PERMISSIONS,
-  spawn: R_SPAWN, searchtypes: R_SPAWN,
+  spawn: R_SPAWN, searchtypes: R_SPAWN, cancel_place: R_SPAWN,
   smite: R_FUN, appearance: R_FUN, setappearance: R_FUN, outfit: R_FUN, titlescreen: R_FUN, event: R_FUN,
   playurl: R_SOUND,
   poll: R_POLL,
@@ -463,6 +463,14 @@ registerUI("admin", async (p, action, params) => {
       return;
     case "spawn":
       return doSpawn(p, String(params.type ?? ""), Number(params.count) || 1);
+    case "cancel_place": {
+      const camera = p.mob as (Mob & { placing?: unknown }) | null;
+      if (camera && "placing" in camera && camera.placing) {
+        camera.placing = null;
+        p.toChat("<span class='adminnotice'>Not spawning it after all.</span>", ChatType.Admin);
+      }
+      return;
+    }
     case "searchtypes": {
       const q = String(params.q ?? "").toLowerCase();
       const hits = [...subtypesOf("/obj"), ...subtypesOf("/mob"), ...subtypesOf("/turf")].filter((t) => t.includes(q)).slice(0, 200);
@@ -669,8 +677,21 @@ async function doBan(p: Player, userkey: string, params: Record<string, unknown>
 
 function doSpawn(p: Player, type: string, count: number) {
   if (!p.checkRights(R_SPAWN) || !typeExists(type) || !p.mob) return;
+  // The web admin panel with its map open: the next click on the map says where it goes
+  const camera = p.mob as Mob & { placing?: { type: string; count: number } | null };
+  if (p.inPanel && p.watching && "placing" in camera) {
+    camera.placing = { type, count };
+    p.toChat(`<span class='adminnotice'>Click the map where the ${escapeHtml(type)} goes (Shift-click to put down more). <a href='#' data-action='ui' data-ui='admin' data-act='cancel_place'>Cancel</a></span>`, ChatType.Admin);
+    return;
+  }
   const t = p.mob.getTurf();
   if (!t) return void p.toChat("<span class='warning'>There is nowhere to put it.</span>");
+  spawnAt(p, type, count, t);
+}
+
+/** The Spawn window's choice put down at a place */
+export function spawnAt(p: Player, type: string, count: number, t: Turf) {
+  if (!p.checkRights(R_SPAWN) || !typeExists(type)) return;
   for (let i = 0; i < Math.min(count, 50); i++) world.spawn(type, t);
   adminLog(p, "spawn", type, `spawned ${count}x ${type} at ${areaCoord(t)}`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Spawn Atom");
@@ -806,6 +827,18 @@ async function triggerCentcomRecall(p: Player) {
   log(LogCategory.Game, `${p.key} triggered a CentCom recall, with the message of: ${message}`);
   SSshuttle.centcomRecall(SSshuttle.timer, message, (text) => printCommandReport(text, "", true));
 }
+
+// ---- emagging anything from the right click menu ----
+// Not in the original: an admin emags whatever can be emagged (doors, lockers, machines, cyborgs) without an emag
+const emaggable = (A: Atom) => A.emagAct !== Atom.prototype.emagAct;
+adminContextItems.push((p, target) => (p.checkRights(R_FUN) && emaggable(target) ? [{ label: "Emag", verb: "admin_emag", args: { id: target.id } }] : []));
+addVerb({ name: "admin_emag", label: "Emag", category: "hidden", rights: R_FUN, run: (p, a) => {
+  const A = world.get(Number(a.id));
+  if (!A || A.destroyed || !p.mob || !emaggable(A)) return;
+  const done = A.emagAct(p.mob);
+  p.toChat(`<span class='adminnotice'>${done ? "Emagged" : "Nothing happened to"} ${escapeHtml(A.name)}.</span>`, ChatType.Admin);
+  if (done) adminLog(p, "emag", A.name, `emagged ${A.name} (${A.type}) at ${areaCoord(A.getTurf())}`);
+} });
 
 // ---- verbs in the Admin tab ----
 addVerb({ name: "admin_panel", label: "Admin Panel", category: "Admin", rights: 0, run: (p) => openAdminPanel(p) });

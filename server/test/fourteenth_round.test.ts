@@ -173,11 +173,12 @@ describe("fourteenth round", () => {
     await click(apc);
     assert.ok(opened.some((w) => w.id === `atom-${apc.id}` && !w.readOnly));
 
-    // What isn't a device lists what can be done to it, as before
+    // What isn't a device, with no window of its own, is examined, and the menu is left to the right button
+    // (2026-12-20-morefixes)
     const menus = () => sent.filter(([k]) => k === "context").length;
     const before = menus();
     await click(at(19, 20));
-    assert.equal(menus(), before + 1);
+    assert.equal(menus(), before, "no menu on a left click");
 
     // Cameras
     const feed = () => sent.filter(([k]) => k === S2C.adminPanel).at(-1)![1].feed;

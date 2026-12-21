@@ -12,7 +12,7 @@ import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { Observer } from "../mobs/observer";
+import { Observer, followLink } from "../mobs/observer";
 import { Cyborg } from "../mobs/silicon";
 import { Projectile, fireProjectile } from "../combat/weapons";
 import { antiMagicCheck } from "../combat/anti_magic";
@@ -461,7 +461,7 @@ export class SigilSubmission extends Sigil {
     if (l instanceof Carbon) l.silent += 5;
     const message = `${this.sigilName} in ${e(t.area.name)} <span class='sevtug'>${isServant(l) ? "successfully converted" : "failed to convert"}</span>`;
     for (const m of world.mobs) {
-      if (m instanceof Observer) m.toChat(`<a href='?follow=${l.id}'>(F)</a> <span class='heavy_brass'>${message} ${e(l.realName)}!</span>`);
+      if (m instanceof Observer) m.toChat(`${followLink(l)} <span class='heavy_brass'>${message} ${e(l.realName)}!</span>`);
       else if (isServant(m)) m.toChat(`<span class='heavy_brass'>${message} ${m === l ? "you" : e(l.realName)}!</span>`);
     }
     this.visibleMessage(`<span class='warning'>${e(this.name)} slowly stops glowing!</span>`);

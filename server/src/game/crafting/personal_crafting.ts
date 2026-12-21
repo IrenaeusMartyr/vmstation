@@ -12,6 +12,7 @@ import { ReagentContainer } from "../reagents/reagent_containers/reagent_contain
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { registerUI } from "../ui";
 import { escapeHtml } from "../../engine/atom";
+import { prompts } from "../input";
 
 const enum Category {
   None = "",
@@ -195,8 +196,8 @@ class PersonalCrafting {
     return true;
   }
 
-  /** construct_item(): null when made, else what was missing */
-  async constructItem(user: Mob, R: CraftingRecipe): Promise<string | null> {
+  /** construct_item(): null when made, else what was missing. What was made is put in made, if given */
+  async constructItem(user: Mob, R: CraftingRecipe, made?: { item: Atom | null }): Promise<string | null> {
     if (!this.checkContents(R, this.getSurroundings(user))) return ", missing component.";
     if (!this.checkTools(user, R, this.getSurroundings(user))) return ", missing tool.";
     if (!(await user.doAfter(R.time, user))) return ".";
@@ -209,6 +210,7 @@ class PersonalCrafting {
     I.checkParts(parts.filter((P): P is Atom => P instanceof Atom), R);
     SSblackbox.recordFeedback(FeedbackType.Tally, "object_crafted", 1, I.type);
     world.events.emit("crafted", user, R, I);
+    if (made) made.item = I;
     return null;
   }
 
@@ -411,4 +413,58 @@ world.events.on("openCrafting", (M: Mob) => personalCrafting(M)?.uiInteract(M));
 registerUI("personal_crafting", (p, action, params) => {
   const M = p.mob;
   if (M) return personalCrafting(M)?.uiAct(M, action, params);
+});
+
+// ---- putting food together ----
+// Not in the original, where food is made from the crafting menu: using one ingredient on another makes whatever food
+// recipe needs them both, from what's in hand and about, the same as the menu would. Several to choose from are asked
+// about; none, and the food does what it always did (a bun or a slice of bread takes it as a custom ingredient)
+const isFood = (A: Atom) => A.isType("/obj/item/reagent_containers/food");
+
+/** Whether a recipe takes both of these as ingredients, each to a requirement of its own (or two of the same one) */
+function takesBoth(R: CraftingRecipe, a: Atom, b: Atom): boolean {
+  const fits = (A: Atom) => [...R.reqs.keys()].filter((k) => isSubtype(A.type, k) && !R.blacklist.includes(A.type));
+  const forA = fits(a);
+  const forB = fits(b);
+  return forA.some((ka) => forB.some((kb) => ka !== kb || (R.reqs.get(ka) ?? 0) >= 2));
+}
+
+/** The food recipes these two go into that can be made now, the biggest first */
+export function foodRecipesFor(user: Mob, a: Atom, b: Atom): CraftingRecipe[] {
+  const C = personalCrafting(user);
+  if (!C) return [];
+  const S = C.getSurroundings(user);
+  return craftingRecipes()
+    .filter((R) => R.category === Category.Food && !!R.result && takesBoth(R, a, b) && C.checkContents(R, S) && C.checkTools(user, R, S))
+    .sort((x, y) => [...y.reqs.values()].reduce((t, n) => t + n, 0) - [...x.reqs.values()].reduce((t, n) => t + n, 0));
+}
+
+async function assembleFood(user: Mob, options: CraftingRecipe[]) {
+  const C = personalCrafting(user)!;
+  let R: CraftingRecipe | undefined = options[0];
+  if (options.length > 1) {
+    const names = options.map((o) => o.name);
+    const pick = await prompts.choose(user, "What do you make?", names);
+    R = options[names.indexOf(pick ?? "")];
+  }
+  if (!R || C.busy) return;
+  C.busy = true;
+  try {
+    const made: { item: Atom | null } = { item: null };
+    const failMsg = await C.constructItem(user, R, made);
+    if (failMsg) return void user.toChat(`<span class='warning'>Construction failed${failMsg}</span>`);
+    user.toChat(`<span class='notice'>You make ${escapeHtml(R.name)}.</span>`);
+    if (made.item instanceof Item && !made.item.destroyed) user.putInHands(made.item);
+  } finally {
+    C.busy = false;
+  }
+}
+
+world.events.on("itemUsedOn", (I: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
+  // One of them food: a bun takes a clown's mask, a crayon or a brain as well as a steak
+  if (out.handled || !(target instanceof Item) || target === I || (!isFood(I) && !isFood(target))) return;
+  const options = foodRecipesFor(user, I, target);
+  if (!options.length) return;
+  out.handled = true;
+  void assembleFood(user, options);
 });

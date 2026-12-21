@@ -17,7 +17,7 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { organs } from "../medical/organs";
 import { SimpleAnimal } from "../mobs/simple";
-import { Observer, transferMind } from "../mobs/observer";
+import { Observer, transferMind, followLink } from "../mobs/observer";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { voiceOfGod } from "../medical/internal_organs/vocal_cords";
 import { spawnRod, type WizardRod } from "../effects/immovable_rod";
@@ -832,7 +832,7 @@ export class Telepathy extends TargetedSpell {
       if (!antiMagicCheck(M, this.magicCheck, this.holyCheck, this.tinfoilCheck, 0)) M.toChat(`<span class='${this.boldnotice}'>You hear something behind you talking...</span> <span class='${this.notice}'>${e(msg)}</span>`);
       for (const ded of world.mobs) {
         if (!(ded instanceof Observer)) continue;
-        ded.toChat(`<span class='${this.boldnotice}'>${e(user.name)} ${e(this.name)}:</span> <span class='${this.notice}'>"${e(msg)}" to</span> <span class='name'>${e(M.name)}</span>`);
+        ded.toChat(`${followLink(user)} <span class='${this.boldnotice}'>${e(user.name)} ${e(this.name)}:</span> <span class='${this.notice}'>"${e(msg)}" to</span> ${followLink(M)} <span class='name'>${e(M.name)}</span>`);
       }
     }
   }

@@ -11,6 +11,7 @@ import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { Structure } from "./structures";
 import { TwoHanded } from "../items/gear";
 import { pick, rand } from "../util";
+import { addImageForAll, removeImageForAll, type ViewerImage } from "../hallucination";
 
 const e = escapeHtml;
 /** How each kind picks its sprite: [type, state maker] (the most specific type wins) */
@@ -99,16 +100,38 @@ class PresentTree extends Flora {
   }
 }
 
+const ABOVE_MOB_LAYER = 4.1;
+
 /** Random potted plants: one of the 25 plants, or the apple bush */
 const PLANTS = [...Array.from({ length: 25 }, (_, i) => `plant-${String(i + 1).padStart(2, "0")}`), "applebush"];
 export class KirbyPlant extends TwoHanded {
   override type = "/obj/item/twohanded/required/kirbyplants";
+  /** /datum/component/tactical: whoever carries the plant looks like the plant, to everyone */
+  sneakingMission: ViewerImage | null = null;
   override initialize() {
     super.initialize();
     if (this.isType("/obj/item/twohanded/required/kirbyplants/random")) {
       this.icon = "icons/obj/flora/plants";
       this.iconState = pick(PLANTS);
     }
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    this.unmodify();
+    this.sneakingMission = addImageForAll({ on: user, override: { icon: this.icon, state: this.iconState, layer: ABOVE_MOB_LAYER, overlays: this.buildOverlays() } });
+  }
+  // The original removes the image from the user, where it isn't kept, so whoever put a plant down stayed one
+  override dropped(user: Mob) {
+    super.dropped(user);
+    this.unmodify();
+  }
+  override destroy() {
+    this.unmodify();
+    super.destroy();
+  }
+  unmodify() {
+    if (this.sneakingMission) removeImageForAll(this.sneakingMission);
+    this.sneakingMission = null;
   }
 }
 

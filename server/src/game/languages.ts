@@ -169,6 +169,16 @@ export function languageIcon(language: string, hearer: Movable): string {
   return `<span class='licon ${escapeHtml(languageIconClass(lang.iconFile, lang.icon))}' title='${escapeHtml(lang.name)}'></span> `;
 }
 
+/** display_icon_type(): the icon runechat puts in front of the words, where the language shows one to this hearer */
+export function languageIconFor(language: string | null, hearer: Movable): { icon: string; state: string } | null {
+  const lang = language ? LANGUAGES[language] : undefined;
+  if (!lang || !lang.icon) return null;
+  const understands = "understands" in hearer ? (hearer as Mob).understands(language!) : !!hearer.hasLanguage(language!);
+  if (lang.flags & LANGUAGE_HIDE_ICON_IF_UNDERSTOOD && understands) return null;
+  if (lang.flags & LANGUAGE_HIDE_ICON_IF_NOT_UNDERSTOOD && !understands) return null;
+  return { icon: lang.iconFile, state: lang.icon };
+}
+
 /** language/get_spoken_verb */
 export function spokenVerb(language: string, text: string): string | null {
   const lang = LANGUAGES[language];

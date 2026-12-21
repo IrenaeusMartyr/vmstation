@@ -21,7 +21,7 @@ import { prompts } from "../game/input";
 import { PanelCamera } from "../game/mobs/panel_camera";
 import { addVerb, adminContextItems, runVerb } from "../game/verbs";
 import { registerUI } from "../game/ui";
-import { adminPanelData, openAdminPanel } from "./admin";
+import { adminPanelData, openAdminPanel, spawnAt } from "./admin";
 import { holderOf } from "./holder";
 import { R_ADMIN } from "./rights";
 
@@ -55,6 +55,7 @@ export function openPanel(p: Player) {
   // A tool that takes the admin somewhere (Jump to Mob, a follow link in the chat) opens the map there
   camera.onMoved = () => setWatching(p, true);
   camera.onPicked = (A) => runVerb(p, "context", { id: A.id });
+  camera.onPlace = (T, what) => spawnAt(p, what.type, what.count, T);
   p.mob = camera;
   // The map is for using what it shows. Admin AI Interact switches that off
   p.aiInteract = true;

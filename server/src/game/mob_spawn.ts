@@ -131,9 +131,20 @@ export class MobSpawn extends Effect {
     if (!player) return false;
     if (player.isRoleBanned(this.banType)) return user.toChat("<span class='warning'>You are jobanned!</span>"), true;
     if (!this.allowSpawn(user)) return true;
-    // alert("Become [mob_name]? (Warning, You can no longer be cloned!)")
-    player.openWindow({ id: `alert:mobspawn${this.id}`, kind: "alert", title: "", width: 380, height: 160, data: { message: `Become ${this.mobName}? (Warning, You can no longer be cloned!)`, buttons: ["Yes", "No"], ui: "mobspawn", action: "become", arg: "answer", extra: { spawner: this.id } } });
+    // alert("Become [mob_name]? (Warning, You can no longer be cloned!)"). Not in the original: a spawner with no
+    // mob_name (most of them) asks by its own name, not "Become ?"
+    player.openWindow({ id: `alert:mobspawn${this.id}`, kind: "alert", title: "", width: 380, height: 160, data: { message: `Become ${this.becomeName()}? (Warning, You can no longer be cloned!)`, buttons: ["Yes", "No"], ui: "mobspawn", action: "become", arg: "answer", extra: { spawner: this.id } } });
     return true;
+  }
+  /** Who a ghost is asked to become: mob_name, else the spawner's own name (a role, as "Syndicate Comms Agent"),
+   *  else for a plain sleeper the kind of mob it makes ("a cow") */
+  becomeName(): string {
+    if (this.mobName) return this.mobName;
+    const article = (n: string) => (/^[A-Z]/.test(n) ? n : `${/^[aeiou]/i.test(n) ? "an" : "a"} ${n}`);
+    if (this.name && !/^(sleeper|unknown)$/i.test(this.name)) return article(this.name);
+    const path = this.mobPath();
+    const mobName = path && typeExists(path) ? String(resolvedVars(path).name ?? "") : "";
+    return mobName ? article(mobName) : article(this.name || "someone");
   }
   /** allow_spawn(): override this to add spawn limits to a ghost role */
   protected allowSpawn(_user: Mob): boolean {

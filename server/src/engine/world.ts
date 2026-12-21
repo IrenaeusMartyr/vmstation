@@ -58,6 +58,8 @@ export interface MapJson {
 /** The speech and emote systems plug in here (see game/speech.ts) so the engine doesn't import game code */
 export interface SpeechSystem {
   say(speaker: Mob, message: string): void;
+  /** atom/movable/say(): a thing that isn't a mob speaking, heard like anyone (runechat, radios) */
+  thingSay(speaker: Movable, message: string, spans: string[], language: string | null): void;
   deadchat(speaker: Mob, message: string): void;
 }
 export interface EmoteSystem {
@@ -424,7 +426,7 @@ class World {
         for (const a of cell) {
           if (a.type.startsWith("/turf") || a.type.startsWith("/area")) continue;
           if (!this.mapType(a.type)) continue; // Stuff that was deleted from the codebase but left in maps. Classic
-          this.spawn(a.type, turf, a.vars);
+          this.spawn(a.type, turf, this.mapVars(a.vars, z));
           atoms++;
         }
       }
@@ -459,6 +461,20 @@ class World {
   }
 
   /** map_template/load(): the map built over what is already there, its turfs on top of the old ones */
+  /**
+   * A mapped object's own vars. Off the station, a req_access_txt or req_one_access_txt the map gives replaces the
+   * type's access, as if the map had also set req_access = null: a departure. The original keeps the type's and reads
+   * the map's codes only when req_access is empty, so the hotel's fridge, meat freezer and boozeomat stayed kitchen and
+   * bar locked to its staff, and the away missions' cabinets and medicine vendors to theirs. The station's maps keep the
+   * original's reading
+   */
+  private mapVars(vars: Record<string, unknown> | undefined, z: number): Record<string, unknown> | undefined {
+    if (!vars || "reqAccess" in vars || this.level(z)?.trait === "station") return vars;
+    const set = (k: string) => typeof vars[k] === "string" && vars[k] !== "0" && vars[k] !== "";
+    if (!set("reqAccessTxt") && !set("reqOneAccessTxt")) return vars;
+    return { ...vars, reqAccess: null, ...(set("reqOneAccessTxt") ? { reqOneAccess: null } : {}) };
+  }
+
   loadTemplate(map: MapJson, x0: number, y0: number, z: number) {
     this.loading = true;
     this.buildRows(map, map.levels[0], x0, y0, z, null, true);
@@ -498,7 +514,7 @@ class World {
         }
         for (const a of cell) {
           if (a.type.startsWith("/turf") || a.type.startsWith("/area") || !this.mapType(a.type)) continue;
-          this.spawn(a.type, old, a.vars);
+          this.spawn(a.type, old, this.mapVars(a.vars, z));
         }
       }
     }

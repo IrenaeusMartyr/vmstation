@@ -58,10 +58,15 @@ function handleDrunkenness(C: Carbon): void {
   };
   if (C.drunkenness >= 6) {
     world.events.emit("moodEvent", C, "drunk", "drunk");
+    // The Drunk alert, past tipsy (TIPSY_THRESHOLD): the original defines it and never throws it; current tgstation does
+    C.throwAlert("drunk", "/obj/screen/alert/drunk");
     if (prob(25)) C.slurring += 2;
     C.jitteriness = Math.max(C.jitteriness - 3, 0);
     heal(0.12, 0.06);
-  } else world.events.emit("clearMoodEvent", C, "drunk");
+  } else {
+    world.events.emit("clearMoodEvent", C, "drunk");
+    C.clearAlert("drunk");
+  }
   if (C.drunkenness >= 11 && C.slurring < 5) C.slurring += 1.2;
   ballmerPeak(C);
   // The effects stack with the lower tiers

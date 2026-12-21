@@ -16,21 +16,22 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
+import { Movable } from "../../engine/movable";
 import type { Level } from "../../engine/world";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists, defineType } from "../../engine/typetree";
 import { Structure } from "../objects/structures";
 import { Living, registerScreenAlert } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Observer, notifyGhosts } from "../mobs/observer";
+import { Observer, followLink, notifyGhosts } from "../mobs/observer";
 import { Silicon, AI, Cyborg, POWER_REQ_CLOCKCULT, POWER_REQ_ALL } from "../mobs/silicon";
 import { AntagDatum, AntagTeam, allAntags, allTeams, registerAntag } from "./antag";
 import { SpecialRole } from "./roles";
 import { keyName } from "../investigate";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { registerUI } from "../ui";
-import { speak } from "../speech";
+import { sendSpeech, speak } from "../speech";
+import { languageByPath } from "../languages";
 import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
 import { messageAdminsHtml, priorityAnnounce, setSecurityLevel } from "../announce";
@@ -240,7 +241,8 @@ export function ratvar2text(text: string) {
 /** clockwork_say(): the words of power, spoken (or whispered) in the common tongue */
 export function clockworkSay(m: Atom, message: string, whisper = false) {
   if (m instanceof Mob) speak(m, message, whisper ? "whisper" : "say");
-  else m.audibleMessage(`<span class='robot'><b>${e(m.name)}</b> says, "${e(message)}"</span>`);
+  // AM.say(message, language = /datum/language/common): heard as speech, runechat and all
+  else if (m instanceof Movable) sendSpeech(m, message, 7, m.speechSpan ? [m.speechSpan] : [], languageByPath("/datum/language/common"), null);
 }
 
 // ---- who serves ----
@@ -501,7 +503,7 @@ function freeSilicon(s: Silicon) {
 export function hierophantMessage(message: string, servantsOnly = false, target?: Atom | null) {
   if (!message) return false;
   for (const m of world.mobs) {
-    if (!servantsOnly && m instanceof Observer) m.toChat(target ? `<a href='?follow=${target.id}'>(F)</a> ${message}` : message);
+    if (!servantsOnly && m instanceof Observer) m.toChat(target ? `${followLink(target)} ${message}` : message);
     else if (isServant(m)) m.toChat(message);
   }
   return true;

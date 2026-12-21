@@ -622,10 +622,11 @@ class TickerSubsystem extends Subsystem {
     const out: [string, string][] = [];
     out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
     out.push(["Round ID", String(this.roundId || "N/A")]);
-    // mob/dead/Stat(): for those in the lobby and the dead, the mode, and before the round how many are in the lobby,
-    // and for admins how many of them are ready
+    // mob/dead/Stat(): the mode, Secret while it's hidden. The original shows it to the lobby and the dead only; here
+    // everyone sees it, the living too (a departure). Before the round, how many are in the lobby, and for admins how
+    // many of them are ready
     const dead = !!p && (p.inLobby || !p.mob || p.mob.isType("/mob/dead"));
-    if (dead) out.push(["Game Mode", this.hideMode ? "Secret" : this.modeChoice]);
+    out.push(["Game Mode", this.hideMode ? "Secret" : this.modeChoice]);
     if (this.phase === "lobby") out.push(["Time To Start", this.startsIn()]);
     if (dead && !this.hasRoundStarted()) {
       const lobby = [...world.players].filter((x) => x.connected && x.inLobby && !x.inPanel);

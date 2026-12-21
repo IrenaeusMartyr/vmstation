@@ -1,7 +1,6 @@
 // The platings that are bare ground or something stranger (floor/plating/misc_plating.dm, dirt.dm), and the floors and
 // walls nothing can break that have a look of their own (turfs/open.dm, turfs/closed.dm).
 import type { Atom } from "../../engine/atom";
-import { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import type { Turf } from "../../engine/turf";
@@ -63,13 +62,14 @@ class IronSand extends Plating {
 }
 
 // ---- indestructible floors ----
-/** The squeaky floor: plays its sound for every mob that steps on it */
+/** The squeaky floor: plays its sound for every living mob that steps on it. The original's is any mob, ghosts too: a
+ *  departure, so ghosts are silent here as on bananium */
 class SoundFloor extends IndestructibleOpenTurf {
   override type = "/turf/open/indestructible/sound";
   sound: string | null = null;
   override entered(AM: Movable, oldLoc: Atom | null) {
     super.entered(AM, oldLoc);
-    if (AM instanceof Mob && this.sound) this.playSound(this.sound, 50, true);
+    if (AM.isType("/mob/living") && this.sound) this.playSound(this.sound, 50, true);
   }
 }
 class NecropolisFloor extends IndestructibleOpenTurf {

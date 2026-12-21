@@ -85,7 +85,8 @@ test("thirty-sixth round", async () => {
   const alive = mkPlayer("alive36", false);
   alive.mob = world.spawn<any>("/mob/living/carbon/human", here);
   const playing = lines(alive);
-  assert.ok(!("Players" in playing) && !("Game Mode" in playing), "a living player sees neither");
+  // The mode shows to everyone now (2026-12-20 morefixes, a departure); the lobby count still only before the round
+  assert.ok(!("Players" in playing) && "Game Mode" in playing, "a living player sees the mode, not the lobby count");
   alive.mob.qdel();
   SSticker.phase = phase;
   for (const p of waiting) players.delete(p);

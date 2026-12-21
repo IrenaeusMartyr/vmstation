@@ -321,7 +321,7 @@ export interface HudPacket {
   /** Action buttons along the top (toggle flashlight, use internals...) */
   /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
   /** cooldown: while it recharges, the deciseconds of it left and in all, for the button's tint to drain upwards */
-  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; loc?: string; maptext?: string; cooldown?: { left: number; total: number } }[];
+  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; loc?: string; maptext?: string; cooldown?: { left: number; total: number }; color?: Overlay["color"]; overlays?: Overlay[] }[];
   /** hide_actions_toggle: where it sits, and whether the buttons are hidden (it shows "show" then); null off the screen */
   actionToggle?: { loc: string; hidden: boolean } | null;
   /** The fullscreen overlays (mob.screens), each drawn over the view in layer order. tiled: screen_loc WEST,SOUTH to
@@ -453,6 +453,8 @@ export interface ClickInput {
   py?: number;
   /** Clicked a hud slot instead of a map atom */
   slot?: string;
+  /** The slot's empty part around the item in it, not the item */
+  slotOnly?: boolean;
   /** screen-loc: the mouse in pixels from the eye's place on the screen (x right, y up), client.pixel_x/y and all */
   sx?: number;
   sy?: number;
@@ -595,6 +597,8 @@ export interface RunechatPacket {
   classes: string[];
   /** In deciseconds */
   lifespan: number;
+  /** The language's icon in front of the words, for a language that shows one to this listener (display_icon_type()) */
+  lang?: { icon: string; state: string };
 }
 
 export interface FxPacket {

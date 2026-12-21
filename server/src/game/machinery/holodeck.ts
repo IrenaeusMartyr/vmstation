@@ -32,6 +32,7 @@ import { updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 import type { CardDeck } from "../items/toys";
+import type { Player } from "../../net/player";
 
 const HOLODECK_CD = 25;
 const HOLODECK_DMG_CD = 500;
@@ -105,6 +106,13 @@ function allContents(a: Atom): Atom[] {
 /** Silicons and admin ghosts may work the safeties */
 const canToggleSafety = (user: Mob) => user instanceof Silicon || (user instanceof Observer && !!user.client?.isAdmin());
 
+/**
+ * Programs that play music to those inside while they run, as Baystation12's holodeck programs play their ambience: the
+ * Thunderdome Arena plays the Thunderdome song (client/public/assets/sound/music/attribution.txt). A departure
+ */
+const PROGRAM_MUSIC: Record<string, string> = { "/area/holodeck/rec_center/thunderdome": "sound/music/THUNDERDOME" };
+const PROGRAM_MUSIC_CHANNEL = "holodeck_music";
+
 export class HolodeckComputer extends Computer implements UIHost {
   override type = "/obj/machinery/computer/holodeck";
   /** blob_act(): the program shuts down first */
@@ -127,6 +135,8 @@ export class HolodeckComputer extends Computer implements UIHost {
   spawned: Atom[] = [];
   effects: HolodeckEffect[] = [];
   currentCd = 0;
+  /** Who is hearing the program's music, and what */
+  private listening = new Map<Player, string>();
 
   override initialize() {
     super.initialize();
@@ -151,8 +161,29 @@ export class HolodeckComputer extends Computer implements UIHost {
     this.generateProgramList();
     this.loadProgram(this.offlineProgram, false, false);
   }
+  /** A departure: a program with a song (the Thunderdome) loops it for whoever is in the holodeck and hears
+   *  ambience, and stops it when they leave, the program changes or the holodeck goes off */
+  updateMusic(off = false) {
+    const song = !off && this.active && this.linked && !(this.stat & (NOPOWER | BROKEN)) && this.program
+      ? PROGRAM_MUSIC[this.program.type] : undefined;
+    for (const [p, playing] of [...this.listening]) {
+      const there = p.connected && p.mob?.getTurf()?.area === this.linked && p.prefs.hearAmbience;
+      if (playing === song && there) continue;
+      p.sendSound({ file: "", volume: 0, channel: PROGRAM_MUSIC_CHANNEL, stop: true });
+      this.listening.delete(p);
+    }
+    if (!song) return;
+    for (const p of world.players) {
+      if (this.listening.has(p) || !p.connected || !p.prefs.hearAmbience) continue;
+      if (p.mob?.getTurf()?.area !== this.linked) continue;
+      p.sendSound({ file: song, volume: 50, channel: PROGRAM_MUSIC_CHANNEL, loop: true });
+      this.listening.set(p, song);
+    }
+  }
+
   override destroy() {
     this.emergencyShutdown();
+    this.updateMusic(true);
     if (this.linked instanceof HolodeckArea) this.linked.linked = null;
     super.destroy();
   }
@@ -205,6 +236,7 @@ export class HolodeckComputer extends Computer implements UIHost {
       }
     }
     super.process(seconds);
+    this.updateMusic();
     if (this.stat & (NOPOWER | BROKEN) || !this.active || !this.linked) return undefined;
     if (!this.floorcheck()) {
       this.emergencyShutdown();
@@ -291,6 +323,7 @@ export class HolodeckComputer extends Computer implements UIHost {
     this.spawned = copyContentsTo(A, this.linked, true, !this.emagged);
     for (const S of this.spawned) if (S instanceof Machinery || S instanceof Structure) S.flags1 |= NODECONSTRUCT_1;
     this.effects = [];
+    this.updateMusic();
     this.addTimer(() => this.finishSpawn(), 30);
   }
   finishSpawn() {

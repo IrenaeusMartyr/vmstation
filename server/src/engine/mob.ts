@@ -1,7 +1,7 @@
 // /mob - things that can be controlled by a player. Humans, ghosts, borgs, ian.
 // this is the base, the details are in game/mobs/
 import { ChatType, dirTo, turnDir, NORTH, SOUTH, EAST, WEST, UP, DOWN } from "@vmstation/shared";
-import type { HudPacket } from "@vmstation/shared";
+import type { HudPacket, Overlay } from "@vmstation/shared";
 import { Movable, distance } from "./movable";
 import type { Atom } from "./atom";
 import type { Item } from "./item";
@@ -1063,6 +1063,7 @@ export class Mob extends Movable {
       id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false, maptext: a.maptext,
       loc: a.moved || buttonNumberToScreenCoords(i + 1),
       cooldown: a.cooldown?.(this) ?? undefined,
+      ...(a.look?.() ?? {}),
     }));
   }
   /** The hide/show toggle after the last button, or where it was dragged; off the screen with no buttons showing */
@@ -1226,6 +1227,8 @@ export interface MobAction {
   /** A recharge under way: the deciseconds of it left and in all. A departure: the client shows it by draining the
    *  unavailable tint from the bottom up, where the original's button just turns back */
   cooldown?(m: Mob): { left: number; total: number } | null;
+  /** An item action's button is the item as it looks (item_action/ApplyIcon()): its colour and overlays too */
+  look?(): { color?: Overlay["color"]; overlays?: Overlay[] } | null;
 }
 
 /** Which of the original's helpers a timed action is */

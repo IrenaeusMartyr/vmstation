@@ -38,6 +38,8 @@ test("interface conveniences", async () => {
   const pen = world.spawn<any>("/obj/item/pen", at(0));
   u.dropItem(box);
   u.putInHand(pen, 1);
+  // A click goes through ClickOn(), which takes one a decisecond
+  u.nextClick = 0;
   hudAction(client, { action: "slot", slot: "r_hand", button: "left" });
   assert.equal(u.held[0], pen, "moved to the active hand");
 

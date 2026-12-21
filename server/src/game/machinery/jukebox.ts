@@ -1,6 +1,6 @@
 // The jukebox and the radiant dance machine (game/machinery/dance_machine.dm), which play the songs in
-// server/data/original-config/jukebox_music/sounds to everyone in range. Also the Lost Radio, a pink jukebox at the
-// russian DJ station that only plays lost media
+// server/data/original-config/jukebox_music/sounds to everyone in range. Also the Lost Radio, a pink jukebox in the
+// kitchen of the russian DJ station that only plays lost media
 import fs from "node:fs";
 import path from "node:path";
 import { EAST, NORTH, S2C, SOUTH, WEST, turnDir, type FxPacket } from "@vmstation/shared";
@@ -11,7 +11,6 @@ import type { Mob } from "../../engine/mob";
 import { distance, type Movable } from "../../engine/movable";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import type { Turf } from "../../engine/turf";
 import { defineType } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
@@ -404,22 +403,20 @@ defineType("/obj/machinery/jukebox/lost_radio", "/obj/machinery/jukebox", {
   reqAccess: null,
 });
 
-/** Stick the lost radio in the DJ station's lounge, by the DJ's tables, once deep space exists */
+/** The lost radio stands in the DJ station's kitchen, where its chair was: the chair beside the microwave goes, once
+ *  deep space exists. A departure: the original's DJ station has no lost radio */
 export function placeLostRadio() {
   const area = world.areas.get("/area/ruin/space/djstation");
   if (!area) return;
-  const isDoor = (t: Turf | null) => !!t?.contents.some((c) => c.isType("/obj/machinery/door"));
-  // Free floor that doesn't block a doorway
-  const free = (t: Turf) => !t.density && t.isType("/turf/open/floor") && !t.contents.some((c) => c.density) && ![[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => isDoor(world.turfAt(t.x + dx, t.y + dy, t.z)));
-  // The lounge is the room with the tables; the spot is the free floor just north of them, against the wall
-  const tables = area.turfs.filter((t) => t.contents.some((c) => c.isType("/obj/structure/table")) && area.turfs.filter((n) => Math.abs(n.x - t.x) <= 1 && Math.abs(n.y - t.y) <= 1 && n.contents.some((c) => c.isType("/obj/structure/table"))).length >= 3);
-  const near = tables.length ? tables : area.turfs;
-  const cx = near.reduce((a, t) => a + t.x, 0) / near.length;
-  const top = Math.max(...near.map((t) => t.y));
-  const spot = area.turfs
-    .filter((t) => free(t) && t.y > top && t.y <= top + 2)
-    .sort((a, b) => a.y - b.y || Math.abs(a.x - cx) - Math.abs(b.x - cx))[0] ?? area.turfs.find(free);
-  if (spot) world.spawn("/obj/machinery/jukebox/lost_radio", spot);
+  const things = (p: string) => area.turfs.flatMap((t) => t.contents.filter((c) => c.isType(p)));
+  const microwave = things("/obj/machinery/microwave")[0];
+  const chair = microwave && things("/obj/structure/chair")
+    .filter((c) => distance(c, microwave) <= 3)
+    .sort((a, b) => distance(a, microwave) - distance(b, microwave))[0];
+  const spot = chair?.getTurf() ?? area.turfs.find((t) => !t.density && t.isType("/turf/open/floor") && !t.contents.some((c) => c.density));
+  if (!spot) return;
+  chair?.qdel();
+  world.spawn("/obj/machinery/jukebox/lost_radio", spot);
 }
 
 registerType("/obj/machinery/jukebox", Jukebox);

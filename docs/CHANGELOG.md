@@ -4,6 +4,38 @@ Welcome to /vm/station, enjoy your stay!
 
 GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of features still need to be ported over or bugs fixed. Please help us by reporting any bugs you find or things that should be in the game.
 
+## 20 December 2026
+
+#### irenaeusmartyr
+- **rscadd** Food can be made by using one ingredient on another, such as a steak on a bun, without opening the crafting menu. Where more than one dish fits, you are asked which
+- **bugfix** You can take the pizza out of a pizza box held in your other hand
+- **bugfix** Clicking the empty part of a hand slot, around the item in it, switches to that hand
+- **bugfix** The hunger alert no longer shows twice
+- **bugfix** The emergency shuttle is called when everyone on the station is dead or gone, and the automatic call no longer only speeds up a shuttle that is already coming
+- **rscadd** Ghosts get a follow link (F) on emotes too, and the cult, blob and telepathy messages' follow links work
+- **bugfix** Goggles and other screen colours work in Firefox instead of turning the screen black
+- **tweak** A ghost examining a container sees what is inside as a list
+- **bugfix** Ghost spawners with no name of their own ask "Become a cow?" instead of "Become ?"
+- **rscadd** The admin panel's map: a spawned thing goes where you click, a left click uses or opens what it is on instead of the menu, and dragging a ghost onto a mob puts that player in it
+- **rscadd** Admins can emag anything from its right-click menu
+- **bugfix** The Lost Radio and admin music from YouTube play again
+- **tweak** The Lost Radio stands in the Ruskie DJ Station's kitchen, where the chair was
+- **bugfix** Ghosts no longer squeak on bananium or squeaky floors
+- **bugfix** The hotel's security can open their locker, and its staff the kitchen's fridges and the booze machine
+- **bugfix** The AI satellite's turret controls take the access their maps give them
+- **rscadd** Consoles, machines and items that talk show their words over them with runechat, and radios nearby pick them up
+- **bugfix** An item's action button, such as the glowstick's Toggle Light, shows the item in its own colour
+- **rscadd** Runechat: what someone in a locker, mech or sleeper says, or a held thing says, shows over whatever holds them
+- **tweak** Runechat clears the heads of big creatures and shows whispers in italics
+- **rscadd** Runechat looks like current /tg/station's: pixel fonts with an outline, the radio, emote and language icons in front, bold yelling, italic emotes, colour by voice, and messages that stack without overlapping
+- **rscadd** Emphasis in what you say: |italics|, +bold+, _underline_ and ^small^, in the chat and over your head
+- **rscadd** Preferences to turn off runechat for emotes, and for ghosts
+- **rscadd** A Drunk alert shows while you're drunk enough to slur
+- **bugfix** The Ichorial Stain and Clone Decay alerts show their icons
+- **tweak** The Status tab shows the game mode to everyone, not only the lobby and the dead
+- **rscadd** The holodeck's Thunderdome program plays the Thunderdome song to whoever is inside
+- **bugfix** Carrying a potted plant disguises you as the plant, and putting it down undisguises you
+
 ## 19 December 2026
 
 #### irenaeusmartyr

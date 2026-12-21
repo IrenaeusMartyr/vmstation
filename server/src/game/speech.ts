@@ -645,12 +645,29 @@ export function sayMod(speaker: Atom, input: string, mode: string | null): strin
   return verbOf(speaker, "verbSay");
 }
 
-/** say_quote(): the verb and the quoted, spanned message */
+/** GLOB.emphasis_types: what a speaker can wrap words in, and the tag each becomes (later tgstation's) */
+const EMPHASIS: Record<string, string> = { "|": "i", "+": "b", "_": "u", "^": "small" };
+const EMPHASIS_RE = /(\\?[|+_^])(.+?)\1/g;
+
+/**
+ * apply_message_emphasis(): |italics|, +bold+, _underline_ and ^small^, a backslash before the mark to write it as
+ * is. A departure, as current tgstation does it, in the chat and over the speaker's head alike (client runechat_text.ts)
+ */
+export function applyMessageEmphasis(input: string): string {
+  return input.replace(EMPHASIS_RE, (_m, mark: string, inner: string) => {
+    const tag = EMPHASIS[mark];
+    if (tag) return `<${tag}>${inner}</${tag}>`;
+    const bare = mark.slice(1);
+    return `${bare}${inner}${bare}`;
+  });
+}
+
+/** say_quote(): the verb and the quoted, spanned message, with its emphasis */
 export function sayQuote(speaker: Atom, input: string, spans: string[], mode: string | null, markup: (escaped: string) => string = (escaped) => escaped): string {
   if (!input) input = "...";
   const s = [...spans];
   if (input.endsWith("!!") && !s.includes(SPAN_YELL)) s.push(SPAN_YELL);
-  return `${sayMod(speaker, input, mode)}, "${attachSpans(markup(escapeHtml(input)), s)}"`;
+  return `${sayMod(speaker, input, mode)}, "${attachSpans(markup(applyMessageEmphasis(escapeHtml(input))), s)}"`;
 }
 
 /** compose_message(): what a listener sees of a line of speech, with the channel's colour and name over the radio */
@@ -973,7 +990,9 @@ export function sendSpeech(speaker: Atom, message: string, range: number, spans:
  */
 export function hear(M: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null, radioFreq = 0) {
   // Map text, before the message is changed for the chat
-  if (seesRunechat(M, speaker)) createChatMessage(M, speaker, (source) => langTreat(M, source, language, raw, spans, mode, true), spans);
+  // A whisper shows in italics, smaller and darker, so it can be told from speech: a departure, as later tgstation does
+  const whispered = mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT;
+  if (seesRunechat(M, speaker)) createChatMessage(M, speaker, (source) => langTreat(M, source, language, raw, spans, mode, true), whispered && !spans.includes(SPAN_ITALICS) ? [...spans, SPAN_ITALICS] : spans, language);
   world.events.emit("movableHear", M, raw);
   let heard = raw;
   // COMSIG_MOVABLE_HEAR: brain traumas and the like can change what a listener hears, their own words included
@@ -1031,6 +1050,7 @@ export function customEmote(mob: Mob, text: string) {
 // Plug into the world so engine code (mob.say, mob.emote) can find us
 world.speech = {
   say: (m, msg) => speak(m, msg),
+  thingSay: (thing, msg, spans, language) => sendSpeech(thing, msg, 7, spans, language, null),
   deadchat: (m, msg) => sayDead(m, msg),
 };
 world.emotes = { run: runEmote };

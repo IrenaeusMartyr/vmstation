@@ -12,7 +12,7 @@ import { registerType } from "../../../engine/registry";
 import { HostileAnimal } from "../../mobs/simple";
 import { Living } from "../../mobs/living";
 import { Human } from "../../mobs/human";
-import { Observer } from "../../mobs/observer";
+import { Observer, followLink } from "../../mobs/observer";
 import { Reagents } from "../../reagents/holder";
 import { chemSmokeSpread } from "../../reagents/special";
 import { clamp } from "../../util";
@@ -92,7 +92,7 @@ export class BlobMob extends HostileAnimal {
 export function sendBlobTelepathy(rendered: string, source: Atom) {
   for (const M of world.mobs) {
     if (M.isType("/mob/camera/blob") || M instanceof BlobMob) M.toChat(rendered, ChatType.Say);
-    if (M instanceof Observer) M.toChat(`<a href='#' data-action='orbit' data-id='${source.id}'>(F)</a> ${rendered}`, ChatType.Say);
+    if (M instanceof Observer) M.toChat(`${followLink(source)} ${rendered}`, ChatType.Say);
   }
 }
 

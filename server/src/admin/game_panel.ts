@@ -860,9 +860,9 @@ export async function cmdGhostDrag(p: Player, frommob: Observer, tomob: Mob): Pr
   frommob.qdel();
   return true;
 }
-// observer/MouseDrop(): an admin who is a ghost drags another ghost onto a mob
+// observer/MouseDrop(): an admin who is a ghost drags another ghost onto a mob. The web admin panel's map does it too
 world.events.on("ghostDrag", (from: Atom, to: Atom, user: Mob) => {
-  if (!(from instanceof Observer) || !(user instanceof Observer) || !user.client?.isAdmin()) return;
+  if (!(from instanceof Observer) || !user.isType("/mob/dead/observer") || !user.client?.isAdmin()) return;
   if (!(to instanceof Living) && !(to instanceof Mob && to.isType("/mob/camera"))) return;
   void cmdGhostDrag(user.client, from, to);
 });

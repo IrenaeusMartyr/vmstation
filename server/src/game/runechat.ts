@@ -1,13 +1,18 @@
 // Runechat (datums/chatmessage.dm): what someone says floats over their head for whoever heard it, in a colour made
-// from their name. The server works out the text, colour and classes for each listener; the client stacks, decays
-// and fades the messages as SSrunechat did. Listeners with runechat turned off get the talk.dmi speech bubble instead
+// from their voice. The server works out the text, colour, classes and icons for each listener; the client stacks,
+// decays and fades the messages as SSrunechat did. Listeners with runechat turned off get the talk.dmi speech bubble
+// instead. As current tgstation's runechat, a departure from this version's: over what holds the speaker on the map, a
+// yell's bold, emotes in italics behind their icon, the language's icon, colour by voice, the emphasis marks, the
+// emote and ghost preferences, and the client's pixel fonts and stacking (client/src/game/runechat_text.ts)
 import { createHash } from "node:crypto";
 import { S2C, type RunechatPacket } from "@vmstation/shared";
 import type { Atom } from "../engine/atom";
+import { Turf } from "../engine/turf";
 import { Mob } from "../engine/mob";
 import { Movable } from "../engine/movable";
 import { SSticker } from "./ticker";
 import { htmlDecode, rand } from "./util";
+import { languageIconFor } from "./languages";
 
 /** CHAT_MESSAGE_MAX_LENGTH: the longest a listener can set */
 export const CHAT_MESSAGE_MAX_LENGTH = 110;
@@ -68,40 +73,62 @@ export function colorizeString(name: string, satShift = 1, lumShift = 1): string
   return null;
 }
 
-/** The atom's chat colours, worked out again when its name has changed */
-function chatColorsOf(target: Atom) {
+/** The atom's chat colours, worked out again when the name they come from has changed: its voice for what it says,
+ *  the face it shows for its emotes (chat_color_name_to_use) */
+function chatColorsOf(target: Atom, name: string) {
   let cc = chatColors.get(target);
-  if (!cc || cc.name !== target.name) {
-    cc = { name: target.name, color: colorizeString(target.name), darkened: colorizeString(target.name, 0.85, 0.85) };
+  if (!cc || cc.name !== name) {
+    cc = { name, color: colorizeString(name), darkened: colorizeString(name, 0.85, 0.85) };
     chatColors.set(target, cc);
   }
   return cc;
 }
 
-/** The runechat preferences that decide whether someone sees a message over this speaker */
-export function wantsRunechat(M: Mob, speaker: Atom): boolean {
+/** The runechat preferences that decide whether someone sees a message over this speaker (runechat_prefs_check()):
+ *  emotes want see_rc_emotes, and a ghost's emotes chat_on_ghosts too */
+export function wantsRunechat(M: Mob, speaker: Atom, emote = false): boolean {
   const prefs = M.client?.prefs;
-  return !!prefs && prefs.chatOnMap !== false && (prefs.seeChatNonMob !== false || speaker instanceof Mob);
+  if (!prefs || prefs.chatOnMap === false) return false;
+  if (prefs.seeChatNonMob === false && !(speaker instanceof Mob)) return false;
+  if (emote && prefs.seeRcEmotes === false) return false;
+  if (emote && speaker.isType("/mob/dead/observer") && prefs.chatOnGhosts === false) return false;
+  return true;
+}
+
+/**
+ * get_atom_on_turf(): what is on the map of something held, worn or shut inside something else. A departure from this
+ * version's runechat, as later tgstation does it: the original hangs the message on the speaker itself, which the map
+ * doesn't draw while it's in a hand, a pocket, a locker, a mech or a sleeper, so nothing showed
+ */
+function shownOn(target: Atom): Atom {
+  let at = target;
+  for (let loc = at.loc; loc && !(loc instanceof Turf); loc = at.loc) at = loc;
+  return at;
 }
 
 /**
  * /datum/chatmessage/New() and generate_image(): spans stripped, clipped to the listener's limit, URL schemes taken
- * out; nothing for whitespace. Non-mobs are small, radio messages get the radio icon, and italics are darker
+ * out; nothing for whitespace. Non-mobs are small, radio messages get the radio icon, and italics are darker. It shows
+ * over whatever holds the speaker on the map, in the speaker's own colour and size
  */
-function generateMessage(owner: Mob, text: string, target: Atom, extraClasses: string[], lifespan = CHAT_MESSAGE_LIFESPAN): void {
+function generateMessage(owner: Mob, text: string, target: Atom, extraClasses: string[], lang: RunechatPacket["lang"] | null = null, lifespan = CHAT_MESSAGE_LIFESPAN): void {
   const client = owner.client;
   if (!client) return;
   text = text.replace(/<\/?span[^>]*>/gi, "");
   const maxlen = Math.max(1, Math.min(CHAT_MESSAGE_MAX_LENGTH, Number(client.prefs.maxChatLength) || CHAT_MESSAGE_MAX_LENGTH));
   const chars = [...text];
   if (chars.length > maxlen) text = `${chars.slice(0, maxlen).join("")}...`;
-  const cc = chatColorsOf(target);
   text = text.replace(/[A-Za-z][A-Za-z0-9+\-.]*:\/\//g, "");
   if (/^\s*$/.test(text)) return;
   const classes = [...extraClasses];
   if (!(target instanceof Mob) && !classes.includes("small")) classes.push("small");
+  // Why are you yelling?
+  if ([...text].slice(-2).join("") === "!!" && !classes.includes("yell")) classes.push("yell");
+  // The voice says who's speaking; the face shows who's emoting
+  const cc = chatColorsOf(target, classes.includes("emote") ? target.name : target.getVoice());
   const color = classes.includes("italics") ? cc.darkened : cc.color;
-  const pkt: RunechatPacket = { target: target.id, text, color, classes, lifespan };
+  const pkt: RunechatPacket = { target: shownOn(target).id, text, color, classes, lifespan };
+  if (lang) pkt.lang = lang;
   client.send(S2C.runechat, pkt);
 }
 
@@ -109,7 +136,7 @@ function generateMessage(owner: Mob, text: string, target: Atom, extraClasses: s
  * mob/create_chat_message(): over the source when it came through a radio (not our own voice on the radio), in what
  * the listener makes of the language, unquoted
  */
-export function createChatMessage(M: Mob, speaker: Atom, text: (speaker: Atom) => string, spans: readonly string[]): void {
+export function createChatMessage(M: Mob, speaker: Atom, text: (speaker: Atom) => string, spans: readonly string[], language: string | null = null): void {
   const classes = [...spans];
   const originalSpeaker = speaker;
   if (speaker.isType("/atom/movable/virtualspeaker") && speaker instanceof Movable) {
@@ -117,17 +144,17 @@ export function createChatMessage(M: Mob, speaker: Atom, text: (speaker: Atom) =
     if (!classes.includes("virtual-speaker")) classes.push("virtual-speaker");
   }
   if (originalSpeaker !== M && speaker === M) return;
-  generateMessage(M, text(speaker), speaker, classes);
+  generateMessage(M, text(speaker), speaker, classes, languageIconFor(language, M));
 }
 
 /**
- * An emote over its maker's head, in italics, for those who saw or heard it with runechat on. Not in the original,
- * whose runechat is speech only; later tgstation shows emotes this way
+ * An emote over its maker's head, in italics behind the emote icon (EMOTE_MESSAGE), for those who saw or heard it with
+ * runechat and its emotes on. Not in the original, whose runechat is speech only; later tgstation shows emotes this way
  */
 export function createEmoteMessage(M: Mob, emoter: Atom, text: string): void {
-  if (!wantsRunechat(M, emoter)) return;
+  if (!wantsRunechat(M, emoter, true)) return;
   // Emotes are chat HTML; the map draws plain text
-  generateMessage(M, htmlDecode(text.replace(/<[^>]*>/g, "")), emoter, ["emote"]);
+  generateMessage(M, htmlDecode(text.replace(/<[^>]*>/g, "")), emoter, ["emote", "italics"]);
 }
 
 /** say_test(): which talk.dmi bubble a line gets */
