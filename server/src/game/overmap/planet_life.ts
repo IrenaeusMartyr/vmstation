@@ -10,6 +10,7 @@ import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
+import { SPACE_BIG, SPACE_OBJECTS } from "./sprites";
 import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -154,14 +155,14 @@ const WORM = "/mob/living/simple_animal/hostile/asteroid/sandworm";
 defineType(WORM, "/mob/living/simple_animal/hostile/asteroid", {
   name: "sandworm",
   desc: "A ringed mouth the width of a doorway, and behind it more worm than you can see the end of. It felt you digging.",
-  icon: "icons/mob/lavaland/lavaland_monsters.dmi",
-  iconState: "Goldgrub",
-  iconLiving: "Goldgrub",
-  iconAggro: "Goldgrub_alert",
-  iconDead: "Goldgrub_dead",
+  // Twice a tile wide, risen out of the sand: its own sprite, drawn centred on its tile
+  icon: SPACE_BIG,
+  iconState: "sandworm",
+  iconLiving: "sandworm",
+  iconAggro: "sandworm_alert",
+  iconDead: "sandworm_dead",
   iconGib: "syndicate_gib",
-  color: "#d99a5b",
-  resize: 2.2,
+  pixelX: -16,
   mobBiotypes: ["organic", "beast"],
   maxHealth: 380,
   health: 380,
@@ -190,7 +191,8 @@ defineType(WORM, "/mob/living/simple_animal/hostile/asteroid", {
 defineType("/obj/item/kitchen/knife/wormtooth", "/obj/item/kitchen/knife", {
   name: "worm-tooth dagger",
   desc: "A tooth as long as a forearm, milk-white and curved, with a grip of wound sinew. It never seems to need sharpening.",
-  color: "#f3ead2",
+  icon: SPACE_OBJECTS,
+  iconState: "wormtooth",
   force: 18,
   throwforce: 15,
   armourPenetration: 20,
@@ -241,9 +243,8 @@ const pending = new Set<number>();
 defineType("/obj/structure/plasma_crystal", "/obj/structure", {
   name: "plasma crystal",
   desc: "Plasma grown out of the dust into a violet spar taller than a man, humming faintly. A pickaxe would break it up into something a ship can burn.",
-  icon: "icons/obj/flora/rocks.dmi",
-  iconState: "basalt2",
-  color: "#b05cff",
+  icon: SPACE_OBJECTS,
+  iconState: "plasma_crystal",
   density: true,
   anchored: true,
   lightRange: 2,
@@ -275,10 +276,10 @@ registerType("/obj/structure/plasma_crystal", PlasmaCrystal);
 defineType("/obj/structure/vesper_heart", "/obj/structure", {
   name: "the Heart of Vesper",
   desc: "A plasma crystal the size of a shuttle engine, set in the floor of the hall and lit from somewhere inside. It beats, slowly. The plasmamen built this place around it, or it grew them around itself.",
-  icon: "icons/obj/flora/rocks.dmi",
-  iconState: "basalt3",
-  color: "#d48cff",
-  resize: 1.6,
+  // Twice a tile wide and tall, and it beats
+  icon: SPACE_BIG,
+  iconState: "vesper_heart",
+  pixelX: -16,
   density: true,
   anchored: true,
   lightRange: 5,
@@ -315,9 +316,8 @@ registerType("/obj/structure/vesper_heart", VesperHeart);
 defineType("/obj/structure/ice_hole", "/obj/structure", {
   name: "fishing hole",
   desc: "A hole cut through the lake ice, kept open with a hatchet every morning. Black water moves under it. With patience, and bare hands or a spear, there are fish to be had.",
-  icon: "icons/obj/watercloset.dmi",
-  iconState: "puddle",
-  color: "#2a3a55",
+  icon: SPACE_OBJECTS,
+  iconState: "ice_hole",
   density: false,
   anchored: true,
   layer: 2.1,
@@ -326,6 +326,8 @@ const FISH = "/obj/item/reagent_containers/food/snacks/icefish";
 defineType(FISH, "/obj/item/reagent_containers/food/snacks/carpmeat/imitation", {
   name: "ice-lake char",
   desc: "A fat silver fish from under the ice of Isenmark. Good raw if you're a settler, better over a fire if you're not.",
+  icon: SPACE_OBJECTS,
+  iconState: "icefish",
   listReagents: { "/datum/reagent/consumable/nutriment": 4, "/datum/reagent/consumable/nutriment/vitamin": 2 },
   tastes: { "cold clean fish": 1 },
 });

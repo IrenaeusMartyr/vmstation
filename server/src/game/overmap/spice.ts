@@ -7,6 +7,7 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
+import { SPACE_OBJECTS } from "./sprites";
 import { Structure } from "../objects/structures";
 import { Reagent, REAGENTS_METABOLISM, registerReagent, type ReagentMob } from "../reagents/reagent";
 import { Carbon, Human } from "../mobs/human";
@@ -38,9 +39,8 @@ defineType(SPICE, "/datum/reagent/drug", {
 defineType(SPICE_ITEM, "/obj/item/reagent_containers/food/snacks", {
   name: "handful of spice",
   desc: "Orange powder, scooped from the sand. It smells of cinnamon. Taking it is said to open the mind.",
-  icon: "icons/obj/objects.dmi",
-  iconState: "ash",
-  color: SPICE_COLOR,
+  icon: SPACE_OBJECTS,
+  iconState: "spice",
   listReagents: { [SPICE]: 5 },
   bitesize: 5,
   tastes: { "cinnamon": 1, "sand": 1 },
@@ -65,9 +65,8 @@ defineType("/datum/export/spice", "/datum/export", {
 defineType("/obj/structure/spice_deposit", "/obj/structure", {
   name: "spice bloom",
   desc: "A patch of fine orange powder in the sand, smelling of cinnamon. It could be scooped up by hand.",
-  icon: "icons/obj/objects.dmi",
-  iconState: "ash",
-  color: SPICE_COLOR,
+  icon: SPACE_OBJECTS,
+  iconState: "spice_bloom",
   density: false,
   anchored: true,
   layer: 2.1,

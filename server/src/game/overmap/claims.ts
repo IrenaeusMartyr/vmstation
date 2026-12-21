@@ -8,6 +8,7 @@ import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
+import { SPACE_OBJECTS } from "./sprites";
 import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { sectorOfLevel, type Sector } from "./overmap";
@@ -16,7 +17,7 @@ export interface Side {
   id: string;
   /** As in "claimed by ..." */
   name: string;
-  /** The banner.dmi state its flag flies */
+  /** The banner.dmi state it has in the hand: the flag itself is drawn in the space sheet (sprites.ts) */
   state: string;
   flagName: string;
   desc: string;
@@ -34,8 +35,8 @@ const FLAG = "/obj/structure/claim_flag";
 defineType(FLAG_ITEM, "/obj/item", {
   name: "claim flag",
   desc: "A flag on a telescoping pole, to be planted on a world. Collapsed, it fits in a pack.",
-  icon: "icons/obj/banner.dmi",
-  iconState: "banner",
+  icon: SPACE_OBJECTS,
+  iconState: "flagitem_nanotrasen",
   itemState: "banner",
   lefthandFile: "icons/mob/inhands/equipment/banners_lefthand.dmi",
   righthandFile: "icons/mob/inhands/equipment/banners_righthand.dmi",
@@ -47,8 +48,8 @@ defineType(FLAG_ITEM, "/obj/item", {
 defineType(FLAG, "/obj/structure", {
   name: "claim flag",
   desc: "A flag planted in the ground.",
-  icon: "icons/obj/banner.dmi",
-  iconState: "banner",
+  icon: SPACE_OBJECTS,
+  iconState: "flag_nanotrasen",
   anchored: true,
   density: false,
   layer: 4.1,
@@ -56,8 +57,8 @@ defineType(FLAG, "/obj/structure", {
   side: "nanotrasen",
 });
 for (const S of SIDES) {
-  defineType(`${FLAG_ITEM}/${S.id}`, FLAG_ITEM, { name: S.flagName, desc: `${S.desc} Use it in your hand, standing on open ground, to plant it.`, iconState: S.state, itemState: S.state, side: S.id });
-  defineType(`${FLAG}/${S.id}`, FLAG, { name: S.flagName, desc: S.desc, iconState: S.state, side: S.id });
+  defineType(`${FLAG_ITEM}/${S.id}`, FLAG_ITEM, { name: S.flagName, desc: `${S.desc} Use it in your hand, standing on open ground, to plant it.`, iconState: `flagitem_${S.id}`, itemState: S.state, side: S.id });
+  defineType(`${FLAG}/${S.id}`, FLAG, { name: S.flagName, desc: S.desc, iconState: `flag_${S.id}`, side: S.id });
 }
 
 /** The flags flying on a sector's levels, by side */

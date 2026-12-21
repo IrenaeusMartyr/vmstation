@@ -464,6 +464,44 @@ test("the overmap", async () => {
   assert.ok(String(registry.uiData().html).includes("Deputy"));
   assert.ok(registry.uiAct(exec, "eject", {}) && !registry.card && blank.loc !== registry, "and gives it back");
 
+  // ---- the branch's own sprites: every state a type names is in the sheet it names ----
+  const { iconStates, iconSize } = await import("../src/engine/iconpaths");
+  const drawn: Record<string, string[]> = {};
+  for (const sheet of ["objects", "screens", "mobs", "big"]) drawn[`icons/vm/space/${sheet}`] = iconStates(`icons/vm/space/${sheet}`);
+  assert.ok(Object.values(drawn).every((states) => states.length > 0), "the four sheets are there");
+  const spriteTypes = [
+    ...["nanotrasen", "lizard", "syndicate", "settlers"].flatMap((side) => [`/obj/item/claim_flag/${side}`, `/obj/structure/claim_flag/${side}`]),
+    "/obj/item/reagent_containers/food/snacks/spice", "/obj/structure/spice_deposit", "/obj/structure/plasma_crystal", "/obj/structure/vesper_heart", "/obj/structure/ice_hole",
+    "/obj/item/reagent_containers/food/snacks/icefish", "/obj/item/kitchen/knife/wormtooth", "/mob/living/simple_animal/hostile/asteroid/sandworm", "/mob/living/simple_animal/pet/fox/snow",
+    "/obj/effect/mob_spawn/human/seed_ship", "/obj/effect/mob_spawn/human/seed_ship/captain", "/obj/structure/bed/seed_pod",
+  ];
+  const seen = new Set<string>();
+  for (const type of spriteTypes) {
+    const v = resolvedVars(type) as any;
+    assert.ok(drawn[v.icon], `${type} is drawn in the space sheets`);
+    for (const key of ["iconState", "iconLiving", "iconAggro", "iconDead"]) {
+      if (!v[key]) continue;
+      assert.ok(drawn[v.icon].includes(v[key]), `${type}: ${key} ${v[key]} is in ${v.icon}`);
+      seen.add(`${v.icon}:${v[key]}`);
+    }
+    assert.ok(!v.color, `${type} is no longer another sprite tinted`);
+  }
+  assert.equal(new Set(spriteTypes.filter((t) => t.includes("claim_flag")).map((t) => (resolvedVars(t) as any).iconState)).size, 8, "each side's flag has its own look, planted and rolled");
+  assert.deepEqual(iconSize("icons/vm/space/big"), { width: 64, height: 64 });
+  for (const type of ["/mob/living/simple_animal/hostile/asteroid/sandworm", "/obj/structure/vesper_heart"]) assert.equal((resolvedVars(type) as any).pixelX, -16, `${type} is centred on its tile`);
+  // The consoles' screens, and the fuel port's plate over its connector
+  const screenOf = (console: any) => console.screenOverlays().find((o: any) => o.icon === "icons/vm/space/screens")?.state;
+  assert.equal(screenOf(aboard.find((a: any) => a instanceof Helm)), "helm");
+  assert.equal(screenOf(registry), "registry");
+  assert.equal(screenOf([...world.atoms.values()].find((a: any) => a instanceof ExplorationConsole)), "exploration");
+  assert.ok(registry.buildOverlays().some((o: any) => o.icon === "icons/vm/space/screens"), "a powered console shows it");
+  for (const state of ["helm", "exploration", "registry"]) assert.ok(drawn["icons/vm/space/screens"].includes(state), `${state} screen drawn`);
+  const seedPort = aboard.find((a: any) => a instanceof eng.FuelPort) as any;
+  seedPort.updateIcon();
+  assert.ok(seedPort.deviceOverlays.some((o: any) => o.icon === "icons/vm/space/objects" && o.state === "fuel_port") && drawn["icons/vm/space/objects"].includes("fuel_port"), "the fuel port's plate");
+  // A sleeper who has woken leaves the pod open behind them
+  assert.ok([...chief.getTurf().contents].some((a: any) => a.isType("/obj/structure/bed/seed_pod")), "an empty pod where the chief engineer slept");
+
   // She fits a landing pad, and setting down costs her two moles a thruster
   const isen = om.sectors.get("isenmark")!;
   [D.x, D.y] = [isen.x, isen.y];

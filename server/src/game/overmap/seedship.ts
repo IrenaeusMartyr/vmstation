@@ -21,6 +21,9 @@ import { Human } from "../mobs/human";
 import type { UIHost } from "../ui";
 import { HELM } from "./helm";
 import { PORT, SHIP_TEMPLATES, build, hull, o, paper, type Obj } from "./ships";
+import { SPACE_OBJECTS, spaceScreen } from "./sprites";
+import { world } from "../../engine/world";
+import { BROKEN } from "../machinery/machinery";
 import { pickWeight } from "../util";
 
 export const SEED_SHIP = "seed_ship";
@@ -166,8 +169,8 @@ const SETTLE = " Land the ship, raise the first buildings from the hold, plant t
 defineType(SPAWN, "/obj/effect/mob_spawn/human", {
   name: "cryogenic sleeper",
   desc: "A colonist of the Free Colonies sleeps in it, frosted over, as they have for longer than anyone aboard has been alive.",
-  icon: "icons/obj/lavaland/spawners.dmi",
-  iconState: "cryostasis_sleeper",
+  icon: SPACE_OBJECTS,
+  iconState: "cryo_pod",
   roundstart: false,
   death: false,
   random: true,
@@ -199,6 +202,15 @@ post("engineer", "engineer", "a Dandelion engineer", "You are a ship's <u>engine
 post("doctor", "doctor", "a Dandelion doctor", "You are a ship's <u>doctor</u>. Twenty people are all the colony there is: none of them is spare. The sick bay comes with you when you land.");
 post("quartermaster", "quartermaster", "the Dandelion's quartermaster", "You are the <u>quartermaster</u>. Everything the colony will ever start with is in the hold, and you are the one who knows where. Hand it out so that it lasts.");
 
+// What a sleeper leaves behind: the pod, open and empty. It will still do for a bed
+const OPEN_POD = "/obj/structure/bed/seed_pod";
+defineType(OPEN_POD, "/obj/structure/bed", {
+  name: "empty cryogenic sleeper",
+  desc: "Its canopy is up and its cushion still holds the shape of whoever slept the voyage in it. The frost is gone. It would do for a bed.",
+  icon: SPACE_OBJECTS,
+  iconState: "cryo_pod_open",
+});
+
 /** A sleeper of the seed ship: whoever wakes is of one of the Colonies' kinds, and speaks its tongue */
 export class SeedShipSpawn extends MobSpawn {
   override type = SPAWN;
@@ -212,6 +224,12 @@ export class SeedShipSpawn extends MobSpawn {
       m.species.beforeEquipJob(null, m);
     }
     super.equip(m);
+  }
+  /** The pod stays where it was, opened */
+  override create(player: Parameters<MobSpawn["create"]>[0]) {
+    const T = this.getTurf();
+    super.create(player);
+    if (T && this.destroyed) world.spawn(OPEN_POD, T);
   }
   override special(m: Living) {
     // What their kind gets on taking up a post: a lizard's Draconic
@@ -248,6 +266,11 @@ export class ShipRegistry extends Computer implements UIHost {
   uiKind = "browse";
   uiSize: [number, number] = [440, 420];
   card: IdCard | null = null;
+
+  /** Its own screen: a card, and the manifest beside it */
+  protected override screenOverlays() {
+    return this.stat & BROKEN ? super.screenOverlays() : spaceScreen("registry");
+  }
 
   uiTitle() {
     return "Ship's Registry";

@@ -6,6 +6,7 @@
 // was old when the first tree here was a seed.
 import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { defineType } from "../../engine/typetree";
+import { SPACE_MOBS } from "./sprites";
 import { PlanetGrid, fbm, type Legend } from "./planet_builder";
 import { A, F, ROCK, PLAIN_ROCK, ORE_ROCK, HEART, PAD, PAD_X, PAD_Y, cave, clearFor, edges, hills, landingPad, middle, named, o, paper, path, scatter, spawner, spotIn, sprinkle, zones, type Zone } from "./planet_parts";
 import { pick } from "../util";
@@ -21,7 +22,10 @@ const isGround = (t: string) => t === snow;
 defineType("/mob/living/simple_animal/pet/fox/snow", "/mob/living/simple_animal/pet/fox", {
   name: "snow fox",
   desc: "A fox gone white for a winter that never ends. The settlers feed them, and they keep the mice out of the smokehouse.",
-  color: "#eaf2ff",
+  icon: SPACE_MOBS,
+  iconState: "snowfox",
+  iconLiving: "snowfox",
+  iconDead: "snowfox_dead",
   minbodytemp: 0,
   weatherImmunities: ["snow"],
 });

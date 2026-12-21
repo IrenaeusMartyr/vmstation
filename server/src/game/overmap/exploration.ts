@@ -8,8 +8,10 @@ import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
+import { spaceScreen } from "./sprites";
 import { CARDINALS } from "@vmstation/shared";
 import { Computer } from "../machinery/computer";
+import { BROKEN } from "../machinery/machinery";
 import { ShuttleConsole } from "../shuttle/console";
 import { docks } from "../shuttle/shuttle";
 import { LevelTrait } from "../levels";
@@ -41,6 +43,10 @@ const TUG_COOLDOWN = 3000;
 let tugReady = 0;
 
 export class ExplorationConsole extends Computer implements UIHost {
+  /** Its own screen: a sweep, and the four worlds it may find */
+  protected override screenOverlays() {
+    return this.stat & BROKEN ? super.screenOverlays() : spaceScreen("exploration");
+  }
   override type = EXPLORATION;
   uiKind = "browse";
   uiSize: [number, number] = [520, 720];

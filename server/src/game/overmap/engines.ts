@@ -15,6 +15,7 @@ import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
+import { SPACE_OBJECTS } from "./sprites";
 import { PortablesConnector } from "../atmos/unary_devices";
 import { Stack } from "../items/items";
 import { Tank } from "../items/tanks";
@@ -245,12 +246,17 @@ const fuelLine = (bank: EngineHeater[]) => `The gauge reads ${gauge(bankFuel(ban
 defineType(FUEL_PORT, "/obj/machinery/atmospherics/components/unary/portables_connector", {
   name: "fuel port",
   desc: "The intake of a ship's engine heaters. It takes a plasma tank, sheets of solid plasma, or a canister wrenched onto it, and lets nothing but plasma through.",
-  color: "#d9a6ff",
 });
 /** The way into a bank of heaters from the cabin */
 export class FuelPort extends PortablesConnector {
   override type = FUEL_PORT;
   private hissed = 0;
+
+  /** A connector underneath, as it is one; over it the port's own plate, gauge and socket */
+  override updateIconNopipes() {
+    super.updateIconNopipes();
+    this.deviceOverlays = [...this.deviceOverlays, { icon: SPACE_OBJECTS, state: "fuel_port", layer: 0.1 }];
+  }
 
   /** The heaters it feeds: the bank beside it, or with none beside it every heater of its ship */
   bank(): EngineHeater[] {

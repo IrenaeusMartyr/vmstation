@@ -1,0 +1,44 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 8,
+ "states": {
+  "sandworm": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "sandworm_alert": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "sandworm_dead": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vesper_heart": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ],
+   "rewind": 1
+  }
+ }
+}

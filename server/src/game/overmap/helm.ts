@@ -20,6 +20,7 @@ import {
   brake, dock, setAutopilot, dirName, bearing, launchCost, courseCost, LOW_FUEL, type OvermapShip, type Sector,
 } from "./overmap";
 import { BURN_FUEL, DOCK_FUEL, fuelOf, readyThrusters } from "./engines";
+import { spaceScreen } from "./sprites";
 import { rand } from "../util";
 
 export const HELM = "/obj/machinery/computer/camera_advanced/shuttle_docker/helm";
@@ -93,6 +94,10 @@ const link = (act: string, label: string, p: Record<string, unknown> = {}) => `<
 
 /** /obj/machinery/computer/ship/helm */
 export class Helm extends ShuttleDocker implements UIHost {
+  /** Its own screen: stars, a world off the bow and the course laid in */
+  protected override screenOverlays() {
+    return this.stat & BROKEN ? super.screenOverlays() : spaceScreen("helm");
+  }
   override type = HELM;
   uiKind = "browse";
   uiSize: [number, number] = [520, 700];
