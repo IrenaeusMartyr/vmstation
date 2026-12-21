@@ -223,7 +223,8 @@ export function refuel(bank: EngineHeater[], item: Item, user: Mob, at: Atom): b
     const moved = addFuel(bank, have);
     item.air.set(FUEL, have - moved);
     item.air.garbageCollect();
-    at.playSound("sound/effects/refill.ogg", 50, true);
+    at.playSound("sound/vm/space/fuel_latch.ogg", 55, true);
+    at.playSound("sound/effects/refill.ogg", 40, true);
     user.visibleMessage(`<span class='notice'>${e(user.name)} empties ${e(item.name)} into ${e(at.name)}.</span>`, `<span class='notice'>You vent ${Math.round(moved)} mol of plasma from ${e(item.name)} into the heaters. ${fuelLine(bank)}</span>`);
     return true;
   }
@@ -235,7 +236,7 @@ export function refuel(bank: EngineHeater[], item: Item, user: Mob, at: Atom): b
     }
     item.use(sheets);
     addFuel(bank, sheets * SHEET_FUEL);
-    at.playSound("sound/machines/hiss.ogg", 40, true);
+    at.playSound("sound/vm/space/fuel_latch.ogg", 55, true);
     user.visibleMessage(`<span class='notice'>${e(user.name)} feeds solid plasma into ${e(at.name)}.</span>`, `<span class='notice'>You feed ${sheets} sheet${sheets === 1 ? "" : "s"} of plasma into the intake, where ${sheets === 1 ? "it sublimates" : "they sublimate"}. ${fuelLine(bank)}</span>`);
     return true;
   }

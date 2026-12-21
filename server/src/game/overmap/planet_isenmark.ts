@@ -138,7 +138,7 @@ function village(g: PlanetGrid, x0: number, y0: number) {
     y: inside(["/obj/structure/rack", "/obj/item/pickaxe", "/obj/item/pickaxe", "/obj/item/storage/bag/ore", "/obj/item/mining_scanner", "/obj/item/flashlight/lantern", "/obj/item/clothing/glasses/meson"]),
     l: inside([named("/obj/structure/closet/crate/wooden", "timber and snow"), "/obj/item/stack/sheet/mineral/wood/fifty", "/obj/item/stack/sheet/mineral/wood/fifty", o("/obj/item/stack/sheet/mineral/snow", { amount: 50 }), o("/obj/item/stack/sheet/mineral/snow", { amount: 50 })]),
     L: inside([named("/obj/structure/closet/crate/wooden", "ship's salvage"), "/obj/item/stack/sheet/metal/fifty", "/obj/item/stack/sheet/glass/fifty", "/obj/item/stack/rods/fifty", "/obj/item/stack/cable_coil", "/obj/item/stack/sheet/mineral/titanium"]),
-    q: inside([named("/obj/structure/closet/crate/wooden", "furs"), "/obj/item/clothing/suit/hooded/wintercoat", "/obj/item/clothing/suit/hooded/wintercoat", "/obj/item/clothing/shoes/winterboots", "/obj/item/clothing/shoes/winterboots", "/obj/item/clothing/head/ushanka", "/obj/item/clothing/neck/scarf", o("/obj/item/stack/sheet/leather", { amount: 6 })]),
+    q: inside([named("/obj/structure/closet/crate/wooden", "furs"), "/obj/item/clothing/under/furs", "/obj/item/clothing/under/furs", "/obj/item/clothing/suit/hooded/wintercoat", "/obj/item/clothing/suit/hooded/wintercoat", "/obj/item/clothing/shoes/winterboots", "/obj/item/clothing/shoes/winterboots", "/obj/item/clothing/head/ushanka", "/obj/item/clothing/neck/scarf", o("/obj/item/stack/sheet/leather", { amount: 6 })]),
   });
 
   // The fire in the middle, the flag, the woodpile and the trading stall
@@ -332,7 +332,7 @@ function barrow(g: PlanetGrid, z: Zone) {
     I: inside([o("/mob/living/simple_animal/hostile/skeleton/ice", { name: "barrow guard" })]),
     i: inside([o("/mob/living/simple_animal/hostile/skeleton/eskimo", { name: "barrow wight", desc: "One of the ones who came to look, long ago, and stayed." })]),
     E: inside([o("/mob/living/simple_animal/hostile/skeleton/ice", { name: "barrow guard" })]),
-    o: inside([named("/obj/structure/fluff/divine/nexus", "pillar of blue ice", "A pillar that gives off a little light and no warmth at all. Four circles are cut into it round a fifth. The one with the six-pointed flake is worn deepest.")]),
+    o: inside([named("/obj/structure/builders_pillar/isenmark", "pillar of blue ice", "A pillar that gives off a little light and no warmth at all. Four circles are cut into it round a fifth. The one with the six-pointed flake is worn deepest.")]),
     T: inside([named("/obj/structure/table/wood/fancy", "bier", "A slab of dark stone with nothing on it but frost and a sheet of somebody's notes."), paper("tablet rubbing (white world)", "<i>A rubbing in charcoal, in a xenobiologist's neat hand. The last lines are not neat.</i><br><br>Four circles round a fifth, as on the green world.<br>Here the flake is cut deepest: <b>rest</b>.<br><br>Under it, rows of small figures lying down, hundreds of them, and above them the pines and the bears and the birds that walk, each drawn with a line to a figure, as if to say: <i>these are kept for these</i>.<br><br>It's a larder. The whole planet. Stocked and frozen and left for the ones asleep in here, for when they wake.<br><br>One of them moved."), "/obj/item/camera", "/obj/item/card/id"]),
   });
 }

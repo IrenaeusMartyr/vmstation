@@ -15,3 +15,6 @@ export const SPACE_BIG = "icons/vm/space/big";
 export function spaceScreen(state: string): Overlay[] {
   return [{ icon: SPACE_SCREENS, state, layer: 0.2 }, { icon: SPACE_SCREENS, state, layer: 0.2, plane: 16, alpha: 128 }];
 }
+/** 32 by 32: the branch's clothes, folded; and worn, in four directions */
+export const SPACE_CLOTHES = "icons/vm/space/clothes";
+export const SPACE_CLOTHES_WORN = "icons/vm/space/clothes_worn";

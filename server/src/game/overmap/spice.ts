@@ -93,7 +93,7 @@ export class SpiceDeposit extends Structure {
   }
   async harvest(user: Mob) {
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts scooping up the spice.</span>`, "<span class='notice'>You start scooping up the spice.</span>");
-    this.playSound("sound/effects/shovel_dig.ogg", 40, true);
+    this.playSound("sound/vm/space/spice_scoop.ogg", 55, true);
     if (!(await user.doAfter(20, this))) return;
     if (this.destroyed || this.amount <= 0) return;
     this.amount--;

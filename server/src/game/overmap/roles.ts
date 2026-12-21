@@ -15,7 +15,7 @@ const T = (path: string) => ({ $type: path });
 // telecommunications out here, and a handheld carries across the colony
 defineType("/datum/outfit/colonist", "/datum/outfit", {
   name: "Colonist",
-  uniform: T("/obj/item/clothing/under/rank/civilian/hydroponics"),
+  uniform: T("/obj/item/clothing/under/homespun"),
   suit: T("/obj/item/clothing/suit/apron/overalls"),
   shoes: T("/obj/item/clothing/shoes/workboots"),
   gloves: T("/obj/item/clothing/gloves/botanic_leather"),
@@ -62,7 +62,7 @@ defineType("/obj/effect/mob_spawn/human/colonist/mayor", "/obj/effect/mob_spawn/
 // A settler is dressed for the cold and armed for the hunt: a spear in hand, a knife, a bola for what runs
 defineType("/datum/outfit/tundra_settler", "/datum/outfit", {
   name: "Isenmark Settler",
-  uniform: T("/obj/item/clothing/under/color/brown"),
+  uniform: T("/obj/item/clothing/under/furs"),
   suit: T("/obj/item/clothing/suit/hooded/wintercoat"),
   shoes: T("/obj/item/clothing/shoes/winterboots"),
   gloves: T("/obj/item/clothing/gloves/fingerless"),
@@ -130,7 +130,7 @@ defineType("/obj/effect/mob_spawn/human/plasmaman_native", "/obj/effect/mob_spaw
 // A scout carries what charting a world takes: a standard to plant, a glass to see with, and a radio for the ship
 defineType("/datum/outfit/lizard_scout", "/datum/outfit", {
   name: "Lizard Empire Scout",
-  uniform: T("/obj/item/clothing/under/color/darkgreen"),
+  uniform: T("/obj/item/clothing/under/imperial_scout"),
   suit: T("/obj/item/clothing/suit/armor/bone"),
   shoes: T("/obj/item/clothing/shoes/jackboots"),
   gloves: T("/obj/item/clothing/gloves/bracer"),

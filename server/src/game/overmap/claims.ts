@@ -100,7 +100,7 @@ export class ClaimFlagItem extends Item {
     if (!(await user.doAfter(50, T)) || this.destroyed || user.getTurf() !== T) return;
     const side = sideOf(this.side);
     world.spawn(`${FLAG}/${side.id}`, T);
-    T.playSound("sound/items/deconstruct.ogg", 50, true);
+    T.playSound("sound/vm/space/flag_plant.ogg", 60, true);
     user.visibleMessage(`<span class='boldnotice'>${e(user.name)} plants ${e(this.name)}. It flies over ${e(sector.name)} for ${e(side.name)}.</span>`, `<span class='boldnotice'>You plant the flag. It flies over ${e(sector.name)} for ${e(side.name)}.</span>`);
     this.qdel();
   }
@@ -130,7 +130,7 @@ export class ClaimFlag extends Structure {
     user.visibleMessage(`<span class='warning'>${e(user.name)} starts pulling up ${e(this.name)}!</span>`, `<span class='notice'>You start working ${e(this.name)} out of the ground...</span>`);
     if (!(await user.doAfter(80, this)) || this.destroyed) return;
     const item = world.spawn<ClaimFlagItem>(`${FLAG_ITEM}/${sideOf(this.side).id}`, this.getTurf());
-    this.playSound("sound/items/deconstruct.ogg", 50, true);
+    this.playSound("sound/vm/space/flag_pull.ogg", 60, true);
     user.visibleMessage(`<span class='warning'>${e(user.name)} pulls up ${e(this.name)}.</span>`, `<span class='notice'>You pull up ${e(this.name)}.</span>`);
     user.putInHands?.(item as never);
     this.qdel();

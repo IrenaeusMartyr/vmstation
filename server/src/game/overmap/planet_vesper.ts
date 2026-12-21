@@ -318,7 +318,7 @@ function shaft(g: PlanetGrid, z: Zone, seed: number) {
     "#": { turf: "/turf/closed/wall/mineral/plasma", area: ruin, clear: true },
     _: inside(),
     b: inside(["/obj/structure/girder", "/obj/item/shard/plasma"]),
-    N: inside([named("/obj/structure/fluff/divine/nexus", "violet pillar", "A pillar that gives off light. Four circles are cut into it round a fifth, and the one with the flame in it is worn deepest. There is a socket at its foot, the size of the stone in the site vault.")]),
+    N: inside([named("/obj/structure/builders_pillar/vesper", "violet pillar", "A pillar that gives off light. Four circles are cut into it round a fifth, and the one with the flame in it is worn deepest. There is a socket at its foot, the size of the stone in the site vault.")]),
     t: inside(["/obj/structure/table/glass", "/obj/item/paper/crumpled", paper("scrawled note", "it isnt a sickness<br><br>it is the planet doing what it was made to do. making breath. making the ones who keep the breath. we came down here full of the wrong air and it is <i>fixing</i> us<br><br>i can feel the heart from here. east. it wants its stone back<br><br>still on shift. still on shift. still on")]),
     k: inside(["/obj/structure/closet/crate/necropolis/tendril"]),
   });

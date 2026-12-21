@@ -152,6 +152,8 @@ export interface AppSettings {
     ghostRoleBudget: number;
     /** Not in the original: the seed ship comes, when the ghost role budget covers its twenty sleepers */
     seedShip: boolean;
+    /** Not in the original, for debugging: every off-station ghost role and ship comes, whatever the budget */
+    allGhostRoles: boolean;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
     roundstartNoHardCheck: string[];
     /** ROUNDSTART_TRAITS: characters can take quirks */
@@ -405,6 +407,7 @@ export function loadSettings(): AppSettings {
       spaceBudget: num("SPACE_BUDGET", 16),
       ghostRoleBudget: num("GHOST_ROLE_BUDGET", 20),
       seedShip: bool("SEED_SHIP", true),
+      allGhostRoles: bool("ALL_GHOST_ROLES", false),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       roundstartTraits: bool("ROUNDSTART_TRAITS", true),
       joinWithMutantHumans: bool("JOIN_WITH_MUTANT_HUMANS", false),

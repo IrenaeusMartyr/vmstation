@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Draws the sprites of the space branch (docs/2026-12-20-space.md, row 20) into client/public/assets/icons/vm/space/.
 
-Everything here is drawn by this script, pixel by pixel, except the snow fox (the original's fox, turned white) and
-the side and back views of the console screens (the original's generic screen, tinted to match the new front view).
+Everything here is drawn by this script, pixel by pixel, except: the snow fox (the original's fox, turned white); the
+side and back views of the console screens (the original's generic screen, tinted to match the new front view); and
+the clothes, which are cut to the shape of the original's white jumpsuit and sundress so that they fit the body, with
+every colour and pattern on them ours.
 
   objects.png  32x32  claim flags planted and rolled, spice and its blooms, plasma crystals, the fishing hole, the
                       ice-lake char, the worm-tooth dagger, the fuel port, the seed ship's cryogenic sleepers
   screens.png  32x32  the helm's, the exploration console's and the ship's registry's screens, four directions each
   mobs.png     32x32  the snow fox
-  big.png      64x64  the sandworm and the Heart of Vesper
+  big.png      64x64  the sandworm (risen, angry, dead, rising, diving, its furrow and its mouth in the sand), the
+                      Heart of Vesper and the Builders' pillars
+  clothes.png, clothes_worn.png  32x32  the colonies' uniforms and dress, homespun clothes and dress, the Holdfast
+                      furs and the imperial scout's tabard: folded, and worn in four directions
 
 Run it from anywhere: python3 tools/scripts/art/make_space_icons.py
 It rewrites the four sheets and adds them to the icon index.
@@ -496,8 +501,7 @@ def worm_head(c, cx, cy, r, open_, twist, anger):
     c.ellipse(cx, cy, 1, 1, H("#0a0204"))
 
 
-def sandworm(frame, anger=0.0):
-    """Risen out of the sand and looking straight at you"""
+def worm_body(frame, anger=0.0):
     c = C(64, 64)
     sway = (0, 1, 0, -1)[frame % 4] if anger else 0
     for y in range(58, 22, -1):
@@ -513,16 +517,96 @@ def sandworm(frame, anger=0.0):
     open_ = ((1.0, 0.8), (1.0, 0.6, 0.85, 0.55))[1 if anger else 0][frame % (4 if anger else 2)]
     worm_head(c, 32 + sway, 19, 15, open_, frame * (0.22 if anger else 0.08), anger)
     c.outline(H("#22140a"))
-    # The sand it broke, heaped round it and still falling
-    rng = random.Random(5 + frame)
+    return c
+
+
+def worm_mound(c, seed, spray):
+    """The sand it broke, heaped round it and still falling"""
+    rng = random.Random(5 + seed)
     for x in range(8, 57):
         h = 5 * math.exp(-(((x - 32) / 17) ** 2)) + 1
         for k in range(int(h) + 1):
             c.p(x, 62 - k, SAND[1] if k < h - 1 else SAND[2])
     for x in range(8, 57, 3):
         c.p(x, 62, SAND[0]), c.p(x + 1, 61, SAND[0])
-    for _ in range(10 if anger else 5):
-        c.p(rng.randint(12, 52), rng.randint(46, 56), SAND[rng.randint(1, 2)])
+    for _ in range(spray):
+        c.p(rng.randint(10, 54), rng.randint(40, 56), SAND[rng.randint(1, 2)])
+
+
+def sandworm(frame, anger=0.0):
+    """Risen out of the sand and looking straight at you"""
+    c = worm_body(frame, anger)
+    worm_mound(c, frame, 10 if anger else 5)
+    return c
+
+
+def worm_rising(k):
+    """Coming up through the dune: k of 3 lengths out. Played backwards, it is the dive"""
+    body = worm_body(0).im
+    drop = (40, 26, 12)[k]
+    c = C(64, 64)
+    c.im.paste(body.crop((0, 0, 64, 59 - drop)), (0, drop))
+    c.d = ImageDraw.Draw(c.im)
+    worm_mound(c, 20 + k, 26 - k * 5)
+    return c
+
+
+def wormsign(t):
+    """The furrow: a ridge of sand running ahead of nothing, drawn on the mob's own tile"""
+    rng = random.Random(40 + t)
+    c = C(64, 64)
+    cx, cy = 32, 52
+    # Rings running out from it, the ridge itself, and the dark line where the sand is falling in behind
+    for r, tone in ((15 + 2 * t, 0), (11 + t, 0)):
+        for a in range(0, 360, 5):
+            x, y = cx + r * math.cos(math.radians(a)), cy + r * 0.42 * math.sin(math.radians(a))
+            if rng.random() < 0.6:
+                c.p(x, y, H("#8a6a30", 150))
+    c.ellipse(cx, cy, 11, 4.5, SAND[1])
+    c.ellipse(cx - 1, cy - 1.5, 8, 2.4, SAND[2])
+    for x in range(cx - 7, cx + 8):
+        c.p(x, cy + 2 + (1 if (x + t) % 3 == 0 else 0), SAND[0])
+    c.line(cx - 6, cy - 3, cx + 5, cy - 3, H("#fff3c8"))
+    for x in range(cx - 4, cx + 5, 2):
+        c.p(x + (t % 2), cy, H("#8a6a30"))
+    for _ in range(7):
+        c.p(rng.randint(cx - 12, cx + 12), rng.randint(cy - 9, cy - 3), SAND[rng.randint(1, 2)])
+    return c
+
+
+def worm_maw(t):
+    """Seen from above, a moment before: the sand sinking in a ring, and the teeth it is running down into"""
+    c = C(64, 64)
+    cx, cy = 32, 32
+    r = (6, 9, 12, 14)[t]
+    for y in range(64):
+        for x in range(64):
+            d = math.hypot(x - cx, y - cy)
+            if d <= r:
+                k = d / r
+                # The funnel: lit sand at the lip, shadow down the slope
+                c.p(x, y, mix(H("#5a3f1c"), SAND[1], k ** 1.5))
+            elif d <= r + 1.2:
+                c.p(x, y, SAND[2])
+    # Sand running down the slope
+    rng = random.Random(60 + t)
+    for _ in range(10 + 6 * t):
+        a = rng.uniform(0, 2 * math.pi)
+        r0 = rng.uniform(r * 0.45, r)
+        for i in range(3):
+            c.p(cx + (r0 - i) * math.cos(a), cy + (r0 - i) * math.sin(a), H("#8a6a30"))
+    if t >= 1:
+        throat = (0, 2.5, 4, 5.5)[t]
+        c.ellipse(cx, cy, throat + 1, throat + 1, H("#5a1420"))
+        c.ellipse(cx, cy, throat, throat, H("#12040a"))
+    if t >= 2:
+        teeth, reach = (0, 0, 10, 14)[t], (0, 0, 2, 3.5)[t]
+        base = (0, 0, 5.5, 8)[t]
+        for k in range(teeth):
+            a = k * 2 * math.pi / teeth
+            for i in range(5):
+                rr = base - reach * i / 4
+                c.p(cx + rr * math.cos(a), cy + rr * math.sin(a), H("#fff3d0") if i < 3 else H("#cdbb8a"))
     return c
 
 
@@ -768,6 +852,260 @@ def snow(im):
     return c.im
 
 
+# ================= the Builders' pillars =================
+STONE = {
+    # dark face, lit face, highlight, the colour its own circle burns in
+    "verdance": ("#8f8d80", "#b9b7a8", "#dcdacb", "#7dff7d"),
+    "isenmark": ("#6fa4c9", "#9fd0ee", "#e6f6ff", "#ffffff"),
+    "vesper": ("#33264a", "#4a3a66", "#6a56a0", "#c58bff"),
+    "saffra": ("#a8763f", "#d9a86a", "#f0cf9a", "#ffa040"),
+}
+# Four circles round a fifth: each world's own is cut deepest, and lit
+CIRCLES = {"isenmark": (32, 23), "vesper": (37, 30), "saffra": (32, 37), "verdance": (27, 30)}
+
+
+def pillar(world, t):
+    dark, lit, high, glow = [H(v) for v in STONE[world]]
+    rng = random.Random(sum(map(ord, world)))
+    c = C(64, 64)
+    # A plinth, a shaft that narrows as it rises, and a cap cut to a point
+    c.rect(21, 56, 43, 60, dark)
+    c.rect(21, 56, 31, 60, lit)
+    c.line(21, 56, 43, 56, high)
+    for y in range(12, 56):
+        w = 6 + (y - 12) * 5 // 44
+        for x in range(32 - w, 32 + w + 1):
+            c.p(x, y, lit if x < 32 else dark)
+        c.p(32 - w, y, high)
+    for y in range(4, 12):
+        w = (y - 4) * 6 // 8
+        for x in range(32 - w, 32 + w + 1):
+            c.p(x, y, high if x < 32 else lit)
+    if world == "saffra":
+        # Wind has cut it in bands, and sand has drifted against its foot
+        for y in range(14, 56, 6):
+            for x in range(20, 44):
+                if c.solid(x, y):
+                    c.blend(x, y, (0, 0, 0, 255), 0.18)
+    elif world == "vesper":
+        # Veins of the same violet that grows in the dust outside
+        for _ in range(5):
+            x, y = rng.randint(27, 37), rng.randint(14, 50)
+            for _ in range(7):
+                if c.solid(x, y):
+                    c.p(x, y, H("#9a4dff") if t == 0 else H("#c58bff"))
+                x += rng.choice((-1, 0, 1))
+                y += 1
+    elif world == "isenmark":
+        for _ in range(14):
+            x, y = rng.randint(25, 39), rng.randint(8, 58)
+            if c.solid(x, y):
+                c.p(x, y, H("#ffffff"))
+        c.line(29, 14, 29, 50, H("#c9e9fa"))
+    else:
+        # Moss, from the ground up
+        for _ in range(60):
+            x, y = rng.randint(21, 43), rng.randint(40, 60)
+            if c.solid(x, y) and rng.random() < (y - 38) / 22:
+                c.p(x, y, rng.choice((H("#5f8a3a"), H("#4a7030"), H("#7fa850"))))
+    # The carving
+    cut = darken(dark, 0.45)
+    for name, (x, y) in CIRCLES.items():
+        own = name == world
+        col = (glow if t == 1 else mix(glow, dark, 0.3)) if own else cut
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            c.p(x + dx, y + dy, col)
+        if own:
+            c.p(x, y, H("#ffffff") if t == 1 else glow)
+    for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1), (0, 0)):
+        c.p(32 + dx, 30 + dy, mix(cut, glow, 0.35 + 0.3 * t))
+    for name, (x, y) in CIRCLES.items():
+        if name == world:
+            # The line cut from its own circle to the fifth
+            sx, sy = (32 - x) // max(1, abs(32 - x)) if x != 32 else 0, (30 - y) // max(1, abs(30 - y)) if y != 30 else 0
+            px, py = x + 2 * sx, y + 2 * sy
+            while (px, py) != (32 - sx, 30 - sy) and abs(px - 32) + abs(py - 30) > 1:
+                c.p(px, py, mix(glow, dark, 0.45 - 0.25 * t))
+                px, py = px + sx, py + sy
+    c.outline(darken(dark, 0.6))
+    if world == "saffra":
+        c.ellipse(32, 61, 16, 2, SAND[1])
+        c.ellipse(28, 60, 8, 1.4, SAND[2])
+    elif world == "isenmark":
+        c.ellipse(32, 61, 15, 1.8, H("#eef6fb"))
+    return c
+
+
+# ================= clothes =================
+def speck(x, y, n):
+    return ((x * 73856093) ^ (y * 19349663)) % n
+
+
+def sleeve(x, d):
+    return d in (0, 1) and (x <= 10 or x >= 21)
+
+
+def front(x, d):
+    """How far forward a pixel is, seen from the side: the chest is high, the back low"""
+    return x if d == 2 else 31 - x
+
+
+TEAL_C, TEAL_D, WHITE_C, NAVY, GOLD_C = H("#1f9d94"), H("#17494a"), H("#e9eef2"), H("#1c2e55"), H("#f2c230")
+
+
+def colony(x, y, d):
+    if y == 20:
+        return TEAL_D
+    if y <= 12 or (sleeve(x, d) and y >= 16):
+        return WHITE_C
+    if d in (0, 1) and x in (12, 18) and y >= 22:
+        return H("#bfeee8")
+    if d == 0 and (x, y) == (18, 14):
+        return H("#ffffff")
+    if d == 0 and (x, y) == (18, 15):
+        return H("#bfe6a0")
+    return TEAL_C
+
+
+def colony_command(x, y, d):
+    if y == 20:
+        return GOLD_C if d == 0 and x in (15, 16) else H("#0f1a33")
+    if y in (11, 12) and ((d in (0, 1) and (x <= 11 or x >= 20)) or (d in (2, 3) and 13 <= front(x, d) <= 16)):
+        return GOLD_C
+    if (sleeve(x, d) and y >= 16) or (d == 0 and x == 15 and 13 <= y <= 19):
+        return H("#2fd6c0")
+    if d in (0, 1) and x in (12, 18) and y >= 22:
+        return H("#2fd6c0")
+    return NAVY
+
+
+def colony_medic(x, y, d):
+    if y == 20 or y in (17, 18) and not sleeve(x, d):
+        return TEAL_C
+    if d == 0 and (x, y) in ((18, 12), (17, 13), (18, 13), (19, 13), (18, 14)):
+        return H("#17807a")
+    if sleeve(x, d) and y >= 16:
+        return TEAL_C
+    return H("#e6ecef")
+
+
+def homespun(x, y, d):
+    if sleeve(x, d) and y >= 15:
+        return None  # sleeves rolled past the elbow
+    if y == 20:
+        return H("#8a6a3a")
+    if y >= 21:
+        if d == 0 and x == 13 and y in (25, 26):
+            return H("#8a6a3a")  # a patch on the knee
+        return H("#6b4a2b")
+    braces = H("#4a321c")
+    if d == 0 and x in (13, 18) and y >= 11:
+        return braces
+    if d == 1 and y >= 11 and (x == min(15, 13 + max(0, y - 13) // 2) or x == max(16, 18 - max(0, y - 13) // 2)):
+        return braces
+    if d in (2, 3) and front(x, d) == 17 and y >= 12:
+        return braces
+    return H("#d8c9a3")
+
+
+def furs(x, y, d):
+    trim = H("#efeae0")
+    if y <= 11 or y == 22 or (sleeve(x, d) and y >= 16) or y == 27:
+        return trim if speck(x, y, 4) else H("#cfc8ba")
+    if y in (19, 20):
+        return H("#e8c020") if (x + y) % 3 == 0 else H("#a8322a")
+    if y >= 23:
+        return H("#3d3027")
+    return H("#93826e") if speck(x, y, 5) == 0 else H("#5f5143") if speck(x, y, 7) == 0 else H("#7a6a58")
+
+
+def scout(x, y, d):
+    green, edge = H("#1d6b3a"), H("#f2c230")
+    if sleeve(x, d):
+        return None  # bare arms: scales are warm enough
+    if y == 20:
+        return H("#a87a10")
+    if d in (0, 1):
+        if 12 <= x <= 19 and y <= 25:
+            if x in (12, 19) or y == 25:
+                return edge
+            if d == 0 and (x, y) in ((15, 14), (16, 14), (15, 15), (16, 15), (14, 13), (17, 13), (14, 16), (17, 16)):
+                return edge
+            return green
+    elif front(x, d) >= 17 and y <= 25:
+        return edge if front(x, d) == 17 or y == 25 else green
+    return H("#3a2f24")
+
+
+def colony_dress(x, y, d):
+    if y <= 12:
+        return WHITE_C
+    if y == 13:
+        return H("#bfeee8")
+    if y == 20:
+        return TEAL_D
+    if y <= 19:
+        return TEAL_C
+    if y >= 25:
+        return TEAL_C
+    return H("#bfeee8") if speck(x, y, 6) == 0 else WHITE_C
+
+
+def homespun_dress(x, y, d):
+    cream = H("#e8dcc0")
+    if y <= 12 or y == 20:
+        return cream
+    if d == 0 and 13 <= x <= 18 and y > 20:
+        return cream if y < 25 else H("#cfc0a0")
+    if y >= 26:
+        return H("#3a5c2a")
+    if y > 20 and speck(x, y, 9) == 0:
+        return H("#e8c020") if speck(x, y, 2) else H("#c8483a")
+    return H("#4f7a3a")
+
+
+CLOTHES = [
+    # state, the original's garment it is cut from, how it is coloured
+    ("colony", "white", colony), ("colony_command", "white", colony_command), ("colony_medic", "white", colony_medic),
+    ("homespun", "white", homespun), ("furs", "white", furs), ("scout", "white", scout),
+    ("colony_dress", "sundress", colony_dress), ("homespun_dress", "sundress", homespun_dress),
+]
+
+
+def cut_cloth(template, painter, d, yshift=0, flat=False):
+    """A garment in the shape of one of the original's, coloured and patterned as the painter says. The original gives
+    the cut and the folds (how light each pixel is); every colour is ours"""
+    w, h = template.size
+    top = max((sum(template.getpixel((x, y))[:3]) / 3 for y in range(h) for x in range(w) if template.getpixel((x, y))[3]), default=255) or 255
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = template.getpixel((x, y))
+            if not a:
+                continue
+            col = painter(x, y + yshift, d)
+            if col is None:
+                continue
+            if flat:
+                edge = any(not (0 <= x + dx < w and 0 <= y + dy < h and template.getpixel((x + dx, y + dy))[3]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                f = 0.5 if edge else 0.82 if (x % 3 == 0 and y + yshift > 20) else 1.0 if x < 15 else 0.92
+            else:
+                f = (r + g + b) / 3 / top
+            out.putpixel((x, y), mix(darken(col, 0.62), lighten(col, 0.1) if f > 0.95 else col, min(1.0, f * 1.05))[:3] + (a,))
+    return out
+
+
+def clothes():
+    worn, items = [], []
+    for state, template, painter in CLOTHES:
+        flat = template != "white"
+        worn.append((state, 4, [cut_cloth(sheet_frame("mob/uniform", template, d)[0], painter, d, 0, flat) for d in range(4)], None, 0))
+        item = sheet_frame("obj/clothing/uniforms", template, 0)[0]
+        # Folded, the item shows the garment from the front, two rows higher
+        items.append((state, 1, [cut_cloth(item, painter, 0, 2, flat)], None, 0))
+    return worn, items
+
+
 # ================= the sheets =================
 def write(name, size, states):
     """states: (name, dirs, [frames in order], delay or None, rewind)"""
@@ -825,9 +1163,15 @@ def main():
         ("sandworm", 1, [sandworm(0), sandworm(1)], 6, 0),
         ("sandworm_alert", 1, [sandworm(f, 1.0) for f in range(4)], 2, 0),
         ("sandworm_dead", 1, [sandworm_dead()], None, 0),
+        ("sandworm_rise", 1, [worm_rising(k) for k in range(3)], 2, 0),
+        ("sandworm_dive", 1, [worm_rising(k) for k in (2, 1, 0)], 2, 0),
+        ("wormsign", 1, [wormsign(t) for t in range(3)], 2, 0),
+        ("worm_maw", 1, [worm_maw(t) for t in range(4)], 3.5, 0),
         ("vesper_heart", 1, [vesper_heart(t) for t in range(4)], 5, 1),
     ]
-    made = [write("objects", 32, objects), write("screens", 32, screens), write("mobs", 32, mobs), write("big", 64, big)]
+    big += [("pillar_" + w, 1, [pillar(w, 0), pillar(w, 1)], 9, 0) for w in STONE]
+    worn, items = clothes()
+    made = [write("objects", 32, objects), write("screens", 32, screens), write("mobs", 32, mobs), write("big", 64, big), write("clothes", 32, items), write("clothes_worn", 32, worn)]
     index_path = os.path.join(ICONS, "_index.json")
     index = json.load(open(index_path))
     merged = sorted(set(index) | set(made))

@@ -102,7 +102,7 @@ function colony(g: PlanetGrid, x0: number, y0: number) {
     b: inside(["/obj/structure/bed", "/obj/item/bedsheet/brown"]),
     d: inside(["/obj/structure/dresser"]),
     h: inside(["/obj/structure/fireplace"]),
-    w: inside([named("/obj/structure/closet/wardrobe/mixed", "work clothes"), "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/head/hardhat", "/obj/item/clothing/head/hardhat", "/obj/item/clothing/shoes/workboots", "/obj/item/clothing/shoes/workboots", "/obj/item/clothing/gloves/botanic_leather", "/obj/item/clothing/gloves/botanic_leather", "/obj/item/clothing/suit/hooded/wintercoat/hydro"]),
+    w: inside([named("/obj/structure/closet/wardrobe/mixed", "work clothes"), "/obj/item/clothing/under/homespun", "/obj/item/clothing/under/homespun", "/obj/item/clothing/under/dress/homespun", "/obj/item/clothing/under/dress/homespun", "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/head/hardhat", "/obj/item/clothing/head/hardhat", "/obj/item/clothing/shoes/workboots", "/obj/item/clothing/shoes/workboots", "/obj/item/clothing/gloves/botanic_leather", "/obj/item/clothing/gloves/botanic_leather", "/obj/item/clothing/suit/hooded/wintercoat/hydro"]),
     // ---- the kitchen ----
     3: door("kitchen"),
     m: inside(["/obj/machinery/microwave"]),
@@ -272,7 +272,7 @@ function standingStones(g: PlanetGrid, z: Zone) {
     "..S.....S..",
     "....S.S....",
   ], {
-    S: { turf: grass, clear: true, objs: [named("/obj/structure/statue/sandstone/venus", "standing stone", "A slab of pale stone twice your height, cut square and set upright. The carving on it has weathered to a suggestion: four circles, and lines between them.")] },
+    S: { turf: grass, clear: true, objs: [named("/obj/structure/builders_pillar/verdance", "standing stone", "A slab of pale stone twice your height, cut square and set upright. The carving on it has weathered to a suggestion: four circles, and lines between them.")] },
     ",": flag(),
     _: flag(["/obj/structure/stone_tile/slab"]),
     A: flag(["/obj/structure/stone_tile/center", named("/obj/structure/table/wood/fancy", "altar stone", "A block of the same pale stone, worn into a hollow on top by more hands than this world has ever held."), paper("tablet rubbing (green world)", "<i>A rubbing in charcoal, taken from the altar stone.</i><br><br>Four circles round a fifth.<br>The first is drawn with a leaf in it: <b>bread</b>.<br>The second with a six-pointed flake: <b>rest</b>.<br>The third with a flame that has no fuel under it: <b>breath</b>.<br>The fourth with an open eye: <b>sight</b>.<br><br>Under the eye, cut deeper than the rest, a long thing with a round mouth, and a small figure standing on its back."), "/obj/item/stack/sheet/mineral/silver"]),

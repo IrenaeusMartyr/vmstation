@@ -72,10 +72,10 @@ const SPAWN = "/obj/effect/mob_spawn/human/seed_ship";
 /** The kinds the Free Colonies are made of, and how many of each in a crew of twenty or so */
 const KINDS = { "/datum/species/human": 7, "/datum/species/lizard": 4, "/datum/species/ethereal": 3, "/datum/species/plasmaman": 3, "/datum/species/squid": 2 };
 
-// Everyone wears the Free Colonies' teal, with a handheld radio: the ship has no telecommunications of its own
+// Everyone wears the Free Colonies' teal (clothing.ts), with a handheld radio: the ship has no telecommunications of its own
 defineType("/datum/outfit/seed_ship", "/datum/outfit", {
   name: "Dandelion Settler",
-  uniform: T("/obj/item/clothing/under/color/teal"),
+  uniform: T("/obj/item/clothing/under/colony"),
   shoes: T("/obj/item/clothing/shoes/workboots"),
   gloves: T("/obj/item/clothing/gloves/color/black"),
   head: T("/obj/item/clothing/head/soft/blue"),
@@ -88,7 +88,7 @@ defineType("/datum/outfit/seed_ship", "/datum/outfit", {
 });
 defineType("/datum/outfit/seed_ship/captain", "/datum/outfit/seed_ship", {
   name: "Dandelion Captain",
-  uniform: T("/obj/item/clothing/under/suit/navy"),
+  uniform: T("/obj/item/clothing/under/colony/command"),
   suit: T("/obj/item/clothing/suit/jacket/miljacket"),
   shoes: T("/obj/item/clothing/shoes/laceup"),
   head: T("/obj/item/clothing/head/beret/black"),
@@ -99,7 +99,7 @@ defineType("/datum/outfit/seed_ship/captain", "/datum/outfit/seed_ship", {
 });
 defineType("/datum/outfit/seed_ship/executive", "/datum/outfit/seed_ship", {
   name: "Dandelion Executive Captain",
-  uniform: T("/obj/item/clothing/under/suit/charcoal"),
+  uniform: T("/obj/item/clothing/under/colony/command"),
   shoes: T("/obj/item/clothing/shoes/laceup"),
   head: T("/obj/item/clothing/head/beret"),
   belt: null,
@@ -108,6 +108,7 @@ defineType("/datum/outfit/seed_ship/executive", "/datum/outfit/seed_ship", {
 });
 defineType("/datum/outfit/seed_ship/marshal", "/datum/outfit/seed_ship", {
   name: "Dandelion Marshal",
+  uniform: T("/obj/item/clothing/under/colony/command"),
   suit: T("/obj/item/clothing/suit/armor/vest/alt"),
   shoes: T("/obj/item/clothing/shoes/jackboots"),
   head: T("/obj/item/clothing/head/beret/sec/navyofficer"),
@@ -126,6 +127,7 @@ defineType("/datum/outfit/seed_ship/deputy", "/datum/outfit/seed_ship", {
 });
 defineType("/datum/outfit/seed_ship/chief", "/datum/outfit/seed_ship", {
   name: "Dandelion Chief Engineer",
+  uniform: T("/obj/item/clothing/under/colony/command"),
   suit: T("/obj/item/clothing/suit/hazardvest"),
   gloves: T("/obj/item/clothing/gloves/color/yellow"),
   head: T("/obj/item/clothing/head/hardhat/white"),
@@ -147,7 +149,7 @@ defineType("/datum/outfit/seed_ship/engineer", "/datum/outfit/seed_ship", {
 });
 defineType("/datum/outfit/seed_ship/doctor", "/datum/outfit/seed_ship", {
   name: "Dandelion Doctor",
-  uniform: T("/obj/item/clothing/under/color/white"),
+  uniform: T("/obj/item/clothing/under/colony/medic"),
   suit: T("/obj/item/clothing/suit/toggle/labcoat"),
   shoes: T("/obj/item/clothing/shoes/sneakers/white"),
   gloves: T("/obj/item/clothing/gloves/color/latex/nitrile"),
@@ -229,7 +231,9 @@ export class SeedShipSpawn extends MobSpawn {
   override create(player: Parameters<MobSpawn["create"]>[0]) {
     const T = this.getTurf();
     super.create(player);
-    if (T && this.destroyed) world.spawn(OPEN_POD, T);
+    if (!T || !this.destroyed) return;
+    world.spawn(OPEN_POD, T);
+    T.playSound("sound/vm/space/cryo_open.ogg", 55, false);
   }
   override special(m: Living) {
     // What their kind gets on taking up a post: a lizard's Draconic
@@ -330,7 +334,7 @@ export class ShipRegistry extends Computer implements UIHost {
         C.access = [...C.access.filter((n) => !own.includes(n as never)), ...(P?.access ?? [])];
         C.assignment = P?.title ?? "Unassigned";
         C.updateLabel();
-        this.playSound("sound/machines/terminal_prompt_confirm.ogg", 40, false);
+        this.playSound("sound/vm/space/registry_write.ogg", 30, false);
         return true;
       }
       case "access": {
@@ -435,7 +439,7 @@ function seedShip(): MapJson {
       7: sleeper("doctor"),
       8: sleeper("quartermaster"),
       9: sleeper(),
-      Y: { objs: [o("/obj/structure/closet/wardrobe/mixed", { name: "waking locker" }), ...many("/obj/item/storage/box/survival", 4), ...many("/obj/item/reagent_containers/food/drinks/coffee", 4), ...many("/obj/item/clothing/suit/hooded/wintercoat", 3), "/obj/item/tank/internals/plasmaman/belt/full", "/obj/item/tank/internals/plasmaman/belt/full"] },
+      Y: { objs: [o("/obj/structure/closet/wardrobe/mixed", { name: "waking locker" }), ...many("/obj/item/storage/box/survival", 4), ...many("/obj/item/reagent_containers/food/drinks/coffee", 4), ...many("/obj/item/clothing/suit/hooded/wintercoat", 3), ...many("/obj/item/clothing/under/colony", 2), ...many("/obj/item/clothing/under/dress/colony", 2), "/obj/item/tank/internals/plasmaman/belt/full", "/obj/item/tank/internals/plasmaman/belt/full"] },
       Z: { objs: [o("/obj/machinery/computer/crew", { name: "cryo deck monitor", dir: NORTH })] },
       // ---- sick bay ----
       M: { objs: [o("/obj/machinery/sleeper", { dir: EAST })] },

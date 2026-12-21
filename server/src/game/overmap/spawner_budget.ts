@@ -58,7 +58,7 @@ export function mapGroups(): RoleGroup[] {
 }
 
 /** Picks the groups: those that go first, then lavaland's cost, then the rest in a random order while the points last */
-export function spendBudget(lavalandLevels: number[], groups: RoleGroup[], total = settings.game.ghostRoleBudget) {
+export function spendBudget(lavalandLevels: number[], groups: RoleGroup[], total = settings.game.ghostRoleBudget, all = settings.game.allGhostRoles) {
   budget.total = total;
   budget.lavaland = lavalandCost(lavalandLevels);
   budget.picked = [];
@@ -71,7 +71,8 @@ export function spendBudget(lavalandLevels: number[], groups: RoleGroup[], total
       left -= budget.lavaland;
       continue;
     }
-    if (G.cost <= left) {
+    // VMSTATION_ALL_GHOST_ROLES (on in .env.testing): nothing is left out, so every planet and ship can be tried
+    if (all || G.cost <= left) {
       left -= G.cost;
       budget.picked.push(G.id);
       G.keep();
@@ -80,5 +81,5 @@ export function spendBudget(lavalandLevels: number[], groups: RoleGroup[], total
       G.drop();
     }
   }
-  info(`ghost role budget ${total}: lavaland ${budget.lavaland}, kept ${budget.picked.join(", ") || "nothing"}; left out ${budget.dropped.join(", ") || "nothing"}`);
+  info(`ghost role budget ${all ? "off (VMSTATION_ALL_GHOST_ROLES)" : total}: lavaland ${budget.lavaland}, kept ${budget.picked.join(", ") || "nothing"}; left out ${budget.dropped.join(", ") || "nothing"}`);
 }

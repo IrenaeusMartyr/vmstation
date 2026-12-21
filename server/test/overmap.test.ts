@@ -10,6 +10,8 @@ import assert from "node:assert";
 
 process.env.VMSTATION_ENV = "testing";
 process.env.VMSTATION_MAP = "BoxStation";
+// The budget as a normal round has it: .env.testing turns it off for build/dev.sh
+process.env.VMSTATION_ALL_GHOST_ROLES = "false";
 
 test("the overmap", async () => {
   const { bootGame } = await import("../src/game/index");
@@ -154,6 +156,10 @@ test("the overmap", async () => {
   went.length = 0;
   spendBudget(lava.levels, [group("one", 1), group("ship", 20, true)], 19);
   assert.ok(!went.includes("ship"), "and under twenty it doesn't come");
+  // The debugging setting keeps every group, whatever it costs
+  went.length = 0;
+  spendBudget(lava.levels, [group("one", 1), group("two", 200), group("ship", 20, true)], 0, true);
+  assert.deepEqual([...went].sort(), ["one", "ship", "two"], "VMSTATION_ALL_GHOST_ROLES leaves nothing out");
   // Lavaland always spawns: its roles are on the map before the budget is counted, and no budget removes them
   const { MobSpawn } = await import("../src/game/mob_spawn");
   const lavaRoles = () => [...world.instancesOf(MobSpawn)].filter((S: any) => lava.levels.includes(S.z) && S.ghostUsable && !S.roundstart && !S.destroyed).length;
@@ -368,9 +374,41 @@ test("the overmap", async () => {
   spiceDug(sandTurf, harvester);
   Math.random = realRandom;
   assert.equal(worms(), 0, "the sand hums first");
-  world.time += 100;
+  world.time += 40;
   SStimer.fire();
-  assert.equal(worms(), 1, "then the worm breaks the surface");
+  assert.equal(worms(), 1, "then a furrow shows, out among the dunes");
+  // It comes under the sand, as Dune's do: a furrow nothing can hurt, that feels only what stands on sand
+  const worm = on("saffra").find((a: any) => a.isType("/mob/living/simple_animal/hostile/asteroid/sandworm")) as any;
+  const isSand = (t: any) => t?.type === "/turf/open/floor/planetary/sand";
+  assert.ok(worm.burrowed && !worm.density && worm.hasTrait("godmode") && worm.iconState === "wormsign" && worm.name === "wormsign", "burrowed: a furrow, not a worm");
+  assert.ok(isSand(worm.getTurf()) && Math.max(Math.abs(worm.x - sandTurf.x), Math.abs(worm.y - sandTurf.y)) >= 9, "and it starts well off");
+  harvester.forceMove(sandTurf);
+  harvester.setStat?.(0);
+  const startNear = [4, 5, 6, -4, -5, -6].map((dx) => world.turfAt(sandTurf.x + dx, sandTurf.y, sandTurf.z)).find(isSand) as any;
+  worm.forceMove(startNear);
+  assert.equal(worm.sense(), harvester, "it feels someone standing on sand");
+  const offSand = [...world.level(sandTurf.z)!.turfs].find((t: any) => t?.isType("/turf/open") && !isSand(t) && !t.isType("/turf/open/lava") && !t.isType("/turf/open/water")) as any;
+  harvester.forceMove(offSand);
+  assert.notEqual(worm.sense(), harvester, "and not someone off it: rock and decks carry nothing");
+  harvester.forceMove(sandTurf);
+  const hurtBefore = harvester.getBruteLoss();
+  let sawMaw = false;
+  for (let i = 0; i < 200 && worm.burrowed; i++) {
+    world.time += 3;
+    SStimer.fire();
+    if (sandTurf.contents.some((a: any) => a.isType("/obj/effect/temp_visual/worm_maw"))) sawMaw = true;
+    assert.ok(isSand(worm.getTurf()), "it never leaves the sand");
+  }
+  assert.ok(sawMaw, "the sand sinks into a ring of teeth first");
+  assert.ok(!worm.burrowed && worm.getTurf() === sandTurf && worm.density && !worm.hasTrait("godmode") && worm.iconState.startsWith("sandworm") && worm.name === "sandworm", "then it comes up through where they stood, and can be fought");
+  assert.ok(harvester.getBruteLoss() > hurtBefore, "and whoever stood there is bitten");
+  harvester.forceMove(offSand);
+  for (let i = 0; i < 200 && !worm.burrowed; i++) {
+    world.time += 3;
+    SStimer.fire();
+  }
+  assert.ok(worm.burrowed && worm.hasTrait("godmode"), "with nobody beside it, it dives again");
+  worm.qdel();
 
   // ---- cargo buys the spice ----
   const { exportItemAndContents } = await import("../src/game/cargo/exports");
@@ -467,13 +505,16 @@ test("the overmap", async () => {
   // ---- the branch's own sprites: every state a type names is in the sheet it names ----
   const { iconStates, iconSize } = await import("../src/engine/iconpaths");
   const drawn: Record<string, string[]> = {};
-  for (const sheet of ["objects", "screens", "mobs", "big"]) drawn[`icons/vm/space/${sheet}`] = iconStates(`icons/vm/space/${sheet}`);
-  assert.ok(Object.values(drawn).every((states) => states.length > 0), "the four sheets are there");
+  for (const sheet of ["objects", "screens", "mobs", "big", "clothes", "clothes_worn"]) drawn[`icons/vm/space/${sheet}`] = iconStates(`icons/vm/space/${sheet}`);
+  assert.ok(Object.values(drawn).every((states) => states.length > 0), "the six sheets are there");
+  const garments = ["/obj/item/clothing/under/colony", "/obj/item/clothing/under/colony/command", "/obj/item/clothing/under/colony/medic", "/obj/item/clothing/under/dress/colony", "/obj/item/clothing/under/homespun", "/obj/item/clothing/under/dress/homespun", "/obj/item/clothing/under/furs", "/obj/item/clothing/under/imperial_scout"];
   const spriteTypes = [
     ...["nanotrasen", "lizard", "syndicate", "settlers"].flatMap((side) => [`/obj/item/claim_flag/${side}`, `/obj/structure/claim_flag/${side}`]),
     "/obj/item/reagent_containers/food/snacks/spice", "/obj/structure/spice_deposit", "/obj/structure/plasma_crystal", "/obj/structure/vesper_heart", "/obj/structure/ice_hole",
     "/obj/item/reagent_containers/food/snacks/icefish", "/obj/item/kitchen/knife/wormtooth", "/mob/living/simple_animal/hostile/asteroid/sandworm", "/mob/living/simple_animal/pet/fox/snow",
-    "/obj/effect/mob_spawn/human/seed_ship", "/obj/effect/mob_spawn/human/seed_ship/captain", "/obj/structure/bed/seed_pod",
+    "/obj/effect/mob_spawn/human/seed_ship", "/obj/effect/mob_spawn/human/seed_ship/captain", "/obj/structure/bed/seed_pod", "/obj/effect/temp_visual/worm_maw",
+    ...["verdance", "isenmark", "vesper", "saffra"].map((w) => `/obj/structure/builders_pillar/${w}`),
+    ...garments,
   ];
   const seen = new Set<string>();
   for (const type of spriteTypes) {
@@ -489,6 +530,26 @@ test("the overmap", async () => {
   assert.equal(new Set(spriteTypes.filter((t) => t.includes("claim_flag")).map((t) => (resolvedVars(t) as any).iconState)).size, 8, "each side's flag has its own look, planted and rolled");
   assert.deepEqual(iconSize("icons/vm/space/big"), { width: 64, height: 64 });
   for (const type of ["/mob/living/simple_animal/hostile/asteroid/sandworm", "/obj/structure/vesper_heart"]) assert.equal((resolvedVars(type) as any).pixelX, -16, `${type} is centred on its tile`);
+  for (const state of ["wormsign", "sandworm_rise", "sandworm_dive", "worm_maw"]) assert.ok(drawn["icons/vm/space/big"].includes(state), `${state} drawn`);
+  // Clothes: folded and worn, and on the people they were made for
+  for (const type of garments) {
+    const v = resolvedVars(type) as any;
+    assert.ok(v.alternateWornIcon === "icons/vm/space/clothes_worn" && drawn["icons/vm/space/clothes_worn"].includes(v.itemColor), `${type} has a worn sprite`);
+  }
+  assert.equal(exec.slots.w_uniform?.type, "/obj/item/clothing/under/colony/command", "the executive captain wears the Colonies' navy");
+  assert.equal(colonist.slots.w_uniform?.type, "/obj/item/clothing/under/colony", "a settler their teal");
+  const wornLook = (exec as any).wornOverlaysOf("w_uniform", exec.slots.w_uniform).at(-1);
+  assert.ok(wornLook.icon === "icons/vm/space/clothes_worn" && wornLook.state === "colony_command", "and it is drawn on them from the worn sheet");
+  for (const [outfit, uniform] of [["/datum/outfit/colonist", "/obj/item/clothing/under/homespun"], ["/datum/outfit/tundra_settler", "/obj/item/clothing/under/furs"], ["/datum/outfit/lizard_scout", "/obj/item/clothing/under/imperial_scout"]]) assert.equal((resolvedVars(outfit) as any).uniform?.$type, uniform, `${outfit} wears ${uniform}`);
+  assert.ok(all.some((a: any) => a.isType("/obj/item/clothing/under/dress/colony")), "dresses in the waking lockers");
+  // The Builders' pillar on each world
+  for (const w of ["verdance", "isenmark", "vesper", "saffra"]) assert.ok(on(w).some((a: any) => a.isType(`/obj/structure/builders_pillar/${w}`)), `${w} has its pillar`);
+  // The sounds made for the branch: every one the code plays is a file
+  const fs = await import("node:fs");
+  const played = new Set<string>();
+  for (const file of fs.readdirSync(new URL("../src/game/overmap/", import.meta.url))) for (const m of fs.readFileSync(new URL(`../src/game/overmap/${file}`, import.meta.url), "utf8").matchAll(/sound\/vm\/space\/[a-z_]+\.ogg/g)) played.add(m[0]);
+  assert.ok(played.size >= 15, `fifteen sounds of the branch's own are played (${played.size})`);
+  for (const sound of played) assert.ok(fs.existsSync(new URL(`../../client/public/assets/${sound}`, import.meta.url)), `${sound} exists`);
   // The consoles' screens, and the fuel port's plate over its connector
   const screenOf = (console: any) => console.screenOverlays().find((o: any) => o.icon === "icons/vm/space/screens")?.state;
   assert.equal(screenOf(aboard.find((a: any) => a instanceof Helm)), "helm");

@@ -28,8 +28,49 @@
    "dirs": 1,
    "frames": 1
   },
-  "vesper_heart": {
+  "sandworm_rise": {
    "offset": 7,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "sandworm_dive": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "wormsign": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "worm_maw": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.5,
+    3.5,
+    3.5,
+    3.5
+   ]
+  },
+  "vesper_heart": {
+   "offset": 20,
    "dirs": 1,
    "frames": 4,
    "delay": [
@@ -39,6 +80,42 @@
     5.0
    ],
    "rewind": 1
+  },
+  "pillar_verdance": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    9.0,
+    9.0
+   ]
+  },
+  "pillar_isenmark": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    9.0,
+    9.0
+   ]
+  },
+  "pillar_vesper": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    9.0,
+    9.0
+   ]
+  },
+  "pillar_saffra": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    9.0,
+    9.0
+   ]
   }
  }
 }
