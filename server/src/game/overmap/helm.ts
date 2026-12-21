@@ -17,8 +17,10 @@ import { openUI, type UIHost } from "../ui";
 import { warn } from "../../log";
 import {
   OVERMAP_SIZE, sectors, ships, overmapHooks, shipOf, inSpace, speedOf, maxSpeed, engineCount, currentSector, canApproach, docksFor, launch, burn,
-  brake, dock, setAutopilot, dirName, bearing, type OvermapShip, type Sector,
+  brake, dock, setAutopilot, dirName, bearing, launchCost, courseCost, LOW_FUEL, type OvermapShip, type Sector,
 } from "./overmap";
+import { BURN_FUEL, DOCK_FUEL, fuelOf, readyThrusters } from "./engines";
+import { rand } from "../util";
 
 export const HELM = "/obj/machinery/computer/camera_advanced/shuttle_docker/helm";
 defineType(HELM, "/obj/machinery/computer/camera_advanced/shuttle_docker", {
@@ -143,7 +145,17 @@ export class Helm extends ShuttleDocker implements UIHost {
     else where = here && Math.hypot(S.x - here.x, S.y - here.y) < 0.5 ? `Over ${e(here.name)}` : "Open space";
     dat += `<b>Position:</b> ${S.x.toFixed(1)}, ${S.y.toFixed(1)}. ${where}<br>`;
     if (sh.mode === ShuttleMode.Igniting) dat += "<b>Engines igniting...</b><br>";
-    dat += `<b>Speed:</b> ${(speedOf(S) * 10).toFixed(2)} of ${(maxSpeed(S) * 10).toFixed(2)} sectors a minute &mdash; <b>Heading:</b> ${dirName(S.heading)} &mdash; <b>Engines:</b> ${engines}<br>`;
+    dat += `<b>Speed:</b> ${(speedOf(S) * 10).toFixed(2)} of ${(maxSpeed(S) * 10).toFixed(2)} sectors a minute &mdash; <b>Heading:</b> ${dirName(S.heading)}<br>`;
+    // The engines and what they have to burn
+    const { fuel, capacity } = fuelOf(sh);
+    const ready = readyThrusters(sh).length;
+    const part = capacity ? fuel / capacity : 0;
+    const colour = part < LOW_FUEL ? "#ff5050" : part < 0.4 ? "#e0c040" : "#60d070";
+    dat += `<b>Thrusters:</b> ${ready} of ${engines} fed &mdash; <b>Plasma:</b> <span style='color:${colour}'>${Math.round(fuel)} of ${Math.round(capacity)} mol (${Math.round(part * 100)}%)</span><br>`;
+    dat += `<div style='background:#101828;border:1px solid #1b2a44;height:8px;margin:2px 0'><div style='background:${colour};height:8px;width:${Math.round(Math.min(1, part) * 100)}%'></div></div>`;
+    if (!engines) dat += "<span style='color:#ff5050'>No working engines: a thruster needs an engine heater beside it.</span><br>";
+    else if (!flying) dat += `<span style='color:#888'>Lifting off from here burns ${launchCost(S) * engines} mol; a second of full thrust ${BURN_FUEL * engines}; setting down ${DOCK_FUEL * engines}. Coasting is free.</span><br>`;
+    if (S.towed) dat += "<b style='color:#e0c040'>Under tow.</b><br>";
     if (S.autopilot) dat += `<b>Autopilot:</b> ${e(sectors.get(S.autopilot.sector)?.name ?? "?")}${S.autopilot.dock ? `, then ${e(docks.get(S.autopilot.dock)?.name ?? S.autopilot.dock)}` : ""} ${link("autopilot_off", "[Disengage]")}<br>`;
     if (S.status) dat += `<i>${e(S.status)}</i><br>`;
     const marks = [...[...sectors.values()].filter((s) => s.known).map(sectorMark), ...shipMarks(S, S.x, S.y, 4), { x: S.x, y: S.y, symbol: "&#9650;", color: "#60ff80", title: `${sh.name} (you)`, bold: true }];
@@ -159,7 +171,7 @@ export class Helm extends ShuttleDocker implements UIHost {
     const known = [...sectors.values()].filter((s) => s.known && s !== here);
     if (known.length && sh.mode !== ShuttleMode.Igniting && !sh.destination) {
       dat += "<b>Autopilot to:</b><br>";
-      dat += known.map((s) => `${link("autopilot", e(s.name), { sector: s.id })} <span style='color:#888'>(${bearing(S.x, S.y, s.x, s.y)})</span>`).join("<br>");
+      dat += known.map((s) => `${link("autopilot", e(s.name), { sector: s.id })} <span style='color:#888'>(${bearing(S.x, S.y, s.x, s.y)}, about ${Math.ceil(courseCost(S, s) * engines)} mol)</span>`).join("<br>");
       dat += "<br>";
     }
     // What's here
@@ -182,30 +194,47 @@ export class Helm extends ShuttleDocker implements UIHost {
       user.toChat("<span class='danger'>Access denied.</span>");
       return false;
     }
+    // A key that did something clicks; one that was refused buzzes
+    const key = (ok: boolean) => this.playSound(ok ? `sound/machines/terminal_button0${rand(1, 8)}.ogg` : "sound/machines/buzz-sigh.ogg", ok ? 35 : 30, ok);
+    if (S.towed && action !== "designate") {
+      key(false);
+      S.status = "Under tow: the helm is locked until the tug lets go.";
+      return true;
+    }
     switch (action) {
-      case "launch":
-        if (launch(S, user)) this.say("Engines igniting. Please stand away from the doors.");
+      case "launch": {
+        const ok = launch(S, user);
+        if (ok) this.say("Engines igniting. Please stand away from the doors.");
+        key(ok);
         return true;
+      }
       case "burn":
-        burn(S, Number(params.dir));
+        key(burn(S, Number(params.dir)));
         return true;
       case "brake":
-        brake(S);
+        key(brake(S));
         return true;
       case "autopilot": {
         const sector = sectors.get(String(params.sector));
         if (!sector?.known) return false;
-        setAutopilot(S, sector.id, null, user);
+        const ok = setAutopilot(S, sector.id, null, user);
+        if (ok) this.playSound("sound/machines/terminal_prompt_confirm.ogg", 35);
+        else key(false);
         return true;
       }
       case "autopilot_off":
         S.autopilot = null;
         S.status = "Autopilot disengaged.";
+        key(true);
         return true;
-      case "dock":
-        if (dock(S, String(params.dock), user)) this.say("Docking procedures initiated.");
+      case "dock": {
+        const ok = dock(S, String(params.dock), user);
+        if (ok) this.say("Docking procedures initiated.");
+        key(ok);
         return true;
+      }
       case "designate":
+        key(true);
         this.openDesignator(user, S);
         return true;
     }
@@ -257,6 +286,14 @@ function fitHelm(S: OvermapShip) {
   for (const D of dockers) D.qdel();
 }
 overmapHooks.fitHelm = fitHelm;
+
+/** The helm says it aloud, with its sound, for whoever is aboard */
+overmapHooks.announce = (S, message, sound) => {
+  const helm = [...world.instancesOf(Helm)].find((H) => H.shuttleId === S.shuttle.id && !H.destroyed && !(H.stat & (NOPOWER | BROKEN)));
+  if (!helm) return;
+  if (sound) helm.playSound(sound, 50);
+  helm.say(message);
+};
 
 /** The docks a ship's consoles list, its helm's among them */
 overmapHooks.destinations = (sh: Shuttle) => {

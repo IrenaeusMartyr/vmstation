@@ -149,12 +149,12 @@ class ShuttleSubsystem extends Subsystem {
    * Not in the original: a ship loaded straight into a room of its own on the transit level, out in space with
    * nowhere it's headed (overmap/ships.ts). Linked up and registered like one loaded at a dock
    */
-  loadInTransit(id: string, template: string): Shuttle | null {
-    const size = Shuttle.templateSize(template);
+  loadInTransit(id: string, template: string | MapJson): Shuttle | null {
+    const size: [number, number] | null = typeof template === "string" ? Shuttle.templateSize(template) : [template.size[0], template.size[1]];
     const reservation = {};
     const spot = size && reserveTransit(reservation, 2 * Math.max(...size));
     if (!spot) {
-      warn(`no room in transit for ${template}`);
+      warn(`no room in transit for ${typeof template === "string" ? template : template.name}`);
       return null;
     }
     const sh = Shuttle.fromTemplate(id, template, { x: spot.x, y: spot.y, z: transit.z, mapId: null });
@@ -162,7 +162,7 @@ class ShuttleSubsystem extends Subsystem {
     transit.reserved.delete(reservation);
     if (!sh) return null;
     transit.reserved.set(sh, block);
-    this.linkup(sh, template, null);
+    this.linkup(sh, typeof template === "string" ? template : id, null);
     this.register(sh);
     // In flight with no destination, as a shuttle sent into transit for good
     sh.mode = ShuttleMode.Call;

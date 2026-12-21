@@ -15,6 +15,7 @@ import { getDNA } from "../genetics/dna";
 import { MUT_OTHER, TELEPATHY, MINDREAD, TK } from "../genetics/mutation";
 import { voiceOfGod } from "../medical/internal_organs/vocal_cords";
 import { prompts } from "../input";
+import { spiceDug } from "./planet_life";
 import { prob } from "../util";
 
 export const SPICE = "/datum/reagent/drug/spice";
@@ -52,6 +53,14 @@ defineType("/obj/item/paper/spice_journal", "/obj/item/paper", {
   info: "Day 12. The orange stuff is everywhere once you know to look. Taste of cinnamon. Hassan took a pinch and swore he heard me thinking.<br><br>Day 15. Took some myself. Heard all of them. Hassan's right, and it gets stronger the more you take. Moved a wrench without touching it.<br><br>Day 19. Can't stop. Without it everything is grey and quiet. Hassan's eyes have gone blue, all of them, even the whites.<br><br>Day 23. Engines gone. Water nearly gone. It doesn't matter. I said STOP to the sandstorm and for a moment I swear it listened.",
 });
 
+/** What the station's cargo pays for it: a handful is worth a crate of most things, and the price drops as it floods in */
+defineType("/datum/export/spice", "/datum/export", {
+  cost: 250,
+  unitName: "handful of spice",
+  message: "of the orange spice of Saffra",
+  exportTypes: [{ $type: SPICE_ITEM }],
+});
+
 /** /obj/structure/spice_deposit: a patch of orange in the sand */
 defineType("/obj/structure/spice_deposit", "/obj/structure", {
   name: "spice bloom",
@@ -85,10 +94,14 @@ export class SpiceDeposit extends Structure {
   }
   async harvest(user: Mob) {
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts scooping up the spice.</span>`, "<span class='notice'>You start scooping up the spice.</span>");
+    this.playSound("sound/effects/shovel_dig.ogg", 40, true);
     if (!(await user.doAfter(20, this))) return;
     if (this.destroyed || this.amount <= 0) return;
     this.amount--;
-    const handful = world.spawn(SPICE_ITEM, this.getTurf());
+    const T = this.getTurf();
+    const handful = world.spawn(SPICE_ITEM, T);
+    // Digging carries through the sand, and something down there listens for it (planet_life.ts)
+    if (T) spiceDug(T, user);
     user.putInHands?.(handful as never);
     user.toChat("<span class='notice'>You scoop up a handful of the orange spice. It smells of cinnamon.</span>");
     if (this.amount <= 0) this.qdel();
@@ -111,7 +124,9 @@ export class SpiceReagent extends Reagent {
   override tasteDescription = "cinnamon and the desert wind";
 
   override onMobAdd(M: ReagentMob) {
-    if (M instanceof Living) M.toChat("<span class='notice'>The world sharpens. You can hear minds, faintly, like voices in another room.</span>");
+    if (!(M instanceof Living)) return;
+    M.toChat("<span class='notice'>The world sharpens. You can hear minds, faintly, like voices in another room.</span>");
+    M.playSoundLocal("sound/ambience/ambimystery.ogg", 40);
   }
 
   override onMobLife(M: ReagentMob): void {
@@ -218,6 +233,7 @@ async function useVoice(m: Mob) {
   if (!(m instanceof Living) || (voiceReady.get(m) ?? 0) > world.time) return;
   const command = await prompts.text(m, "The Voice", "Speak a command", 64, "");
   if (!command || m.destroyed || m.stat || (voiceReady.get(m) ?? 0) > world.time) return;
+  m.playSound("sound/magic/clockwork/invoke_general.ogg", 60, true, 4);
   const cost = voiceOfGod(command.toUpperCase(), m, ["colossus", "yell"], 0.5);
   voiceReady.set(m, world.time + VOICE_COOLDOWN + cost);
 }

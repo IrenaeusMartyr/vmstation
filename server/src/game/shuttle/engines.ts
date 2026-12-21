@@ -9,7 +9,7 @@ import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
 import { containingShuttle } from "./shuttle";
 
-enum EngineState {
+export enum EngineState {
   Unwrenched,
   Wrenched,
   Welded,

@@ -1,6 +1,8 @@
 // The overmap (docs/2026-12-20-space.md, all departures): its sectors, the planets and their air, the station's
 // shuttles flown as ships (launch, burns, the brake, the autopilot, docking), charting, the exploration console,
-// CentCom out of reach, the ghost role budget, the visiting ships, the Isenmark settlers' Sol Common and the spice
+// CentCom out of reach, the ghost role budget, the visiting ships, the Isenmark settlers' Sol Common and the spice.
+// Then what the redo added: engines that burn plasma and won't fly without it, the fuel port, the tug, claim flags,
+// the redrawn ships, the planets' settlements and sites, their weather, the sandworm and the cargo that buys spice
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -143,6 +145,14 @@ test("the overmap", async () => {
   const L = (om.ships.get("lizard_scout") ?? spawnVisitingShip("lizard_scout", "lizard_scout"))!;
   assert.ok(L && om.inSpace(L), "the scouts' ship is out in space");
   assert.ok(L.shuttle.turfs().some((t: any) => t.contents.some((a: any) => a instanceof Helm)), "with a helm");
+  const eng = await import("../src/game/overmap/engines");
+  const lizardTank = eng.fuelOf(L.shuttle);
+  assert.equal(eng.thrustersOf(L.shuttle).length, 4, "four thrusters");
+  assert.ok(eng.thrustersOf(L.shuttle).every((T: any) => T.heater()), "each fed by a heater");
+  assert.ok(Math.abs(lizardTank.fuel / lizardTank.capacity - 0.75) < 0.01, "a visiting ship comes with three quarters of its plasma");
+  assert.equal(L.shuttle.turfs().flatMap((t: any) => [...t.contents]).filter((a: any) => a instanceof eng.FuelPort).length, 2, "a fuel port for each engine room");
+  const everything = (a: any): any[] => [a, ...[...(a.contents ?? [])].flatMap(everything)];
+  assert.ok(L.shuttle.turfs().flatMap((t: any) => [...t.contents].flatMap(everything)).some((i: any) => i.isType("/obj/item/claim_flag/lizard")), "and the standards it came to plant");
   assert.ok(om.setAutopilot(L, "saffra", "saffra_pad"));
   for (let i = 0; i < 400 && L.shuttle.currentDock !== "saffra_pad"; i++) {
     world.time += 10;
@@ -150,6 +160,8 @@ test("the overmap", async () => {
     om.SSovermap.fire();
   }
   assert.equal(L.shuttle.currentDock, "saffra_pad", "the scouts land on Saffra");
+  assert.ok(eng.fuelOf(L.shuttle).fuel < lizardTank.fuel, "the flight burned plasma");
+  assert.equal(om.launchCost(L), eng.LAUNCH_FUEL * eng.PLANET_LAUNCH, "lifting off a planet costs three times a dock");
 
   // ---- the settlers speak Sol Common alone ----
   const settlerSpawn = world.spawn<any>("/obj/effect/mob_spawn/human/tundra_settler", groundOf("isenmark"));
@@ -157,6 +169,8 @@ test("the overmap", async () => {
   const settler = [...groundOf("isenmark").contents].find((a: any) => a.isType("/mob/living/carbon/human")) as any;
   settlerSpawn.special?.(settler);
   assert.ok(settler.hasLanguage("sol_common") && !settler.canSpeakLanguage("galactic_common"), "only Sol Common");
+  const carried = everything(settler);
+  assert.ok(carried.some((i: any) => i.isType("/obj/item/twohanded/spear")) && carried.some((i: any) => i.isType("/obj/item/restraints/legcuffs/bola")), "and come armed for the hunt");
 
   // ---- the spice ----
   const deposit = [...world.level(planetLevels.get("saffra")!.z)!.turfs].flatMap((t: any) => (t ? [...t.contents] : [])).find((a: any) => a.isType("/obj/structure/spice_deposit")) as any;
@@ -183,4 +197,158 @@ test("the overmap", async () => {
   harvester.reagents.clear();
   assert.ok(!has(TELEPATHY) && !harvester.actions.some((a: any) => a.id === "spice_voice"), "gone when it wears off");
   assert.equal(harvester.eyeColor, "#1f4bff", "the eyes stay blue");
+
+  // ---- fuel: the mining shuttle came home on what it had, and flies on nothing else ----
+  for (let i = 0; i < 400 && sh.currentDock !== "mining_home"; i++) fire(1);
+  assert.equal(sh.currentDock, "mining_home", "recalled home");
+  const tank = eng.fuelOf(sh);
+  assert.ok(tank.capacity > 0 && tank.fuel < tank.capacity, "the flying burned plasma");
+  assert.equal(om.launchCost(S), eng.LAUNCH_FUEL, "a dock in space is a cheap launch");
+  const port = sh.turfs().flatMap((t: any) => [...t.contents]).find((a: any) => a instanceof eng.FuelPort) as any;
+  assert.ok(port && port.bank().length, "a fuel port in the cabin, joined to the heaters");
+  for (const H of eng.heatersOf(sh)) H.fuel = 0;
+  assert.equal(eng.readyThrusters(sh).length, 0);
+  assert.ok(!om.launch(S, pilot) && /plasma/i.test(S.status), "dry, it won't lift");
+  assert.ok(!om.setAutopilot(S, "lavaland", "mining_away") && /plasma/i.test(S.status), "nor take a course");
+  assert.ok(/Plasma/.test(helm.uiData().html) && /0%/.test(helm.uiData().html), "the helm shows the gauge");
+  // Sheets of solid plasma, ten moles each
+  pilot.forceMove(port.getTurf());
+  const sheets = world.spawn<any>("/obj/item/stack/sheet/mineral/plasma", port.getTurf(), { amount: 5 });
+  port.attackBy(sheets, pilot);
+  assert.equal(Math.round(eng.fuelOf(sh).fuel), 5 * eng.SHEET_FUEL, "five sheets are fifty moles");
+  // A tank of plasma, vented in
+  const plasmaTank = world.spawn<any>("/obj/item/tank/internals/plasma/full", port.getTurf());
+  const inTank = plasmaTank.air.get("plasma");
+  assert.ok(inTank > 1);
+  port.attackBy(plasmaTank, pilot);
+  assert.ok(Math.abs(eng.fuelOf(sh).fuel - (50 + inTank)) < 0.01 && plasmaTank.air.get("plasma") < 0.01, "a tank empties into the heaters");
+  // A canister wrenched onto the port fills them
+  const can = world.spawn<any>("/obj/machinery/portable_atmospherics/canister/toxins", port.getTurf());
+  assert.ok(can.connect(port), "a canister on the port");
+  for (let i = 0; i < 200 && eng.fuelOf(sh).fuel < tank.capacity - 0.5; i++) port.processAtmos();
+  assert.ok(eng.fuelOf(sh).fuel > tank.capacity - 0.5, "the canister fills the heaters");
+  can.disconnect();
+  // Full, it lifts, and a burn costs each thruster two moles
+  assert.ok(om.launch(S, pilot), "fed, it lifts");
+  fire(Math.ceil(sh.ignitionTime / 10) + 1);
+  assert.ok(om.inSpace(S));
+  const beforeBurn = eng.fuelOf(sh).fuel;
+  assert.ok(om.burn(S, 4));
+  assert.ok(Math.abs(beforeBurn - eng.fuelOf(sh).fuel - eng.BURN_FUEL * eng.thrustersOf(sh).length) < 0.01, "a burn costs two moles a thruster");
+  // Out of plasma in flight: it drifts, and the station's tug brings it home
+  fire(3);
+  for (const H of eng.heatersOf(sh)) H.fuel = 0;
+  assert.ok(!om.burn(S, 4) && /Out of plasma/.test(S.status), "dry, it drifts");
+  assert.ok(/Send tug/.test(ex.uiData().html), "the exploration console offers the tug");
+  ex.uiAct(pilot, "tug", { ship: "mining" });
+  assert.ok(S.towed, "taken in tow");
+  for (let i = 0; i < 2000 && sh.currentDock !== "mining_home"; i++) fire(1);
+  assert.equal(sh.currentDock, "mining_home", "towed home");
+  fire(2);
+  assert.ok(!S.towed, "and let go");
+  for (const H of eng.heatersOf(sh)) H.fuel = H.capacity;
+
+  // ---- claims: a flag planted on a world, counted in its survey, pulled up again ----
+  const claimsOf = await import("../src/game/overmap/claims");
+  const flagsOn = (id: string) => claimsOf.claims(om.sectors.get(id)!);
+  assert.equal(flagsOn("verdance").get("nanotrasen"), 1, "Nanotrasen's flag flies over the colony");
+  assert.equal(flagsOn("isenmark").get("settlers"), 1, "the settlers' over Holdfast");
+  assert.equal(flagsOn("vesper").get("lizard"), 1, "and an old imperial standard on Vesper IX");
+  assert.equal(flagsOn("saffra").size, 0, "nobody holds Saffra");
+  const standard = world.spawn<any>("/obj/item/claim_flag/lizard", harvester.getTurf());
+  harvester.putInHands(standard);
+  await standard.plant(harvester);
+  assert.equal(flagsOn("saffra").get("lizard"), 1, "until a standard is planted");
+  assert.ok(om.sectors.get("saffra")!.survey!().some((l: string) => /held by the Lizard Empire/.test(l)), "the survey says who holds it");
+  const planted = [...world.instancesOf(claimsOf.ClaimFlag)].find((F: any) => F.z === harvester.z && !F.destroyed) as any;
+  await planted.pullUp(harvester);
+  assert.equal(flagsOn("saffra").size, 0, "and pulled up again");
+  const station13 = world.spawn<any>("/obj/item/claim_flag/nanotrasen", consoleHome.getTurf());
+  await station13.plant(user);
+  assert.ok(!station13.destroyed, "a flag means nothing off a world");
+  const { supplyPackMap } = await import("../src/game/cargo/packs");
+  for (const pack of ["/datum/supply_pack/misc/survey_kit", "/datum/supply_pack/materials/shuttle_fuel"]) assert.ok(supplyPackMap().has(pack), `${pack} can be ordered`);
+
+  // ---- the settlements and what's on the planets ----
+  const on = (id: string) => [...world.level(planetLevels.get(id)!.z)!.turfs].flatMap((t: any) => (t ? [...t.contents] : []));
+  const sleepers = (group: string) => [...world.atoms.values()].filter((a: any) => a.budgetGroup === group && !a.destroyed).length;
+  for (const [group, n] of [["verdance_colony", 4], ["isenmark_settlers", 3], ["vesper_plasmamen", 2]] as const) if (budget.picked.includes(group)) assert.equal(sleepers(group), n, `${group}: ${n} sleepers`);
+  const verdanceThings = on("verdance");
+  for (const t of ["/obj/machinery/autolathe", "/obj/machinery/hydroponics/soil", "/mob/living/simple_animal/cow", "/obj/structure/beebox", "/mob/living/simple_animal/hostile/bear"]) assert.ok(verdanceThings.some((a: any) => a.isType(t)), `Verdance has ${t}`);
+  const isenmarkThings = on("isenmark");
+  for (const t of ["/obj/structure/ice_hole", "/obj/machinery/smartfridge/drying_rack", "/mob/living/simple_animal/pet/penguin", "/obj/structure/fluff/iced_abductor", "/mob/living/simple_animal/hostile/skeleton/ice"]) assert.ok(isenmarkThings.some((a: any) => a.isType(t)), `Isenmark has ${t}`);
+  const vesperThings = on("vesper");
+  for (const t of ["/obj/structure/vesper_heart", "/obj/structure/plasma_crystal", "/obj/machinery/portable_atmospherics/canister/toxins", "/mob/living/simple_animal/hostile/skeleton/plasmaminer", "/obj/structure/tank_dispenser/plasma"]) assert.ok(vesperThings.some((a: any) => a.isType(t)), `Vesper IX has ${t}`);
+  const saffraThings = on("saffra");
+  for (const t of ["/obj/machinery/reagentgrinder", "/mob/living/simple_animal/hostile/mimic/crate", "/mob/living/simple_animal/hostile/asteroid/goldgrub", "/obj/item/kitchen/knife/wormtooth", "/obj/structure/flora/tree/palm"]) assert.ok(saffraThings.some((a: any) => a.isType(t)), `Saffra has ${t}`);
+  for (const id of ["verdance", "isenmark", "vesper", "saffra"]) assert.ok(on(id).some((a: any) => a.isType("/obj/item/paper") && /tablet rubbing/.test(a.name)), `${id} has its piece of the old story`);
+  assert.ok(!returnAir(groundOf("vesper")).gases.o2, "nothing on Vesper IX let oxygen in");
+
+  // Vesper's crystal breaks up into sheets a ship can burn
+  const crystal = vesperThings.find((a: any) => a.isType("/obj/structure/plasma_crystal")) as any;
+  const crystalTurf = crystal.getTurf();
+  const digger = world.spawn<any>("/mob/living/carbon/human", crystalTurf);
+  const pickaxe = world.spawn<any>("/obj/item/pickaxe", crystalTurf);
+  pickaxe.useTool = async () => true;
+  await crystal.mine(pickaxe, digger);
+  const got = crystalTurf.contents.find((a: any) => a.isType("/obj/item/stack/sheet/mineral/plasma")) as any;
+  assert.ok(crystal.destroyed && got?.amount >= 3, "a crystal gives sheets of plasma");
+  // The Heart shows whoever touches it something
+  const heart = vesperThings.find((a: any) => a.isType("/obj/structure/vesper_heart")) as any;
+  assert.ok(heart.attackHand(digger));
+
+  // Isenmark's fishing holes
+  const realRandom = Math.random;
+  Math.random = () => 0.99;
+  const hole = isenmarkThings.find((a: any) => a.isType("/obj/structure/ice_hole")) as any;
+  const fisher = world.spawn<any>("/mob/living/carbon/human", hole.getTurf());
+  fisher.doAfter = async () => true;
+  await hole.fish(fisher, 80);
+  assert.ok(fisher.allItems().some((i: any) => i.isType("/obj/item/reagent_containers/food/snacks/icefish")), "a fish through the ice");
+  Math.random = realRandom;
+
+  // ---- weather: each world has its own, and it does what it says ----
+  const { SSweather, WeatherStage } = await import("../src/game/weather");
+  const { Soil } = await import("../src/game/botany/hydroponics");
+  const soil = verdanceThings.find((a: any) => a instanceof Soil) as any;
+  soil.waterlevel = 0;
+  const rain = SSweather.runWeather("/datum/weather/rain", [planetLevels.get("verdance")!.z]);
+  rain.start();
+  assert.equal(soil.waterlevel, soil.maxwater, "rain waters the fields");
+  rain.end();
+  const blooms = () => on("saffra").filter((a: any) => a.isType("/obj/structure/spice_deposit") && !a.destroyed).length;
+  const before2 = blooms();
+  const storm = SSweather.runWeather("/datum/weather/sandstorm", [planetLevels.get("saffra")!.z]);
+  storm.start();
+  assert.equal(storm.stage, WeatherStage.Main);
+  const caught = world.spawn<any>("/mob/living/carbon/human", groundOf("saffra"));
+  storm.weatherAct(caught);
+  assert.ok(caught.getBruteLoss() > 0, "a sandstorm scours a bare face");
+  storm.end();
+  assert.ok(blooms() > before2, "and leaves fresh spice behind it");
+  for (const [id, type] of [["isenmark", "/datum/weather/snow_storm/isenmark"], ["vesper", "/datum/weather/acid_rain/vesper"]] as const) {
+    const W = SSweather.runWeather(type, [planetLevels.get(id)!.z]);
+    assert.ok(W.impactedAreas.size > 0 && ![...W.impactedAreas].some((A: any) => /building|ruin|cave/.test(A.type)), `${type} falls outdoors only`);
+    W.end();
+  }
+
+  // ---- the worm comes to the sound of digging ----
+  const { spiceDug } = await import("../src/game/overmap/planet_life");
+  const { SStimer } = await import("../src/controllers/subsystems");
+  const sandTurf = [...world.level(planetLevels.get("saffra")!.z)!.turfs].find((t: any) => t?.type === "/turf/open/floor/planetary/sand" && !t.contents.length && t.x > 20 && t.x < 120 && t.y > 60 && t.y < 120) as any;
+  const worms = () => on("saffra").filter((a: any) => a.isType("/mob/living/simple_animal/hostile/asteroid/sandworm") && !a.destroyed).length;
+  assert.equal(worms(), 0, "no worm to begin with");
+  Math.random = () => 0;
+  spiceDug(sandTurf, harvester);
+  Math.random = realRandom;
+  assert.equal(worms(), 0, "the sand hums first");
+  world.time += 100;
+  SStimer.fire();
+  assert.equal(worms(), 1, "then the worm breaks the surface");
+
+  // ---- cargo buys the spice ----
+  const { exportItemAndContents } = await import("../src/game/cargo/exports");
+  const handful = world.spawn<any>("/obj/item/reagent_containers/food/snacks/spice", consoleHome.getTurf());
+  const report = exportItemAndContents(handful, undefined, { dryRun: true });
+  assert.ok([...report.totalValue.values()].reduce((n, v) => n + v, 0) >= 200, "a handful of spice sells");
 });

@@ -3,7 +3,6 @@
 // and the void where the pirates hide further still. The station's small shuttles become ships; the ghost role budget
 // decides who lives on the planets and which visiting ships come; the bridge gets its exploration console.
 import { world } from "../../engine/world";
-import { defineType } from "../../engine/typetree";
 import { info } from "../../log";
 import { LevelTrait } from "../levels";
 import { SSshuttle } from "../shuttle/emergency";
@@ -11,6 +10,9 @@ import { describeAtmos, PLANETS, planetLevels } from "./planets";
 import { ADVANCED_STATION_SHUTTLES, OVERMAP_SIZE, addSector, makeShip, overmapHooks, publicDocks, sectors, sectorOfLevel, type Sector } from "./overmap";
 import { mapGroups, spendBudget, type RoleGroup } from "./spawner_budget";
 import { placeExplorationConsoles } from "./exploration";
+import { SHIP_TEMPLATES } from "./ships";
+import { claimLine } from "./claims";
+import { tickSkies } from "./planet_life";
 import { rand, pick } from "../util";
 
 /** The ships that may visit: their template, and the budget group of their crew */
@@ -20,8 +22,6 @@ export const VISITING_SHIPS: { id: string; template: string; group: string; cost
   { id: "merchant", template: "spawn_merchant", group: "merchants", cost: 2 },
 ];
 
-defineType("/area/shuttle/lizard_scout", "/area/shuttle", { name: "Imperial Scout Vessel", blobAllowed: false });
-defineType("/area/shuttle/syndicate_explorer", "/area/shuttle", { name: "Syndicate Survey Vessel", blobAllowed: false, ambientsounds: ["sound/ambience/ambidanger.ogg"] });
 
 const CENTRE = Math.floor(OVERMAP_SIZE / 2);
 const taken = (x: number, y: number) => [...sectors.values()].some((s) => Math.abs(s.x - x) <= 1 && Math.abs(s.y - y) <= 1);
@@ -54,7 +54,7 @@ export function setupOvermap() {
   if (lava.length) {
     addSector({
       id: "lavaland", name: "Lavaland", desc: "A volcanic world of ash and lava. Nanotrasen mines it.", x: CENTRE + side, y: CENTRE, levels: lava, kind: "planet", color: "#ff6a3d", symbol: "&#9679;", known: true,
-      survey: () => [`Atmosphere: ${describeAtmos("o2=14;n2=23;TEMP=300")}, thin. Ash storms.`, "Mining outpost and labor camp. Megafauna. Ruins of unknown make.", `Life signs: ${lifeSigns(lava)}.`],
+      survey: () => [`Atmosphere: ${describeAtmos("o2=14;n2=23;TEMP=300")}, thin. Ash storms.`, "Mining outpost and labor camp. Megafauna. Ruins of unknown make.", `Life signs: ${lifeSigns(lava)}.`, claimLine(sectors.get("lavaland")!)],
     });
   }
   const deep = world.levelsWithTrait("space").map((l) => l.z);
@@ -66,7 +66,7 @@ export function setupOvermap() {
     const [x, y] = cellAt(3, 6);
     addSector({
       id: P.id, name: P.name, desc: P.desc, x, y, levels: [lvl.z], kind: "planet", color: P.color, symbol: P.symbol, known: false,
-      survey: () => [`Atmosphere: ${describeAtmos(P.atmos)}.`, ...P.survey, `Life signs: ${lifeSigns([lvl.z])}.`],
+      survey: () => [`Atmosphere: ${describeAtmos(P.atmos)}.`, ...P.survey, `Life signs: ${lifeSigns([lvl.z])}.`, claimLine(sectors.get(P.id)!)],
     });
     publicDocks.add(`${P.id}_pad`);
   }
@@ -92,10 +92,12 @@ export function setupOvermap() {
 
 /** A visiting ship, out in space a few sectors from the station */
 export function spawnVisitingShip(id: string, template: string) {
-  const sh = SSshuttle.loadInTransit(id, template);
+  // The new ships are drawn in ships.ts; the trader is the original's template
+  const sh = SSshuttle.loadInTransit(id, SHIP_TEMPLATES[template]?.() ?? template);
   if (!sh) return null;
   const [x, y] = cellAt(4, 7);
-  return makeShip(sh, { x, y });
+  // They have been out a while: three quarters of their plasma is left
+  return makeShip(sh, { x, y, fuel: 0.75 });
 }
 
 /** The empty level made later (the pirates' and the fugitives' events): it is the void */
@@ -105,3 +107,4 @@ world.events.on("emptySpaceMade", (z: number) => {
 });
 
 overmapHooks.setup = setupOvermap;
+overmapHooks.tick = tickSkies;

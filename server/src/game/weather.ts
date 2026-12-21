@@ -43,6 +43,10 @@ const LEVEL_TRAITS: Record<string, string> = { Station: "station", Mining: "mini
 
 /** The class for each weather type path; a type without one is plain /datum/weather */
 const weatherClasses = new Map<string, new (path: string, zLevels: number[]) => Weather>();
+/** The class behind a weather type and its subtypes (the planets' weather, overmap/planet_life.ts) */
+export function registerWeather(path: string, cls: new (path: string, zLevels: number[]) => Weather) {
+  weatherClasses.set(path, cls);
+}
 
 /** get_areas(): every area of the type or a subtype */
 function getAreas(areaType: string): Area[] {

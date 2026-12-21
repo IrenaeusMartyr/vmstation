@@ -1,6 +1,7 @@
 // The exploration console on the station's bridge (a departure, docs/2026-12-20-space.md): the overmap as the
 // station's sensors see it, a survey of each charted sector, a long-range scan that charts the nearest uncharted one,
-// and the station's own ships, with a button to call each home.
+// and the station's own ships with what plasma they have left, a button to call each home, and a tug for one that
+// has run dry.
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -15,7 +16,9 @@ import { LevelTrait } from "../levels";
 import type { UIHost } from "../ui";
 import { warn } from "../../log";
 import { overmapTable, sectorMark, shipMarks } from "./helm";
-import { ADVANCED_STATION_SHUTTLES, sectors, ships, inSpace, currentSector, docksFor, ownDestinations, setAutopilot, bearing, type OvermapShip } from "./overmap";
+import { ADVANCED_STATION_SHUTTLES, sectors, ships, inSpace, currentSector, docksFor, ownDestinations, setAutopilot, bearing, tow, type OvermapShip } from "./overmap";
+import { fuelOf } from "./engines";
+import { rand } from "../util";
 
 export const EXPLORATION = "/obj/machinery/computer/exploration";
 defineType("/obj/item/circuitboard/computer/exploration", "/obj/item/circuitboard/computer", { name: "Exploration Console (Computer Board)", iconState: "command", buildPath: { $type: EXPLORATION } });
@@ -32,6 +35,10 @@ defineType(EXPLORATION, "/obj/machinery/computer", {
 const SENSOR_RANGE = 5;
 /** How long between long-range scans */
 const SCAN_COOLDOWN = 1800;
+/** How long the tug takes to be ready again after it's sent */
+const TUG_COOLDOWN = 3000;
+/** world.time the station's one tug is next free */
+let tugReady = 0;
 
 export class ExplorationConsole extends Computer implements UIHost {
   override type = EXPLORATION;
@@ -68,7 +75,17 @@ export class ExplorationConsole extends Computer implements UIHost {
     dat += "<hr><b>Station ships</b><br>";
     const own = [...ships.values()].filter((V) => ADVANCED_STATION_SHUTTLES.includes(V.shuttle.id));
     if (!own.length) dat += "<i>None.</i>";
-    for (const V of own) dat += `${e(V.shuttle.name)}: ${e(statusOf(V))}${homeDock(V) && !atHome(V) ? ` <a href='#' data-act='recall' data-p='${e(JSON.stringify({ ship: V.shuttle.id }))}'>[Recall]</a>` : ""}<br>`;
+    for (const V of own) {
+      const { fuel, capacity } = fuelOf(V.shuttle);
+      const part = capacity ? fuel / capacity : 0;
+      const p = e(JSON.stringify({ ship: V.shuttle.id }));
+      dat += `${e(V.shuttle.name)}: ${e(statusOf(V))} &mdash; <span style='color:${part < 0.15 ? "#ff5050" : part < 0.4 ? "#e0c040" : "#60d070"}'>plasma ${Math.round(part * 100)}%</span>`;
+      if (V.towed) dat += " <i>(under tow)</i>";
+      else if (homeDock(V) && !atHome(V)) dat += ` <a href='#' data-act='recall' data-p='${p}'>[Recall]</a> <a href='#' data-act='tug' data-p='${p}'>[Send tug]</a>`;
+      dat += "<br>";
+    }
+    const tugWait = Math.max(0, Math.ceil((tugReady - world.time) / 10));
+    dat += `<span style='color:#888'>The tug brings home a ship that can't fly, slowly. ${tugWait ? `It is refitting (${tugWait}s).` : "It is ready."}</span>`;
     return { html: dat };
   }
 
@@ -77,17 +94,42 @@ export class ExplorationConsole extends Computer implements UIHost {
       user.toChat("<span class='danger'>Access denied.</span>");
       return false;
     }
+    const deny = () => this.playSound("sound/machines/buzz-sigh.ogg", 30);
     switch (action) {
       case "survey":
         this.surveying = String(params.sector);
+        this.playSound(`sound/machines/terminal_button0${rand(1, 8)}.ogg`, 35, true);
         return true;
       case "scan":
-        return this.longRangeScan();
+        if (!this.longRangeScan()) deny();
+        return true;
       case "recall": {
         const V = ships.get(String(params.ship));
         const dockId = V && homeDock(V);
-        if (!V || !dockId) return false;
-        if (setAutopilot(V, "station", dockId, user)) this.say(`${V.shuttle.name} recalled to the station.`);
+        if (!V || !dockId || V.towed) return false;
+        if (setAutopilot(V, "station", dockId, user)) {
+          this.playSound("sound/machines/terminal_prompt_confirm.ogg", 35);
+          this.say(`${V.shuttle.name} recalled to the station.`);
+        } else {
+          deny();
+          this.say(`${V.shuttle.name} can't come: ${V.status}`);
+        }
+        return true;
+      }
+      case "tug": {
+        const V = ships.get(String(params.ship));
+        const dockId = V && homeDock(V);
+        if (!V || !dockId || V.towed || !ADVANCED_STATION_SHUTTLES.includes(V.shuttle.id)) return false;
+        if (world.time < tugReady) {
+          deny();
+          this.say("The tug is still refitting.");
+          return true;
+        }
+        if (tow(V, "station", dockId)) {
+          tugReady = world.time + TUG_COOLDOWN;
+          this.playSound("sound/machines/terminal_prompt_confirm.ogg", 35);
+          this.say(`Tug dispatched for ${V.shuttle.name}.`);
+        } else deny();
         return true;
       }
     }
@@ -103,10 +145,12 @@ export class ExplorationConsole extends Computer implements UIHost {
     this.nextScan = world.time + SCAN_COOLDOWN;
     if (!found) {
       this.lastScan = "The scan found nothing new.";
+      this.playSound("sound/machines/scanbuzz.ogg", 40);
       return true;
     }
     found.known = true;
     this.lastScan = `Long-range scan complete: ${found.name}, ${bearing(home.x, home.y, found.x, found.y)}.`;
+    this.playSound("sound/machines/ping.ogg", 50);
     this.say(`New sector charted: ${found.name}.`);
     return true;
   }

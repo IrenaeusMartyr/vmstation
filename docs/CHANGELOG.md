@@ -13,6 +13,17 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** The spice gives telepathy, mind reading, telekinesis and, in a strong dose, the Voice. Take enough and your eyes turn blue
 - **rscadd** Visiting ships: the trader, a lizard scout ship and a Syndicate survey vessel may be out in space with crews of ghost roles, and the pirates' ship flies too
 - **tweak** Lavaland and the new planets and ships share one budget of ghost roles, so a round has only so many off the station
+- **rscadd** Ships burn plasma. A thruster fires only with an engine heater beside it, and every launch, burn and landing spends fuel: lifting off a planet costs three times a launch from a dock. A dry ship won't launch, and one that runs dry in flight drifts
+- **rscadd** Every ship has a fuel port in its cabin: use a plasma tank or plasma sheets on it, or wrench a plasma canister onto it. The helm shows the gauge and what each course will cost. Cargo sells a Shuttle Fuel Canister
+- **rscadd** The exploration console can send the station's tug to bring home one of its ships that can't fly
+- **rscadd** The planets are rebuilt with far more on them. Verdance's colony has a hall, bunkhouse, kitchen, workshop, barn, paddock, fields and beehives; Isenmark's village has a smokehouse, a workshop, a trading stall and fishing holes in the lake ice; Vesper IX has Extraction Site 9 and the plasmamen's Halls round the Heart of Vesper; Saffra has the harvester rig Golden Mean. Each has half a dozen other places to find, laid out differently every round
+- **rscadd** Vesper IX is where the fuel is: full canisters at Site 9 and in the Halls, and plasma crystals that a pickaxe breaks into sheets
+- **rscadd** The planets have weather: rain that waters Verdance's fields, blizzards on Isenmark, caustic squalls on Vesper IX and sandstorms on Saffra that leave fresh spice behind. Cover your face in a sandstorm
+- **rscadd** Digging spice on Saffra can wake a sandworm. Dig a little and move on
+- **rscadd** Claim flags: plant one on a planet and its survey says who holds it. Anyone can pull one up. Cargo sells a Planetary Survey Kit
+- **rscadd** The lizards' scout ship and the Syndicate's survey vessel are redrawn as full ships, with an armoury or a lab, a sick bay, a hold of gear, an airlock and two engine rooms. Every off-station role wakes with the tools of its job
+- **rscadd** Station cargo buys spice
+- **soundadd** Ships, helms, the exploration console, refuelling, the planets and the spice have sound effects
 - **rscadd** Food can be made by using one ingredient on another, such as a steak on a bun, without opening the crafting menu. Where more than one dish fits, you are asked which
 - **bugfix** You can take the pizza out of a pizza box held in your other hand
 - **bugfix** Clicking the empty part of a hand slot, around the item in it, switches to that hand

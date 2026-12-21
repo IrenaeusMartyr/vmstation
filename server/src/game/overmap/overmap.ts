@@ -6,12 +6,18 @@
 // shuttle in flight does, and moves across the overmap under its engines' thrust: the faster it goes the faster space
 // streams past. Stopped over a sector it can dock at one of that sector's docks, or land where its helm designates.
 // The autopilot flies it to a sector and docks it, which is how the consoles that only call a shuttle still work.
+//
+// Nothing moves without plasma (engines.ts): lifting off, every burn and setting down each cost every thruster some
+// of what its heater holds, and lifting off a planet's ground costs three times what leaving a dock in space does.
+// Coasting is free. A ship that runs dry drifts on as it was going until someone feeds its fuel port, or, for the
+// station's own, until the bridge sends a tug.
 import { NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST } from "@vmstation/shared";
 import { Master, Subsystem } from "../../controllers/master";
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { DockStatus, LaunchStatus, ShuttleMode, TransitTurf, docks, transit, shuttleHooks, type DockingPort, type Shuttle } from "../shuttle/shuttle";
 import { log, LogCategory } from "../../log";
+import { BURN_FUEL, DOCK_FUEL, LAUNCH_FUEL, PLANET_LAUNCH, canFire, fire, fitEngines, fuelOf, thrusterSound, thrustersOf } from "./engines";
 
 /** The overmap's size in sectors */
 export const OVERMAP_SIZE = 15;
@@ -57,6 +63,10 @@ export interface OvermapShip {
   stealth: boolean;
   /** What happened last, for the helm */
   status: string;
+  /** Under tow by the station's tug: it flies home slowly, burning nothing */
+  towed: boolean;
+  /** world.time it may next be warned about its plasma */
+  nextFuelWarning: number;
 }
 
 /** The station's small shuttles that become ships. The arrivals, CentCom, escape, cargo and pods stay as they are */
@@ -99,9 +109,39 @@ export function inSpace(S: OvermapShip) {
 
 export const speedOf = (S: OvermapShip) => Math.hypot(S.vx, S.vy);
 
-/** Its propulsion engines: what moves it */
+/** Its thrusters that have a heater to feed them: what moves it, while there is plasma */
 export function engineCount(S: OvermapShip) {
-  return S.shuttle.engines().filter((e) => e.isType("/obj/structure/shuttle/engine/propulsion")).length;
+  return thrustersOf(S.shuttle).filter((T) => T.heater()).length;
+}
+
+/** A tug's speed, in sectors a second */
+export const TUG_SPEED = 0.04;
+/** Below this part of its plasma a ship in flight is warned */
+export const LOW_FUEL = 0.15;
+
+/**
+ * Every thruster burns this much: the part of its full thrust that came of it, from none to all. A ship under tow
+ * burns nothing and always gets all of it
+ */
+function spend(S: OvermapShip, molesEach: number): number {
+  if (S.towed) return 1;
+  const n = engineCount(S);
+  return n ? Math.min(1, fire(S.shuttle, molesEach) / n) : 0;
+}
+/** What lifting off from where it is costs each thruster */
+export function launchCost(S: OvermapShip) {
+  return LAUNCH_FUEL * (sectorOfLevel(S.shuttle.z)?.kind === "planet" ? PLANET_LAUNCH : 1);
+}
+/** What the autopilot would burn, each thruster, to get to a sector and set down there */
+export function courseCost(S: OvermapShip, sector: Sector): number {
+  const thrust = thrustOf(S);
+  if (!thrust) return Infinity;
+  const from = inSpace(S) ? S : (sectorOfLevel(S.shuttle.z) ?? S);
+  const dist = Math.hypot(sector.x - from.x, sector.y - from.y);
+  // Speeding up for k seconds and slowing down for k more covers k * k * thrust, up to its best speed
+  const k = Math.min(maxSpeed(S) / thrust, Math.sqrt(dist / thrust));
+  const stopping = inSpace(S) ? speedOf(S) / thrust : 0;
+  return (inSpace(S) ? 0 : launchCost(S)) + (2 * k + stopping) * BURN_FUEL + DOCK_FUEL;
 }
 
 /** The most it can go, in sectors a second: more engines, more speed; more ship, less */
@@ -148,12 +188,13 @@ export function ownDestinations(sh: Shuttle): string[] {
 
 // ---- making a shuttle a ship ----
 /** A shuttle becomes an advanced one, flown on the overmap from its helm */
-export function makeShip(sh: Shuttle, opts: { stealth?: boolean; x?: number; y?: number } = {}): OvermapShip {
+export function makeShip(sh: Shuttle, opts: { stealth?: boolean; x?: number; y?: number; fuel?: number } = {}): OvermapShip {
   const existing = shipOf(sh);
   if (existing) return existing;
   const where = sectorOfLevel(sh.z);
-  const S: OvermapShip = { shuttle: sh, x: opts.x ?? where?.x ?? 0, y: opts.y ?? where?.y ?? 0, vx: 0, vy: 0, heading: sh.preferredDirection || NORTH, autopilot: null, stealth: !!opts.stealth, status: "" };
+  const S: OvermapShip = { shuttle: sh, x: opts.x ?? where?.x ?? 0, y: opts.y ?? where?.y ?? 0, vx: 0, vy: 0, heading: sh.preferredDirection || NORTH, autopilot: null, stealth: !!opts.stealth, status: "", towed: false, nextFuelWarning: 0 };
   ships.set(sh.id, S);
+  fitEngines(sh, opts.fuel ?? 1);
   overmapHooks.fitHelm(S);
   return S;
 }
@@ -165,6 +206,10 @@ export const overmapHooks = {
   destinations: (_sh: Shuttle): string[] => [],
   /** Laying out the overmap at the start of the round (setup.ts) */
   setup: () => {},
+  /** The helm speaks to those aboard, with a sound (helm.ts) */
+  announce: (_S: OvermapShip, _message: string, _sound: string | null) => {},
+  /** Once a second: the planets' weather (planet_life.ts) */
+  tick: () => {},
 };
 
 // ---- flying ----
@@ -174,10 +219,14 @@ export function launch(S: OvermapShip, user: Mob | null = null): boolean {
   if (inSpace(S)) return false;
   if (sh.mode !== ShuttleMode.Idle) return (S.status = "The engines are busy."), false;
   if (sh.launchStatus === LaunchStatus.EndgameLaunched) return false;
-  if (!engineCount(S)) return (S.status = "No engines."), false;
+  if (!S.towed && !engineCount(S)) return (S.status = "No working engines: a thruster needs an engine heater beside it."), false;
+  const cost = launchCost(S);
+  if (!S.towed && !canFire(sh, cost)) return (S.status = `Not enough plasma to lift off: each thruster needs ${cost} mol.`), false;
   const here = sectorOfLevel(sh.z);
   if (here) [S.x, S.y] = [here.x, here.y];
   S.vx = S.vy = 0;
+  if (!S.towed) thrusterSound(sh, "sound/vehicles/rocketlaunch.ogg", 60);
+  spend(S, cost);
   sh.destination = null;
   sh.mode = ShuttleMode.Igniting;
   sh.setTimer(sh.ignitionTime);
@@ -190,8 +239,12 @@ export function launch(S: OvermapShip, user: Mob | null = null): boolean {
 export function burn(S: OvermapShip, dir: number): boolean {
   if (!inSpace(S) || S.shuttle.destination) return false;
   const [dx, dy] = dirVector(dir);
-  const thrust = thrustOf(S);
-  if (!thrust) return (S.status = "No engines."), false;
+  const full = thrustOf(S);
+  if (!full) return (S.status = "No working engines."), false;
+  if (S.towed) return (S.status = "Under tow."), false;
+  thrusterSound(S.shuttle, "sound/weapons/fwoosh.ogg");
+  const thrust = full * spend(S, BURN_FUEL);
+  if (!thrust) return outOfFuel(S), false;
   S.autopilot = null;
   S.vx += dx * thrust;
   S.vy += dy * thrust;
@@ -211,9 +264,14 @@ export function burn(S: OvermapShip, dir: number): boolean {
 export function brake(S: OvermapShip): boolean {
   if (!inSpace(S)) return false;
   const v = speedOf(S);
-  const thrust = thrustOf(S);
+  const full = thrustOf(S);
   if (!v) return false;
-  if (!thrust) return (S.status = "No engines."), false;
+  if (!full) return (S.status = "No working engines."), false;
+  if (S.towed) return (S.status = "Under tow."), false;
+  thrusterSound(S.shuttle, "sound/weapons/fwoosh.ogg");
+  // Only as much as it takes to stop
+  const thrust = full * spend(S, BURN_FUEL * Math.min(1, v / full));
+  if (!thrust) return outOfFuel(S), false;
   S.autopilot = null;
   const left = Math.max(0, v - thrust);
   S.vx *= left / v;
@@ -237,6 +295,9 @@ export function dock(S: OvermapShip, dockId: string, user: Mob | null = null): b
     S.autopilot = { sector: sector.id, dock: dockId };
     return launch(S, user);
   }
+  if (!S.towed && !canFire(sh, DOCK_FUEL)) return (S.status = `Not enough plasma to set down: each thruster needs ${DOCK_FUEL} mol.`), false;
+  spend(S, DOCK_FUEL);
+  if (!S.towed) thrusterSound(sh, "sound/weapons/fwoosh.ogg");
   S.vx = S.vy = 0;
   [S.x, S.y] = [sector.x, sector.y];
   sh.destination = dockId;
@@ -251,7 +312,12 @@ export function dock(S: OvermapShip, dockId: string, user: Mob | null = null): b
 export function setAutopilot(S: OvermapShip, sectorId: string, dockId: string | null = null, user: Mob | null = null): boolean {
   const sector = sectors.get(sectorId);
   if (!sector) return false;
-  if (!engineCount(S)) return (S.status = "No engines."), false;
+  if (!engineCount(S)) return (S.status = "No working engines: a thruster needs an engine heater beside it."), false;
+  if (!S.towed) {
+    // It won't set out on a course it can't finish
+    const need = courseCost(S, sector);
+    if (!canFire(S.shuttle, need)) return (S.status = `Not enough plasma for ${sector.name}: each thruster needs about ${Math.ceil(need)} mol. Feed the fuel port.`), false;
+  }
   S.autopilot = { sector: sectorId, dock: dockId };
   S.status = `Autopilot: ${sector.name}.`;
   if (!inSpace(S)) {
@@ -272,7 +338,7 @@ function requestByOvermap(sh: Shuttle, dockId: string, user: Mob | null): boolea
     return true;
   }
   if (sh.currentDock === dockId && !inSpace(S)) return true;
-  setAutopilot(S, sector.id, dockId, user);
+  if (!setAutopilot(S, sector.id, dockId, user)) user?.toChat(`<span class='warning'>${sh.name}: ${S.status}</span>`);
   return true;
 }
 shuttleHooks.overmapRequest = requestByOvermap;
@@ -283,6 +349,8 @@ function fly(S: OvermapShip) {
   if (!inSpace(S)) {
     const here = sectorOfLevel(sh.z);
     if (here) [S.x, S.y, S.vx, S.vy] = [here.x, here.y, 0, 0];
+    // The tug lets go once it's down
+    if (S.towed && sh.mode === ShuttleMode.Idle) S.towed = false;
     // Launched by the autopilot from somewhere else in the sector: it goes on once it's out
     return;
   }
@@ -294,6 +362,7 @@ function fly(S: OvermapShip) {
     sh.timer = Infinity;
   }
   if (S.autopilot) steer(S);
+  warnOfFuel(S);
   S.x = Math.min(OVERMAP_SIZE - 1, Math.max(0, S.x + S.vx));
   S.y = Math.min(OVERMAP_SIZE - 1, Math.max(0, S.y + S.vy));
   // The edge of the map stops it
@@ -304,6 +373,7 @@ function fly(S: OvermapShip) {
   if (s && !s.known && Math.hypot(S.x - s.x, S.y - s.y) < 0.5) {
     s.known = true;
     S.status = `New sector charted: ${s.name}.`;
+    overmapHooks.announce(S, `New sector charted: ${s.name}.`, "sound/machines/ping.ogg");
   }
   updateStream(S);
 }
@@ -315,15 +385,21 @@ function steer(S: OvermapShip) {
   const dx = target.x - S.x;
   const dy = target.y - S.y;
   const dist = Math.hypot(dx, dy);
-  const max = maxSpeed(S);
-  const thrust = thrustOf(S);
+  const max = S.towed ? TUG_SPEED : maxSpeed(S);
+  const thrust = S.towed ? TUG_SPEED / 4 : thrustOf(S);
   if (!max) return void (S.autopilot = null);
   if (dist < 0.05 && speedOf(S) <= thrust) {
     [S.x, S.y, S.vx, S.vy] = [target.x, target.y, 0, 0];
     const dockId = S.autopilot!.dock;
     S.autopilot = null;
-    if (dockId) dock(S, dockId);
-    else S.status = `Arrived: ${target.name}.`;
+    if (!dockId) S.status = `Arrived: ${target.name}.`;
+    else if (!dock(S, dockId)) {
+      // A tug doesn't give up: another dock there, or it waits for this one
+      const other = S.towed ? docksFor(S, target).find((D) => S.shuttle.canDock(String(D.mapId)) === DockStatus.CanDock) : null;
+      if (other && dock(S, String(other.mapId))) return;
+      if (S.towed) S.autopilot = { sector: target.id, dock: dockId };
+      else overmapHooks.announce(S, S.status, "sound/machines/buzz-sigh.ogg");
+    }
     return;
   }
   // The speed it can still stop from, given how far there is to go
@@ -333,14 +409,66 @@ function steer(S: OvermapShip) {
   const tvy = dist > 1e-6 ? (dy / dist) * want : 0;
   let ax = tvx - S.vx;
   let ay = tvy - S.vy;
-  const a = Math.hypot(ax, ay);
+  let a = Math.hypot(ax, ay);
   if (a > thrust) {
     ax *= thrust / a;
     ay *= thrust / a;
+    a = thrust;
+  }
+  if (a > 1e-6) {
+    // It burns for what it changes, and gets what it could pay for
+    const got = spend(S, BURN_FUEL * (a / thrust));
+    if (!got) {
+      S.autopilot = null;
+      return outOfFuel(S);
+    }
+    if (a > thrust / 2 && !S.towed) thrusterSound(S.shuttle, "sound/weapons/fwoosh.ogg", 30);
+    ax *= got;
+    ay *= got;
   }
   S.vx += ax;
   S.vy += ay;
   if (Math.hypot(dx, dy) > 0.1) S.heading = vectorDir(dx, dy);
+}
+
+/** The heaters ran dry mid-burn: it keeps the speed it has and nothing more */
+function outOfFuel(S: OvermapShip) {
+  S.status = speedOf(S) > STOPPED_SPEED ? "Out of plasma. Drifting." : "Out of plasma.";
+  if (world.time >= S.nextFuelWarning) {
+    S.nextFuelWarning = world.time + 300;
+    overmapHooks.announce(S, "Fuel exhausted. Feed the fuel port.", "sound/machines/engine_alert2.ogg");
+  }
+}
+
+/** A ship in flight is told when its plasma runs low, every minute until it's fed */
+function warnOfFuel(S: OvermapShip) {
+  if (S.towed || world.time < S.nextFuelWarning) return;
+  const { fuel, capacity } = fuelOf(S.shuttle);
+  if (!capacity || fuel / capacity >= LOW_FUEL) return;
+  S.nextFuelWarning = world.time + 600;
+  overmapHooks.announce(S, fuel > 0 ? `Fuel low: ${Math.round((fuel / capacity) * 100)}% left.` : "Fuel exhausted. Feed the fuel port.", fuel > 0 ? "sound/machines/engine_alert1.ogg" : "sound/machines/engine_alert2.ogg");
+}
+
+/**
+ * The station's tug takes a ship that can't fly home: it is flown to a dock by autopilot, slowly, burning none of
+ * its own plasma. For a ship in space, or one sat on the ground with dry heaters
+ */
+export function tow(S: OvermapShip, sectorId: string, dockId: string): boolean {
+  const sector = sectors.get(sectorId);
+  if (!sector || S.towed) return false;
+  S.towed = true;
+  S.vx = S.vy = 0;
+  S.autopilot = { sector: sectorId, dock: dockId };
+  S.status = `Under tow to ${sector.name}.`;
+  if (!inSpace(S)) {
+    if (S.shuttle.mode !== ShuttleMode.Idle || !launch(S)) {
+      S.towed = false;
+      S.autopilot = null;
+      return false;
+    }
+  }
+  overmapHooks.announce(S, `A tug has taken the ship in tow for ${sector.name}.`, "sound/machines/twobeep.ogg");
+  return true;
 }
 
 /** Those aboard see space stream past the way it's going, and not at all when it's still */
@@ -413,6 +541,7 @@ class OvermapSubsystem extends Subsystem {
       }
       fly(S);
     }
+    overmapHooks.tick();
   }
 }
 /** Whether the shuttle still exists (a deleted one leaves the overmap) */
