@@ -720,6 +720,13 @@ import "../controllers/time_track";
 import "./chat_output";
 import "../net/inactivity";
 import "./server_revision";
+import "./overmap/overmap";
+import "./overmap/helm";
+import "./overmap/roles";
+import "./overmap/spice";
+import "./overmap/exploration";
+import "./overmap/setup";
+import { loadPlanets } from "./overmap/planets";
 
 registerType("/datum", Datum);
 registerType("/atom", Atom);
@@ -795,6 +802,8 @@ export async function bootGame() {
     digCaves(lava);
     info(`lavaland: ruins ${ruinsMs}ms, rivers ${riversMs}ms, caves ${Date.now() - t}ms`);
   }
+  // Not in the original: the overmap's four planets, each a level of its own (overmap/planets.ts)
+  if (process.env.VMSTATION_NO_PLANETS !== "1") loadPlanets();
   // Deep space: an empty z crosslinked with the station through the map edges, with the russian DJ station
   const djStation: [string, number, number] = ["RandomRuins/SpaceRuins/DJstation.json", 118, 116];
   world.loadSpaceLevel("Deep Space", "space", 255, 255, process.env.VMSTATION_NO_RUINS === "1" ? [djStation] : pickSpaceRuins(255, 255, [djStation]));

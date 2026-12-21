@@ -1,0 +1,234 @@
+{
+ "name": "lizard_scout",
+ "size": [
+  11,
+  10,
+  1
+ ],
+ "keys": {
+  "aa": [
+   {
+    "type": "/turf/template_noop"
+   },
+   {
+    "type": "/area/template_noop"
+   }
+  ],
+  "ab": [
+   {
+    "type": "/turf/closed/wall/mineral/titanium"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "ac": [
+   {
+    "type": "/obj/effect/spawner/structure/window/shuttle"
+   },
+   {
+    "type": "/turf/open/floor/plating"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "ad": [
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "ae": [
+   {
+    "type": "/obj/machinery/computer/camera_advanced/shuttle_docker/helm",
+    "vars": {
+     "dir": 2
+    }
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "af": [
+   {
+    "type": "/obj/structure/chair/comfy/shuttle",
+    "vars": {
+     "dir": 1
+    }
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "ag": [
+   {
+    "type": "/obj/machinery/light/small",
+    "vars": {
+     "dir": 8
+    }
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "ah": [
+   {
+    "type": "/obj/machinery/light/small",
+    "vars": {
+     "dir": 4
+    }
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "ai": [
+   {
+    "type": "/obj/effect/mob_spawn/human/lizard_scout",
+    "vars": {
+     "budgetGroup": "lizard_scouts"
+    }
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "aj": [
+   {
+    "type": "/obj/structure/table"
+   },
+   {
+    "type": "/obj/item/gps"
+   },
+   {
+    "type": "/obj/item/paper",
+    "vars": {
+     "name": "survey orders",
+     "info": "By the will of the Empire: chart the worlds of this sector, learn the strength of the Nanotrasen station, and return. Do not provoke the warm-bloods. If they attack, show them why they should not have."
+    }
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "ak": [
+   {
+    "type": "/obj/structure/closet"
+   },
+   {
+    "type": "/obj/item/twohanded/spear"
+   },
+   {
+    "type": "/obj/item/twohanded/spear"
+   },
+   {
+    "type": "/obj/item/storage/box/survival"
+   },
+   {
+    "type": "/obj/item/flashlight"
+   },
+   {
+    "type": "/obj/item/clothing/suit/hooded/cloak/goliath"
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "al": [
+   {
+    "type": "/obj/structure/rack"
+   },
+   {
+    "type": "/obj/item/storage/firstaid/regular"
+   },
+   {
+    "type": "/obj/item/pickaxe"
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "am": [
+   {
+    "type": "/obj/machinery/door/airlock/titanium",
+    "vars": {
+     "name": "Airlock"
+    }
+   },
+   {
+    "type": "/obj/docking_port/mobile",
+    "vars": {
+     "id": "lizard_scout",
+     "name": "Imperial Scout Vessel",
+     "dir": 1,
+     "portDirection": 2,
+     "preferredDirection": 1,
+     "callTime": 150,
+     "ignitionTime": 50,
+     "movementForce": {
+      "KNOCKDOWN": 0,
+      "THROW": 0
+     }
+    }
+   },
+   {
+    "type": "/turf/open/floor/mineral/titanium/yellow"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ],
+  "an": [
+   {
+    "type": "/obj/structure/shuttle/engine/propulsion/burst"
+   },
+   {
+    "type": "/turf/closed/wall/mineral/titanium"
+   },
+   {
+    "type": "/area/shuttle/lizard_scout"
+   }
+  ]
+ },
+ "levels": [
+  [
+   "aa aa aa ab ac ac ac ab aa aa aa",
+   "aa aa ab ab ad ae ad ab ab aa aa",
+   "aa ab ab ad af ad af ad ab ab aa",
+   "aa ab ag ad ad ad ad ad ah ab aa",
+   "ab ab ad ai ad aj ad ai ad ab ab",
+   "ac ad ad ad ad ad ad ad ad ad ac",
+   "ab ab ad ai ad ak ad al ad ab ab",
+   "aa ab ad ad ad ad ad ad ad ab aa",
+   "aa ab ab ab ab am ab ab ab ab aa",
+   "aa an an aa aa aa aa aa an an aa"
+  ]
+ ]
+}

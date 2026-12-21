@@ -27,6 +27,7 @@ import { RoundEvent } from "../events/round_event";
 import { pollGhostCandidates } from "../ghost_poll";
 import { SpecialRole } from "./roles";
 import { emptySpace } from "../levels";
+import { makeShip } from "../overmap/overmap";
 import { MobSpawn } from "../mob_spawn";
 import { jsonStrings } from "../strings";
 import { log, LogCategory } from "../../log";
@@ -88,6 +89,8 @@ class PiratesEvent extends RoundEvent {
     const home = world.spawn<DockingPort>("/obj/docking_port/stationary", t, { mapId: "pirateship_home", name: "Deep Space" });
     const sh = SSshuttle.load("pirateship", "pirate_default", home);
     if (!sh) return log(LogCategory.Game, "Loading pirate ship failed!");
+    // Not in the original: the pirates fly their ship over the overmap, from the void, hidden from sensors
+    makeShip(sh, { stealth: true });
     for (const tt of sh.turfs()) {
       for (const spawner of [...tt.contents]) {
         if (!(spawner instanceof MobSpawn) || !spawner.isType("/obj/effect/mob_spawn/human/pirate")) continue;

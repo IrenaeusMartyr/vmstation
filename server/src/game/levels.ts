@@ -32,6 +32,8 @@ export function emptySpace() {
   const level = world.loadSpaceLevel("Empty Area", LevelTrait.Empty, 255, 255, []);
   // It joins the crosslinked levels, which are laid out again with it
   setupMapTransitions();
+  // Not in the original: on the overmap it is the void (overmap/setup.ts)
+  world.events.emit("emptySpaceMade", level.z);
   return level;
 }
 

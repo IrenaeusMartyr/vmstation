@@ -148,6 +148,8 @@ export interface AppSettings {
     /** LAVALAND_BUDGET / SPACE_BUDGET: how much ruin each gets (ruins have a cost) */
     lavalandBudget: number;
     spaceBudget: number;
+    /** Not in the original: the points for off-station ghost roles, lavaland's and the overmap's */
+    ghostRoleBudget: number;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
     roundstartNoHardCheck: string[];
     /** ROUNDSTART_TRAITS: characters can take quirks */
@@ -399,6 +401,7 @@ export function loadSettings(): AppSettings {
       stationName: env("STATIONNAME"),
       lavalandBudget: num("LAVALAND_BUDGET", 60),
       spaceBudget: num("SPACE_BUDGET", 16),
+      ghostRoleBudget: num("GHOST_ROLE_BUDGET", 20),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       roundstartTraits: bool("ROUNDSTART_TRAITS", true),
       joinWithMutantHumans: bool("JOIN_WITH_MUTANT_HUMANS", false),

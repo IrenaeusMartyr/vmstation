@@ -100,6 +100,8 @@ export class MobSpawn extends Effect {
   outfitVars: Record<string, unknown> | null = null;
   mobSpecies: unknown = null;
   created = false;
+  /** Not in the original: the off-station role group the ghost role budget keeps or clears (overmap/spawner_budget.ts) */
+  budgetGroup: string | null = null;
   override initialize() {
     super.initialize();
     // Spawned mid-round (a legion dying, a crate opened): corpses appear right away

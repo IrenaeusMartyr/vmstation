@@ -332,6 +332,8 @@ export const shuttleHooks = {
   deregister: (_sh: Shuttle) => {},
   /** The emergency shuttle's engines changed: its mode and timer are SSshuttle's. False for any other shuttle */
   modEmergencyTimer: (_sh: Shuttle, _multiple: number): boolean => false,
+  /** An advanced shuttle (overmap/overmap.ts) is sent somewhere by flying there: true when the overmap took it */
+  overmapRequest: (_sh: Shuttle, _dockId: string, _user: Mob | null): boolean => false,
 };
 
 /** get_docked(): the shuttle sitting at a dock */
@@ -619,6 +621,8 @@ export class Shuttle {
       }
     }
     if (this.portType === "/obj/docking_port/mobile/assault_pod" && isStationLevel(this.z)) return false;
+    // Not in the original: an advanced shuttle flies there over the overmap
+    if (shuttleHooks.overmapRequest(this, dockId, user)) return false;
     if (!this.checkDock(dockId)) return false;
     if (this.mode === ShuttleMode.Igniting && this.destination === dockId) return false;
     log(LogCategory.Shuttle, `${user ? `${user.userkey ?? "npc"}/${user.name}` : "automatic"} sent ${this.name} (${this.id}) to ${docks.get(dockId)?.name ?? dockId}`);

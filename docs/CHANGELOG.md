@@ -7,6 +7,12 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 ## 20 December 2026
 
 #### irenaeusmartyr
+- **rscadd** Space travel: an overmap of sectors holds the station, lavaland, the debris field and four new planets. The mining shuttle, the labor shuttle and the white ship are flown from a helm: launch, burn, brake, autopilot, and dock or land where you stop
+- **rscadd** The bridge has an exploration console: the charted sectors, surveys, the station's ships with a recall, and a long-range scan that charts what nobody has found yet
+- **rscadd** Four planets to find: Verdance, with woods, a stream and a farming colony with a mayor; Isenmark, a frozen forest whose settlers speak only Sol Common and live in igloos; Vesper IX, under a plasma sky, with Nanotrasen's ruined works and the plasmamen's halls; and Saffra, a desert of orange spice
+- **rscadd** The spice gives telepathy, mind reading, telekinesis and, in a strong dose, the Voice. Take enough and your eyes turn blue
+- **rscadd** Visiting ships: the trader, a lizard scout ship and a Syndicate survey vessel may be out in space with crews of ghost roles, and the pirates' ship flies too
+- **tweak** Lavaland and the new planets and ships share one budget of ghost roles, so a round has only so many off the station
 - **rscadd** Food can be made by using one ingredient on another, such as a steak on a bun, without opening the crafting menu. Where more than one dish fits, you are asked which
 - **bugfix** You can take the pizza out of a pizza box held in your other hand
 - **bugfix** Clicking the empty part of a hand slot, around the item in it, switches to that hand

@@ -19,6 +19,8 @@ test("shuttle ports", async () => {
 
   // The labor shuttle: ignition, transit, arrival
   const labor = SSshuttle.getShuttle("laborcamp")!;
+  // The labor shuttle flies on the overmap (docs/2026-12-20-space.md); this checks the original's jump, so it is a plain shuttle here
+  (await import("../src/game/overmap/overmap")).ships.delete("laborcamp");
   assert.equal(labor.currentDock, "laborcamp_home");
   assert.equal(labor.checkDock("laborcamp_home", true), false, "already docked there");
   assert.equal(labor.checkDock("supply_away", true), false, "the cargo shuttle is docked there");
