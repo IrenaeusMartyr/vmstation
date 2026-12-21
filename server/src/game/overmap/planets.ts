@@ -1,11 +1,12 @@
 // The four planets of the overmap (a departure, docs/2026-12-20-space.md), each made fresh at boot on a level of its
-// own, no two rounds laid out alike. Verdance (planet_verdance.ts) is a temperate world of woods and a stream with a
-// working Nanotrasen farming colony. Isenmark (planet_isenmark.ts) is a wooded tundra where free settlers live in
+// own, no two rounds laid out alike. Verdance (planet_verdance.ts) is a temperate world of woods and a river with a
+// working Nanotrasen farming village. Isenmark (planet_isenmark.ts) is a wooded tundra where free settlers live in
 // igloos and speak only Sol Common. Vesper IX (planet_vesper.ts) lies under a sky of plasma, with Nanotrasen's
 // abandoned works and the plasmamen's Halls: it is where ships find fuel. Saffra (planet_saffra.ts) is a desert
-// where the orange spice blooms, and where something under the sand listens for digging. What they are made of is
-// in planet_parts.ts, and their weather and wildlife in planet_life.ts. Each has a landing pad any ship may take,
-// rock with ore in it, and a piece of the same old story. Who lives on them is up to the ghost role budget
+// where the orange spice blooms, and where something under the sand listens for digging. Each is drawn in its own
+// file and the ones named after it (planet_verdance_village.ts and the like). What they share is in
+// planet_parts.ts, and their weather and wildlife in planet_life.ts. Each has a landing pad any ship may take, rock
+// with ore in it, and a piece of the same old story. Who lives on them is up to the ghost role budget
 // (spawner_budget.ts): every spawner here belongs to a group the budget keeps or clears.
 import { world } from "../../engine/world";
 import type { Level } from "../../engine/world";

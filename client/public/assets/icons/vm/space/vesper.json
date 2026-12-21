@@ -1,0 +1,341 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 12,
+ "states": {
+  "pipe_ns": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_ew": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_ne": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_nw": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_se": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_sw": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_nse": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_nsw": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_new": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_sew": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_nsew": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_n": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_s": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_e": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pipe_w": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wellhead": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "wellhead_top": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "wellhead_dead": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wellhead_dead_top": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pylon": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "pylon_top": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    12.0,
+    12.0
+   ]
+  },
+  "floodlight": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floodlight_top": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floodlight_dead": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "floodlight_dead_top": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "derrick": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "derrick_top": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "windsock": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "windsock_top": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "tank_nw": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tank_ne": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tank_sw": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tank_se": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tank_burst_nw": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tank_burst_ne": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tank_burst_sw": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tank_burst_se": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "valve": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "outfall": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "spoil_heap": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cores": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cable_drum": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barrel": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "barrels": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shards": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shards_pale": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crystal_tall": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    8.0
+   ]
+  },
+  "crystal_cluster": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    9.0,
+    9.0
+   ]
+  },
+  "hall_lamp": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "hall_basin": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "hall_bench": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hall_urn": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hall_relief": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hall_column": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hall_column_top": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hall_stele": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hall_stele_top": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

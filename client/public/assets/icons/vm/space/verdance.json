@@ -1,0 +1,311 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "cobble": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cobble2": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "path": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "path2": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "field": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mown_a": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mown_b": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "forest": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "forest2": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meadow": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "meadow2": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gravel": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shallows": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "chalk_line": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chalk_corner": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "chalk_cross": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_post": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_ew": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_ns": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_ne": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_nw": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_se": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_sw": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_e": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_w": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_n": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_s": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_nse": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_nsw": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_new": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_sew": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_nsew": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "door_closed": {
+   "offset": 41,
+   "dirs": 4,
+   "frames": 1
+  },
+  "door_opened": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lamp": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "well": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scarecrow": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hay": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fingerpost": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "headstone": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cross": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boat": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "windsock": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "beacon": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    8.0
+   ]
+  },
+  "waterwheel": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 3,
+   "delay": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "hedge": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trough": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cart": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodpile": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bench": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lilies": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stepping_stones": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mushrooms": {
+   "offset": 73,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basket": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sundial": {
+   "offset": 75,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tavern_board": {
+   "offset": 76,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

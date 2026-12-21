@@ -782,7 +782,14 @@
 "icons/vm/space/big",
 "icons/vm/space/clothes",
 "icons/vm/space/clothes_worn",
+"icons/vm/space/isenmark",
 "icons/vm/space/mobs",
 "icons/vm/space/objects",
-"icons/vm/space/screens"
+"icons/vm/space/saffra",
+"icons/vm/space/scout",
+"icons/vm/space/screens",
+"icons/vm/space/seedship",
+"icons/vm/space/surveyor",
+"icons/vm/space/verdance",
+"icons/vm/space/vesper"
 ]

@@ -1,0 +1,133 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "seal_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_3": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_4": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_5": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_6": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_7": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "seal_8": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "holo_table": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "coolant_pylon": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "seed_bank": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    8.0,
+    8.0
+   ]
+  },
+  "algae_tank": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "colony_banner": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plaque": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "memorial": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "voyage_clock": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 2,
+   "delay": [
+    6.0,
+    6.0
+   ]
+  },
+  "frost_1": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frost_2": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frost_3": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,326 +1,364 @@
-// Verdance (a departure, docs/2026-12-20-space.md): a temperate world of woods and a stream, and on it Tillerman's
-// Rest, a Nanotrasen farming colony of four with a mayor. The colony is a working one: a hall, a bunkhouse, a
-// kitchen, a barn with stock in the paddock, fenced fields with a water tank and beehives, and a workshop with a
-// lathe and everything a building needs. Out in the woods are the lander the first survey came down in and never
-// left, a bear's cave, a woodcutter's camp, a pond, and a ring of stones nobody on the colony's rolls put there.
-import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { PlanetGrid, fbm, valueNoise, type Legend } from "./planet_builder";
-import { A, F, ROCK, ORE_ROCK, HEART, PAD, PAD_X, PAD_Y, cave, clearFor, edges, hills, landingPad, middle, named, o, paper, path, scatter, spawner, spotIn, sprinkle, zones, type Zone } from "./planet_parts";
+// Verdance (a departure, docs/2026-12-20-space.md): a temperate world, and on it Tillerman's Rest, a Nanotrasen
+// farming colony of four with a mayor. The land has a shape: a ridge across the north with one pass through it and a
+// gorge where the river comes down, old forest beyond the river and the ridge, and open meadow in the middle where
+// the colony cleared it. The river turns the colony's mill, goes under its bridge and over a ford, and ends in a
+// lake with a jetty. The village stands round a green (planet_verdance_village.ts), its fields and stock to the
+// east, and south of it the landing field: mown grass with chalk lines, because nobody was going to pour concrete.
+// Out in the woods, dealt out differently every round (planet_verdance_sites.ts): the lander the first survey came
+// down in, the bears' cave, the woodcutters' camp, a still pool, the graves in the meadow, and the ring of stones
+// nobody on the colony's rolls put there.
+import { NORTH, EAST, WEST } from "@vmstation/shared";
+import { PlanetGrid, fbm } from "./planet_builder";
+import { ROCK, PAD, PAD_X, PAD_Y, PLANET_SIZE, named, o } from "./planet_parts";
+import { at } from "./drafting";
+import { Land, OUT, GRASS, DIRT, BOARDS, WATER, SHALLOWS, COBBLE, PATH, MOWN, FOREST, MEADOW, GRAVEL, CHALK, CHALK_CORNER, CHALK_CROSS, RAIL, BEACON, WINDSOCK, LAMP, BENCH, HAY, CART, FINGERPOST, LILIES, STEPPING, MUSHROOMS, isWild, isWater } from "./planet_verdance_parts";
+import { village } from "./planet_verdance_village";
+import { sites } from "./planet_verdance_sites";
 import { rand, pick } from "../util";
 
-const GROUP = "verdance_colony";
-const grass = F("grass");
-const dirt = F("dirt");
-const water = "/turf/open/water/planetary";
-const area = A("terran");
-const house = `${area}/building`;
-const ruin = `${area}/ruin`;
-const isGround = (t: string) => t === grass || t === dirt;
+const EDGE = "/turf/closed/indestructible/rock";
+const STONE = ROCK("terran");
+/** Where the road goes through the ridge */
+const PASS_X = 74;
 
 export function buildVerdance(g: PlanetGrid, seed: number) {
-  edges(g, seed, "/turf/closed/indestructible/rock", ROCK("terran"));
-  hills(g, seed, ROCK("terran"), 0.74, isGround);
-  // Dirt in the open, where the grass thins
-  for (let y = 4; y <= g.h - 3; y++) for (let x = 4; x <= g.w - 3; x++) if (g.getTurf(x, y) === grass && fbm(x, y, 7, seed + 7) < 0.3) g.setTurf(x, y, dirt);
-  // The stream, wandering down the west side of the colony from the north edge to the south
-  let sx = rand(24, 38);
-  const streamAt: number[] = [];
-  for (let y = g.h - 3; y >= 4; y--) {
-    sx += Math.round((valueNoise(0, y, 9, seed + 3) - 0.5) * 3);
-    sx = Math.max(14, Math.min(40, sx));
-    streamAt[y] = sx;
-    const width = 2 + (valueNoise(5, y, 13, seed + 4) > 0.6 ? 1 : 0);
-    for (let dx = -1; dx <= width; dx++) {
-      const x = sx + dx;
-      if (dx === -1 || dx === width) {
-        if (isGround(g.getTurf(x, y) ?? "") || g.getTurf(x, y)?.startsWith("/turf/closed/mineral")) g.setTurf(x, y, dirt);
-      } else g.setTurf(x, y, water);
-    }
-  }
-  // The woods: trees thick where the noise says forest, bushes and flowers everywhere, reeds by the water
-  const forest = (x: number, y: number) => fbm(x, y, 18, seed + 11);
-  scatter(g, isGround, (x, y) => (forest(x, y) > 0.55 ? 0.35 : 0.015), () => pick(["/obj/structure/flora/tree/jungle/small", "/obj/structure/flora/tree/pine", "/obj/structure/flora/tree/jungle/small"]));
-  scatter(g, isGround, () => 0.08, () => pick(["/obj/structure/flora/ausbushes/sparsegrass", "/obj/structure/flora/ausbushes/fullgrass", "/obj/structure/flora/ausbushes/brflowers", "/obj/structure/flora/ausbushes/ppflowers", "/obj/structure/flora/ausbushes/ywflowers", "/obj/structure/flora/ausbushes/leafybush", "/obj/structure/flora/ausbushes/fernybush", "/obj/structure/flora/ausbushes/sunnybush", "/obj/structure/flora/rock/pile"]));
-  scatter(g, (t) => t === dirt, (x, y) => (Math.abs(x - (streamAt[y] ?? -99)) <= 3 ? 0.3 : 0), () => "/obj/structure/flora/ausbushes/reedbush");
-
-  landingPad(g, F("terran_pad"), "verdance_pad", "Tillerman's Rest landing pad", area);
-  // The colony north of the pad, and the road between them, with a bridge wherever a path meets the stream
-  const [cx, cy] = [HEART.x0 + 2, HEART.y0];
-  clearFor(g, cx, cy, 48, 34, grass, area);
-  colony(g, cx, cy);
-  const bridge = (t: string) => (t === water ? F("terran_wood") : null);
-  path(g, PAD_X, PAD_Y + PAD.height + 2, PAD_X, cy - 1, dirt, isGround, bridge);
-  // A sign where the road leaves the pad
-  g.add(PAD_X + 1, PAD_Y + PAD.height + 2, "/obj/structure/sign/nanotrasen", { name: "TILLERMAN'S REST", desc: "NANOTRASEN AGRICULTURAL COLONY VERDANCE-1. Pop. 4. Visitors report to the mayor. Please shut the paddock gate." });
-
-  // What's out in the woods, dealt out to the zones round the colony
-  const [zLander, zCave, zCamp, zStones, zPond, zOrchard] = zones();
-  lander(g, zLander);
-  bearCave(g, zCave, seed);
-  woodcutters(g, zCamp);
-  standingStones(g, zStones);
-  pond(g, zPond, seed);
-  meadow(g, zOrchard);
-  // Paths out to the two the colonists walk to
-  const [sx1, sy1] = middle(zCamp);
-  path(g, cx, cy + 14, sx1, sy1, dirt, isGround, bridge);
-
-  // Wildlife
-  sprinkle(g, 14, isGround, () => "/mob/living/simple_animal/butterfly");
-  sprinkle(g, 4, isGround, () => "/mob/living/simple_animal/pet/fox");
-  sprinkle(g, 6, isGround, () => "/mob/living/simple_animal/mouse");
-  sprinkle(g, 5, (t) => t === dirt, () => "/mob/living/simple_animal/hostile/retaliate/frog", { x0: 12, y0: 8, x1: 44, y1: 130 });
-  sprinkle(g, 4, (t) => t === dirt, () => "/mob/living/simple_animal/crab", { x0: 12, y0: 8, x1: 44, y1: 130 });
+  const land = new Land(g, seed);
+  const ridge = terrain(land);
+  water(land);
+  roads(land, ridge);
+  landingField(land);
+  village(land);
+  sites(land, ridge);
+  growth(land);
+  wildlife(land);
 }
 
-// ---- Tillerman's Rest ----
-function colony(g: PlanetGrid, x0: number, y0: number) {
-  const wall = "/turf/closed/wall/mineral/wood";
-  const wood = "/turf/open/floor/wood";
-  const inside = (objs: Legend["objs"] = [], turf = wood): Legend => ({ turf, area: house, clear: true, objs });
-  const yard = (objs: Legend["objs"] = [], turf = dirt): Legend => ({ turf, clear: true, objs });
-  const door = (name: string) => inside([o("/obj/structure/mineral_door/wood", { name })]);
-  const fence = (dir: number) => yard([o("/obj/structure/fence", { dir })], grass);
-  const L: Record<string, Legend> = {
-    "#": { turf: wall, area: house, clear: true },
-    _: inside(),
-    ",": yard(),
-    "'": yard([], grass),
-    // ---- the hall ----
-    1: door("colony hall"),
-    M: inside([spawner("/obj/effect/mob_spawn/human/colonist/mayor", GROUP)]),
-    t: inside(["/obj/structure/table/wood", "/obj/item/pen", named("/obj/item/stamp", "colony mayor's rubber stamp"), paper("colony charter", "<center><b>NANOTRASEN AGRICULTURAL COLONY VERDANCE-1</b><br><i>\"Tillerman's Rest\"</i></center><br>Chartered to feed Space Station 13 and to hold this world for the company.<br><br><b>The mayor</b> speaks for the colony, keeps its stamp and its strongbox, and answers to Central Command when Central Command remembers we exist.<br><b>The colonists</b> work the fields, keep the stock and raise what the colony needs.<br><br>The reactor under the hall is sealed and will outlast all of us: do not dig under the hall.<br><br>Produce goes out by whatever ship lands. Get a receipt.")]),
-    T: inside(["/obj/structure/table/wood", "/obj/item/megaphone", "/obj/item/radio", paper("the ledger", "<b>Owed to the colony</b><br>Station cargo: 3 crates wheat, 1 crate honey. Unpaid since the spring.<br>The trader: says he'll pay in plasma next time. He said that last time.<br><br><b>Owed by the colony</b><br>Nothing. Keep it that way.<br><br><b>Notes</b><br>Bears in the cave again. Nobody goes for ore alone.<br>The stones in the woods: the old survey says they were there before us. So who cut them?<br>Something big landed on the white world last winter. Not ours.")]),
-    c: inside([o("/obj/structure/chair/wood", { dir: NORTH })]),
-    C: inside([o("/obj/structure/chair/wood", { dir: SOUTH })]),
-    B: inside(["/obj/structure/bookcase/random/nonfiction"]),
-    K: inside([named("/obj/structure/closet/secure_closet/personal", "colony strongbox"), "/obj/item/stack/spacecash/c1000", "/obj/item/stack/spacecash/c500", "/obj/item/gps", "/obj/item/twohanded/binoculars", "/obj/item/claim_flag/nanotrasen", "/obj/item/claim_flag/nanotrasen", "/obj/item/gun/ballistic/shotgun/doublebarrel", "/obj/item/storage/box/beanbag"]),
-    I: inside([o("/obj/item/radio/intercom", { name: "colony intercom", pixelY: 28 })]),
-    // ---- the bunkhouse ----
-    2: door("bunkhouse"),
-    S: inside([spawner("/obj/effect/mob_spawn/human/colonist", GROUP)]),
-    b: inside(["/obj/structure/bed", "/obj/item/bedsheet/brown"]),
-    d: inside(["/obj/structure/dresser"]),
-    h: inside(["/obj/structure/fireplace"]),
-    w: inside([named("/obj/structure/closet/wardrobe/mixed", "work clothes"), "/obj/item/clothing/under/homespun", "/obj/item/clothing/under/homespun", "/obj/item/clothing/under/dress/homespun", "/obj/item/clothing/under/dress/homespun", "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/suit/apron/overalls", "/obj/item/clothing/head/hardhat", "/obj/item/clothing/head/hardhat", "/obj/item/clothing/shoes/workboots", "/obj/item/clothing/shoes/workboots", "/obj/item/clothing/gloves/botanic_leather", "/obj/item/clothing/gloves/botanic_leather", "/obj/item/clothing/suit/hooded/wintercoat/hydro"]),
-    // ---- the kitchen ----
-    3: door("kitchen"),
-    m: inside(["/obj/machinery/microwave"]),
-    r: inside(["/obj/structure/closet/secure_closet/freezer/fridge", "/obj/item/reagent_containers/food/condiment/milk", "/obj/item/reagent_containers/food/condiment/milk", "/obj/item/reagent_containers/food/snacks/egg", "/obj/item/reagent_containers/food/snacks/egg", "/obj/item/reagent_containers/food/snacks/egg", "/obj/item/reagent_containers/food/snacks/meat/slab", "/obj/item/reagent_containers/food/snacks/meat/slab"]),
-    q: inside(["/obj/machinery/processor"]),
-    Q: inside(["/obj/machinery/reagentgrinder"]),
-    k: inside(["/obj/structure/table/wood", "/obj/item/kitchen/knife", "/obj/item/kitchen/rollingpin", "/obj/item/reagent_containers/food/condiment/flour", "/obj/item/reagent_containers/food/condiment/flour", "/obj/item/reagent_containers/food/condiment/sugar", "/obj/item/reagent_containers/food/condiment/saltshaker", "/obj/item/reagent_containers/food/condiment/enzyme"]),
-    e: inside(["/obj/structure/table/wood", "/obj/item/reagent_containers/food/snacks/store/bread/plain", "/obj/item/reagent_containers/food/snacks/grown/apple", "/obj/item/reagent_containers/food/snacks/grown/apple", "/obj/item/reagent_containers/food/drinks/bottle/wine"]),
-    s: yard(["/obj/structure/sink/puddle"]),
-    // ---- the workshop ----
-    4: door("workshop"),
-    a: inside(["/obj/machinery/autolathe"]),
-    x: inside(["/obj/machinery/seed_extractor"]),
-    G: inside(["/obj/machinery/biogenerator"]),
-    R: inside(["/obj/structure/rack", "/obj/item/storage/toolbox/mechanical", "/obj/item/storage/toolbox/mechanical", "/obj/item/storage/toolbox/electrical", "/obj/item/storage/belt/utility", "/obj/item/storage/belt/utility", "/obj/item/weldingtool/largetank", "/obj/item/clothing/head/welding", "/obj/item/stack/cable_coil", "/obj/item/construction/rcd/loaded", "/obj/item/rcd_ammo", "/obj/item/rcd_ammo"]),
-    l: inside([named("/obj/structure/closet/crate/wooden", "building stock"), "/obj/item/stack/sheet/metal/fifty", "/obj/item/stack/sheet/metal/fifty", "/obj/item/stack/sheet/glass/fifty", "/obj/item/stack/sheet/mineral/wood/fifty", "/obj/item/stack/sheet/mineral/wood/fifty", "/obj/item/stack/rods/fifty", "/obj/item/stack/sheet/mineral/sandstone"]),
-    f: inside(["/obj/structure/rack", "/obj/item/cultivator", "/obj/item/cultivator", "/obj/item/hatchet", "/obj/item/hatchet", "/obj/item/shovel/spade", "/obj/item/shovel/spade", "/obj/item/scythe", "/obj/item/storage/bag/plants", "/obj/item/storage/bag/plants", "/obj/item/reagent_containers/glass/bucket", "/obj/item/reagent_containers/glass/bucket", "/obj/item/plant_analyzer", "/obj/item/reagent_containers/spray/plantbgone", "/obj/item/reagent_containers/spray/pestspray"]),
-    z: inside(["/obj/structure/table/wood", "/obj/item/seeds/wheat", "/obj/item/seeds/wheat", "/obj/item/seeds/potato", "/obj/item/seeds/carrot", "/obj/item/seeds/tomato", "/obj/item/seeds/corn", "/obj/item/seeds/apple", "/obj/item/seeds/cabbage", "/obj/item/seeds/pumpkin", "/obj/item/seeds/sugarcane", "/obj/item/seeds/cotton", "/obj/item/reagent_containers/glass/bottle/nutrient/ez", "/obj/item/reagent_containers/glass/bottle/nutrient/ez", "/obj/item/reagent_containers/glass/bottle/nutrient/rh"]),
-    y: inside(["/obj/structure/rack", "/obj/item/pickaxe", "/obj/item/pickaxe", "/obj/item/shovel", "/obj/item/storage/bag/ore", "/obj/item/mining_scanner", "/obj/item/flashlight/lantern", "/obj/item/flashlight/lantern"]),
-    // ---- the barn and the paddock ----
-    5: door("barn"),
-    H: inside([named("/obj/structure/closet/crate/wooden", "feed bin"), "/obj/item/reagent_containers/food/snacks/grown/wheat", "/obj/item/reagent_containers/food/snacks/grown/wheat", "/obj/item/reagent_containers/food/snacks/grown/wheat", "/obj/item/reagent_containers/food/snacks/grown/wheat", "/obj/item/reagent_containers/food/snacks/grown/carrot", "/obj/item/reagent_containers/food/snacks/grown/carrot"], dirt),
-    u: inside(["/obj/item/reagent_containers/glass/bucket", "/obj/structure/kitchenspike"], dirt),
-    n: inside([], dirt),
-    W: yard(["/mob/living/simple_animal/cow"], grass),
-    X: yard(["/mob/living/simple_animal/chicken"], grass),
-    Y: yard(["/mob/living/simple_animal/chick"], grass),
-    g: yard(["/mob/living/simple_animal/hostile/retaliate/goat"], grass),
-    "-": fence(SOUTH),
-    "|": fence(EAST),
-    "+": yard([o("/obj/structure/fence/corner", { dir: SOUTH })], grass),
-    "=": yard([o("/obj/structure/fence/door", { dir: SOUTH })], grass),
-    // ---- the fields ----
-    p: yard(["/obj/machinery/hydroponics/soil"]),
-    v: yard(["/obj/structure/reagent_dispensers/watertank/high"]),
-    j: yard(["/obj/structure/beebox/premade/random"], grass),
-    J: yard([named("/obj/structure/closet/crate/wooden", "beekeeper's box"), "/obj/item/clothing/head/beekeeper_head", "/obj/item/clothing/suit/beekeeper_suit", "/obj/item/honey_frame", "/obj/item/honey_frame", "/obj/item/queen_bee/bought"], grass),
-    // ---- the green ----
-    F: yard(["/obj/structure/claim_flag/nanotrasen"], grass),
-    O: yard(["/obj/structure/bonfire"]),
-    L: yard([o("/obj/structure/chair/wood", { dir: EAST })]),
-    P: yard([o("/obj/structure/chair/wood", { dir: WEST })]),
-    E: yard([named("/obj/structure/closet/crate/large", "produce for export"), "/obj/item/reagent_containers/food/snacks/grown/wheat", "/obj/item/reagent_containers/food/snacks/grown/wheat", "/obj/item/reagent_containers/food/snacks/grown/potato", "/obj/item/reagent_containers/food/snacks/grown/potato", "/obj/item/reagent_containers/food/snacks/grown/corn", "/obj/item/reagent_containers/food/snacks/grown/apple", "/obj/item/reagent_containers/honeycomb"]),
-    U: yard(["/obj/structure/reagent_dispensers/fueltank"]),
-  };
-  g.stamp(x0, y0, [
-    "..#########......................#########......",
-    "..#S_b_d_w#......,,,,,,,,,,,,....#a_R_l_y#......",
-    "..#_______#......,pppp,pppp,v....#_______#......",
-    "..#S_b___h#......,pppp,pppp,,....#x______4,,....",
-    "..#_______#......,pppp,pppp,,....#G_f_z__#.,....",
-    "..#S_b_d__#......,pppp,pppp,,....#########.,....",
-    "..####2####......,,,,,,,,,,,,..............,....",
-    "......,..........,.j.j.J....,..............,....",
-    "......,..........,..........,..............,....",
-    ".,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,....",
-    ".,....,......F.....LOP.......,........,.........",
-    ".,.#######...'.......,.......,....+---=----+....",
-    ".,.#B_M_I#...........,...#####3##.|''''''''|....",
-    ".,.#_____#...........,...#r_m_q_#.|'W''''X'|....",
-    ".,.#Ct___#...........,...#______#.|''''g'''|....",
-    ".,.#_T_c_#...........,...#Q_k_e_#.|'W''X'Y'|....",
-    ".,.#_____1,,,,,,,,,,,,...########.|''''''''|....",
-    ".,.#K____#...........,......s.....###5#####+....",
-    ".,.#######...........,.E..........#H_n_n_u#.....",
-    ".,...................,.E.U........#########.....",
-    ".,,,,,,,,,,,,,,,,,,,,,,,,.......................",
-  ], L);
+// ---- the lie of the land ----
+/** How wooded a tile is: the middle, where the colony is, was cleared; west of the river and north of the ridge
+ *  never were */
+function woods(x: number, y: number, seed: number) {
+  const n = fbm(x, y, 26, seed + 7) * 0.65 + fbm(x, y, 8, seed + 8) * 0.35;
+  const heart = Math.max(0, 1 - Math.hypot((x - 76) / 44, (y - 62) / 40));
+  let bias = -heart * 0.55;
+  if (x < 30) bias += 0.1;
+  if (y > 112) bias += 0.12;
+  if (x > 104 && y < 52) bias += 0.14;
+  return n + bias;
 }
 
-// ---- out in the woods ----
-/** The lander the first survey came down in: it never lifted again, and neither did its crew */
-function lander(g: PlanetGrid, z: Zone) {
-  const [x0, y0] = spotIn(z, 13, 9);
-  clearFor(g, x0, y0, 13, 9, grass, area);
-  const hull = "/turf/closed/wall/mineral/titanium";
-  const deck = F("terran_pad");
-  const inside = (objs: Legend["objs"] = []): Legend => ({ turf: deck, area: ruin, clear: true, objs });
-  g.stamp(x0, y0, [
-    "...##g###....",
-    "..#c_o__k#...",
-    ".#___r____g..",
-    "e#h__L__s_D,,",
-    ".#___b____#..",
-    "..#m__t_j#...",
-    "...###g##....",
-  ], {
-    "#": { turf: hull, area: ruin, clear: true },
-    g: inside(["/obj/structure/girder"]),
-    _: inside(),
-    ",": { turf: dirt, clear: true },
-    D: inside([o("/obj/machinery/door/airlock/external", { name: "lander hatch" })]),
-    e: { turf: dirt, clear: true, objs: ["/obj/structure/shuttle/engine/propulsion/burst"] },
-    h: inside(["/obj/structure/shuttle/engine/heater"]),
-    c: inside(["/obj/structure/frame/computer", "/obj/item/shard"]),
-    o: inside([o("/obj/structure/chair/comfy/shuttle", { dir: WEST }), "/obj/effect/decal/remains/human"]),
-    r: inside(["/obj/effect/decal/remains/human", "/obj/item/clothing/head/helmet/space/eva", paper("black box transcript", "<b>NTSV ACORN, SURVEY LANDER, FLIGHT RECORDER</b><br><br>...heaters reading empty on the way down, repeat, <i>empty</i>. We burned everything braking. Nobody told us lifting off a planet costs three times what a dock does.<br><br>Day 3. Air is good. Water is good. There is nothing to put in the heaters and the nearest plasma is a world away.<br><br>Day 11. Oduya found worked stone in the woods north of here. Laid in a ring. Not ours, and older than the trees on it.<br><br>Day 30. Bears.<br><br>Day 31. To whoever finds this: <b>check your fuel before you land.</b> And leave the stones alone.")]),
-    L: inside([named("/obj/structure/closet/crate/secure/gear", "survey equipment"), "/obj/item/claim_flag/nanotrasen", "/obj/item/claim_flag/nanotrasen", "/obj/item/gps", "/obj/item/twohanded/binoculars", "/obj/item/camera", "/obj/item/mining_scanner"]),
-    s: inside(["/obj/structure/rack", "/obj/item/clothing/suit/space/eva", "/obj/item/tank/internals/oxygen", "/obj/item/storage/firstaid/regular"]),
-    k: inside(["/obj/structure/closet/emcloset"]),
-    b: inside(["/obj/structure/bed", "/obj/item/bedsheet"]),
-    m: inside(["/obj/structure/table", "/obj/item/storage/box/survival", "/obj/item/flashlight/flare", "/obj/item/flashlight/flare"]),
-    t: inside(["/obj/structure/table", "/obj/item/storage/toolbox/emergency", "/obj/item/wrench"]),
-    j: inside(["/obj/item/tank/internals/plasma", "/obj/effect/decal/cleanable/oil"]),
-  });
-}
-
-/** A cave in a knot of rock: ore in the walls, and the bears whose cave it is */
-function bearCave(g: PlanetGrid, z: Zone, seed: number) {
-  const [cx, cy] = middle(z);
-  const den = `${area}/cave`;
-  cave(g, cx, cy, 7, 5, dirt, ROCK("terran"), den, seed + 77);
-  // The way in, from the south
-  for (let y = cy - 12; y <= cy - 4; y++) for (const x of [cx, cx + 1]) if (g.getTurf(x, y)?.startsWith("/turf/closed/mineral")) g.setTurf(x, y, dirt);
-  for (const [dx, dy, ore] of [[-6, 3, "gold"], [5, -3, "silver"], [-4, -4, "iron"], [6, 2, "diamond"], [0, 5, "iron"]] as const) g.setTurf(cx + dx, cy + dy, ORE_ROCK(ore, "terran"));
-  g.add(cx - 2, cy + 1, "/mob/living/simple_animal/hostile/bear", { name: "brown bear", desc: "It lives here. You don't." });
-  g.add(cx + 3, cy, "/mob/living/simple_animal/hostile/bear", { name: "brown bear", desc: "It lives here. You don't." });
-  g.add(cx + 1, cy - 2, "/obj/effect/decal/remains/human");
-  g.add(cx + 1, cy - 2, "/obj/item/pickaxe");
-  g.add(cx + 1, cy - 2, "/obj/item/stack/sheet/mineral/gold", { amount: 6 });
-  g.add(cx + 1, cy - 2, "/obj/item/paper", { name: "prospector's note", info: "Gold in the back wall, and a seam of something that sparkles. The mayor says nobody goes alone. The mayor isn't getting a share." });
-  g.add(cx - 4, cy - 1, "/obj/item/stack/sheet/bone", { amount: 3 });
-  g.add(cx, cy - 13, "/obj/structure/sign/warning/securearea", { name: "BEARS", desc: "Painted on a board in red, by someone in a hurry." });
-}
-
-/** Where the colony cuts its timber */
-function woodcutters(g: PlanetGrid, z: Zone) {
-  const [x0, y0] = spotIn(z, 11, 8);
-  clearFor(g, x0, y0, 11, 8, grass, area);
-  const yard = (objs: Legend["objs"] = []): Legend => ({ turf: dirt, clear: true, objs });
-  g.stamp(x0, y0, [
-    "..###......",
-    "..#b#..s.s.",
-    "..#_D,,,,..",
-    "..###.,f,l.",
-    "....t.,,,l.",
-    "...........",
-  ], {
-    "#": { turf: "/turf/closed/wall/mineral/wood", area: house, clear: true },
-    _: { turf: "/turf/open/floor/wood", area: house, clear: true, objs: ["/obj/structure/rack", "/obj/item/hatchet", "/obj/item/twohanded/fireaxe", "/obj/item/restraints/legcuffs/beartrap", "/obj/item/restraints/legcuffs/beartrap"] },
-    b: { turf: "/turf/open/floor/wood", area: house, clear: true, objs: ["/obj/structure/bed", "/obj/item/bedsheet/brown"] },
-    D: { turf: "/turf/open/floor/wood", area: house, clear: true, objs: [o("/obj/structure/mineral_door/wood", { name: "woodcutter's hut" })] },
-    ",": yard(),
-    f: yard(["/obj/structure/bonfire"]),
-    s: yard(["/obj/structure/flora/stump"]),
-    l: yard([o("/obj/item/grown/log/tree", {}), o("/obj/item/grown/log/tree", {}), o("/obj/item/grown/log/tree", {}), o("/obj/item/stack/sheet/mineral/wood", { amount: 20 })]),
-    t: yard(["/obj/machinery/smartfridge/drying_rack"]),
-  });
-}
-
-/** A ring of worked stone nobody on the colony's rolls put there */
-function standingStones(g: PlanetGrid, z: Zone) {
-  const [x0, y0] = spotIn(z, 11, 11);
-  clearFor(g, x0, y0, 11, 11, grass, area);
-  const stone = F("terran_stone");
-  const flag = (objs: Legend["objs"] = []): Legend => ({ turf: stone, clear: true, objs });
-  g.stamp(x0, y0, [
-    "....S.S....",
-    "..S.....S..",
-    "...,,,,,...",
-    ".S,,___,,S.",
-    "..,_____,..",
-    ".S,__A__,S.",
-    "..,_____,..",
-    ".S,,___,,S.",
-    "...,,,,,...",
-    "..S.....S..",
-    "....S.S....",
-  ], {
-    S: { turf: grass, clear: true, objs: [named("/obj/structure/builders_pillar/verdance", "standing stone", "A slab of pale stone twice your height, cut square and set upright. The carving on it has weathered to a suggestion: four circles, and lines between them.")] },
-    ",": flag(),
-    _: flag(["/obj/structure/stone_tile/slab"]),
-    A: flag(["/obj/structure/stone_tile/center", named("/obj/structure/table/wood/fancy", "altar stone", "A block of the same pale stone, worn into a hollow on top by more hands than this world has ever held."), paper("tablet rubbing (green world)", "<i>A rubbing in charcoal, taken from the altar stone.</i><br><br>Four circles round a fifth.<br>The first is drawn with a leaf in it: <b>bread</b>.<br>The second with a six-pointed flake: <b>rest</b>.<br>The third with a flame that has no fuel under it: <b>breath</b>.<br>The fourth with an open eye: <b>sight</b>.<br><br>Under the eye, cut deeper than the rest, a long thing with a round mouth, and a small figure standing on its back."), "/obj/item/stack/sheet/mineral/silver"]),
-  });
-}
-
-/** A pond the stream doesn't reach, and what drinks at it */
-function pond(g: PlanetGrid, z: Zone, seed: number) {
-  const [cx, cy] = middle(z);
-  for (let y = cy - 7; y <= cy + 7; y++) {
-    for (let x = cx - 9; x <= cx + 9; x++) {
-      const d = ((x - cx) / 7) ** 2 + ((y - cy) / 5) ** 2 + (fbm(x, y, 4, seed + 5) - 0.5) * 0.6;
-      if (d < 1) {
-        g.clearObjs(x, y);
-        g.setTurf(x, y, water);
-      } else if (d < 1.5 && g.getTurf(x, y) !== water) {
-        g.clearObjs(x, y);
-        g.setTurf(x, y, dirt);
-        if (Math.random() < 0.4) g.add(x, y, "/obj/structure/flora/ausbushes/reedbush");
+export type Ridge = (x: number) => number;
+/** Ground everywhere, the mountains at the edge, and the ridge. Gives back where the ridge's crest is */
+function terrain(land: Land): Ridge {
+  const { g, seed } = land;
+  const phase = seed % 23;
+  const crest: Ridge = (x) => 108 + 3.2 * Math.sin((x + phase) / 13) + (fbm(x, 3, 18, seed + 3) - 0.5) * 7;
+  for (let y = 1; y <= g.h; y++) {
+    for (let x = 1; x <= g.w; x++) {
+      g.setArea(x, y, OUT);
+      const d = Math.min(x - 1, y - 1, g.w - x, g.h - y);
+      if (d < 3) {
+        g.setTurf(x, y, EDGE);
+        continue;
+      }
+      const w = woods(x, y, seed);
+      const odd = fbm(x, y, 2.5, seed + 11) > 0.6;
+      if (w > 0.5) g.setTurf(x, y, FOREST, odd ? { iconState: "forest2" } : undefined);
+      else if (w > 0.41) g.setTurf(x, y, GRASS);
+      else g.setTurf(x, y, MEADOW, odd ? { iconState: "meadow2" } : undefined);
+      // Mountains at the world's edge
+      if (d < 11 && fbm(x, y, 9, seed + 50) > 0.36 + (d / 11) * 0.32) g.setTurf(x, y, STONE);
+      // The ridge, with the pass left open
+      const half = 2.4 + fbm(x, 60, 10, seed + 4) * 2.8 + (fbm(x, y, 4, seed + 5) - 0.5) * 2;
+      const off = Math.abs(y - crest(x));
+      const inPass = Math.abs(x - PASS_X - (y - 108) * 0.25) < 2.2;
+      if (off < half) {
+        if (inPass) g.setTurf(x, y, GRAVEL);
+        else g.setTurf(x, y, STONE);
+      } else if (off < half + 2.5 && fbm(x, y, 3, seed + 6) > 0.66 && !inPass) {
+        // Boulders and scree at its feet
+        g.setTurf(x, y, fbm(x, y, 2, seed + 9) > 0.5 ? STONE : GRAVEL);
+      } else if (w > 0.56 && fbm(x, y, 11, seed + 90) > 0.77) {
+        // Tors in the deep woods
+        g.setTurf(x, y, STONE);
       }
     }
   }
-  const shore = (t: string) => t === dirt;
-  const here = { x0: cx - 10, y0: cy - 8, x1: cx + 10, y1: cy + 8 };
-  sprinkle(g, 3, shore, () => "/mob/living/simple_animal/hostile/retaliate/frog", here);
-  sprinkle(g, 2, shore, () => "/mob/living/simple_animal/crab", here);
-  sprinkle(g, 1, shore, () => "/obj/structure/fluff/beach_umbrella", here);
-  sprinkle(g, 1, shore, () => o("/obj/structure/chair/wood", { dir: EAST }), here);
-  sprinkle(g, 1, shore, () => named("/obj/item/reagent_containers/glass/bucket", "somebody's bait bucket"), here);
+  return crest;
 }
 
-/** A sunny meadow: flowers, wild hives, and the colony's dead */
-function meadow(g: PlanetGrid, z: Zone) {
-  const [x0, y0] = spotIn(z, 12, 8);
-  clearFor(g, x0, y0, 12, 8, grass, area);
-  const turf = (objs: Legend["objs"] = []): Legend => ({ turf: grass, clear: true, objs });
-  const grave = (who: string) => turf([named("/obj/structure/statue/sandstone/assistant", "grave marker", `A figure cut from soft stone by someone who wasn't a sculptor. Scratched on the base: ${who}`), "/obj/structure/flora/ausbushes/ppflowers"]);
-  g.stamp(x0, y0, [
-    "f.f..f.f.f.f",
-    ".1.2.3......",
-    "f..........f",
-    "..j....j....",
-    "f.f.f.f.f.f.",
-  ], {
-    f: turf([pick(["/obj/structure/flora/ausbushes/ywflowers", "/obj/structure/flora/ausbushes/brflowers", "/obj/structure/flora/ausbushes/ppflowers"])]),
-    1: grave("OLUWASEUN ODUYA, SURVEYOR. SHE FOUND THE STONES."),
-    2: grave("TOMAS REYES, FIRST MAYOR. THE FIRST WINTER."),
-    3: grave("UNKNOWN. CAME DOWN IN THE LANDER."),
-    j: turf(["/obj/structure/beebox/premade/random"]),
-  });
+/** A smooth line through points */
+function spline(pts: [number, number][], per = 10): [number, number][] {
+  const out: [number, number][] = [];
+  const P = (i: number) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [p0, p1, p2, p3] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
+    for (let s = 0; s < per; s++) {
+      const t = s / per;
+      const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/** The river from the north edge down to the lake, its mill pond and race, and the lake */
+function water(land: Land) {
+  const { g, seed } = land;
+  const j = () => rand(-2, 2);
+  const [j1, j2, j3, j4] = [j(), j(), j(), j()];
+  const course = spline([[30 + j1, 139], [31 + j1, 127], [33 + j2, 117], [34, 108], [35 + j3, 99], [37, 90], [38, 84], [38, 79], [38, 75], [39, 70], [38, 63], [36, 56], [33 + j4, 48], [29 + j4, 40], [26, 33], [25, 28]], 14);
+  const dist = new Float32Array((PLANET_SIZE + 2) * (PLANET_SIZE + 2)).fill(99);
+  const at: number[] = [];
+  for (const [fx, fy] of course) {
+    at[Math.round(fy)] = fx;
+    for (let y = Math.floor(fy) - 5; y <= Math.ceil(fy) + 5; y++) {
+      for (let x = Math.floor(fx) - 5; x <= Math.ceil(fx) + 5; x++) {
+        if (!g.inside(x, y)) continue;
+        const k = y * (PLANET_SIZE + 2) + x;
+        dist[k] = Math.min(dist[k], Math.hypot(x - fx, y - fy));
+      }
+    }
+  }
+  const lake = (x: number, y: number) => ((x - 24) / 12.5) ** 2 + ((y - 21.5) / 8.5) ** 2 + (fbm(x, y, 6, seed + 21) - 0.5) * 0.45;
+  const pond = (x: number, y: number) => ((x - 36.5) / 6.4) ** 2 + ((y - 80.5) / 4.6) ** 2 + (fbm(x, y, 4, seed + 22) - 0.5) * 0.3;
+  for (let y = 4; y <= g.h - 3; y++) {
+    for (let x = 4; x <= g.w - 3; x++) {
+      const d = dist[y * (PLANET_SIZE + 2) + x];
+      const wide = 0.75 + fbm(3, y, 7, seed + 23) * 0.6;
+      const L = Math.min(lake(x, y), pond(x, y));
+      const rough = fbm(x, y, 2.2, seed + 24);
+      if (d < wide || L < 0.62) g.setTurf(x, y, WATER);
+      else if (d < wide + 0.95 || L < 1) g.setTurf(x, y, rough > 0.34 ? SHALLOWS : WATER);
+      else if (d < wide + 1.9 || L < 1.3) g.setTurf(x, y, rough > 0.5 ? GRAVEL : GRASS);
+      else continue;
+      land.keep(x, y, 1);
+    }
+  }
+  // Rapids where it comes down through the ridge
+  for (let y = 100; y <= 118; y++) {
+    const rx = Math.round(at[y] ?? 34);
+    let walled = false;
+    for (let x = rx - 6; x <= rx + 6; x++) if (g.getTurf(x, y)?.startsWith("/turf/closed/mineral")) walled = true;
+    if (!walled) continue;
+    for (let x = rx - 3; x <= rx + 3; x++) {
+      if (!isWater(g.getTurf(x, y)!)) continue;
+      g.setTurf(x, y, SHALLOWS, { name: "rapids", desc: "White water over black rock. It is louder than it looks." });
+      if ((x * 3 + y * 5) % 4 === 0) g.add(x, y, "/obj/structure/flora/rock/pile", { name: "river rock", density: false });
+      land.keep(x, y);
+    }
+  }
+  // The mill race: cut from the pond past the mill's wheel and back into the river below the weir
+  for (let y = 73; y <= 78; y++) {
+    g.setTurf(41, y, WATER);
+    land.keep(41, y, 2, 1);
+  }
+  g.setTurf(40, 73, WATER);
+  // The weir that holds the pond up
+  for (let x = 34; x <= 41; x++) if (isWater(g.getTurf(x, 75)!) && x !== 41) {
+    g.setTurf(x, 75, SHALLOWS);
+    g.add(x, 75, "/obj/structure/flora/rock/pile", { name: "weir", desc: "River stones piled across the stream to hold the mill pond up. The water goes over the top in a sheet.", density: false });
+    land.keep(x, 75);
+  }
+  // The lake drains west, under the mountain
+  for (let x = 4; x <= 14; x++) {
+    const y = 19 + Math.round((fbm(x, 0, 5, seed + 25) - 0.5) * 3);
+    g.setTurf(x, y, x < 6 ? SHALLOWS : WATER);
+    if (!isWater(g.getTurf(x, y + 1)!)) g.setTurf(x, y + 1, GRAVEL);
+    if (!isWater(g.getTurf(x, y - 1)!)) g.setTurf(x, y - 1, GRAVEL);
+  }
+}
+
+// ---- the ways ----
+function roads(land: Land, ridge: Ridge) {
+  const { g } = land;
+  const plank = (x: number, y: number) => {
+    g.setTurf(x, y, BOARDS, { name: "bridge planking", desc: "Oak planks on oak piles. They drum under a cart." });
+    land.keep(x, y, 2, 1);
+  };
+  const stones = (x: number, y: number) => {
+    g.setTurf(x, y, SHALLOWS);
+    g.add(x, y, STEPPING);
+    land.keep(x, y);
+  };
+  // The street from the landing field up to the green, and round it
+  land.road([[69, 48], [69, 64]], COBBLE, { width: 2, alt: "cobble2" });
+  for (let y = 62; y <= 82; y++) {
+    for (let x = 58; x <= 82; x++) {
+      const d = Math.hypot((x - 70) / 9.4, (y - 72) / 7.2);
+      if (d < 1 && d >= 0.74) {
+        g.setTurf(x, y, COBBLE, fbm(x, y, 2, land.seed + 61) > 0.62 ? { iconState: "cobble2" } : undefined);
+        land.keep(x, y, 2, 1);
+      } else if (d < 0.74) {
+        g.setTurf(x, y, GRASS);
+        land.keep(x, y, 1);
+      }
+    }
+  }
+  // West to the mill and over the bridge; east to the farm; north to the pass
+  land.road([[61, 70], [42, 70]], COBBLE, { width: 2, alt: "cobble2" });
+  land.road([[42, 70], [30, 70]], PATH, { width: 2, over: plank, alt: "path2" });
+  for (let x = 30; x <= 46; x++) {
+    if (g.getTurf(x, 70) !== BOARDS) continue;
+    for (const y of [69, 72]) if (isWater(g.getTurf(x, y)!)) {
+      g.add(x, y, RAIL, { iconState: "rail_ew", name: "bridge rail", desc: "A rail to lean on and watch the water go under." });
+      land.keep(x, y);
+    }
+  }
+  land.road([[79, 72], [99, 72]], COBBLE, { width: 2, alt: "cobble2" });
+  land.road([[99, 72], [118, 72]], PATH, { wobble: 1, alt: "path2" });
+  land.road([[70, 79], [70, 96]], COBBLE, { width: 2, alt: "cobble2" });
+  land.road([[70, 96], [72, 102], [PASS_X, Math.round(ridge(PASS_X)) - 3], [PASS_X + 1, Math.round(ridge(PASS_X)) + 5], [76, 118]], PATH, { width: 2, wobble: 1.2, alt: "path2" });
+  // Footpaths: over the bridge into the west woods, down to the ford, and along the river to the lake
+  land.road([[30, 70], [22, 70], [14, 70]], PATH, { wobble: 1, alt: "path2" });
+  land.road([[50, 56], [44, 55], [27, 55]], PATH, { wobble: 1.5, over: stones, alt: "path2" });
+  land.road([[45, 49], [41, 40], [39, 30], [38, 24]], PATH, { wobble: 2, alt: "path2" });
+  // What stands along them
+  const top = Math.round(ridge(PASS_X));
+  land.put(PASS_X - 3, top - 5, named(FINGERPOST, "fingerpost", "At the foot of the pass. One board points up it: THE PASS. BEYOND: OLD WOODS. Somebody has added underneath, with a knife: the stones are not ours. leave them be."));
+  land.put(PASS_X + 4, top + 6, named("/obj/structure/flora/rock/pile/largejungle", "pass cairn", "Everyone who comes over the pass puts a stone on it. Nobody remembers who said to."));
+  land.put(PASS_X + 5, top + 5, BENCH);
+  land.put(43, 72, LAMP);
+  land.put(31, 72, LAMP);
+  land.put(34, 68, BENCH, at("/obj/item/reagent_containers/glass/bucket/wooden", 8, 0));
+  land.put(43, 57, named(FINGERPOST, "fingerpost", "By the ford. A board: FORD. NOT IN SPATE. And a notch cut in the post at knee height, with HERE burned beside it."));
+  land.put(42, 35, BENCH);
+  land.put(43, 35, named("/obj/structure/flora/tree/jungle/small", "lakeside birch", "Somebody put the bench where the tree would shade it by afternoon."));
+  // A hedge along the south side of the field, with a stile, and the hay meadow east of it
+  land.fence([[44, 8], [96, 8]], { hedge: true, gates: [[70, 8]], skip: (x, y) => !isWild(g.getTurf(x, y)!) });
+  for (const [x, y] of [[99, 30], [101, 30], [103, 30], [99, 27], [101, 27], [100, 24], [102, 24]]) {
+    if (isWild(g.getTurf(x, y)!)) land.put(x, y, HAY);
+  }
+  land.put(104, 27, CART, at("/obj/item/scythe", 0, 4));
+  land.put(98, 25, at("/obj/item/reagent_containers/food/drinks/flask", 0, 0), at("/obj/item/clothing/head/rice_hat", 8, -6));
+}
+
+// ---- the landing field ----
+/** Mown grass in stripes, chalked: the edge of the field, a box and a cross where a ship should put its middle.
+ *  Nothing stands on the field itself. Beacons, the wind sock and the shed are outside it */
+function landingField(land: Land) {
+  const { g } = land;
+  const x0 = PAD_X - PAD.dwidth;
+  const x1 = x0 + PAD.width - 1;
+  const y0 = PAD_Y;
+  const y1 = PAD_Y + PAD.height - 1;
+  for (let y = y0 - 2; y <= y1 + 2; y++) {
+    for (let x = x0 - 2; x <= x1 + 2; x++) {
+      const inside = x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      // The mower didn't keep to a ruler at the edges
+      if (!inside && fbm(x, y, 3, land.seed + 70) > 0.58) {
+        if (!isWild(g.getTurf(x, y)!)) g.setTurf(x, y, GRASS);
+        g.clearObjs(x, y);
+        land.keep(x, y, 2);
+        continue;
+      }
+      g.clearObjs(x, y);
+      g.setTurf(x, y, MOWN, Math.floor((x - x0 + 30) / 3) % 2 ? { iconState: "mown_b" } : undefined);
+      g.setArea(x, y, OUT);
+      land.keep(x, y, 2, 2);
+    }
+  }
+  land.keepBox(x0 - 2, y0 - 2, PAD.width + 4, PAD.height + 4, 3);
+  g.add(PAD_X, PAD_Y + PAD.dheight, "/obj/docking_port/stationary", { id: "verdance_pad", name: "Tillerman's Rest landing pad", dir: NORTH, ...PAD });
+  // The chalk: round the edge
+  const box = (ax: number, ay: number, bx: number, by: number, dashed = false) => {
+    for (let x = ax; x <= bx; x++) {
+      if (dashed && (x - ax) % 3 === 2) continue;
+      if (x > ax && x < bx) {
+        g.add(x, ay, CHALK);
+        g.add(x, by, CHALK, { dir: NORTH });
+      }
+    }
+    for (let y = ay; y <= by; y++) {
+      if (dashed && (y - ay) % 3 === 2) continue;
+      if (y > ay && y < by) {
+        g.add(ax, y, CHALK, { dir: WEST });
+        g.add(bx, y, CHALK, { dir: EAST });
+      }
+    }
+    g.add(ax, ay, CHALK_CORNER);
+    g.add(bx, by, CHALK_CORNER, { dir: NORTH });
+    g.add(bx, ay, CHALK_CORNER, { dir: EAST });
+    g.add(ax, by, CHALK_CORNER, { dir: WEST });
+  };
+  box(x0, y0, x1, y1);
+  // A box for the ship's middle, and a cross in it; a line of crosses up the middle for the approach
+  box(PAD_X - 8, PAD_Y + PAD.dheight - 6, PAD_X + 8, PAD_Y + PAD.dheight + 6, true);
+  for (let y = y0 + 2; y <= y1 - 2; y += 4) g.add(PAD_X, y, CHALK_CROSS);
+  for (let x = x0 + 4; x <= x1 - 4; x += 4) if (x !== PAD_X) g.add(x, PAD_Y + PAD.dheight, CHALK_CROSS);
+  // Beacons at the corners and halfway along, outside the field
+  for (const [x, y] of [[x0 - 1, y0 - 1], [x1 + 1, y0 - 1], [x0 - 1, y1 + 1], [x1 + 1, y1 + 1], [x0 - 1, PAD_Y + PAD.dheight], [x1 + 1, PAD_Y + PAD.dheight], [PAD_X - 12, y0 - 1], [PAD_X + 12, y0 - 1], [PAD_X - 12, y1 + 1], [PAD_X + 12, y1 + 1]]) g.add(x, y, BEACON);
+  land.put(x0 - 2, y1 + 2, WINDSOCK);
+  land.put(PAD_X + 2, y1 + 3, o("/obj/structure/sign/nanotrasen", { name: "TILLERMAN'S REST", desc: "NANOTRASEN AGRICULTURAL COLONY VERDANCE-1. Pop. 4. Visitors report to the mayor. Please shut the paddock gate." }));
+}
+
+// ---- what grows ----
+const TREES = ["/obj/structure/flora/tree/jungle", "/obj/structure/flora/tree/jungle/small", "/obj/structure/flora/tree/jungle/small"];
+const UNDERGROWTH = ["/obj/structure/flora/ausbushes/fernybush", "/obj/structure/flora/ausbushes/fernybush", "/obj/structure/flora/junglebush", "/obj/structure/flora/junglebush/b", "/obj/structure/flora/junglebush/c", "/obj/structure/flora/ausbushes/leafybush", "/obj/structure/flora/grass/jungle", "/obj/structure/flora/grass/jungle/b", "/obj/structure/flora/ausbushes/palebush"];
+const BUSHES = ["/obj/structure/flora/ausbushes/grassybush", "/obj/structure/flora/ausbushes/genericbush", "/obj/structure/flora/ausbushes/sunnybush", "/obj/structure/flora/ausbushes/pointybush", "/obj/structure/flora/ausbushes/stalkybush"];
+const FLOWERS = ["/obj/structure/flora/ausbushes/ppflowers", "/obj/structure/flora/ausbushes/ywflowers", "/obj/structure/flora/ausbushes/brflowers", "/obj/structure/flora/ausbushes/lavendergrass"];
+const GRASSES = ["/obj/structure/flora/ausbushes/sparsegrass", "/obj/structure/flora/ausbushes/fullgrass", "/obj/structure/flora/ausbushes/sparsegrass"];
+
+/** Trees thick in the forest and thin at its edge, undergrowth under them, flowers in the meadow in drifts, reeds
+ *  and lilies at the water */
+function growth(land: Land) {
+  const { g, seed } = land;
+  for (let y = 4; y <= g.h - 3; y++) {
+    for (let x = 4; x <= g.w - 3; x++) {
+      const t = g.getTurf(x, y)!;
+      const kept = land.kept(x, y);
+      if (kept === 2 || g.objsAt(x, y).length) continue;
+      const r = Math.random();
+      if (t === SHALLOWS) {
+        if (r < 0.05 && !kept) g.add(x, y, LILIES);
+        else if (r < 0.16) g.add(x, y, "/obj/structure/flora/ausbushes/reedbush");
+        continue;
+      }
+      if (t === GRAVEL || t === DIRT) {
+        if (r < 0.1) g.add(x, y, pick(["/obj/structure/flora/ausbushes/reedbush", "/obj/structure/flora/ausbushes/sparsegrass", "/obj/structure/flora/rock/pile"]));
+        continue;
+      }
+      if (!isWild(t)) continue;
+      const drift = fbm(x, y, 5, seed + 40);
+      if (t === FOREST) {
+        const deep = woods(x, y, seed);
+        if (!kept && r < 0.07 + Math.min(0.07, (deep - 0.5) * 0.5)) g.add(x, y, pick(TREES));
+        else if (r < 0.26) g.add(x, y, pick(UNDERGROWTH));
+        else if (r < 0.275) g.add(x, y, MUSHROOMS);
+        else if (r < 0.285) g.add(x, y, pick(["/obj/structure/flora/rock/jungle", "/obj/structure/flora/rock/pile/largejungle", "/obj/structure/flora/stump"]));
+      } else if (t === GRASS) {
+        if (!kept && r < 0.022) g.add(x, y, pick(TREES));
+        else if (r < 0.07) g.add(x, y, pick(BUSHES));
+        else if (r < 0.12) g.add(x, y, pick(GRASSES));
+        else if (r < 0.14) g.add(x, y, pick(FLOWERS));
+      } else {
+        if (!kept && r < 0.004) g.add(x, y, "/obj/structure/flora/tree/jungle/small");
+        else if (r < (drift > 0.56 ? 0.3 : 0.04)) g.add(x, y, drift > 0.66 ? FLOWERS[0] : drift > 0.6 ? FLOWERS[1] : pick(FLOWERS));
+        else if (r < 0.2) g.add(x, y, pick(GRASSES));
+        else if (r < 0.215) g.add(x, y, pick(BUSHES));
+      }
+    }
+  }
+}
+
+function wildlife(land: Land) {
+  const { g } = land;
+  const onPad = (x: number, y: number) => x >= PAD_X - PAD.dwidth - 1 && x <= PAD_X + PAD.dwidth && y >= PAD_Y - 1 && y <= PAD_Y + PAD.height;
+  const loose = (n: number, where: (t: string) => boolean, what: () => string | { type: string; vars?: Record<string, unknown> }) => {
+    for (let i = 0; i < n; i++) {
+      for (let tries = 0; tries < 80; tries++) {
+        const x = rand(6, PLANET_SIZE - 6);
+        const y = rand(6, PLANET_SIZE - 6);
+        if (onPad(x, y) || !where(g.getTurf(x, y)!) || g.objsAt(x, y).some((a) => !a.type.startsWith("/obj/structure/flora/ausbushes") && !a.type.startsWith("/obj/structure/flora/grass"))) continue;
+        const w = what();
+        typeof w === "string" ? g.add(x, y, w) : g.add(x, y, w.type, w.vars);
+        break;
+      }
+    }
+  };
+  loose(16, (t) => t === MEADOW, () => "/mob/living/simple_animal/butterfly");
+  loose(5, (t) => t === FOREST, () => named("/mob/living/simple_animal/pet/fox", "fox", "Red, quick, and watching you from further off than you'd think."));
+  loose(8, (t) => t === FOREST || t === GRASS, () => "/mob/living/simple_animal/mouse");
+  loose(7, (t) => t === SHALLOWS || t === GRAVEL, () => "/mob/living/simple_animal/hostile/retaliate/frog");
+  loose(5, (t) => t === GRAVEL || t === SHALLOWS, () => "/mob/living/simple_animal/crab");
 }

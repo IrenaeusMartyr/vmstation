@@ -4,6 +4,19 @@ Welcome to /vm/station, enjoy your stay!
 
 GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of features still need to be ported over or bugs fixed. Please help us by reporting any bugs you find or things that should be in the game.
 
+## 21 December 2026
+
+#### irenaeusmartyr
+- **rscadd** The three ships of space and the four planets are drawn again from nothing, room by room and field by field, with lights, alarms, air, signs and floor markings throughout
+- **rscadd** The lizards' scout ship is a gilded hunting ship: a bronze bridge with an orrery that shows which worlds the Empire holds, a shrine to the Sun, an armoury, a den round a pit of hot sand, a galley with live hens, and a war drum you can beat
+- **rscadd** The Syndicate's survey vessel has a listening post, a chart of every world's claims, shutters for all its ports, a compound lab with something sealed in a cage, an observation cell, and a bin for burning papers
+- **rscadd** The seed ship Dandelion is larger, with a deck for every department off one spine: cryo bays behind glass, a muster hall, a sick bay with a theatre, an armoury, a mess with a garden, a workshop with a mech bay, a hold with a livestock pen, and engineering. Its power, air and scrubbers all work
+- **rscadd** Verdance's colony is a village round a green, with a mayor's hall, a chapel, a tavern, a watermill, a farm with hedged fields and an orchard, and a river you cross by bridge or ford
+- **rscadd** Isenmark's Holdfast is three igloos joined by tunnels behind a wall of snow blocks, with a smokehouse, a sweat house, a goat pen, sleds and a fishing camp out on the lake
+- **rscadd** Vesper IX has a river of liquid plasma, an open pit, wellheads and a pipeline running into a fenced Extraction Site 9 of a dozen buildings. The plasmamen's Halls are nine chambers round the Heart. More of the dead miners walk there
+- **rscadd** Saffra has dune seas, mesas and a salt flat, and the harvester Golden Mean is a whole machine you can walk through from scoop to drive room. Sand too narrow or too shallow for the worm is safe to stand on
+- **imageadd** Hundreds of new sprites for the ships and planets: gilded hulls, banners and braziers; igloo walls, furs and sleds; cobbles, fences, a waterwheel and a tavern board; pipelines, wellheads and crystal; dunes, caprock and the harvester's works
+
 ## 20 December 2026
 
 #### irenaeusmartyr

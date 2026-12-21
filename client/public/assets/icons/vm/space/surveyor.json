@@ -1,0 +1,45 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "intercept_set": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "sample_cage": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "claims_chart": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "burn_bin": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  }
+ }
+}

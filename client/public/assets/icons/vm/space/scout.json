@@ -1,0 +1,64 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "sun_banner": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "basking_lamp": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "brazier": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "wall_skull": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hide_rug": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "war_drum": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "orrery": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  }
+ }
+}

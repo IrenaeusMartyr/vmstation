@@ -577,5 +577,79 @@ test("the overmap", async () => {
   assert.ok(D.shuttle.turfs().every((t: any) => t.z === isen.levels[0]), "all of her");
   assert.ok(Math.abs(seedTank.fuel - eng.fuelOf(D.shuttle).fuel - eng.DOCK_FUEL * 10) < 0.01, "for twenty moles");
   assert.equal(om.launchCost(D) * 10, 120, "and lifting off again would cost a hundred and twenty");
+
+  // ---- the ships and planets as redrawn (row 24) ----
+  // Each has a sheet of sprites of its own, and every state a type names in one is drawn in it
+  const { allTypes } = await import("../src/engine/typetree");
+  const redrawn = ["scout", "surveyor", "seedship", "verdance", "isenmark", "vesper", "saffra"].map((sheet) => `icons/vm/space/${sheet}`);
+  const sheetStates: Record<string, string[]> = Object.fromEntries(redrawn.map((sheet) => [sheet, iconStates(sheet)]));
+  const typesOn = new Map<string, number>();
+  for (const [type] of allTypes()) {
+    const v = resolvedVars(type) as any;
+    if (!redrawn.includes(v.icon)) continue;
+    typesOn.set(v.icon, (typesOn.get(v.icon) ?? 0) + 1);
+    if (v.iconState) assert.ok(sheetStates[v.icon].includes(v.iconState), `${type}: ${v.iconState} is drawn in ${v.icon}`);
+  }
+  for (const sheet of redrawn) assert.ok(sheetStates[sheet].length > 0 && typesOn.get(sheet), `${sheet} is drawn, and has types that use it`);
+
+  // A ship is walked from her lock and a world from its landing pad: nothing stands in a doorway or walls a room in
+  const isDoor = (a: any) => a.isType("/obj/machinery/door") || a.isType("/obj/structure/mineral_door") || a.isType("/obj/structure/fence/door");
+  const onEdge = (a: any) => (a.isType("/obj/structure/window") && !a.fulltile) || a.isType("/obj/structure/railing");
+  const inTheWay = (a: any) => a.density && !isDoor(a) && !onEdge(a) && !a.isType("/mob") && !a.isType("/obj/effect/mob_spawn");
+  const canStand = (T: any) => !T.density && ![...T.contents].some(inTheWay);
+  const walk = (from: any, within?: Set<any>) => {
+    const walked = new Set<any>([from]);
+    const queue = [from];
+    while (queue.length) {
+      for (const N of world.neighbours(queue.pop())) {
+        if (walked.has(N) || !canStand(N) || (within && !within.has(N))) continue;
+        walked.add(N);
+        queue.push(N);
+      }
+    }
+    return walked;
+  };
+  const onBoard = (ship: any, type: string) => ship.shuttle.turfs().flatMap((T: any) => [...T.contents]).filter((a: any) => a.isType(type));
+  const explorer = (om.ships.get("syndicate_explorer") ?? spawnVisitingShip("syndicate_explorer", "syndicate_explorer"))!;
+  for (const ship of [L, explorer, D]) {
+    const decks = new Set<any>(ship.shuttle.turfs());
+    const lock = onBoard(ship, "/obj/docking_port/mobile")[0].getTurf();
+    const walked = walk(lock, decks);
+    const lost = [...decks].filter((T: any) => canStand(T) && !walked.has(T) && !T.isType("/turf/open/floor/plating/airless") && !T.isType("/turf/open/space"));
+    assert.equal(lost.length, 0, `every deck of ${ship.shuttle.name} can be walked to from her lock: ${lost.slice(0, 6).map((T: any) => `${T.x},${T.y}`).join(" ")}`);
+    for (const pod of onBoard(ship, "/obj/effect/mob_spawn")) assert.ok([pod.getTurf(), ...world.neighbours(pod.getTurf())].some((T: any) => walked.has(T)), `${ship.shuttle.name}: a sleeper can get out of its pod`);
+    assert.ok(eng.thrustersOf(ship.shuttle).every((T: any) => T.heater()), `${ship.shuttle.name}: every thruster has its heater`);
+    assert.ok(onBoard(ship, "/obj/machinery/atmospherics/components/unary/vent_pump").length >= 10 && onBoard(ship, "/obj/machinery/airalarm").length >= 6, `${ship.shuttle.name} has air in every room, and alarms`);
+  }
+  for (const P of PLANETS) {
+    const pad = docks.get(`${P.id}_pad`)!;
+    const walked = walk(world.turfAt(pad.x, pad.y, pad.z));
+    assert.ok(walked.size > 4000, `most of ${P.name} can be walked from its landing pad: ${walked.size} tiles`);
+    for (const F of world.instancesOf(claimsOf.ClaimFlag)) if (F.z === pad.z && !F.destroyed) assert.ok(walked.has(F.getTurf()), `${P.name}: the flag over the settlement can be walked to`);
+  }
+
+  // The scouts' ship: gilded, with the furniture of their own they brought
+  assert.ok(L.shuttle.turfs().some((T: any) => T.isType("/turf/closed/wall/mineral/titanium/imperial")), "a gilded hull");
+  for (const type of ["/obj/structure/sign/sun_banner", "/obj/structure/sign/wall_skull", "/obj/structure/basking_lamp", "/obj/structure/brazier", "/obj/structure/hide_rug"]) assert.ok(onBoard(L, type).length, `${type} aboard`);
+  assert.ok(onBoard(L, "/obj/structure/war_drum")[0].attackHand(harvester), "the war drum can be beaten");
+  // Her orrery knows the worlds the sector's scouts have found, and which of them the Empire holds
+  const orrery = onBoard(L, "/obj/structure/orrery")[0];
+  const ball = (name: string) => orrery.examine(harvester).find((l: string) => l.includes(name)) as string | undefined;
+  assert.ok(ball("Saffra")?.includes("no pin"), "Saffra is engraved on the orrery, and bare");
+  const standards = [0, 1].map(() => world.spawn<any>("/obj/structure/claim_flag/lizard", groundOf("saffra")));
+  assert.ok(ball("Saffra")?.includes("the Empire holds it"), "and pinned once the standard is in");
+  for (const F of standards) F.destroy();
+
+  // The Syndicate's ship: three sleepers, six thrusters in two banks, and a chart of who claims what
+  assert.equal(onBoard(explorer, "/obj/effect/mob_spawn").length, 3);
+  assert.equal(eng.thrustersOf(explorer.shuttle).length, 6, "six thrusters");
+  assert.equal(onBoard(explorer, eng.FUEL_PORT).length, 2, "a fuel port for each bank");
+  assert.ok(onBoard(explorer, eng.FUEL_PORT).every((F: any) => F.bank().length === 3), "of three heaters");
+  assert.ok(onBoard(explorer, "/obj/structure/sign/claims_chart")[0].examine(harvester).length > 4, "the claims chart lists the worlds");
+
+  // The seed ship: a deck to an area, each with its own APC on the one grid
+  assert.ok(new Set(D.shuttle.turfs().map((T: any) => T.area.type)).size >= 10, "ten areas aboard");
+  assert.equal(onBoard(D, "/obj/machinery/power/apc").length, 10, "an APC in each");
+  assert.ok(onBoard(D, "/obj/machinery/atmospherics/components/unary/vent_scrubber").length >= 20, "scrubbers as well as vents");
   }
 });
