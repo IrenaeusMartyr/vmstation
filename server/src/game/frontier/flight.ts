@@ -40,6 +40,7 @@ const LINES: Record<string, string> = {
   vane: "There is no ground. Hold the rail.",
   carrow: "No air. No sound. Somebody left the lamp.",
   drift: "Whoever they were, they aren't using it now.",
+  station13: "The lights are on. Nobody is home.",
   vigil: "Nobody has relieved the watch. The watch is still kept.",
 };
 /** What the card says of a place */

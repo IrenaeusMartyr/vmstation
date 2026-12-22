@@ -733,9 +733,10 @@ import "./overmap/spice";
 import "./overmap/exploration";
 import "./overmap/setup";
 import { PLANETS, loadPlanets } from "./overmap/planets";
-import { isFrontier } from "./frontier/mode";
+import { hasStation, isFrontier } from "./frontier/mode";
 import { buildCandlewick } from "./frontier/candlewick";
 import { FRONTIER_PLANETS } from "./frontier/worlds";
+import { layOldStation } from "./frontier/oldstation";
 import "./frontier/index";
 
 registerType("/datum", Datum);
@@ -775,19 +776,43 @@ function loadLavaland() {
   return lava;
 }
 
+/** The gateway's far side */
+function loadAwayMission() {
+  // away mission for the gateway, one random pick per boot like the original awaymissionconfig
+  const away = settings.game.awayMissions ?? [];
+  if (away.length && process.env.VMSTATION_NO_AWAY !== "1") {
+    const pick = away[Math.floor(Math.random() * away.length)];
+    world.broadcast("<span class='boldannounce'>Loading away mission...</span>");
+    try {
+      world.loadMap(pick, "away");
+      world.broadcast("<span class='boldannounce'>Away mission loaded.</span>");
+    } catch (e) {
+      warn(`away mission ${pick} failed to load: ${(e as Error).message}`);
+    }
+  }
+}
+
 /**
  * The rest of bootGame() for a frontier round (docs/2026-12-21-frontier.md): Candlewick in the station's place, the
  * worlds, and the Drift. No station, no away mission. The ships are loaded with the overmap (frontier/reach.ts)
  */
-function bootFrontier(t0: number) {
+function bootFrontier(t0: number, station: ReturnType<typeof loadStationConfig> | null) {
   setStationName("the Lantern Reach");
-  SSmapping.config.mapName = "Candlewick";
-  world.loadMap(buildCandlewick(), "station");
+  world.loadMap(buildCandlewick(), "port");
   if (process.env.VMSTATION_NO_LAVALAND !== "1") placeLavalandMarks(loadLavaland().z);
   PLANETS.push(...FRONTIER_PLANETS);
   if (process.env.VMSTATION_NO_PLANETS !== "1") loadPlanets();
   // The Drift: every derelict of deep space there is room for
   world.loadSpaceLevel("The Drift", "space", 255, 255, process.env.VMSTATION_NO_RUINS === "1" ? [] : pickSpaceRuins(255, 255, []));
+  // The station of the other game, whichever map that is: a place in the Reach like the rest (frontier/oldstation.ts)
+  if (station) {
+    closeMapJobs();
+    layOldStation(world.loadMap(station.stationJson(), "station", station.traits).map((l) => l.z));
+    placeLostRadio();
+    loadPoly();
+    if (process.env.VMSTATION_ENV !== "testing") info(`engraved messages: ${loadChiselMessages()}`);
+    loadAwayMission();
+  }
   setupMapTransitions();
   info(`the frontier booted in ${Date.now() - t0}ms`);
   Master.initAll();
@@ -826,9 +851,9 @@ export async function bootGame() {
   world.loadMap("map_files/generic/CentCom.json", "centcom");
   // SSmapping.PreInit(): FORCE_MAP, or the map data/next_map.json names; then the maps that can be voted or rotated to
   const forced = process.env.VMSTATION_MAP || settings.server.map;
-  if (isFrontier()) return bootFrontier(t0);
   const station = forced ? forceMapConfig(MAPS[forced] ?? MAPS.BoxStation, forced) : loadStationConfig();
   loadMapList();
+  if (isFrontier()) return bootFrontier(t0, hasStation() ? station : null);
   closeMapJobs();
   const stationLevels = world.loadMap(station.stationJson(), "station", station.traits);
   // LoadGroup(): extra trait sets are ignored and levels without one get the defaults
@@ -844,18 +869,7 @@ export async function bootGame() {
   // SSpersistence: Poly's phrases, then the engraved messages from earlier rounds
   loadPoly();
   if (process.env.VMSTATION_ENV !== "testing") info(`engraved messages: ${loadChiselMessages()}`);
-  // away mission for the gateway, one random pick per boot like the original awaymissionconfig
-  const away = settings.game.awayMissions ?? [];
-  if (away.length && process.env.VMSTATION_NO_AWAY !== "1") {
-    const pick = away[Math.floor(Math.random() * away.length)];
-    world.broadcast("<span class='boldannounce'>Loading away mission...</span>");
-    try {
-      world.loadMap(pick, "away");
-      world.broadcast("<span class='boldannounce'>Away mission loaded.</span>");
-    } catch (e) {
-      warn(`away mission ${pick} failed to load: ${(e as Error).message}`);
-    }
-  }
+  loadAwayMission();
   // SSmapping: the levels linked through space are laid out
   setupMapTransitions();
   info(`game booted in ${Date.now() - t0}ms`);

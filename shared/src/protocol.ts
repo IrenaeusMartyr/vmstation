@@ -446,6 +446,8 @@ export interface MusterPacket {
   target: number;
   secondsLeft: number | null;
   factions: MusterFaction[];
+  /** The old station, when it is there to work on: its jobs, by department */
+  station: { name: string; plan: string; crew: number; departments: { name: string; posts: MusterPost[] }[] } | null;
 }
 
 export interface HelloPacket {

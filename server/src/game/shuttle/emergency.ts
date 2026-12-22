@@ -123,8 +123,8 @@ class ShuttleSubsystem extends Subsystem {
     transit.size = TRANSIT_SIZE;
     for (let y = 1; y <= TRANSIT_SIZE; y++) for (let x = 1; x <= TRANSIT_SIZE; x++) world.spawnTurfRaw("/turf/open/space/transit", x, y, lvl.z, "/area/space");
     for (const D of [...docks.values()]) if (D instanceof RandomDock && D.pendingPlacement) D.place();
-    // The frontier has no station to evacuate or supply: its ships are loaded by frontier/reach.ts
-    if (isFrontier()) return;
+    // A frontier without the old station has nobody to evacuate or supply: its own ships are loaded by frontier/reach.ts
+    if (isFrontier() && !world.levelsWithTrait("station").length) return;
     const emergencyTemplate = this.mapShuttles.emergency ?? "emergency_box";
     const away = docks.get("emergency_away");
     if (away) this.emergency = this.load("emergency", emergencyTemplate, away);

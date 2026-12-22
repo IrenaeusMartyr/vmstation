@@ -22,7 +22,7 @@ const EAST = 4;
 const WEST = 8;
 
 /** The linkage each kind of level has (ZTRAITS_STATION, ZTRAITS_SPACE and the empty level are crosslinked) */
-const LEVEL_LINKAGE: Partial<Record<string, Linkage>> = { station: Linkage.Crosslinked, space: Linkage.Crosslinked, empty: Linkage.Crosslinked };
+const LEVEL_LINKAGE: Partial<Record<string, Linkage>> = { station: Linkage.Crosslinked, port: Linkage.Crosslinked, space: Linkage.Crosslinked, empty: Linkage.Crosslinked };
 
 /** /datum/space_level */
 export class SpaceLevel {

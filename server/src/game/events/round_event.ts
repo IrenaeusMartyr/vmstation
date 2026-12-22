@@ -1,6 +1,7 @@
 // The round event lifecycle (modules/events/_event.dm). A control decides when an event may happen; each time it
 // runs it makes a new event, which SSevents processes every two seconds: it starts, announces, ticks and ends when
 // its counters say so, then cleans itself up.
+import { frontierGame, isFrontier } from "../frontier/mode";
 import { Datum } from "../../engine/datum";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
@@ -19,7 +20,8 @@ import { shuffle } from "../util";
 /** get_active_player_count(alive_check, afk_check, human_check) */
 export function getActivePlayerCount(aliveCheck = false, afkCheck = false, humanCheck = false): number {
   let n = 0;
-  for (const p of world.players) {
+  // Out on the frontier the events are the old station's, and go by who is there
+  for (const p of isFrontier() ? frontierGame.onStation() : world.players) {
     const M = p.mob;
     if (!M || p.inLobby) continue;
     if (aliveCheck && M.stat !== Stat.Conscious) continue;

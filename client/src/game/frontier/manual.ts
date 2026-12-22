@@ -138,6 +138,16 @@ const PAGES: [string, Page][] = [
       ["Salvage", "The Drift is full of dead ships. So is anywhere there has just been a fight: bring the ship alongside the wreck and take what is left at the sensors station."],
     ],
   ]],
+  ["The old station", () => [
+    "Space Station 13 was here before any of the flags, and most of it still works.",
+    [
+      ["Getting there", "It is on the charts. A lander puts down on the pad beside it, and there is a door at the end of the walk."],
+      ["What it is good for", "Everything a ship has no room for: cloning, genetics, a full research floor, robots, a kitchen garden, a proper engine."],
+      ["Doors", "The halls are open to anybody. A department's doors open to the crew whose flag flies at its marker, and there are seven of those."],
+      ["Working there", "The muster board has every job the station ever had. You start at your post with its kit, and belong to no crew."],
+      ["Trouble", "Things go wrong aboard, and somebody who signed on with you may be the reason. Its captain's announcements stop at its hull."],
+    ],
+  ]],
   ["Dying", (d) => [
     "It happens. There are four crews and always a berth.",
     [

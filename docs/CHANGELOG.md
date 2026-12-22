@@ -64,6 +64,9 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** Vesper IX has a river of liquid plasma, an open pit, wellheads and a pipeline running into a fenced Extraction Site 9 of a dozen buildings. The plasmamen's Halls are nine chambers round the Heart. More of the dead miners walk there
 - **rscadd** Saffra has dune seas, mesas and a salt flat, and the harvester Golden Mean is a whole machine you can walk through from scoop to drive room. Sand too narrow or too shallow for the worm is safe to stand on
 - **imageadd** Hundreds of new sprites for the ships and planets: gilded hulls, banners and braziers; igloo walls, furs and sleds; cobbles, fences, a waterwheel and a tavern board; pipelines, wellheads and crystal; dunes, caprock and the harvester's works
+- **rscadd** The old station is back, as a place in the Reach: a whole station map with everything in it, a landing pad, seven markers and nine discoveries. Its departments open to whoever's flag flies in them
+- **rscadd** Every job of the station game can be signed for on the muster board. You start at your post on the old station and belong to no crew
+- **rscadd** The station game's modes, antagonists and random events happen on the old station, to the people who signed on with it
 
 ## 20 December 2026
 

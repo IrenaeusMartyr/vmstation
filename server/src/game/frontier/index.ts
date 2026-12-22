@@ -42,6 +42,7 @@ import { clearAilments, tickAilments } from "./ailments";
 import "./mess";
 import { clearTrig, tickTrig } from "./trig";
 import { startNeighbours } from "./neighbours";
+import { chooseRound, hearsStation, onStation } from "./trouble";
 import { clearCamps, tickCamps } from "./camps";
 import { clearScience, tickLab } from "./lab";
 import { knows } from "./knowledge";
@@ -53,7 +54,7 @@ import "./candlewick";
 
 if (isFrontier()) {
   setLoginMusic("sound/vm/space/theme_lantern.ogg");
-  Object.assign(frontierGame, { musterPacket, musterAction, assignPosts, statLines: frontierStatLines });
+  Object.assign(frontierGame, { musterPacket, musterAction, assignPosts, chooseRound, hearsStation, onStation, statLines: frontierStatLines });
   overmapHooks.setup = () => {
     resetStandings();
     clearCharts();

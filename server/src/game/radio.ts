@@ -25,9 +25,12 @@ import { VirtualSpeaker, VocalSignal, type Carried } from "./broadcasting";
 import { MODE_DEPARTMENT, MODE_INTERCOM, MODE_L_HAND, MODE_R_HAND, MODE_WHISPER, MODE_WHISPER_CRIT, SPAN_COMMAND, stars } from "./speech";
 import { SSticker } from "./ticker";
 import { isFrontier } from "./frontier/mode";
+import { isStationLevel } from "./levels";
 
 /** The listening bit of a channel's setting */
 const FREQ_LISTENING = 1;
+/** The station's department channels, supply's to security's */
+const STATION_CHANNELS = new Set([1347, 1349, 1351, 1353, 1355, 1357, 1359]);
 const e = escapeHtml;
 
 /** /obj/item/encryptionkey */
@@ -357,8 +360,9 @@ export class Radio extends Item implements UIHost {
     }
 
     // Not in the original: on the frontier there is no telecommunications to go through. Ships and Candlewick relay for
-    // each other, so a radio reaches everyone in the system tuned to it
-    if (isFrontier()) {
+    // each other, so a radio reaches everyone in the system tuned to it. The old station's departments still go by its
+    // own machines, for as long as those run
+    if (isFrontier() && !(position && isStationLevel(position.z) && STATION_CHANNELS.has(freq ?? 0))) {
       signal.data.compression = 0;
       signal.transmissionMethod = Transmission.Subspace;
       signal.levels = [0];

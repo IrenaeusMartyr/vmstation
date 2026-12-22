@@ -6,6 +6,8 @@ import { setupMapTransitions } from "./space_transition";
 /** The traits a z-level is tagged with (ZTRAIT_*) */
 export enum LevelTrait {
   Station = "station",
+  /** Not in the original: Candlewick, the frontier's port, where a frontier round has its station somewhere else */
+  Port = "port",
   CentCom = "centcom",
   Mining = "mining",
   Reserved = "reserved",

@@ -18,13 +18,15 @@ import { hazardAt, layHazards } from "./hazards";
 import { claimsLine, worldHooks } from "./markers";
 import { launchWorld, stow } from "./carrier";
 import { fitShip, homeOf, stateOf } from "./systems";
+import { MOORING, OLD_STATION, OLD_STATION_NAME } from "./oldstation";
+import { SSmapping } from "../map_config";
 import "./ships/index";
 
 export const CENTRE = Math.floor(OVERMAP_SIZE / 2);
 /** How far out each place's ring is, in sectors */
-const RINGS: Record<string, number> = { vigil: 3.8, saffra: 4.6, lavaland: 5.8, verdance: 7, merrow: 8, carrow: 9.2, vesper: 10.6, gloam: 11.8, vane: 13, isenmark: 14.2 };
+const RINGS: Record<string, number> = { vigil: 3.8, saffra: 4.6, lavaland: 5.8, verdance: 7, merrow: 8, station13: 8.6, carrow: 9.2, vesper: 10.6, gloam: 11.8, vane: 13, isenmark: 14.2 };
 /** Not worlds, though there is as much on them: no ground, no sky, and nothing to climb away from */
-const WRECKS = ["vigil"];
+const WRECKS = ["vigil", "station13"];
 /** Where the crews come in: far out, a corner each */
 const ARRIVAL_RING = 13;
 
@@ -60,7 +62,7 @@ function addWorld(P: Pick<PlanetDef, "id" | "name" | "desc" | "color" | "symbol"
 export function setupReach() {
   sectors.clear();
   addSector({ id: "lantern", name: "The Lantern", desc: "An old orange star, burning low. Nobody parks here.", x: CENTRE, y: CENTRE, levels: [], kind: "star", color: "#ffb040", symbol: "&#10040;", known: true });
-  const port = world.levelsWithTrait(LevelTrait.Station).map((l) => l.z);
+  const port = world.levelsWithTrait(LevelTrait.Port).map((l) => l.z);
   const [px, py] = onRing(2.6);
   addSector({
     id: "candlewick", name: "Candlewick", desc: "A trading port in a hollow rock, with a lighthouse on top of it. It belongs to nobody, and fires on anyone who forgets.", x: px, y: py, levels: port, kind: "station", color: "#ffd98a", symbol: "&#9632;", known: true,
@@ -82,6 +84,14 @@ export function setupReach() {
     addWorld(P, levels, angle);
     if (docks.has(`${P.id}_pad`)) publicDocks.add(`${P.id}_pad`);
     angle += turn;
+  }
+  const old = world.levelsWithTrait(LevelTrait.Station);
+  if (old.length) {
+    addWorld({
+      id: OLD_STATION, name: OLD_STATION_NAME, desc: "The first thing anybody built out here, and the Company's. The lights are on, and for eleven years nobody has answered the wireless.", color: "#6fb6ff", symbol: "&#9635;", atmos: "o2=22;n2=82;TEMP=293",
+      survey: [`Built to the Company's ${SSmapping.config.mapName} plan. Air and gravity inside, for as long as the power lasts.`, "Seven departments, each with a survey marker in its floor. A department's doors open to whoever's flag is in it.", "Laboratories, a gateway, a cargo bay, an armoury, and a reactor nobody is looking at."],
+    }, old.map((l) => l.z), angle);
+    if (docks.has(MOORING)) publicDocks.add(MOORING);
   }
   const deep = world.levelsWithTrait("space").map((l) => l.z);
   if (deep.length) {

@@ -6,11 +6,19 @@ import type { Player } from "../../net/player";
 
 export const isFrontier = () => settings.server.game === "frontier";
 
+/** Whether the old station is out there too, with its own jobs to be had (oldstation.ts) */
+export const hasStation = () => isFrontier() && process.env.VMSTATION_NO_STATION !== "1";
+
 /** What the ticker and the lobby ask of the frontier, filled in by frontier/index.ts: they are loaded long before it, and
  *  importing it from them would go round in a circle */
 export const frontierGame = {
   musterPacket: (_p: Player): MusterPacket | undefined => undefined,
   musterAction: (_p: Player, _action: string, _payload: Record<string, unknown>): boolean => false,
   assignPosts: (_ready: Player[]): Map<Player, string> => new Map(),
+  /** The round's mode for these players, given what the admins have asked for (trouble.ts) */
+  chooseRound: (_ready: Player[], _choice: string): import("../gamemodes/game_mode").GameMode | null => null,
+  /** Whether a player hears the old station's announcements, and how many living people are there for its events */
+  hearsStation: (_p: Player): boolean => true,
+  onStation: (): Player[] => [],
   statLines: (_p: Player | null): [string, string][] => [],
 };

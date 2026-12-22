@@ -26,7 +26,7 @@ import { IdCard } from "./items/items";
 import { applyPrefName, CustomNameId } from "./mobs/naming";
 import { SSmapping } from "./map_config";
 import { playtimeLock } from "./job_exp";
-import { isFrontier } from "./frontier/mode";
+import { hasStation, isFrontier } from "./frontier/mode";
 import { addAntagRepChange, antagRepChange } from "./antag_rep";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSblackbox, FeedbackType } from "./blackbox";
@@ -293,7 +293,7 @@ export function getLivingSec(): Mind[] {
   return mindsInRoles(SECURITY_POSITIONS, world.instancesOf(Human), true);
 }
 
-const DEPARTMENTS: Record<string, string[]> = {
+export const DEPARTMENTS: Record<string, string[]> = {
   Command: ["Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer", "Quartermaster"],
   Security: ["Head of Security", "Warden", "Detective", "Security Officer"],
   Engineering: ["Chief Engineer", "Station Engineer", "Atmospheric Technician"],
@@ -312,8 +312,8 @@ export function departmentOf(title: string): string {
 export function loadJobs() {
   JOBS.clear();
   for (const p of subtypesOf("/datum/job")) {
-    // The frontier's posts, or the station's jobs: never both (game/frontier/crew.ts)
-    if (p.startsWith("/datum/job/frontier/") !== isFrontier()) continue;
+    // The frontier's posts, and the station's jobs only where there is a station (game/frontier/crew.ts, muster.ts)
+    if (p.startsWith("/datum/job/frontier/") ? !isFrontier() : isFrontier() && !hasStation()) continue;
     const title = String(resolvedVars(p).title ?? "");
     if (!title || title === "NOPE") continue;
     const job = new (JOB_CLASSES.get(p) ?? Job)(p);
@@ -503,6 +503,8 @@ function handleUnassigned(p: Player) {
  * role, so they are unreadied; with antagonist preferences on, that looks like antag rolling, and the admins hear of it
  */
 export function checkPreferences(p: Player): boolean {
+  // On the frontier they have signed for a job by name
+  if (isFrontier()) return true;
   if (p.prefs.joblessRole !== JoblessRole.ReturnToLobby) return true;
   if (Object.keys(p.prefs.jobPrefs).length) return true;
   if (!p.ineligibleForRoles) {

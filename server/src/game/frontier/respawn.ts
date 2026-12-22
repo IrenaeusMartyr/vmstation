@@ -30,7 +30,7 @@ const isDead = (p: Player) => (p.mob instanceof Observer ? true : p.mob instance
 
 /** Somebody who had a post and is a ghost, whichever way it came about: the wait starts from when that is noticed */
 function departed(p: Player) {
-  if (died.has(p.userkey) || !postOfTitle((p.mind ?? p.mob?.mind)?.assignedRole ?? "")) return;
+  if (died.has(p.userkey) || !JOBS.has((p.mind ?? p.mob?.mind)?.assignedRole ?? "")) return;
   died.set(p.userkey, { at: world.time, told: false });
 }
 /** Back to the muster board. False with a word about why when it can't be yet */
@@ -48,7 +48,7 @@ export function signOnAgain(p: Player): boolean {
   }
   // Their post is open again: a ship can't go the rest of the round without a captain
   const role = (p.mind ?? p.mob.mind)?.assignedRole;
-  const job = role && postOfTitle(role) ? JOBS.get(role) : null;
+  const job = role ? JOBS.get(role) : null;
   if (job && died.has(p.userkey) && job.currentPositions > 0) job.currentPositions--;
   died.delete(p.userkey);
   log(LogCategory.Game, `${p.userkey} signs on again after dying as ${p.mob.name}`);

@@ -243,7 +243,7 @@ class TickerSubsystem extends Subsystem {
     // Loaded here rather than with the ticker: the modes bring in most of the game
     const modes = await import("./gamemodes/game_mode");
     const runnable = isFrontier() ? [] : modes.runnableModes(ready);
-    const mode = isFrontier() ? modes.pickMode("frontier") : this.chooseMode(ready, runnable, modes);
+    const mode = isFrontier() ? (frontierGame.chooseRound(ready, this.modeChoice) ?? modes.pickMode("frontier")) : this.chooseMode(ready, runnable, modes);
     if (!mode) return this.revertToLobby(ready);
     this.mode = mode;
     // Choose the antagonists, then hand out the jobs
@@ -391,7 +391,8 @@ class TickerSubsystem extends Subsystem {
         // AttemptLateSpawn(): the records, the arrival announcement (held until the arrivals shuttle docks), the
         // employment contract and the wizards' and admins' round effects, the antagonist chance, then the quirks
         dataCore.manifestInject(character);
-        world.events.emit("queueArrivalAnnounce", character, title);
+        // A ship's crew are welcomed aboard their ship: the station has no arrivals to announce
+        if (!job.path.startsWith("/datum/job/frontier/")) world.events.emit("queueArrivalAnnounce", character, title);
         world.events.emit("latejoin", character, job, arrivalsDocked);
         this.latejoinAntagChance(character);
         world.events.emit("jobEquipped", character, title);
@@ -437,7 +438,8 @@ class TickerSubsystem extends Subsystem {
       return;
     }
     let arrivalsDocked = true;
-    const A = SSshuttle.arrivals;
+    // A ship's crew don't come by the arrivals shuttle
+    const A = JOBS.get(rank)?.overrideLatejoinSpawn() ? null : SSshuttle.arrivals;
     if (A) {
       closeSpawnWindows(p);
       if (A.damaged && settings.game.arrivalsShuttleRequireSafeLatejoin) {
