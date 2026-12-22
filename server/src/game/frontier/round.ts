@@ -21,6 +21,8 @@ export const frontierHooks = {
   start: () => {},
   /** What a faction has been told to do and hasn't yet (orders.ts) */
   orders: (_f: FactionId): string[] => [],
+  /** What a faction has built to live in, and what it wants (towns.ts) */
+  towns: (_f: FactionId): string[] => [],
   /** What is going on in the Reach, in a line, or nothing (events.ts) */
   news: (): string | null => null,
   /** Lines the other systems add to a faction's part of the report */
@@ -113,7 +115,7 @@ export class FrontierMode extends GameMode {
       const ships = SHIP_SPECS.filter((X) => X.faction === id).map((X) => `${e(X.name)}: ${SSshuttle.getShuttle(X.id)?.tiles.length ? "<span class='greentext'>flying</span>" : "<span class='redtext'>lost</span>"}`);
       parts.push(
         `<div class='panel' style='border-bottom:2px solid ${F.color}'><span class='header' style='color:${F.color}'>${e(F.name)}: ${Math.floor(S.influence)}</span><br>` +
-          `Markers ${Math.floor(S.earned.markers)}, surveys ${Math.floor(S.earned.surveys)}, contracts ${Math.floor(S.earned.contracts)}, battles ${Math.floor(S.earned.battles)}. ${S.credits} credits in the purse.<br>` +
+          `Markers ${Math.floor(S.earned.markers)}, surveys ${Math.floor(S.earned.surveys)}, contracts ${Math.floor(S.earned.contracts)}, battles ${Math.floor(S.earned.battles)}${S.earned.towns ? `, towns ${Math.floor(S.earned.towns)}` : ""}. ${S.credits} credits in the purse.<br>` +
           `${ships.join("; ")}.<br>` +
           frontierHooks.report.flatMap((f) => f(id)).map((l) => `${l}<br>`).join("") +
           (crew.length ? `Crew: ${crew.map((p) => `<b>${e(p.mob?.mind?.name ?? p.mind?.name ?? p.key)}</b> (${e((p.mind ?? p.mob?.mind)?.assignedRole ?? "crew")})`).join(", ")}<br>` : (settings.game.frontierRivals ? "<i>Her own company flew her.</i><br>" : "<i>Nobody signed on.</i><br>")) +
@@ -139,6 +141,7 @@ export function frontierStatLines(p: Player | null): [string, string][] {
   if (mine) {
     out.push(["Credits", String(standings[mine].credits)]);
     frontierHooks.orders(mine).forEach((l, i) => out.push([i ? "" : "Orders", l]));
+    frontierHooks.towns(mine).forEach((l, i) => out.push([i ? "" : "Towns", l]));
   }
   const left = secondsLeft();
   if (left !== null) out.push(["Survey closes in", `${Math.floor(left / 3600)}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`]);

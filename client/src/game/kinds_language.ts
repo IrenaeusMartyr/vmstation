@@ -37,6 +37,10 @@ registerWindow("language_menu", (c) => {
     ));
   }
   c.body.append(h("div", { class: "section" }, h("h3", null, "Known Languages"), known));
+  // Not in the original: languages somebody is picking up (the frontier)
+  if (d.learning?.length) c.body.append(h("div", { class: "section" }, h("h3", null, "Picking up"), h("table", null, ...d.learning.map((l: { icon: string; iconFile: string; name: string; share: number }) => h("tr", null,
+    h("td", null, langIcon(l.iconFile, l.icon)), h("td", null, h("b", null, l.name)),
+    h("td", null, h("progress", { max: 90, value: l.share }), ` ${l.share < 25 ? "a word here and there" : l.share < 50 ? "the gist" : l.share < 75 ? "about half" : "nearly all"}`))))));
   if (d.admin) {
     const unknown = h("table");
     for (const l of d.unknown) unknown.append(h("tr", null, h("td", null, h("b", null, l.name), h("div", { class: "dim" }, l.desc)), h("td", null, l.key ? `,${l.key}` : ""), h("td", null, h("button", { onclick: () => c.act("grant_language", { id: l.id }) }, "Grant"))));

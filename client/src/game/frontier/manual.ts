@@ -52,7 +52,7 @@ const PAGES: [string, Page][] = [
       ["Nebulae", "They halve your sensors and hide you from everybody else's."],
       ["Ion storms", "They wander, bleed shields and short machines. Go round."],
       ["The Lantern", "Pretty. Hot."],
-      ["Your cutter", "She waits in her berth at Candlewick. The helm can call her, and anybody can fly her. Two ships can hold two worlds."],
+      ["Your cutter", "She waits in her berth at Candlewick. The helm can call her, and anybody can fly her. Two ships can hold two worlds. The Dandelion has two landers in her hangars besides: she never lands herself, so they are how her crew gets down, and the helm calls them home."],
     ],
   ]],
   ["Power and repairs", () => [
@@ -82,6 +82,18 @@ const PAGES: [string, Page][] = [
       ["No patience", "Leave it to the bench. It takes three quarters of a minute and learns half as much."],
       ["Papers", "Data buys papers, one at a time, on the bench's second page: slower fuel rods, a horn that calms beasts, skin for the weather, harder shells, markers worth more. Each asks for assays of certain kinds first. The first crew to file one gets the influence for it, and everybody else gets less than half."],
       ["Other crews' papers", "An empty hand on another crew's bench copies one out, for twenty seconds alone with it."],
+    ],
+  ]],
+  ["Towns", () => [
+    "What the Free Colonies came for. Anybody can hold a marker. They can live beside one.",
+    [
+      ["The bell", "Two of them are in the Dandelion's hold, in quilts. Plant a flag, carry a bell to within twelve paces of it, and use it in your hand. That is a town, and the bell is how you see to it: an empty hand opens its window."],
+      ["Houses", "They come in crates. Stand where the front door should be and use one in your hand. A house has beds for four; the hall has the fire, the larder and water; the workshop has a bench and a blackboard; the infirmary has the medicine chest. They hold their air, on worlds that have none. Take the first few from the hold, and order more."],
+      ["Sleepers", "Twenty-four people, in pods, in the vault. Each plate says who they are and what they do. Pull a pod aboard a lander, take it down to a town with a bed free, and open it with an empty hand."],
+      ["What they do", "Farmers dig, weed and bring in the crop. Builders put up lamps and benches and mend things. Cooks make the larder last. Nurses treat the hurt, you as well. The watch has guns. Miners, tinkers and teachers earn ore, credits and data. Fiddlers cheer everybody up. The bell's window can set anybody to anything, at half the pace."],
+      ["What they want", "Beds, food, water, a fire, medicine and somebody on watch. Put things in the larder, the hearth and the chest by hand. When they have it all they sing. When they have nothing for long enough, one of them goes back to sleep."],
+      ["What it is worth", "Every soul is worth influence by the minute, more the happier they are, as long as our flag flies at the marker. A camp, a hamlet, a village and a town each pay once as well, and there are nine worlds."],
+      ["The alarm", "Sound it at the bell, and everybody goes indoors but the watch."],
     ],
   ]],
   ["Fighting", (d) => [
@@ -116,7 +128,10 @@ const PAGES: [string, Page][] = [
     [
       ["Doctors", "Your body stays where it fell. Somebody who gets it to a sick bay soon can have you back in it."],
       ["Signing on again", `${d.respawn} minutes after you die you can go back to the muster board and sign on as somebody new, with any crew that has room. A link in the chat tells you when, and Sign On Again is in the OOC tab.`],
-      ["Talking", "The headset: :h for your own faction, ; for everybody in the Reach. The sensors station can hail another ship."],
+      ["Talking", "The headset: :h is everybody of yours, :s whoever is ashore, :e whoever keeps the engines, :c the officers if you are one, and ; is the whole Reach. The sensors station can hail another ship."],
+      ["Out of reach", "All but ; go by the signal rack aboard your flagship, about eight sectors, with words dropping out near the edge. A signal mast, a cutter overhead or an ally's ship passes them on. If the rack is wrecked or the ship is running silent, you hear only who is near you."],
+      ["Listening in", "The signal rack has a dial. Where the hiss stands up, that is another crew talking. If somebody might be listening to you, turn on the cipher; if somebody has one of your headsets, change the keys."],
+      ["Languages", "Your crew has one of its own: start a line with a comma and its letter, as the language menu shows it. You will hear other people's as sounds, but the same word is always the same sound, and a word heard twice is a word you know. A phrasebook from requisitions gives you the first half."],
     ],
   ]],
 ];

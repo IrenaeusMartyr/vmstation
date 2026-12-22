@@ -6,10 +6,9 @@
 import { FACTIONS, type FactionId } from "./factions";
 import { log, LogCategory } from "../../log";
 import type { Mob } from "../../engine/mob";
-import { currentSector, inSpace } from "../overmap/overmap";
 import { spend, addCredits, tellFaction } from "./influence";
 import { logbook } from "./discoveries";
-import { maxShields, note, tellShip, type ShipState } from "./systems";
+import { inHarbour, maxShields, note, tellShip, type ShipState } from "./systems";
 import { escapeHtml as e } from "../../engine/atom";
 
 export interface Refit {
@@ -42,7 +41,7 @@ export const REFITS: Refit[] = [
   { id: "holds", only: "settlers", name: "Deep holds", does: "goods fetch a fifth more", cost: 1500, finds: 2, desc: "Room to wait for the right price, and somebody's uncle at the assay office.", change: (st, k) => void (st.tune.prices = scale(st.tune.prices, 1.2, k)) },
 ];
 export const berthsFor = (st: ShipState) => (st.spec.flagship ? 3 : 2);
-const inYard = (st: ShipState) => !inSpace(st.S) && currentSector(st.S)?.id === "candlewick";
+const inYard = inHarbour;
 /** What the yard gives back for one it takes out */
 const BACK = 0.5;
 

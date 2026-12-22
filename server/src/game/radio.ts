@@ -21,7 +21,7 @@ import {
   MODE_TOKEN_BINARY, MODE_TOKEN_DEPARTMENT, RADIO_CHANNELS, RADIO_KEY_COMMON, Transmission, addRadio, formatFrequency, removeRadio, removeRadioAll,
   sanitizeFrequency,
 } from "./communications";
-import { VirtualSpeaker, VocalSignal } from "./broadcasting";
+import { VirtualSpeaker, VocalSignal, type Carried } from "./broadcasting";
 import { MODE_DEPARTMENT, MODE_INTERCOM, MODE_L_HAND, MODE_R_HAND, MODE_WHISPER, MODE_WHISPER_CRIT, SPAN_COMMAND, stars } from "./speech";
 import { SSticker } from "./ticker";
 import { isFrontier } from "./frontier/mode";
@@ -59,6 +59,13 @@ export interface RadioAttachment extends ItemAttachment {
   /** COMSIG_RADIO_NEW_FREQUENCY */
   frequencyChanged?(frequency: number): void;
 }
+
+/** Not in the original: what becomes of a frontier crew's signal on its way (frontier/wireless.ts). `open` is whether it
+ *  goes out at all, `carry` what of it gets to which radios */
+export const airwaves = {
+  open: (_from: Radio, _signal: VocalSignal, _by: Atom): boolean => true,
+  carry: (_from: Radio, signal: VocalSignal, radios: Radio[]): Carried[] => [{ radios, message: signal.data.message ?? "" }],
+};
 
 /** GLOB.active_jammers */
 const activeJammers = new Set<Jammer>();
@@ -317,6 +324,8 @@ export class Radio extends Item implements UIHost {
       // position, out of bounds
       if (typeof channel === "number") return;
       if (channel === MODE_DEPARTMENT) channel = names[0];
+      // Not in the original: a frontier crew's :c, :s and :e are channels of its own
+      else if (isFrontier() && !(channel in this.channels)) channel = names.find((n) => CHANNEL_TOKENS[n] === CHANNEL_TOKENS[channel as string]) ?? channel;
       freq = this.secureRadioConnections[channel];
       // if the channel is turned off, don't broadcast
       if (!this.channels[channel]) return;
@@ -353,6 +362,8 @@ export class Radio extends Item implements UIHost {
       signal.data.compression = 0;
       signal.transmissionMethod = Transmission.Subspace;
       signal.levels = [0];
+      if (!airwaves.open(this, signal, M)) return void speaker.qdel();
+      signal.carry = (radios) => airwaves.carry(this, signal, radios);
       signal.broadcast();
       return;
     }

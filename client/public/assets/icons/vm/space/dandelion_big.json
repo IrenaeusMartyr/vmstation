@@ -1,0 +1,38 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 8,
+ "states": {
+  "skylamp": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 8,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "millwheel": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "bandroof": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -6,3 +6,6 @@ import "./footnote";
 import "./ninth_noon";
 import "./compound_interest";
 import "./burdock";
+import "./pappus";
+import "./achene";
+import "../dandelion";

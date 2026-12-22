@@ -1,0 +1,65 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 8,
+ "states": {
+  "bell": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bell_ring": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "lamppost": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "pod_closed": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pod_open": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "maypole": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  }
+ }
+}

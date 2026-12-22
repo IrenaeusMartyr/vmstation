@@ -1,0 +1,32 @@
+{
+ "width": 64,
+ "height": 96,
+ "columns": 5,
+ "states": {
+  "fir": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "birch": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "apple": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blossom": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "oak": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

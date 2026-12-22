@@ -43,6 +43,8 @@ export const SIGNS: Record<string, { title: string; word: string; reads: string 
   carrow: { title: "The Great Lamp", word: "light", reads: "The fifth circle. Everything else was for this, and this was for everyone else." },
 };
 export const ENOUGH = 6;
+/** What the Builders' speech has to do with it (tongues.ts) */
+export const signHooks = { read: (_f: FactionId, _s: Sector): void => {}, speaks: (_user: Mob): boolean => false };
 const read: Record<FactionId, Set<string>> = Object.fromEntries(FACTION_IDS.map((f) => [f, new Set<string>()])) as never;
 export const signsOf = (f: FactionId): string[] => [...read[f]];
 export const enoughFor = (f: FactionId) => (knows(f, "grammar") ? ENOUGH - 1 : ENOUGH);
@@ -62,6 +64,7 @@ export function readSign(f: FactionId, s: Sector | null, title: string) {
   const S = s && SIGNS[s.id];
   if (!S || S.title !== title || read[f].has(s.id)) return;
   read[f].add(s.id);
+  signHooks.read(f, s);
   const n = read[f].size;
   tellFaction(f, `<div style='border-left:4px solid #ffa234;padding-left:8px'><b style='color:#ffa234'>A sign read: ${e(S.word)}.</b> <i>${e(S.reads)}</i><br>${
     n < enoughFor(f) ? `That is ${n} of the nine. The same hand cut them all, and they are all one sentence. ${enoughFor(f) - n} more and we may know what it asks.`
@@ -87,7 +90,9 @@ export async function askedByPillar(user: Mob, stone: VigilProp | null = null): 
     const F = FACTIONS[answer.by!];
     return user.toChat(`<span class='notice'>The stone hand has closed, gently, on nothing. It has its answer: ${answer.by === f ? "ours" : `<b style='color:${F.color}'>${e(F.theName)}</b> gave it`}.</span>`);
   }
-  if (!canAnswer(f)) {
+  // Somebody who has the language can hear the end of the sentence coming
+  const spoken = signHooks.speaks(user) && read[f].size >= enoughFor(f) - 1;
+  if (!canAnswer(f) && !spoken) {
     const left = Object.entries(SIGNS).filter(([id]) => !read[f].has(id)).map(([id]) => sectors.get(id)?.name).filter(Boolean);
     return user.toChat(`<span class='notice'>You put your hand in the stone one. It is asking you something. You have ${read[f].size ? `${read[f].size} word${read[f].size === 1 ? "" : "s"} of it (${[...read[f]].map((id) => SIGNS[id].word).join(", ")})` : "none of the words"}, and it takes ${enoughFor(f)} to make sense of it. The rest are out there, on ${e(left.join(", "))}.</span>`);
   }

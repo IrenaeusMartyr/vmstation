@@ -14,13 +14,12 @@ import { exportItemAndContents } from "../cargo/exports";
 import { Item } from "../../engine/item";
 import { Living } from "../mobs/living";
 import { Stack } from "../items/items";
-import { currentSector, inSpace } from "../overmap/overmap";
 import { FACTIONS, standings, type FactionId } from "./factions";
 import { deedHooks, addCredits, spend } from "./influence";
 import { stores } from "./markers";
 import { SENTRY_CASE } from "./sentry";
 import { CARGO_PAD, COOLANT_DRUM, FUEL_ROD, FIELD_SCANNER, SAMPLE_CASE, SHELL, SHIP_PARTS } from "./parts";
-import { ShipMachine, machinesOf, note, tellShip, type ShipState } from "./systems";
+import { ShipMachine, inHarbour, machinesOf, note, tellShip, type ShipState } from "./systems";
 import { FLAG_ITEM } from "../overmap/claims";
 
 // ---- what can be bought ----
@@ -34,13 +33,22 @@ export interface Ware {
   contains: [string, number][];
   /** Comes as it is, not in a crate: something that walks or rolls */
   loose?: boolean;
+  /** Sold to nobody else */
+  only?: FactionId;
 }
 const w = (group: string, id: string, name: string, cost: number, desc: string, contains: [string, number][], loose = false): Ware => ({ id, name, desc, cost, group, contains, loose });
 const METAL = "/obj/item/stack/sheet/metal";
 const GLASS = "/obj/item/stack/sheet/glass";
 const PLASTEEL = "/obj/item/stack/sheet/plasteel";
 const CABLE = "/obj/item/stack/cable_coil";
+const TOWN = (id: string, name: string, cost: number, desc: string, contains: [string, number][]): Ware => ({ ...w("A town", id, name, cost, desc, contains), only: "settlers" });
 export const WARES: Ware[] = [
+  TOWN("town_house", "Crated house", 450, "Beds for four, a table, a rug and a front door. Stand where the door should be.", [["/obj/item/town_kit/house", 1]]),
+  TOWN("town_hall", "Crated hall", 700, "The public hearth, the larder, a barrel of water and somewhere to argue.", [["/obj/item/town_kit/hall", 1]]),
+  TOWN("town_works", "Crated workshop", 500, "A bench for a tinker, a blackboard for a teacher.", [["/obj/item/town_kit/works", 1]]),
+  TOWN("town_physic", "Crated infirmary", 500, "The medicine chest, a sink and two cots.", [["/obj/item/town_kit/physic", 1]]),
+  TOWN("town_bell", "Another bell", 900, "Cast at Candlewick, by somebody who asked no questions and wept a bit.", [["/obj/item/town_bell", 1]]),
+  TOWN("town_winter", "Winter stores", 300, "Planks for the fire, gauze and ointment, and a great deal of soup.", [["/obj/item/stack/sheet/mineral/wood", 50], ["/obj/item/stack/medical/gauze", 1], ["/obj/item/stack/medical/ointment", 1], ["/obj/item/reagent_containers/food/snacks/beans", 12]]),
   w("The ship", "fuel", "Plasma canister", 900, "A canister for a fuel port. Wrench it on and stand back.", [["/obj/machinery/portable_atmospherics/canister/toxins", 1]], true),
   w("The ship", "fuel_sheets", "Solid plasma, 30 sheets", 500, "Goes into a fuel port by the handful: 10 mol a sheet.", [["/obj/item/stack/sheet/mineral/plasma", 30]]),
   w("The ship", "slugs", "Iron slugs, 6", 300, "For a breech cannon.", [[`${SHELL}/slug`, 6]]),
@@ -75,6 +83,7 @@ export const WARES: Ware[] = [
   w("Provisions", "food", "Ship's stores", 200, "Flour, rice, milk, eggs and meat.", [["/obj/item/reagent_containers/food/condiment/flour", 2], ["/obj/item/reagent_containers/food/condiment/rice", 1], ["/obj/item/reagent_containers/food/condiment/milk", 2], ["/obj/item/storage/fancy/egg_box", 1], ["/obj/item/reagent_containers/food/snacks/meat/slab", 5]]),
   w("Provisions", "drink", "Something for the crew", 250, "Rum, whiskey and beer. The quartermaster signs for it, not the captain.", [["/obj/item/reagent_containers/food/drinks/bottle/rum", 1], ["/obj/item/reagent_containers/food/drinks/bottle/whiskey", 1], ["/obj/item/reagent_containers/food/drinks/beer", 6]]),
   w("Provisions", "seeds", "Seeds and a spade", 200, "Wheat, potatoes, tomatoes and carrots.", [["/obj/item/seeds/wheat", 2], ["/obj/item/seeds/potato", 2], ["/obj/item/seeds/tomato", 2], ["/obj/item/seeds/carrot", 2], ["/obj/item/shovel/spade", 1], ["/obj/item/cultivator", 1]]),
+  ...(["memoranda", "draconic", "undertone", "furrow"] as const).map((t, i) => w("Phrasebooks", `book_${t}`, ["Reading the Minutes", "Draconic Without Teeth", "It Is Just a Cough", "Good Morning, Is That Your Goat?"][i], 150, `${["Nanotrasen's Memoranda", "The Empire's Draconic", "The Syndicate's Undertone", "The Colonies' Furrow"][i]}, up to about half of it. Listening does the rest.`, [[`/obj/item/phrasebook/${t}`, 1]])),
   w("Works", "rods", "Fuel rods, 2", 700, "For a flagship's reactor. Four burn at once. Do not lick.", [[FUEL_ROD, 2]]),
   w("Works", "coolant", "Coolant, 2 drums", 250, "Blue. Each fills half a tank.", [[COOLANT_DRUM, 2]]),
   w("Works", "metal", "Metal and glass, 50 of each", 250, "Walls and windows, as yet unassembled.", [[METAL, 50], [GLASS, 50]]),
@@ -86,7 +95,7 @@ export const WARES: Ware[] = [
 /** A ware that comes in the buyer's own colours */
 export const ownType = (t: string, f: FactionId = "nanotrasen") => (t === "<flag>" ? `${FLAG_ITEM}/${f}` : t === "<sentry>" ? `${SENTRY_CASE}/${f}` : t);
 /** Only what this build of the game has */
-const stocked = () => WARES.filter((x) => x.contains.some(([t, n]) => n && (typeExists(ownType(t)))));
+const stocked = (f: FactionId) => WARES.filter((x) => (!x.only || x.only === f) && x.contains.some(([t, n]) => n && (typeExists(ownType(t)))));
 /** How much more a carrier wants for bringing it out of harbour, and how long it takes, in deciseconds */
 const CARRIAGE = 1.25;
 const HARBOUR_WAIT = 80;
@@ -169,11 +178,10 @@ export function deliver(st: ShipState, name: string, contains: [string, number][
   }, wait);
 }
 
-const inHarbour = (st: ShipState) => !inSpace(st.S) && currentSector(st.S)?.id === "candlewick";
 export const priceOf = (st: ShipState, W: Ware) => Math.ceil(W.cost * (inHarbour(st) ? 1 : CARRIAGE) * tradeHooks.dear());
 /** Orders something onto her pad. A sentence when it can't be done */
 export function order(st: ShipState, id: string, user: Mob, to = ""): string | null {
-  const W = stocked().find((x) => x.id === id);
+  const W = stocked(st.faction).find((x) => x.id === id);
   if (!W) return "Nobody sells that.";
   if (!padsOf(st).length) return "No working cargo pad aboard.";
   const beacon = () => tradeHooks.beacons(st.faction).find((B) => B.id === to)?.at ?? null;
@@ -304,7 +312,7 @@ export function tradeData(st: ShipState) {
     faction: { name: FACTIONS[f].name, color: FACTIONS[f].color },
     harbour: inHarbour(st),
     pads: padsOf(st).length,
-    wares: stocked().map((x) => ({ id: x.id, name: x.name, desc: x.desc || x.contains.filter(([t, n]) => n && !t.startsWith("<")).map(([t, n]) => `${n} ${String(initial(t, "name") ?? "")}`).join(", "), group: x.group, cost: priceOf(st, x) })),
+    wares: stocked(f).map((x) => ({ id: x.id, name: x.name, desc: x.desc || x.contains.filter(([t, n]) => n && !t.startsWith("<")).map(([t, n]) => `${n} ${String(initial(t, "name") ?? "")}`).join(", "), group: x.group, cost: priceOf(st, x) })),
     stores: Object.entries(stores[f]).map(([id, n]) => ({ id, name: GIFTS[id].name, count: n })),
     lots: lots(st),
     beacons: tradeHooks.beacons(f).map(({ id, name }) => ({ id, name })),

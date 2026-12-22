@@ -27,6 +27,7 @@ import { sectorOfLevel, sectors, type Sector } from "../overmap/overmap";
 import { Mineral } from "../turfs/turfs";
 import { openUI, type UIHost } from "../ui";
 import { pick, rand } from "../util";
+import { teachBuilders } from "./tongues";
 import { allied } from "./accords";
 import { chart } from "./charts";
 import { discoveriesOn, discoveryHooks, type Discovery } from "./discoveries";
@@ -241,7 +242,7 @@ export const PROJECTS: Project[] = [
   { id: "screens", name: "Folded screens", does: "Shields come back half as fast again", cost: 65, wants: { relic: 2, mineral: 2 }, desc: "The Builders folded theirs like linen. Everybody else has been stuffing them in a drawer." },
   { id: "knitting", name: "Knitting plate", does: "A ship's frame slowly mends itself", cost: 80, wants: { mineral: 4, life: 4 }, desc: "It is plate, and it is coral, and it would rather not have a hole in it." },
   { id: "resonance", name: "Marker resonance", does: "Our markers earn a tenth more influence", cost: 85, wants: { relic: 3, mineral: 2 }, desc: "The posts ring if you know where to knock. They have been waiting for somebody to." },
-  { id: "grammar", name: "The Builders' grammar", does: "The tenth door's question can be read from five signs, not six", cost: 90, wants: { relic: 5 }, desc: "It is a language with no word for 'mine'. That took a while to notice." },
+  { id: "grammar", name: "The Builders' grammar", does: "The tenth door's question can be read from five signs, not six, and everybody of ours can follow some of the Builders' speech", cost: 90, wants: { relic: 5 }, desc: "It is a language with no word for 'mine'. That took a while to notice.", done: teachBuilders },
   { id: "journal", only: "nanotrasen", name: "The house journal", does: "Every project we file first pays half as much influence again, and any crew that files it after us pays 300 credits", cost: 60, wants: { air: 1, mineral: 2, life: 2, relic: 1 }, desc: "Peer reviewed, by us. Fast-tracked, by us. Patented, by the time you have finished reading this." },
   { id: "nine", only: "lizard", name: "Voices of the Nine", does: "Relics tell us twice as much, and each one assayed is worth 3 influence", cost: 60, wants: { relic: 2, life: 2 }, desc: "The old kings were buried with the names of the stars they came from. Somebody has only to read them out." },
   { id: "borrowing", only: "syndicate", name: "Informed borrowing", does: "When another crew files a project we learn a third of it, and their benches give theirs up in half the time", cost: 60, wants: { mineral: 3, air: 2 }, desc: "It isn't theft. It is reading, quickly, over somebody's shoulder, from a neighbouring ship." },

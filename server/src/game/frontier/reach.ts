@@ -16,7 +16,8 @@ import { FACTIONS, FACTION_IDS, SHIP_SPECS, type FactionId, type ShipSpec } from
 import { chart } from "./charts";
 import { hazardAt, layHazards } from "./hazards";
 import { claimsLine } from "./markers";
-import { fitShip } from "./systems";
+import { launchWorld, stow } from "./carrier";
+import { fitShip, homeOf, stateOf } from "./systems";
 import "./ships/index";
 
 export const CENTRE = Math.floor(OVERMAP_SIZE / 2);
@@ -124,6 +125,7 @@ function launchFleets() {
 
 /** A ship of the Reach, loaded in flight; a cutter goes straight to its berth when it has one */
 export function launchShip(spec: ShipSpec, at: [number, number] | null): OvermapShip | null {
+  if (spec.world) return launchWorld(spec, SHIP_TEMPLATES[spec.id](), at ?? arrival(0), 0.7);
   const sh = SSshuttle.loadInTransit(spec.id, SHIP_TEMPLATES[spec.id]());
   if (!sh) return null;
   sh.name = spec.name;
@@ -131,13 +133,7 @@ export function launchShip(spec: ShipSpec, at: [number, number] | null): Overmap
   const [x, y] = at ?? [home.x, home.y];
   const S = makeShip(sh, { x, y, fuel: spec.flagship ? 0.7 : 0.9 });
   fitShip(S, spec);
-  const berth = `berth_${spec.faction}`;
-  if (!at && docks.has(berth)) {
-    if (sh.initiateDocking(berth)) {
-      sh.mode = ShuttleMode.Idle;
-      sh.timer = 0;
-    } else warn(`the Reach: ${spec.name} doesn't fit its berth`);
-  }
+  if (!at) stow(S, spec, homeOf(stateOf(S)!).dock);
   return S;
 }
 /** The dock a faction's cutter is kept at: only its own ships see it on their helm */

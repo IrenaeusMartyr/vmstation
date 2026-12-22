@@ -185,7 +185,7 @@ class ShuttleSubsystem extends Subsystem {
    * linkup(): the second and later shuttles from one template get its number after their id and name, unless
    * the template set them, and everything aboard is connected to the shuttle
    */
-  private linkup(sh: Shuttle, template: string, dock: DockingPort | null) {
+  linkup(sh: Shuttle, template: string, dock: DockingPort | null) {
     // post_load(): the template's own movement force
     const S = shuttleTemplates.get(template);
     if (S?.movementForce) sh.movementForce = { KNOCKDOWN: S.movementForce.knockdown, THROW: S.movementForce.throw };
@@ -330,7 +330,7 @@ class ShuttleSubsystem extends Subsystem {
   }
 
   /** register(): into SSshuttle.mobile; an emergency shuttle (but the backup) becomes the emergency shuttle */
-  private register(M: Shuttle) {
+  register(M: Shuttle) {
     // Two can share an id: whichever came first answers to it
     let key = M.id;
     for (let i = 2; this.shuttles.has(key) && this.shuttles.get(key) !== M; i++) key = `${M.id}#${i}`;

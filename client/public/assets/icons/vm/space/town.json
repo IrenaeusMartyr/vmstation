@@ -1,0 +1,163 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "kit_house": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kit_hall": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kit_works": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "kit_physic": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bell_quilt": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hearth": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hearth_lit": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "larder": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "larder_full": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "physic": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "physic_full": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plot_0": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plot_1": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plot_2": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plot_3": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plot_dry": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bench": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flowers": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "line": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "signpost": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "trough": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "scarecrow": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beehive": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "woodpile": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cartwheel": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "workbench": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "butt": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "blackboard": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

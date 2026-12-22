@@ -6,7 +6,7 @@ import type { MusterPacket } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import type { Player } from "../../net/player";
 import { isJobBanned } from "../jobs";
-import { FACTIONS, FACTION_IDS, POST_KINDS, SHIP_SPECS, factionOfMind, standings, type FactionId, type PostId } from "./factions";
+import { FACTIONS, FACTION_IDS, POST_KINDS, SHIP_SPECS, cutterSpec, factionOfMind, standings, type FactionId, type PostId } from "./factions";
 import { jobOf, validPost } from "./crew";
 import { openManual } from "./manual";
 import { roundInfo } from "./round";
@@ -45,7 +45,7 @@ export function musterPacket(p: Player): MusterPacket {
       const F = FACTIONS[id];
       const crew = crewOf(id);
       const ship = SHIP_SPECS.find((S) => S.faction === id && S.flagship)!;
-      const cutter = SHIP_SPECS.find((S) => S.faction === id && !S.flagship)!;
+      const cutter = cutterSpec(id);
       return {
         id, name: F.name, color: F.color, motto: F.motto, desc: F.desc,
         ship: { id: ship.id, name: ship.name, hull: ship.hull, desc: ship.desc, integrity: ship.integrity, shields: ship.shields, sensors: ship.sensors, quiet: ship.signature < 1 },

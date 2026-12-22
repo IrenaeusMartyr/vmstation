@@ -8,6 +8,7 @@ import { log, LogCategory } from "../../log";
 import { sectors } from "../overmap/overmap";
 import { partnerOf } from "./accords";
 import { surveyCount } from "./charts";
+import { bestStage, towns, townsfolk } from "./towns";
 import { tallied } from "./contracts";
 import { logbook } from "./discoveries";
 import { FACTIONS, FACTION_IDS, membersOf, standings, type FactionId } from "./factions";
@@ -130,15 +131,15 @@ export const CAMPAIGNS: Record<FactionId, { name: string; acts: Act[] }> = {
       ] },
       { title: "A roof and a gate", text: "The charter has a page on where to dig the well, and one on what to do about neighbours. The second is much longer.", orders: [
         o("Set a sentry over a flag of ours", 1, guarded, "They come in a case from the requisitions console. The marshal says it isn't unfriendly, it's only pointed."),
-        o("Hold most of a world", 1, majorities, "More than half its markers, all at once: enough for a road between them."),
+        o("Hang the bell", 1, () => towns().length, "It is in the hold, in a quilt. Carry it down to one of our markers and use it in your hand. That is a town, whatever it looks like."),
       ] },
-      { title: "Neighbours", text: "Twenty people is a village. Twenty people who are owed favours is a town.", orders: [
-        o("Finish four contracts", 4, (f) => tallied[f], "Carry their parcels, find their cats. The board at Candlewick is never short."),
+      { title: "Neighbours", text: "Four beds to a house, and a name on every pod in the vault. The rest of them are waiting to be asked.", orders: [
+        o("Wake eight people and keep them", 8, townsfolk, "Pull their pods down with the lander, to a town with beds free. An empty hand turns the key."),
         o("Be in an accord with another crew", 1, (f) => (partnerOf(f) ? 1 : 0), "Ask at the chart table. Ask again if they laugh."),
       ] },
-      { title: "The town", text: "There is a bell in the hold, wrapped in a quilt. It is to be hung when there is somewhere to hang it.", orders: [
+      { title: "The town", text: "It has a bell and a smell of bread. What it wants now is to still be there next year.", orders: [
         o("Hold every marker on a world", 100, (f) => Math.floor(whole(f) * 100), "All of them, at once. That is the parish boundary."),
-        o("Set sentries over three flags", 3, guarded, "The watch, the other watch, and the one who minds the bell."),
+        o("Raise a town", 4, bestStage, "A camp, a hamlet, a village, a town: the bell says what it wants next."),
       ] },
     ],
   },

@@ -27,7 +27,8 @@ export const DOCKING_APPROACH = 30;
 /** Slower than this (sectors a second) and the ship counts as stopped */
 export const STOPPED_SPEED = 0.015;
 
-export type SectorKind = "station" | "planet" | "debris" | "void" | "star" | "derelict";
+/** "ship": a ship too big to land, which other ships dock in: the sector goes where she goes (worldship.ts) */
+export type SectorKind = "station" | "planet" | "debris" | "void" | "star" | "derelict" | "ship";
 
 /** /obj/effect/overmap/visitable: a place on the overmap and the levels that are there */
 export interface Sector {
@@ -43,6 +44,11 @@ export interface Sector {
   symbol: string;
   /** Charted: on everyone's sensors and in the autopilot. Others are found by flying there or a long-range scan */
   known: boolean;
+  /** Whose it is, for a ship: a faction */
+  owner?: string;
+  /** How fast it is going, for one that moves */
+  vx?: number;
+  vy?: number;
   /** A short survey report, for the exploration console */
   survey?: () => string[];
 }
@@ -93,8 +99,16 @@ export function sectorOfLevel(z: number): Sector | null {
 export function sectorAt(x: number, y: number): Sector | null {
   const cx = Math.round(x);
   const cy = Math.round(y);
-  for (const s of sectors.values()) if (s.x === cx && s.y === cy) return s;
+  for (const s of sectors.values()) if (s.kind !== "ship" && s.x === cx && s.y === cy) return s;
   return null;
+}
+/** How near a moving one has to be for a ship to be alongside, in sectors */
+const ALONGSIDE = 0.5;
+/** Every place within reach of a point: the sector there, and any ship too big to land that is passing */
+export function placesAt(S: OvermapShip): Sector[] {
+  const here = sectorAt(S.x, S.y);
+  const own = sectorOfLevel(S.shuttle.z);
+  return [...(here ? [here] : []), ...[...sectors.values()].filter((s) => s.kind === "ship" && s !== own && Math.hypot(s.x - S.x, s.y - S.y) < ALONGSIDE)];
 }
 
 export function shipOf(sh: Shuttle | null | undefined): OvermapShip | null {
@@ -105,7 +119,7 @@ export function shipOf(sh: Shuttle | null | undefined): OvermapShip | null {
 
 /** In flight: in its room on the transit level */
 export function inSpace(S: OvermapShip) {
-  return !!transit.z && S.shuttle.z === transit.z;
+  return !!transit.z && (S.shuttle.z === transit.z || transit.worlds.get(S.shuttle.z) === S.shuttle);
 }
 
 export const speedOf = (S: OvermapShip) => Math.hypot(S.vx, S.vy);
@@ -162,11 +176,10 @@ export function currentSector(S: OvermapShip): Sector | null {
   return sectorAt(S.x, S.y);
 }
 
-/** Over a sector and stopped, or docked: it can dock or land there */
-export function canApproach(S: OvermapShip): boolean {
+/** Over a sector and stopped, or docked: it can dock or land there. One that moves has only to be kept up with */
+export function canApproach(S: OvermapShip, s: Sector | null = sectorAt(S.x, S.y)): boolean {
   if (!inSpace(S)) return true;
-  const s = sectorAt(S.x, S.y);
-  return !!s && speedOf(S) <= STOPPED_SPEED && Math.hypot(S.x - s.x, S.y - s.y) < 0.5;
+  return !!s && Math.hypot(S.vx - (s.vx ?? 0), S.vy - (s.vy ?? 0)) <= STOPPED_SPEED && Math.hypot(S.x - s.x, S.y - s.y) < ALONGSIDE;
 }
 
 /** The docks it may take in a sector: its consoles' destinations, its own custom ports and the public pads */
@@ -245,7 +258,9 @@ export function launch(S: OvermapShip, user: Mob | null = null): boolean {
   if (!S.towed && !canFire(sh, cost)) return (S.status = `Not enough plasma to lift off: each thruster needs ${cost} mol.`), false;
   const here = sectorOfLevel(sh.z);
   if (here) [S.x, S.y] = [here.x, here.y];
-  S.vx = S.vy = 0;
+  // Off a ship under way, it is under way as well
+  S.vx = here?.vx ?? 0;
+  S.vy = here?.vy ?? 0;
   if (!S.towed) thrusterSound(sh, "sound/vehicles/rocketlaunch.ogg", 60);
   spend(S, cost);
   sh.destination = null;
@@ -306,9 +321,9 @@ export function brake(S: OvermapShip): boolean {
 export function dock(S: OvermapShip, dockId: string, user: Mob | null = null): boolean {
   const sh = S.shuttle;
   const D = docks.get(dockId);
-  const sector = currentSector(S);
-  if (!D || !sector || !sector.levels.includes(D.z)) return (S.status = "That dock isn't here."), false;
-  if (!canApproach(S)) return (S.status = "Stop over the sector to dock."), false;
+  const sector = D ? (inSpace(S) ? placesAt(S) : [currentSector(S)]).find((s) => s?.levels.includes(D.z)) : null;
+  if (!D || !sector) return (S.status = "That dock isn't here."), false;
+  if (!canApproach(S, sector)) return (S.status = sector.kind === "ship" ? `Match her speed to dock: set a course for ${sector.name}.` : "Stop over the sector to dock."), false;
   if (sh.canDock(dockId) !== DockStatus.CanDock) return (S.status = "The dock is taken."), false;
   if (!inSpace(S)) {
     // Docked in the sector already: a short hop by way of space
@@ -413,11 +428,18 @@ function steer(S: OvermapShip) {
   const max = S.towed ? TUG_SPEED : maxSpeed(S);
   const thrust = S.towed ? TUG_SPEED / 4 : thrustOf(S);
   if (!max) return void (S.autopilot = null);
-  if (!target.hold && dist < 0.05 && speedOf(S) <= thrust) {
-    [S.x, S.y, S.vx, S.vy] = [target.x, target.y, 0, 0];
+  if (!target.hold && dist < 0.05 && Math.hypot(S.vx - (target.vx ?? 0), S.vy - (target.vy ?? 0)) <= thrust) {
+    [S.x, S.y, S.vx, S.vy] = [target.x, target.y, target.vx ?? 0, target.vy ?? 0];
     const dockId = S.autopilot!.dock;
     const place = sectors.get(S.autopilot!.sector);
     S.autopilot = null;
+    // Beside a ship under way it stays there, until somebody takes the helm or finds a dock
+    if (place?.kind === "ship" && !S.towed && !(dockId && dock(S, dockId))) {
+      S.autopilot = { sector: place.id, dock: null };
+      if (dockId) overmapHooks.announce(S, S.status, "sound/machines/buzz-sigh.ogg");
+      return void (S.status = `Keeping pace with ${place.name}.`);
+    }
+    if (S.shuttle.destination) return;
     if (!dockId || !place) S.status = `Arrived: ${target.name}.`;
     else if (!dock(S, dockId)) {
       // A tug doesn't give up: another dock there, or it waits for this one
@@ -506,12 +528,12 @@ function updateStream(S: OvermapShip) {
   const moving = speedOf(S) > STOPPED_SPEED;
   const flow = cardinalOf(S.heading);
   sh.parallaxMovedir = moving ? flow : 0;
-  const r = transit.reserved.get(sh);
+  const r = sh.room ?? transit.reserved.get(sh);
   if (!r || (sh as Shuttle & { streamDir?: number }).streamDir === flow) return;
   (sh as Shuttle & { streamDir?: number }).streamDir = flow;
   for (let y = r.y; y < r.y + r.h; y++) {
     for (let x = r.x; x < r.x + r.w; x++) {
-      const T = world.turfAt(x, y, transit.z);
+      const T = world.turfAt(x, y, sh.z);
       if (T instanceof TransitTurf) T.setFlow(flow);
     }
   }

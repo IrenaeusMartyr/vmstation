@@ -286,6 +286,8 @@ export const transit = {
   size: 0,
   /** Blocks of the transit level, by the shuttle (or template being previewed) holding them */
   reserved: new Map<object, { x: number; y: number; w: number; h: number }>(),
+  /** Not in the original: levels that are one ship each, under way and never landing (overmap/worldship.ts) */
+  worlds: new Map<number, Shuttle>(),
 };
 
 /** A free square block of the transit level for its owner, room for its side plus the border all round; its centre */
@@ -349,10 +351,15 @@ export function isInShuttleBounds(A: Atom): boolean {
 }
 /** SSshuttle.get_containing_shuttle() */
 export function containingShuttle(A: Atom): Shuttle | null {
-  return shuttleHooks.shuttles().find((M) => M.isInShuttleBounds(A)) ?? null;
+  // A ship docked inside another (overmap/worldship.ts) is the smaller of the two
+  let best: Shuttle | null = null;
+  for (const M of shuttleHooks.shuttles()) if (M.isInShuttleBounds(A) && (!best || M.tiles.length < best.tiles.length)) best = M;
+  return best;
 }
 /** area.parallax_movedir: the way the shuttle flying through this part of hyperspace is headed, or 0 anywhere else */
 game.parallaxMovedir = (T) => {
+  const whole = transit.worlds.get(T.z);
+  if (whole) return whole.parallaxMovedir;
   if (T.z !== transit.z) return 0;
   for (const [owner, r] of transit.reserved) {
     if (owner instanceof Shuttle && T.x >= r.x && T.x < r.x + r.w && T.y >= r.y && T.y < r.y + r.h) return owner.parallaxMovedir;
@@ -792,18 +799,28 @@ export class Shuttle {
     return [x + rx, y + ry];
   }
 
+  private bounds: { angle: number; tiles: number; x0: number; y0: number; x1: number; y1: number } | null = null;
+  /** The level she has to herself, for a ship too big to land (overmap/worldship.ts) */
+  room: { x: number; y: number; w: number; h: number } | null = null;
   /** is_in_shuttle_bounds(): within the rectangle its port covers (return_coords) */
   isInShuttleBounds(A: Atom): boolean {
     const T = A.getTurf();
     if (!T || T.z !== this.z || !this.tiles.length) return false;
-    const xs: number[] = [];
-    const ys: number[] = [];
-    for (const t of this.tiles) {
-      const [x, y] = this.worldPos(t);
-      xs.push(x);
-      ys.push(y);
+    // The rectangle is worked out once for each way round it has been
+    let b = this.bounds;
+    if (!b || b.angle !== this.angle || b.tiles !== this.tiles.length) {
+      b = { angle: this.angle, tiles: this.tiles.length, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+      for (const t of this.tiles) {
+        const [x, y] = this.worldPos(t, 0, 0);
+        b.x0 = Math.min(b.x0, x);
+        b.y0 = Math.min(b.y0, y);
+        b.x1 = Math.max(b.x1, x);
+        b.y1 = Math.max(b.y1, y);
+      }
+      this.bounds = b;
     }
-    return T.x >= Math.min(...xs) && T.x <= Math.max(...xs) && T.y >= Math.min(...ys) && T.y <= Math.max(...ys);
+    const [dx, dy] = [T.x - this.x, T.y - this.y];
+    return dx >= b.x0 && dx <= b.x1 && dy >= b.y0 && dy <= b.y1;
   }
 
   turfs(): Turf[] {

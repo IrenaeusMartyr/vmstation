@@ -10,9 +10,12 @@ const surveyed: Record<FactionId, Set<string>> = { nanotrasen: new Set(), lizard
 /** Who did it first */
 export const firstSurvey = new Map<string, FactionId>();
 
-export const isCharted = (f: FactionId | null, s: Sector) => s.known || (!!f && charts[f].has(s.id));
+/** Whether two factions show each other where their ships are (accords.ts) */
+export const chartHooks = { friends: (_a: FactionId, _b: string): boolean => false };
+/** A ship too big to land is somewhere to go for her own people and their friends, and nobody else's chart has her */
+export const isCharted = (f: FactionId | null, s: Sector) => (s.kind === "ship" ? !!f && !!s.owner && (s.owner === f || chartHooks.friends(f, s.owner)) : s.known || (!!f && charts[f].has(s.id)));
 export function chart(f: FactionId, s: Sector): boolean {
-  if (isCharted(f, s)) return false;
+  if (s.kind === "ship" || isCharted(f, s)) return false;
   charts[f].add(s.id);
   return true;
 }

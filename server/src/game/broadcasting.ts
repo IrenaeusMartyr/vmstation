@@ -141,10 +141,18 @@ export class VirtualSpeaker extends Movable {
   }
 }
 
+/** Not in the original: some of the radios a message reaches, and what of it they get */
+export interface Carried {
+  radios: Radio[];
+  message: string;
+}
+
 /** Vocal transmissions: despite the name, also mundane radio (intercoms and station bounced radios) or superspace (CentCom) */
 export class VocalSignal extends SubspaceSignal {
   virt: VirtualSpeaker;
   language: string | null;
+  /** On the frontier: what gets through, the clearest first (radio.ts's airwaves) */
+  carry: ((radios: Radio[]) => Carried[]) | null = null;
 
   constructor(source: Atom, frequency: number, speaker: VirtualSpeaker, language: string | null, message?: string, spans?: string[]) {
     super();
@@ -200,7 +208,10 @@ export class VocalSignal extends SubspaceSignal {
     }
 
     // From the list of radios, find all mobs who can hear those
-    const receive = getMobsInRadioRanges(radios);
+    const parts = this.carry?.(radios) ?? [{ radios, message }];
+    const heard = new Map<Mob, string>();
+    for (const part of parts) for (const M of getMobsInRadioRanges(part.radios)) if (!heard.has(M)) heard.set(M, part.message);
+    const receive = new Set(heard.keys());
     // Cut out admins with radio chatter disabled
     for (const R of [...receive]) if (R.client?.isAdmin() && !R.client.prefs.listenRadio) receive.delete(R);
     // Add observers who have ghost radio enabled
@@ -212,7 +223,7 @@ export class VocalSignal extends SubspaceSignal {
     // Render the message and have everybody hear it
     const spans = this.data.spans ?? [];
     const rendered = composeMessage(this.virt, this.virt, this.language, message, spans, null, this.frequency);
-    for (const hearer of receive) hear(hearer, this.virt, this.language, message, spans, null, this.frequency);
+    for (const hearer of receive) hear(hearer, this.virt, this.language, heard.get(hearer) ?? message, spans, null, this.frequency);
     // HEAR_1 objects near the radios (tape recorders)
     world.events.emit("hearRadio", radios, rendered, this.virt, this.language, message, this.frequency, spans);
 

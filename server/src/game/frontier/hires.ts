@@ -8,7 +8,6 @@
 import { EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Intent, Stat, type Mob } from "../../engine/mob";
-import { findPath } from "../../engine/path";
 import { registerType } from "../../engine/registry";
 import type { Turf } from "../../engine/turf";
 import { defineType } from "../../engine/typetree";
@@ -19,7 +18,6 @@ import { Item } from "../../engine/item";
 import { BROKEN, type Machinery } from "../machinery/machinery";
 import { Living } from "../mobs/living";
 import { containingShuttle } from "../shuttle/shuttle";
-import { currentSector, inSpace } from "../overmap/overmap";
 import { pick, prob } from "../util";
 import { shipAccess } from "./access";
 import { ShellRack, combatHooks, gunsOf, type ShipGun } from "./combat";
@@ -28,8 +26,9 @@ import { addInfluence, spend, tellFaction } from "./influence";
 import { COOLANT_DRUM, type ShellKind } from "./parts";
 import { faultsOf } from "./faults";
 import { RodRack, loadRod, plantOf, relight, wontLight } from "./plant";
-import { FrontierHand, HAND } from "./rivals";
-import { Reactor, SensorArray, ShieldGenerator, machinesOf, note, tellShip, type ShipState } from "./systems";
+import { HAND } from "./rivals";
+import { Worker } from "./hands";
+import { Reactor, SensorArray, ShieldGenerator, inHarbour, machinesOf, note, tellShip, type ShipState } from "./systems";
 import { freePad, padsOf } from "./trade";
 
 const ICON = "icons/vm/space/fr_hires";
@@ -98,8 +97,15 @@ for (const P of PEOPLE) defineType(`${HIRED}/${P.id}`, HIRED, { name: P.name, de
 
 const cheb = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
-export class HiredHand extends FrontierHand {
+export class HiredHand extends Worker {
   override type = HIRED;
+  override doing = "Coming aboard";
+  override get pace() {
+    return this.who.pace;
+  }
+  protected override get fighting() {
+    return !!this.target && this.who.trade === "guard";
+  }
   employer: FactionId = "nanotrasen";
   ship: ShipState | null = null;
   who: Person = PEOPLE[0];
@@ -108,14 +114,7 @@ export class HiredHand extends FrontierHand {
   staying = false;
   paid = 0;
   owed = false;
-  doing = "Coming aboard";
-  private way: Turf[] = [];
-  private dest: Turf | null = null;
-  private stuck = 0;
   private shell: ShellKind | null = null;
-  private busyTill = 0;
-  private job: (() => void) | null = null;
-  private saidAt = 0;
   override get side(): FactionId {
     return this.employer;
   }
@@ -130,11 +129,6 @@ export class HiredHand extends FrontierHand {
     const T = pick([NORTH, SOUTH, EAST, WEST].map((d) => this.getTurf()?.getStep(d)));
     if (T?.isType("/turf/open/floor") && !T.isBlocked() && !T.contents.some((c) => c.isType("/obj/machinery/door")) && containingShuttle(this) === this.ship?.S.shuttle && this.ship.S.shuttle.turfs().includes(T)) this.stepTo(T);
     return true;
-  }
-  line(from: string[], odds = 100) {
-    if (this.stat || world.time < this.saidAt || !prob(odds)) return;
-    this.saidAt = world.time + 150;
-    this.say(pick(from));
   }
   override examine(user: Mob): string[] {
     const out = super.examine(user);
@@ -161,72 +155,13 @@ export class HiredHand extends FrontierHand {
     this.doing = said === come ? `With ${user.name}` : said === stay ? "Standing by" : "At work";
     this.visibleMessage(`<span class='notice'>${e(this.name)} nods.</span>`);
   }
-  /** Puts down whatever they were about */
-  drop() {
-    this.way = [];
-    this.dest = null;
-    this.job = null;
-  }
-  /** On the way to somewhere. True once they are beside it */
-  private reach(A: { x: number; y: number; z: number; getTurf(): Turf | null }, within = 1): boolean {
-    const T = A.getTurf();
-    const from = this.getTurf();
-    if (!T || !from || T.z !== from.z) return false;
-    if (cheb(from, T) <= within) {
-      this.way = [];
-      this.dest = null;
-      return true;
-    }
-    if (this.dest !== T || !this.way.length) {
-      // Not again at once, when there was no way last time
-      if (this.dest === T && world.time < this.stuck) return false;
-      this.dest = T;
-      const opts = { minDist: within, maxNodes: 2500, passThrough: (c: Atom) => c.isType("/obj/machinery/door") && (c as unknown as { allowed(m: Mob): boolean }).allowed(this) };
-      // By the decks if they can, and over the outside if there is nothing left of the decks
-      this.way = findPath(this, from, T, { ...opts, bars: (t) => t.isType("/turf/open/space") }) ?? findPath(this, from, T, opts) ?? [];
-      if (!this.way.length) {
-        this.stuck = world.time + 100;
-        this.noWay.set(A, world.time + 600);
-      }
-    }
-    return false;
-  }
-  /** Something that takes a while, done standing still */
-  private work(seconds: number, doing: string, then: () => void) {
-    this.doing = doing;
-    this.busyTill = world.time + (seconds * 10) / this.who.pace;
-    this.job = then;
-  }
-  /** Walks: six steps between one turn and the next */
-  private walkOn() {
-    if (!this.way.length) return;
-    for (let i = 0; i < 6; i++) this.addTimer(() => {
-      const T = this.way[0];
-      if (!T || this.stat || this.pulledBy || (this.target && this.who.trade === "guard")) return;
-      if (this.getTurf() === T || (this.stepTo(T) && this.getTurf() === T)) this.way.shift();
-      else if (++this.tries > 8) {
-        this.tries = 0;
-        this.way = [];
-      }
-    }, 1 + i * 3);
-  }
-  private tries = 0;
-  /** What they have found no way to, and when to look again: there is other work meanwhile */
-  private noWay = new WeakMap<object, number>();
-  private readonly near = (A: object) => world.time >= (this.noWay.get(A) ?? 0);
   /** Turns spent off the ship with no way back found */
   private outside = 0;
 
   /** Every two seconds */
   duty() {
     if (this.stat || this.destroyed || !this.loc?.isTurf()) return;
-    if (this.job) {
-      if (world.time < this.busyTill) return;
-      const done = this.job;
-      this.job = null;
-      done();
-      return;
-    }
+    if (this.atIt()) return;
     if (this.who.trade === "guard" && this.target) return;
     if (this.leader && (this.leader.destroyed || this.leader.stat === Stat.Dead || factionOfMob(this.leader) !== this.employer)) {
       this.leader = null;
@@ -496,7 +431,7 @@ export function hire(st: ShipState, id: string, user: Mob): string | null {
   if (!spend(f, cost)) return `${P.name} wants ${cost} credits to sign on, and the purse holds ${standings[f].credits}.`;
   ashore.delete(P.id);
   coming[f].add(P.id);
-  const harbour = !inSpace(st.S) && currentSector(st.S)?.id === "candlewick";
+  const harbour = inHarbour(st);
   note(st, `${P.name} has signed on, ${cost} credits, and is on the way over.`);
   log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} hired ${P.name} for ${st.spec.name}`);
   land(st, P, harbour ? GANGWAY : LAUNCH);

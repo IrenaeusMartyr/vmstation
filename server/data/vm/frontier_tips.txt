@@ -34,3 +34,14 @@ Out of fuel rods? Twenty sheets of plasma, used on the rod rack, make a spent on
 Reactor out and the cells flat? There is a crank on the side of it. It takes about as long as it sounds.
 Samples from one world all have something in common. Write down what, and the next one takes half as long.
 A dead beast is a sample. So is the air. So is the rock you are standing on.
+The Dandelion never lands. Her landers do: they are in the hangars at the foot of her, and her helm calls them home.
+A cutter can moor to the Dandelion while she is under way. Fly alongside and choose the mooring.
+A town wants beds, food, water, a fire, medicine and somebody on guard. Ring its bell to see which it is missing.
+Sleepers' pods can be pulled. Put a few in the lander before you go down.
+:s on your headset is for whoever is ashore. Use it, and leave :h for things everybody needs to know.
+No answer on :h? The ship's signal rack may be too far away, or wrecked. ; reaches everybody, including the people you are hiding from.
+Take another crew's headset and you hear everything they say, until they think to change the keys.
+Crews talk about where they are going. Turn your signal rack's dial to them and listen.
+Your crew has a language nobody else was taught. Look in the language menu, and mind who has been buying phrasebooks.
+A word you have heard twice in another language is a word you know. Eavesdropping is an education.
+The great finds talk, if you stand by them. Some of what they say is directions.

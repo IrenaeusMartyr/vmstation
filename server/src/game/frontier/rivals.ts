@@ -31,6 +31,8 @@ import { allMarkers, markersOn, type SurveyMarker } from "./markers";
 import { raidHooks, raids, startRaid } from "./raids";
 import { REFITS, berthsFor } from "./refits";
 import { secondsLeft } from "./round";
+import { TONGUE } from "./tongues";
+import { chatter } from "./wireless";
 import { Reactor, SensorArray, ShieldGenerator, machinesOf, maxShields, note, raiseShields, redAlert, shipsOfFaction, tellShip, type ShipState } from "./systems";
 
 /** Minutes of the round before the first of them stirs, so that the living crews have the first flags */
@@ -197,8 +199,57 @@ interface Rival {
   calm: number;
   /** Its crew have come up on deck for boarders, not to be done again until */
   mustered: number;
+  /** world.time of the next thing said for no reason */
+  talkAt: number;
 }
 const rivals = new Map<FactionId, Rival>();
+
+// ---- what they say to each other, for whoever has a rack turned to them (wireless.ts) ----
+type Matter = "going" | "home" | "party" | "fight" | "won" | "yard" | "idle";
+/** `*` is where, or who */
+const TALK: Record<FactionId, Record<Matter, string[]>> = {
+  nanotrasen: {
+    going: ["Course laid for *. Expenses will be approved on arrival.", "Next on the schedule is *. We are already behind the schedule.", "Making for *. Would whoever took the good pen please bring it to the bridge."],
+    home: ["Fuel is under a third. Back to Candlewick. Keep the receipts.", "Returning to Candlewick. Shore leave is forty minutes and is unpaid."],
+    party: ["Landing party away, for *. Badges visible, please, the locals won't know who to complain to.", "Claims team to *. Plant it, photograph it, plant it again if the photograph is blurred."],
+    fight: ["All stations, the obstruction is *. Fire when Legal says. Legal says.", "Guns on *. Somebody start the incident form."],
+    won: ["Incident closed. Tick the box marked 'resolved'."],
+    yard: ["The yard has fitted the new part. It is not to be touched until it has been labelled."],
+    idle: ["Whose lunch is in the sample freezer? Whose sample is in the lunch freezer?", "Reminder that the mandatory optional social is at eight.", "Head office asks why the star is orange, and whether we could look into it.", "The coffee machine has filed for a transfer.", "Has anybody read page sixty? Don't.", "Deck two is out of forms. We need a form to get more."],
+  },
+  lizard: {
+    going: ["The wind is good for *. We fly.", "Tell the hearth we go to *. Tell it twice, it is asleep.", "To *! Sharpen what needs it."],
+    home: ["The drums are low. To the lamp, and one drink each. ONE."],
+    party: ["Talons down, at *! Plant it at noon. If it is not noon, wait.", "The standard goes down to *. Whoever carries it, do not drop it. I am thinking of Skarn."],
+    fight: ["To the drums! It is *! At last!", "* has asked for this. Let us be polite, and give it."],
+    won: ["Ha! Write it on the wall. Leave room under it."],
+    yard: ["The lamp-people have put a new thing in her. She growls better."],
+    idle: ["The soup is ready. It fought well.", "Who has been polishing the ancestors? They look very nice.", "The hatchlings want the story again. No, the one with the moon.", "It is cold on the lower deck. Come up and lie on the pipe.", "My tail has gone to sleep. No, I do not want you to step on it.", "Eight noons, eight worlds. I have counted them on my claws. I have run out of claws."],
+  },
+  syndicate: {
+    going: ["We were never on our way to *. We'll be there shortly.", "Route amended: *. Tell nobody. Tell the pilot.", "Prospecting trip to *. Dress as if you live there."],
+    home: ["Back to Candlewick for plasma. Pay in the other money."],
+    party: ["Site visit to *. In, out, and leave a card.", "Collections are going down at *. If anyone asks, it was like that."],
+    fight: ["Renegotiating with *. Guns, please.", "* is in breach. Load the lawyers. I mean the other ones."],
+    won: ["Paid in full. Close the file. Burn the file."],
+    yard: ["New fitting's in. It fell off the back of somebody else's ship."],
+    idle: ["Who signed the birthday card with their real name?", "The bookcase is stuck open again. Look busy.", "The intern has asked for wages. Has anybody told the intern?", "Accounts says we made a profit. Accounts has been told to check it again.", "If the inspector calls, this is a bakery.", "Somebody has been listening to this channel. If it's you: we have a rewards scheme."],
+  },
+  settlers: {
+    going: ["We're for *, everyone. Tie the goat down.", "Turning her towards *. Tell the bakery, she'll lean.", "Off to look at *. If it's nice, somebody say so in the book."],
+    home: ["Low on plasma. Candlewick, and mind what you spend."],
+    party: ["Boat's going down to *. Coats! It's always colder than it looks.", "Flag party for *. Take a loaf, in case there's neighbours."],
+    fight: ["Everyone below, it's *. Marshal, if you would.", "* won't leave us be. Oh, I do hate this. Load the gun."],
+    won: ["It's over. Go and see if anyone over there needs a doctor."],
+    yard: ["The yard's done a lovely job. We've sent them a cake."],
+    idle: ["Has anyone seen the goat?", "Whoever's singing on this channel, it's a nice song. It's still this channel.", "The Hendry girl has lost a tooth. Everybody look impressed.", "The bread's late. The baker's in love.", "Forty years, and somebody's still humming that tune.", "If you took the ladder from the orchard, the orchard would like it back."],
+  },
+};
+function mutter(R: Rival, what: Matter, where = "") {
+  const who = pick(what === "fight" || what === "won" ? ["captain", "gunner"] as const : what === "party" ? ["mate", "marine"] as const : what === "yard" ? ["chief"] as const : what === "idle" ? ["hand", "engineer", "quartermaster", "surgeon", "surveyor", "mate"] as const : ["helm", "captain"] as const);
+  const line = pick(TALK[R.f][what]);
+  chatter(R.st, FACTIONS[R.f].titles[who], where ? line.replace("*", where).replace(/^./, (c) => c.toUpperCase()) : line, TONGUE[R.f]);
+}
 /** world.time a faction last had somebody playing for it */
 const played = new Map<FactionId, number>();
 const guards = () => [...world.instancesOf(FrontierHand)].filter((L) => !L.destroyed);
@@ -264,6 +315,8 @@ function go(R: Rival, id: string): boolean {
   if (!setAutopilot(R.st.S, id)) return false;
   R.doing = "going";
   R.at = id;
+  if (id === "candlewick") mutter(R, "home");
+  else mutter(R, "going", sectors.get(id)?.name ?? "somewhere else");
   return true;
 }
 const over = (R: Rival) => {
@@ -307,7 +360,10 @@ function fight(R: Rival) {
   const { st } = R;
   const C = contactById(R.foe);
   if (!C || !fightable(R, C)) {
-    if (C?.ship?.crippled) say(R, C.ship, VOICES[R.f].won);
+    if (C?.ship?.crippled) {
+      say(R, C.ship, VOICES[R.f].won);
+      mutter(R, "won");
+    }
     return standDown(R);
   }
   // A Snuffer that won't be caught isn't worth a tank of plasma, nor a crew that only runs
@@ -350,6 +406,7 @@ function struck(R: Rival) {
   R.foe = near.id;
   R.since = world.time;
   R.fireAt = world.time + 40;
+  mutter(R, "fight", near.name);
   if (near.ship) say(R, near.ship, VOICES[R.f].hurt);
 }
 /** Who is about: a word for a ship that comes near, and now and then a challenge */
@@ -375,6 +432,7 @@ function lookout(R: Rival) {
     }
     say(R, T, V.threat);
     info(`the Reach: ${st.spec.name} means to fight ${T.spec.name}`);
+    mutter(R, "fight", T.spec.name);
     R.foe = C.id;
     R.since = world.time;
     R.fireAt = world.time + 600;
@@ -406,12 +464,17 @@ function improve(R: Rival) {
   F.change(st, 1);
   note(st, `The yard has fitted her: ${F.name.toLowerCase()}, ${F.does}.`);
   info(`the Reach: ${st.spec.name} has the yard's ${F.id}`);
+  mutter(R, "yard");
 }
 
 // ---- a turn ----
 function turn(R: Rival, seconds: number) {
   const { st } = R;
   keep(R, seconds);
+  if (world.time >= R.talkAt) {
+    if (R.talkAt) mutter(R, "idle");
+    R.talkAt = world.time + rand(700, 1600);
+  }
   if (st.lastHitBy || (st.shieldsRest > world.time && world.time - R.hitAt > 100)) struck(R);
   // Anyone aboard who isn't hers, however they got there
   if (st.S.shuttle.mobsOnBoard().some((M) => M.client && M instanceof Living && !M.stat && !!factionOfMob(M) && factionOfMob(M) !== R.f && !allied(factionOfMob(M), R.f))) muster(R, null);
@@ -449,7 +512,10 @@ function turn(R: Rival, seconds: number) {
       R.next = world.time + rand(...LINGER) * 10;
       if (!isSurveyed(R.f, s)) note(st, surveySector(R.f, s));
       const M = quarry(R, s);
-      if (M && startRaid(M, M.holder ? 3 : 2, R.f)) for (const P of podsOf(st).slice(0, 1)) P.playSound("sound/vm/space/pod_launch.ogg", 90, false, 14);
+      if (M && startRaid(M, M.holder ? 3 : 2, R.f)) {
+        mutter(R, "party", M.place);
+        for (const P of podsOf(st).slice(0, 1)) P.playSound("sound/vm/space/pod_launch.ogg", 90, false, 14);
+      }
       return;
     }
     R.doing = "waiting";
@@ -487,7 +553,7 @@ export function tickRivals(seconds = 2) {
     if (rivals.has(f) || world.time - (played.get(f) ?? -Infinity) < 3000) continue;
     const st = shipsOfFaction(f).find((x) => x.spec.flagship);
     if (!st) continue;
-    rivals.set(f, { f, st, doing: "waiting", at: null, next: world.time + rand(0, 900), landed: false, foe: null, since: 0, fireAt: 0, hitAt: -Infinity, loading: new Map(), met: new Map(), calm: 0, mustered: 0 });
+    rivals.set(f, { f, st, doing: "waiting", at: null, next: world.time + rand(0, 900), landed: false, foe: null, since: 0, fireAt: 0, hitAt: -Infinity, loading: new Map(), met: new Map(), calm: 0, mustered: 0, talkAt: 0 });
     info(`the Reach: nobody is playing ${f}, and ${st.spec.name} sets out by herself`);
   }
   for (const R of rivals.values()) turn(R, seconds);

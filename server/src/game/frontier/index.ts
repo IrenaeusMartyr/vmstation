@@ -37,9 +37,12 @@ import "./sentry";
 import { tickPlant } from "./plant";
 import { clearFaults, tickFaults } from "./faults";
 import { raise, smash } from "./works";
+import { tickTowns, townLines } from "./towns";
 import { clearScience, tickLab } from "./lab";
 import { knows } from "./knowledge";
 import { weatherHooks } from "../weather";
+import { tickTongues } from "./tongues";
+import { clearWireless } from "./wireless";
 import "./manual";
 import "./candlewick";
 
@@ -58,6 +61,7 @@ if (isFrontier()) {
     clearScience();
     clearOrders();
     clearSigns();
+    clearWireless();
     setupReach();
     startTraffic();
     startSignals();
@@ -86,7 +90,7 @@ if (isFrontier()) {
     for (const st of states.values()) {
       const r = sensorRange(st) * 0.6;
       for (const s of sectors.values()) {
-        if (s.kind === "void" || isCharted(st.faction, s) || Math.hypot(s.x - st.S.x, s.y - st.S.y) > r) continue;
+        if (s.kind === "void" || s.kind === "ship" || isCharted(st.faction, s) || Math.hypot(s.x - st.S.x, s.y - st.S.y) > r) continue;
         chart(st.faction, s);
         note(st, `${s.name} on the sensors: charted.`);
       }
@@ -109,6 +113,8 @@ if (isFrontier()) {
     tickOrders();
     tickHires();
     tickLab();
+    tickTowns();
+    tickTongues();
   };
   weatherHooks.shrugs = (L) => knows(factionOfMob(L), "hides");
   raidHooks.smash = smash;
@@ -119,6 +125,7 @@ if (isFrontier()) {
     if (raise(M, kind, side)) spend(side, kind === "mast" ? 1200 : 1000);
   };
   frontierHooks.orders = ordersLines;
+  frontierHooks.towns = townLines;
   deedHooks.did = did;
   frontierHooks.news = eventNews;
   eventHooks.chartAll = () => {

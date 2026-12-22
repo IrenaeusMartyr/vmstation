@@ -7,6 +7,7 @@ import type { Mob } from "../../engine/mob";
 import { escapeHtml as e } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
+import { chartHooks } from "./charts";
 import { FACTIONS, FACTION_IDS, factionOfMob, membersOf, postOfTitle, type FactionId } from "./factions";
 import { addInfluence, tellFaction, tellReach } from "./influence";
 
@@ -33,6 +34,8 @@ export const partnerOf = (f: FactionId | null | undefined): FactionId | null => 
   return A ? (A.a === f ? A.b : A.a) : null;
 };
 export const allied = (a: FactionId | null | undefined, b: FactionId | null | undefined) => !!a && !!b && a !== b && partnerOf(a) === b;
+
+chartHooks.friends = (a, b) => allied(a, b as FactionId);
 
 /** What a faction nobody is playing says to an offer (rivals.ts): true when there is somebody there to think about it */
 export const accordHooks = {

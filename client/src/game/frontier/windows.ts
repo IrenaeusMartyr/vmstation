@@ -46,7 +46,7 @@ interface HelmData {
   hazard: string | null;
   places: { id: string; name: string; color: string; bearing: string; cost: number | null; reach: boolean }[];
   here: { name: string; docks: { id: string; name: string }[]; land: boolean } | null;
-  cutter: { name: string; home: boolean; towed: boolean } | null;
+  boats: { id: string; name: string; home: boolean; towed: boolean; where: string; berth: string }[];
 }
 const ROSE: [number, string, string][] = [[9, "\u2196", "north-west"], [1, "\u2191", "north"], [5, "\u2197", "north-east"], [8, "\u2190", "west"], [0, "\u25a0", "brake"], [4, "\u2192", "east"], [10, "\u2199", "south-west"], [2, "\u2193", "south"], [6, "\u2198", "south-east"]];
 registerWindow("ship_helm", (c) => {
@@ -86,10 +86,10 @@ registerWindow("ship_helm", (c) => {
     h("p", { class: "dim" }, "Click the chart: a world to go to it, empty space to go there, a ship to fall in with her, a signal to come up beside it."),
     d.places.length < 4 && h("p", { class: "dim" }, "Worlds go on the chart as the sensors find them. A long scan reaches furthest."),
   ], side);
-  section(c, "cutter", "", d.cutter, () => (d.cutter ? [
-    h("h3", null, d.cutter.name),
-    h("div", { class: "fr-row" }, h("span", { class: "grow dim" }, d.cutter.home ? "In her berth at Candlewick." : d.cutter.towed ? "Coming home on the tug's line." : "Out of her berth."), !d.cutter.home && !d.cutter.towed && btn("Call her home", () => c.act("cutter_home"))),
-  ] : []), side);
+  section(c, "cutter", "", d.boats, () => d.boats.flatMap((b) => [
+    h("h3", null, b.name),
+    h("div", { class: "fr-row" }, h("span", { class: "grow dim" }, b.home ? b.berth : b.towed ? "Coming home on the tug's line." : b.where), !b.home && !b.towed && btn("Call her home", () => c.act("boat_home", { id: b.id }))),
+  ]), side);
   logSection(c, d.ship, side);
 }, true);
 

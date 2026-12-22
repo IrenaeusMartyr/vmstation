@@ -1,0 +1,264 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "sign_bakery": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign_tavern": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign_school": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign_smithy": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign_shop": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign_clinic": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign_hall": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign_meeting": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sign_mill": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "way_valley": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "way_bow": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "way_stern": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "way_boats": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "way_vault": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "way_seed": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "skep": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "washing_l": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "washing_m": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "washing_n": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "washing_r": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "desk": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slate_l": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "slate_r": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bread_oven": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "loaves": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 1
+  },
+  "millstones": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "grave_first": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grave_seed": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grave_stone": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drawers_0": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "drawers_1": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_D": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_A": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_N": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_E": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_L": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_I": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_O": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_F": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_C": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "name_V": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "notice": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bunting": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_h": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_v": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rail_post": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flyboard": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fuelhose": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "samplewall": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

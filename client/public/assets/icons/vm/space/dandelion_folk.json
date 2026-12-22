@@ -1,0 +1,92 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "speaker": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "baker": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "taverner": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "teacher": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "smith": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "storekeeper": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "doctor": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "miller": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "shepherd": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "beekeeper": {
+   "offset": 36,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sexton": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "fiddler": {
+   "offset": 44,
+   "dirs": 4,
+   "frames": 1
+  },
+  "weaver": {
+   "offset": 48,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lampwright": {
+   "offset": 52,
+   "dirs": 4,
+   "frames": 1
+  },
+  "warden": {
+   "offset": 56,
+   "dirs": 4,
+   "frames": 1
+  },
+  "child_a": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "child_b": {
+   "offset": 64,
+   "dirs": 4,
+   "frames": 1
+  }
+ }
+}

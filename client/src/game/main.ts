@@ -28,6 +28,8 @@ import "./kinds_contract";
 import "./frontier/windows";
 import "./frontier/manual";
 import "./frontier/lab";
+import "./frontier/town";
+import "./frontier/signals";
 import "./kinds_mining";
 import "./kinds_launchpad";
 import "./kinds_atmos";

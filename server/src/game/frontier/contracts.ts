@@ -7,7 +7,7 @@ import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
-import { currentSector, inSpace, sectors, type Sector } from "../overmap/overmap";
+import { sectors, type Sector } from "../overmap/overmap";
 import { pick, rand, shuffle } from "../util";
 import { FACTIONS, FACTION_IDS, type FactionId } from "./factions";
 import { addCredits, addInfluence, tellFaction } from "./influence";
@@ -17,7 +17,7 @@ import { allMarkers, markerHooks, markersOn } from "./markers";
 import { drifters } from "./contacts";
 import { spawnRaider, trafficHooks } from "./traffic";
 import { deliver, onPads } from "./trade";
-import { note, shipsOfFaction, type ShipState } from "./systems";
+import { inHarbour, note, shipsOfFaction, type ShipState } from "./systems";
 import { Stack } from "../items/items";
 
 export type ContractKind = "fetch" | "courier" | "log" | "survey" | "bounty" | "hold";
@@ -257,7 +257,7 @@ export function contractData(f: FactionId | null, st: ShipState | null) {
     open: board.filter((c) => !c.takenBy).map(show),
     others: board.filter((c) => c.takenBy && c.takenBy !== f).map((c) => ({ title: c.title, by: FACTIONS[c.takenBy!].name, color: FACTIONS[c.takenBy!].color })),
     pad: !!st,
-    harbour: !!st && !inSpace(st.S) && currentSector(st.S)?.id === "candlewick",
+    harbour: !!st && inHarbour(st),
   };
 }
 /** Which ship a parcel goes to for somebody at the port's own board */

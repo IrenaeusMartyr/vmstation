@@ -1,0 +1,247 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "wenna": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wenna_dead": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "osk": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "osk_dead": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pilar": {
+   "offset": 10,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pilar_dead": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dob": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dob_dead": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hettie": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hettie_dead": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "jory": {
+   "offset": 25,
+   "dirs": 4,
+   "frames": 1
+  },
+  "jory_dead": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ama": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ama_dead": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tolly": {
+   "offset": 35,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tolly_dead": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rosalind": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "rosalind_dead": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bao": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bao_dead": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bartholomew": {
+   "offset": 50,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bartholomew_dead": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "imelda": {
+   "offset": 55,
+   "dirs": 4,
+   "frames": 1
+  },
+  "imelda_dead": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "caspian": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "caspian_dead": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "marguerite": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "marguerite_dead": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "emeka": {
+   "offset": 70,
+   "dirs": 4,
+   "frames": 1
+  },
+  "emeka_dead": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ilse": {
+   "offset": 75,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ilse_dead": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  },
+  "gethin": {
+   "offset": 80,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gethin_dead": {
+   "offset": 84,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sunniva": {
+   "offset": 85,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sunniva_dead": {
+   "offset": 89,
+   "dirs": 1,
+   "frames": 1
+  },
+  "percival": {
+   "offset": 90,
+   "dirs": 4,
+   "frames": 1
+  },
+  "percival_dead": {
+   "offset": 94,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nadezhda": {
+   "offset": 95,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nadezhda_dead": {
+   "offset": 99,
+   "dirs": 1,
+   "frames": 1
+  },
+  "aurelio": {
+   "offset": 100,
+   "dirs": 4,
+   "frames": 1
+  },
+  "aurelio_dead": {
+   "offset": 104,
+   "dirs": 1,
+   "frames": 1
+  },
+  "thisbe": {
+   "offset": 105,
+   "dirs": 4,
+   "frames": 1
+  },
+  "thisbe_dead": {
+   "offset": 109,
+   "dirs": 1,
+   "frames": 1
+  },
+  "corin": {
+   "offset": 110,
+   "dirs": 4,
+   "frames": 1
+  },
+  "corin_dead": {
+   "offset": 114,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ottilie": {
+   "offset": 115,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ottilie_dead": {
+   "offset": 119,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

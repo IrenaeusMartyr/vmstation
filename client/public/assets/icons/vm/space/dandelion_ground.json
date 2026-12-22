@@ -1,0 +1,343 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "paving_0": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paving_1": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paving_2": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paving_3": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "paving_seed": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grass_0": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grass_1": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grass_2": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "grass_3": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boards_0": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "boards_1": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pale_0": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pale_1": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "field": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wheat_0": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wheat_1": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cabbage": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  },
+  "carrot": {
+   "offset": 17,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bean": {
+   "offset": 18,
+   "dirs": 1,
+   "frames": 1
+  },
+  "squash": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bank_n": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bank_s": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bank_e": {
+   "offset": 22,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bank_w": {
+   "offset": 23,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pond": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ]
+  },
+  "frost_0": {
+   "offset": 28,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frost_1": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "frost_lane": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hold_0": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hold_1": {
+   "offset": 32,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hangar_0": {
+   "offset": 33,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hangar_1": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hangar_lamp": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "plant_0": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_0": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_1": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_2": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_3": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_4": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_5": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_6": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_7": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_8": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_9": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_10": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_11": {
+   "offset": 48,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_12": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_13": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_14": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_lo_15": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_0": {
+   "offset": 53,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_1": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_2": {
+   "offset": 55,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_3": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_4": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_5": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_6": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_7": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_8": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_9": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_10": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_11": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_12": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_13": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_14": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sky_hi_15": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

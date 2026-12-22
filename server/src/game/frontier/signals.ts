@@ -62,7 +62,7 @@ const ambush = (st: ShipState, tier: number) => {
 };
 /** The nearest world they haven't charted goes on the chart. Its name, or null when they have them all */
 const chartOne = (st: ShipState) => {
-  const s = [...sectors.values()].filter((x) => !isCharted(st.faction, x)).sort((a, b) => distance(a, st.S) - distance(b, st.S))[0];
+  const s = [...sectors.values()].filter((x) => x.kind !== "ship" && !isCharted(st.faction, x)).sort((a, b) => distance(a, st.S) - distance(b, st.S))[0];
   if (s) chart(st.faction, s);
   return s?.name ?? null;
 };

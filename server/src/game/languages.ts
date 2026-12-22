@@ -115,6 +115,48 @@ export function setScrambler(language: string, own: (input: string) => string) {
   OWN_SCRAMBLE.set(language, own);
 }
 
+/** Not in the original: how the frontier's languages are heard and learned (frontier/tongues.ts) */
+export const tongueHooks = {
+  /** The same word is always the same sound, and a listener follows the words they know */
+  wordwise: false,
+  knowsWord: (_listener: Movable, _language: string, _word: string): boolean => false,
+  heard: (_listener: Mob, _language: string, _text: string): void => {},
+  learning: (_listener: Movable): { id: string; name: string; icon: string; iconFile: string; share: number }[] => [],
+};
+const LETTERS = /[\p{L}\p{N}']+/gu;
+const SOUNDS = new Map<string, string>();
+/** The sound a word is in a language: always the same one, about as long, and with its capital if it had one */
+export function wordIn(word: string, language: string): string {
+  const lang = LANGUAGES[language];
+  if (!lang?.syllables.length || /^\p{N}+$/u.test(word)) return word;
+  const low = word.toLowerCase();
+  const key = `${language}:${low}`;
+  let out = SOUNDS.get(key);
+  if (!out) {
+    let n = 2166136261;
+    for (const c of key) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
+    out = "";
+    do {
+      n = Math.imul(n ^ (n >>> 15), 2246822519) + 0x9e3779b9;
+      out += lang.syllables[(n >>> 7) % lang.syllables.length];
+    } while (out.length < low.length - 1);
+    if (SOUNDS.size > 5000) SOUNDS.clear();
+    SOUNDS.set(key, out);
+  }
+  if (word.length > 1 && word === word.toUpperCase() && word !== low) return out.toUpperCase();
+  return word[0] !== low[0] ? out[0].toUpperCase() + out.slice(1) : out;
+}
+/** What a listener makes of a language they don't have: on the frontier the words they know, the names of things, and
+ *  sounds for the rest */
+export function comprehend(listener: Movable, input: string, language: string): string {
+  if (!tongueHooks.wordwise || OWN_SCRAMBLE.has(language) || !LANGUAGES[language]?.syllables.length) return scramble(input, language);
+  return input.replace(LETTERS, (word, at: number) => {
+    // A capital in the middle of a sentence is somebody's name, or somewhere's
+    const name = word.length > 2 && /^\p{Lu}\p{Ll}/u.test(word) && /[^.!?"\s]\s+$/.test(input.slice(0, at));
+    return name || tongueHooks.knowsWord(listener, language, word.toLowerCase()) ? word : wordIn(word, language);
+  });
+}
+
 /** The sentence ending a scramble keeps */
 export function sentenceEnding(input: string): string {
   const end = input.slice(-1);
@@ -191,6 +233,9 @@ export function spokenVerb(language: string, text: string): string | null {
 const TONGUE_BASE = ["galactic_common", "galactic_uncommon", "draconic", "codespeak", "monkey", "narsie", "beachbum", "ratvar", "aphasia", "piratespeak", "sol_common", "squipple", "dwarvish"];
 const TONGUE_ALIEN = ["xenocommon", "galactic_common", "draconic", "ratvar", "monkey"];
 
+/** Not in the original: a language any ordinary mouth can manage (frontier/tongues.ts) */
+export const everyTongueSpeaks = (id: string) => void TONGUE_BASE.push(id);
+
 /** tongue/could_speak_in_language. Robotic voiceboxes speak anything */
 export function tongueCanSpeak(tongueType: string, language: string): boolean {
   if (isSubtype(tongueType, "/obj/item/organ/tongue/robot")) return true;
@@ -211,6 +256,7 @@ function menuData(p: Player, holder: LanguageHolder) {
     isLiving: !!AM?.isType("/mob/living"),
     admin,
     omnitongue: admin ? holder.omnitongue : false,
+    learning: AM ? tongueHooks.learning(AM) : [],
     languages: all.filter((l) => holder.hasLanguage(l.id)).map((l) => ({
       id: l.id, name: l.name, desc: l.desc, key: l.key, icon: l.icon, iconFile: l.iconFile,
       isDefault: holder.selectedDefaultLanguage === l.id, shadow: holder.hasLanguage(l.id) === LanguageKnowledge.Shadowed, canSpeak: AM ? AM.canSpeakLanguage(l.id) : false,

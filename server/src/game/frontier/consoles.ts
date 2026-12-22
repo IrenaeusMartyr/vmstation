@@ -56,7 +56,7 @@ export function chartData(st: ShipState | null, f: FactionId | null) {
   return {
     size: OVERMAP_SIZE,
     me: st ? { x: +st.S.x.toFixed(2), y: +st.S.y.toFixed(2), vx: +st.S.vx.toFixed(4), vy: +st.S.vy.toFixed(4), range: +sensorRange(st).toFixed(1), color: FACTIONS[st.faction].color, name: st.spec.name, flying: inSpace(st.S) } : null,
-    sectors: (f ? chartedBy(f) : [...sectors.values()].filter((s) => s.known)).map((s) => {
+    sectors: (f ? chartedBy(f) : [...sectors.values()].filter((s) => s.known)).filter((s) => s.kind !== "ship").map((s) => {
       const H = s.kind === "planet" || s.kind === "derelict" ? hold(s) : null;
       return { id: s.id, name: s.name, x: s.x, y: s.y, kind: s.kind, color: s.color, total: H?.total ?? 0, held: H?.by.map(([id, n]) => [FACTIONS[id].color, n]) ?? [], holder: H?.majority ? FACTIONS[H.majority].color : null };
     }),
@@ -230,7 +230,7 @@ export class SensorsConsole extends ShipConsole {
         st.loudUntil = world.time + 150;
         this.playSound("sound/vm/space/sensor_ping.ogg", 60, false, 6);
         const reach = sensorRange(st) * 2.2;
-        const found = [...sectors.values()].filter((s) => !isCharted(st.faction, s) && Math.hypot(s.x - st.S.x, s.y - st.S.y) <= reach).sort((a, b) => Math.hypot(a.x - st.S.x, a.y - st.S.y) - Math.hypot(b.x - st.S.x, b.y - st.S.y))[0];
+        const found = [...sectors.values()].filter((s) => s.kind !== "ship" && !isCharted(st.faction, s) && Math.hypot(s.x - st.S.x, s.y - st.S.y) <= reach).sort((a, b) => Math.hypot(a.x - st.S.x, a.y - st.S.y) - Math.hypot(b.x - st.S.x, b.y - st.S.y))[0];
         if (found) {
           chartSector(st, found.id);
           note(st, `Long scan: ${found.name} charted.`);

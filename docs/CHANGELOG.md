@@ -32,6 +32,12 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** The Syndicate's cutter Long Division is drawn again: a firm of accountants down one side, and something else down the other
 - **rscadd** The Empire's cutter Sees-Far-Horizons is drawn again as a drake with her sails spread. Carry what you hunt in by the game door: there is a stage to butcher it on, tubs for the hide, a long fire for the meat and a wall for the trophy
 - **rscadd** Science: fill a sample case from the worlds, work out what the samples are made of at the assay bench, and spend what you learn on papers that change your crew for the round. The first to file one gets the credit
+- **rscadd** The Free Colonies' Dandelion is drawn again as a whole world: a village, a river, fields and a wood inside a ring of rooms, two hundred people asleep below, and two landers in her hangars to go down with. She never lands. Cutters can moor to her under way
+- **rscadd** Towns: the Free Colonies can hang a bell by a marker they hold, unfold houses out of crates, and wake people from the Dandelion's vault to live there. Keep them fed, warm and guarded, and the town grows and pays
+- **rscadd** Crew headsets have four channels: `:h` for everybody, `:s` ashore, `:e` engines and `:c` for officers. Your ship's signal rack carries them so far and no further, and masts, cutters and allies pass them on. `;` still reaches everyone
+- **rscadd** The signal rack listens too. Find another crew on its dial and you hear what they say. Turn on the cipher or change the keys to keep them out of yours
+- **rscadd** Every faction has a language of its own, and you can learn the others: listen to people, or buy a phrasebook. The same word is always the same sound, and a word you have heard twice you know
+- **rscadd** Something on each world is still talking, in a language nobody alive speaks. Stand near it and listen
 - **rscadd** Things go wrong aboard: leaks, shorts, seized bearings, nests in the ducting. The engineering station says where and which tool, and they get worse if nobody comes
 - **rscadd** Works to build beside a marker you hold: a signal mast, an auger and a landing beacon. Whoever takes the flag can take them, or break them
 - **qol** A claim flag used in your hand says which way the nearest free marker is

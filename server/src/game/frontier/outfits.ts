@@ -1,11 +1,11 @@
 // What the crews of the frontier wear (a departure, docs/2026-12-21-frontier.md): what every post's outfit has in
 // common, and the headset of each faction. The outfits themselves are in crew_<faction>.ts.
 import { defineType, typeExists } from "../../engine/typetree";
-import { FACTIONS, POST_KINDS, type FactionId, type PostId } from "./factions";
+import { FACTIONS, POST_KINDS, postKind, type FactionId, type PostId } from "./factions";
 
 export const T = (path: string) => ({ $type: path });
 export const outfitOf = (faction: FactionId, post: PostId) => `/datum/outfit/crew/${faction}/${post}`;
-export const headsetOf = (faction: FactionId) => `/obj/item/radio/headset/crew/${faction}`;
+export const headsetOf = (faction: FactionId, officer = false) => `/obj/item/radio/headset/crew/${faction}${officer ? "/officer" : ""}`;
 
 defineType("/datum/outfit/crew", "/datum/outfit", {
   name: "Crew",
@@ -25,7 +25,7 @@ export function crewOutfit(faction: FactionId, post: PostId | null, vars: Record
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(vars)) out[k] = typeof v === "string" && v.startsWith("/") ? T(v) : v;
   if (!post) return void defineType(`/datum/outfit/crew/${faction}`, "/datum/outfit/crew", { name: `${FACTIONS[faction].name} crew`, ears: T(headsetOf(faction)), ...out });
-  defineType(outfitOf(faction, post), `/datum/outfit/crew/${faction}`, { name: FACTIONS[faction].titles[post], ...out });
+  defineType(outfitOf(faction, post), `/datum/outfit/crew/${faction}`, { name: FACTIONS[faction].titles[post], ...(postKind(post).officer ? { ears: T(headsetOf(faction, true)) } : {}), ...out });
 }
 /** Posts nobody has drawn an outfit for wear the faction's own */
 export function fillOutfits() {

@@ -21,6 +21,16 @@ export const RADIO_CHANNEL_SURVEY = "Survey";
 export const RADIO_CHANNEL_EMPIRE = "Empire";
 export const RADIO_CHANNEL_LEDGER = "Ledger";
 export const RADIO_CHANNEL_COLONIES = "Colonies";
+/** And three more to each: its officers, whoever is ashore, and whoever keeps the engines. In that order */
+export const CREW_CHANNELS = {
+  [RADIO_CHANNEL_SURVEY]: ["Survey Board", "Survey Field", "Survey Plant"],
+  [RADIO_CHANNEL_EMPIRE]: ["Empire Court", "Empire Hunt", "Empire Forge"],
+  [RADIO_CHANNEL_LEDGER]: ["Ledger Partners", "Ledger Errands", "Ledger Boilers"],
+  [RADIO_CHANNEL_COLONIES]: ["Colonies Council", "Colonies Ground", "Colonies Root"],
+} as const;
+const CREW_TOKENS = [":c", ":s", ":e"];
+/** Each with its frequency, from 1231 up in twos */
+const CREW_FREQS: [name: string, freq: number, token: string, span: string][] = Object.entries(CREW_CHANNELS).flatMap(([crew, names], i) => names.map((n, j): [string, number, string, string] => [n, 1231 + (i * 3 + j) * 2, CREW_TOKENS[j], `${crew.toLowerCase()}radio fr-ch${j}`]));
 
 export const RADIO_KEY_COMMON = ";";
 export const MODE_TOKEN_BINARY = ":b";
@@ -93,6 +103,7 @@ export const RADIO_CHANNELS: Readonly<Record<string, number>> = {
   [RADIO_CHANNEL_EMPIRE]: FREQ_EMPIRE,
   [RADIO_CHANNEL_LEDGER]: FREQ_LEDGER,
   [RADIO_CHANNEL_COLONIES]: FREQ_COLONIES,
+  ...Object.fromEntries(CREW_FREQS.map(([n, f]) => [n, f])),
 };
 
 /** GLOB.reverseradiochannels: frequency to channel name */
@@ -112,11 +123,12 @@ export const CHANNEL_TOKENS: Readonly<Record<string, string>> = {
   [RADIO_CHANNEL_SERVICE]: ":v",
   binary: MODE_TOKEN_BINARY,
   [RADIO_CHANNEL_AI_PRIVATE]: ":o",
-  // The frontier's crews only have the one, so it answers to :h
+  // The frontier's crews: their own ship's answers to :h
   [RADIO_CHANNEL_SURVEY]: MODE_TOKEN_DEPARTMENT,
   [RADIO_CHANNEL_EMPIRE]: MODE_TOKEN_DEPARTMENT,
   [RADIO_CHANNEL_LEDGER]: MODE_TOKEN_DEPARTMENT,
   [RADIO_CHANNEL_COLONIES]: MODE_TOKEN_DEPARTMENT,
+  ...Object.fromEntries(CREW_FREQS.map(([n, , t]) => [n, t])),
 };
 
 /** GLOB.freqtospan: the chat colour of each department frequency */
@@ -137,6 +149,7 @@ const FREQ_TO_SPAN: ReadonlyMap<number, string> = new Map([
   [FREQ_EMPIRE, "empireradio"],
   [FREQ_LEDGER, "ledgerradio"],
   [FREQ_COLONIES, "coloniesradio"],
+  ...CREW_FREQS.map(([, f, , span]): [number, string] => [f, span]),
 ]);
 
 /** get_radio_span() */

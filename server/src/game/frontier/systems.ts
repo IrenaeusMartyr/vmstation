@@ -20,11 +20,11 @@ import { LoopingSound } from "../looping_sound";
 import { doSparks } from "../effects/effects";
 import { radiationPulse } from "../radiation";
 import { containingShuttle } from "../shuttle/shuttle";
-import { inSpace, overmapHooks, ships, shipOf, speedOf, maxSpeed, type OvermapShip } from "../overmap/overmap";
+import { canApproach, currentSector, inSpace, overmapHooks, ships, shipOf, speedOf, maxSpeed, type OvermapShip } from "../overmap/overmap";
 import { openUI, type UIHost } from "../ui";
 import { prob } from "../util";
 import { access } from "./access";
-import { FACTIONS, type FactionId, type ShipSpec } from "./factions";
+import { FACTIONS, SHIP_SPECS, type FactionId, type ShipSpec } from "./factions";
 import { knows } from "./knowledge";
 import { HAZARD_INFO, hazardAt, inNebula, type HazardKind } from "./hazards";
 import { REACTOR, SENSOR_ARRAY, SHIELD_GENERATOR, SHIP_CONSOLE, SHIP_MACHINE } from "./parts";
@@ -138,6 +138,15 @@ export function tellShip(st: ShipState, html: string, sound: string | null = nul
 export function shakeShip(st: ShipState, strength: number, ms: number) {
   for (const M of aboard(st)) M.client?.sendFx({ kind: "shake", duration: ms, strength });
 }
+
+/** Lying in Candlewick's harbour: in dock, or stopped in the roads for one too big to come in */
+export const inHarbour = (st: ShipState): boolean => currentSector(st.S)?.id === "candlewick" && (inSpace(st.S) ? !!st.spec.world && canApproach(st.S) : true);
+/** A faction's cutter: not her flagship, nor a lander out of the flagship's hangar */
+export const cutterOf = (f: FactionId): ShipState | null => shipsOfFaction(f).find((o) => !o.spec.flagship && !o.spec.carrier) ?? null;
+/** Where she is kept when she isn't wanted */
+export const homeOf = (st: ShipState): { sector: string; dock: string } => (st.spec.carrier ? { sector: st.spec.carrier, dock: hangarOf(st.spec) } : { sector: "candlewick", dock: `berth_${st.faction}` });
+/** A lander's hangar, by her turn among the landers of her carrier */
+export const hangarOf = (spec: ShipSpec) => `dandelion_hangar_${SHIP_SPECS.filter((S) => S.carrier === spec.carrier).findIndex((S) => S.id === spec.id) + 1}`;
 
 // ---- power ----
 /** How sound a machine is, from wrecked to whole */
@@ -435,7 +444,7 @@ export class Reactor extends PowerMachine implements UIHost {
     }
     // Enough for a big ship's lights, doors, air and every machine of hers at once
     const st = stateAboard(this);
-    this.addAvail(250000 * (0.4 + 0.6 * (this.objIntegrity / this.maxIntegrity)) * (st ? plantHooks.watts(st) : 1));
+    this.addAvail((st?.spec.world ? 900000 : 250000) * (0.4 + 0.6 * (this.objIntegrity / this.maxIntegrity)) * (st ? plantHooks.watts(st) : 1));
     if (this.objIntegrity < this.maxIntegrity * 0.5) radiationPulse(this, 40);
     return undefined;
   }

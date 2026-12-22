@@ -210,10 +210,10 @@ export const smash = (M: SurveyMarker) => {
   for (const W of worksAt(M)) if (!W.wrecked && prob(60)) W.wreck();
 };
 
-const footing = (T: Turf | null): T is Turf => !!T && T.isType("/turf/open") && !["space", "lava", "water", "chasm", "openspace"].some((t) => T.isType(`/turf/open/${t}`)) && !T.density && !T.isBlocked();
+const footing = (T: Turf | null, except?: Atom): T is Turf => !!T && T.isType("/turf/open") && !["space", "lava", "water", "chasm", "openspace"].some((t) => T.isType(`/turf/open/${t}`)) && !T.density && !T.isBlocked(except);
 /** Why it can't be put up where somebody stands, or the marker it would serve */
-function site(T: Turf | null, f: FactionId | null, kind: WorkKind): SurveyMarker | string {
-  if (!T || !f || !footing(T)) return "It needs clear, solid ground.";
+function site(T: Turf | null, f: FactionId | null, kind: WorkKind, user?: Mob): SurveyMarker | string {
+  if (!T || !f || !footing(T, user)) return "It needs clear, solid ground.";
   const M = allMarkers().filter((m) => m.z === T.z && cheb(m, T) <= NEAR).sort((a, b) => cheb(a, T) - cheb(b, T))[0];
   if (!M) return `It has to stand within ${NEAR} paces of a survey marker.`;
   if (M.holder !== f) return `${e(M.place)} isn't ours. Plant a flag first.`;
@@ -244,7 +244,7 @@ export class WorkCase extends Item {
     if (!(user instanceof Living) || this.busy) return;
     const kind = kindOf(this);
     const f = factionOfMob(user);
-    const no = site(user.getTurf(), f, kind);
+    const no = site(user.getTurf(), f, kind, user);
     if (typeof no === "string") return void user.toChat(`<span class='warning'>${no}</span>`);
     this.busy = true;
     user.visibleMessage(`<span class='notice'>${e(user.name)} cracks open a crate and starts bolting things together.</span>`, `<span class='notice'>You start putting ${e(KINDS[kind].name)} together...</span>`);
@@ -252,7 +252,7 @@ export class WorkCase extends Item {
     const ok = await user.doAfter(100, this);
     this.busy = false;
     const T = user.getTurf();
-    const M = site(T, f, kind);
+    const M = site(T, f, kind, user);
     if (!ok || this.destroyed || typeof M === "string") return;
     raise(M, kind, f!, T);
     tellFaction(f!, `A ${KINDS[kind].name} is up at <b>${e(M.place)}</b>: ${KINDS[kind].does}.`);

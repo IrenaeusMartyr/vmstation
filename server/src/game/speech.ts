@@ -19,7 +19,7 @@ import { ONE_ATMOSPHERE } from "./atmos/gas";
 import { Observer, followLink } from "./mobs/observer";
 import { deadWith } from "./dead_chat";
 import { pick, prob, rand } from "./util";
-import { LANGUAGES, scramble, languageIcon } from "./languages";
+import { LANGUAGES, comprehend, scramble, tongueHooks, languageIcon } from "./languages";
 import { runEmote } from "./emote";
 import { cluwneBanned, cluwneDenied, cluwneOutOfCharacterDenied, honkify } from "./cluwne";
 
@@ -697,7 +697,7 @@ function langTreat(listener: Movable, speaker: Atom, language: string | null, ra
   const quoter = (speaker instanceof Movable ? speaker.getSource() : null) ?? speaker;
   const understands = listener instanceof Mob ? listener.understands(language) : !language || !!listener.hasLanguage(language);
   if (understands) return noQuote ? raw : sayQuote(quoter, raw, spans, mode, listener instanceof Mob ? (escaped) => markHeardSpeech(listener, escaped) : undefined);
-  if (language) return noQuote ? scramble(raw, language) : sayQuote(quoter, scramble(raw, language), spans, mode);
+  if (language) return noQuote ? comprehend(listener, raw, language) : sayQuote(quoter, comprehend(listener, raw, language), spans, mode);
   return "makes a strange sound.";
 }
 
@@ -1012,6 +1012,7 @@ export function hear(M: Mob, speaker: Atom, language: string | null, raw: string
     return;
   }
   const html = composeMessage(M, speaker, language, heard, spans, mode, radioFreq);
+  if (language && speaker !== M) tongueHooks.heard(M, language, heard);
   if (radioFreq) {
     if (M instanceof Observer) {
       const V = speaker instanceof Movable ? speaker.getSource() : null;

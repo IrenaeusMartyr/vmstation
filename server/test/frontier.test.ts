@@ -85,9 +85,9 @@ test("the frontier", async () => {
     assert.ok(all.some((a) => a.uiKind === "ship_helm"), `${spec.name} has a helm`);
     for (const kind of ["ship_sensors", "ship_tactical", "ship_engineering"]) assert.ok(all.some((a) => a.uiKind === kind), `${spec.name} has a ${kind}`);
     assert.ok(Y.machinesOf(st, Y.Reactor).length && Y.machinesOf(st, Y.ShieldGenerator).length, `${spec.name} has a reactor and shields`);
-    assert.ok(G.gunsOf(st).length, `${spec.name} has a gun`);
+    if (!spec.carrier) assert.ok(G.gunsOf(st).length, `${spec.name} has a gun`);
     assert.ok(TR.padsOf(st).length, `${spec.name} has a cargo pad`);
-    assert.ok(om.engineCount(S) >= 4, `${spec.name} has engines`);
+    assert.ok(om.engineCount(S) >= (spec.carrier ? 3 : 4), `${spec.name} has engines`);
     assert.ok(fuelOf(S.shuttle).fuel > 0, `${spec.name} has plasma aboard`);
     assert.equal(Y.output(st), spec.power, `${spec.name}'s reactor gives what it should`);
     assert.ok(om.maxSpeed(S) > 0.03, `${spec.name} can move`);
@@ -97,7 +97,8 @@ test("the frontier", async () => {
       assert.ok(all.some((a) => a.uiKind === "ship_requisitions") && all.some((a) => a.uiKind === "ship_contracts"), `${spec.name} can trade`);
       const posts = new Set(all.filter((a) => a.isType("/obj/effect/landmark/crew_start") || a.constructor.name === "CrewStart").map((a) => a.post));
       for (const P of F.POST_KINDS) assert.ok(posts.has(P.id), `${spec.name} has a place for the ${P.id} to start`);
-    } else assert.equal(S.shuttle.currentDock, `berth_${spec.faction}`, `${spec.name} waits in her berth`);
+    } else if (spec.carrier) assert.match(S.shuttle.currentDock ?? "", /^dandelion_hangar_[12]$/, `${spec.name} waits in a hangar`);
+    else assert.equal(S.shuttle.currentDock, `berth_${spec.faction}`, `${spec.name} waits in her berth`);
     // Any ship may set down on any world
     for (const P of PLANETS) {
       const pad = docks.get(`${P.id}_pad`)!;
@@ -532,7 +533,7 @@ test("the frontier", async () => {
   // The truce
   assert.ok(G.underTruce(lz.S), "no guns under the lamp");
   // Every ship fits every pad
-  for (const st of Y.states.values()) for (const P of PLANETS) {
+  for (const st of Y.states.values()) for (const P of st.spec.world ? [] : PLANETS) {
     const verdict = st.S.shuttle.canDock(`${P.id}_pad`);
     assert.ok(verdict === DockStatus.CanDock || P.id === "verdance", `${st.spec.name} fits ${P.name}'s pad (${verdict})`);
   }
@@ -848,7 +849,7 @@ test("the frontier", async () => {
   assert.ok(lz.hull < lz.spec.integrity, "a ship without them is singed");
   const lost = (st: typeof nt) => st.spec.integrity - st.hull;
   assert.ok(lost(nt) < lost(lz), `one with them isn't (${nt.hull}, ${lz.hull})`);
-  assert.ok(CH.chartedBy("lizard").length >= om.sectors.size - 1, "and everyone has the whole chart");
+  assert.ok(CH.chartedBy("lizard").length >= [...om.sectors.values()].filter((x) => x.kind !== "ship").length - 1, "and everyone has the whole chart");
   // The Long Dark: stopped, and not stopped
   const lampAt = om.sectors.get("candlewick")!;
   assert.ok(EV.startEvent("siege"));

@@ -579,6 +579,44 @@ def reach_bell():
     return room(score(5.0, *parts), 1.8, 0.35, tail=0.8)
 
 
+@sound(-17)
+def town_bell():
+    # A smaller bell than the harbour's, and a kinder one: one stroke, over open ground
+    parts = [(0, sine(392 * k, 3.0) * decay(3.0, 1.0 + k * 0.6, 0.002), 0.4 * g) for k, g in ((1, 1.0), (2.01, 0.5), (2.74, 0.35), (3.76, 0.2), (0.5, 0.45), (5.2, 0.1))]
+    return room(score(3.2, (0, metal(700, 0.1, 40, 5), 0.3), *parts), 1.5, 0.3, tail=0.5)
+
+
+@sound(-20)
+def stone_voice():
+    # A very large, very old throat, a long way down: three slow notes, and the stone round it humming after
+    parts = [(i * 0.75, voices(n, 1.5, 0.5, 0.8), 0.5) for i, n in enumerate((38, 45, 41))]
+    parts += [(i * 0.75, sine(hz(n - 12), 1.5) * swell(1.5, 0.5, 0.8), 0.5) for i, n in enumerate((38, 45, 41))]
+    return room(score(3.4, *parts, (0.2, lowpass(noise(3.0, 60, 400), 300) * swell(3.0, 1.0, 1.6), 0.25)), 2.2, 0.5, tail=0.8)
+
+
+@sound(-24)
+def rack_hiss():
+    # Somebody else's voice, coming up out of the hiss and going again: no words, only that there are some
+    hiss = noise(1.1, 900, 6000) * swell(1.1, 0.25, 0.5)
+    talk = lowpass(noise(1.1, 250, 1900) * (0.5 + 0.5 * sine(5.3, 1.1)) * (0.5 + 0.5 * sine(2.1, 1.1)), 1700) * swell(1.1, 0.3, 0.4)
+    return score(1.1, (0, hiss, 0.4), (0, talk, 0.8), (0.1, sine(glide(900, 1400, 0.5, 0.6), 0.5) * swell(0.5, 0.3, 0.15), 0.12))
+
+
+@sound(-18)
+def rack_keys():
+    # A run of tones that means nothing to anybody else, and a relay dropping
+    tones = [(0.05 + i * 0.075, sine(hz(n), 0.07) * swell(0.07, 0.01, 0.03), 0.4) for i, n in enumerate((79, 84, 77, 86, 81, 74, 88, 83, 76, 91))]
+    return room(score(1.2, *tones, (0.86, metal(900, 0.12, 40, 4), 0.5), (0.86, thump(0.1, 200, 90, 30), 0.5)), 0.5, 0.18)
+
+
+@sound(-15)
+def house_up():
+    # Straps, boards going down one after another, a door that shuts
+    boards = [(0.15 + i * 0.13, thump(0.16, 190 + 30 * (i % 3), 95, 24), 0.55) for i in range(9)]
+    creak = lowpass(sine(glide(180, 260, 0.9, 0.5), 0.9) * noise(0.9, 20, 300), 1200) * swell(0.9, 0.3, 0.4)
+    return room(score(2.4, (0, grains(0.2, 80, 900, 4000), 0.4), *boards, (0.5, creak, 0.5), (1.6, thump(0.3, 140, 60, 14), 0.9), (1.62, metal(520, 0.15, 30, 4), 0.2)), 0.8, 0.25)
+
+
 @sound(-13)
 def star_flare():
     # The star breathes in, holds it, and lets it go over the hull

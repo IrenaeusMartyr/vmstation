@@ -200,3 +200,47 @@
 .lab-drawer button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 4px 8px; }
 .lab-drawer button > span:nth-of-type(1) { flex: 1; min-width: 0; }
 .lab-drawer b, .lab-drawer small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- a town (game/frontier/town.ts) ---- */
+.town-head h2 { margin: 0; font-size: 22px; }
+.town-stages { display: flex; gap: 4px; margin: 8px 0 4px; }
+.town-stages span { flex: 1; text-align: center; padding: 4px 0; font-size: 12px; border-radius: 3px; border: 1px solid var(--fr-line); color: var(--fr-dim); background: var(--fr-panel); }
+.town-stages .on { background: color-mix(in srgb, var(--ship) 45%, var(--fr-panel)); color: var(--fr-text); border-color: var(--ship); }
+.town-stages .next { border-style: dashed; border-color: var(--ship); }
+.town-needs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0; }
+.town-needs > div { padding: 6px 10px; background: var(--fr-panel); border-left: 3px solid var(--fr-good); border-radius: 2px; }
+.town-needs > .no { border-left-color: var(--fr-bad); }
+.town-needs b { display: block; }
+.town-needs i { font-style: normal; margin-right: 6px; color: var(--fr-good); }
+.town-needs .no i { color: var(--fr-bad); }
+.town-needs span { font-size: 12px; color: var(--fr-dim); }
+.town-folk { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.town-folk > div { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--fr-panel); border: 1px solid var(--fr-line); border-radius: 3px; }
+.town-folk > .no { border-color: var(--fr-bad); }
+.town-folk b, .town-folk small { display: block; }
+.town-folk small { color: var(--fr-dim); font-size: 11px; }
+.town-folk .grow { flex: 1; min-width: 0; }
+.town-folk select { max-width: 96px; }
+
+/* ---- the signal rack (game/frontier/signals.ts) ---- */
+.sig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 12px 14px; }
+.sig h3 { margin: 0 0 6px; }
+.sig canvas { display: block; width: 100%; border: 1px solid var(--fr-line); border-radius: 4px; }
+.sig-band { cursor: crosshair; }
+.sig-doing { margin: 8px 0 4px; }
+.sig-doing button { flex: 1; }
+.sig button.on { border-color: var(--ship); background: color-mix(in srgb, var(--ship) 35%, var(--fr-panel)); }
+.sig-crew { margin-top: 10px; }
+.sig-crew > div { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--fr-line); }
+.sig-crew .where { margin-left: auto; font-size: 12px; white-space: nowrap; }
+.sig-crew .no { opacity: 0.6; }
+.sig-bars { display: inline-flex; align-items: flex-end; gap: 1px; flex: none; }
+.sig-bars i { width: 3px; background: #3a4560; }
+.sig-bars i:nth-child(1) { height: 4px; } .sig-bars i:nth-child(2) { height: 7px; } .sig-bars i:nth-child(3) { height: 10px; } .sig-bars i:nth-child(4) { height: 13px; }
+.sig-bars i.on { background: var(--fr-good); }
+.sig-bars.b1 i.on, .sig-bars.b2 i.on { background: #e8c04a; }
+.sig-tuned { display: flex; align-items: center; gap: 8px; margin: 8px 0 14px; min-height: 28px; }
+.sig-tuned .num { width: 24px; text-align: center; }
+.sig-heard > div { padding: 5px 10px; margin-bottom: 5px; border-left: 3px solid var(--c); background: var(--fr-panel); }
+.sig-heard p { margin: 1px 0 0; }
+.sig-heard small { color: var(--fr-dim); }

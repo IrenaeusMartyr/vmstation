@@ -1,0 +1,27 @@
+{
+ "width": 16,
+ "height": 16,
+ "columns": 4,
+ "states": {
+  "memoranda": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "undertone": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "furrow": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "builders": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

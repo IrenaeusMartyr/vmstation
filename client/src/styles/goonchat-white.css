@@ -393,3 +393,6 @@
 /* HELPER CLASSES */
 .chat-output.light .text-normal {font-weight: normal; font-style: normal;}
 .chat-output.light .hidden {display: none; visibility: hidden;}
+.chat-output.light .fr-ch0 { font-weight: bold; }
+.chat-output.light .fr-ch1 { filter: saturate(0.75) brightness(0.85); }
+.chat-output.light .fr-ch2 { filter: hue-rotate(-22deg); }

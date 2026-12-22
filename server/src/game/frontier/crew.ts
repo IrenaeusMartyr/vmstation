@@ -1,6 +1,7 @@
 // The crews (a departure, docs/2026-12-21-frontier.md): every post of every faction is a job, and whoever takes it
 // wakes aboard their faction's flagship, in its outfit, with a card that opens its doors. The station's jobs aren't
 // loaded in a frontier round (jobs.ts, loadJobs()), and these aren't in a station one.
+import { schooled } from "./tongues";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -87,6 +88,7 @@ export class Post extends Job {
   override afterSpawn(H: Mob, p: Player | null, latejoin: boolean): void {
     super.afterSpawn(H, p, latejoin);
     if (H.mind) enlist(H.mind, this.crewOf);
+    schooled(H, this.crewOf);
     const F = FACTIONS[this.crewOf];
     const ship = homeShip(this.crewOf);
     H.toChat(
