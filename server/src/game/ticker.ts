@@ -626,7 +626,8 @@ class TickerSubsystem extends Subsystem {
   statLines(p: Player | null = null): [string, string][] {
     const out: [string, string][] = [];
     if (isFrontier()) out.push(...frontierGame.statLines(p));
-    out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
+    const map = world.levelsWithTrait("station")[0]?.name;
+    if (map || !isFrontier()) out.push([isFrontier() ? "The old station" : "Map", map ?? "?"]);
     out.push(["Round ID", String(this.roundId || "N/A")]);
     // mob/dead/Stat(): the mode, Secret while it's hidden. The original shows it to the lobby and the dead only; here
     // everyone sees it, the living too (a departure). Before the round, how many are in the lobby, and for admins how

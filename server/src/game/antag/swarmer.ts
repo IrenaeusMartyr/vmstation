@@ -3,6 +3,7 @@
 // machines, and use what they gather to build traps, barricades and more swarmers. They don't kill: anyone in
 // their way gets energy-cuffed and teleported somewhere else on the station. They refuse to touch anything that
 // would wreck the station outright (the engine, the AI's comms, the nuke, airlocks to space...)
+import { stage } from "../events/stage";
 import type { HudPacket } from "@vmstation/shared";
 import { Structure } from "../objects/structures";
 import { world } from "../../engine/world";
@@ -31,7 +32,7 @@ import { commandName } from "../station_name";
 import { theGateway } from "../machinery/gateway";
 import { RoundEvent } from "../events/round_event";
 import { doSparks } from "../effects/effects";
-import { prob } from "../util";
+import { prob, pick } from "../util";
 import { doTeleport, findSafeTurf, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { isMiningLevel, isStationLevel } from "../levels";
 import { log, LogCategory } from "../../log";
@@ -504,8 +505,10 @@ export class SwarmerBlockade extends SwarmerStructure {
 class SpawnSwarmer extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/spawn_swarmer";
   override start() {
-    if (this.findSwarmer() || !theGateway) return;
-    world.spawn("/obj/effect/mob_spawn/swarmer", theGateway.getTurf());
+    const floors = stage()?.floors();
+    if (this.findSwarmer() || (!theGateway && !floors?.length)) return;
+    world.spawn("/obj/effect/mob_spawn/swarmer", floors?.length ? pick(floors) : theGateway!.getTurf());
+    if (floors) return;
     // A 25% chance to tell the crew
     if (prob(25)) {
       let swarmerReport = `{size=large}**${commandName()} High-Priority Update**{/size}`;

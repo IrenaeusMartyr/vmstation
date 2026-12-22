@@ -2,6 +2,7 @@
 //
 // An objective belongs to a mind (owner), a team, or both, and may be about another mind (target). Objectives
 // specific to one antagonist (absorbing genomes, summoning a god) live with that antagonist.
+import { frontierGame, isFrontier } from "../frontier/mode";
 import { dataCore } from "../datacore";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
@@ -104,7 +105,9 @@ export abstract class Objective {
   findTarget(dupeSearchRange: DupeSearchRange | null = null, blacklist: readonly Mind[] = []): Mind | null {
     const owners = this.getOwners();
     const range = dupeSearchRange ?? owners;
-    let possibleTargets = getCrewmemberMinds().filter((M) => !owners.includes(M) && M.current instanceof Human && M.current.stat !== Stat.Dead && this.isUniqueObjective(M, range) && !blacklist.includes(M));
+    // On the frontier it is somebody of the crew they are among
+    const among = (M: Mind) => !isFrontier() || frontierGame.crewOf(M) === frontierGame.crewOf(owners[0] ?? null);
+    let possibleTargets = getCrewmemberMinds().filter((M) => among(M) && !owners.includes(M) && M.current instanceof Human && M.current.stat !== Stat.Dead && this.isUniqueObjective(M, range) && !blacklist.includes(M));
     // Latejoining owners prefer latejoining targets
     if (owners.some((O) => O.lateJoiner)) {
       const lateJoiners = possibleTargets.filter((M) => M.lateJoiner);
@@ -190,6 +193,7 @@ export function consideredAfk(M: Mind | null): boolean {
 export function consideredEscaped(M: Mind): boolean {
   if (!consideredAlive(M) || consideredExiled(M)) return false;
   if (M.forceEscaped) return true;
+  if (isFrontier()) return !(M.current instanceof Human && (M.current.restrained() || M.current.getTurf()?.area.name.match(/\b(brig|cells?)\b/i)));
   // SSticker.force_ending, or the station nuked: everyone counts as escaped
   const round = currentRoundState();
   if (round.forceEnding() || round.stationWasNuked()) return true;
@@ -430,8 +434,9 @@ export class RobotArmyObjective extends Objective {
 /** /datum/objective/escape */
 export class EscapeObjective extends Objective {
   override name = "escape";
-  override explanationText = "Escape on the shuttle or an escape pod alive and without being in custody.";
-  protected override teamExplanationText = "Have all members of your team escape on a shuttle or pod alive, without being in custody.";
+  // Nobody is coming for anybody out on the frontier
+  override explanationText = isFrontier() ? "Be alive when the survey closes, and not in custody." : "Escape on the shuttle or an escape pod alive and without being in custody.";
+  protected override teamExplanationText = isFrontier() ? "Have all members of your team alive when the survey closes, and none in custody." : "Have all members of your team escape on a shuttle or pod alive, without being in custody.";
 
   /** Every owner has to escape */
   override checkCompletion(): boolean {
@@ -457,7 +462,7 @@ export class EscapeWithIdentityObjective extends EscapeObjective {
       return;
     }
     this.targetRealName = current.realName;
-    this.explanationText = `Escape on the shuttle or an escape pod with the identity of ${this.targetRealName}, the ${this.target.assignedRole ?? ""}`;
+    this.explanationText = `${isFrontier() ? "Be alive when the survey closes" : "Escape on the shuttle or an escape pod"} with the identity of ${this.targetRealName}, the ${this.target.assignedRole ?? ""}`;
     if (current instanceof Human && current.getIdName() !== this.targetRealName) this.targetMissingId = true;
     else this.explanationText += " while wearing their identification card";
     this.explanationText += ".";

@@ -72,6 +72,10 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** Every crew has its own research, with consoles, lathes and a server aboard the big ships, and a cloning bay
 - **rscadd** Say on the muster board what you were before you signed on. Twenty of the station's jobs can be brought aboard with any post, with their kit, their quirks and chits for their machines
 - **Minds aboard.** Each crew can have an AI and two cyborgs, signed for on the muster board like any other post. They have laws of their crew's own, work their own ships and nobody else's, and see ashore wherever a unit goes. Ships have cameras in every room.
+- **Trouble aboard ship.** The station's random events and creeping things now happen to crewed ships as well: vines, anomalies, bad vents, ion storms, and stowaways played by the dead, from morphs to blobs. How bad it can get depends on how many are aboard to deal with it.
+- **Turncoats.** A crew of four or more may have somebody in it working for another. They have an uplink and a notebook for copying the ship's logs, and leave ink on whatever they copy.
+- **Escape objectives** now count for being alive and at large at the end, since nobody is sending a shuttle. The station's traitors could never finish them before.
+- **The Compound Interest** no longer leaks from two corners of her bridge.
 
 ## 20 December 2026
 

@@ -5,6 +5,7 @@
 // its health and its mana: harvesting raises it, and stolen essence unlocks its spells (Defile, Overload Lights,
 // Malfunction and Blight). Casting or feeding reveals it, and only while revealed can it be hurt. A null rod suppresses
 // its powers. When it dies it leaves ectoplasm behind, which reforms into it a minute later unless it is scattered.
+import { stage } from "../events/stage";
 import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, INVISIBILITY_ABSTRACT, type Atom, BulletAct } from "../../engine/atom";
@@ -1059,7 +1060,8 @@ class RevenantEvent extends GhostRole {
   protected override async spawnRole(): Promise<SpawnStatus> {
     if (!this.ignoreMobcheck) {
       const deadMobs = [...world.mobs].filter((M) => M instanceof Observer || M.stat === Stat.Dead).length;
-      if (deadMobs < REVENANT_SPAWN_THRESHOLD) {
+      // A ship has fewer people to lose
+      if (deadMobs < (stage()?.floors() ? 1 : REVENANT_SPAWN_THRESHOLD)) {
         messageAdmins(`Event attempted to spawn a revenant, but there were only ${deadMobs}/${REVENANT_SPAWN_THRESHOLD} dead mobs.`);
         return SpawnStatus.WaitingForSomething;
       }
@@ -1072,14 +1074,14 @@ class RevenantEvent extends GhostRole {
     for (const L of world.mobs) {
       if (!(L instanceof Living) || L.stat !== Stat.Dead) continue;
       const T = L.getTurf();
-      if (T && isStationLevel(T.z)) spawnLocs.push(T);
+      if (T && (stage()?.has(T) ?? isStationLevel(T.z))) spawnLocs.push(T);
     }
     // The morgue trays and crematoriums, if there weren't a lot of dead bodies on the station to pick from
     if (spawnLocs.length < 15) {
       for (const bc of world.atoms.values()) {
         if (!bc.isType("/obj/structure/bodycontainer")) continue;
         const T = bc.getTurf();
-        if (T && isStationLevel(T.z)) spawnLocs.push(T);
+        if (T && (stage()?.has(T) ?? isStationLevel(T.z))) spawnLocs.push(T);
       }
     }
     // Then the carp spawns

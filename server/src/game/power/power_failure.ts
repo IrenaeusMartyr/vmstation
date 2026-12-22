@@ -1,11 +1,12 @@
 // Station-wide power failures and restores. Ported from __HELPERS/game.dm (power_fail()) and
 // game/gamemodes/events.dm (power_failure(), power_restore(), power_restore_quick()).
+import { stage } from "../events/stage";
 import { world } from "../../engine/world";
 import type { Area } from "../../engine/area";
 import { theStationAreas } from "../../engine/area";
 import { priorityAnnounce } from "../announce";
 import { stationName } from "../station_name";
-import { apcsList } from "./apc";
+import { apcsList, type Apc } from "./apc";
 import { Smes } from "./smes";
 import { rand } from "../util";
 
@@ -15,11 +16,12 @@ function isSafeArea(A: Area) {
   return POWERFAILURE_SAFE_AREAS.some((t) => A.type === t || A.type.startsWith(`${t}/`));
 }
 const onStation = (z: number) => world.level(z)?.trait === "station";
+const failing = (A: Apc) => stage()?.has(A) ?? onStation(A.z);
 
 /** power_fail(): every station APC with a cell fails for a while (the grid check event) */
 export function powerFail(durationMin: number, durationMax: number) {
   for (const C of apcsList) {
-    if (!C.cell || !onStation(C.z)) continue;
+    if (!C.cell || !failing(C)) continue;
     const A = C.area;
     if (A && isSafeArea(A)) continue;
     C.energyFail(rand(durationMin, durationMax));

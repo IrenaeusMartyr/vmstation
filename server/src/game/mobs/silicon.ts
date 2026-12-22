@@ -3850,7 +3850,7 @@ world.events.on("alarmCancelled", (cls: string, A: Area, source: Atom) => {
   for (const S of world.mobs) if (S instanceof Silicon) S.cancelAlarm(cls, A, source);
 });
 world.events.on("siliconAlarmTriggered", (cls: string, A: Area, cameras: unknown, source: Atom) => {
-  for (const S of world.mobs) if (S instanceof Silicon) S.triggerAlarm(cls, A, cameras, source);
+  for (const S of world.mobs) if (S instanceof Silicon && (!source.getTurf() || siliconReach.mayLook(S, source.getTurf()!))) S.triggerAlarm(cls, A, cameras, source);
 });
 world.events.on("siliconAlarmCancelled", (cls: string, A: Area, source: Atom) => {
   for (const S of world.mobs) if (S instanceof Silicon) S.cancelAlarm(cls, A, source);

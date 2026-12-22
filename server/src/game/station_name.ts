@@ -1,6 +1,7 @@
 // The station's name, from __HELPERS/names.dm station_name(), set_station_name() and new_station_name(), with the
 // holidays' getStationPrefix() overrides. The config's STATIONNAME wins if it's set; otherwise each round gets a
 // random one like "NSS Exodus Station Tau" or, at Halloween, "Spooky Outpost XIII".
+import { stage } from "./events/stage";
 import { S2C } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { stringsFile } from "./strings";
@@ -86,6 +87,8 @@ export function syndicateName(): string {
 }
 
 export function stationName(): string {
+  const elsewhere = stage();
+  if (elsewhere?.name) return elsewhere.name;
   if (!current) setStationName(settings.game.stationName || newStationName());
   return current!;
 }

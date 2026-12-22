@@ -4,6 +4,7 @@
 // they had when they left it, but infecting a new host gives the new instance the template's current stats. The
 // overmind picks patient zero, then follows its hosts, earning adaptation points for its concurrent infections and
 // spending them on symptoms and on the cough, sneeze and secrete abilities.
+import { stage } from "../events/stage";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Mob, SEE_SELF, SEE_THRU, Stat, type ClickParams } from "../../engine/mob";
@@ -737,6 +738,8 @@ export function makeSentientDiseaseAntag(D: SentientDisease): DiseaseAntag | nul
 /** SSmapping.get_station_center() */
 function stationCenter() {
   const lvl = world.level(world.stationZ);
+  const floors = stage()?.floors();
+  if (floors?.length) return pick(floors);
   return world.turfAt(Math.round((lvl?.width ?? 255) * 0.5), Math.round((lvl?.height ?? 255) * 0.5), world.stationZ);
 }
 

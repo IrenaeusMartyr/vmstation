@@ -3,6 +3,7 @@
 // queen, who lays the eggs. They breathe plasma, heal and regrow plasma on weeds, burn easily, and talk on the
 // hivemind (:a) through their hive nodes. They fight with claws (attack_alien and attack_larva below). The organs and
 // powers are in xeno_organs.ts, the hive's structures and the facehugger in xeno_structures.ts.
+import { stage } from "../events/stage";
 import { addFingerprint } from "../forensics";
 import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
@@ -1223,12 +1224,12 @@ class AlienInfestation extends GhostRole {
   protected override async spawnRole(): Promise<SpawnStatus> {
     const vents: VentPump[] = [];
     for (const tempVent of world.instancesOf(VentPump)) {
-      if (tempVent.destroyed || !isStationLevel(tempVent.z) || tempVent.welded) continue;
+      if (tempVent.destroyed || !(stage()?.has(tempVent) ?? isStationLevel(tempVent.z)) || tempVent.welded) continue;
       const tempVentParent = tempVent.parents[0];
       // No parent vent
       if (!tempVentParent) continue;
       // Stops aliens getting stuck in small networks, like security's and virology's
-      if (tempVentParent.otherAtmosmch.size > 20) vents.push(tempVent);
+      if (tempVentParent.otherAtmosmch.size > (stage()?.floors() ? 5 : 20)) vents.push(tempVent);
     }
     if (!vents.length) {
       messageAdmins("An event attempted to spawn an alien but no suitable vents were found. Shutting down.");

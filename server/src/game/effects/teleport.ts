@@ -2,6 +2,7 @@
 // Bluespace teleports are thrown off by bags of holding and spark at both ends; quantum ones spark in rainbow colours.
 // A no-teleport area or trait stops it, and the destination may intercept a channel (holy water blessings block cult
 // teleports). find_safe_turf() picks a random breathable, comfortable floor on the station.
+import { stage } from "../events/stage";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -133,6 +134,8 @@ function telePlaySpecials(teleatom: Movable, location: Atom | null, effect: Tele
 
 /** find_safe_turf(): a random floor with air most things can breathe, at a comfortable temperature and pressure */
 export function findSafeTurf(zlevel: number | null = null, zlevels: number[] | null = null, extendedSafetyChecks = false): Turf | null {
+  const floors = !zlevel && !zlevels ? stage()?.floors() : null;
+  if (floors) return floors.length ? pick(floors) : null;
   if (!zlevels) zlevels = zlevel ? [zlevel] : world.levelsWithTrait("station").map((l) => l.z);
   if (!zlevels.length) return null;
   const HARDCODED = new Set(["o2", "n2", "co2", "plasma"]);

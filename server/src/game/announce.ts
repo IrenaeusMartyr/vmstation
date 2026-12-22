@@ -1,4 +1,5 @@
 // Station announcements and the security level. priority_announce() and set_security_level() from the original
+import { stage } from "./events/stage";
 import { frontierGame, isFrontier } from "./frontier/mode";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
@@ -19,6 +20,8 @@ export enum AnnounceType {
  */
 export function priorityAnnounce(text: string, title = "", sound: string | null = "sound/ai/attention", type: AnnounceType | null = null, senderOverride = "") {
   if (!text) return;
+  const elsewhere = stage()?.announce;
+  if (elsewhere) return elsewhere(text, title, sound);
   let announcement = "";
   if (type === AnnounceType.Priority) {
     announcement += "<h1 class='alert'>Priority Announcement</h1>";

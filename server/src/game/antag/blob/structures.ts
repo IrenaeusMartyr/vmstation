@@ -1,5 +1,6 @@
 // Blob structures (modules/antagonists/blob/structures): the normal blob, shields and reflective shields, resource and
 // factory blobs, nodes and the core. Cores and nodes pulse the blob around them: claiming, healing and expanding it.
+import { onStage } from "../../events/stage";
 import { world } from "../../../engine/world";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
@@ -632,8 +633,8 @@ export class BlobCore extends BlobStructure {
       return;
     }
     super.initialize();
-    addStationLoving(this, false, true);
-    this.addTimer(() => this.generateAnnouncement(), 1800);
+    if (!this.overmind?.home?.floors()) addStationLoving(this, false, true);
+    this.addTimer(() => onStage(this.overmind?.home ?? null, () => this.generateAnnouncement()), 1800);
   }
   /** onTransitZ(): the overmind follows its core back onto the station. Like the original, this replaces the parent's */
   override onTransitZ(_oldZ: number, newZ: number) {

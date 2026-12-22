@@ -2,6 +2,7 @@
 // appendicitis, spontaneous brain trauma, fake virus, disease outbreak, high priority bounty, wormholes, the five
 // anomalies, clogged vents (normal, threatening, catastrophic, beer, plasma decontamination), grey tide and
 // random human-level intelligence. Plus SSminor_mapping's roundstart mice.
+import { here, playersHere, stage } from "./stage";
 import { stationName, commandName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -50,14 +51,14 @@ import { SpecialRole } from "../antag/roles";
 import { log, LogCategory } from "../../log";
 import { englishList, pick, pickNTake, prob, rand, shuffle } from "../util";
 
-const stationLevel = (t: Atom | null) => !!t && world.levelsWithTrait("station").some((l) => l.z === t.z);
+const stationLevel = (t: Atom | null) => !!t && (stage()?.has(t) ?? world.levelsWithTrait("station").some((l) => l.z === t.z));
 
 // ---- camera failure ----
 class CameraFailure extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/camera_failure";
   override start() {
     let iterations = 1;
-    const cameras = [...world.instancesOf(Camera)];
+    const cameras = here(world.instancesOf(Camera));
     while (prob(Math.floor(100 / iterations))) {
       const C = pickNTake(cameras);
       if (!C) break;
@@ -75,13 +76,13 @@ class ProcessorOverload extends RoundEvent {
   override announce(fake: boolean) {
     const alert = pick(["Exospheric bubble inbound. Processor overload is likely. Please contact you*%xp25)`6cq-BZZT", "Exospheric bubble inbound. Processor overload is likel*1eta;c5;'1v¬-BZZZT", "Exospheric bubble inbound. Processor ov#MCi46:5.;@63-BZZZZT", "Exospheric bubble inbo'Fz\\k55_@-BZZZZZT", "Exospheri:%£ QCbyj^j</.3-BZZZZZZT", "!!hy%;f3l7e,<$^-BZZZZZZZT"]);
     // AIs are always aware of processor overload
-    for (const A of world.mobs) if (A.isType("/mob/living/silicon/ai")) A.toChat(`<br><span class='warning'><b>${e(alert)}</b></span><br>`);
+    for (const A of here(world.mobs)) if (A.isType("/mob/living/silicon/ai")) A.toChat(`<br><span class='warning'><b>${e(alert)}</b></span><br>`);
     // Announce most of the time, but leave a little gap so people don't know whether it's, say, a tesla zapping
     // tcomms, or some selective modification of the tcomms bus
     if (prob(80) || fake) priorityAnnounce(alert, "", "sound/ai/attention");
   }
   override start() {
-    for (const P of [...world.instancesOf(Processor)]) {
+    for (const P of here(world.instancesOf(Processor))) {
       if (prob(10)) {
         this.announceToGhosts(P);
         // Damage the surrounding area to indicate that it popped
@@ -143,7 +144,7 @@ registerEvent({ id: "mice_migration", name: "Mice Migration", path: "/datum/roun
 
 // ---- illnesses ----
 /** Living humans with a client, shuffled */
-const livingCrew = () => shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && !!m.client && m.stat !== Stat.Dead));
+const livingCrew = () => shuffle(here(world.mobs).filter((m): m is Human => m instanceof Human && !!m.client && m.stat !== Stat.Dead));
 
 class SpontaneousAppendicitis extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/spontaneous_appendicitis";
@@ -219,7 +220,7 @@ class FakeVirus extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/fake_virus";
   override start() {
     const victims: Human[] = [];
-    for (const p of shuffle([...world.players])) {
+    for (const p of shuffle(playersHere(world.players))) {
       const H = p.mob;
       if (!(H instanceof Human) || !H.client || H.stat === Stat.Dead || H.inCritical()) continue;
       victims.push(H);
@@ -367,7 +368,12 @@ class Wormholes extends RoundEvent {
     this.endWhen = rand(40, 80);
   }
   override start() {
-    for (const l of world.levelsWithTrait("station")) for (const T of l.turfs) if (T?.isType("/turf/open/floor")) this.pickTurfs.push(T);
+    const floors = stage()?.floors();
+    // A ship has a fraction of the station's floor
+    if (floors) {
+      this.pickTurfs = floors;
+      this.numberOfWormholes = Math.min(this.numberOfWormholes, Math.ceil(floors.length / 25));
+    } else for (const l of world.levelsWithTrait("station")) for (const T of l.turfs) if (T?.isType("/turf/open/floor")) this.pickTurfs.push(T);
     if (!this.pickTurfs.length) return;
     for (let i = 1; i <= this.numberOfWormholes; i++) this.wormholes.push(world.spawn<Wormhole>("/obj/effect/portal/wormhole", pick(this.pickTurfs)));
   }
@@ -396,6 +402,8 @@ class AnomalyEvent extends RoundEvent {
   anomalyPath = "/obj/effect/anomaly/flux";
   /** findEventArea(): a station area that won't mind exploding */
   private findEventArea(): Area | null {
+    const aboard = stage()?.areas();
+    if (aboard) return aboard.length ? pick(aboard) : null;
     const stationAreas = theStationAreas();
     const allowed = [...world.areas.values()].filter((A) => stationAreas.has(A.type) && (!SAFE_AREA_TYPES.some((t) => A.isType(t)) || UNSAFE_AREA_SUBTYPES.some((t) => A.isType(t))));
     return allowed.length ? pick(allowed) : null;
@@ -541,6 +549,9 @@ class GreyTide extends RoundEvent {
       const pickedArea = pickNTake(this.potentialAreas);
       if (!pickedArea) continue;
       for (const A of world.areas.values()) if (A.isType(pickedArea)) this.areasToOpen.push(A);
+      // A ship's rooms aren't called that
+      const aboard = stage()?.areas();
+      if (aboard?.length) this.areasToOpen = [...new Set([...this.areasToOpen.filter((A) => aboard.includes(A)), pick(aboard)])];
     }
   }
   override announce() {

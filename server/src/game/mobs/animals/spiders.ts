@@ -2,6 +2,7 @@
 // bites, webs that snag anyone who isn't a spider, nurses that cocoon and feed on the fallen and lay eggs, the
 // spiderlings those hatch into, and the broodmother who commands them all. Ghosts can take over what a player's eggs
 // grow into.
+import { stage } from "../../events/stage";
 import type { ArmorType } from "../../../engine/obj";
 import { stationName } from "../../station_name";
 import { world } from "../../../engine/world";
@@ -665,9 +666,9 @@ class SpiderInfestation extends RoundEvent {
   override start() {
     const vents: VentPump[] = [];
     for (const tempVent of world.instancesOf(VentPump)) {
-      if (tempVent.destroyed || !isStationLevel(tempVent.z) || tempVent.welded) continue;
+      if (tempVent.destroyed || !(stage()?.has(tempVent) ?? isStationLevel(tempVent.z)) || tempVent.welded) continue;
       const tempVentParent = tempVent.parents[0];
-      if (tempVentParent && tempVentParent.otherAtmosmch.size > 20) vents.push(tempVent);
+      if (tempVentParent && tempVentParent.otherAtmosmch.size > (stage()?.floors() ? 5 : 20)) vents.push(tempVent);
     }
     while (this.spawncount >= 1 && vents.length) {
       const vent = pickNTake(vents)!;

@@ -439,6 +439,19 @@ def chit():
     return c
 
 
+def notebook():
+    """Black, pocket sized, an elastic round it and a pencil down the side"""
+    c = C()
+    black = H("#23232b")
+    c.poly([(9, 7), (22, 6), (24, 24), (11, 26)], black), c.line(9, 7, 22, 6, lighten(black, 0.35)), c.line(9, 7, 11, 26, lighten(black, 0.2))
+    c.line(23, 8, 25, 23, H("#e9e2cc")), c.line(12, 26, 24, 24.5, H("#cfc6a8"))
+    c.line(19, 6, 21, 25, RED), c.line(20, 6, 22, 25, darken(RED, 0.4))
+    c.line(6, 10, 8, 24, AMBER), c.line(7, 10, 9, 24, darken(AMBER, 0.35)), c.p(6, 9, H("#e9c9a0")), c.p(6, 8, INK), c.p(8, 25, H("#e08a8a"))
+    c.rect(12, 11, 16, 13, H("#e9e2cc")), c.line(12, 12, 15, 12, H("#8a8470"))
+    c.outline(INK)
+    return c
+
+
 def jar(kind):
     """A sample as it comes back: a stoppered jar, but for what is too big or too old for one"""
     c = C()
@@ -551,7 +564,7 @@ def main():
             ("fuel_rod", 1, [rod(False)], None, 0), ("fuel_rod_spent", 1, [rod(True)], None, 0), ("coolant_drum", 1, [drum()], None, 0),
             *((f"sample_{k}", 1, [jar(k)], None, 0) for k in ("life", "mineral", "relic", "air")), ("sample_case", 1, [case()], None, 0), ("survey_slate", 1, [slate()], None, 0),
             ("wound_moss", 1, [moss()], None, 0), ("stilling_horn", 1, [stiller()], None, 0),
-            ("machine_crate", 1, [machine_crate()], None, 0), ("chit", 1, [chit()], None, 0),
+            ("machine_crate", 1, [machine_crate()], None, 0), ("chit", 1, [chit()], None, 0), ("notebook", 1, [notebook()], None, 0),
         ]),
     ]
     path = os.path.join(ICONS, "_index.json")

@@ -3,6 +3,7 @@
 // opaque, then fully grown and entangling whoever stands in it) and tries to spread to a random neighbouring tile.
 // Vines pick up random mutations as they spread, each with its own effect. Burn them, cut them, spray them with
 // plant-b-gone. When the last vine of a cluster dies it leaves a pack of kudzu seeds carrying its mutations.
+import { stage } from "./stage";
 import { world } from "../../engine/world";
 import { SSobj } from "../../controllers/subsystems";
 import { escapeHtml as e } from "../../engine/atom";
@@ -505,8 +506,9 @@ class SpacevineEvent extends RoundEvent {
   override start() {
     // All the empty floor turfs in the hallway areas
     const turfs: Turf[] = [];
-    for (const A of world.areas.values()) {
-      if (!A.isType("/area/hallway")) continue;
+    const aboard = stage()?.areas();
+    for (const A of aboard ?? world.areas.values()) {
+      if (!aboard && !A.isType("/area/hallway")) continue;
       for (const F of A.turfs) if (!F.density && !(F instanceof Space) && !F.contents.some((c) => c.density)) turfs.push(F);
     }
     // Pick a turf to spawn at if we can

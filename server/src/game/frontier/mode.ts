@@ -20,5 +20,10 @@ export const frontierGame = {
   /** Whether a player hears the old station's announcements, and how many living people are there for its events */
   hearsStation: (_p: Player): boolean => true,
   onStation: (): Player[] => [],
+  /** Where the station's own events are, and where an admin wants one (aboard.ts) */
+  station: null as import("../events/stage").Stage | null,
+  pickStage: async (_p: Player): Promise<import("../events/stage").Stage | null> => null,
+  /** Whose crew somebody is of, if they came by ship */
+  crewOf: (_m: import("../mind").Mind | null): string | null => null,
   statLines: (_p: Player | null): [string, string][] => [],
 };

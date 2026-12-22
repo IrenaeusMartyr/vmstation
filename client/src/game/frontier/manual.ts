@@ -142,6 +142,8 @@ const PAGES: [string, Page][] = [
   ["Trades", () => [
     "Whatever you signed on as, you were something before. The muster board asks what.",
     [
+      ["Trouble aboard", "Every ten minutes or so something goes wrong in a crewed ship, and the ship says so if she knows. Bad vents want a mop and vines want a blade. An anomaly wants an analyser and a signaller. If something is moving that isn't crew, tell everybody and stay in twos."],
+      ["Whose side are you on?", "In a crew of four or more, one of them may be somebody else's. They copy ships' logs into a black notebook for another crew. The console has wet ink on it for ten minutes afterwards, and the ship notices after three. Look in bags."],
       ["The mind and the units", "Two posts aren't people. The mind is the ship's AI: it sees by the cameras aboard, and opens doors and works machines on any of your ships, but it can't leave them. The units are cyborgs. Take one ashore and the mind can see what is round it."],
       ["The sea bag", "You come aboard with that job's clothes and tools in a bag, and whatever it knows or has wrong with it. A clown is still a clown at the helm."],
       ["Chits", "Good for one machine each. Use one in your hand aboard ship and it comes down on the cargo pad in a crate."],

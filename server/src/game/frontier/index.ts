@@ -2,7 +2,7 @@
 // what keeps time is wound up here. In a station round these files define their types and do nothing else.
 import { sectors, overmapHooks } from "../overmap/overmap";
 import { tickSkies } from "../overmap/planet_life";
-import { FACTIONS, FACTION_IDS, factionOfMob, resetStandings, standings } from "./factions";
+import { FACTIONS, FACTION_IDS, factionOfMind, factionOfMob, resetStandings, standings } from "./factions";
 import { chart, clearCharts, isCharted } from "./charts";
 import { deliverHooks } from "./consoles";
 import { clearLogs, discoveryHooks, logbook, tickScanners } from "./discoveries";
@@ -43,6 +43,8 @@ import "./mess";
 import { clearTrig, tickTrig } from "./trig";
 import { startNeighbours } from "./neighbours";
 import { chooseRound, hearsStation, onStation } from "./trouble";
+import { STATION, clearAboard, pickStage, tickAboard } from "./aboard";
+import { clearTurncoats, tickTurncoats } from "./turncoats";
 import { clearCamps, tickCamps } from "./camps";
 import { clearScience, tickLab } from "./lab";
 import { knows } from "./knowledge";
@@ -54,7 +56,7 @@ import "./candlewick";
 
 if (isFrontier()) {
   setLoginMusic("sound/vm/space/theme_lantern.ogg");
-  Object.assign(frontierGame, { musterPacket, musterAction, assignPosts, chooseRound, hearsStation, onStation, statLines: frontierStatLines });
+  Object.assign(frontierGame, { musterPacket, musterAction, assignPosts, chooseRound, hearsStation, onStation, station: STATION, pickStage, crewOf: factionOfMind, statLines: frontierStatLines });
   overmapHooks.setup = () => {
     resetStandings();
     clearCharts();
@@ -68,6 +70,8 @@ if (isFrontier()) {
     clearOrders();
     clearSigns();
     clearCamps();
+    clearAboard();
+    clearTurncoats();
     clearAilments();
     clearTrig();
     clearWireless();
@@ -125,6 +129,8 @@ if (isFrontier()) {
     tickLab();
     tickTowns();
     tickCamps();
+    tickAboard();
+    tickTurncoats();
     tickAilments();
     tickTrig();
     tickTongues();

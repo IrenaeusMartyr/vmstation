@@ -368,6 +368,7 @@ export function hitShip(st: ShipState, kind: ShotKind, from: Shooter | null) {
 
 function cripple(st: ShipState, from: Shooter | null) {
   st.crippled = true;
+  world.events.emit("shipCrippled", st.faction);
   raiseShields(st, false);
   for (const M of aboard(st)) M.client?.playSoundLocal({ file: "sound/vm/space/hull_groan", volume: 80 });
   tellShip(st, "<b style='color:#ff6060;font-size:120%'>The frame has gone. Guns out, reactor at half. Brace her with metal at the engineering station.</b>");

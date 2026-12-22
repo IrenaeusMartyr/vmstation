@@ -1,6 +1,7 @@
 // The antagonist events from modules/events: abductors, blob, lone operative (admin only), the fake nuclear
 // explosion (badmin only), the departmental uprising (admin only, wizard event) and the portal storms. The ghost
 // role events poll ghosts and drop the volunteers in.
+import { stage } from "./stage";
 import { globalProc } from "../../engine/datum";
 import { stationName } from "../station_name";
 import { world } from "../../engine/world";
@@ -168,6 +169,8 @@ registerEvent({ id: "wiz_deprevolt", name: "Departmental Uprising", path: "/datu
 // ---- portal storms ----
 /** get_random_station_turf(): a random floor tile in a station area */
 function randomStationTurf(): Turf | null {
+  const floors = stage()?.floors();
+  if (floors) return floors.length ? pick(floors) : null;
   const lvl = world.level(world.stationZ);
   if (!lvl) return null;
   for (let i = 0; i < 200; i++) {

@@ -1,5 +1,6 @@
 // Jobs and outfits. The job list, slots, access and outfits come from the original /datum/job and
 // /datum/outfit vars in the typetree. The "who gets what job" logic is ported from SSjob
+import { stage } from "./events/stage";
 import { getPolicy } from "./policy";
 import type { Trait } from "../engine/traits";
 import { settings } from "../config";
@@ -594,6 +595,8 @@ export function validateRequiredJobs(requiredJobs: readonly Readonly<Record<stri
 /** A spot for someone arriving mid-round outside the job system: the arrivals shuttle's seats or floor, the latejoin
  * landmarks, then any start landmark */
 export function latejoinSpawnPoint(): Turf | null {
+  const floors = stage()?.floors();
+  if (floors?.length) return pick(floors);
   const clear = (t: Turf | null) => !!t && !t.isBlocked();
   // Wherever the shuttle is right now, docked or out in hyperspace
   const arrivals = [...world.areas.values()].filter((a) => a.type.startsWith("/area/shuttle/arrival") && a.turfs.length);
@@ -693,6 +696,9 @@ export function sendToLateJoin(M: Mob, buckle = true): void {
 const landmarkCache = new Map<string, import("../engine/atom").Atom[]>();
 /** All landmarks of a type on the map. Cached because walking 140k atoms every latejoin is a bit much */
 export function landmarks(type: string) {
+  // An event aboard ship has any clear floor for a landmark
+  const floors = stage()?.floors();
+  if (floors) return shuffle([...floors]).slice(0, 24).map((T) => ({ loc: T, destroyed: false, getTurf: () => T }) as unknown as Atom);
   let list = landmarkCache.get(type);
   if (!list) {
     list = [];

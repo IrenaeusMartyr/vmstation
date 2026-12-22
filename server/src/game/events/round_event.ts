@@ -1,6 +1,7 @@
 // The round event lifecycle (modules/events/_event.dm). A control decides when an event may happen; each time it
 // runs it makes a new event, which SSevents processes every two seconds: it starts, announces, ticks and ends when
 // its counters say so, then cleans itself up.
+import { onStage, onStageAsync, playersHere, resume, stage } from "./stage";
 import { frontierGame, isFrontier } from "../frontier/mode";
 import { Datum } from "../../engine/datum";
 import { world } from "../../engine/world";
@@ -21,7 +22,7 @@ import { shuffle } from "../util";
 export function getActivePlayerCount(aliveCheck = false, afkCheck = false, humanCheck = false): number {
   let n = 0;
   // Out on the frontier the events are the old station's, and go by who is there
-  for (const p of isFrontier() ? frontierGame.onStation() : world.players) {
+  for (const p of stage() ? playersHere(world.players) : isFrontier() ? frontierGame.onStation() : world.players) {
     const M = p.mob;
     if (!M || p.inLobby) continue;
     if (aliveCheck && M.stat !== Stat.Conscious) continue;
@@ -57,6 +58,8 @@ export class RoundEvent extends Datum {
   activeFor = 0;
   /** Alive, non-AFK human players when the event started */
   currentPlayers = 0;
+  /** Where it is happening (stage.ts) */
+  stage = stage();
   /** Can be faked by the false alarm event */
   fakeable = true;
 
@@ -95,18 +98,18 @@ export class RoundEvent extends Datum {
   /** process(): one event tick */
   process() {
     if (!this.processing) return;
-    const stage = (fn: () => void) => {
+    const step = (fn: () => void) => {
       this.processing = false;
       try {
-        fn();
+        onStage(this.stage, fn);
       } finally {
         this.processing = true;
       }
     };
-    if (this.activeFor === this.startWhen) stage(() => this.start());
-    if (this.activeFor === this.announceWhen) stage(() => this.announce(false));
-    if (this.startWhen < this.activeFor && this.activeFor < this.endWhen) stage(() => this.tick());
-    if (this.activeFor === this.endWhen) stage(() => this.end());
+    if (this.activeFor === this.startWhen) step(() => this.start());
+    if (this.activeFor === this.announceWhen) step(() => this.announce(false));
+    if (this.startWhen < this.activeFor && this.activeFor < this.endWhen) step(() => this.tick());
+    if (this.activeFor === this.endWhen) step(() => this.end());
     // Everything is done, let's clean up
     if (this.activeFor >= this.endWhen && this.activeFor >= this.announceWhen && this.activeFor >= this.startWhen) {
       this.processing = false;
@@ -157,7 +160,7 @@ export abstract class GhostRole extends RoundEvent {
   /** try_spawning(): the event does not run on until the spawning has been attempted */
   async trySpawning(retry = 0) {
     this.processing = false;
-    this.status = await this.spawnRole();
+    this.status = await onStageAsync(this.stage, () => this.spawnRole());
     if (this.status === SpawnStatus.WaitingForSomething) {
       if (retry >= MAX_SPAWN_ATTEMPT) {
         messageAdmins(`${this.roleName} event has exceeded maximum spawn attempts. Aborting and refunding.`);
@@ -186,8 +189,9 @@ export abstract class GhostRole extends RoundEvent {
   protected abstract spawnRole(): Promise<SpawnStatus>;
 
   /** get_candidates(): the priority candidates first, then the ghosts who volunteered, shuffled */
-  protected async getCandidates(jobban: string | null, beSpecial: string | null): Promise<Player[]> {
+  async getCandidates(jobban: string | null, beSpecial: string | null): Promise<Player[]> {
     const regular = this.priorityCandidates.length < this.minimumRequired ? await pollGhostCandidates(`Do you wish to be considered for the special role of '${this.roleName}'?`, jobban, { beSpecialFlag: beSpecial }) : [];
+    resume(this.stage);
     return [...this.priorityCandidates, ...shuffle(regular)];
   }
 }

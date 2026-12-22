@@ -1,6 +1,7 @@
 // Ion storms (code/modules/events/ion_storm.dm): a burst of ions scrambles the AIs' laws, adding a randomly written
 // law and sometimes replacing, removing or shuffling others, and can emag bots. generate_ion_law() writes the law
 // from the word lists in strings/ion_laws.json; the AI's toy model and damaged core boards use it too.
+import { here } from "./stage";
 import { world } from "../../engine/world";
 import { Stat } from "../../engine/mob";
 import { priorityAnnounce, messageAdmins } from "../announce";
@@ -48,7 +49,7 @@ export function ionStorm(opts: IonStormOptions = {}) {
     priorityAnnounce("Ion storm detected near the station. Please check all AI-controlled equipment for errors.", "Anomaly Alert", "sound/ai/ionstorm");
   }
   // start(): the AIs' laws
-  for (const M of world.mobs) {
+  for (const M of here(world.mobs)) {
     if (!(M instanceof AI) || M.stat === Stat.Dead || M.seeInDark === 0) continue;
     if (prob(o.replaceLawsetChance)) M.laws.pickWeightedLawset();
     if (prob(o.removeRandomLawChance)) M.removeLaw(rand(1, M.laws.getLawAmount([LAW_INHERENT, LAW_SUPPLIED])), false);
@@ -62,7 +63,7 @@ export function ionStorm(opts: IonStormOptions = {}) {
     M.postLawchange();
   }
   if (o.botEmagChance) {
-    for (const bot of world.mobs) {
+    for (const bot of here(world.mobs)) {
       if (!bot.isType("/mob/living/simple_animal/bot") || bot.stat === Stat.Dead) continue;
       if (prob(o.botEmagChance)) (bot as unknown as { emagAct(u: null): unknown }).emagAct(null);
     }

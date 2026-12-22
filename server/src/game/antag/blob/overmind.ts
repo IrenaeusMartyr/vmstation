@@ -1,6 +1,7 @@
 // The blob overmind (modules/antagonists/blob/overmind.dm, powers.dm, blob.dm, _onclick/overmind.dm and
 // _onclick/hud/blob_overmind.dm): a floating camera that places a core, then expands, attacks and builds from it.
 // Reaching critical mass (blobwincount legit blobs) ends the round.
+import { onStage, stage, type Stage } from "../../events/stage";
 import { PASSBLOB } from "../../../engine/movable";
 import type { HudPacket } from "@vmstation/shared";
 import { world } from "../../../engine/world";
@@ -34,6 +35,8 @@ import type { BlobResource } from "./structures";
 import { mindOf } from "../../mind";
 import { cannotSendIC } from "../../speech";
 
+/** What becomes of a ship that has been eaten (frontier/aboard.ts) */
+export const blobHooks = { consumed: (_by: Overmind, _home: Stage): void => {} };
 /** CLICK_CD_MELEE and CLICK_CD_RAPID, in deciseconds */
 const CLICK_CD_MELEE = 8;
 const CLICK_CD_RAPID = 2;
@@ -67,6 +70,8 @@ export class Overmind extends Mob {
   /** The biggest it got before dying */
   maxCount = 0;
   blobwincount = 400;
+  /** Where it was let loose, on the frontier: one ship, or the old station (events/stage.ts) */
+  home = stage();
   victoryInProgress = false;
   rerolling = false;
   override faction = [ROLE_BLOB];
@@ -82,6 +87,9 @@ export class Overmind extends Mob {
     this.sight = 16 | 4 | 8;
     this.passFlags |= PASSBLOB;
     this.layer = 5;
+    // A ship is a good deal smaller than the station
+    const floors = this.home?.floors();
+    if (floors) this.blobwincount = Math.min(this.blobwincount, Math.ceil(floors.length * 0.5));
     world.mobs.add(this);
     this.validateLocation();
     this.blobPoints = this.startingPoints;
@@ -136,7 +144,7 @@ export class Overmind extends Mob {
     if (!T) return false;
     const A = T.area as { blobAllowed?: boolean } | undefined;
     if (A?.blobAllowed === false) return false;
-    if (!world.levelsWithTrait("station").some((l) => l.z === T.z)) return false;
+    if (!(this.home?.has(T) ?? world.levelsWithTrait("station").some((l) => l.z === T.z))) return false;
     return !T.isType("/turf/open/space");
   }
 
@@ -152,8 +160,8 @@ export class Overmind extends Mob {
       } else this.qdel();
     } else if (!this.victoryInProgress && this.blobsLegit.size >= this.blobwincount) {
       this.victoryInProgress = true;
-      priorityAnnounce("Biohazard has reached critical mass. Station loss is imminent.", "Biohazard Alert");
-      setSecurityLevel("delta");
+      onStage(this.home, () => priorityAnnounce("Biohazard has reached critical mass. Station loss is imminent.", "Biohazard Alert"));
+      if (!this.home?.floors()) setSecurityLevel("delta");
       this.maxBlobPoints = Infinity;
       this.blobPoints = Infinity;
       this.addTimer(() => void this.victory(), 450);
@@ -166,13 +174,15 @@ export class Overmind extends Mob {
 
   /** victory(): the alarm, then everyone on the station who isn't blob dies into spores, and the station is blob */
   async victory() {
-    soundToPlayingPlayers("sound/machines/alarm.ogg");
+    const home = this.home?.floors() ? this.home : null;
+    if (home) onStage(home, () => priorityAnnounce("Containment has failed.", "Biohazard Alert", "sound/machines/alarm"));
+    else soundToPlayingPlayers("sound/machines/alarm.ogg");
     await new Promise<void>((resolve) => this.addTimer(resolve, 100));
     const stationZ = new Set(world.levelsWithTrait("station").map((l) => l.z));
     for (const L of [...world.mobs]) {
       if (!(L instanceof Living) || L.destroyed) continue;
       const T = L.getTurf();
-      if (!T || !stationZ.has(T.z)) continue;
+      if (!T || !(home ? home.has(T) : stationZ.has(T.z))) continue;
       if (L.passFlags & PASSBLOB) continue;
       const A = T.area as { blobAllowed?: boolean } | undefined;
       if (A?.blobAllowed === false) continue;
@@ -182,6 +192,10 @@ export class Overmind extends Mob {
         world.spawn("/mob/living/simple_animal/hostile/blob/blobspore", T);
       } else L.fullyHeal();
     }
+    const B = blobAntagOf(this);
+    if (B) for (const o of B.objectives) if (o instanceof BlobTakeoverObjective) o.completed = true;
+    // On the frontier a ship can be lost and the round go on
+    if (home) return blobHooks.consumed(this, home);
     // Every station area the blob may claim becomes blob
     const seen = new Set<unknown>();
     for (const z of stationZ) {
@@ -201,8 +215,6 @@ export class Overmind extends Mob {
         A.updateIcon();
       }
     }
-    const B = blobAntagOf(this);
-    if (B) for (const o of B.objectives) if (o instanceof BlobTakeoverObjective) o.completed = true;
     world.broadcast(`<B>${e(this.realName)} consumed the station in an unstoppable tide!</B>`);
     if (SSticker.phase === "playing") SSticker.endRound(`${this.realName} consumed the station in an unstoppable tide!`);
   }

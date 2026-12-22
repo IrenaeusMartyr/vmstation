@@ -1,5 +1,6 @@
 // SSevents and the random events of modules/events. Each event control's weight, earliest start, minimum players,
 // maximum occurrences, holiday and alert settings come from its /datum/round_event_control type.
+import { here, onStage, playersHere, stage, type Stage } from "./stage";
 import { frontierGame, isFrontier } from "../frontier/mode";
 import { debrisLocs } from "../gamemodes/meteors";
 import { spawnRod } from "../effects/immovable_rod";
@@ -126,12 +127,12 @@ class CommunicationsBlackout extends RoundEvent {
   override announce(fake: boolean) {
     const alert = pick(["Ionospheric anomalies detected. Temporary telecommunication failure imminent. Please contact you*%fj00)`5vc-BZZT", "Ionospheric anomalies detected. Temporary telecommunication failu*3mga;b4;'1v¬-BZZZT", "Ionospheric anomalies detected. Temporary telec#MCi46:5.;@63-BZZZZT", "Ionospheric anomalies dete'fZ\\kg5_0-BZZZZZT", "Ionospheri:%£ MCayj^j<.3-BZZZZZZT", "#4nd%;f4y6,>£%-BZZZZZZZT"]);
     // AIs are always aware of communication blackouts
-    for (const A of world.mobs) if (A.isType("/mob/living/silicon/ai")) A.toChat(`<br><span class='warning'><b>${escapeHtml(alert)}</b></span><br>`);
+    for (const A of here(world.mobs)) if (A.isType("/mob/living/silicon/ai")) A.toChat(`<br><span class='warning'><b>${escapeHtml(alert)}</b></span><br>`);
     // Most of the time there's no announcement, so AIs can fake blackouts
     if (prob(30) || fake) priorityAnnounce(alert, "", "sound/ai/attention");
   }
   override start() {
-    for (const T of world.instancesOf(Telecomms)) T.empAct(1);
+    for (const T of here(world.instancesOf(Telecomms))) T.empAct(1);
   }
 }
 
@@ -150,7 +151,7 @@ class ElectricalStorm extends RoundEvent {
       if (T) epicentreList.push(T);
     }
     for (const centre of epicentreList) {
-      for (const A of world.instancesOf(Apc)) {
+      for (const A of here(world.instancesOf(Apc))) {
         const T = A.getTurf();
         if (T && T.z === centre.z && Math.max(Math.abs(T.x - centre.x), Math.abs(T.y - centre.y)) <= this.lightsoutRange) A.overloadLighting();
       }
@@ -191,7 +192,7 @@ class BrandIntelligence extends RoundEvent {
     priorityAnnounce(`Rampant brand intelligence has been detected aboard ${stationName()}. Please stand by. The origin is believed to be ${/^[aeiou]/i.test(source) ? "an" : "a"} ${source}.`, "Machine Learning Alert", "sound/ai/attention");
   }
   override start() {
-    this.vendingMachines = [...world.instancesOf(Vending)].filter((V) => isStationLevel(V.z));
+    this.vendingMachines = stage() ? here(world.instancesOf(Vending)) : [...world.instancesOf(Vending)].filter((V) => isStationLevel(V.z));
     if (!this.vendingMachines.length) {
       this.kill();
       return;
@@ -275,7 +276,7 @@ class HeartAttack extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/heart_attack";
   override start() {
     const contestants = new Map<Human, number>();
-    for (const p of shuffle([...world.players])) {
+    for (const p of shuffle(playersHere(world.players))) {
       const H = p.mob;
       if (!(H instanceof Human) || !H.client || H.stat === Stat.Dead) continue;
       if (H.inCritical() || !canHeartattack(H) || hasStatus(H, "exercised") || diseasesOf(H).some((D) => D.path === "/datum/disease/heart_failure") || undergoingCardiacArrest(H)) continue;
@@ -319,7 +320,7 @@ class ImmovableRodEvent extends RoundEvent {
 class MassHallucination extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/mass_hallucination";
   override start() {
-    const targets = [...world.mobs].filter((C): C is Carbon => C instanceof Carbon && C.stat !== Stat.Dead);
+    const targets = here(world.mobs).filter((C): C is Carbon => C instanceof Carbon && C.stat !== Stat.Dead);
     switch (rand(1, 4)) {
       case 1: {
         // The same sound for everyone
@@ -626,6 +627,8 @@ class EventSubsystem extends Subsystem {
     const e = EVENTS.find((x) => x.id === id);
     if (!e) return false;
     await e.adminSetup?.(admin);
+    const where = isFrontier() ? await frontierGame.pickStage(admin) : null;
+    if (isFrontier() && !where) return false;
     await this.runEvent(e, false, async (E) => {
       if (E.announceWhen <= 0) return;
       E.processing = false;
@@ -636,23 +639,25 @@ class EventSubsystem extends Subsystem {
       }
       if (prompt === "No") E.announceWhen = -1;
       E.processing = true;
-    });
+    }, where);
     return true;
   }
 
   /** runEvent(): the control's event made and set going; `hold` runs before its first tick */
-  private async runEvent(e: EventControl, random: boolean, hold?: (E: RoundEvent) => Promise<void>): Promise<void> {
+  private async runEvent(e: EventControl, random: boolean, hold?: (E: RoundEvent) => Promise<void>, at: Stage | null = null): Promise<void> {
     this.counts.set(e.id, (this.counts.get(e.id) ?? 0) + 1);
     if (random) log(LogCategory.Game, `Random Event triggering: ${e.name} (${e.path})`);
     const alert = alertsObservers(e);
     if (alert) deadchatBroadcast(` has just been${random ? " randomly" : ""} triggered!`, `<b>${escapeHtml(e.name)}</b>`);
     let E: RoundEvent;
+    // The frontier's events are somewhere in particular: the old station's, unless it is said otherwise
+    const where: Stage | null = at ?? stage() ?? (isFrontier() ? frontierGame.station : null);
     try {
-      E = new e.event();
-      E.currentPlayers = getActivePlayerCount(true, true, true);
+      E = onStage(where, () => new e.event());
+      E.currentPlayers = onStage(where, () => getActivePlayerCount(true, true, true));
       E.control = { name: e.name, alertObservers: alert, refund: () => this.counts.set(e.id, Math.max(0, (this.counts.get(e.id) ?? 0) - 1)) };
       SSblackbox.recordFeedback(FeedbackType.Tally, "event_ran", 1, E.typePath());
-      E.run();
+      onStage(where, () => E.run());
     } catch (err) {
       console.warn(`event ${e.id} failed`, err);
       return;
