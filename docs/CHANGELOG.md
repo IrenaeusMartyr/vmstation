@@ -30,6 +30,7 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** The nine worlds each hold one word of a question. Read six and you can go and answer it, once a round, for everybody
 - **rscadd** Flagships' reactors want tending. They burn fuel rods, need coolant, and give more when somebody has tuned them. Use an empty hand on one. If it goes out, there are cells, and a crank
 - **rscadd** The Syndicate's cutter Long Division is drawn again: a firm of accountants down one side, and something else down the other
+- **rscadd** The Empire's cutter Sees-Far-Horizons is drawn again as a drake with her sails spread. Carry what you hunt in by the game door: there is a stage to butcher it on, tubs for the hide, a long fire for the meat and a wall for the trophy
 - **rscadd** Science: fill a sample case from the worlds, work out what the samples are made of at the assay bench, and spend what you learn on papers that change your crew for the round. The first to file one gets the credit
 - **rscadd** Things go wrong aboard: leaks, shorts, seized bearings, nests in the ducting. The engineering station says where and which tool, and they get worse if nobody comes
 - **rscadd** Works to build beside a marker you hold: a signal mast, an auger and a landing beacon. Whoever takes the flag can take them, or break them
