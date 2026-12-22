@@ -831,6 +831,9 @@ function ninthNoon(): MapJson {
   );
   for (const list of D.g.objs.values()) for (const a of list) if (!before.has(a) && a.type.startsWith("/obj/machinery/atmospherics/pipe/")) a.type += "/layer1";
 
+  // The Small Noon's keep, the star-reader's bench, and the ship's voice
+  D.put(21, 30, o(FR.COOLANT_TANK, { name: "the Cold Sister", desc: "The coolant tank. The forge says the Small Noon would burn the ship down for the asking, and that this is who tells it no." })).put(20, 30, at(FR.COOLANT_DRUM, -4, 0), at(FR.COOLANT_DRUM, 6, -4)).put(25, 30, FR.ROD_RACK);
+  D.put(10, 8, o(FR.ASSAY_BENCH, { name: "star-reader's bench", desc: "Lenses in bronze, and a dish for whatever is to be asked. It answers questions, if they are the right ones." })).put(18, 4, FR.SIGNAL_RACK);
   return D.toMap();
 }
 SHIP_TEMPLATES[ID] = ninthNoon;

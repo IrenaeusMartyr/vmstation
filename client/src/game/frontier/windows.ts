@@ -212,6 +212,8 @@ registerWindow("ship_tactical", (c) => {
 
 // ---- engineering ----
 interface EngineeringData {
+  plant: PlantData | null;
+  faults: { name: string; where: string; wants: string; worse: boolean }[];
   ship: ShipLine;
   output: number;
   full: number;
@@ -226,12 +228,48 @@ interface EngineeringData {
   machines: { name: string; where: string; state: number; broken: boolean }[];
 }
 const SYSTEM_NAMES: Record<string, string> = { engines: "Engines", shields: "Shields", guns: "Guns", sensors: "Sensors" };
+/** The reactor, as the station sees it: enough to run it by, but not to tend it */
+interface PlantData {
+  rods: (number | null)[];
+  throttle: string;
+  lit: boolean;
+  heat: number;
+  coolant: number;
+  cells: number;
+  interlock: boolean;
+  tune: number;
+  inTune: boolean;
+  boost: number;
+  boostCost: number;
+  minutes: number;
+  idle: boolean;
+  wont: string | null;
+}
+const STOPS: [string, string, string][] = [["banked", "Banked", "Two fifths of her power, and the rods hardly burn"], ["easy", "Easy", "Four fifths of her power for three fifths of the rods"], ["full", "Full", "What she was built to give"], ["over", "Wide open", "A third more, twice the heat and near twice the rods"]];
+const heatColour = (n: number) => (n >= 80 ? "var(--fr-bad)" : n >= 65 ? "#e8c04a" : "#58c8f2");
+const rodCells = (rods: (number | null)[]) => h("span", { class: "fr-rods" }, ...rods.map((r) => h("i", { class: r === null ? "none" : r <= 0.02 ? "spent" : "", title: r === null ? "No rod" : `${Math.round(r * 100)}%` }, h("i", { style: `height:${Math.round((r ?? 0) * 100)}%` }))));
+const throttleRow = (c: WinCtx, d: PlantData) => h("div", { class: "fr-row fr-stops" }, ...STOPS.map(([id, name, does]) => btn(name, () => c.act("throttle", { to: id }), `${d.throttle === id ? "on" : ""}${id === "over" ? " hot" : ""}`, false, does)));
+function plantSection(c: WinCtx, d: PlantData, page: HTMLElement) {
+  section(c, "plant", "", d, () => [
+    h("h3", null, d.lit ? "Reactor" : "Reactor: out"),
+    h("div", { class: "fr-row", style: "flex-wrap:wrap" }, rodCells(d.rods), h("span", { class: "num" }, d.lit ? (d.minutes ? `${d.minutes} minutes in the rods` : "") : "on the cells"),
+      gauge("Heat", d.heat / 100, `${d.heat}`, heatColour(d.heat)), gauge("Coolant", d.coolant / 100, `${d.coolant}%`), gauge("Cells", d.cells / 100, `${d.cells}%`), h("span", { class: d.inTune ? "good" : "dim" }, d.inTune ? "In tune: a unit to the good" : `${d.tune}% in tune`)),
+    throttleRow(c, d),
+    h("div", { class: "fr-row" }, btn(d.boost ? `Cells open: ${d.boost}s` : "Open the cells", () => c.act("boost"), "", d.boost > 0 || d.cells < d.boostCost, `Three more units for half a minute, for ${d.boostCost}% of the cells`), d.lit && btn("Put it out", async () => { if (await askConfirm("Drop the rods and put the reactor out? She will be on her cells until it is lit again, by hand.")) c.act("scram"); }, "hot"), h("span", { class: "dim grow" }, d.idle ? "Nothing is drawing on it in dock: it burns as if banked." : "Tuning, rods and lighting are done at the reactor.")),
+    d.wont && h("p", { class: "gold" }, d.wont),
+  ], page);
+}
 registerWindow("ship_engineering", (c) => {
   const d = c.data as EngineeringData;
   if (!d.ship) return void dead(c);
   shipBar(c, d.ship);
   if (!c.state.page) c.body.append((c.state.page = h("div", { class: "fr-page" })));
   const page = c.state.page as HTMLElement;
+  if (d.plant) plantSection(c, d.plant, page);
+  section(c, "faults", "", d.faults, () => (d.faults.length ? [
+    h("h3", { class: "bad" }, "Faults"),
+    h("div", { class: "fr-list" }, ...d.faults.map((f) => h("div", { class: "fr-row" }, h("span", { class: "grow" }, f.name[0].toUpperCase() + f.name.slice(1), h("span", { class: "dim" }, `  ${f.where}`)), f.worse && h("span", { class: "bad" }, "getting worse"), h("span", { class: "gold" }, `wants ${f.wants}`)))),
+  ] : []), page);
   const used = d.power.reduce((n, p) => n + p.given, 0);
   section(c, "power", "", [d.power, d.output, d.full], () => [
     h("h3", null, `Reactor: ${d.output} of ${d.full} units. ${Math.max(0, d.output - used)} spare`),
@@ -253,6 +291,88 @@ registerWindow("ship_engineering", (c) => {
     h("div", { class: "fr-list" }, ...d.machines.map((m) => h("div", { class: "fr-row" }, h("span", { class: "grow" }, m.name[0].toUpperCase() + m.name.slice(1), h("span", { class: "dim" }, `  ${m.where}`)), m.broken ? h("span", { class: "bad" }, "wrecked: cable, then weld") : gauge("", m.state / 100, `${m.state}%`)))),
   ], page);
   logSection(c, d.ship, page);
+}, true);
+
+// ---- the reactor itself ----
+interface ReactorData extends PlantData {
+  dead?: boolean;
+  sealed?: boolean;
+  broken: boolean;
+  output: number;
+  full: number;
+  dials: [number, number, number];
+  wants: [number, number, number];
+  top: number;
+}
+const DIAL_NAMES: [string, string, string][] = [["feed", "Feed", "How tall the wave stands"], ["field", "Field", "How close its crests are"], ["phase", "Phase", "Where it is in its swing"]];
+/** The field on a scope: where it is, over where it wants to be */
+function drawScope(cv: HTMLCanvasElement, d: ReactorData, now: number) {
+  const g = cv.getContext("2d")!;
+  const [w, hh] = [cv.width, cv.height];
+  g.fillStyle = "#07120f";
+  g.fillRect(0, 0, w, hh);
+  g.strokeStyle = "rgba(125,255,176,0.10)";
+  g.beginPath();
+  for (let x = 0; x <= w; x += w / 10) g.moveTo(x, 0), g.lineTo(x, hh);
+  for (let y = 0; y <= hh; y += hh / 6) g.moveTo(0, y), g.lineTo(w, y);
+  g.stroke();
+  const wave = (n: number[], colour: string, width: number, shake: number) => {
+    g.strokeStyle = colour;
+    g.lineWidth = width;
+    g.beginPath();
+    for (let x = 0; x <= w; x += 2) {
+      const a = (x / w) * Math.PI * 2;
+      const y = hh / 2 + (0.1 + (n[0] / d.top) * 0.34) * hh * Math.sin(a * (1.4 + n[1] * 0.13) + n[2] * 0.3) + shake * Math.sin(x * 0.7 + now / 60);
+      if (x) g.lineTo(x, y);
+      else g.moveTo(x, y);
+    }
+    g.stroke();
+  };
+  wave(d.wants, "rgba(255,191,85,0.55)", 5, 0);
+  wave(d.dials, d.lit ? (d.inTune ? "#c9ffe0" : "#7dffb0") : "#3f6b55", 2, d.lit ? (100 - d.tune) / 14 : 0);
+}
+registerWindow("ship_reactor", (c) => {
+  const d = c.data as ReactorData;
+  if (d.dead) return void dead(c);
+  if (!c.state.page) c.body.append((c.state.page = h("div", { class: "fr-page" })));
+  const page = c.state.page as HTMLElement;
+  if (d.sealed) {
+    section(c, "sealed", "", [d.output, d.full, d.broken], () => [h("h3", null, `${d.output} of ${d.full} units`), h("p", null, d.broken ? "It is wrecked. Run cable through it, then weld it." : "A cutter's reactor is a sealed unit. There is a plate on it that says so, and another that says who to write to.")], page);
+    return;
+  }
+  c.state.reactor = d;
+  section(c, "core", "", [d.rods, d.lit, d.heat, d.coolant, d.cells, d.minutes, d.output, d.broken, d.wont], () => [
+    h("h3", null, d.broken ? "Wrecked" : d.lit ? `Lit: ${d.output} units, built for ${d.full}` : "Out"),
+    h("div", { class: "fr-row", style: "flex-wrap:wrap" }, rodCells(d.rods), h("span", { class: "num" }, d.minutes ? `${d.minutes} minutes left` : ""), gauge("Heat", d.heat / 100, `${d.heat}`, heatColour(d.heat)), gauge("Coolant", d.coolant / 100, `${d.coolant}%`), gauge("Cells", d.cells / 100, `${d.cells}%`)),
+    h("p", { class: d.wont ? "gold" : "dim" }, d.wont ?? "Use a fresh rod on it to change the worst of the four."),
+  ], page);
+  section(c, "throttle", "", d.throttle, () => [throttleRow(c, d)], page);
+  if (!c.state.scope) {
+    const cv = h("canvas", { width: 560, height: 170, class: "fr-scope" }) as HTMLCanvasElement;
+    c.state.scope = cv;
+    const holder = h("div", null, h("h3", null, "The field"), h("p", { class: "dim" }, "Bring the green line onto the amber one. It wanders off again, sooner when she is pushed or knocked about."), cv);
+    page.append(holder);
+    const run = (now: number) => {
+      if (!cv.isConnected) return;
+      drawScope(cv, c.state.reactor as ReactorData, now);
+      requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  }
+  section(c, "dials", "", [d.dials, d.tune, d.top], () => [
+    ...DIAL_NAMES.map(([id, name, does], i) => h("div", { class: "fr-row fr-dial", title: does }, h("b", null, name), btn("\u2212", () => c.act("dial", { dial: id, to: d.dials[i] - 1 }), "", d.dials[i] <= 0), h("input", { type: "range", min: 0, max: d.top, step: 1, value: d.dials[i], onchange: (ev: Event) => c.act("dial", { dial: id, to: Number((ev.target as HTMLInputElement).value) }) }), btn("+", () => c.act("dial", { dial: id, to: d.dials[i] + 1 }), "", d.dials[i] >= d.top), h("span", { class: "num" }, `${d.dials[i]}`))),
+    h("p", { class: d.inTune ? "good" : "dim" }, d.inTune ? "In tune: a unit more to share, for fewer rods." : `${d.tune}% in tune. From 95% she gives a unit more; the further off, the more she burns and the hotter she runs.`),
+  ], page);
+  section(c, "levers", "", [d.lit, d.wont, d.interlock, d.boost, d.cells, d.coolant], () => [
+    h("h3", null, "Levers"),
+    h("div", { class: "fr-row", style: "flex-wrap:wrap" },
+      d.lit ? btn("Drop the rods", () => c.act("scram"), "hot", false, "Put it out, now") : btn("Light it", () => c.act("light"), "go", !!d.wont, d.wont ?? "Four seconds, and a twelfth of the cells"),
+      btn("Flush coolant", () => c.act("flush"), "", d.coolant < 25, "Forty off the heat, a quarter off the tank, and everyone near sees it"),
+      btn(d.boost ? `Cells open: ${d.boost}s` : "Open the cells", () => c.act("boost"), "", d.boost > 0 || d.cells < d.boostCost, `Three more units for half a minute, for ${d.boostCost}% of the cells`),
+      btn("Turn the crank", () => c.act("crank"), "", d.cells >= 100, "Four in the hundred to a turn. Keep still while you do it"),
+      btn(d.interlock ? "Pull the interlock" : "Put the interlock back", async () => { if (!d.interlock || (await askConfirm("With the interlock out it won't put itself out when it overheats. It will come apart. Pull it?"))) c.act("interlock"); }, d.interlock ? "" : "on")),
+    !d.interlock && h("p", { class: "bad" }, "The interlock is out. Past a hundred, she comes apart."),
+  ], page);
 }, true);
 
 // ---- requisitions ----

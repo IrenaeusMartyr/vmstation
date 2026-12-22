@@ -28,6 +28,8 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** Every faction has orders of its own, in four acts. The status tab and the chart table say what is wanted, and they pay
 - **rscadd** The Vigil, a wrecked generation ship a mile long: a dark street, an orchard, a reactor and something still keeping watch
 - **rscadd** The nine worlds each hold one word of a question. Read six and you can go and answer it, once a round, for everybody
+- **rscadd** Flagships' reactors want tending. They burn fuel rods, need coolant, and give more when somebody has tuned them. Use an empty hand on one. If it goes out, there are cells, and a crank
+- **rscadd** Things go wrong aboard: leaks, shorts, seized bearings, nests in the ducting. The engineering station says where and which tool, and they get worse if nobody comes
 - **rscadd** Works to build beside a marker you hold: a signal mast, an auger and a landing beacon. Whoever takes the flag can take them, or break them
 - **qol** A claim flag used in your hand says which way the nearest free marker is
 - **rscadd** Hands for hire: sign on shell-runners, fitters, barber-surgeons and guards at the requisitions console, and give them orders with an empty hand

@@ -15,7 +15,7 @@ import { defineType } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
 import { prompts } from "../input";
-import type { Item } from "../../engine/item";
+import { Item } from "../../engine/item";
 import { BROKEN, type Machinery } from "../machinery/machinery";
 import { Living } from "../mobs/living";
 import { containingShuttle } from "../shuttle/shuttle";
@@ -25,7 +25,9 @@ import { shipAccess } from "./access";
 import { ShellRack, combatHooks, gunsOf, type ShipGun } from "./combat";
 import { FACTIONS, FACTION_IDS, factionOfMob, standings, type FactionId } from "./factions";
 import { addInfluence, spend, tellFaction } from "./influence";
-import type { ShellKind } from "./parts";
+import { COOLANT_DRUM, type ShellKind } from "./parts";
+import { faultsOf } from "./faults";
+import { RodRack, loadRod, plantOf, relight, wontLight } from "./plant";
 import { FrontierHand, HAND } from "./rivals";
 import { Reactor, SensorArray, ShieldGenerator, machinesOf, note, tellShip, type ShipState } from "./systems";
 import { freePad, padsOf } from "./trade";
@@ -322,6 +324,18 @@ export class HiredHand extends FrontierHand {
       }
       return true;
     }
+    // Faults, and a dead rod in the reactor while there is a good one in the rack
+    const F = faultsOf(st).filter((x) => this.near(x)).sort((a, b) => +b.worse - +a.worse || cheb(this, a) - cheb(this, b))[0];
+    if (F) {
+      this.doing = `Seeing to a ${F.kind.name}`;
+      if (this.reach(F)) this.work(9, `Seeing to a ${F.kind.name}`, () => {
+        if (F.destroyed || cheb(this, F) > 1 || !spend(this.employer, MATERIALS)) return;
+        F.mended(this.name);
+        this.line(this.who.work, 60);
+      });
+      return true;
+    }
+    if (this.keep(st)) return true;
     const scars = [...(open.get(st) ?? [])].map(([t, was]) => ({ t, was, T: at(st, t) })).filter((x) => x.T && x.T.z === this.z);
     for (const x of scars) if (x.T!.type === x.was || x.T!.density) open.get(st)!.delete(x.t);
     const hole = scars.filter((x) => open.get(st)!.has(x.t) && !x.T!.contents.some((c) => c instanceof Living) && this.near(x.T!)).sort((a, b) => cheb(this, a.T!) - cheb(this, b.T!));
@@ -354,6 +368,32 @@ export class HiredHand extends FrontierHand {
       return true;
     }
     return false;
+  }
+
+  /** The reactor's housekeeping: rods from the rack, a drum in the tank, and a light if it has gone out */
+  private keep(st: ShipState): boolean {
+    const P = plantOf(st);
+    const R = machinesOf(st, Reactor)[0];
+    if (!P || !R || R.stat & BROKEN || !this.near(R)) return false;
+    const rack = [...world.instancesOf(RodRack)].find((x) => !x.destroyed && x.z === this.z && containingShuttle(x) === st.S.shuttle && x.held.some((c) => c > 0.3));
+    const dead = rack && P.rods.some((r) => (r ?? 0) <= 0.03);
+    const dark = !wontLight(st, P);
+    const drum = P.coolant < 35 ? [...world.instancesOf(Item)].find((x) => x.type === COOLANT_DRUM && !x.destroyed && x.z === this.z && containingShuttle(x) === st.S.shuttle && x.loc === x.getTurf()) : null;
+    if (!dead && !dark && !drum) return false;
+    this.doing = "Tending the reactor";
+    if (this.reach(R)) this.work(8, "Tending the reactor", () => {
+      if (dead) {
+        const c = rack!.take();
+        const was = c === null ? null : loadRod(P, c);
+        if (was !== null) rack!.put(was);
+      } else if (drum && !drum.destroyed) {
+        drum.qdel();
+        P.coolant = Math.min(100, P.coolant + 50);
+      }
+      relight(st);
+      this.line(this.who.work, 60);
+    });
+    return true;
   }
 
   // ---- healing ----

@@ -341,6 +341,57 @@ def space_engine_hum():
     return drive(y * 0.35, 1.4) + 0.9 * lowpass(flame, 320) + 0.06 * noise(d, 1500, 4500)
 
 
+@sound(-17)
+def plant_alarm():
+    # Not the red alert: a low two-note cough from somewhere below, three times
+    def hoot(f, d):
+        return drive(sine(f, d) + 0.6 * sine(f * 1.5, d) + 0.4 * sine(f * 2.01, d), 1.8) * swell(d, 0.02, 0.06)
+    one = [(i * 0.52, hoot(174, 0.2), 1) for i in range(3)] + [(i * 0.52 + 0.21, hoot(147, 0.22), 0.9) for i in range(3)]
+    return room(lowpass(score(1.8, *one), 2600), 0.9, 0.35)
+
+
+@sound(-12)
+def scram():
+    # Four rods dropping home, and the hum going down after them
+    d = 2.4
+    down = sum(sine(glide(f, f * 0.22, d, 0.7), d) / (i + 1) for i, f in enumerate((110, 165, 220, 440))) * swell(d, 0.01, 1.4)
+    drops = [(0.02 + i * 0.13, thump(0.5, 190 - i * 18, 44, 9), 1) for i in range(4)] + [(0.02 + i * 0.13, metal(410 - i * 45, 0.5, 9, 7), 0.4) for i in range(4)]
+    return room(score(2.7, *drops, (0.45, down, 0.7), (0.5, noise(1.6, 300, 3000) * decay(1.6, 3), 0.16)), 1.4, 0.3)
+
+
+@sound(-15)
+def relight():
+    d = 2.6
+    up = sum(sine(glide(f * 0.25, f, d, 0.5), d) / (i + 1) for i, f in enumerate((110, 165, 220, 330, 440))) * swell(d, 1.4, 0.7)
+    clicks = [(i * 0.17, metal(900, 0.08, 60, 4), 0.35) for i in range(5)]
+    return room(score(2.8, *clicks, (0.85, thump(0.6, 130, 50, 6), 0.9), (0.2, up, 0.8), (1.7, bell(hz(69), 1.0, 4), 0.2)), 1.2, 0.3)
+
+
+@sound(-20)
+def crank():
+    teeth = [(i * 0.075, metal(620 + 60 * (i % 3), 0.06, 70, 4), 0.5) for i in range(9)]
+    return room(score(0.95, *teeth, (0, lowpass(noise(0.8, 60, 500), 400) * swell(0.8, 0.2, 0.3), 0.7), (0.72, thump(0.2, 120, 70, 18), 0.8)), 0.4, 0.2)
+
+
+@sound(-23)
+def in_tune():
+    d = 1.6
+    # Two notes that beat against each other until they don't
+    y = sine(glide(431, 440, d, 0.4), d) + sine(440, d) + 0.4 * sine(660, d) + 0.25 * sine(880, d)
+    return room(y * swell(d, 0.3, 0.8), 1.2, 0.35)
+
+
+@sound(-19)
+def fault():
+    d = 0.9
+    return room(score(1.1, (0, metal(210, 0.7, 7, 9), 0.5), (0, thump(0.25, 160, 70, 16), 0.7), (0.16, grains(0.5, 50, 1800, 7000), 0.25), (0.34, bell(hz(63), 0.6, 7), 0.4), (0.5, bell(hz(57), 0.6, 7), 0.4)), 0.8, 0.3)
+
+
+@sound(-20)
+def fault_fixed():
+    return room(score(1.0, (0, metal(300, 0.2, 22, 5), 0.6), (0.1, thump(0.15, 170, 90, 24), 0.5), (0.22, bell(hz(69), 0.6, 6), 0.4), (0.34, bell(hz(76), 0.7, 5), 0.4)), 0.7, 0.25)
+
+
 @sound(-13)
 def supply_drop():
     # It falls, its chute cracks open, its jets catch it, it lands

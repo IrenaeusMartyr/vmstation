@@ -44,6 +44,28 @@ defineType(SENSOR_ARRAY, SHIP_MACHINE, { name: "sensor array", desc: "The works 
 defineType(CARGO_PAD, SHIP_MACHINE, { name: "cargo pad", desc: "Orders come down on it, and goods set on it can be sold from the requisitions console.", iconState: "cargo_pad", density: false, layer: 2.45 });
 defineType(POD_TUBE, SHIP_MACHINE, { name: "boarding pod", desc: "A tube with a hatch, four straps and a cutting ring at the front. It goes one way.", ...big, iconState: "pod_tube", maxIntegrity: 300 });
 
+/** 32 by 48: the coolant tank, the rod rack, the assay bench, the signal rack, and the faults a ship gets
+ *  (make_frontier_plant_icons.py) */
+export const SHIP_PLANT = "icons/vm/space/ship_plant";
+/** 32 by 32: rods, drums, sample jars and what else those use */
+export const SHIP_STORES = "icons/vm/space/ship_stores";
+/** What keeps a flagship's reactor cool. A cutter's reactor is a sealed unit and has none (reactor.ts) */
+export const COOLANT_TANK = `${SHIP_MACHINE}/coolant_tank`;
+/** Where samples from the worlds are taken apart (lab.ts) */
+export const ASSAY_BENCH = `${SHIP_MACHINE}/assay_bench`;
+/** The ship's radio room, in one cabinet: it carries her faction's channels (signals_rack.ts) */
+export const SIGNAL_RACK = `${SHIP_MACHINE}/signal_rack`;
+defineType(COOLANT_TANK, SHIP_MACHINE, { name: "coolant tank", desc: "Something blue and very cold goes round in it, through the reactor and out along the hull. When it stops going round, there is a short time in which to do something about it.", icon: SHIP_PLANT, iconState: "coolant_tank", maxIntegrity: 200, lightRange: 1, lightPower: 0.6, lightColor: "#6fd8ff" });
+defineType(ASSAY_BENCH, SHIP_MACHINE, { name: "assay bench", desc: "Lenses, reagents and a drawer for the sample. It answers questions, if they are the right ones.", icon: SHIP_PLANT, iconState: "assay_bench", lightRange: 1, lightPower: 0.7, lightColor: "#b8ffd8" });
+defineType(SIGNAL_RACK, SHIP_MACHINE, { name: "signal rack", desc: "The ship's voice: a cabinet of relays that carries her crew's channel across the Reach. Headsets far from it hear static.", icon: SHIP_PLANT, iconState: "signal_rack", lightRange: 1, lightPower: 0.5, lightColor: "#ffcf6a" });
+/** Fuel rods, for a flagship's reactor: four burn at a time, and the rack holds the spares */
+export const FUEL_ROD = "/obj/item/fuel_rod";
+export const COOLANT_DRUM = "/obj/item/coolant_drum";
+export const ROD_RACK = "/obj/structure/rod_rack";
+defineType(FUEL_ROD, "/obj/item", { name: "fuel rod", desc: "Glass, lead and a thread of something bright. Four of them light a ship for an hour.", icon: SHIP_STORES, iconState: "fuel_rod", itemState: "rods", wClass: 3, force: 8, throwforce: 8, charge: 1 });
+defineType(COOLANT_DRUM, "/obj/item", { name: "coolant drum", desc: "Blue, heavy, and so cold that it smokes. Empty it into the ship's coolant tank.", icon: SHIP_STORES, iconState: "coolant_drum", itemState: "oxygen_tank", wClass: 4, force: 8, throwforce: 10, throwRange: 3 });
+defineType(ROD_RACK, "/obj/structure", { name: "rod rack", desc: "A lead-lined rack for the reactor's fuel rods. It holds eight.", icon: SHIP_PLANT, iconState: "rod_rack", anchored: true, density: true, maxIntegrity: 250, rods: 4 });
+
 /** The guns: each fires out of the ship the way it faces, from one tile inside her hull */
 export const GUN_KINDS = ["laser", "cannon", "missile"] as const;
 export type GunKind = (typeof GUN_KINDS)[number];

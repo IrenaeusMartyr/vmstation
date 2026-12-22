@@ -723,6 +723,9 @@ function perihelion(): MapJson {
       .h(24, 38, 32).dot("s", [39, 32], [33, 33])
       .rows(),
   );
+  // What keeps her reactor, and what her scientists bring their samples to
+  D.put(19, 34, o(FR.COOLANT_TANK, { name: "coolant tank" })).put(18, 33, at(FR.COOLANT_DRUM, -6, 0), at(FR.COOLANT_DRUM, 6, -4)).put(25, 34, FR.ROD_RACK);
+  D.put(20, 1, FR.ASSAY_BENCH).put(15, 1, o(FR.ASSAY_BENCH, { name: "second assay bench", desc: "The good one is by the telescope. This is the one the kettle was found on." })).put(17, 11, FR.SIGNAL_RACK);
   return D.toMap();
 }
 SHIP_TEMPLATES.perihelion = perihelion;

@@ -397,6 +397,7 @@ function burdock(): MapJson {
   );
   for (const list of D.g.objs.values()) for (const a of list) if (!before.has(a) && a.type.startsWith("/obj/machinery/atmospherics/pipe/")) a.type += "/layer1";
 
+  D.put(10, 9, o(FR.ASSAY_BENCH, { name: "assay bench", desc: "It was a butcher's block. The lenses came later, and the block has never quite got over it." })).put(15, 3, FR.SIGNAL_RACK);
   return D.toMap();
 }
 SHIP_TEMPLATES[ID] = burdock;

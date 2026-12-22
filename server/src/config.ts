@@ -161,6 +161,8 @@ export interface AppSettings {
     frontierRespawnMinutes: number;
     /** Not in the original: a frontier faction nobody is playing has a crew of its own that flies, claims and fights */
     frontierRivals: boolean;
+    /** Not in the original: a crewed frontier ship's reactor burns fuel and heats up, and things go wrong aboard her */
+    frontierUpkeep: boolean;
     /** Not in the original, for debugging: every off-station ghost role and ship comes, whatever the budget */
     allGhostRoles: boolean;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
@@ -421,6 +423,7 @@ export function loadSettings(): AppSettings {
       frontierMinutes: num("FRONTIER_MINUTES", 150),
       frontierRespawnMinutes: num("FRONTIER_RESPAWN_MINUTES", 3),
       frontierRivals: bool("FRONTIER_RIVALS", true),
+      frontierUpkeep: bool("FRONTIER_UPKEEP", true),
       allGhostRoles: bool("ALL_GHOST_ROLES", false),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       roundstartTraits: bool("ROUNDSTART_TRAITS", true),

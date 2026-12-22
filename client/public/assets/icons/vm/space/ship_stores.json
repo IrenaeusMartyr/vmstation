@@ -1,0 +1,52 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "fuel_rod": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "fuel_rod_spent": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "coolant_drum": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sample_life": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sample_mineral": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sample_relic": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sample_air": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sample_case": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "survey_slate": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

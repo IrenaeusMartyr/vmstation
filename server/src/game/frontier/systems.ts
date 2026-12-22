@@ -21,6 +21,7 @@ import { doSparks } from "../effects/effects";
 import { radiationPulse } from "../radiation";
 import { containingShuttle } from "../shuttle/shuttle";
 import { inSpace, overmapHooks, ships, shipOf, speedOf, maxSpeed, type OvermapShip } from "../overmap/overmap";
+import { openUI, type UIHost } from "../ui";
 import { prob } from "../util";
 import { access } from "./access";
 import { FACTIONS, type FactionId, type ShipSpec } from "./factions";
@@ -142,11 +143,27 @@ export function shakeShip(st: ShipState, strength: number, ms: number) {
 const condition = (m: Machinery | undefined) => (!m ? 0 : m.stat & BROKEN ? 0 : Math.min(1, 0.4 + 0.6 * (m.objIntegrity / m.maxIntegrity)));
 const best = (list: Machinery[]) => list.reduce((n, m) => Math.max(n, condition(m)), 0);
 
-/** Units of power she has to share out now. The batteries give two when the reactor is out */
+/** What tending the reactor comes to (plant.ts), and what a fault takes off a system (faults.ts) */
+export const plantHooks = {
+  units: (st: ShipState, sound: number): number => (sound ? Math.max(2, Math.round(st.spec.power * sound)) : 2),
+  /** The part of its watts that reaches the wiring */
+  watts: (_st: ShipState): number => 1,
+  /** Whether there is a light in it */
+  icon: (_st: ShipState): boolean => true,
+  use: (_R: Reactor, _item: Item, _user: Mob): Promise<boolean> | null => null,
+  lines: (_st: ShipState): string[] => [],
+  window: (_st: ShipState): object => ({}),
+  act: async (_R: Reactor, _st: ShipState, _user: Mob, _action: string, _p: Record<string, unknown>): Promise<string | null | undefined> => undefined,
+  /** What is left of a system with its faults, and how many units the shorts are eating */
+  trim: (_st: ShipState, _id: SystemId): number => 1,
+  shorts: (_st: ShipState): number => 0,
+  /** A hit got through to her */
+  jolt: (_st: ShipState): void => {},
+};
+/** Units of power she has to share out now */
 export function output(st: ShipState): number {
-  const R = best(machinesOf(st, Reactor));
-  const full = R ? Math.max(2, Math.round(st.spec.power * R)) : 2;
-  return st.crippled ? Math.max(2, Math.floor(full / 2)) : full;
+  const full = Math.max(0, plantHooks.units(st, best(machinesOf(st, Reactor))) - plantHooks.shorts(st));
+  return st.crippled ? Math.min(full, Math.max(2, Math.floor(full / 2))) : full;
 }
 /** The units a system really gets: with less power than was asked for, everyone goes short alike */
 export function supplied(st: ShipState, id: SystemId): number {
@@ -162,13 +179,14 @@ function level(st: ShipState, id: SystemId): number {
 }
 /** How well a system does, with 1 as it should: its power and the state of its machine */
 export function effect(st: ShipState, id: SystemId): number {
-  if (id === "shields") return level(st, id) * best(machinesOf(st, ShieldGenerator));
+  const trim = plantHooks.trim(st, id);
+  if (id === "shields") return trim * level(st, id) * best(machinesOf(st, ShieldGenerator));
   if (id === "sensors") {
     // A cutter's dish is part of her console, and there is nothing else to break
     const arrays = machinesOf(st, SensorArray);
-    return level(st, id) * (arrays.length || st.spec.flagship ? Math.max(0.25, best(arrays)) : 1);
+    return trim * level(st, id) * (arrays.length || st.spec.flagship ? Math.max(0.25, best(arrays)) : 1);
   }
-  return level(st, id);
+  return trim * level(st, id);
 }
 export const maxShields = (st: ShipState) => Math.round(st.spec.shields * effect(st, "shields"));
 
@@ -369,8 +387,28 @@ registerType(SHIP_MACHINE, ShipMachine);
 defineType("/datum/looping_sound/ship_reactor", "/datum/looping_sound", { midSounds: "sound/vm/space/reactor_hum.ogg", midLength: 60, volume: 22 });
 
 /** The reactor: units for the four systems, and watts for the wiring under it */
-export class Reactor extends PowerMachine {
+export class Reactor extends PowerMachine implements UIHost {
   override type = REACTOR;
+  uiKind = "ship_reactor";
+  uiSize: [number, number] = [620, 640];
+  uiTitle() {
+    return `${stateAboard(this)?.spec.name ?? "Ship"}: reactor`;
+  }
+  uiData(): unknown {
+    const st = stateAboard(this);
+    return st ? { name: this.name, broken: !!(this.stat & BROKEN), output: output(st), full: st.spec.power, ...plantHooks.window(st) } : { dead: true };
+  }
+  async uiAct(user: Mob, action: string, p: Record<string, unknown>) {
+    const st = stateAboard(this);
+    if (!st) return false;
+    const said = await plantHooks.act(this, st, user, action, p);
+    if (said === undefined) return false;
+    if (said) user.toChat(`<span class='warning'>${e(said)}</span>`);
+    return true;
+  }
+  override attackHand(user: Mob): boolean {
+    return openUI(user, this);
+  }
   private hum: LoopingSound | null = null;
   override initialize() {
     super.initialize();
@@ -395,7 +433,8 @@ export class Reactor extends PowerMachine {
       return undefined;
     }
     // Enough for a big ship's lights, doors, air and every machine of hers at once
-    this.addAvail(250000 * (0.4 + 0.6 * (this.objIntegrity / this.maxIntegrity)));
+    const st = stateAboard(this);
+    this.addAvail(250000 * (0.4 + 0.6 * (this.objIntegrity / this.maxIntegrity)) * (st ? plantHooks.watts(st) : 1));
     if (this.objIntegrity < this.maxIntegrity * 0.5) radiationPulse(this, 40);
     return undefined;
   }
@@ -409,17 +448,22 @@ export class Reactor extends PowerMachine {
     this.objBreak();
   }
   override updateIcon() {
-    this.iconState = this.stat & BROKEN ? "reactor_broken" : this.objIntegrity < this.maxIntegrity * 0.5 ? "reactor_low" : "reactor";
+    const st = stateAboard(this);
+    const out = !!st && !plantHooks.icon(st);
+    this.lightRange = this.stat & BROKEN || out ? 0 : Number(initial(this.type, "lightRange") ?? 4);
+    this.iconState = this.stat & BROKEN ? "reactor_broken" : out ? "reactor_off" : this.objIntegrity < this.maxIntegrity * 0.5 ? "reactor_low" : "reactor";
     super.updateIcon();
   }
   override examine(user: Mob): string[] {
     const out = super.examine(user);
     const st = stateAboard(this);
-    if (st) out.push(`Its plate says it makes <b>${output(st)}</b> of ${st.spec.power} units.`);
+    if (st) out.push(`Its plate says it makes <b>${output(st)}</b> of ${st.spec.power} units.`, ...plantHooks.lines(st));
     if (this.objIntegrity < this.maxIntegrity * 0.5) out.push("<span class='danger'>The cage is cracked, and the light coming out of it feels warm on your skin.</span>");
     return [...out, ...repairLines(this)];
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    const fed = plantHooks.use(this, item, user);
+    if (fed) return fed;
     // Cable mends it when it is wrecked; otherwise it is laid under it, as with any generator
     const r = mend(this, item, user);
     if (!r) return super.attackBy(item, user, params);

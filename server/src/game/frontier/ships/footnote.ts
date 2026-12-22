@@ -174,6 +174,7 @@ function footnote(): MapJson {
     pipe(D).v(11, 4, 17).dot("s", [11, 3]).h(4, 10, 7).dot("s", [3, 7]).h(12, 15, 7).dot("s", [16, 7]).dot("s", [12, 12])
       .h(3, 10, 10).dot("s", [2, 10]).h(12, 14, 10).dot("s", [15, 10]).h(5, 10, 17).v(5, 17, 18).dot("O", [5, 19]).dot("s", [4, 17], [12, 16]).h(12, 15, 17).dot("s", [16, 17]).rows(),
   );
+  D.put(8, 5, FR.ASSAY_BENCH).put(13, 1, FR.SIGNAL_RACK);
   return D.toMap();
 }
 SHIP_TEMPLATES.footnote = footnote;

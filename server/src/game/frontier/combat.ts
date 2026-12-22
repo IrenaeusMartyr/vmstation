@@ -28,7 +28,7 @@ import { inNebula } from "./hazards";
 import { deedHooks, addInfluence, tellReach } from "./influence";
 import { CARGO_PAD, GUN, POD_TUBE, SHELL, SHELL_KINDS, SHELL_RACK, SHIP_PARTS, type GunKind, type ShellKind } from "./parts";
 import { allied } from "./accords";
-import { Reactor, SensorArray, ShieldGenerator, ShipMachine, aboard, effect, hazardHooks, machinesOf, note, raiseShields, redAlert, shakeShip, stateAboard, tellShip, type ShipState } from "./systems";
+import { Reactor, SensorArray, ShieldGenerator, ShipMachine, aboard, effect, hazardHooks, machinesOf, note, plantHooks, raiseShields, redAlert, shakeShip, stateAboard, tellShip, type ShipState } from "./systems";
 
 // ---- what is fired ----
 export type ShotKind = "laser" | "slug" | "breacher" | "ion" | "missile" | "rock" | "heat";
@@ -335,6 +335,7 @@ export function hitShip(st: ShipState, kind: ShotKind, from: Shooter | null) {
     if (through < 0.25) return;
   }
   st.hull = Math.max(0, st.hull - shot.hull * through * (kind === "laser" ? (from?.lance ?? 1) : 1));
+  plantHooks.jolt(st);
   const T = impactTurf(st, from, kind === "laser" || kind === "heat" ? 0 : rand(0, kind === "slug" ? 3 : 2));
   for (const M of aboard(st)) M.client?.playSoundLocal({ file: "sound/vm/space/hull_hit", volume: kind === "laser" || kind === "heat" ? 35 : 75 });
   shakeShip(st, kind === "laser" || kind === "heat" ? 0.6 : 2, 900);

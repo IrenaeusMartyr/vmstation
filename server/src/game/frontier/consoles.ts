@@ -42,6 +42,8 @@ import { ordersData } from "./orders";
 import { hailed } from "./rivals";
 import { dismissById, hire, hiresData } from "./hires";
 import { refit, refitData, unfit } from "./refits";
+import { CoolantTank, boost, plantData, scram, setThrottle } from "./plant";
+import { faultLines } from "./faults";
 import { collect, order, padsOf, sell, tradeData } from "./trade";
 
 // ---- the chart ----
@@ -394,8 +396,9 @@ export class EngineeringConsole extends ShipConsole {
   protected data(st: ShipState) {
     const { fuel, capacity } = fuelOf(st.S.shuttle);
     const part = (m: Obj) => Math.round((m.objIntegrity / m.maxIntegrity) * 100);
-    const all = [...machinesOf(st, Reactor), ...machinesOf(st, ShieldGenerator), ...machinesOf(st, SensorArray), ...gunsOf(st), ...podsOf(st), ...machinesOf(st, ShipConsole as unknown as new () => ShipConsole)];
+    const all = [...machinesOf(st, Reactor), ...machinesOf(st, CoolantTank), ...machinesOf(st, ShieldGenerator), ...machinesOf(st, SensorArray), ...gunsOf(st), ...podsOf(st), ...machinesOf(st, ShipConsole as unknown as new () => ShipConsole)];
     return {
+      plant: plantData(st), faults: faultLines(st),
       output: output(st), full: st.spec.power, max: MAX_POWER,
       power: SYSTEMS.map((id) => ({ id, given: st.power[id], gets: +supplied(st, id).toFixed(1), effect: Math.round(effect(st, id) * 100), does: DOES[id](st) })),
       frame: Math.round(st.hull), frameMax: st.spec.integrity, crippled: st.crippled,
@@ -404,8 +407,15 @@ export class EngineeringConsole extends ShipConsole {
       machines: all.map((m) => ({ name: "label" in m ? (m as unknown as { label(): string }).label() : m.name, where: m.getTurf()?.area.name ?? "", state: part(m), broken: !!(m.stat & BROKEN) })),
     };
   }
-  protected act(st: ShipState, _user: Mob, action: string, p: Record<string, unknown>) {
+  protected act(st: ShipState, user: Mob, action: string, p: Record<string, unknown>) {
     switch (action) {
+      case "throttle":
+        return setThrottle(st, String(p.to));
+      case "boost":
+        return boost(st);
+      case "scram":
+        scram(st, `Reactor put out from the station by ${user.name}.`);
+        return null;
       case "power": {
         const id = String(p.system) as SystemId;
         if (!SYSTEMS.includes(id)) return undefined;

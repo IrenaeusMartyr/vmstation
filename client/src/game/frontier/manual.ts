@@ -56,12 +56,17 @@ const PAGES: [string, Page][] = [
     ],
   ]],
   ["Power and repairs", () => [
-    "The reactor makes so much and no more. The engineering station shares it out.",
+    "The reactor makes so much and no more. The engineering station shares it out, and somebody has to keep the reactor.",
     [
       ["Engines", "Speed, and how hard she turns."],
       ["Shields", "How much they hold and how fast they come back. They have to be raised at tactical first."],
       ["Guns", "How soon each is ready again. With none, none of them fire."],
       ["Sensors", "How far you see, and how well the guns aim."],
+      ["The reactor", "Four fuel rods last about seventy minutes at full. Click it to tend it: throttle, tuning, rods, the lot. Bank it when you are parked for a while in the open; in dock it banks itself. A cutter's is sealed and wants nothing."],
+      ["Tuning", "Bring the green line onto the amber one with the three dials. In tune she makes a unit more and burns less. It wanders off every few minutes, and after every hit."],
+      ["Heat", "It rises with the throttle and falls with the coolant. At a hundred the rods drop and she is on her cells for eight minutes: let it cool, then light it again by hand."],
+      ["Out of everything", "Turn the crank on the reactor for the cells. Press plasma sheets into dead rods at the rod rack, twenty to a rod. Water or snow will do for coolant. Nobody has to drift."],
+      ["Faults", "Leaks, shorts, hot bearings. The ship says which room. Look at one to see what tool it wants next; the engineering station lists them. Left five minutes, they get worse."],
       ["Wrecked machines", "Five lengths of cable, then a welder. Nothing aboard is ever past mending."],
       ["The frame", "Feed metal or plasteel into the engineering station. A crippled ship limps, and has no guns, until her frame is back over a third."],
       ["Holes", "Mend them where they are: metal, a welder, and air from the stores. Shut the doors first."],

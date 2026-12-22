@@ -29,3 +29,6 @@ The Vigil has no air to speak of. Check your tank before you leave the barge, no
 Each world has one find that matters more than the rest. Six of them make a question.
 Short of crew? The Hands page of the requisitions console will find you a gunner's mate who has only been sunk five times.
 A landing beacon by a marker saves a long walk with a heavy crate, in both directions.
+A reactor in tune gives a unit of power more, and its rods last longer. It won't stay in tune.
+Out of fuel rods? Twenty sheets of plasma, used on the rod rack, make a spent one good.
+Reactor out and the cells flat? There is a crank on the side of it. It takes about as long as it sounds.

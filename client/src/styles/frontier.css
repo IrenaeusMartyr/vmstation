@@ -168,3 +168,17 @@
 .fr-hand .does { font-size: 12px; color: var(--fr-good); }
 .fr-person { position: relative; min-height: 118px; padding-left: 64px; }
 .fr-person > :first-child { position: absolute; left: 8px; top: 8px; }
+
+/* the reactor */
+.fr-rods { display: inline-flex; gap: 4px; }
+.fr-rods > i { position: relative; width: 13px; height: 34px; border: 1px solid #6b7788; border-radius: 3px; background: #10161c; overflow: hidden; }
+.fr-rods > i > i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#d8fbff, #46d6ee); }
+.fr-rods > i.none { border-style: dashed; opacity: 0.5; }
+.fr-rods > i.spent { border-color: var(--fr-bad); }
+.fr-stops { margin: 8px 0; }
+.fr-stops button { flex: 1; }
+.fr-scope { width: 100%; max-width: 560px; display: block; border: 1px solid #3b4a44; border-radius: 6px; }
+.fr-dial { margin-top: 7px; }
+.fr-dial b { width: 48px; }
+.fr-dial input { flex: 1; }
+.fr-dial .num { width: 24px; text-align: right; }

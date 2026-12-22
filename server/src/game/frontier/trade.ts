@@ -19,7 +19,7 @@ import { FACTIONS, standings, type FactionId } from "./factions";
 import { deedHooks, addCredits, spend } from "./influence";
 import { stores } from "./markers";
 import { SENTRY_CASE } from "./sentry";
-import { CARGO_PAD, FIELD_SCANNER, SHELL, SHIP_PARTS } from "./parts";
+import { CARGO_PAD, COOLANT_DRUM, FUEL_ROD, FIELD_SCANNER, SHELL, SHIP_PARTS } from "./parts";
 import { ShipMachine, machinesOf, note, tellShip, type ShipState } from "./systems";
 import { FLAG_ITEM } from "../overmap/claims";
 
@@ -74,6 +74,8 @@ export const WARES: Ware[] = [
   w("Provisions", "food", "Ship's stores", 200, "Flour, rice, milk, eggs and meat.", [["/obj/item/reagent_containers/food/condiment/flour", 2], ["/obj/item/reagent_containers/food/condiment/rice", 1], ["/obj/item/reagent_containers/food/condiment/milk", 2], ["/obj/item/storage/fancy/egg_box", 1], ["/obj/item/reagent_containers/food/snacks/meat/slab", 5]]),
   w("Provisions", "drink", "Something for the crew", 250, "Rum, whiskey and beer. The quartermaster signs for it, not the captain.", [["/obj/item/reagent_containers/food/drinks/bottle/rum", 1], ["/obj/item/reagent_containers/food/drinks/bottle/whiskey", 1], ["/obj/item/reagent_containers/food/drinks/beer", 6]]),
   w("Provisions", "seeds", "Seeds and a spade", 200, "Wheat, potatoes, tomatoes and carrots.", [["/obj/item/seeds/wheat", 2], ["/obj/item/seeds/potato", 2], ["/obj/item/seeds/tomato", 2], ["/obj/item/seeds/carrot", 2], ["/obj/item/shovel/spade", 1], ["/obj/item/cultivator", 1]]),
+  w("Works", "rods", "Fuel rods, 2", 700, "For a flagship's reactor. Four burn at once. Do not lick.", [[FUEL_ROD, 2]]),
+  w("Works", "coolant", "Coolant, 2 drums", 250, "Blue. Each fills half a tank.", [[COOLANT_DRUM, 2]]),
   w("Works", "metal", "Metal and glass, 50 of each", 250, "Walls and windows, as yet unassembled.", [[METAL, 50], [GLASS, 50]]),
   w("Works", "tools", "Tools and cable", 200, "One red box, one yellow box and a reel.", [["/obj/item/storage/toolbox/mechanical", 1], ["/obj/item/storage/toolbox/electrical", 1], [CABLE, 30]]),
   w("Works", "rcd", "Rapid construction device", 900, "Loaded, with two spare cartridges.", [["/obj/item/construction/rcd/loaded", 1], ["/obj/item/rcd_ammo", 2]]),

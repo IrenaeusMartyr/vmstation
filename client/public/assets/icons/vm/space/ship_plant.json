@@ -1,0 +1,100 @@
+{
+ "width": 32,
+ "height": 48,
+ "columns": 8,
+ "states": {
+  "coolant_tank": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "coolant_tank_low": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "coolant_tank_broken": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rod_rack": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_rod": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "rack_rod_spent": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "assay_bench": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "assay_bench_broken": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "signal_rack": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "signal_rack_off": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 1
+  },
+  "signal_rack_broken": {
+   "offset": 27,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  }
+ }
+}

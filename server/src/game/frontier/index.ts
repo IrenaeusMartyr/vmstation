@@ -34,6 +34,8 @@ import "./crew";
 import "./helm";
 import "./combat";
 import "./sentry";
+import { tickPlant } from "./plant";
+import { clearFaults, tickFaults } from "./faults";
 import { raise, smash } from "./works";
 import "./manual";
 import "./candlewick";
@@ -49,6 +51,7 @@ if (isFrontier()) {
     startRaids();
     clearRivals();
     clearEvents();
+    clearFaults();
     clearOrders();
     clearSigns();
     setupReach();
@@ -68,6 +71,10 @@ if (isFrontier()) {
     tickSkies();
     moveStorms();
     tickShips();
+    for (const st of states.values()) {
+      tickPlant(st);
+      tickFaults(st);
+    }
     tickFlight();
     tickTraffic();
     tickSignals();

@@ -965,6 +965,9 @@ export function compoundInterest(): MapJson {
     { colour: "scrubbers" },
   );
   for (const list of D.g.objs.values()) for (const a of list) if (!before.has(a) && a.type.startsWith("/obj/machinery/atmospherics/pipe/")) a.type += "/layer1";
+  // Plant upkeep, product analysis, and communications
+  D.put(20, 29, FR.COOLANT_TANK).put(20, 30, at(FR.COOLANT_DRUM, -6, 4), at(FR.COOLANT_DRUM, 4, 0)).put(23, 29, FR.ROD_RACK);
+  D.put(14, 12, o(FR.ASSAY_BENCH, { name: "product assay bench", desc: "What is it, what is it worth, and who else knows. It is good at the first." })).put(5, 27, FR.SIGNAL_RACK);
   return D.toMap();
 }
 SHIP_TEMPLATES[COMPOUND] = compoundInterest;
