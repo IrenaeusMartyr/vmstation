@@ -32,7 +32,7 @@ function data(S: OvermapShip) {
     fuel: Math.round(fuel), fuelMax: Math.round(capacity), engines, fed: readyThrusters(sh).length,
     launchCost: Math.round(launchCost(S) * engines), burnCost: BURN_FUEL * engines, dockCost: DOCK_FUEL * engines,
     autopilot: S.autopilot ? (boundFor(S, S.autopilot.sector)?.name ?? "?") : null,
-    towed: S.towed, status: S.status, hazard: at ? HAZARD_INFO[at].warning : null,
+    towed: S.towed, status: !flying && !sh.destination && S.status.startsWith("Docking at") ? "" : S.status, hazard: at ? HAZARD_INFO[at].warning : null,
     places: chartedBy(st.faction).filter((s) => s !== here && s.kind !== "star").map((s) => {
       const need = Math.ceil(courseCost(S, s) * engines);
       return { id: s.id, name: s.name, color: s.color, bearing: bearing(S.x, S.y, s.x, s.y), cost: Number.isFinite(need) ? need : null, reach: need <= fuel };

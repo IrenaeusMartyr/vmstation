@@ -1,0 +1,214 @@
+{
+ "width": 64,
+ "height": 64,
+ "columns": 8,
+ "states": {
+  "mast_nanotrasen": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "mast_nanotrasen_off": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mast_lizard": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "mast_lizard_off": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mast_syndicate": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "mast_syndicate_off": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mast_settlers": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "mast_settlers_off": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mast_wreck": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 1
+  },
+  "auger_nanotrasen": {
+   "offset": 21,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "auger_nanotrasen_off": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 1
+  },
+  "auger_lizard": {
+   "offset": 26,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "auger_lizard_off": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 1
+  },
+  "auger_syndicate": {
+   "offset": 31,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "auger_syndicate_off": {
+   "offset": 35,
+   "dirs": 1,
+   "frames": 1
+  },
+  "auger_settlers": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "auger_settlers_off": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "auger_wreck": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beacon_nanotrasen": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "beacon_nanotrasen_off": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beacon_lizard": {
+   "offset": 47,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "beacon_lizard_off": {
+   "offset": 51,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beacon_syndicate": {
+   "offset": 52,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "beacon_syndicate_off": {
+   "offset": 56,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beacon_settlers": {
+   "offset": 57,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "beacon_settlers_off": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beacon_wreck": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

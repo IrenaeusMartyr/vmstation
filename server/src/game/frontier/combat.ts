@@ -550,6 +550,8 @@ export function boarded(st: ShipState, at: Turf, by: string) {
   tellShip(st, `<b style='color:#ff6060'>Boarders! ${e(at.area.name)}!</b>`);
 }
 /** Down onto the world she is over: near one of its survey markers, or anywhere under its sky */
+/** A lit beacon of a faction's to come down on (works.ts) */
+export const surfaceHooks = { beacon: (_f: FactionId, _levels: number[], _near: Turf | null): Turf | null => null };
 export function dropToSurface(st: ShipState, tube: PodTube, near: Turf | null, user: Mob): string | null {
   const s = sectorAt(st.S.x, st.S.y);
   if (!tube.ready) return "There is no pod in that tube.";
@@ -557,7 +559,7 @@ export function dropToSurface(st: ShipState, tube: PodTube, near: Turf | null, u
   if (!inSpace(st.S) || !s || s.kind !== "planet") return "We have to be over a world.";
   if (Math.hypot(st.S.x - s.x, st.S.y - s.y) > 0.6) return `Come closer to ${s.name}.`;
   log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} dropped a pod from ${st.spec.name} on ${s.name}`);
-  tube.launch(() => surfaceSpot(s.levels, near), (at) => {
+  tube.launch(() => surfaceHooks.beacon(st.faction, s.levels, near) ?? surfaceSpot(s.levels, near), (at) => {
     tellShip(st, `The pod is down on ${e(s.name)}, ${e(at.area.name)}.`);
   });
   note(st, `Pod away for the surface of ${s.name}.`);

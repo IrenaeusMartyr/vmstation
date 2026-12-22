@@ -125,6 +125,10 @@ function finish(R: Raid) {
 /** The faction's own people, and what becomes of those who have planted their flag (rivals.ts) */
 export const raidHooks = {
   hand: (_side: FactionId, _i: number, T: Turf): HostileAnimal => world.spawn<HostileAnimal>(LANDERS[0], T),
+  /** What the Snuffers do to what is built there (works.ts) */
+  smash: (_M: SurveyMarker): void => {},
+  /** A faction's people with a flag up and money over might build there */
+  build: (_M: SurveyMarker, _side: FactionId): void => {},
   stay: (_side: FactionId, _M: SurveyMarker, _who: HostileAnimal[]): void => {},
 };
 
@@ -172,11 +176,13 @@ export function tickRaids() {
       if (R.holder) {
         R.M.visibleMessage(`<span class='danger'>The ${R.side ? FACTIONS[R.side].members : "Snuffers"} haul the flag out of ${e(R.M.name)} and break the staff across a knee.</span>`);
         R.M.lose(null);
+        if (!R.side) raidHooks.smash(R.M);
       }
       if (R.side) {
         R.M.visibleMessage(`<span class='danger'>A ${e(whose(R.side))} locks a new staff home.</span>`);
         R.M.take(R.side, null);
         raidHooks.stay(R.side, R.M, alive);
+        raidHooks.build(R.M, R.side);
         R.party = [];
         finish(R);
       }

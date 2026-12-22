@@ -2,6 +2,7 @@
 // on every world. A claim flag planted in one holds the ground round it for a faction, and for as long as it flies the
 // faction earns influence and whatever that ground is good for. Hold most of a world's markers and each is worth half
 // as much again. A flag already flying has to be drawn first, and that is loud: its owners hear which one it is.
+import type { Turf } from "../../engine/turf";
 import type { Overlay } from "@vmstation/shared";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -44,6 +45,10 @@ export const markerHooks = {
   worth: (_s: Sector): number => 1,
   /** And how much more a faction makes of any (signs.ts) */
   bonus: (_f: FactionId): number => 1,
+  /** What stands beside a marker does to it (works.ts): its influence, its goods, and what an examine says */
+  influence: (_M: SurveyMarker): number => 1,
+  goods: (_M: SurveyMarker): number => 1,
+  lines: (_M: SurveyMarker): string[] => [],
 };
 
 export class SurveyMarker extends Structure {
@@ -81,6 +86,7 @@ export class SurveyMarker extends Structure {
     out.push(`A plate on it reads <b>${e(this.place)}</b>${s ? `, ${e(s.name)}` : ""}. The ground here is good for ${YIELDS[this.pays]}.`);
     if (this.holder) out.push(`<span style='color:${FACTIONS[this.holder].color}'>The flag of ${e(FACTIONS[this.holder].theName)} flies from it.</span>`);
     else out.push("<span class='notice'>The socket is empty. A claim flag would fit.</span>");
+    out.push(...markerHooks.lines(this));
     return out;
   }
 
@@ -165,9 +171,10 @@ export class SurveyMarker extends Structure {
   pay(seconds: number, majority: boolean) {
     if (!this.holder) return;
     const k = (seconds / 60) * (majority ? MAJORITY : 1);
-    addInfluence(this.holder, MARKER_INFLUENCE * k, "markers");
-    purse[this.holder] += MARKER_CREDITS * k * (this.pays === "credits" ? 2 : 1);
-    if (this.pays !== "credits" && world.time - this.crated >= CRATE_TIME) {
+    addInfluence(this.holder, MARKER_INFLUENCE * k * markerHooks.influence(this), "markers");
+    const goods = markerHooks.goods(this);
+    purse[this.holder] += MARKER_CREDITS * k * goods * (this.pays === "credits" ? 2 : 1);
+    if (this.pays !== "credits" && world.time - this.crated >= CRATE_TIME / goods) {
       this.crated = world.time;
       stores[this.holder][this.pays]++;
     }
@@ -216,13 +223,26 @@ export function payMarkers(seconds = 2) {
   }
 }
 
+export function bearing(a: { x: number; y: number }, b: { x: number; y: number }): string {
+  const turn = Math.round(Math.atan2(b.x - a.x, b.y - a.y) / (Math.PI / 4));
+  return ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][(turn + 8) % 8];
+}
+/** Which way somebody on foot should go with a flag: the nearest marker with nothing in it, or else somebody else's */
+function whereTo(T: Turf, f: FactionId | null): string | null {
+  const far = (m: SurveyMarker) => Math.max(Math.abs(m.x - T.x), Math.abs(m.y - T.y));
+  const near = allMarkers().filter((m) => m.z === T.z && m.holder !== f).sort((a, b) => Number(!!a.holder) - Number(!!b.holder) || far(a) - far(b))[0];
+  return near ? `The nearest ${near.holder ? "that isn't ours" : "empty one"} is <b>${e(near.place)}</b>, about ${far(near)} paces ${bearing(T, near)}.` : null;
+}
 /** A claim flag used in the hand: it goes in the marker beside its bearer, and nowhere else */
 if (isFrontier()) {
   claimHooks.plant = (flag, user) => {
     const T = user.getTurf();
     const M = T ? allMarkers().find((m) => m.z === T.z && Math.abs(m.x - T.x) <= 1 && Math.abs(m.y - T.y) <= 1) : null;
     if (M) void M.plant(flag, user);
-    else user.toChat("<span class='warning'>A claim only counts in a survey marker's socket: a steel post, chest high. The survey report from orbit names a world's markers.</span>");
+    else {
+      const way = T && whereTo(T, factionOf(flag.side)?.id ?? null);
+      user.toChat(way ? `<span class='notice'>The flag wants a survey marker's socket: a steel post, chest high. ${way}</span>` : "<span class='warning'>A claim only counts in a survey marker's socket: a steel post, chest high. There is none here that wants this flag.</span>");
+    }
     return true;
   };
 }

@@ -264,6 +264,7 @@ interface TradeData {
   wares: { id: string; name: string; desc: string; group: string; cost: number }[];
   stores: { id: string; name: string; count: number }[];
   lots: { name: string; count: number; worth: number }[];
+  beacons: { id: string; name: string }[];
   refits: { yard: boolean; room: number; known: number; list: { id: string; name: string; desc: string; does: string; cost: number; finds: number; own: string | null; fitted: boolean; back: number }[] };
   hands: {
     limit: number;
@@ -316,11 +317,13 @@ registerWindow("ship_requisitions", (c) => {
     ...tabs.map((t) => btn(t, () => { c.state.tab = t; redraw(c); }, t === tab ? "on" : "")),
     h("span", { class: "gold", style: "margin-left:auto;font-size:16px" }, credits(d.credits)),
   ]);
-  section(c, "page", "fr-page", [tab, d.lots, d.stores, d.credits, d.harbour, d.pads, tab === "Refits" && d.refits, tab === "Hands" && d.hands], () => {
+  section(c, "page", "fr-page", [tab, d.lots, d.beacons, c.state.to, d.stores, d.credits, d.harbour, d.pads, tab === "Refits" && d.refits, tab === "Hands" && d.hands], () => {
     if (tab === "Refits") return refits(c, d);
     if (tab === "Hands") return hands(c, d);
     const note = !d.pads ? h("p", { class: "bad" }, "No working cargo pad aboard. Nothing can come or go.") : h("p", { class: "dim" }, d.harbour ? "Lying at Candlewick: harbour prices, and orders are on the pad in seconds." : "Out of harbour: a carrier brings it, in about a minute, for a quarter more.");
-    if (tab !== "Sell") return [note, h("div", { class: "fr-wares" }, ...d.wares.filter((w) => w.group === tab).map((w) => h("div", { class: "fr-ware" }, h("b", null, w.name), h("p", null, w.desc), h("footer", null, h("span", { class: "gold" }, credits(w.cost)), btn("Order", () => c.act("order", { id: w.id }), "", w.cost > d.credits || !d.pads)))))];
+    const to = d.beacons.some((b) => b.id === c.state.to) ? (c.state.to as string) : "";
+    const where = d.beacons.length > 0 && h("div", { class: "fr-row" }, h("span", { class: "dim" }, "Deliver to"), ...[{ id: "", name: "The cargo pad" }, ...d.beacons].map((b) => btn(b.name, () => { c.state.to = b.id; redraw(c); }, b.id === to ? "on" : "")));
+    if (tab !== "Sell") return [note, where, h("div", { class: "fr-wares" }, ...d.wares.filter((w) => w.group === tab).map((w) => h("div", { class: "fr-ware" }, h("b", null, w.name), h("p", null, w.desc), h("footer", null, h("span", { class: "gold" }, credits(w.cost)), btn("Order", () => c.act("order", { id: w.id, to }), "", w.cost > d.credits || !d.pads)))))];
     const total = d.lots.reduce((n, l) => n + l.worth, 0);
     return [
       h("h3", null, "On the cargo pad"),

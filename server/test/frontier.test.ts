@@ -730,6 +730,48 @@ test("the frontier", async () => {
     assert.equal(Y.setPower(nt, "engines", NaN), false, "power comes in numbers");
     assert.equal(F.factionOf("constructor"), null);
   }
+  // ---- works ----
+  {
+    const WK = await import("../src/game/frontier/works");
+    const M = MK.allMarkers().find((m) => !m.holder && m.sector()?.id === "verdance" && m.pays !== "credits")!;
+    assert.equal(WK.raise(M, "mast", "nanotrasen"), null, "nothing goes up beside a marker that isn't ours");
+    M.take("nanotrasen", null);
+    const rate = () => {
+      const was = F.standings.nanotrasen.influence;
+      M.pay(60, false);
+      return F.standings.nanotrasen.influence - was;
+    };
+    const plain = rate();
+    const mast = WK.raise(M, "mast", "nanotrasen")!;
+    assert.ok(mast?.live, "a mast goes up and works");
+    assert.ok(Math.abs(rate() - plain * 1.5) < 0.01, "and is worth half as much again");
+    assert.equal(WK.raise(M, "mast", "nanotrasen"), null, "one of each to a marker");
+    const auger = WK.raise(M, "auger", "nanotrasen")!;
+    MK.stores.nanotrasen[M.pays as "ore"] = 0;
+    M.pay(2, false);
+    world.time += MK.CRATE_TIME / 2 + 10;
+    M.pay(2, false);
+    assert.ok(MK.stores.nanotrasen[M.pays as "ore"] >= 1, "an auger puts crates by in half the time");
+    const beacon = WK.raise(M, "beacon", "nanotrasen")!;
+    assert.deepEqual(TR.tradeData(nt).beacons.map((b) => b.id), [M.markerName]);
+    F.standings.nanotrasen.credits = 5000;
+    assert.equal(TR.order(nt, "flags", bob.mob, M.markerName), null);
+    for (let i = 0; i < 80; i++) {
+      world.time += 10;
+      fireTimers(world.time);
+    }
+    assert.ok(beacon.getTurf()!.contents.some((c: any) => c.isType("/obj/structure/closet/crate")), "an order comes down on the beacon");
+    assert.match(TR.order(nt, "flags", bob.mob, "nowhere")!, /lit/);
+    // The flag goes, and the works with it
+    M.lose(null);
+    assert.ok(!mast.live && !auger.live && !beacon.live, "without the flag they stop");
+    M.take("lizard", null);
+    mast.turnTo("lizard");
+    assert.ok(mast.live && mast.side === "lizard", "and work for whoever takes them");
+    mast.takeDamage(500, "brute", null as never);
+    assert.ok(mast.wrecked && !mast.live, "until somebody breaks them");
+    M.lose(null);
+  }
   SI.clearSigns();
   SI.give("lizard", "share", null);
   lz.target = nt.spec.id;

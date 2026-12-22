@@ -524,7 +524,7 @@ export class RequisitionsConsole extends ShipConsole {
       case "dismiss":
         return dismissById(st, String(p.id));
       case "order":
-        return order(st, String(p.id), user);
+        return order(st, String(p.id), user, typeof p.to === "string" ? p.to : "");
       case "collect":
         return collect(st, String(p.id));
       case "sell":

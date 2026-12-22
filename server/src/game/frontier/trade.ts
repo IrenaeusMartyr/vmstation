@@ -54,6 +54,9 @@ export const WARES: Ware[] = [
   w("Claims", "outpost_big", "Luxury shelter capsule", 1200, "The same, with a carpet and a bar.", [["/obj/item/survivalcapsule/luxury", 1]]),
   w("Claims", "barricades", "Barricade grenades, 5", 350, "A wall where there wasn't one, for as long as you need it.", [["/obj/item/grenade/barrier", 5]]),
   w("Claims", "sentry", "Sentry gun", 800, "For a marker you would like to keep. It shoots at every faction but yours, and at anything with teeth.", [["<sentry>", 1]]),
+  w("Claims", "mast", "Signal mast", 1200, "Stands by a marker of yours, which is then worth half as much influence again.", [["/obj/item/frontier_work_case/mast", 1]]),
+  w("Claims", "auger", "Auger", 1000, "Stands by a marker of yours: twice the crates, twice the tolls.", [["/obj/item/frontier_work_case/auger", 1]]),
+  w("Claims", "beacon", "Landing beacon", 700, "Stands by a marker of yours. Orders and pods can come down on it, and what is stacked on it can be sent up to your ship.", [["/obj/item/frontier_work_case/beacon", 1]]),
   w("Survey", "scanners", "Field scanners, 2", 250, "They tick.", [[FIELD_SCANNER, 2]]),
   w("Survey", "kit", "Landing party kit", 300, "Two locators, binoculars, flares and a small extinguisher. Patience not included.", [["/obj/item/gps", 2], ["/obj/item/twohanded/binoculars", 1], ["/obj/item/flashlight/flare", 6], ["/obj/item/extinguisher/mini", 1]]),
   w("Survey", "suits", "Space suits, 3", 600, "For worlds without air and days without a hull.", [["/obj/item/clothing/suit/space", 3], ["/obj/item/clothing/head/helmet/space", 3], ["/obj/item/clothing/mask/breath", 3], ["/obj/item/tank/internals/oxygen", 3]]),
@@ -134,10 +137,10 @@ export function freePad(st: ShipState): Turf | null {
 
 defineType("/obj/effect/temp_visual/supply_drop", "/obj/effect/temp_visual", { icon: SHIP_PARTS, iconState: "supply_drop", duration: 20, randomdir: false, layer: 5 });
 /** Something comes down on her pad: a crate of things, or the things themselves */
-export function deliver(st: ShipState, name: string, contains: [string, number][], loose: boolean, wait: number, done?: (made: Atom[]) => void, failed?: () => void) {
+export function deliver(st: ShipState, name: string, contains: [string, number][], loose: boolean, wait: number, done?: (made: Atom[]) => void, failed?: () => void, where: () => Turf | null = () => freePad(st)) {
   for (const P of padsOf(st)) P.flash(wait + 20);
   machinesOf(st, CargoPad)[0]?.addTimer(() => {
-    const T = freePad(st);
+    const T = where();
     if (!T) {
       failed?.();
       return note(st, `${name}: no pad to set it down on. The carrier has taken it away again.`, true);
@@ -166,16 +169,18 @@ export function deliver(st: ShipState, name: string, contains: [string, number][
 const inHarbour = (st: ShipState) => !inSpace(st.S) && currentSector(st.S)?.id === "candlewick";
 export const priceOf = (st: ShipState, W: Ware) => Math.ceil(W.cost * (inHarbour(st) ? 1 : CARRIAGE) * tradeHooks.dear());
 /** Orders something onto her pad. A sentence when it can't be done */
-export function order(st: ShipState, id: string, user: Mob): string | null {
+export function order(st: ShipState, id: string, user: Mob, to = ""): string | null {
   const W = stocked().find((x) => x.id === id);
   if (!W) return "Nobody sells that.";
   if (!padsOf(st).length) return "No working cargo pad aboard.";
+  const beacon = () => tradeHooks.beacons(st.faction).find((B) => B.id === to)?.at ?? null;
+  if (to && !beacon()) return "That beacon isn't lit.";
   const cost = priceOf(st, W);
   if (!spend(st.faction, cost)) return `That costs ${cost} credits, and the purse holds ${standings[st.faction].credits}.`;
-  const wait = inHarbour(st) ? HARBOUR_WAIT : CARRIER_WAIT;
+  const wait = inHarbour(st) && !to ? HARBOUR_WAIT : CARRIER_WAIT;
   note(st, `${W.name} ordered, ${cost} credits. ${Math.round(wait / 10)} seconds.`);
   log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} ordered ${W.name} (${cost}) for ${st.spec.name}`);
-  deliver(st, W.name, W.contains, !!W.loose, wait, markBought, () => addCredits(st.faction, cost));
+  deliver(st, W.name, W.contains, !!W.loose, wait, markBought, () => addCredits(st.faction, cost), to ? beacon : undefined);
   return null;
 }
 /** Sends for a crate of what the markers have put by */
@@ -215,6 +220,8 @@ export const tradeHooks = {
   /** How much dearer the shop is */
   dear: (): number => 1,
   sold: (_st: ShipState, _A: Atom): void => {},
+  /** Where else than the pad an order can come down (works.ts) */
+  beacons: (_f: FactionId): { id: string; name: string; at: Turf }[] => [],
 };
 /** What came out of the shop: it goes back for half, and no event makes it dearer. Sheets can't be told apart once they
  *  are stacked, so their prices are low enough that buying them to sell never pays */
@@ -297,6 +304,7 @@ export function tradeData(st: ShipState) {
     wares: stocked().map((x) => ({ id: x.id, name: x.name, desc: x.desc || x.contains.filter(([t, n]) => n && !t.startsWith("<")).map(([t, n]) => `${n} ${String(initial(t, "name") ?? "")}`).join(", "), group: x.group, cost: priceOf(st, x) })),
     stores: Object.entries(stores[f]).map(([id, n]) => ({ id, name: GIFTS[id].name, count: n })),
     lots: lots(st),
+    beacons: tradeHooks.beacons(f).map(({ id, name }) => ({ id, name })),
     log: st.log.slice(-6).map((l) => ({ text: l.text, bad: l.bad })),
   };
 }

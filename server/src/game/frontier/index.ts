@@ -2,20 +2,20 @@
 // what keeps time is wound up here. In a station round these files define their types and do nothing else.
 import { sectors, overmapHooks } from "../overmap/overmap";
 import { tickSkies } from "../overmap/planet_life";
-import { FACTIONS, FACTION_IDS, resetStandings } from "./factions";
+import { FACTIONS, FACTION_IDS, resetStandings, standings } from "./factions";
 import { chart, clearCharts, isCharted } from "./charts";
 import { deliverHooks } from "./consoles";
 import { clearLogs, discoveryHooks, logbook, tickScanners } from "./discoveries";
 import { clearAccords } from "./accords";
 import { startSignals, tickSignals } from "./signals";
-import { startRaids, tickRaids } from "./raids";
+import { raidHooks, startRaids, tickRaids } from "./raids";
 import { clearSigns } from "./signs";
 import { clearOrders, did, ordersLines, tickOrders } from "./orders";
 import { clearEvents, eventHooks, eventNews, tickEvents } from "./events";
 import { startHires, tickHires } from "./hires";
 import { clearRivals, tickRivals } from "./rivals";
 import { startContracts, tallied, tickContracts } from "./contracts";
-import { deedHooks } from "./influence";
+import { deedHooks, spend } from "./influence";
 import { moveStorms } from "./hazards";
 import { setLoginMusic } from "../ambience";
 import { tickFlight } from "./flight";
@@ -34,6 +34,7 @@ import "./crew";
 import "./helm";
 import "./combat";
 import "./sentry";
+import { raise, smash } from "./works";
 import "./manual";
 import "./candlewick";
 
@@ -96,6 +97,13 @@ if (isFrontier()) {
     tickEvents();
     tickOrders();
     tickHires();
+  };
+  raidHooks.smash = smash;
+  // Rival crews put something up at a marker now and then, once they can afford to: it is there to be taken
+  raidHooks.build = (M, side) => {
+    if (standings[side].credits < 4000 || Math.random() > 0.4) return;
+    const kind = Math.random() < 0.5 ? "mast" : "auger";
+    if (raise(M, kind, side)) spend(side, kind === "mast" ? 1200 : 1000);
   };
   frontierHooks.orders = ordersLines;
   deedHooks.did = did;

@@ -30,10 +30,11 @@ const PAGES: [string, Page][] = [
   ["Markers and logs", (d) => [
     "Influence comes from holding places and from being first to know about them.",
     [
-      ["Survey markers", "A steel post, chest high, four or five to a world. Use a claim flag on an empty one. To take somebody else's, pull their flag out with an empty hand: it takes a while, and they are told where you are."],
+      ["Survey markers", "A steel post, chest high, four or five to a world. Use a claim flag in your hand and it says which way the nearest free one is; use it on the marker to plant it. To take somebody else's, pull their flag out with an empty hand: it takes a while, and they are told where you are."],
       ["What a marker pays", `One influence and some credits a minute. A crew that holds more than half of a world's markers gets half as much again from each. Every ${d.crate} minutes a marker that pays ore, plasma, food or samples puts a crate by: send for it at the requisitions console.`],
       ["Keeping one", "Stand by it, or leave a sentry gun, or build round it. A marker nobody watches belongs to whoever walks up."],
       ["The Builders", "Nine worlds have one great find each, and each says a word of the same sentence. Log six and you will know what is being asked, and where to go and answer. The first crew to answer does it for everybody."],
+      ["Works", "Build beside a marker you hold: a signal mast makes it worth half as much influence again, an auger doubles what it yields, and a landing beacon brings orders and pods straight down to it and sends up what you stack on it. All three come from the requisitions console. Whoever takes the flag can take the works."],
       ["Raids", "Snuffers land for flags as well, once the round is under way, and more often for the leader's. You are told where. Hold them off and it pays; leave the marker to them and the flag is gone in a minute or two."],
       ["Orders", "Every faction wants something of its own here, in four acts. The status tab says what comes next, and the chart table says why. Each one done pays, and the late ones pay a lot."],
       ["Field scanner", "Use it in your hand and it says which way the nearest unrecorded thing is. Within two paces it logs it. Point it at a living creature to log that too. The first crew to log a thing gets the influence; the rest get a little money."],

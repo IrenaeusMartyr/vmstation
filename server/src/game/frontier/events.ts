@@ -20,7 +20,7 @@ import { distance, drifters, type Drifter } from "./contacts";
 import { FACTIONS, FACTION_IDS, membersOf, type FactionId } from "./factions";
 import { inNebula } from "./hazards";
 import { addCredits, addInfluence, tellReach } from "./influence";
-import { markerHooks, markersOn } from "./markers";
+import { bearing, markerHooks, markersOn } from "./markers";
 import { ways } from "./raids";
 import { secondsLeft } from "./round";
 import { note, shakeShip, states, tellShip } from "./systems";
@@ -114,10 +114,6 @@ function fall(): Happening | null {
       tellReach("Harbour news", "Nobody has brought the piece of the star in. The harbour has stopped looking up. The price stands.", null);
     },
   };
-}
-export function bearing(a: { x: number; y: number }, b: { x: number; y: number }): string {
-  const turn = Math.round(Math.atan2(b.x - a.x, b.y - a.y) / (Math.PI / 4));
-  return ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][(turn + 8) % 8];
 }
 tradeHooks.sold = (st, A) => {
   if (!(A instanceof LanternShard)) return;
