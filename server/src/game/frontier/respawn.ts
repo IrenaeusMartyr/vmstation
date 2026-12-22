@@ -28,6 +28,11 @@ export function waitLeft(p: Player): number {
 }
 const isDead = (p: Player) => (p.mob instanceof Observer ? true : p.mob instanceof Living && p.mob.stat === Stat.Dead);
 
+/** Somebody who had a post and is a ghost, whichever way it came about: the wait starts from when that is noticed */
+function departed(p: Player) {
+  if (died.has(p.userkey) || !postOfTitle((p.mind ?? p.mob?.mind)?.assignedRole ?? "")) return;
+  died.set(p.userkey, { at: world.time, told: false });
+}
 /** Back to the muster board. False with a word about why when it can't be yet */
 export function signOnAgain(p: Player): boolean {
   if (p.inLobby || !p.mob) return false;
@@ -35,6 +40,7 @@ export function signOnAgain(p: Player): boolean {
     p.toChat("<span class='warning'>You are still alive, and your crew is counting on it.</span>");
     return false;
   }
+  departed(p);
   const wait = waitLeft(p);
   if (wait > 0) {
     p.toChat(`<span class='notice'>You can sign on with a crew again in ${displayTimeText(wait)}.</span>`);
@@ -55,12 +61,14 @@ export function signOnAgain(p: Player): boolean {
 /** Once every couple of seconds: tells the dead when their wait is up */
 export function tickDead() {
   for (const p of world.players) {
-    const d = died.get(p.userkey);
-    if (!d || d.told || p.inLobby || !p.connected) continue;
+    if (p.inLobby || !p.connected || !p.mob) continue;
     if (!isDead(p)) {
       died.delete(p.userkey);
       continue;
     }
+    departed(p);
+    const d = died.get(p.userkey);
+    if (!d || d.told) continue;
     if (waitLeft(p) > 0) continue;
     d.told = true;
     p.toChat(`<span class='ghostalert'>You can sign on with a crew again, as somebody new. ${LINK}</span>`);

@@ -143,11 +143,13 @@ export class FieldScanner extends Item {
     this.playSound("sound/vm/space/scan_sweep.ogg", 40);
     const ok = await user.doAfter(20, T);
     this.busy = false;
-    if (!ok || by.includes(f)) return;
-    life.set(kind, by);
+    // Somebody else may have written it down in the meantime
+    const since = life.get(kind) ?? by;
+    if (!ok || since.includes(f)) return;
+    life.set(kind, since);
     this.playSound("sound/vm/space/scan_found.ogg", 50);
     const name = String(initial(kind, "name") ?? target.name);
-    write(f, user, s, name, String(initial(kind, "desc") ?? "A living thing nobody has written down."), LIFE_WORTH, by);
+    write(f, user, s, name, String(initial(kind, "desc") ?? "A living thing nobody has written down."), LIFE_WORTH, since);
   }
 
   /** Carried: it ticks, and its needle rises, near something nobody of the bearer's has logged */
@@ -184,6 +186,7 @@ const SURVEY_WORTH: Record<string, number> = { planet: 12, derelict: 8, station:
 /** A sector surveyed from a ship's sensors: what it pays depends on who has done it before */
 export function surveySector(f: FactionId, s: Sector): string {
   const how = survey(f, s);
+  if (how === "old") discoveryHooks.surveyed(f, s);
   if (how === "old") return `${s.name}: survey brought up to date.`;
   discoveryHooks.surveyed(f, s);
   const worth = SURVEY_WORTH[s.kind] ?? 5;

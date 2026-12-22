@@ -72,12 +72,12 @@ export class Sentry extends Machinery {
   hates(M: Living): boolean {
     if (M.stat === Stat.Dead || M.invisibility > 25) return false;
     if (this.grudges.has(M)) return true;
-    if (M instanceof HostileAnimal) return !M.faction.includes("neutral") && !M.faction.includes(this.side);
+    if (M instanceof HostileAnimal) return !M.faction.includes("neutral") && !FACTION_IDS.some((f) => M.faction.includes(f) && (f === this.side || allied(f, this.side)));
     const f = factionOfMob(M);
     return !!f && f !== this.side && !allied(f, this.side);
   }
   override process() {
-    if (this.wrecked || !this.loc) return;
+    if (this.wrecked || !this.loc || sectorOfLevel(this.z)?.id === "candlewick") return;
     const all = [...world.mobsInView(this, SIGHT)].filter((M): M is Living => M instanceof Living && this.hates(M));
     if (!all.length) return void (this.mark = null);
     const d = (M: Living) => Math.max(Math.abs(M.x - this.x), Math.abs(M.y - this.y));
@@ -125,6 +125,7 @@ export class Sentry extends Machinery {
     user.toChat("<span class='notice'>You start folding the legs in...</span>");
     if (!(await user.doAfter(50, this)) || this.destroyed || this.wrecked) return;
     const box = world.spawn<Item>(`${SENTRY_CASE}/${this.side}`, this.getTurf());
+    (box as SentryCase).left = this.objIntegrity;
     user.putInHands(box);
     this.playSound("sound/items/deconstruct.ogg", 50, true);
     this.qdel();
@@ -155,6 +156,8 @@ registerType(SENTRY, Sentry);
 
 export class SentryCase extends Item {
   override type = SENTRY_CASE;
+  /** What was left of the gun when it was folded away, if it has been out before */
+  left: number | null = null;
   override attackSelf(user: Mob): void {
     void this.unpack(user);
   }
@@ -168,6 +171,7 @@ export class SentryCase extends Item {
     if (!(await user.doAfter(40, this)) || this.destroyed || refusal(user)) return;
     const side = sideOf(this);
     const S = world.spawn<Sentry>(`${SENTRY}/${side}`, user.getTurf());
+    if (this.left !== null) S.objIntegrity = this.left;
     S.dir = user.dir;
     S.updateIcon();
     S.playSound("sound/machines/twobeep.ogg", 50);

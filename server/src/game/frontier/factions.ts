@@ -140,7 +140,7 @@ export const FACTIONS: Record<FactionId, Faction> = {
     species: null, answersTo: "the charter, and the nineteen others who signed it",
   },
 };
-export const factionOf = (id: string | null | undefined): Faction | null => (id && id in FACTIONS ? FACTIONS[id as FactionId] : null);
+export const factionOf = (id: string | null | undefined): Faction | null => (id && Object.hasOwn(FACTIONS, id) ? FACTIONS[id as FactionId] : null);
 /** The post a title is, and whose */
 export function postOfTitle(title: string | null | undefined): { faction: FactionId; post: PostId } | null {
   if (!title) return null;

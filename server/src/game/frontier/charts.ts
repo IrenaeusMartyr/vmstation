@@ -26,7 +26,8 @@ export function survey(f: FactionId, s: Sector): "first" | "new" | "old" {
   return "first";
 }
 export const chartedBy = (f: FactionId): Sector[] => [...sectors.values()].filter((s) => isCharted(f, s));
-export const surveyCount = (f: FactionId) => surveyed[f].size;
+/** How many worlds, wrecks among them, but not the port or the Drift */
+export const surveyCount = (f: FactionId) => [...surveyed[f]].filter((id) => ["planet", "derelict"].includes(sectors.get(id)?.kind ?? "")).length;
 export function clearCharts() {
   for (const f of FACTION_IDS) {
     charts[f].clear();

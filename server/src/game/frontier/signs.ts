@@ -12,7 +12,7 @@ import { discoveryHooks } from "./discoveries";
 import { FACTIONS, FACTION_IDS, factionOfMob, membersOf, type FactionId } from "./factions";
 import { addCredits, addInfluence, tellFaction, tellReach } from "./influence";
 import { markerHooks } from "./markers";
-import { startEvent } from "./events";
+import { comeNext } from "./events";
 import { shipsOfFaction, tellShip } from "./systems";
 import { speaksFor } from "./accords";
 import { PILLAR, VigilProp } from "../overmap/planet_vigil_parts";
@@ -23,7 +23,7 @@ import { prompts } from "../input";
 class TenthPillar extends VigilProp {
   override type = PILLAR;
   override attackHand(user: Mob): boolean {
-    void askedByPillar(user);
+    void askedByPillar(user, this);
     return true;
   }
 }
@@ -77,9 +77,8 @@ const ANSWERS: Record<Answer, { label: string; does: string }> = {
   take: { label: "Nobody. It is ours now.", does: "50 influence, 6000 credits and two more units of power in each of our reactors. The star will not like it, and everybody will know." },
   share: { label: "Everybody. All of us.", does: "80 influence for us, 25 for every other crew, and no gun in the Reach will fire for ten minutes." },
 };
-let asking = false;
 /** A hand laid in the stone one */
-export async function askedByPillar(user: Mob): Promise<void> {
+export async function askedByPillar(user: Mob, stone: VigilProp | null = null): Promise<void> {
   const f = factionOfMob(user);
   if (!f) return user.toChat("<span class='notice'>You put your hand in the stone one. It is warm. Nothing asks you anything.</span>");
   if (answer.given) {
@@ -91,16 +90,16 @@ export async function askedByPillar(user: Mob): Promise<void> {
     return user.toChat(`<span class='notice'>You put your hand in the stone one. It is asking you something. You have ${read[f].size ? `${read[f].size} word${read[f].size === 1 ? "" : "s"} of it (${[...read[f]].map((id) => SIGNS[id].word).join(", ")})` : "none of the words"}, and it takes ${ENOUGH} to make sense of it. The rest are out there, on ${e(left.join(", "))}.</span>`);
   }
   if (!speaksFor(user)) return user.toChat("<span class='warning'>You know what it is asking. It isn't for you to say, with a captain or a mate alive to say it.</span>");
-  if (asking || !user.client || user.stat) return;
-  asking = true;
-  try {
+  if (!user.client || user.stat) return;
+  {
     const labels = (Object.keys(ANSWERS) as Answer[]).map((k) => `${ANSWERS[k].label}`);
     user.toChat(`<div style='border-left:4px solid #ffa234;padding-left:8px'><b style='color:#ffa234'>Who will keep the light?</b>${(Object.keys(ANSWERS) as Answer[]).map((k) => `<br><b>${e(ANSWERS[k].label)}</b> <i>${e(ANSWERS[k].does)}</i>`).join("")}</div>`);
     const said = await prompts.alert(user, "Who will keep the light?", "The tenth door", labels);
     const k = (Object.keys(ANSWERS) as Answer[]).find((x) => ANSWERS[x].label === said);
-    if (k && !answer.given && !user.stat && factionOfMob(user) === f) give(f, k, user);
-  } finally {
-    asking = false;
+    if (!k || user.stat || !speaksFor(user) || factionOfMob(user) !== f) return;
+    if (stone && (stone.z !== user.z || Math.max(Math.abs(stone.x - user.x), Math.abs(stone.y - user.y)) > 3)) return user.toChat("<span class='notice'>You say it, to nobody. The hand is a long way off.</span>");
+    if (answer.given) return user.toChat("<span class='notice'>The stone hand has closed already. Somebody was quicker.</span>");
+    give(f, k, user);
   }
 }
 export function give(f: FactionId, k: Answer, user: Mob | null) {
@@ -124,7 +123,7 @@ export function give(f: FactionId, k: Answer, user: Mob | null) {
       tellShip(st, "<b>The reactor has found two units of power from somewhere.</b> Nobody has touched it. The light in the cage is the colour of the star.");
     }
     tellReach("The star is answered", `At the tenth door somebody was asked who would keep the light, and ${who} said: <b>nobody. It is ours now.</b> The Lantern has gone the colour of a coal. Something in it is being drawn off, and it is <b>going to flare</b>.`);
-    startEvent("flare");
+    comeNext("flare");
   } else {
     addInfluence(f, 80, "surveys", "Answered at the tenth door: all of us.");
     for (const x of FACTION_IDS) if (x !== f && membersOf(x).length) addInfluence(x, 25, "surveys", `${F.name} spoke for all of us at the tenth door.`);

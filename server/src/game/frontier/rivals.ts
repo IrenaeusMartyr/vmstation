@@ -29,6 +29,7 @@ import { FACTIONS, FACTION_IDS, factionOfMob, membersOf, standings, type Faction
 import { spend, tellFaction } from "./influence";
 import { allMarkers, markersOn, type SurveyMarker } from "./markers";
 import { raidHooks, raids, startRaid } from "./raids";
+import { REFITS, berthsFor } from "./refits";
 import { secondsLeft } from "./round";
 import { Reactor, SensorArray, ShieldGenerator, machinesOf, maxShields, note, raiseShields, redAlert, shipsOfFaction, tellShip, type ShipState } from "./systems";
 
@@ -251,8 +252,9 @@ function quarry(R: Rival, s: Sector): SurveyMarker | null {
   const mine = allMarkers().filter((M) => M.holder === R.f).length;
   if (free.length && mine < ENOUGH) return pick(free);
   // Somebody else's, now and then, and of a crew that is about to be told so; the leader's for choice
-  const held = here.filter((M) => M.holder && membersOf(M.holder).length);
-  if (held.length && minutes() > 20 && prob(20 + VOICES[R.f].temper)) return held.sort((a, b) => standings[b.holder!].influence - standings[a.holder!].influence)[0];
+  // They go for each other's too, though not as often as for a crew that will come and argue
+  const held = here.filter((M) => M.holder && (membersOf(M.holder).length || prob(40)));
+  if (held.length && mine < ENOUGH + 1 && minutes() > 20 && prob(20 + VOICES[R.f].temper)) return held.sort((a, b) => standings[b.holder!].influence - standings[a.holder!].influence)[0];
   return null;
 }
 
@@ -393,6 +395,19 @@ function muster(R: Rival, at: Turf | null) {
   for (const rank of ["gunner", "gunner", "hand", "hand", "officer"] as Rank[]) crewOf(R.f, rank, pick(clear));
 }
 
+/** Something new for her from Candlewick's yard, if there is money over: what it does for anyone, and later on what
+ *  only her own faction can order. Whoever signs on with her finds it fitted */
+function improve(R: Rival) {
+  const { st } = R;
+  if (st.refits.size >= berthsFor(st)) return;
+  const F = pick(REFITS.filter((x) => !st.refits.has(x.id) && x.cost + 2500 <= standings[R.f].credits && (x.only ? x.only === R.f && minutes() > 60 : !x.finds)));
+  if (!F || !spend(R.f, F.cost)) return;
+  st.refits.add(F.id);
+  F.change(st, 1);
+  note(st, `The yard has fitted her: ${F.name.toLowerCase()}, ${F.does}.`);
+  info(`the Reach: ${st.spec.name} has the yard's ${F.id}`);
+}
+
 // ---- a turn ----
 function turn(R: Rival, seconds: number) {
   const { st } = R;
@@ -422,8 +437,9 @@ function turn(R: Rival, seconds: number) {
     // The harbour's lighter comes alongside, and is paid
     spend(R.f, 300);
     for (const H of heatersOf(st.S.shuttle)) addFuel(bankOf(H), bankCapacity(bankOf(H)));
-    // And its yard has a look at the frame
+    // And its yard has a look at the frame, and fits something new when the purse runs to it
     st.hull = Math.max(st.hull, st.spec.integrity * 0.6);
+    improve(R);
     R.doing = "waiting";
   }
   if (R.doing === "over") {
@@ -440,6 +456,8 @@ function turn(R: Rival, seconds: number) {
   }
   // Under a third of a tank she goes back to the lamp
   if (fuel(st) < 0.33 && R.at !== "candlewick" && go(R, "candlewick")) return;
+  // Dry, and a long way from home: a tender finds her in the end, a little at a time
+  if (fuel(st) < 0.12) for (const H of heatersOf(st.S.shuttle)) addFuel(bankOf(H), bankCapacity(bankOf(H)) * 0.08);
   const s = choose(R);
   if (!s || !go(R, s.id)) R.next = world.time + 600;
 }

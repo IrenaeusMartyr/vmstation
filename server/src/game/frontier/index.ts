@@ -12,6 +12,7 @@ import { startRaids, tickRaids } from "./raids";
 import { clearSigns } from "./signs";
 import { clearOrders, did, ordersLines, tickOrders } from "./orders";
 import { clearEvents, eventHooks, eventNews, tickEvents } from "./events";
+import { startHires, tickHires } from "./hires";
 import { clearRivals, tickRivals } from "./rivals";
 import { startContracts, tallied, tickContracts } from "./contracts";
 import { deedHooks } from "./influence";
@@ -53,6 +54,7 @@ if (isFrontier()) {
     startTraffic();
     startSignals();
     startContracts();
+    startHires();
   };
   overmapHooks.speed = speedFactor;
   overmapHooks.charted = (S, s) => isCharted(stateOf(S)?.faction ?? null, s);
@@ -93,6 +95,7 @@ if (isFrontier()) {
     tickRivals();
     tickEvents();
     tickOrders();
+    tickHires();
   };
   frontierHooks.orders = ordersLines;
   deedHooks.did = did;

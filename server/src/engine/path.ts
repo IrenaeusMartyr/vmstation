@@ -14,6 +14,8 @@ export interface PathOpts {
   passThrough?: (blocker: Atom) => boolean;
   /** Turfs to not path through */
   avoid?: Turf | null;
+  /** Turfs that are no way to anywhere, though somebody could stand on them */
+  bars?: (t: Turf) => boolean;
   /** Stop when within this many tiles of the goal (0 = on it) */
   minDist?: number;
 }
@@ -22,7 +24,7 @@ const key = (t: Turf) => `${t.x},${t.y}`;
 const manhattan = (a: Turf, b: Turf) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 function canStep(mover: Movable, from: Turf, to: Turf, opts: PathOpts): boolean {
-  if (to === opts.avoid) return false;
+  if (to === opts.avoid || opts.bars?.(to)) return false;
   for (const c of from.contents) if (c !== mover && !c.checkExit(mover, to) && !opts.passThrough?.(c)) return false;
   if (!to.canPass(mover, to, from)) return false;
   for (const c of to.contents) if (c !== mover && !c.canPass(mover, to, from) && !opts.passThrough?.(c)) return false;

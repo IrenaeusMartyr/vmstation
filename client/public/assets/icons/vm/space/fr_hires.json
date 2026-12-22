@@ -1,0 +1,167 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "tam": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tam_dead": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ottoline": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "ottoline_dead": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nib": {
+   "offset": 10,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nib_dead": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hask": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 1
+  },
+  "hask_dead": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "quill": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "quill_dead": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bess": {
+   "offset": 25,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bess_dead": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tock": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "tock_dead": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "pell": {
+   "offset": 35,
+   "dirs": 4,
+   "frames": 1
+  },
+  "pell_dead": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "crake": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "crake_dead": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "maudie": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "maudie_dead": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "sixfold": {
+   "offset": 50,
+   "dirs": 4,
+   "frames": 1
+  },
+  "sixfold_dead": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wick": {
+   "offset": 55,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wick_dead": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dolorous": {
+   "offset": 60,
+   "dirs": 4,
+   "frames": 1
+  },
+  "dolorous_dead": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bricks": {
+   "offset": 65,
+   "dirs": 4,
+   "frames": 1
+  },
+  "bricks_dead": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vesna": {
+   "offset": 70,
+   "dirs": 4,
+   "frames": 1
+  },
+  "vesna_dead": {
+   "offset": 74,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peregrine": {
+   "offset": 75,
+   "dirs": 4,
+   "frames": 1
+  },
+  "peregrine_dead": {
+   "offset": 79,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

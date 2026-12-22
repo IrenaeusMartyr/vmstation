@@ -52,8 +52,8 @@ export class SurveyMarker extends Structure {
   pays: Yield = "credits";
   holder: FactionId | null = null;
   heldSince = 0;
-  /** Whose it was last: putting your own flag back up is no deed */
-  private last: FactionId | null = null;
+  /** Who has been paid for a first flag here: putting one up again is no deed */
+  private readonly paid = new Set<FactionId>();
   private crated = 0;
   private busy = false;
 
@@ -91,6 +91,8 @@ export class SurveyMarker extends Structure {
   async plant(flag: ClaimFlagItem, user: Mob): Promise<boolean> {
     const f = factionOf(flag.side)?.id;
     if (!f || this.busy) return true;
+    const mine = factionOfMob(user);
+    if (mine && mine !== f) return user.toChat(`<span class='warning'>That is the flag of ${e(FACTIONS[f].theName)}. We aren't putting it back for them.</span>`), true;
     if (this.holder === f) return user.toChat("<span class='notice'>That flag is up already.</span>"), true;
     if (this.holder) return user.toChat(`<span class='warning'>The flag of ${e(FACTIONS[this.holder].theName)} is in the socket. Draw it first, with an empty hand.</span>`), true;
     this.busy = true;
@@ -112,9 +114,9 @@ export class SurveyMarker extends Structure {
     const s = this.sector();
     user?.visibleMessage(`<span class='boldnotice'>${e(user.name)} locks the staff home. ${e(this.place)} is ${e(F.theName)}'s.</span>`, `<span class='boldnotice'>The staff locks home. ${e(this.place)} is ours.</span>`);
     log(LogCategory.Game, `frontier: ${this.place} (${s?.id}) taken for ${f} by ${user ? `${user.userkey ?? "npc"}/${user.name}` : "nobody"}`);
-    if (this.last === f) tellFaction(f, `Our flag is back up at <b>${e(this.place)}</b>.`);
+    if (this.paid.has(f)) tellFaction(f, `Our flag is back up at <b>${e(this.place)}</b>.`);
     else addInfluence(f, 3, "markers", `${this.place}${s ? `, ${s.name},` : ""} is ours.`);
-    this.last = f;
+    this.paid.add(f);
     for (const id of FACTION_IDS) if (id !== f) tellFaction(id, `${e(F.name)} ${F.name.endsWith("Colonies") ? "have" : "has"} planted a flag at <b>${e(this.place)}</b>${s ? `, ${e(s.name)}` : ""}.`);
     const all = s ? markersOn(s) : [];
     if (all.length > 1 && all.every((M) => M.holder === f)) tellReach(`${s!.name} flies one flag`, `Every marker on ${e(s!.name)} is held by <b style='color:${F.color}'>${e(F.theName)}</b>.`, "sound/vm/space/marker_taken.ogg");

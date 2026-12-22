@@ -76,7 +76,7 @@ const MAKERS: Record<ContractKind, () => Contract | null> = {
   log: () => {
     const s = pick(worlds().filter((x) => discoveriesOn(x.levels).filter((D) => !D.loggedBy.length).length >= 2));
     if (!s) return null;
-    return make({ kind: "log", title: `What is on ${s.name}?`, from: "the lamp-keeper", desc: `Two things on ${s.name} that aren't in anyone's log yet, written down with a field scanner.`, credits: 1000, influence: 8, need: 2, sector: s.id });
+    return make({ kind: "log", title: `What is on ${s.name}?`, from: "the lamp-keeper", desc: `Two things on ${s.name} that you haven't written down before, logged with a field scanner.`, credits: 1000, influence: 8, need: 2, sector: s.id });
   },
   survey: () => {
     const s = pick([...sectors.values()].filter((x) => (x.kind === "planet" || x.kind === "derelict") && !firstSurvey.has(x.id) && !board.some((c) => c.sector === x.id && c.kind === "survey")));
@@ -211,6 +211,7 @@ export function tickContracts(seconds = 2) {
       tellFaction(c.takenBy, `Time is up on <b>${e(c.title)}</b>. It has gone back on the board.`);
       release(c);
     }
+    if (c.kind === "survey" && !c.takenBy && firstSurvey.has(c.sector!)) board.splice(board.indexOf(c), 1);
     if (c.kind === "bounty" && !drifters.has(c.quarry!)) board.splice(board.indexOf(c), 1);
     if (!c.takenBy) continue;
     const M = c.marker ? allMarkers().find((m) => m.markerName === c.marker) : null;

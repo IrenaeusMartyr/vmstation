@@ -9,9 +9,9 @@ import { OVERMAP_SIZE, inSpace, sectors } from "../overmap/overmap";
 import { pick, prob, rand } from "../util";
 import { allContacts, contactById, distance, drifters, type Contact, type Drifter } from "./contacts";
 import { boarded, breachSpot, drifterHooks, peace, send, SHOTS, underTruce, type Shooter, type ShotKind } from "./combat";
-import { FACTIONS, FACTION_IDS, type FactionId } from "./factions";
+import { FACTIONS, FACTION_IDS, standings, type FactionId } from "./factions";
 import { inNebula } from "./hazards";
-import { deedHooks, addCredits, addInfluence, tellFaction, tellReach } from "./influence";
+import { deedHooks, addCredits, addInfluence, spend, tellFaction, tellReach } from "./influence";
 import { SHELL } from "./parts";
 import { secondsLeft } from "./round";
 import { note, states, tellShip, type ShipState } from "./systems";
@@ -148,6 +148,25 @@ function shoot(D: Drifter, P: Contact) {
   const kind = pick(C.shots);
   send(kind, SHOTS[kind].aim - 0.18 - distance(D, P) * 0.1 - (inNebula(P.x, P.y) ? 0.2 : 0), from, P, null);
 }
+/** Minutes a crew that hasn't yet moved its ship is left alone, reading the manual */
+const GRACE = 25;
+const berths = new WeakMap<ShipState, [number, number]>();
+/** Whether a ship is still where the round found it, early on: there is nothing aboard worth the shot */
+function unproven(st: ShipState): boolean {
+  const at = berths.get(st);
+  if (!at) return false;
+  if (minutes() < GRACE && inSpace(st.S) && Math.hypot(st.S.x - at[0], st.S.y - at[1]) < 0.8) return true;
+  berths.delete(st);
+  return false;
+}
+/** What the Snuffers came for: some of the purse, and away */
+function rob(D: Drifter, st: ShipState) {
+  D.goal = null;
+  const took = Math.min(1000, Math.floor(standings[st.faction].credits * 0.15));
+  if (took > 0) spend(st.faction, took);
+  note(st, `${D.name} has what she came for.`, true);
+  tellFaction(st.faction, `<b>${e(D.name)}</b> has gone through ${e(st.spec.name)}'s strongbox${took > 0 ? ` for ${took} credits` : " and found it empty"}, and left her where she lies. Plasteel at the engineering station will brace the frame.`);
+}
 function hunt(D: Drifter) {
   const lamp = sectors.get("candlewick");
   if (D.errand) {
@@ -163,7 +182,12 @@ function hunt(D: Drifter) {
     if (away) return towards(D, D.x + (D.x - away.x || 1) * 5, D.y + (D.y - away.y || 1) * 5);
   }
   let P: Contact | null = contactById(D.prey);
-  const huntable = (C: Contact) => !!C.ship && inSpace(C.ship.S) && !underTruce(C) && distance(D, C) <= 4.5 * Math.min(1.6, C.signature) && C.ship.S.shuttle.mobsOnBoard().some((M) => M.client);
+  const huntable = (C: Contact) => !!C.ship && !C.ship.crippled && inSpace(C.ship.S) && !underTruce(C) && distance(D, C) <= 4.5 * Math.min(1.6, C.signature) && C.ship.S.shuttle.mobsOnBoard().some((M) => M.client) && !unproven(C.ship);
+  // A crew that is beaten is robbed, and left to it
+  if (P?.ship?.crippled && distance(D, P) <= 1.7) {
+    rob(D, P.ship);
+    P = D.prey = null as never;
+  }
   if (P && (!huntable(P) || distance(D, P) > 7)) P = D.prey = null as never;
   if (!P) {
     const seen = allContacts().filter(huntable).sort((a, b) => distance(D, a) - distance(D, b));
@@ -249,6 +273,7 @@ export function tickTraffic() {
 /** A few of each to begin with */
 export function startTraffic() {
   drifters.clear();
+  for (const st of states.values()) if (inSpace(st.S)) berths.set(st, [st.S.x, st.S.y]);
   count = 0;
   for (let i = 0; i < 3; i++) spawnFreighter();
   nextRaider = world.time + 3000;

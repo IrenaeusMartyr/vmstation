@@ -3,6 +3,7 @@
 import { h } from "../../ui/dom";
 import { registerWindow, type WinCtx } from "../windows";
 import { askConfirm, askText } from "../dialogs";
+import { iconImg } from "../icons";
 import { StarMap, type Chart, type ChartPick } from "./starmap";
 import { clock, credits, dot, gauge, logSection, redraw, section, shipBar, twoPanes, type ShipLine } from "./parts";
 
@@ -264,6 +265,12 @@ interface TradeData {
   stores: { id: string; name: string; count: number }[];
   lots: { name: string; count: number; worth: number }[];
   refits: { yard: boolean; room: number; known: number; list: { id: string; name: string; desc: string; does: string; cost: number; finds: number; own: string | null; fitted: boolean; back: number }[] };
+  hands: {
+    limit: number;
+    mine: { id: string; name: string; trade: string; doing: string; ship: string; health: number; wage: number }[];
+    coming: string[];
+    ashore: { id: string; name: string; trade: string; does: string; about: string; cost: number; wage: number }[];
+  };
 }
 /** What Candlewick's yard will do to her, and what it has */
 function refits(c: WinCtx, d: TradeData) {
@@ -281,19 +288,37 @@ function refits(c: WinCtx, d: TradeData) {
     h("div", { class: "fr-wares" }, ...R.list.map(card)),
   ];
 }
+/** The crew hall: who is on our books, and who is ashore and looking */
+function hands(c: WinCtx, d: TradeData) {
+  const H = d.hands;
+  const face = (id: string) => iconImg("icons/vm/space/fr_hires", id, { size: 48 });
+  const out = H.mine.length + H.coming.length;
+  return [
+    h("p", { class: "dim" }, "People from Candlewick's crew hall, for the posts nobody has filled. They come out by launch and land on the cargo pad. Click one with an empty hand to give them orders. Wages are every ten minutes."),
+    h("h3", null, `On our books: ${out} of ${H.limit}`),
+    out ? h("div", { class: "fr-list" },
+      ...H.mine.map((m) => h("div", { class: "fr-row fr-hand" }, face(m.id), h("span", { class: "grow" }, h("b", null, m.name), h("span", { class: "dim" }, `  ${m.trade}, ${m.ship}`), h("div", { class: "does" }, m.doing)),
+        m.health < 100 && h("span", { class: m.health < 50 ? "bad" : "dim" }, `${m.health}%`), h("span", { class: "gold" }, credits(m.wage)), btn("Let go", async () => { if (await askConfirm(`Let ${m.name} go?`)) c.act("dismiss", { id: m.id }); }))),
+      ...H.coming.map((n) => h("div", { class: "fr-row" }, h("span", { class: "grow" }, n), h("span", { class: "dim" }, "on the way over")))) : h("p", { class: "dim" }, "Nobody."),
+    h("h3", null, "Ashore, and looking"),
+    H.ashore.length ? h("div", { class: "fr-wares" }, ...H.ashore.map((p) => h("div", { class: "fr-ware fr-person" }, face(p.id), h("b", null, p.name, h("span", { class: "own" }, p.trade)), h("span", { class: "does" }, p.does), h("p", null, p.about),
+      h("footer", null, h("span", { class: "gold" }, credits(p.cost)), h("span", { class: "dim" }, `then ${credits(p.wage)}`), btn("Sign on", () => c.act("hire", { id: p.id }), "", p.cost > d.credits || out >= H.limit || !d.pads))))) : h("p", { class: "dim" }, "The hall is empty. Somebody will turn up."),
+  ];
+}
 registerWindow("ship_requisitions", (c) => {
   const d = c.data as TradeData;
   if (!d.ship) return void dead(c);
   shipBar(c, d.ship);
   const groups = [...new Set(d.wares.map((w) => w.group))];
-  const tabs = ["Sell", ...groups, "Refits"];
+  const tabs = ["Sell", ...groups, "Hands", "Refits"];
   const tab = (c.state.tab ??= groups[0]) as string;
   section(c, "tabs", "fr-tabs", [tab, d.credits], () => [
     ...tabs.map((t) => btn(t, () => { c.state.tab = t; redraw(c); }, t === tab ? "on" : "")),
     h("span", { class: "gold", style: "margin-left:auto;font-size:16px" }, credits(d.credits)),
   ]);
-  section(c, "page", "fr-page", [tab, d.lots, d.stores, d.credits, d.harbour, d.pads, tab === "Refits" && d.refits], () => {
+  section(c, "page", "fr-page", [tab, d.lots, d.stores, d.credits, d.harbour, d.pads, tab === "Refits" && d.refits, tab === "Hands" && d.hands], () => {
     if (tab === "Refits") return refits(c, d);
+    if (tab === "Hands") return hands(c, d);
     const note = !d.pads ? h("p", { class: "bad" }, "No working cargo pad aboard. Nothing can come or go.") : h("p", { class: "dim" }, d.harbour ? "Lying at Candlewick: harbour prices, and orders are on the pad in seconds." : "Out of harbour: a carrier brings it, in about a minute, for a quarter more.");
     if (tab !== "Sell") return [note, h("div", { class: "fr-wares" }, ...d.wares.filter((w) => w.group === tab).map((w) => h("div", { class: "fr-ware" }, h("b", null, w.name), h("p", null, w.desc), h("footer", null, h("span", { class: "gold" }, credits(w.cost)), btn("Order", () => c.act("order", { id: w.id }), "", w.cost > d.credits || !d.pads)))))];
     const total = d.lots.reduce((n, l) => n + l.worth, 0);

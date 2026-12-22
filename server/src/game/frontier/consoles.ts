@@ -40,8 +40,9 @@ import { accordData, allied, breakAccord, offer } from "./accords";
 import { signsData } from "./signs";
 import { ordersData } from "./orders";
 import { hailed } from "./rivals";
+import { dismissById, hire, hiresData } from "./hires";
 import { refit, refitData, unfit } from "./refits";
-import { collect, order, sell, tradeData } from "./trade";
+import { collect, order, padsOf, sell, tradeData } from "./trade";
 
 // ---- the chart ----
 const HAZARD_KEY = { belt: "b", nebula: "n", heat: "h", storm: "s" } as const;
@@ -279,6 +280,7 @@ export class SensorsConsole extends ShipConsole {
         const D = drifters.get(String(p.id));
         if (!D || D.kind !== "wreck") return "There is nothing to haul in.";
         if (distance(st.S, D) > 0.45 || speedOf(st.S) > 0.03) return "Come right up to the wreck and stop.";
+        if (!padsOf(st).length) return "No working cargo pad to set it down on.";
         drifters.delete(D.id);
         deliverHooks.salvage(st, D.hold, D.name);
         note(st, `Hauling in the hold of the ${D.name}.`);
@@ -412,7 +414,7 @@ export class EngineeringConsole extends ShipConsole {
         return null;
       }
       case "preset": {
-        const want = PRESETS[String(p.id)];
+        const want = Object.hasOwn(PRESETS, String(p.id)) ? PRESETS[String(p.id)] : null;
         if (!want) return undefined;
         const has = output(st);
         // Shared out in the order the preset cares about, a unit at a time
@@ -496,7 +498,7 @@ export class RequisitionsConsole extends ShipConsole {
     tellFaction(st.faction, `<b style='color:#ff6060'>Somebody is at the strongbox aboard ${e(st.spec.name)}!</b>`, "sound/vm/space/marker_lost.ogg");
     const ok = await user.doAfter(200, this);
     this.cracking = false;
-    if (!ok || world.time < st.robbedUntil || this.destroyed) return;
+    if (!ok || world.time < st.robbedUntil || this.destroyed || allied(f, st.faction) || sectorOfLevel(this.z)?.id === "candlewick") return;
     st.robbedUntil = world.time + 9000;
     const got = Math.min(1500, Math.round(standings[st.faction].credits * 0.25));
     addCredits(st.faction, -got);
@@ -509,7 +511,7 @@ export class RequisitionsConsole extends ShipConsole {
     note(st, `Strongbox emptied: ${got} credits.`, true);
   }
   protected data(st: ShipState) {
-    return { ...tradeData(st), refits: refitData(st) };
+    return { ...tradeData(st), refits: refitData(st), hands: hiresData(st) };
   }
   protected act(st: ShipState, user: Mob, action: string, p: Record<string, unknown>) {
     switch (action) {
@@ -517,6 +519,10 @@ export class RequisitionsConsole extends ShipConsole {
         return refit(st, String(p.id), user);
       case "unfit":
         return unfit(st, String(p.id), user);
+      case "hire":
+        return hire(st, String(p.id), user);
+      case "dismiss":
+        return dismissById(st, String(p.id));
       case "order":
         return order(st, String(p.id), user);
       case "collect":

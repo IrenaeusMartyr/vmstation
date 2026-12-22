@@ -98,4 +98,5 @@ STATES = []
 for name, four in CREWS.items():
     STATES.append((name, 4, four, None, False))
     STATES.append((name + "_dead", 1, [fallen(four)], None, False))
-write("fr_crews", 32, STATES)
+if __name__ == "__main__":
+    write("fr_crews", 32, STATES)

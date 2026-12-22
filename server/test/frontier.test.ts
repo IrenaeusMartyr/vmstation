@@ -158,6 +158,67 @@ test("the frontier", async () => {
     }
   };
 
+  // ---- hands for hire ----
+  {
+    const HR = await import("../src/game/frontier/hires");
+    HR.startHires();
+    const about = HR.hiresData(nt).ashore;
+    assert.equal(about.length, 8, "two of each trade are ashore");
+    const purseWas = F.standings.nanotrasen.credits;
+    F.standings.nanotrasen.credits = 10000;
+    const pickOne = (trade: string) => about.find((x) => x.trade === trade)!;
+    const go = async (n: number) => {
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < 20; j++) {
+          world.time += 1;
+          fireTimers(world.time);
+          // Doors take a breath to open
+          if (j % 4 === 0) await new Promise((r) => setImmediate(r));
+        }
+        HR.tickHires();
+      }
+    };
+    const runner = pickOne("Shell-runner");
+    const fitter = pickOne("Fitter");
+    const barber = pickOne("Barber-surgeon");
+    for (const x of [runner, fitter, barber]) assert.equal(HR.hire(nt, x.id, bob.mob), null, `${x.name} signs on`);
+    assert.ok(HR.hire(nt, runner.id, bob.mob), "nobody is hired twice");
+    assert.ok(HR.hire(nt, "nobody", bob.mob), "nor made up");
+    assert.equal(F.standings.nanotrasen.credits, 10000 - runner.cost - fitter.cost - barber.cost);
+    assert.equal(HR.hiresOf("nanotrasen").length, 0, "they take a while to come over");
+    await go(25);
+    const crew = HR.hiresOf("nanotrasen");
+    assert.equal(crew.length, 3, "and step off onto the pad");
+    // The runner keeps her guns fed out of her own racks
+    for (const g of G.gunsOf(nt)) g.loaded.length = 0;
+    const fed = () => G.gunsOf(nt).filter((g) => g.spec.holds && g.loaded.length).length;
+    await go(90);
+    assert.ok(fed() >= 1, `the runner loads her guns (${crew.map((x) => x.doing)})`);
+    // The fitter mends
+    const wreck = Y.machinesOf(nt, Y.ShieldGenerator)[0];
+    wreck.takeDamage(1000, "brute", null as never);
+    assert.ok(Y.maxShields(nt) < nt.spec.shields, "a wrecked generator gives less");
+    await go(120);
+    assert.ok(!wreck.wrecked, `the fitter has it going (${crew.map((x) => x.doing)})`);
+    // The barber heals
+    bob.mob.fullyHeal(true);
+    if (bob.mob.stat) bob.mob.revive?.(true);
+    const deck = crew[0].getTurf()!;
+    bob.mob.forceMove(deck);
+    bob.mob.adjustBruteLoss(40);
+    const hurt = bob.mob.getBruteLoss();
+    await go(60);
+    assert.ok(bob.mob.getBruteLoss() < hurt, `the barber sees to the hurt (${crew.map((x) => x.doing)}; ${bob.mob.stat}, ${hurt}, ${F.factionOfMob(bob.mob)}, ${Y.stateAboard(bob.mob)?.spec.id})`);
+    // Payday, and nothing to pay with
+    F.standings.nanotrasen.credits = 0;
+    for (let i = 0; i < 2; i++) {
+      for (const H of crew) H.paid = world.time - 6000;
+      await go(5);
+    }
+    assert.equal(HR.hiresOf("nanotrasen").length, 0, "nobody works for nothing for long");
+    F.standings.nanotrasen.credits = purseWas;
+    bob.mob.fullyHeal(true);
+  }
   // ---- power and shields ----
   const { MAX_POWER } = Y;
   for (const id of Y.SYSTEMS) Y.setPower(nt, id, 0);
@@ -516,13 +577,16 @@ test("the frontier", async () => {
   assert.equal(rs.foe, "perihelion", "they know who did it");
   let shots = 0;
   const sound = nt.log.length;
+  nt.lastHitBy = null;
   for (let i = 0; i < 40; i++) {
     put(nt, sy.S.x + 0.8, sy.S.y);
     nt.hull = nt.spec.integrity;
     tick(2);
     fireTimers(world.time);
     RV.tickRivals();
-    shots = nt.log.filter((l: any) => /Compound Interest/.test(l.text)).length;
+    // Rivals clear nobody's record but their own: whoever last put a hole in her is on it until she is hit again
+    if (nt.lastHitBy === "syndicate") shots++;
+    nt.lastHitBy = null;
     if (shots > 1) break;
   }
   assert.ok(shots > 1, `and shoot back (${sound}: ${nt.log.map((l: any) => l.text).join(" / ")})`);
@@ -634,6 +698,38 @@ test("the frontier", async () => {
     st.crippled = false;
   }
   for (let i = 0; i < 60 && !(om.inSpace(nt.S) && om.inSpace(lz.S)); i++) tick(1);
+  // ---- what a review found ----
+  {
+    // Swapping flags about on one marker pays each crew once, and nobody plants another crew's flag for them
+    const M = MK.allMarkers().find((m) => !m.holder && m.sector()?.id === "carrow")!;
+    M.take("nanotrasen", null);
+    const once = F.standings.nanotrasen.influence;
+    for (let i = 0; i < 3; i++) {
+      M.lose(null);
+      M.take("lizard", null);
+      M.lose(null);
+      M.take("nanotrasen", null);
+    }
+    assert.equal(F.standings.nanotrasen.influence, once, "a first flag is first once");
+    M.lose(null);
+    const { FLAG_ITEM } = await import("../src/game/frontier/trade").then(() => import("../src/game/overmap/claims"));
+    await M.plant(world.spawn(`${FLAG_ITEM}/lizard`, bob.mob.getTurf()) as never, bob.mob);
+    assert.equal(M.holder, null, "a crew plants its own flag and no other");
+    // Nothing in the shop is worth buying to sell, at the best price and the worst
+    for (const W of TR.WARES) {
+      const made = W.contains.flatMap(([ty, n]) => {
+        const ty2 = TR.ownType(ty);
+        if (ty2.startsWith("/obj/item/stack")) return [world.spawn<any>(ty2, bob.mob.getTurf(), { amount: n })];
+        return Array.from({ length: n }, () => world.spawn<any>(ty2, bob.mob.getTurf()));
+      });
+      TR.markBought(made);
+      const back = made.reduce((sum, A) => sum + [A, ...A.getAllContents().filter((x: any) => x !== A)].reduce((v: number, x: any) => v + TR.worthOf(x), 0), 10);
+      assert.ok(back * 1.2 <= W.cost * 0.8, `${W.name} sells for ${back} of ${W.cost}`);
+      for (const A of made) if (!A.destroyed) A.qdel();
+    }
+    assert.equal(Y.setPower(nt, "engines", NaN), false, "power comes in numbers");
+    assert.equal(F.factionOf("constructor"), null);
+  }
   SI.clearSigns();
   SI.give("lizard", "share", null);
   lz.target = nt.spec.id;

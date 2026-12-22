@@ -125,7 +125,7 @@ export function onPads(st: ShipState): Atom[] {
   return out;
 }
 /** The clearest of the pads: nothing dense on it, then the fewest things */
-function freePad(st: ShipState): Turf | null {
+export function freePad(st: ShipState): Turf | null {
   const list = padsOf(st).map((P) => P.getTurf()).filter((T): T is Turf => !!T);
   if (!list.length) return null;
   const load = (T: Turf) => T.contents.filter((A) => A.density).length * 100 + T.contents.length;
@@ -134,11 +134,14 @@ function freePad(st: ShipState): Turf | null {
 
 defineType("/obj/effect/temp_visual/supply_drop", "/obj/effect/temp_visual", { icon: SHIP_PARTS, iconState: "supply_drop", duration: 20, randomdir: false, layer: 5 });
 /** Something comes down on her pad: a crate of things, or the things themselves */
-export function deliver(st: ShipState, name: string, contains: [string, number][], loose: boolean, wait: number, done?: (made: Atom[]) => void) {
+export function deliver(st: ShipState, name: string, contains: [string, number][], loose: boolean, wait: number, done?: (made: Atom[]) => void, failed?: () => void) {
   for (const P of padsOf(st)) P.flash(wait + 20);
   machinesOf(st, CargoPad)[0]?.addTimer(() => {
     const T = freePad(st);
-    if (!T) return note(st, `${name}: no pad to set it down on. The carrier has taken it away again.`, true);
+    if (!T) {
+      failed?.();
+      return note(st, `${name}: no pad to set it down on. The carrier has taken it away again.`, true);
+    }
     world.spawn("/obj/effect/temp_visual/supply_drop", T);
     T.playSound("sound/vm/space/supply_drop.ogg", 55, true);
     const made: Atom[] = [];
@@ -172,18 +175,18 @@ export function order(st: ShipState, id: string, user: Mob): string | null {
   const wait = inHarbour(st) ? HARBOUR_WAIT : CARRIER_WAIT;
   note(st, `${W.name} ordered, ${cost} credits. ${Math.round(wait / 10)} seconds.`);
   log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} ordered ${W.name} (${cost}) for ${st.spec.name}`);
-  deliver(st, W.name, W.contains, !!W.loose, wait);
+  deliver(st, W.name, W.contains, !!W.loose, wait, markBought, () => addCredits(st.faction, cost));
   return null;
 }
 /** Sends for a crate of what the markers have put by */
 export function collect(st: ShipState, kind: string): string | null {
-  const G = GIFTS[kind];
+  const G = Object.hasOwn(GIFTS, kind) ? GIFTS[kind] : null;
   const S = stores[st.faction] as Record<string, number>;
   if (!G || !S[kind]) return "Nothing of that has been put by.";
   if (!padsOf(st).length) return "No working cargo pad aboard.";
   S[kind]--;
   const contains = G.contains.map(([t, lo, hi]): [string, number] => [t, lo + Math.floor(Math.random() * (hi - lo + 1))]);
-  deliver(st, G.name, contains, false, HARBOUR_WAIT);
+  deliver(st, G.name, contains, false, HARBOUR_WAIT, undefined, () => void S[kind]++);
   note(st, `A crate of ${G.name} from our markers is on its way.`);
   return null;
 }
@@ -198,8 +201,8 @@ const PRICES: [string, number][] = [
   ["/obj/item/stack/sheet/animalhide/merrow_pearl", 75], ["/obj/item/reagent_containers/food/snacks/merrow_oyster", 15], ["/obj/item/reagent_containers/food/snacks/merrow_kelp", 12], ["/obj/item/gloam_culture", 60], ["/obj/item/flashlight/lantern/gloam", 45],
   ["/obj/item/paper/carrow_tablet", 80], ["/obj/item/carrow_eye", 70], ["/obj/item/flashlight/lantern/carrow", 45],
   ["/obj/item/stack/ore/diamond", 90], ["/obj/item/stack/ore/bluespace_crystal", 70], ["/obj/item/stack/ore/gold", 24], ["/obj/item/stack/ore/silver", 14], ["/obj/item/stack/ore/titanium", 18], ["/obj/item/stack/ore/uranium", 20], ["/obj/item/stack/ore/plasma", 12], ["/obj/item/stack/ore/iron", 2], ["/obj/item/stack/ore", 1],
-  ["/obj/item/stack/sheet/mineral/plasma", 14], ["/obj/item/stack/sheet/mineral/gold", 30], ["/obj/item/stack/sheet/mineral/silver", 18], ["/obj/item/stack/sheet/mineral/titanium", 22], ["/obj/item/stack/sheet/mineral/uranium", 25], ["/obj/item/stack/sheet/mineral/diamond", 110],
-  ["/obj/item/stack/sheet/bluespace_crystal", 90], ["/obj/item/stack/sheet/metal", 2], ["/obj/item/stack/sheet/glass", 2], ["/obj/item/stack/sheet/plasteel", 20], ["/obj/item/stack/sheet/mineral/wood", 3], ["/obj/item/stack/sheet/mineral/sandstone", 1],
+  ["/obj/item/stack/sheet/mineral/plasma", 10], ["/obj/item/stack/sheet/mineral/gold", 30], ["/obj/item/stack/sheet/mineral/silver", 18], ["/obj/item/stack/sheet/mineral/titanium", 22], ["/obj/item/stack/sheet/mineral/uranium", 25], ["/obj/item/stack/sheet/mineral/diamond", 110],
+  ["/obj/item/stack/sheet/bluespace_crystal", 90], ["/obj/item/stack/sheet/metal", 1], ["/obj/item/stack/sheet/glass", 1], ["/obj/item/stack/sheet/plasteel", 15], ["/obj/item/stack/sheet/mineral/wood", 3], ["/obj/item/stack/sheet/mineral/sandstone", 1],
   ["/obj/item/stack/sheet/animalhide", 40], ["/obj/item/stack/sheet/bone", 8], ["/obj/item/stack/sheet/leather", 25],
   ["/obj/item/reagent_containers/food/snacks/meat", 12], ["/obj/item/reagent_containers/food/snacks/grown", 6], ["/obj/item/reagent_containers/food/snacks", 5],
   ["/obj/machinery/portable_atmospherics", 40],
@@ -213,11 +216,21 @@ export const tradeHooks = {
   dear: (): number => 1,
   sold: (_st: ShipState, _A: Atom): void => {},
 };
+/** What came out of the shop: it goes back for half, and no event makes it dearer. Sheets can't be told apart once they
+ *  are stacked, so their prices are low enough that buying them to sell never pays */
+const bought = new WeakSet<Atom>();
+export const markBought = (made: Atom[]) => {
+  for (const A of made) for (const B of [A, ...A.getAllContents()]) bought.add(B);
+};
 /** What one thing is worth, without what is in it */
 export function worthOf(A: Atom): number {
+  if (bought.has(A) && !(A instanceof Stack)) return Math.floor(plainWorth(A, 1) / 2);
+  return plainWorth(A, tradeHooks.factor(A));
+}
+function plainWorth(A: Atom, factor: number): number {
   const each = PRICES.find(([t]) => A.isType(t))?.[1];
   const n = A instanceof Stack ? A.amount : 1;
-  if (each !== undefined) return Math.round(each * n * tradeHooks.factor(A));
+  if (each !== undefined) return Math.round(each * n * factor);
   if (!(A instanceof Item) || A.contents.length) return 0;
   let total = 0;
   try {

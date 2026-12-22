@@ -174,6 +174,7 @@ export const maxShields = (st: ShipState) => Math.round(st.spec.shields * effect
 
 /** Gives a system more or less. More than she makes is refused */
 export function setPower(st: ShipState, id: SystemId, units: number): boolean {
+  if (!Number.isFinite(units)) return false;
   const n = Math.max(0, Math.min(MAX_POWER, Math.round(units)));
   const others = SYSTEMS.filter((s) => s !== id).reduce((sum, s) => sum + st.power[s], 0);
   if (n > st.power[id] && others + n > output(st)) return false;

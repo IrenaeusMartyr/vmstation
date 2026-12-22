@@ -152,6 +152,11 @@ export function tickRaids() {
       finish(R);
       continue;
     }
+    if (R.side && R.M.holder && allied(R.M.holder, R.side)) {
+      tellFaction(R.M.holder, `The ${FACTIONS[R.side].members} at ${e(R.M.place)} have heard about the accord, and are going home.`);
+      finish(R);
+      continue;
+    }
     let there = false;
     for (const L of alive) {
       const T = L.getTurf();

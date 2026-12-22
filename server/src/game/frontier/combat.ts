@@ -309,6 +309,8 @@ const sideOf = (st: ShipState, T: Turf): string => {
   return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "starboard side" : "port side") : dy > 0 ? "bow" : "stern";
 };
 
+/** Something is about to come through a hull at a turf (hires.ts remembers what was there) */
+export const combatHooks = { struck: (_st: ShipState, _T: Turf): void => {} };
 export function hitShip(st: ShipState, kind: ShotKind, from: Shooter | null) {
   const shot = SHOTS[kind];
   if (!inSpace(st.S) || (kind === "heat" && peace.spared(st.faction))) return;
@@ -337,6 +339,7 @@ export function hitShip(st: ShipState, kind: ShotKind, from: Shooter | null) {
   for (const M of aboard(st)) M.client?.playSoundLocal({ file: "sound/vm/space/hull_hit", volume: kind === "laser" || kind === "heat" ? 35 : 75 });
   shakeShip(st, kind === "laser" || kind === "heat" ? 0.6 : 2, 900);
   if (T) {
+    combatHooks.struck(st, T);
     const where = T.area.name;
     note(st, `Hit on the ${sideOf(st, T)}, ${where}: ${shot.words}. Frame at ${Math.round((st.hull / st.spec.integrity) * 100)}%.`, true);
     if (kind !== "heat") tellShip(st, `<span class='danger'>Hull hit, ${sideOf(st, T)}: ${e(where)}!</span>`);
@@ -494,7 +497,8 @@ export class PodTube extends ShipMachine {
         L.adjustBruteLoss(15);
         L.knockdown(40);
       }
-      for (const R of riders) if (!R.destroyed) {
+      // Whoever climbed out while the clamps were letting go stays behind
+      for (const R of riders) if (!R.destroyed && R.loc === this) {
         R.forceMove(T);
         (R as Living).client?.sendFx({ kind: "shake", duration: 800, strength: 1.5 });
       }

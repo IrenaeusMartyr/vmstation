@@ -164,3 +164,7 @@
 .fr-manual dd { margin: 1px 0 0; }
 .fr-manual .you { margin-bottom: 18px; padding: 10px 14px; border-left: 4px solid var(--ship); background: var(--fr-panel); }
 .fr-manual .you p { margin: 4px 0 0; color: #c9cfdf; }
+.fr-hand img, .fr-hand canvas, .fr-person img, .fr-person canvas { image-rendering: pixelated; flex: none; }
+.fr-hand .does { font-size: 12px; color: var(--fr-good); }
+.fr-person { position: relative; min-height: 118px; padding-left: 64px; }
+.fr-person > :first-child { position: absolute; left: 8px; top: 8px; }

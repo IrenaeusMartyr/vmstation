@@ -86,6 +86,7 @@ const PAGES: [string, Page][] = [
     [
       ["Selling", "Put it on the cargo pad and sell it at the requisitions console: ore, sheets, hides, meat, crops, spice, most things with a use."],
       ["Buying", "Fuel, shells, flags, shelters, guns, medicine. It comes down on the same pad: at once in harbour, in about a minute and for a quarter more anywhere else."],
+      ["Hands for hire", "Short of crew? The Hands page of the requisitions console signs people on from Candlewick: shell-runners, fitters, barber-surgeons and guards, four at most. Click one with an empty hand and they will come with you, stay put, or go back to work. Pay them, and bring them home."],
       ["Refits", "Candlewick's yard will change your ship while she lies in harbour: more power, stronger shields, quicker guns. A flagship has room for three, a cutter for two, and the best want a logbook with something in it. See the requisitions console."],
       ["Contracts", "Up to three at a time from the contracts board: things to fetch, parcels, surveys, raiders to break, markers to mind. Influence as well as money."],
       ["Harbour news", "Every so often Candlewick rings its bell: a world that pays triple, a fallen star to bring in, a mint ship to escort, a price that has doubled. The status tab says what is on and for how long."],

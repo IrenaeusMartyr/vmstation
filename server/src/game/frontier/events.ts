@@ -220,10 +220,10 @@ function flare(): Happening | null {
 
 const WANTED: [string, string][] = [
   ["/obj/item/stack/ore", "ore of any kind"], ["/obj/item/stack/sheet/animalhide", "hides"], ["/obj/item/reagent_containers/food/snacks/spice", "Saffran spice"], ["/obj/item/reagent_containers/food/snacks/meat", "meat"], ["/obj/item/gloam_culture", "Gloam cultures"],
-  ["/obj/item/stack/sheet/mineral", "refined metal and stone"], ["/obj/item/stack/sheet/animalhide/merrow_pearl", "Merrow pearls"], ["/obj/item/paper/carrow_tablet", "Carrow tablets"], ["/obj/item/reagent_containers/food/snacks/grown", "fresh greens"],
+  ["/obj/item/stack/sheet/mineral", "precious metals and stone"], ["/obj/item/stack/sheet/animalhide/merrow_pearl", "Merrow pearls"], ["/obj/item/paper/carrow_tablet", "Carrow tablets"], ["/obj/item/reagent_containers/food/snacks/grown", "fresh greens"],
 ];
 let wants: string | null = null;
-tradeHooks.factor = (A: Atom) => (wants && A.isType(wants) ? 2 : 1);
+tradeHooks.factor = (A: Atom) => (wants && A.isType(wants) && !A.isType("/obj/item/stack/sheet/mineral/plasma") ? 2 : 1);
 /** Something is wanted */
 function market(): Happening {
   const [type, name] = pick(WANTED);
@@ -334,6 +334,12 @@ export function startEvent(kind: string): Happening | null {
   }
   return now;
 }
+let after: string | null = null;
+/** Has one happen as soon as whatever is going on is over */
+export function comeNext(kind: string) {
+  if (now) after = kind;
+  else startEvent(kind);
+}
 function finish() {
   const was = now;
   now = null;
@@ -348,6 +354,8 @@ export function tickEvents() {
     if (now && world.time >= now.until) {
       finish();
       next = world.time + rand(...GAP);
+      if (after) startEvent(after);
+      after = null;
     }
     return;
   }
@@ -364,6 +372,7 @@ export function clearEvents() {
   wants = null;
   dark = grateful = next = 0;
   lastKind = "";
+  after = null;
   truce.lit = true;
 }
 markerHooks.worth = (s: Sector) => (now?.kind === "rush" && now.news.includes(` ${s.name} `) ? 3 : 1);

@@ -16,7 +16,7 @@ import { chart, isCharted } from "./charts";
 import { distance, drifters, type Drifter } from "./contacts";
 import { hitShip } from "./combat";
 import { logFind } from "./discoveries";
-import { FACTIONS, standings } from "./factions";
+import { FACTIONS, postOfTitle, standings, type PostId } from "./factions";
 import { hazardAt } from "./hazards";
 import { deedHooks, addCredits, addInfluence, spend } from "./influence";
 import { SHELL } from "./parts";
@@ -77,9 +77,11 @@ const refuel = (st: ShipState, sheets: number) => give(st, "plasma", [PLASMA, sh
 const needPad = (st: ShipState) => (padsOf(st).length ? null : "no working cargo pad");
 const needSensors = (st: ShipState) => (effect(st, "sensors") >= 1 ? null : "the sensors want full power");
 const needMoney = (n: number) => (st: ShipState) => (standings[st.faction].credits >= n ? null : `${n} credits`);
-const needHand = (posts: string[], words: string) => (st: ShipState) =>
-  aboard(st).some((M) => M instanceof Living && !M.stat && !!M.client && posts.some((p) => new RegExp(p, "i").test(M.mind?.assignedRole ?? ""))) || aboard(st).filter((M) => M.client && !M.stat).length <= 2 ? null : words;
-const DOCTORS = ["surgeon", "medic", "doctor", "leech", "healer", "physician"];
+/** Somebody aboard with one of these posts; a crew of one or two has to be everybody */
+const needHand = (posts: PostId[], words: string) => (st: ShipState) => {
+  const awake = aboard(st).filter((M) => M instanceof Living && !M.stat && !!M.client);
+  return awake.length <= 2 || awake.some((M) => posts.includes(postOfTitle(M.mind?.assignedRole)?.post as PostId)) ? null : words;
+};
 const leave: Answer = { id: "leave", label: "Leave it be", run: () => "We leave it where it is, and nobody says anything for a while." };
 
 export const SIGNALS: Signal[] = [
@@ -125,7 +127,7 @@ export const SIGNALS: Signal[] = [
     id: "coffin", name: "something very cold", what: "Cryogenic pod, one occupant",
     text: "One pod, a long way from whatever dropped it. The occupant has been asleep for a hundred and forty years, and the battery has an hour left. The label says only DO NOT WAKE BEFORE ARRIVAL.",
     answers: [
-      { id: "wake", label: "Wake them", no: needHand(DOCTORS, "wants a doctor aboard"), run: (st, _D, user) => {
+      { id: "wake", label: "Wake them", no: needHand(["surgeon"], "wants a doctor aboard"), run: (st, _D, user) => {
         logFind(st.faction, user, "The Sleeper's Account", "Woke, asked where this was, and was told. Said: 'Then we are early,' and wouldn't explain. Ate four breakfasts and drew us, from memory, a chart of the Reach with ten worlds on it.", 8);
         chartOne(st);
         return "They sit up, ask for the date and laugh until they have to lie down again. What they remember fills eleven pages of the log.";
@@ -222,7 +224,7 @@ export const SIGNALS: Signal[] = [
     id: "library", name: "a pattern in the noise", what: "Data buoy, very old make",
     text: "Pale green stone, or something that has decided to be. It is no bigger than a barrel, and it has been counting. It is up to a number that somebody works out is the age of the Lantern, in days, less eleven.",
     answers: [
-      { id: "read", label: "Work at it", no: needHand(["scientist", "survey", "research", "scholar", "seer", "analyst", "naturalist"], "wants somebody who reads such things"), run: (st, _D, user) => {
+      { id: "read", label: "Work at it", no: needHand(["surveyor"], "wants somebody who reads such things"), run: (st, _D, user) => {
         logFind(st.faction, user, "The Counting Stone", "It counts days, and it began eleven days after the star did. Whoever set it going was late, and has noted this down, with an apology, in the first line.", 10);
         return "It takes three goes. The first line, when it comes, is an apology.";
       } },
