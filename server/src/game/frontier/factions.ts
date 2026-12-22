@@ -49,6 +49,8 @@ export interface ShipSpec {
   desc: string;
   /** Hits its hull can take before it is crippled */
   integrity: number;
+  /** How she goes for her engines and size, with 1 as most do: cutters are quick */
+  pace?: number;
   /** Shield strength with full power to the generator */
   shields: number;
   /** How far its sensors see at full power, in sectors */
@@ -60,13 +62,13 @@ export interface ShipSpec {
 }
 export const SHIP_SPECS: readonly ShipSpec[] = [
   { id: "perihelion", faction: "nanotrasen", name: "NTV Perihelion", hull: "survey cruiser", flagship: true, desc: "White decks, blue carpets and a laboratory with a window. The company built her to look at things, and to be seen looking.", integrity: 100, shields: 100, sensors: 7, power: 10, signature: 1 },
-  { id: "footnote", faction: "nanotrasen", name: "NTV Footnote", hull: "survey cutter", flagship: false, desc: "A stubby launch with a ramp, two benches and a rock drill.", integrity: 45, shields: 40, sensors: 5, power: 6, signature: 0.8 },
+  { id: "footnote", faction: "nanotrasen", name: "NTV Footnote", hull: "survey cutter", flagship: false, desc: "A stubby launch with a ramp, two benches and a rock drill.", integrity: 45, pace: 1.35, shields: 40, sensors: 5, power: 6, signature: 0.8 },
   { id: "ninth_noon", faction: "lizard", name: "IHS Ninth Noon", hull: "war galleon", flagship: true, desc: "Bronze over iron, with a hearth at her heart and a gun deck down each side. The Empire doesn't build ships to go unnoticed.", integrity: 130, shields: 80, sensors: 5, power: 10, signature: 1.2 },
-  { id: "lizard_scout", faction: "lizard", name: "IHS Sees-Far-Horizons", hull: "hunting scout", flagship: false, desc: "The galleon's hunting hound: a shrine, an armoury and an orrery in a hull half the size it should be.", integrity: 55, shields: 40, sensors: 6, power: 6, signature: 0.8 },
+  { id: "lizard_scout", faction: "lizard", name: "IHS Sees-Far-Horizons", hull: "hunting scout", flagship: false, desc: "The galleon's hunting hound: a shrine, an armoury and an orrery in a hull half the size it should be.", integrity: 55, pace: 1.9, shields: 40, sensors: 6, power: 6, signature: 0.8 },
   { id: "compound_interest", faction: "syndicate", name: "SV Compound Interest", hull: "corporate raider", flagship: true, desc: "Registered as a survey ship, insured as a freighter and armed as neither. Matt black, and quieter than she ought to be.", integrity: 95, shields: 90, sensors: 6, power: 10, signature: 0.6 },
-  { id: "syndicate_explorer", faction: "syndicate", name: "SV Long Division", hull: "survey vessel", flagship: false, desc: "A listening post with engines, and a cell for whoever was listening back.", integrity: 50, shields: 45, sensors: 6, power: 6, signature: 0.5 },
+  { id: "syndicate_explorer", faction: "syndicate", name: "SV Long Division", hull: "survey vessel", flagship: false, desc: "A listening post with engines, and a cell for whoever was listening back.", integrity: 50, pace: 1.5, shields: 45, sensors: 6, power: 6, signature: 0.5 },
   { id: "seed_ship", faction: "settlers", name: "FCV Dandelion", hull: "seed ship", flagship: true, desc: "Twenty sleepers and everything a town starts with. She was built to land once, and to be taken apart after.", integrity: 120, shields: 80, sensors: 5, power: 9, signature: 1.1 },
-  { id: "burdock", faction: "settlers", name: "FCV Burdock", hull: "tender", flagship: false, desc: "She holds on to things. A tug's nose, a farm truck's bed and a pilot who built half of her.", integrity: 60, shields: 35, sensors: 4, power: 6, signature: 0.9 },
+  { id: "burdock", faction: "settlers", name: "FCV Burdock", hull: "tender", flagship: false, desc: "She holds on to things. A tug's nose, a farm truck's bed and a pilot who built half of her.", integrity: 60, pace: 1.2, shields: 35, sensors: 4, power: 6, signature: 0.9 },
 ];
 export const shipSpec = (id: string): ShipSpec | null => SHIP_SPECS.find((S) => S.id === id) ?? null;
 

@@ -161,7 +161,7 @@ export function deliver(st: ShipState, name: string, contains: [string, number][
 }
 
 const inHarbour = (st: ShipState) => !inSpace(st.S) && currentSector(st.S)?.id === "candlewick";
-export const priceOf = (st: ShipState, W: Ware) => Math.ceil(W.cost * (inHarbour(st) ? 1 : CARRIAGE));
+export const priceOf = (st: ShipState, W: Ware) => Math.ceil(W.cost * (inHarbour(st) ? 1 : CARRIAGE) * tradeHooks.dear());
 /** Orders something onto her pad. A sentence when it can't be done */
 export function order(st: ShipState, id: string, user: Mob): string | null {
   const W = stocked().find((x) => x.id === id);
@@ -192,7 +192,7 @@ export function collect(st: ShipState, kind: string): string | null {
 /** What Candlewick gives for things, each or by the sheet, first match wins; anything else goes by the station's old export
  *  list at a third of its price */
 const PRICES: [string, number][] = [
-  [FIELD_SCANNER, 0], [FLAG_ITEM, 0], [SENTRY_CASE, 250], [SHELL, 20], ["/obj/structure/closet/crate", 10], ["/obj/structure/closet", 5],
+  ["/obj/item/lantern_shard", 1500], [FIELD_SCANNER, 0], [FLAG_ITEM, 0], [SENTRY_CASE, 250], [SHELL, 20], ["/obj/structure/closet/crate", 10], ["/obj/structure/closet", 5],
   ["/obj/item/reagent_containers/food/snacks/spice", 45],
   // What only one world has
   ["/obj/item/stack/sheet/animalhide/merrow_pearl", 75], ["/obj/item/reagent_containers/food/snacks/merrow_oyster", 15], ["/obj/item/reagent_containers/food/snacks/merrow_kelp", 12], ["/obj/item/gloam_culture", 60], ["/obj/item/flashlight/lantern/gloam", 45],
@@ -205,11 +205,19 @@ const PRICES: [string, number][] = [
   ["/obj/machinery/portable_atmospherics", 40],
 ];
 const EXPORT_PART = 0.3;
+/** What an event in the Reach does to trade (events.ts) */
+export const tradeHooks = {
+  /** How much more than usual a thing fetches */
+  factor: (_A: Atom): number => 1,
+  /** How much dearer the shop is */
+  dear: (): number => 1,
+  sold: (_st: ShipState, _A: Atom): void => {},
+};
 /** What one thing is worth, without what is in it */
 export function worthOf(A: Atom): number {
   const each = PRICES.find(([t]) => A.isType(t))?.[1];
   const n = A instanceof Stack ? A.amount : 1;
-  if (each !== undefined) return each * n;
+  if (each !== undefined) return Math.round(each * n * tradeHooks.factor(A));
   if (!(A instanceof Item) || A.contents.length) return 0;
   let total = 0;
   try {
@@ -251,6 +259,7 @@ export function sell(st: ShipState, user: Mob): number {
     const v = all.reduce((n, A) => n + worthOf(A), 0);
     if (!v) continue;
     total += v;
+    for (const A of all) tradeHooks.sold(st, A);
     for (const A of all.reverse()) if (!A.destroyed) (A as Atom & { qdel(): void }).qdel();
   }
   if (!total) return 0;

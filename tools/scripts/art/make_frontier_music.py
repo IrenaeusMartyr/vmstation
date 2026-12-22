@@ -8,7 +8,7 @@ Nothing is sampled. One tune runs through all of it: a fifth up, then steps down
 
 The players are uneven on purpose, in time and weight, but seeded from the piece's name, so a run gives the same music.
 
-Needs numpy, and ffmpeg with libvorbis. Name the pieces to make, or none for the lot (about five minutes):
+Needs numpy, and ffmpeg with libvorbis. Name the pieces to make, or none for the lot (about ten minutes):
     python3 tools/scripts/art/make_frontier_music.py theme_lantern world_vane
 --stems prints how loud each instrument is, and how far the tune stands over the rest.
 """
@@ -1151,6 +1151,64 @@ def world_lavaland(talk):
         put(spit, rng.uniform(0.5, total - 5), noise(0.09, 500, 3500) * decay(0.09, rng.uniform(40, 90), 0.002), rng.uniform(0.1, 0.8), rng.uniform(-0.9, 0.9))
     m.add("embers", spit, -21, 0.4)
     return m.down(4.0, 0.3, 0.8, -20, 2, 6, talk)
+
+
+@piece
+def world_vigil(talk):
+    # F at 76, three to the bar: a lullaby on the ship's music box, then on the chapel organ, both a long way down a
+    # corridor. Its seventh bar leans on the C and the eighth, where home is, stays empty every time. The mind has a verse
+    # of its own in the middle, by the gardens. The watch bell strikes in pairs, and has the last word, on the wrong note.
+    c = Clock(76, 126, ((88, 76), (99, 56), (104, 50)), bar=3, breathe=0.04, phrase=8)
+    total = round_up(c(108) + 6)
+    A = "F4 C5:2! | A4:1.5 Bb4:.5 G4 | E4 Bb4:2! | G4:1.5 A4:.5 F4 | D4 A4 C5! | Bb4:1.5 A4:.5 G4 | A4 G4 E4 | r:3"
+    MIND = "D5:2! C5 | A4:3 | Bb4:2 A4 | F4:3 | Db5:2! Bb4 | C5:3"
+    ca = "F Gm7/C C7/E Fadd9 Dm7 Gm7 C7sus:2 C7:1 C7sus"
+    prog = chords("Fadd9 Bbadd9/F Fadd9 C7sus", 0, 3) + chords(ca, 12, 3) + chords(ca, 36, 3)
+    prog += chords("Bbmaj7 Am7 Gm7 Dm7 Bbm6 C7sus", 60, 3) + chords(ca, 78, 3) + chords("C7sus:6", 102, 3)
+    m = Mix(c, total)
+    worn = lambda n, v: struck(n, TINE, 3.0, 0.002)
+    first, last = tune(A, 12, 3, 12), tune(A, 78, 3, 12, 0.85)
+    under = [n for ch in prog if 12 <= ch[0] < 36 or 78 <= ch[0] < 96 for n in ((ch[0], 1, ladder(ch, 53)[0], .5), (ch[0] + 1, 1, ladder(ch, 53)[2], .32))]
+    box = hits(c, first + last, total, worn, 0.2, 0.012, -0.25)
+    far = lambda x, cut: np.stack([lowpass(y, cut, 1) for y in x])
+    m.add("box", echo(far(box, 2600), 0.42, 0.24, 3, 1500), 0, 1.0, True)
+    m.add("box low", far(hits(c, under, total, worn, 0.2, 0.012, -0.25), 2000), -8, 1.0)
+    answer = tune("r:3 | r:2 C5:.5 D5:.5 | r:3 | r:1 C5:.5 A4:.5 C5 | r:3 | r:2 D5:.5 Bb4:.5 | r:3 | r:1 C5 Bb4", 36, 3, 12, 0.7)
+    m.add("box answers", echo(far(hits(c, answer, total, worn, 0.3, 0.015, -0.3), 2400), 0.42, 0.3, 3, 1500), -8, 1.0)
+    parish = organ(c, tune(A, 36, 3), total, ((1, 1), (2, 0.42), (3, 0.1), (4, 0.16)), 0.35, 0.07)
+    m.add("organ", far(parish, 1800), 0, 1.0, True)
+    held = [(ch[0], ch[1] - 0.08, n, 0.8) for ch, v in zip(prog, voicings(prog, 50, 66)) for n in v]
+    m.add("flues", far(organ(c, held, total, ((1, 1), (2, 0.2), (4, 0.04)), 0.6, 0.07), 1200), -10, 0.9, rides=((0, 2), (12, -1), (36, 1), (78, -1), (100, 0), (106, -4)))
+    # The mind: nearly a voice, and very even
+    said = line(c, tune(MIND, 60, 3), total, (3.0, 2.2), even=0.6, top=3500, attack=0.16, release=0.35, slide=0.03, vibrato=0.07, rate=4.2, reeds=(-3, 3), breath=0.015, air=(900, 3000), late=0.0)
+    m.add("mind", pan(body(said, CHOIR_OO, 0.45, 3000), 0.15), -0.5, 0.7, True)
+    m.add("bass", hits(c, [(ch[0], 3, ladder(ch, 29)[0], 0.8) for ch in prog if 36 <= ch[0] < 78], total, lambda n, v: struck(n, ((1, 1, 0.8), (2, 0.35, 1.3), (3, 0.1, 2)), 4.5, 0.06)), -11, 0.4)
+    # The watches, in pairs
+    watch = [(b + i * 1.1, 3, 48, 1 - 0.15 * i) for b in (1, 33, 57, 75, 102) for i in range(2)]
+    m.add("watch bell", far(hits(c, watch, total, lambda n, v: struck(n, BUOY, 6.5, 0.004), 0, 0.01, 0.3), 1800), -8, 1.0)
+    m.add("hull", ground(total, 36, 110, 7), -20, 0.1)
+    # Lamps that catch, buzz and fail
+    x = np.arange(int(SR * total)) / SR
+    buzz = sum(np.sin(TAU * 100 * k * x + k) / k for k in (1, 2, 3, 4, 6, 9))
+    lit = np.clip(drift(total, 2.6, -1.3, 1), 0, 1) * (0.6 + 0.4 * np.clip(drift(total, 0.07, -1, 2), 0, 1))
+    m.add("lamps", pan(buzz * lit, -0.6), -27, 0.5)
+    # The gardens: water finding its way down, and one cricket that came with the seed
+    wild = blank(total)
+    for k in range(24):
+        n = int(SR * 0.09)
+        f = rng.uniform(600, 1300)
+        put(wild, rng.uniform(1, total - 6), np.sin(TAU * np.cumsum(np.linspace(f, f * 1.8, n)) / SR) * np.exp(-np.arange(n) / SR * 34) * np.sin(np.pi * np.linspace(0, 1, n)) ** 0.3, rng.uniform(0.2, 0.9), rng.uniform(0.1, 0.9))
+    m.add("drips", wild, -19, 0.9)
+    cricket = blank(total)
+    chirp = bird(tuple(q for _ in range(3) for q in ((.022, 4150, 4200, 0), (.018, 0, 0, 0))))
+    for b in (55, 57.5, 61, 63.4, 66.1, 68.5, 72.8, 75.1, 80):
+        put(cricket, c(b), chirp, rng.uniform(0.6, 1), 0.7)
+    m.add("cricket", cricket, -25, 0.7)
+    groans = blank(total)
+    for when, f, d, g, p in ((6.5, 52, 3.0, .8, -.6), (37, 47, 3.4, 1, .6), (66, 56, 2.8, .7, -.4)):
+        put(groans, when, lowpass(fs.groan(d, f, 0.12, 0.7), 700, 1) * swell(d, d * 0.4, d * 0.5), g, p)
+    m.add("groans", groans, -19, 0.9)
+    return m.down(5.5, 0.35, 0.75, -20, 2, 6, talk)
 
 
 # ---- out ----

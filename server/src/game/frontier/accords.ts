@@ -34,6 +34,16 @@ export const partnerOf = (f: FactionId | null | undefined): FactionId | null => 
 };
 export const allied = (a: FactionId | null | undefined, b: FactionId | null | undefined) => !!a && !!b && a !== b && partnerOf(a) === b;
 
+/** What a faction nobody is playing says to an offer (rivals.ts): true when there is somebody there to think about it */
+export const accordHooks = { asked: (_from: FactionId, _to: FactionId): boolean => false };
+/** Shakes on it, for both */
+export function seal(a: FactionId, b: FactionId) {
+  for (let i = offers.length - 1; i >= 0; i--) if ([offers[i].from, offers[i].to].some((x) => x === a || x === b)) offers.splice(i, 1);
+  accords.push({ a, b, since: world.time });
+  tellReach("An accord", `<b style='color:${FACTIONS[a].color}'>${e(cap(the(a)))}</b> and <b style='color:${FACTIONS[b].color}'>${e(the(b))}</b> have shaken hands. Neither will fire on the other, or draw the other's flags, until one of them says otherwise.`, "sound/vm/space/contract_done.ogg");
+}
+export const offered = (from: FactionId, to: FactionId) => offers.some((o) => o.from === from && o.to === to && o.until > world.time);
+
 const LEADS = ["captain", "mate"];
 /** Captains and mates speak for a crew, or anybody does when she has neither */
 export function speaksFor(user: Mob): FactionId | null {
@@ -56,14 +66,12 @@ export function offer(user: Mob, to: FactionId): string | null {
   if (wait > 0) return `Nobody will take our word for anything for another ${Math.ceil(wait / 600)} minutes.`;
   const theirs = offers.findIndex((o) => o.from === to && o.to === f && o.until > world.time);
   if (theirs >= 0) {
-    for (let i = offers.length - 1; i >= 0; i--) if ([offers[i].from, offers[i].to].some((x) => x === f || x === to)) offers.splice(i, 1);
-    accords.push({ a: to, b: f, since: world.time });
     log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} took ${to}'s accord for ${f}`);
-    tellReach("An accord", `<b style='color:${FACTIONS[to].color}'>${e(cap(the(to)))}</b> and <b style='color:${FACTIONS[f].color}'>${e(the(f))}</b> have shaken hands. Neither will fire on the other, or draw the other's flags, until one of them says otherwise.`, "sound/vm/space/contract_done.ogg");
+    seal(to, f);
     return null;
   }
   if (offers.some((o) => o.from === f && o.to === to && o.until > world.time)) return "They have our offer. They haven't answered.";
-  if (!membersOf(to).length) return "Nobody is there to answer.";
+  if (!membersOf(to).length && !accordHooks.asked(f, to)) return "Nobody is there to answer.";
   offers.push({ from: f, to, until: world.time + OFFER_TIME });
   log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} offered ${to} an accord for ${f}`);
   tellFaction(f, `We have offered ${e(the(to))} an accord. They have three minutes to take it.`);

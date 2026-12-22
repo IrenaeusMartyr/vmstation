@@ -2,13 +2,15 @@
 // what keeps time is wound up here. In a station round these files define their types and do nothing else.
 import { sectors, overmapHooks } from "../overmap/overmap";
 import { tickSkies } from "../overmap/planet_life";
-import { FACTIONS, resetStandings } from "./factions";
+import { FACTIONS, FACTION_IDS, resetStandings } from "./factions";
 import { chart, clearCharts, isCharted } from "./charts";
 import { deliverHooks } from "./consoles";
 import { clearLogs, discoveryHooks, logbook, tickScanners } from "./discoveries";
 import { clearAccords } from "./accords";
 import { startSignals, tickSignals } from "./signals";
 import { startRaids, tickRaids } from "./raids";
+import { clearEvents, eventHooks, eventNews, tickEvents } from "./events";
+import { clearRivals, tickRivals } from "./rivals";
 import { startContracts, tallied, tickContracts } from "./contracts";
 import { moveStorms } from "./hazards";
 import { setLoginMusic } from "../ambience";
@@ -40,6 +42,8 @@ if (isFrontier()) {
     clearLogs();
     clearAccords();
     startRaids();
+    clearRivals();
+    clearEvents();
     setupReach();
     startTraffic();
     startSignals();
@@ -81,6 +85,12 @@ if (isFrontier()) {
     tickContracts();
     tickDead();
     tickRaids();
+    tickRivals();
+    tickEvents();
+  };
+  frontierHooks.news = eventNews;
+  eventHooks.chartAll = () => {
+    for (const f of FACTION_IDS) for (const s of sectors.values()) if (s.kind !== "void") chart(f, s);
   };
   frontierHooks.report.push((f) => {
     const first = logbook[f].filter((L) => L.first).length;

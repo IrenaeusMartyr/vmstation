@@ -487,6 +487,41 @@ def stinger_settlers():
     return room(score(4.0, *parts), 1.2, 0.28, tail=0.6)
 
 
+# ---- what the whole Reach hears (events.ts) ----
+@sound(-16)
+def reach_bell():
+    # Candlewick's harbour bell, over the open channel: three strokes, and the carrier under them
+    parts = []
+    for i in range(3):
+        for k, g in ((1, 1.0), (2.0, 0.55), (2.76, 0.4), (5.4, 0.18), (0.5, 0.5)):
+            parts.append((i * 0.95, sine(196 * k, 3.2) * decay(3.2, 1.1 + k * 0.5, 0.002), 0.4 * g))
+        parts.append((i * 0.95, noise(0.05, 900, 5000) * decay(0.05, 60), 0.3))
+    parts.append((0, noise(4.6, 500, 2600) * swell(4.6, 0.1, 0.5), 0.05))
+    return room(score(5.0, *parts), 1.8, 0.35, tail=0.8)
+
+
+@sound(-13)
+def star_flare():
+    # The star breathes in, holds it, and lets it go over the hull
+    parts = [(0, sine(glide(30, 74, 3.2, 1.2), 3.2) * swell(3.2, 2.6, 0.2), 0.8), (0, noise(3.2, 200, 1500) * swell(3.2, 3.0, 0.1), 0.3)]
+    parts += [(3.1, thump(2.4, 120, 26, 2.0), 1.1), (3.1, noise(4.6, 80, 2200) * decay(4.6, 1.0, 0.05), 0.75), (3.3, groan(3.2, 52), 0.35)]
+    for _ in range(26):
+        parts.append((3.2 + base.rng.uniform(0, 2.8), noise(0.05, 2500, 9000) * decay(0.05, 70), 0.25))
+    for n in (50, 57, 62, 66):
+        parts.append((3.0, voices(n, 4.2, 0.4, 3.2), 0.25))
+    return room(score(7.8, *parts), 2.0, 0.35, tail=0.6)
+
+
+@sound(-13)
+def shard_fall():
+    # Something small and very heavy, from very high up; then glass, ringing
+    parts = [(0, sine(glide(1500, 260, 1.5, 1.0), 1.5) * swell(1.5, 1.2, 0.08), 0.25), (0, noise(1.5, 500, 4000) * swell(1.5, 1.4, 0.05), 0.35)]
+    parts += [(1.48, thump(1.6, 160, 30, 3.2), 1.2), (1.48, noise(1.2, 60, 1800) * decay(1.2, 4.5), 0.9)]
+    for i, f in enumerate((880, 1318, 1760, 2637, 3520)):
+        parts.append((1.62 + i * 0.09, bell(f, 2.6, 1.6, ((1, 1), (2.7, 0.3), (5.1, 0.1))), 0.22))
+    return room(score(4.6, *parts), 1.4, 0.3, tail=0.6)
+
+
 # ---- music for the long way between worlds: two channels, slow, and quiet enough to talk over ----
 def pan(x, p):
     return np.stack([x * np.cos((p + 1) * np.pi / 4), x * np.sin((p + 1) * np.pi / 4)])

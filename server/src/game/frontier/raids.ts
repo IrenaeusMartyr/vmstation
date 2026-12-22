@@ -2,6 +2,9 @@
 // and then a launch of theirs comes down near a marker that somebody holds, more often one of the leader's. Whoever
 // holds it is told where and how many. The party walks to the marker, and if it is left alone there it draws the flag
 // and goes. A crew that comes down on it, a guard who stayed or a sentry gun can stop it, and is paid for having done so.
+//
+// The crews of factions nobody is playing land the same way (rivals.ts), to plant a flag of their own, and leave a
+// guard or two beside it.
 import type { Turf } from "../../engine/turf";
 import type { Structure } from "../objects/structures";
 import { world } from "../../engine/world";
@@ -12,7 +15,8 @@ import { HostileAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { sectorOfLevel } from "../overmap/overmap";
 import { pick, rand } from "../util";
-import { factionOfMob, membersOf, standings, type FactionId } from "./factions";
+import { FACTIONS, factionOfMob, membersOf, standings, type FactionId } from "./factions";
+import { allied } from "./accords";
 import { addCredits, addInfluence, tellFaction } from "./influence";
 import { allMarkers, type SurveyMarker } from "./markers";
 import { secondsLeft } from "./round";
@@ -20,7 +24,9 @@ import { Sentry } from "./sentry";
 
 interface Raid {
   M: SurveyMarker;
-  holder: FactionId;
+  holder: FactionId | null;
+  /** Whose people they are; nobody's, for the Snuffers */
+  side: FactionId | null;
   party: HostileAnimal[];
   pod: Structure;
   /** Each tile's next step towards the marker */
@@ -49,7 +55,7 @@ const DEADLY = ["/turf/open/chasm", "/turf/open/lava", "/turf/open/space", "/tur
 const footing = (T: Turf | null): T is Turf => !!T && T.isType("/turf/open") && !DEADLY.some((t) => T.isType(t)) && !/deep/.test(T.type);
 
 /** Every tile within reach of a marker on foot, with the way back to it */
-function ways(M: SurveyMarker, depth: number): Map<Turf, Turf> {
+export function ways(M: SurveyMarker, depth: number): Map<Turf, Turf> {
   const start = M.getTurf()!;
   const way = new Map<Turf, Turf>();
   let edge: Turf[] = [start];
@@ -68,31 +74,40 @@ function ways(M: SurveyMarker, depth: number): Map<Turf, Turf> {
   return way;
 }
 
-/** A party comes down for one marker */
-export function startRaid(M: SurveyMarker, n: number): Raid | null {
+const whose = (side: FactionId | null) => (side ? FACTIONS[side].member : "Snuffer");
+const tellRaid = (R: Raid) => {
+  const s = sectorOfLevel(R.M.z);
+  const n = R.party.filter((L) => !L.destroyed && !L.stat).length;
+  const who = R.side ? `<b style='color:${FACTIONS[R.side].color}'>${e(FACTIONS[R.side].name)}</b>: ${n} of their people are` : `Snuffers are`;
+  if (R.holder) tellFaction(R.holder, `<b style='color:#ff6060'>${who} down at ${e(R.M.place)}${s ? `, ${e(s.name)}` : ""}${R.side ? "" : `: ${n} of them`}, making for our flag.</b> If nobody stops them they will have it out of the ground in a minute or two.`, "sound/vm/space/marker_lost.ogg");
+};
+/** A party comes down for one marker: the Snuffers for one that is held, a faction's people for any that isn't theirs */
+export function startRaid(M: SurveyMarker, n: number, side: FactionId | null = null): Raid | null {
   const holder = M.holder;
-  if (!holder) return null;
+  if (side ? holder === side || allied(holder, side) : !holder) return null;
   const way = ways(M, 22);
   const spots = [...way.keys()].filter((T) => cheb(T, M) >= 10);
   const T = pick(spots.length ? spots : [...way.keys()]);
   if (!T) return null;
-  const pod = world.spawn<Structure>("/obj/structure/spent_pod", T, { name: "Snuffer launch", desc: "Black paint over somebody else's name. The hatch is open, and the engine is still ticking." });
+  const pod = world.spawn<Structure>("/obj/structure/spent_pod", T, side ? { name: "landing pod", desc: `A pod of ${FACTIONS[side].theName}'s, peeled open. The seats are still warm.` } : { name: "Snuffer launch", desc: "Black paint over somebody else's name. The hatch is open, and the engine is still ticking." });
   T.playSound("sound/vm/space/pod_impact.ogg", 90, false, 16);
-  const party = Array.from({ length: n }, () => {
+  const party = Array.from({ length: n }, (_, i) => {
+    if (side) return raidHooks.hand(side, i, T);
     const L = world.spawn<HostileAnimal>(pick(LANDERS), T);
     L.name = "Snuffer";
     return L;
   });
-  const R: Raid = { M, holder, party, pod, way, alone: 0, until: world.time + STAY, leaving: false };
+  const R: Raid = { M, holder, side, party, pod, way, alone: 0, until: world.time + STAY, leaving: false };
   raids.push(R);
-  const s = sectorOfLevel(M.z);
-  tellFaction(holder, `<b style='color:#ff6060'>Snuffers are down at ${e(M.place)}${s ? `, ${e(s.name)}` : ""}: ${n} of them, making for our flag.</b> If nobody stops them they will have it out of the ground in a minute or two.`, "sound/vm/space/marker_lost.ogg");
-  info(`the Reach: ${n} Snuffers land at ${M.place} (${s?.id})`);
+  tellRaid(R);
+  info(`the Reach: ${n} of ${side ?? "the Snuffers"} land at ${M.place} (${sectorOfLevel(M.z)?.id})`);
   return R;
 }
 const defended = (R: Raid) => {
-  for (const L of world.mobsInView(R.M, 8)) if (L instanceof Living && !L.stat && factionOfMob(L) === R.holder) return true;
-  for (const S of world.instancesOf(Sentry)) if (!S.destroyed && !S.wrecked && S.side === R.holder && S.z === R.M.z && cheb(S, R.M) <= 7) return true;
+  // Where nobody holds the marker, anyone of another faction who is standing by it is in the way
+  const inTheWay = (f: FactionId | null) => !!f && (R.holder ? f === R.holder : f !== R.side);
+  for (const L of world.mobsInView(R.M, 8)) if (L instanceof Living && !L.stat && inTheWay(factionOfMob(L))) return true;
+  for (const S of world.instancesOf(Sentry)) if (!S.destroyed && !S.wrecked && inTheWay(S.side) && S.z === R.M.z && cheb(S, R.M) <= 7) return true;
   return false;
 };
 function finish(R: Raid) {
@@ -107,21 +122,33 @@ function finish(R: Raid) {
   if (!R.pod.destroyed) R.pod.addTimer(away, 100);
 }
 
+/** The faction's own people, and what becomes of those who have planted their flag (rivals.ts) */
+export const raidHooks = {
+  hand: (_side: FactionId, _i: number, T: Turf): HostileAnimal => world.spawn<HostileAnimal>(LANDERS[0], T),
+  stay: (_side: FactionId, _M: SurveyMarker, _who: HostileAnimal[]): void => {},
+};
+
 /** Every two seconds */
 export function tickRaids() {
   for (const R of [...raids]) {
     const alive = R.party.filter((L) => !L.destroyed && !L.stat);
     if (!alive.length) {
-      if (R.M.holder === R.holder) {
+      if (R.holder && R.M.holder === R.holder) {
         const s = sectorOfLevel(R.M.z);
-        addInfluence(R.holder, WORTH, "battles", `Held ${R.M.place}${s ? `, ${s.name},` : ""} against the Snuffers.`);
+        addInfluence(R.holder, WORTH, "battles", `Held ${R.M.place}${s ? `, ${s.name},` : ""} against ${R.side ? FACTIONS[R.side].theName : "the Snuffers"}.`);
         addCredits(R.holder, 200);
       }
       finish(R);
       continue;
     }
+    // Somebody beat a faction's people to it: they came for the marker, whoever has it
+    if (R.side && R.M.holder && R.M.holder !== R.holder && R.M.holder !== R.side && !allied(R.M.holder, R.side) && world.time < R.until) {
+      R.holder = R.M.holder;
+      R.alone = 0;
+      tellRaid(R);
+    }
     if (R.M.holder !== R.holder || world.time >= R.until) {
-      if (R.M.holder === R.holder) tellFaction(R.holder, `The Snuffers at ${e(R.M.place)} have thought better of it.`);
+      if (R.holder && R.M.holder === R.holder) tellFaction(R.holder, `${R.side ? `The ${FACTIONS[R.side].members}` : "The Snuffers"} at ${e(R.M.place)} have thought better of it.`);
       finish(R);
       continue;
     }
@@ -137,14 +164,23 @@ export function tickRaids() {
     }
     if (there && !defended(R)) R.alone += 2;
     if (R.alone >= DRAW) {
-      R.M.visibleMessage(`<span class='danger'>The Snuffers haul the flag out of ${e(R.M.name)} and break the staff across a knee.</span>`);
-      R.M.lose(null);
+      if (R.holder) {
+        R.M.visibleMessage(`<span class='danger'>The ${R.side ? FACTIONS[R.side].members : "Snuffers"} haul the flag out of ${e(R.M.name)} and break the staff across a knee.</span>`);
+        R.M.lose(null);
+      }
+      if (R.side) {
+        R.M.visibleMessage(`<span class='danger'>A ${e(whose(R.side))} locks a new staff home.</span>`);
+        R.M.take(R.side, null);
+        raidHooks.stay(R.side, R.M, alive);
+        R.party = [];
+        finish(R);
+      }
     }
   }
   const left = secondsLeft();
   if (left === null || world.time < next) return;
   next = world.time + rand(...GAP);
-  if (settings.game.frontierMinutes - left / 60 < FIRST || raids.length >= 2) return;
+  if (settings.game.frontierMinutes - left / 60 < FIRST || raids.filter((R) => !R.side).length >= 2) return;
   // Only a crew that has somebody to tell is raided; the more it leads by, the more it is worth raiding
   const held = allMarkers().filter((M) => M.holder && !raids.some((R) => R.M === M) && membersOf(M.holder).length);
   if (!held.length) return;

@@ -19,6 +19,8 @@ export const frontierHooks = {
   tick: () => {},
   /** The round begins: the ships are there and the crews aboard */
   start: () => {},
+  /** What is going on in the Reach, in a line, or nothing (events.ts) */
+  news: (): string | null => null,
   /** Lines the other systems add to a faction's part of the report */
   report: [] as ((faction: FactionId) => string[])[],
 };
@@ -112,7 +114,7 @@ export class FrontierMode extends GameMode {
           `Markers ${Math.floor(S.earned.markers)}, surveys ${Math.floor(S.earned.surveys)}, contracts ${Math.floor(S.earned.contracts)}, battles ${Math.floor(S.earned.battles)}. ${S.credits} credits in the purse.<br>` +
           `${ships.join("; ")}.<br>` +
           frontierHooks.report.flatMap((f) => f(id)).map((l) => `${l}<br>`).join("") +
-          (crew.length ? `Crew: ${crew.map((p) => `<b>${e(p.mob?.mind?.name ?? p.mind?.name ?? p.key)}</b> (${e((p.mind ?? p.mob?.mind)?.assignedRole ?? "crew")})`).join(", ")}<br>` : "<i>Nobody signed on.</i><br>") +
+          (crew.length ? `Crew: ${crew.map((p) => `<b>${e(p.mob?.mind?.name ?? p.mind?.name ?? p.key)}</b> (${e((p.mind ?? p.mob?.mind)?.assignedRole ?? "crew")})`).join(", ")}<br>` : (settings.game.frontierRivals ? "<i>Her own company flew her.</i><br>" : "<i>Nobody signed on.</i><br>")) +
           (best.length ? `<ul>${best.map((d) => `<li>${displayTimeText(d.at - round.startedAt)}: ${e(d.text)} (+${Math.round(d.influence)})</li>`).join("")}</ul>` : "") +
           "</div>",
       );
@@ -135,6 +137,8 @@ export function frontierStatLines(p: Player | null): [string, string][] {
   if (mine) out.push(["Credits", String(standings[mine].credits)]);
   const left = secondsLeft();
   if (left !== null) out.push(["Survey closes in", `${Math.floor(left / 3600)}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`]);
+  const news = frontierHooks.news();
+  if (news) out.push(["Harbour news", news]);
   return out;
 }
 

@@ -1,0 +1,25 @@
+{
+ "width": 96,
+ "height": 96,
+ "columns": 7,
+ "states": {
+  "crater_hot": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "crater": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

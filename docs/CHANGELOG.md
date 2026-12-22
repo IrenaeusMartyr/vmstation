@@ -22,6 +22,9 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** Candlewick's yard refits ships: more power, stronger shields, quicker guns, and one refit that only your faction can order
 - **rscadd** Captains and mates can make accords with other crews at a chart table, and break them
 - **rscadd** Snuffers raid held markers. You are told where, and paid for stopping them
+- **rscadd** Factions nobody is playing have crews of their own. They fly, plant flags, guard them, answer hails and offers of an accord, and fight back. Sign on with one and the ship is yours
+- **rscadd** Board another crew's ship and you can crack her strongbox at the requisitions console
+- **rscadd** Harbour news: rushes, falling stars, a mint ship to escort, flares, good prices, and a siege of Candlewick's Lamp, one every quarter of an hour or so
 - **rscadd** Three minutes after dying you can sign on again with any crew
 - **rscadd** A Field Manual that explains all of it, on the muster board and in the verbs
 - **imageadd** Hundreds of new sprites for the ships, crews, port and worlds

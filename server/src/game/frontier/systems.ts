@@ -68,6 +68,8 @@ export interface ShipState {
   /** Which faction last put a hole in her, and when: whoever cripples her is paid once */
   lastHitBy: FactionId | null;
   paidUntil: number;
+  /** world.time until which there is nothing in her strongbox to take (consoles.ts) */
+  robbedUntil: number;
   /** What Candlewick's yard has done to her (refits.ts), and what it changed that isn't on her spec sheet */
   refits: Set<string>;
   tune: { engines: number; guns: number; pods: number; finds: number; lance: number; prices: number };
@@ -95,8 +97,8 @@ export function fitShip(S: OvermapShip, spec: ShipSpec): ShipState {
     S, spec: { ...spec }, faction: spec.faction,
     power: cutter ? { engines: 2, shields: 2, guns: 1, sensors: 1 } : { engines: 3, shields: 3, guns: 2, sensors: 2 },
     shieldsUp: false, shields: spec.shields, hull: spec.integrity, crippled: false, alert: false, silent: false, target: null, log: [], hazard: null,
-    shieldsRest: 0, loudUntil: 0, lastHitBy: null, paidUntil: 0,
-    refits: new Set(), tune: { engines: 1, guns: 1, pods: 1, finds: 1, lance: 1, prices: 1 },
+    shieldsRest: 0, loudUntil: 0, lastHitBy: null, paidUntil: 0, robbedUntil: 0,
+    refits: new Set(), tune: { engines: spec.pace ?? 1, guns: 1, pods: 1, finds: 1, lance: 1, prices: 1 },
   };
   states.set(spec.id, st);
   for (const T of S.shuttle.turfs()) {

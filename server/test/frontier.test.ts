@@ -47,6 +47,10 @@ test("the frontier", async () => {
   const SG = await import("../src/game/frontier/signals");
   const { outfitOf } = await import("../src/game/frontier/outfits");
   const { stationName } = await import("../src/game/station_name");
+  const RV = await import("../src/game/frontier/rivals");
+  const EV = await import("../src/game/frontier/events");
+  // The crews nobody is playing are let out in a part of their own, below
+  settings.game.frontierRivals = false;
   await bootGame();
 
   // ---- the Reach is laid out ----
@@ -105,7 +109,7 @@ test("the frontier", async () => {
   const join = (key: string) => {
     const p: any = new Player(key, key, `id_${key}`, null, null as any);
     p.inLobby = true;
-    Object.defineProperty(p, "connected", { value: true });
+    Object.defineProperty(p, "connected", { value: true, configurable: true });
     p.chat = [];
     p.toChat = (m: string) => p.chat.push(m);
     p.send = () => {};
@@ -467,6 +471,203 @@ test("the frontier", async () => {
     assert.ok(verdict === DockStatus.CanDock || P.id === "verdance", `${st.spec.name} fits ${P.name}'s pad (${verdict})`);
   }
 
+  // ---- the crews nobody is playing ----
+  settings.game.frontierRivals = true;
+  Object.defineProperty(sly, "connected", { value: false, configurable: true });
+  while (settings.game.frontierMinutes - R.secondsLeft()! / 60 < 7) world.time += 600;
+  RV.tickRivals();
+  assert.ok(!RV.isRival("nanotrasen") && !RV.isRival("lizard"), "not where there are players");
+  assert.ok(RV.isRival("syndicate") && RV.isRival("settlers"), "but where there are none");
+  const sy = Y.states.get("compound_interest")!;
+  const both = (n: number) => {
+    for (let i = 0; i < n; i++) {
+      tick(2);
+      fireTimers(world.time);
+      C.drifters.clear();
+      RV.tickRivals();
+      RD.tickRaids();
+    }
+  };
+  const held = () => MK.allMarkers().filter((M) => M.holder === "syndicate");
+  for (let i = 0; i < 90 && !held().length; i++) both(10);
+  assert.ok(held().length, `they fly out and plant a flag by themselves (${JSON.stringify({ ...RV.rivalOf("syndicate"), st: sy.S.status, loading: 0, met: 0 })})`);
+  const flag = held()[0];
+  const minders = [...world.instancesOf(RV.FrontierHand)].filter((L) => L.post === flag);
+  assert.ok(minders.length > 0 && minders.length <= 2, `and leave somebody with it (${minders.length})`);
+  assert.ok(!minders[0].factionCheckMob(ann.mob), "who has no time for another crew");
+  assert.ok(minders[0].factionCheckMob(RV.crewOf("syndicate", "hand", flag.getTurf()!)), "but does for its own");
+  // Shot at, they shoot back
+  const rs = RV.rivalOf("syndicate")!;
+  RV.rivalOf("settlers")!.next = Infinity;
+  const lonely = [...Array(400)].map(() => [3 + Math.random() * 25, 3 + Math.random() * 25] as const).find(([x, y]) => [...om.sectors.values()].every((s: any) => Math.hypot(s.x - x, s.y - y) > 2.5))!;
+  if (!om.inSpace(nt.S)) om.launch(nt.S);
+  for (let i = 0; i < 60 && !om.inSpace(nt.S); i++) tick(1);
+  assert.ok(om.inSpace(nt.S), `out in the open (${nt.S.status})`);
+  put(sy, lonely[0], lonely[1]);
+  put(nt, lonely[0] + 0.8, lonely[1]);
+  sy.S.autopilot = null;
+  sy.crippled = false;
+  sy.hull = sy.spec.integrity;
+  G.hitShip(sy, "laser", { name: nt.spec.name, x: nt.S.x, y: nt.S.y, faction: "nanotrasen" });
+  RV.tickRivals();
+  assert.equal(rs.foe, "perihelion", "they know who did it");
+  let shots = 0;
+  const sound = nt.log.length;
+  for (let i = 0; i < 40; i++) {
+    put(nt, sy.S.x + 0.8, sy.S.y);
+    nt.hull = nt.spec.integrity;
+    tick(2);
+    fireTimers(world.time);
+    RV.tickRivals();
+    shots = nt.log.filter((l: any) => /Compound Interest/.test(l.text)).length;
+    if (shots > 1) break;
+  }
+  assert.ok(shots > 1, `and shoot back (${sound}: ${nt.log.map((l: any) => l.text).join(" / ")})`);
+  assert.ok(sy.shieldsUp || sy.shields <= 0, "with their shields up");
+  sy.hull = sy.spec.integrity * 0.2;
+  RV.tickRivals();
+  assert.equal(rs.foe, null, "until they have had enough");
+  assert.equal(rs.at, "candlewick");
+  // Boarders find people aboard
+  const crewed = [...world.instancesOf(RV.FrontierHand)].length;
+  G.boarded(sy, G.breachSpot(sy, nt.S)!, nt.spec.name);
+  assert.equal([...world.instancesOf(RV.FrontierHand)].length, crewed + 5, "a crew to meet them");
+  for (const L of world.instancesOf(RV.FrontierHand)) L.qdel();
+  // And a strongbox
+  const box: any = sy.S.shuttle.turfs().flatMap((T: any) => T.contents).find((a: any) => a.uiKind === "ship_requisitions");
+  bob.mob.forceMove(box.getTurf().contents ? [1, 2, 4, 8].map((d) => box.getTurf().getStep(d)).find((T: any) => T && !T.isBlocked()) : null);
+  F.standings.syndicate.credits = 4000;
+  const coffers = F.standings.nanotrasen.credits;
+  bob.mob.doAfter = async () => true;
+  box.attackHand(bob.mob);
+  await new Promise((r) => setImmediate(r));
+  delete bob.mob.doAfter;
+  assert.equal(F.standings.syndicate.credits, 3000, "a quarter of the coffers");
+  assert.equal(F.standings.nanotrasen.credits, coffers + 1000);
+  box.attackHand(bob.mob);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(F.standings.syndicate.credits, 3000, "once");
+  bob.mob.forceMove(nt.S.shuttle.turfs().find((T: any) => T.isType("/turf/open/floor") && !T.isBlocked())!);
+  // They will talk, too
+  F.standings.nanotrasen.influence = 0;
+  const lucky = Math.random;
+  Math.random = () => 0;
+  AC.clearAccords();
+  assert.equal(AC.offer(bob.mob, "settlers"), null, "an offer can be made to them");
+  tick(25);
+  fireTimers(world.time);
+  Math.random = lucky;
+  assert.ok(AC.allied("nanotrasen", "settlers"), "and taken");
+
+  // ---- news of the Reach ----
+  settings.game.frontierRivals = false;
+  RV.clearRivals();
+  C.drifters.clear();
+  const seconds = (n: number, each = () => {}) => {
+    for (let i = 0; i < n && EV.happening(); i += 2) {
+      tick(2);
+      fireTimers(world.time);
+      each();
+      EV.tickEvents();
+    }
+  };
+  for (const st of [nt, lz]) {
+    om.launch(st.S);
+    st.hull = st.spec.integrity;
+    st.crippled = false;
+  }
+  for (let i = 0; i < 60 && !(om.inSpace(nt.S) && om.inSpace(lz.S)); i++) tick(1);
+  // A rush: one world pays three times over
+  assert.ok(EV.startEvent("rush"));
+  const rushed = [...om.sectors.values()].filter((x) => MK.markerHooks.worth(x) === 3);
+  assert.equal(rushed.length, 1, "on one world");
+  assert.match(R.frontierStatLines(bob).map((l) => l.join(" ")).join("; "), /Harbour news .*triple/);
+  world.time += 6000;
+  EV.tickEvents();
+  assert.equal(EV.happening(), null, "for ten minutes");
+  assert.ok([...om.sectors.values()].every((x) => MK.markerHooks.worth(x) === 1));
+  // A piece of the star
+  for (let i = 0; i < 6; i++) {
+    assert.ok(EV.startEvent("fall"), "a star falls");
+    const star: any = [...world.instancesOf(EV.LanternShard)].find((x) => !x.destroyed)!;
+    assert.ok(star.getTurf().area.outdoors, "under the sky");
+    if (i < 5) {
+      star.qdel();
+      continue;
+    }
+    star.forceMove(TR.padsOf(nt)[0].getTurf());
+    const [had1, had2] = [F.standings.nanotrasen.influence, F.standings.nanotrasen.credits];
+    assert.ok(TR.sell(nt, bob.mob) >= 1500, "the harbour pays for it");
+    assert.ok(F.standings.nanotrasen.influence >= had1 + 20 && F.standings.nanotrasen.credits >= had2 + 1500);
+    EV.tickEvents();
+    EV.tickEvents();
+    assert.equal(EV.happening(), null, "and that is the end of it");
+  }
+  // A good price
+  EV.startEvent("market");
+  assert.match(EV.eventNews()!, /double/);
+  world.time += 7300;
+  EV.tickEvents();
+  assert.equal(TR.tradeHooks.factor(bob.mob), 1);
+  // The mint ship, seen in
+  assert.ok(EV.startEvent("convoy"));
+  const mint = [...C.drifters.values()].find((D) => D.name === "Legal Tender")!;
+  assert.ok(mint?.errand);
+  for (const D of [...C.drifters.values()]) if (D.kind === "raider") C.drifters.delete(D.id);
+  const thanked = F.standings.lizard.influence;
+  seconds(900, () => {
+    put(lz, mint.x + 0.5, mint.y);
+    TF.tickTraffic();
+    TF.tickTraffic();
+    if (!EV.happening()) return;
+    for (const D of [...C.drifters.values()]) if (D.kind === "raider") C.drifters.delete(D.id);
+  });
+  assert.equal(EV.happening(), null, "she gets there");
+  assert.equal(F.standings.lizard.influence, thanked + 12, "and whoever kept with her is thanked");
+  // The star flares: shields hold it off (and gas would, so there is none about)
+  (await import("../src/game/frontier/hazards")).cells.clear();
+  C.drifters.clear();
+  for (const st of [nt, lz]) {
+    st.hull = st.spec.integrity;
+    st.crippled = false;
+    st.shields = Y.maxShields(st);
+  }
+  assert.ok(EV.startEvent("flare"));
+  const safe = [...om.sectors.values()].find((x) => x.id === "verdance")!;
+  seconds(150, () => {
+    put(nt, safe.x + 0.6, safe.y);
+    put(lz, safe.x - 0.6, safe.y);
+    if (!nt.shieldsUp) Y.raiseShields(nt, true);
+    if (lz.shieldsUp) Y.raiseShields(lz, false);
+  });
+  assert.equal(EV.happening(), null);
+  assert.ok(lz.hull < lz.spec.integrity, "a ship without them is singed");
+  assert.ok(nt.hull > lz.hull || nt.hull === nt.spec.integrity, `one with them isn't (${nt.hull}, ${lz.hull})`);
+  assert.ok(CH.chartedBy("lizard").length >= om.sectors.size - 1, "and everyone has the whole chart");
+  // The Long Dark: stopped, and not stopped
+  const lampAt = om.sectors.get("candlewick")!;
+  assert.ok(EV.startEvent("siege"));
+  let dread = [...C.drifters.values()].find((D) => D.name === "The Long Dark")!;
+  const glory = F.standings.nanotrasen.influence;
+  for (let i = 0; i < 60 && C.drifters.has(dread.id); i++) G.hitDrifter(dread, "missile", { name: nt.spec.name, x: 0, y: 0, faction: "nanotrasen" }, nt);
+  assert.ok(F.standings.nanotrasen.influence >= glory + 50, "breaking her is worth a great deal");
+  EV.tickEvents();
+  EV.tickEvents();
+  assert.equal(TR.tradeHooks.dear(), 0.8, "and the harbour is grateful");
+  assert.ok(EV.startEvent("siege"));
+  dread = [...C.drifters.values()].find((D) => D.name === "The Long Dark")!;
+  put(nt, lampAt.x + 0.5, lampAt.y);
+  assert.ok(G.underTruce(nt.S));
+  dread.x = lampAt.x;
+  dread.y = lampAt.y;
+  EV.tickEvents();
+  assert.ok(!G.underTruce(nt.S), "the Lamp is out, and the truce with it");
+  world.time += 3700;
+  EV.tickEvents();
+  assert.ok(G.underTruce(nt.S), "until it is lit again");
+  assert.ok(!C.drifters.has(dread.id));
+  EV.clearEvents();
+
   // ---- dying, and signing on again ----
   bob.mob.death(false);
   assert.ok(RS.waitLeft(bob) > 0, "a wait first");
@@ -477,6 +678,8 @@ test("the frontier", async () => {
   await SSticker.joinLate(bob, F.FACTIONS.settlers.titles.hand);
   assert.equal(F.factionOfMob(bob.mob), "settlers", "with another crew");
   assert.equal(Y.stateAboard(bob.mob)?.faction, "settlers");
+  RV.tickRivals();
+  assert.ok(!RV.isRival("settlers"), "who find their ship handed over to them");
 
   // ---- winning ----
   assert.equal(SSticker.mode!.checkFinished(), false);

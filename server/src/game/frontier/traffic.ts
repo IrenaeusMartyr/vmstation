@@ -40,7 +40,7 @@ const RAIDERS: Class[] = [
 ];
 const free = (list: string[]) => pick(list.filter((n) => ![...drifters.values()].some((D) => D.name === n)).concat(list.length ? [] : list)) ?? pick(list);
 
-function drifter(kind: Drifter["kind"], C: Partial<Class>, name: string, at: [number, number], color: string): Drifter {
+export function drifter(kind: Drifter["kind"], C: Partial<Class>, name: string, at: [number, number], color: string): Drifter {
   const D: Drifter = {
     id: `d${++count}`, kind, name, hullName: C.hullName ?? "freighter", desc: C.desc ?? "", color, x: at[0], y: at[1], vx: 0, vy: 0, hull: C.hull ?? 40, maxHull: C.hull ?? 40, shields: C.shields ?? 0, maxShields: C.shields ?? 0,
     signature: C.signature ?? 1, speed: C.speed ?? 0.06, tier: 1, prey: null, goal: null, nextShot: 0, boarders: C.boarders ?? 0, hold: [], hurtBy: new Map(), until: Infinity,
@@ -139,8 +139,21 @@ export function boardShip(st: ShipState, D: { name: string; x: number; y: number
   boarded(st, T, D.name);
 }
 
+function shoot(D: Drifter, P: Contact) {
+  const C = RAIDERS[D.tier - 1];
+  D.nextShot = world.time + C.reload + rand(-15, 25);
+  const from: Shooter = { name: D.name, x: D.x, y: D.y, faction: null };
+  const kind = pick(C.shots);
+  send(kind, SHOTS[kind].aim - 0.18 - distance(D, P) * 0.1 - (inNebula(P.x, P.y) ? 0.2 : 0), from, P, null);
+}
 function hunt(D: Drifter) {
   const lamp = sectors.get("candlewick");
+  if (D.errand) {
+    towards(D, D.errand.x, D.errand.y);
+    const P = allContacts().filter((C) => C.ship && inSpace(C.ship.S) && !underTruce(C) && distance(D, C) <= 1.7).sort((a, b) => distance(D, a) - distance(D, b))[0];
+    if (P && world.time >= D.nextShot) shoot(D, P);
+    return;
+  }
   // Hurt, or under the lamp: away
   if (D.hull < D.maxHull * 0.22 || underTruce(D)) {
     const from = D.prey ? contactById(D.prey) : null;
@@ -169,13 +182,7 @@ function hunt(D: Drifter) {
       D.vx += (P.vx - D.vx) * 0.3;
       D.vy += (P.vy - D.vy) * 0.3;
     }
-    const C = RAIDERS[D.tier - 1];
-    if (d <= 1.7 && world.time >= D.nextShot) {
-      D.nextShot = world.time + C.reload + rand(-15, 25);
-      const from: Shooter = { name: D.name, x: D.x, y: D.y, faction: null };
-      const kind = pick(C.shots);
-      send(kind, SHOTS[kind].aim - 0.18 - d * 0.1 - (inNebula(P.x, P.y) ? 0.2 : 0), from, P, null);
-    }
+    if (d <= 1.7 && world.time >= D.nextShot) shoot(D, P);
     if (D.boarders > 0 && d <= 1.2 && !P.ship.shieldsUp && P.ship.hull < P.ship.spec.integrity * 0.75 && prob(4)) {
       const n = D.boarders;
       D.boarders = 0;
@@ -214,7 +221,7 @@ export function tickTraffic() {
       continue;
     }
     if (D.kind === "raider") hunt(D);
-    else if (D.kind === "trader") trade(D);
+    else if (D.kind === "trader") D.errand ? towards(D, D.errand.x, D.errand.y) : trade(D);
     D.x = Math.min(OVERMAP_SIZE - 1, Math.max(0, D.x + D.vx));
     D.y = Math.min(OVERMAP_SIZE - 1, Math.max(0, D.y + D.vy));
     if (D.kind !== "wreck") D.shields = Math.min(D.maxShields, D.shields + D.maxShields * 0.01);

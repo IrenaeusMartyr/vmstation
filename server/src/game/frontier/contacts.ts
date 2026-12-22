@@ -34,6 +34,8 @@ export interface Drifter {
   /** What it is after: a contact's id, or a place */
   prey: string | null;
   goal: [number, number] | null;
+  /** Somewhere it is going whoever is in the way: it shoots what comes near, and doesn't turn aside */
+  errand?: { x: number; y: number };
   nextShot: number;
   /** Boarders it still has to send */
   boarders: number;

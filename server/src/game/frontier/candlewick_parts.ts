@@ -289,7 +289,7 @@ defineType(LAMP, "/obj/structure/candlewick", {
   lightColor: "#ffd58a",
   resistanceFlags: 0x40 | 0x20 | 0x10 | 0x1,
 });
-class GreatLamp extends Touchable {
+export class GreatLamp extends Touchable {
   override type = LAMP;
   override attackHand(user: Mob): boolean {
     if (this.ready(30)) user.toChat("<span class='notice'>You lay a hand on the brass. It is as warm as an animal, and it hums.</span>");

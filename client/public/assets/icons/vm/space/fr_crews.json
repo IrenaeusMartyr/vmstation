@@ -1,0 +1,127 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "nanotrasen_gunner": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nanotrasen_gunner_dead": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_hand": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nanotrasen_hand_dead": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "nanotrasen_officer": {
+   "offset": 10,
+   "dirs": 4,
+   "frames": 1
+  },
+  "nanotrasen_officer_dead": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizard_gunner": {
+   "offset": 15,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lizard_gunner_dead": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizard_hand": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lizard_hand_dead": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "lizard_officer": {
+   "offset": 25,
+   "dirs": 4,
+   "frames": 1
+  },
+  "lizard_officer_dead": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate_gunner": {
+   "offset": 30,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syndicate_gunner_dead": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate_hand": {
+   "offset": 35,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syndicate_hand_dead": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "syndicate_officer": {
+   "offset": 40,
+   "dirs": 4,
+   "frames": 1
+  },
+  "syndicate_officer_dead": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  },
+  "settlers_gunner": {
+   "offset": 45,
+   "dirs": 4,
+   "frames": 1
+  },
+  "settlers_gunner_dead": {
+   "offset": 49,
+   "dirs": 1,
+   "frames": 1
+  },
+  "settlers_hand": {
+   "offset": 50,
+   "dirs": 4,
+   "frames": 1
+  },
+  "settlers_hand_dead": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 1
+  },
+  "settlers_officer": {
+   "offset": 55,
+   "dirs": 4,
+   "frames": 1
+  },
+  "settlers_officer_dead": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

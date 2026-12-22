@@ -68,9 +68,11 @@ export const GUNS: Record<GunKind, GunSpec> = {
 };
 /** No guns are run out this near the lamp */
 export const TRUCE = 1.5;
+/** The Lamp goes out sometimes (events.ts), and harbour law with it */
+export const truce = { lit: true };
 export const underTruce = (at: { x: number; y: number }) => {
   const lamp = sectors.get("candlewick");
-  return !!lamp && distance(at, lamp) <= TRUCE;
+  return truce.lit && !!lamp && distance(at, lamp) <= TRUCE;
 };
 
 /** Where a shot came from, for whoever is hit by it and whoever is paid for it */
@@ -531,7 +533,9 @@ export function breachSpot(st: ShipState, from: { x: number; y: number } | null)
   const all = st.S.shuttle.turfs().filter(standable);
   return all.length ? pick(all) : null;
 }
+export const boardingHooks = { boarded: (_st: ShipState, _at: Turf) => {} };
 export function boarded(st: ShipState, at: Turf, by: string) {
+  boardingHooks.boarded(st, at);
   redAlert(st, true);
   shakeShip(st, 1.5, 700);
   note(st, `Boarders from ${by} at ${at.area.name}!`, true);

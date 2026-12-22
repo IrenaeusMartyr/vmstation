@@ -650,7 +650,7 @@ world.events.on("mobMoved", (m: Mob) => {
 });
 
 function sentientDiseaseOverminds(): SentientDisease[] {
-  return [...world.mobs].filter((m): m is SentientDisease => m instanceof SentientDisease && !m.destroyed);
+  return [...world.instancesOf(SentientDisease)].filter((m) => !m.destroyed);
 }
 
 // ---- the antagonist (disease_datum.dm) ----

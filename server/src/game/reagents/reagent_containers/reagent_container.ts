@@ -94,7 +94,7 @@ export class ReagentContainer extends Item {
 
   /** fire_act(): what's inside is heated */
   override fireAct(exposedTemperature: number, exposedVolume: number) {
-    this.reagents.exposeTemperature(exposedTemperature);
+    this.reagents?.exposeTemperature(exposedTemperature);
     return super.fireAct(exposedTemperature, exposedVolume);
   }
 
@@ -141,13 +141,13 @@ export class ReagentContainer extends Item {
 
   /** microwave_act(): what's inside is heated */
   override microwaveAct(M: Atom | null): Item | null {
-    this.reagents.exposeTemperature(1000);
+    this.reagents?.exposeTemperature(1000);
     return super.microwaveAct(M);
   }
 
   /** temperature_expose() */
   override temperatureExpose(_air: unknown, exposedTemperature: number, _exposedVolume: number) {
-    this.reagents.exposeTemperature(exposedTemperature);
+    this.reagents?.exposeTemperature(exposedTemperature);
   }
 }
 registerType("/obj/item/reagent_containers", ReagentContainer);

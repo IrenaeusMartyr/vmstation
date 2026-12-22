@@ -14,10 +14,11 @@ import { log, LogCategory } from "../../log";
 import { Computer } from "../machinery/computer";
 import { BROKEN } from "../machinery/machinery";
 import { Structure } from "../objects/structures";
+import { Living } from "../mobs/living";
 import { Stack } from "../items/items";
 import { openUI, type UIHost } from "../ui";
 import { rand } from "../util";
-import { boundFor, currentSector, dirName, inSpace, maxSpeed, sectors, speedOf, OVERMAP_SIZE } from "../overmap/overmap";
+import { boundFor, currentSector, dirName, inSpace, maxSpeed, sectorOfLevel, sectors, speedOf, OVERMAP_SIZE } from "../overmap/overmap";
 import { fuelOf } from "../overmap/engines";
 import { chartedBy, isCharted, isSurveyed } from "./charts";
 import { boardTarget, dropToSurface, fireGun, gunsOf, GUNS, podsOf, POD_RANGE, TRUCE, underTruce } from "./combat";
@@ -26,7 +27,7 @@ import { contractData, contractsOf, giveUp, handIn, nearestShip, take } from "./
 import { findingsLine, logbook, surveySector } from "./discoveries";
 import { FACTIONS, FACTION_IDS, factionOfMob, standings, type FactionId } from "./factions";
 import { cells, storms } from "./hazards";
-import { ranking, tellFaction } from "./influence";
+import { addCredits, addInfluence, ranking, tellFaction } from "./influence";
 import { allMarkers, hold, markersOn, YIELDS } from "./markers";
 import { CONTRACTS, ENGINEERING, REQUISITIONS, SENSORS, SHIP_CONSOLE, SHIP_PARTS, TACTICAL, WAR_TABLE } from "./parts";
 import { roundInfo } from "./round";
@@ -35,7 +36,8 @@ import {
   type ShipState, type SystemId,
 } from "./systems";
 import { answerSignal, lookAtSignal } from "./signals";
-import { accordData, breakAccord, offer } from "./accords";
+import { accordData, allied, breakAccord, offer } from "./accords";
+import { hailed } from "./rivals";
 import { refit, refitData, unfit } from "./refits";
 import { collect, order, sell, tradeData } from "./trade";
 
@@ -262,6 +264,7 @@ export class SensorsConsole extends ShipConsole {
           note(C.ship, `${st.spec.name}: ${text}`);
           tellShip(C.ship, `<b>Hail from ${e(st.spec.name)}:</b> "${e(text)}"`, "sound/vm/space/hail_in.ogg");
           tellShip(st, `<b>To ${e(C.name)}:</b> "${e(text)}"`);
+          hailed(C.ship, st);
         } else if (C.kind === "raider") note(st, `${C.name}: a rude noise, and then carrier wave.`);
         else if (C.kind === "trader") note(st, `${C.name}: "Lamp's lit, friend. Mind the ${rand(0, 1) ? "Gravel" : "Snuffers"}."`);
         return null;
@@ -469,6 +472,39 @@ export class RequisitionsConsole extends ShipConsole {
   override uiKind = "ship_requisitions";
   override uiSize: [number, number] = [780, 620];
   protected override screen = "requisitions";
+  private cracking = false;
+  /** Somebody else's crew at the strongbox: their hands on it are the only way in */
+  override attackHand(user: Mob): boolean {
+    const st = this.ship();
+    const f = factionOfMob(user);
+    if (st && f && f !== st.faction && user instanceof Living && !this.allowed(user) && this.isOperational()) {
+      void this.crack(st, f, user);
+      return true;
+    }
+    return super.attackHand(user);
+  }
+  private async crack(st: ShipState, f: FactionId, user: Living) {
+    if (allied(f, st.faction)) return user.toChat("<span class='warning'>We have an accord with her people, and this is not what it says.</span>");
+    if (this.cracking) return;
+    if (world.time < st.robbedUntil) return user.toChat("<span class='warning'>The strongbox is hanging open. Somebody has been here already.</span>");
+    if (sectorOfLevel(this.z)?.id === "candlewick") return user.toChat("<span class='warning'>Not in Candlewick. The harbourmaster counts the strongboxes in and counts them out.</span>");
+    this.cracking = true;
+    user.visibleMessage(`<span class='danger'>${e(user.name)} gets to work on ${e(this.name)}'s strongbox!</span>`, "<span class='notice'>You put your ear to the strongbox and start on the dial. Twenty seconds, if nobody comes...</span>");
+    this.playSound("sound/machines/twobeep.ogg", 60);
+    tellFaction(st.faction, `<b style='color:#ff6060'>Somebody is at the strongbox aboard ${e(st.spec.name)}!</b>`, "sound/vm/space/marker_lost.ogg");
+    const ok = await user.doAfter(200, this);
+    this.cracking = false;
+    if (!ok || world.time < st.robbedUntil || this.destroyed) return;
+    st.robbedUntil = world.time + 9000;
+    const got = Math.min(1500, Math.round(standings[st.faction].credits * 0.25));
+    addCredits(st.faction, -got);
+    addCredits(f, got);
+    this.playSound("sound/effects/bang.ogg", 50, true);
+    log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} robbed ${st.spec.name} of ${got} for ${f}`);
+    addInfluence(f, 10, "battles", `Emptied ${st.spec.name}'s strongbox: ${got} credits.`);
+    tellFaction(st.faction, `Our strongbox aboard <b>${e(st.spec.name)}</b> has been emptied: ${got} credits gone.`);
+    note(st, `Strongbox emptied: ${got} credits.`, true);
+  }
   protected data(st: ShipState) {
     return { ...tradeData(st), refits: refitData(st) };
   }
