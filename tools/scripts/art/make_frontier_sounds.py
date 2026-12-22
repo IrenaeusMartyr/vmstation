@@ -609,6 +609,26 @@ def rack_keys():
     return room(score(1.2, *tones, (0.86, metal(900, 0.12, 40, 4), 0.5), (0.86, thump(0.1, 200, 90, 30), 0.5)), 0.5, 0.18)
 
 
+@sound(-17)
+def cold_lamp():
+    # A light going out a long way off: three notes the wrong way down, and the air going after them
+    parts = [(i * 0.55, bell(hz(n), 2.2, 1.6, ((1, 1), (2.4, 0.35), (3.1, 0.15))), 0.5) for i, n in enumerate((71, 66, 60))]
+    return room(score(3.6, *parts, (0.4, lowpass(noise(2.6, 120, 900), 700)[::-1] * swell(2.6, 1.8, 0.4), 0.35), (1.1, sine(glide(110, 55, 2.0), 2.0) * swell(2.0, 0.6, 1.0), 0.45)), 2.0, 0.45, tail=0.8)
+
+
+@sound(-16)
+def lamp_lit():
+    # A match, a wick that takes, and the same three notes the right way up
+    parts = [(0.8 + i * 0.28, bell(hz(n), 2.4, 1.3, ((1, 1), (2, 0.35), (3, 0.12))), 0.45) for i, n in enumerate((60, 66, 71))]
+    return room(score(3.6, (0, noise(0.35, 1800, 8000) * decay(0.35, 9), 0.5), (0.35, lowpass(noise(1.0, 90, 700), 600) * swell(1.0, 0.1, 0.7), 0.6), *parts), 1.6, 0.35, tail=0.7)
+
+
+@sound(-14)
+def dark_keg():
+    # A stave goes, and what was in there comes out in a hurry
+    return room(score(1.9, (0, thump(0.35, 170, 45, 14), 0.8), (0, metal(500, 0.2, 30, 5), 0.35), (0.04, lowpass(noise(1.5, 70, 1600), 1100) * swell(1.5, 0.03, 1.2), 0.7), (0.05, sine(glide(160, 48, 1.4), 1.4) * decay(1.4, 2.2), 0.45)), 1.0, 0.25)
+
+
 @sound(-15)
 def house_up():
     # Straps, boards going down one after another, a door that shuts

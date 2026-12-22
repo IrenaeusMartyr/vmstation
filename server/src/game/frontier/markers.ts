@@ -51,6 +51,9 @@ export const markerHooks = {
   lines: (_M: SurveyMarker): string[] => [],
 };
 
+/** More that a ship over a world is told about it (camps.ts) */
+export const worldHooks = { lines: (_s: Sector): string[] => [] };
+
 export class SurveyMarker extends Structure {
   override type = SURVEY_MARKER;
   markerName = "";

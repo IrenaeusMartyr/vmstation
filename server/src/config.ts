@@ -163,6 +163,8 @@ export interface AppSettings {
     frontierRivals: boolean;
     /** Not in the original: a crewed frontier ship's reactor burns fuel and heats up, and things go wrong aboard her */
     frontierUpkeep: boolean;
+    /** Not in the original: Snuffers make camp on frontier worlds, and markers there pay less until they are cleared out */
+    frontierCamps: boolean;
     /** Not in the original, for debugging: every off-station ghost role and ship comes, whatever the budget */
     allGhostRoles: boolean;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
@@ -424,6 +426,7 @@ export function loadSettings(): AppSettings {
       frontierRespawnMinutes: num("FRONTIER_RESPAWN_MINUTES", 3),
       frontierRivals: bool("FRONTIER_RIVALS", true),
       frontierUpkeep: bool("FRONTIER_UPKEEP", true),
+      frontierCamps: bool("FRONTIER_CAMPS", true),
       allGhostRoles: bool("ALL_GHOST_ROLES", false),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       roundstartTraits: bool("ROUNDSTART_TRAITS", true),

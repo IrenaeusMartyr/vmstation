@@ -28,6 +28,7 @@ test("the wireless", async () => {
   const { speak } = await import("../src/game/speech");
   const { cells } = (await import("../src/game/frontier/hazards")) as any;
   settings.game.frontierRivals = false;
+  settings.game.frontierCamps = false;
   await bootGame();
 
   const signOn = (name: string, faction: string, post: string) => {

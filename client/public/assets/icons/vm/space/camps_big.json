@@ -1,0 +1,12 @@
+{
+ "width": 96,
+ "height": 64,
+ "columns": 1,
+ "states": {
+  "tent": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "cot": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "keg": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "keg_open": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "strongbox": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "strongbox_open": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "embers": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "bunting": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

@@ -2,6 +2,7 @@
 // business, and the Snuffers, who put out other people's lights and sell what was under them. They have no decks: they
 // live on the overmap, on ships' sensors and at the wrong end of ships' guns. What a Snuffer sends aboard, though, is
 // quite real. A broken one leaves a wreck, and whoever stops over it can haul its cargo onto their own pad.
+import { snuffer } from "./snuffers";
 import { escapeHtml as e } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { info } from "../../log";
@@ -126,7 +127,6 @@ function towards(D: Drifter, x: number, y: number, part = 1) {
   D.vy += (ty - D.vy) * k;
 }
 
-const PIRATES = ["/mob/living/simple_animal/hostile/pirate/melee/space", "/mob/living/simple_animal/hostile/pirate/melee/space", "/mob/living/simple_animal/hostile/pirate/ranged/space"];
 /** Snuffers through the side of a ship: real ones, with knives */
 export function boardShip(st: ShipState, D: { name: string; x: number; y: number }, n: number) {
   const T = breachSpot(st, D);
@@ -134,8 +134,7 @@ export function boardShip(st: ShipState, D: { name: string; x: number; y: number
   world.spawn("/obj/structure/spent_pod", T);
   T.playSound("sound/vm/space/pod_impact.ogg", 95, false, 14);
   for (let i = 0; i < n; i++) {
-    const M = world.spawn(pick(PIRATES), T);
-    M.name = "Snuffer boarder";
+    snuffer(T).name = "Snuffer boarder";
   }
   boarded(st, T, D.name);
 }

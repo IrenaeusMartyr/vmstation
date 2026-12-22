@@ -26,6 +26,7 @@ test("a town", async () => {
   const { SLEEPERS, TOWN_TRADES } = await import("../src/game/frontier/town_people");
   const { typeExists, initial } = await import("../src/engine/typetree");
   settings.game.frontierRivals = false;
+  settings.game.frontierCamps = false;
   await bootGame();
   const p: any = new Player("bob", "bob", "id_bob", null, null as any);
   p.inLobby = true;

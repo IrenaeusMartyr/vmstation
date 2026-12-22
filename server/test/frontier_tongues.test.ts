@@ -27,6 +27,7 @@ test("the tongues", async () => {
   const om = await import("../src/game/overmap/overmap");
   const { speak } = await import("../src/game/speech");
   settings.game.frontierRivals = false;
+  settings.game.frontierCamps = false;
   await bootGame();
   const signOn = (name: string, faction: string, post: string) => {
     const p: any = new Player(name, name, `id_${name}`, null, null as any);

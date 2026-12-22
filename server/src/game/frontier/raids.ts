@@ -21,6 +21,7 @@ import { addCredits, addInfluence, tellFaction } from "./influence";
 import { allMarkers, type SurveyMarker } from "./markers";
 import { secondsLeft } from "./round";
 import { Sentry } from "./sentry";
+import { snuffer } from "./snuffers";
 
 interface Raid {
   M: SurveyMarker;
@@ -46,7 +47,6 @@ const GAP: [number, number] = [3000, 6000];
 const DRAW = 40;
 /** How long a party stays before it gives up, in deciseconds */
 const STAY = 3600;
-const LANDERS = ["/mob/living/simple_animal/hostile/pirate/melee/space", "/mob/living/simple_animal/hostile/pirate/melee/space", "/mob/living/simple_animal/hostile/pirate/ranged/space"];
 /** What a landing party that has been stopped is worth */
 const WORTH = 5;
 
@@ -93,9 +93,7 @@ export function startRaid(M: SurveyMarker, n: number, side: FactionId | null = n
   T.playSound("sound/vm/space/pod_impact.ogg", 90, false, 16);
   const party = Array.from({ length: n }, (_, i) => {
     if (side) return raidHooks.hand(side, i, T);
-    const L = world.spawn<HostileAnimal>(pick(LANDERS), T);
-    L.name = "Snuffer";
-    return L;
+    return snuffer(T);
   });
   const R: Raid = { M, holder, side, party, pod, way, alone: 0, until: world.time + STAY, leaving: false };
   raids.push(R);
@@ -124,7 +122,7 @@ function finish(R: Raid) {
 
 /** The faction's own people, and what becomes of those who have planted their flag (rivals.ts) */
 export const raidHooks = {
-  hand: (_side: FactionId, _i: number, T: Turf): HostileAnimal => world.spawn<HostileAnimal>(LANDERS[0], T),
+  hand: (_side: FactionId, _i: number, T: Turf): HostileAnimal => snuffer(T),
   /** What the Snuffers do to what is built there (works.ts) */
   smash: (_M: SurveyMarker): void => {},
   /** A faction's people with a flag up and money over might build there */

@@ -54,6 +54,7 @@ test("the frontier", async () => {
   const { prompts } = await import("../src/game/input");
   // The crews nobody is playing are let out in a part of their own, below
   settings.game.frontierRivals = false;
+  settings.game.frontierCamps = false;
   // Nor does anything wear out here: that is test/frontier_jobs.test.ts
   settings.game.frontierUpkeep = false;
   await bootGame();

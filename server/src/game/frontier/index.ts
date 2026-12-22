@@ -38,6 +38,7 @@ import { tickPlant } from "./plant";
 import { clearFaults, tickFaults } from "./faults";
 import { raise, smash } from "./works";
 import { tickTowns, townLines } from "./towns";
+import { clearCamps, tickCamps } from "./camps";
 import { clearScience, tickLab } from "./lab";
 import { knows } from "./knowledge";
 import { weatherHooks } from "../weather";
@@ -61,6 +62,7 @@ if (isFrontier()) {
     clearScience();
     clearOrders();
     clearSigns();
+    clearCamps();
     clearWireless();
     setupReach();
     startTraffic();
@@ -114,6 +116,7 @@ if (isFrontier()) {
     tickHires();
     tickLab();
     tickTowns();
+    tickCamps();
     tickTongues();
   };
   weatherHooks.shrugs = (L) => knows(factionOfMob(L), "hides");

@@ -1,0 +1,37 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "snuffer": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "snuffer_dead": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "wick": {
+   "offset": 5,
+   "dirs": 4,
+   "frames": 1
+  },
+  "wick_dead": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "beadle": {
+   "offset": 10,
+   "dirs": 4,
+   "frames": 1
+  },
+  "beadle_dead": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

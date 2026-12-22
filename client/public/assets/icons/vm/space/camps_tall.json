@@ -1,0 +1,50 @@
+{
+ "width": 32,
+ "height": 64,
+ "columns": 8,
+ "states": {
+  "lamp_cold": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "lamp_lit": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ]
+  },
+  "standard": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "cage_full": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cage": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

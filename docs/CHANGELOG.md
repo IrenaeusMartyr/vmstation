@@ -38,6 +38,7 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** The signal rack listens too. Find another crew on its dial and you hear what they say. Turn on the cipher or change the keys to keep them out of yours
 - **rscadd** Every faction has a language of its own, and you can learn the others: listen to people, or buy a phrasebook. The same word is always the same sound, and a word you have heard twice you know
 - **rscadd** Something on each world is still talking, in a language nobody alive speaks. Stand near it and listen
+- **rscadd** Snuffers camp on the worlds. Their cold lamp makes every marker there pay less until somebody clears them out and lights it. There is a strongbox to force and a prisoner to let out, if you are quiet. Snuffers have sprites of their own
 - **rscadd** Things go wrong aboard: leaks, shorts, seized bearings, nests in the ducting. The engineering station says where and which tool, and they get worse if nobody comes
 - **rscadd** Works to build beside a marker you hold: a signal mast, an auger and a landing beacon. Whoever takes the flag can take them, or break them
 - **qol** A claim flag used in your hand says which way the nearest free marker is

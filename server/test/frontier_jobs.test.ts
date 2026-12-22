@@ -26,6 +26,7 @@ test("the jobs", async () => {
   const PL = await import("../src/game/frontier/plant");
   const FA = await import("../src/game/frontier/faults");
   settings.game.frontierRivals = false;
+  settings.game.frontierCamps = false;
   await bootGame();
 
   const signOn = (name: string, faction: string, post: string) => {

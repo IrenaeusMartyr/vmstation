@@ -15,7 +15,7 @@ import { shuffle } from "../util";
 import { FACTIONS, FACTION_IDS, SHIP_SPECS, type FactionId, type ShipSpec } from "./factions";
 import { chart } from "./charts";
 import { hazardAt, layHazards } from "./hazards";
-import { claimsLine } from "./markers";
+import { claimsLine, worldHooks } from "./markers";
 import { launchWorld, stow } from "./carrier";
 import { fitShip, homeOf, stateOf } from "./systems";
 import "./ships/index";
@@ -53,7 +53,7 @@ function addWorld(P: Pick<PlanetDef, "id" | "name" | "desc" | "color" | "symbol"
   const [x, y] = onRing(RINGS[P.id] ?? 8, 3, from);
   addSector({
     id: P.id, name: P.name, desc: P.desc, x, y, levels, kind: WRECKS.includes(P.id) ? "derelict" : "planet", color: P.color, symbol: P.symbol, known: false,
-    survey: () => [`Atmosphere: ${describeAtmos(P.atmos)}.`, ...P.survey, `Life signs: ${lifeSigns(levels)}.`, claimsLine(sectors.get(P.id)!)],
+    survey: () => [`Atmosphere: ${describeAtmos(P.atmos)}.`, ...P.survey, `Life signs: ${lifeSigns(levels)}.`, claimsLine(sectors.get(P.id)!), ...worldHooks.lines(sectors.get(P.id)!)],
   });
 }
 
