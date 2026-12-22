@@ -10,6 +10,7 @@ import { sectors, type Sector } from "../overmap/overmap";
 import { peace } from "./combat";
 import { discoveryHooks } from "./discoveries";
 import { FACTIONS, FACTION_IDS, factionOfMob, membersOf, type FactionId } from "./factions";
+import { knows } from "./knowledge";
 import { addCredits, addInfluence, tellFaction, tellReach } from "./influence";
 import { markerHooks } from "./markers";
 import { comeNext } from "./events";
@@ -44,7 +45,8 @@ export const SIGNS: Record<string, { title: string; word: string; reads: string 
 export const ENOUGH = 6;
 const read: Record<FactionId, Set<string>> = Object.fromEntries(FACTION_IDS.map((f) => [f, new Set<string>()])) as never;
 export const signsOf = (f: FactionId): string[] => [...read[f]];
-export const canAnswer = (f: FactionId) => read[f].size >= ENOUGH;
+export const enoughFor = (f: FactionId) => (knows(f, "grammar") ? ENOUGH - 1 : ENOUGH);
+export const canAnswer = (f: FactionId) => read[f].size >= enoughFor(f);
 
 type Answer = "keep" | "take" | "share";
 const answer = { given: null as Answer | null, by: null as FactionId | null };
@@ -62,8 +64,8 @@ export function readSign(f: FactionId, s: Sector | null, title: string) {
   read[f].add(s.id);
   const n = read[f].size;
   tellFaction(f, `<div style='border-left:4px solid #ffa234;padding-left:8px'><b style='color:#ffa234'>A sign read: ${e(S.word)}.</b> <i>${e(S.reads)}</i><br>${
-    n < ENOUGH ? `That is ${n} of the nine. The same hand cut them all, and they are all one sentence. ${ENOUGH - n} more and we may know what it asks.`
-      : n === ENOUGH ? `<b>That is enough to hear it.</b> <i>We made bread, and rest, and breath, and sight, and it cost us a world, and we have waited. Who will keep the light?</i> It is a question. It is asked at the tenth door, in the keel of the wreck called the Vigil, and it takes one answer, from whoever gets there first.`
+    n < enoughFor(f) ? `That is ${n} of the nine. The same hand cut them all, and they are all one sentence. ${enoughFor(f) - n} more and we may know what it asks.`
+      : n === enoughFor(f) ? `<b>That is enough to hear it.</b> <i>We made bread, and rest, and breath, and sight, and it cost us a world, and we have waited. Who will keep the light?</i> It is a question. It is asked at the tenth door, in the keel of the wreck called the Vigil, and it takes one answer, from whoever gets there first.`
         : `That is ${n} of the nine.`}</div>`, "sound/vm/space/crystal_chime.ogg");
 }
 const wasLogged = discoveryHooks.logged;
@@ -87,7 +89,7 @@ export async function askedByPillar(user: Mob, stone: VigilProp | null = null): 
   }
   if (!canAnswer(f)) {
     const left = Object.entries(SIGNS).filter(([id]) => !read[f].has(id)).map(([id]) => sectors.get(id)?.name).filter(Boolean);
-    return user.toChat(`<span class='notice'>You put your hand in the stone one. It is asking you something. You have ${read[f].size ? `${read[f].size} word${read[f].size === 1 ? "" : "s"} of it (${[...read[f]].map((id) => SIGNS[id].word).join(", ")})` : "none of the words"}, and it takes ${ENOUGH} to make sense of it. The rest are out there, on ${e(left.join(", "))}.</span>`);
+    return user.toChat(`<span class='notice'>You put your hand in the stone one. It is asking you something. You have ${read[f].size ? `${read[f].size} word${read[f].size === 1 ? "" : "s"} of it (${[...read[f]].map((id) => SIGNS[id].word).join(", ")})` : "none of the words"}, and it takes ${enoughFor(f)} to make sense of it. The rest are out there, on ${e(left.join(", "))}.</span>`);
   }
   if (!speaksFor(user)) return user.toChat("<span class='warning'>You know what it is asking. It isn't for you to say, with a captain or a mate alive to say it.</span>");
   if (!user.client || user.stat) return;
@@ -142,7 +144,7 @@ markerHooks.bonus = (f) => wasWorth(f) * (kept(f) ? 1.25 : 1);
 export function signsData(f: FactionId | null) {
   if (!f) return null;
   return {
-    enough: ENOUGH, have: read[f].size, done: answer.given ? `${FACTIONS[answer.by!].name}: "${ANSWERS[answer.given].label}"` : null,
+    enough: enoughFor(f), have: read[f].size, done: answer.given ? `${FACTIONS[answer.by!].name}: "${ANSWERS[answer.given].label}"` : null,
     words: Object.entries(SIGNS).map(([id, S]) => ({ world: sectors.get(id)?.name ?? id, word: read[f].has(id) ? S.word : null, color: sectors.get(id)?.color ?? "#ffb84a" })),
   };
 }

@@ -2,7 +2,7 @@
 // what keeps time is wound up here. In a station round these files define their types and do nothing else.
 import { sectors, overmapHooks } from "../overmap/overmap";
 import { tickSkies } from "../overmap/planet_life";
-import { FACTIONS, FACTION_IDS, resetStandings, standings } from "./factions";
+import { FACTIONS, FACTION_IDS, factionOfMob, resetStandings, standings } from "./factions";
 import { chart, clearCharts, isCharted } from "./charts";
 import { deliverHooks } from "./consoles";
 import { clearLogs, discoveryHooks, logbook, tickScanners } from "./discoveries";
@@ -37,6 +37,9 @@ import "./sentry";
 import { tickPlant } from "./plant";
 import { clearFaults, tickFaults } from "./faults";
 import { raise, smash } from "./works";
+import { clearScience, tickLab } from "./lab";
+import { knows } from "./knowledge";
+import { weatherHooks } from "../weather";
 import "./manual";
 import "./candlewick";
 
@@ -52,6 +55,7 @@ if (isFrontier()) {
     clearRivals();
     clearEvents();
     clearFaults();
+    clearScience();
     clearOrders();
     clearSigns();
     setupReach();
@@ -104,7 +108,9 @@ if (isFrontier()) {
     tickEvents();
     tickOrders();
     tickHires();
+    tickLab();
   };
+  weatherHooks.shrugs = (L) => knows(factionOfMob(L), "hides");
   raidHooks.smash = smash;
   // Rival crews put something up at a marker now and then, once they can afford to: it is there to be taken
   raidHooks.build = (M, side) => {

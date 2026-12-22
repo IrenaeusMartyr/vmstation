@@ -3,7 +3,7 @@
 // cloth in one strong colour to a post, gold at the hem, arms bare to the lamps, sandals that go round a claw. The
 // clothes are ours (tools/scripts/art/make_frontier_lizard_icons.py): each is cut from a garment of the original's.
 import { defineType } from "../../engine/typetree";
-import { FIELD_SCANNER } from "./parts";
+import { FIELD_SCANNER, SAMPLE_CASE } from "./parts";
 import { crewOutfit } from "./outfits";
 
 const FOLDED = "icons/vm/space/fr_lizard_wear";
@@ -103,6 +103,7 @@ crewOutfit("lizard", "surveyor", {
   suit: STARCLOAK,
   glasses: "/obj/item/clothing/glasses/science",
   belt: FIELD_SCANNER,
+  lHand: SAMPLE_CASE,
   lPocket: "/obj/item/gps/science",
   backpackContents: { "/obj/item/camera": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/storage/bag/ore": 1, "/obj/item/claim_flag/lizard": 1, "/obj/item/flashlight/lantern": 1 },
 });

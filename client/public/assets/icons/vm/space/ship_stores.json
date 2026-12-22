@@ -47,6 +47,16 @@
    "offset": 8,
    "dirs": 1,
    "frames": 1
+  },
+  "wound_moss": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stilling_horn": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
   }
  }
 }

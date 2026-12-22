@@ -40,6 +40,217 @@
     2.0,
     2.0
    ]
+  },
+  "ledgers": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "casedoor": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "casedooropening": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "casedooropen": {
+   "offset": 19,
+   "dirs": 1,
+   "frames": 1
+  },
+  "casedoorclosing": {
+   "offset": 20,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "panel": {
+   "offset": 24,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelopening": {
+   "offset": 25,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "panelopen": {
+   "offset": 29,
+   "dirs": 1,
+   "frames": 1
+  },
+  "panelclosing": {
+   "offset": 30,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "mirror": {
+   "offset": 34,
+   "dirs": 1,
+   "frames": 6,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "forms_press": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "forms_press_work": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "costume_rail": {
+   "offset": 45,
+   "dirs": 1,
+   "frames": 1
+  },
+  "mast_whips": {
+   "offset": 46,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "mast_dish": {
+   "offset": 50,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "mast_ladder": {
+   "offset": 54,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ]
+  },
+  "firm_0": {
+   "offset": 58,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firm_1": {
+   "offset": 59,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firm_2": {
+   "offset": 60,
+   "dirs": 1,
+   "frames": 1
+  },
+  "firm_3": {
+   "offset": 61,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_tells": {
+   "offset": 62,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_receipt": {
+   "offset": 63,
+   "dirs": 1,
+   "frames": 1
+  },
+  "poster_round": {
+   "offset": 64,
+   "dirs": 1,
+   "frames": 1
+  },
+  "certificate": {
+   "offset": 65,
+   "dirs": 1,
+   "frames": 1
+  },
+  "partner_0": {
+   "offset": 66,
+   "dirs": 1,
+   "frames": 1
+  },
+  "partner_1": {
+   "offset": 67,
+   "dirs": 1,
+   "frames": 1
+  },
+  "partner_2": {
+   "offset": 68,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inlay_0": {
+   "offset": 69,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inlay_1": {
+   "offset": 70,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inlay_2": {
+   "offset": 71,
+   "dirs": 1,
+   "frames": 1
+  },
+  "inlay_3": {
+   "offset": 72,
+   "dirs": 1,
+   "frames": 1
   }
  }
 }

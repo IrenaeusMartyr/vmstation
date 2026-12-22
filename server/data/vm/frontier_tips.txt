@@ -32,3 +32,5 @@ A landing beacon by a marker saves a long walk with a heavy crate, in both direc
 A reactor in tune gives a unit of power more, and its rods last longer. It won't stay in tune.
 Out of fuel rods? Twenty sheets of plasma, used on the rod rack, make a spent one good.
 Reactor out and the cells flat? There is a crank on the side of it. It takes about as long as it sounds.
+Samples from one world all have something in common. Write down what, and the next one takes half as long.
+A dead beast is a sample. So is the air. So is the rock you are standing on.

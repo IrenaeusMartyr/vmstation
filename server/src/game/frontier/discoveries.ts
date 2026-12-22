@@ -15,6 +15,7 @@ import { SimpleAnimal } from "../mobs/simple";
 import { bearing, sectorOfLevel, type Sector } from "../overmap/overmap";
 import { FACTIONS, FACTION_IDS, factionOfMob, type FactionId } from "./factions";
 import { addCredits, addInfluence } from "./influence";
+import { knows } from "./knowledge";
 import { isSurveyed, survey } from "./charts";
 import { DISCOVERY, FIELD_SCANNER, SHIP_PARTS } from "./parts";
 
@@ -32,6 +33,8 @@ export const discoveryHooks = {
   /** Something has been logged: contracts care */
   logged: (_faction: FactionId, _sector: Sector | null, _title: string) => {},
   surveyed: (_faction: FactionId, _sector: Sector) => {},
+  /** Whoever logs a thing brings away a piece of it for the bench (lab.ts) */
+  piece: (_faction: FactionId, _user: Mob, _sector: Sector | null, _title: string, _worth: number, _kind: "relic" | "life") => {},
   /** What a faction makes of a first, as a part of the usual (refits.ts) */
   worth: (_faction: FactionId) => 1 as number,
 };
@@ -72,7 +75,7 @@ function write(f: FactionId, user: Mob, sector: Sector | null, title: string, bo
 export const logFind = (f: FactionId, user: Mob, title: string, body: string, worth: number) => write(f, user, null, title, body, worth, []);
 
 /** How near is near enough to log */
-const REACH = 2;
+const reach = (f: FactionId | null) => (knows(f, "tongs") ? 5 : 2);
 export class FieldScanner extends Item {
   override type = FIELD_SCANNER;
   private nextPing = 0;
@@ -103,10 +106,10 @@ export class FieldScanner extends Item {
       this.playSound("sound/vm/space/scanner_tick.ogg", 25);
       return void user.toChat("<span class='notice'>The needle lies flat. There is nothing here you haven't written down.</span>");
     }
-    if (near.d > REACH) {
+    if (near.d > reach(f)) {
       this.playSound("sound/vm/space/scan_sweep.ogg", 35);
       const words = near.d <= 8 ? "very close" : near.d <= 20 ? "close" : near.d <= 45 ? "some way off" : "a long way off";
-      return void user.toChat(`<span class='notice'>Something unrecorded, ${words}, to the ${bearing(T.x, T.y, near.D.x, near.D.y).split(" ").pop()}.</span>`);
+      return void user.toChat(`<span class='notice'>Something unrecorded, ${words}, to the ${bearing(T.x, T.y, near.D.x, near.D.y).split(" ").pop()}.${knows(f, "tongs") ? ` ${near.d} paces, and ${discoveriesOn([T.z]).filter((D) => !D.loggedBy.includes(f!)).length} to find on this ground.` : ""}</span>`);
     }
     if (!f) return void user.toChat("<span class='notice'>You have nobody to log it for.</span>");
     this.busy = true;
@@ -117,6 +120,7 @@ export class FieldScanner extends Item {
     if (!ok || near.D.loggedBy.includes(f)) return;
     this.playSound("sound/vm/space/scan_found.ogg", 60);
     write(f, user, s, near.D.title, near.D.note, near.D.worth, near.D.loggedBy);
+    discoveryHooks.piece(f, user, s, near.D.title, Math.min(24, near.D.worth + 4), "relic");
   }
 
   /** Pointed at a living thing */

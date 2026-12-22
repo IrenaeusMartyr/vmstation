@@ -53,6 +53,9 @@ function getAreas(areaType: string): Area[] {
   return [...world.areas.values()].filter((a) => a.isType(areaType));
 }
 
+/** Whoever something else keeps the weather off (frontier/lab.ts) */
+export const weatherHooks = { shrugs: (_L: Living): boolean => false };
+
 /** /datum/weather */
 export class Weather extends Datum {
   name = "space wind";
@@ -158,7 +161,7 @@ export class Weather extends Datum {
   canWeatherAct(L: Living): boolean {
     const t = L.getTurf();
     if (t && !this.impactedZLevels.includes(t.z)) return false;
-    if (L.weatherImmunities.includes(this.immunityType)) return false;
+    if (L.weatherImmunities.includes(this.immunityType) || weatherHooks.shrugs(L)) return false;
     return !!t && this.impactedAreas.has(t.area);
   }
 

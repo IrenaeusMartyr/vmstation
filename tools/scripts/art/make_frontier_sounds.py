@@ -381,6 +381,34 @@ def in_tune():
     return room(y * swell(d, 0.3, 0.8), 1.2, 0.35)
 
 
+@sound(-24)
+def assay_run():
+    # Four drops, and something small going round
+    d = 1.5
+    y = 0.12 * noise(d) * swell(d, 0.2, 0.5) * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * t(d)))
+    return room(score(d, (0, lowpass(y, 1400), 1.0), *((0.1 + i * 0.24, bell(hz(n), 0.35, 14), 0.4) for i, n in enumerate((84, 79, 86, 81)))), 0.6, 0.25)
+
+
+@sound(-21)
+def assay_done():
+    return room(score(1.4, (0, bell(hz(76), 1.0, 4), 0.4), (0.12, bell(hz(83), 1.0, 4), 0.4), (0.26, bell(hz(88), 1.1, 3.5), 0.45)), 1.2, 0.35)
+
+
+@sound(-20)
+def paper_filed():
+    # A stamp, a sheet pulled away, and somebody pleased about it
+    paper = highpass(grains(0.35, 260, 2500, 9000), 1800)
+    return room(score(2.2, (0, thump(0.2, 150, 60, 20), 0.8), (0.02, metal(320, 0.3, 18, 7), 0.25), (0.22, paper, 0.3), *((0.5 + i * 0.13, pluck(n, 1.5, 0.55, 2.4), 0.45) for i, n in enumerate((60, 67, 72, 76)))), 1.1, 0.3)
+
+
+@sound(-16)
+def stilling_horn():
+    # Too low to hear, so there is something above it that you can
+    d = 4.2
+    y = horn(31, d, 0.35, 0.6, 1.6, 0.002) + 0.6 * sine(hz(24), d) * swell(d, 0.7, 1.5) + 0.25 * sine(glide(hz(43) * 1.01, hz(43), d), d) * swell(d, 1.0, 1.6)
+    return room(y, 2.6, 0.5)
+
+
 @sound(-19)
 def fault():
     d = 0.9

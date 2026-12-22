@@ -35,7 +35,7 @@ const TGUI_KINDS = new Set([
 /** Interfaces in the syndicate style */
 const SYNDICATE_KINDS = new Set(["uplink", "synd_contract", "launchpad_remote"]);
 /** The frontier's bridge windows, which have a look of their own (styles/frontier.css) */
-const isFrontierKind = (kind: string) => kind.startsWith("ship_") || kind === "reach_table" || kind === "field_manual";
+const isFrontierKind = (kind: string) => kind.startsWith("ship_") || kind === "reach_table" || kind === "field_manual" || kind === "assay_bench";
 export function themeFor(kind: string) {
   if (isFrontierKind(kind)) return "fr";
   return TGUI_KINDS.has(kind) ? "theme-tgui" : "theme-browser";

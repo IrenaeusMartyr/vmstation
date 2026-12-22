@@ -25,6 +25,7 @@ import { inSpace } from "../overmap/overmap";
 import { radiationPulse } from "../radiation";
 import { pick, rand } from "../util";
 import { membersOf } from "./factions";
+import { knows } from "./knowledge";
 import { frontierHooks } from "./round";
 import { COOLANT_DRUM, COOLANT_TANK, FUEL_ROD, ROD_RACK, SHIP_PLANT } from "./parts";
 import { Reactor, ShipMachine, aboard, machinesOf, note, plantHooks, stateAboard, states, tellShip, type ShipState } from "./systems";
@@ -198,6 +199,7 @@ function drift(P: Plant) {
   P.wants[i] = Math.max(2, Math.min(DIAL_TOP - 2, P.wants[i] + pick([-3, -2, 2, 3])));
 }
 
+const rodLife = (st: ShipState) => ROD_LIFE * (knows(st.faction, "rods") ? 1.5 : 1);
 /** One second of a reactor's life */
 export function tickPlant(st: ShipState) {
   const P = plantOf(st);
@@ -222,7 +224,7 @@ export function tickPlant(st: ShipState) {
   if (P.lit && !burning(P)) scram(st, "The last rod is spent. The reactor is out.");
   if (P.lit) {
     // Out of tune it burns more for the same light
-    const burn = (at.burn * (1.35 - 0.5 * t)) / ROD_LIFE;
+    const burn = (at.burn * (1.35 - 0.5 * t)) / rodLife(st);
     P.rods = P.rods.map((r) => (r === null ? null : Math.max(0, r - burn)));
     P.coolant = Math.max(0, P.coolant - 0.005 * at.heat - (P.heat > 80 ? 0.012 : 0));
     P.cells = Math.min(100, P.cells + 0.12);
@@ -230,7 +232,7 @@ export function tickPlant(st: ShipState) {
   // Heat in, by the throttle and worse out of tune; heat out, by how much coolant is going round
   const tank = machinesOf(st, CoolantTank)[0];
   const flow = tank && tank.stat & BROKEN ? 0.12 : P.coolant / 100;
-  const made = P.lit ? at.heat * (1.3 - 0.4 * t) : 0;
+  const made = P.lit ? at.heat * (1.3 - 0.4 * t) * (knows(st.faction, "cooling") ? 0.75 : 1) : 0;
   P.heat = Math.max(15, Math.min(140, P.heat + made - 1.5 * Math.max(0.08, flow) * (P.heat / 65)));
   if (P.lit && P.heat >= 100) {
     if (P.interlock) scram(st, "Reactor scrammed: too hot.");
@@ -279,7 +281,7 @@ export class RodRack extends Structure {
     this.updateIcon();
   }
   override buildOverlays(): Overlay[] {
-    return this.held.map((c, i) => ({ icon: SHIP_PLANT, state: c > 0.02 ? "rack_rod" : "rack_rod_spent", pixelX: (i % 4) * 6, pixelY: i < 4 ? 0 : -13, layer: 0.05 }));
+    return this.held.map((c, i) => ({ icon: SHIP_PLANT, state: c > 0.02 ? "rack_rod" : "rack_rod_spent", px: (i % 4) * 6, py: i < 4 ? 0 : -13, layer: 0.05 }));
   }
   override examine(user: Mob): string[] {
     const out = super.examine(user);
@@ -432,7 +434,7 @@ export function plantData(st: ShipState) {
   const P = plantOf(st);
   if (!P) return null;
   const left = P.rods.reduce<number>((n, r) => n + (r ?? 0), 0);
-  const burn = (STOPS[drawn(st, P)].burn * (1.35 - 0.5 * tune(P))) / ROD_LIFE;
+  const burn = (STOPS[drawn(st, P)].burn * (1.35 - 0.5 * tune(P))) / rodLife(st);
   return {
     rods: P.rods.map((r) => (r === null ? null : +r.toFixed(2))), throttle: P.throttle, lit: P.lit, heat: Math.round(P.heat), coolant: Math.round(P.coolant), cells: Math.round(P.cells), interlock: P.interlock,
     tune: Math.round(tune(P) * 100), inTune: tune(P) >= IN_TUNE, boost: Math.max(0, Math.ceil((P.boostUntil - world.time) / 10)), boostCost: BOOST.cost,

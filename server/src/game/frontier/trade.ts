@@ -19,7 +19,7 @@ import { FACTIONS, standings, type FactionId } from "./factions";
 import { deedHooks, addCredits, spend } from "./influence";
 import { stores } from "./markers";
 import { SENTRY_CASE } from "./sentry";
-import { CARGO_PAD, COOLANT_DRUM, FUEL_ROD, FIELD_SCANNER, SHELL, SHIP_PARTS } from "./parts";
+import { CARGO_PAD, COOLANT_DRUM, FUEL_ROD, FIELD_SCANNER, SAMPLE_CASE, SHELL, SHIP_PARTS } from "./parts";
 import { ShipMachine, machinesOf, note, tellShip, type ShipState } from "./systems";
 import { FLAG_ITEM } from "../overmap/claims";
 
@@ -58,6 +58,7 @@ export const WARES: Ware[] = [
   w("Claims", "auger", "Auger", 1000, "Stands by a marker of yours: twice the crates, twice the tolls.", [["/obj/item/frontier_work_case/auger", 1]]),
   w("Claims", "beacon", "Landing beacon", 700, "Stands by a marker of yours. Orders and pods can come down on it, and what is stacked on it can be sent up to your ship.", [["/obj/item/frontier_work_case/beacon", 1]]),
   w("Survey", "scanners", "Field scanners, 2", 250, "They tick.", [[FIELD_SCANNER, 2]]),
+  w("Survey", "cases", "Sample cases, 2", 150, "Twelve jars in each. What they bring back goes on the assay bench.", [[SAMPLE_CASE, 2]]),
   w("Survey", "kit", "Landing party kit", 300, "Two locators, binoculars, flares and a small extinguisher. Patience not included.", [["/obj/item/gps", 2], ["/obj/item/twohanded/binoculars", 1], ["/obj/item/flashlight/flare", 6], ["/obj/item/extinguisher/mini", 1]]),
   w("Survey", "suits", "Space suits, 3", 600, "For worlds without air and days without a hull.", [["/obj/item/clothing/suit/space", 3], ["/obj/item/clothing/head/helmet/space", 3], ["/obj/item/clothing/mask/breath", 3], ["/obj/item/tank/internals/oxygen", 3]]),
   w("Survey", "mining", "Mining gear", 450, "Two drills' worth of getting on with it.", [["/obj/item/pickaxe/drill", 2], ["/obj/item/storage/bag/ore", 2], ["/obj/item/t_scanner/adv_mining_scanner", 1], ["/obj/item/clothing/glasses/meson", 2]]),

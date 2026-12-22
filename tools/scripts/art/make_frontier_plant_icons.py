@@ -449,6 +449,47 @@ def slate():
     return c
 
 
+def moss():
+    """Wound moss (lab.ts): a pad of it, on the gauze it was grown on"""
+    c = C()
+    r = random.Random(41)
+    c.poly([(5, 17), (17, 12), (28, 17), (16, 25)], H("#d8d2c0")), c.poly([(5, 17), (16, 25), (16, 27), (5, 19)], H("#a8a08c")), c.poly([(16, 25), (28, 17), (28, 19), (16, 27)], H("#8c8472"))
+    for x in range(7, 27, 2):
+        c.p(x, 18 + (x % 4) // 2, H("#b8b09a"))
+    for _ in range(46):
+        x, y = r.uniform(8, 25), r.uniform(12, 21)
+        if abs(x - 16.5) / 10 + abs(y - 17) / 6 < 1:
+            g = r.choice(("#5f8a62", "#7fae7a", "#476c50", "#97c08a"))
+            c.ellipse(x, y - 2, 1.7, 1.3, H(g)), c.p(x, y - 3, lighten(H(g), 0.35))
+    for x, y in ((12, 11), (18, 9), (22, 13), (15, 14)):
+        c.line(x, y, x, y + 2, H("#c8e0a8")), c.p(x, y - 1, H("#f0c0a0"))
+    c.outline(INK)
+    return c
+
+
+def stiller():
+    """The stilling horn (lab.ts): a curl of black shell, silver at the lip"""
+    c = C()
+    pts = []
+    for i in range(26):
+        a = -0.6 + i * 0.235
+        rr = 9.5 - i * 0.27
+        pts.append((15.5 + rr * math.cos(a), 16.5 + rr * math.sin(a) * 0.95))
+    for i in range(len(pts) - 1):
+        w = 3.4 - i * 0.1
+        c.ellipse(pts[i][0], pts[i][1], w, w, H("#2a2634"))
+    for i in range(0, len(pts) - 1):
+        w = 3.4 - i * 0.1
+        c.p(int(pts[i][0] - w * 0.35), int(pts[i][1] - w * 0.5), H("#7a6f9a") if i % 3 else H("#a99fce"))
+        if i % 4 == 0:
+            c.p(int(pts[i][0] + w * 0.4), int(pts[i][1] + w * 0.4), H("#15121c"))
+    x, y = pts[0]
+    c.ellipse(x + 0.6, y - 1, 4.2, 3.2, STEEL), c.ellipse(x + 0.6, y - 1, 2.8, 2.0, H("#0c0a12")), c.line(int(x - 2), int(y - 4), int(x + 2), int(y - 4), WHITE)
+    c.rect(14, 15, 17, 17, STEEL), c.p(14, 15, WHITE)
+    c.outline(INK)
+    return c
+
+
 FAULT_KINDS = ("coolant", "short", "bearing", "breaker", "relay", "emitter", "seal", "vermin")
 
 
@@ -464,6 +505,7 @@ def main():
         write("ship_stores", 32, [
             ("fuel_rod", 1, [rod(False)], None, 0), ("fuel_rod_spent", 1, [rod(True)], None, 0), ("coolant_drum", 1, [drum()], None, 0),
             *((f"sample_{k}", 1, [jar(k)], None, 0) for k in ("life", "mineral", "relic", "air")), ("sample_case", 1, [case()], None, 0), ("survey_slate", 1, [slate()], None, 0),
+            ("wound_moss", 1, [moss()], None, 0), ("stilling_horn", 1, [stiller()], None, 0),
         ]),
     ]
     path = os.path.join(ICONS, "_index.json")

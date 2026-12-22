@@ -66,6 +66,12 @@ defineType(FUEL_ROD, "/obj/item", { name: "fuel rod", desc: "Glass, lead and a t
 defineType(COOLANT_DRUM, "/obj/item", { name: "coolant drum", desc: "Blue, heavy, and so cold that it smokes. Empty it into the ship's coolant tank.", icon: SHIP_STORES, iconState: "coolant_drum", itemState: "oxygen_tank", wClass: 4, force: 8, throwforce: 10, throwRange: 3 });
 defineType(ROD_RACK, "/obj/structure", { name: "rod rack", desc: "A lead-lined rack for the reactor's fuel rods. It holds eight.", icon: SHIP_PLANT, iconState: "rod_rack", anchored: true, density: true, maxIntegrity: 250, rods: 4 });
 
+/** What comes back from the worlds for the assay bench, and what it comes back in (lab.ts) */
+export const SAMPLE = "/obj/item/frontier_sample";
+export const SAMPLE_CASE = "/obj/item/sample_case";
+defineType(SAMPLE, "/obj/item", { name: "sample", desc: "A stoppered jar with a label on it.", icon: SHIP_STORES, iconState: "sample_mineral", itemState: "beaker", wClass: 1, throwforce: 1, force: 1 });
+defineType(SAMPLE_CASE, "/obj/item", { name: "sample case", desc: "Foam, twelve stoppered jars, and a pencil on a string. Point it at whatever a world is made of; use it in your hand to take the air.", icon: SHIP_STORES, iconState: "sample_case", itemState: "firstaid", wClass: 3, force: 5, slotFlags: 512 });
+
 /** The guns: each fires out of the ship the way it faces, from one tile inside her hull */
 export const GUN_KINDS = ["laser", "cannon", "missile"] as const;
 export type GunKind = (typeof GUN_KINDS)[number];

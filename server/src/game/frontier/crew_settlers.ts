@@ -6,7 +6,7 @@
 // tools/scripts/art/make_frontier_settlers_icons.py
 import { defineType } from "../../engine/typetree";
 import { crewOutfit } from "./outfits";
-import { FIELD_SCANNER } from "./parts";
+import { FIELD_SCANNER, SAMPLE_CASE } from "./parts";
 
 /** A garment of the settlers' sheets: its state there, and the original's inhand state nearest its colour */
 function garment(state: string, inhand: string, name: string, desc: string, more: Record<string, unknown> = {}) {
@@ -107,6 +107,7 @@ crewOutfit("settlers", "surveyor", {
   head: "/obj/item/clothing/head/fedora/det_hat",
   belt: "/obj/item/storage/belt/utility",
   lHand: FIELD_SCANNER,
+  rHand: SAMPLE_CASE,
   backpackContents: { "/obj/item/camera": 1, "/obj/item/camera_film": 1, "/obj/item/gps": 1, "/obj/item/storage/bag/plants": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/plant_analyzer": 1 },
 });
 

@@ -84,6 +84,7 @@
 .fr-gun button { grid-row: 1 / 3; grid-column: 2; min-width: 66px; min-height: 38px; }
 .fr-gun .shells { font-size: 12px; color: var(--fr-dim); }
 
+.fr-tabs .grow { flex: 1; }
 .fr-tabs { display: flex; gap: 2px; padding: 8px 12px 0; background: var(--fr-glass); border-bottom: 1px solid var(--fr-line); flex: none; }
 .fr-tabs button { border-radius: 3px 3px 0 0; border-bottom: 0; background: transparent; color: var(--fr-dim); }
 .fr-tabs button.on { background: var(--fr-ink); color: var(--fr-text); border-color: var(--fr-line); }
@@ -182,3 +183,20 @@
 .fr-dial b { width: 48px; }
 .fr-dial input { flex: 1; }
 .fr-dial .num { width: 24px; text-align: right; }
+
+/* the assay bench */
+.lab-vial { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 36px; padding: 0; border-radius: 5px 5px 14px 14px; border: 1px solid rgba(255, 255, 255, 0.35); font-size: 15px; color: rgba(8, 10, 16, 0.82); background: linear-gradient(rgba(255, 255, 255, 0.14) 28%, var(--r) 29%, color-mix(in srgb, var(--r) 62%, #000)); }
+.lab-vial.rx { background: rgba(255, 255, 255, 0.05); border-style: dashed; }
+.r0 { --r: #ff7a6a; } .r1 { --r: #e8eef5; } .r2 { --r: #ff9d3c; } .r3 { --r: #ffe066; } .r4 { --r: #63c9ff; } .r5 { --r: #c08cff; }
+.lab-rows { display: flex; flex-direction: column; gap: 5px; margin: 8px 0; }
+.lab-rows .lab-vial { width: 26px; height: 28px; font-size: 13px; }
+.lab-said { display: inline-flex; gap: 14px; margin-left: 12px; }
+.lab-set { margin: 10px 0 8px; padding: 8px 10px; background: var(--fr-panel); border-left: 3px solid var(--ship); }
+.lab-set .go { margin-left: 12px; }
+.lab-shelf { flex-wrap: wrap; margin-bottom: 10px; }
+.lab-jar { display: inline-flex; align-items: center; gap: 7px; }
+.lab-jar i { font-style: normal; width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; background: var(--r); color: rgba(8, 10, 16, 0.82); font-size: 12px; }
+.lab-drawer { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.lab-drawer button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 4px 8px; }
+.lab-drawer button > span:nth-of-type(1) { flex: 1; min-width: 0; }
+.lab-drawer b, .lab-drawer small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

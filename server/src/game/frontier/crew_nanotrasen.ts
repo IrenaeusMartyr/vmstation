@@ -3,7 +3,7 @@
 // blue, with the post's colour at the shoulder. Sprites: tools/scripts/art/make_frontier_nanotrasen_icons.py.
 import { defineType } from "../../engine/typetree";
 import { crewOutfit } from "./outfits";
-import { FIELD_SCANNER } from "./parts";
+import { FIELD_SCANNER, SAMPLE_CASE } from "./parts";
 
 const FOLDED = "icons/vm/space/fr_nanotrasen_clothes";
 const WORN = "icons/vm/space/fr_nanotrasen_worn";
@@ -110,6 +110,7 @@ crewOutfit("nanotrasen", "surveyor", {
   belt: "/obj/item/storage/belt/mining",
   back: "/obj/item/storage/backpack/satchel/tox",
   rHand: FIELD_SCANNER,
+  lHand: SAMPLE_CASE,
   lPocket: "/obj/item/gps",
   backpackContents: { [FLAG]: 1, "/obj/item/pickaxe/mini": 1, "/obj/item/camera": 1, [TORCH]: 1, [CROWBAR]: 1 },
 });

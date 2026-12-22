@@ -4,7 +4,7 @@
 // clothes are drawn by tools/scripts/art/make_frontier_syndicate_icons.py.
 import { defineType } from "../../engine/typetree";
 import { crewOutfit } from "./outfits";
-import { FIELD_SCANNER } from "./parts";
+import { FIELD_SCANNER, SAMPLE_CASE } from "./parts";
 
 const SHEET = "icons/vm/space/fr_syndicate_clothes";
 const SHEET_WORN = "icons/vm/space/fr_syndicate_clothes_worn";
@@ -118,6 +118,7 @@ crewOutfit("syndicate", "surveyor", {
   glasses: "/obj/item/clothing/glasses/regular/circle",
   shoes: "/obj/item/clothing/shoes/jackboots",
   lHand: FIELD_SCANNER,
+  rHand: SAMPLE_CASE,
   lPocket: "/obj/item/pen",
   rPocket: "/obj/item/gps/mining",
   backpackContents: pack("/obj/item/analyzer", "/obj/item/camera", "/obj/item/folder/syndicate/mining", "/obj/item/flashlight/seclite", "/obj/item/clothing/mask/gas/syndicate"),

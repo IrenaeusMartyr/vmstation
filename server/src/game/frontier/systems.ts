@@ -25,6 +25,7 @@ import { openUI, type UIHost } from "../ui";
 import { prob } from "../util";
 import { access } from "./access";
 import { FACTIONS, type FactionId, type ShipSpec } from "./factions";
+import { knows } from "./knowledge";
 import { HAZARD_INFO, hazardAt, inNebula, type HazardKind } from "./hazards";
 import { REACTOR, SENSOR_ARRAY, SHIELD_GENERATOR, SHIP_CONSOLE, SHIP_MACHINE } from "./parts";
 
@@ -233,7 +234,7 @@ export function redAlert(st: ShipState, on: boolean) {
 // ---- seeing and being seen ----
 /** How far her sensors reach, in sectors */
 export function sensorRange(st: ShipState): number {
-  let r = st.spec.sensors * effect(st, "sensors");
+  let r = st.spec.sensors * effect(st, "sensors") * (knows(st.faction, "chart") ? 1.2 : 1);
   const at = hazardAt(st.S.x, st.S.y);
   if (at === "storm") r *= 0.4;
   if (inNebula(st.S.x, st.S.y)) r *= 0.5;
@@ -242,7 +243,7 @@ export function sensorRange(st: ShipState): number {
 /** How far off she is seen, as a part of the looker's range */
 export function signature(st: ShipState): number {
   if (world.time < st.loudUntil) return 2;
-  let n = st.spec.signature;
+  let n = st.spec.signature * (knows(st.faction, "quiet") ? 0.75 : 1);
   if (st.silent) n *= 0.4;
   if (inNebula(st.S.x, st.S.y)) n *= 0.4;
   if (st.shieldsUp) n *= 1.15;
@@ -265,7 +266,7 @@ export function tickShips() {
       note(st, "Shields lost: the generator has failed.", true);
     }
     if (st.shields > max) st.shields = Math.max(max, st.shields - 4);
-    else if (world.time >= st.shieldsRest && st.shields < max) st.shields = Math.min(max, st.shields + max * (st.shieldsUp ? 0.012 : 0.03));
+    else if (world.time >= st.shieldsRest && st.shields < max) st.shields = Math.min(max, st.shields + max * (st.shieldsUp ? 0.012 : 0.03) * (knows(st.faction, "screens") ? 1.5 : 1));
     if (st.silent && flying && speedOf(st.S) > maxSpeed(st.S) * 0.55) {
       // She coasted into it too fast: slowed to what silence allows
       const k = (maxSpeed(st.S) * 0.55) / speedOf(st.S);

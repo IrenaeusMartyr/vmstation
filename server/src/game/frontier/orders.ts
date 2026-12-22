@@ -12,6 +12,7 @@ import { tallied } from "./contracts";
 import { logbook } from "./discoveries";
 import { FACTIONS, FACTION_IDS, membersOf, standings, type FactionId } from "./factions";
 import { addCredits, addInfluence, tally, tellFaction } from "./influence";
+import { known } from "./knowledge";
 import { allMarkers, hold, markerHooks, markersOn } from "./markers";
 import { Sentry } from "./sentry";
 import { shipsOfFaction } from "./systems";
@@ -70,7 +71,7 @@ export const CAMPAIGNS: Record<FactionId, { name: string; acts: Act[] }> = {
       ] },
       { title: "File it", text: "First to file. It is on the coffee cups. It has never been explained to anyone what happens to whoever files second.", orders: [
         o("Be first to log eight things", 8, (f) => logbook[f].filter((x) => x.first).length, "Only what nobody else has logged counts, on the ground or between the worlds."),
-        o("Hold most of a world", 1, majorities, "More than half its markers, all at once."),
+        o("File three papers", 3, (f) => known[f].size, "Samples from the worlds, an assay bench, and somebody with the patience for it. Papers are written up at the same bench."),
       ] },
       { title: "Own it", text: "Legal has found the seller. He doesn't exist and never owned the Reach. The company would like it to be true anyway by the time that gets out.", orders: [
         o("Survey eight worlds", 8, surveyCount, "All of them, more or less. Leave out one if it is trying to kill you."),

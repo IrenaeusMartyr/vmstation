@@ -1,5 +1,5 @@
 // What each job in the Lantern Reach does all round (docs/2026-12-21-frontier.md): the reactor and the faults an engineer
-// sees to, and what a crew that never looks at them can expect
+// sees to, and what a scientist does with a world
 import { after, test } from "node:test";
 import assert from "node:assert";
 
@@ -223,4 +223,129 @@ test("the jobs", async () => {
   assert.equal(FA.faultsOf(lz).length, 0, "and none to a ship nobody is on");
   fireTimers(world.time);
   void F, void G, void om;
+
+  // ---- science ----
+  const LB = await import("../src/game/frontier/lab");
+  const KN = await import("../src/game/frontier/knowledge");
+  const DS = await import("../src/game/frontier/discoveries");
+  const { standings } = F;
+  for (const [, st] of Y.states) if (st.spec.flagship && st.faction !== "settlers") assert.ok(Y.machinesOf(st, LB.AssayBench).length, `${st.spec.name} has an assay bench`);
+  const world1 = om.sectors.get("verdance")!;
+  const z = world1.levels[0];
+  const D0 = DS.discoveriesOn([z])[0];
+  const ground = D0.getTurf()!.z === z && [...world.turfsInRange(D0.getTurf()!, 30)].find((T: any) => T.isType("/turf/open") && !T.density && !/plasteel|carpet|wood/.test(T.type) && T.area.type.includes("planet")) as any;
+  const home = me.getTurf()!;
+  me.forceMove(ground);
+  const kit2 = world.spawn<any>("/obj/item/sample_case", me);
+  const settle = () => new Promise((r) => setImmediate(() => setImmediate(r)));
+  kit2.attackSelf(me);
+  await settle();
+  assert.deepEqual(kit2.samples.map((x: any) => x.kind), ["air"], "used in the hand it takes the air");
+  kit2.preAttack(ground, me);
+  await settle();
+  kit2.preAttack(ground, me);
+  await settle();
+  assert.deepEqual(kit2.samples.map((x: any) => x.kind), ["air", "mineral"], "the ground, and only once");
+  const beast = world.spawn<any>("/mob/living/simple_animal/hostile/bear", ground);
+  assert.equal(typeof LB.sampleable(beast), "string", "a live bear would rather not");
+  beast.death();
+  kit2.preAttack(beast, me);
+  await settle();
+  assert.equal(kit2.samples.length, 3);
+  // A discovery logged brings a piece of itself away
+  const D = DS.discoveriesOn([z])[0];
+  me.forceMove(D.getTurf()!);
+  const sc = world.spawn<any>("/obj/item/field_scanner", me);
+  sc.attackSelf(me);
+  await settle();
+  assert.ok(D.loggedBy.includes("nanotrasen"));
+  assert.ok(kit2.samples.some((x: any) => x.kind === "relic"), "and it goes in the case");
+  me.forceMove(home);
+  const bench = Y.machinesOf(nt, LB.AssayBench)[0];
+  await bench.attackBy(kit2, me);
+  assert.equal(bench.drawer.length, 4);
+  assert.equal(kit2.samples.length, 0);
+  // Judged as anybody would
+  assert.deepEqual(LB.judge([0, 1, 2, 3], [0, 2, 1, 4]), { right: 1, near: 2 });
+  assert.deepEqual(LB.judge([0, 0, 1], [0, 1, 1]), { right: 2, near: 0 });
+  const S = LB.science.nanotrasen;
+  const ripe = () => {
+    world.time += 25;
+    fireTimers(world.time);
+  };
+  const solve = async (x: any) => {
+    await bench.uiAct(me, "load", { id: x.id });
+    const A = bench.assay!;
+    assert.ok(A, "it goes under the lens");
+    // Two rows, the second of them right
+    const wrong = A.answer.map((n) => (n + 1) % 5);
+    await bench.uiAct(me, "run", { set: wrong });
+    ripe();
+    assert.equal(A.rows.length, 1);
+    await bench.uiAct(me, "run", { set: A.answer });
+    ripe();
+    assert.equal(bench.assay, null);
+  };
+  let had = S.data;
+  for (const x of [...bench.drawer]) {
+    await solve(x);
+    assert.ok(S.data > had, "every one teaches something");
+    had = S.data;
+  }
+  assert.match((bench.uiData(me) as any).last, /nobody has done it before us/);
+  // Everything from one world has something in common
+  const V = world1.id;
+  const make = (kind: any, subject: string) => {
+    const x = world.spawn<any>("/obj/item/frontier_sample", bench).setUp(kind, world1, subject, subject, 5);
+    bench.begin(x);
+    return bench.assay!.answer;
+  };
+  const answers = ["a", "b", "c", "d", "e", "f"].map((n) => make("life", n));
+  assert.ok([0, 1, 2].some((i) => answers.every((a) => a[i] === answers[0][i])), "one reagent, in one place");
+  assert.ok((bench.uiData(me) as any).assay.hint, "and after four of them the bench says so");
+  // Used up, and left to itself
+  const before2 = S.data;
+  for (let i = 0; i < 8; i++) {
+    bench.run(bench.assay!.answer.map((n, k) => (k ? n : (n + 1) % 6)));
+    ripe();
+  }
+  assert.equal(bench.assay, null, "eight rows and it is gone");
+  const poor = S.data - before2;
+  make("life", "g");
+  bench.leave();
+  world.time += 460;
+  fireTimers(world.time);
+  assert.ok(bench.assay === null && S.data - before2 - poor > poor, "the bench alone does better than guessing badly");
+  // Papers
+  const P0 = LB.projectById("rods")!;
+  S.data = 0;
+  assert.match(LB.wontStart("nanotrasen", P0)!, /assay|data/);
+  S.data = 500;
+  Object.assign(S.done, { life: 9, mineral: 9, relic: 9, air: 9 });
+  const inf = standings.nanotrasen.influence;
+  assert.equal(LB.startProject("nanotrasen", "rods", "bob"), null);
+  assert.match(LB.startProject("nanotrasen", "moss", "bob")!, /One at a time/);
+  for (let i = 0; i < 100 && S.project; i++) LB.tickLab();
+  assert.ok(KN.knows("nanotrasen", "rods"), "written up in a few minutes");
+  assert.ok(standings.nanotrasen.influence > inf);
+  assert.equal(LB.filed.get("rods"), "nanotrasen");
+  const range = Y.sensorRange(nt);
+  const showed = Y.signature(nt);
+  for (const Q of LB.PROJECTS) if (!Q.only || Q.only === "nanotrasen") LB.file("nanotrasen", Q, "bob");
+  assert.ok(Y.sensorRange(nt) > range && Y.signature(nt) < showed);
+  assert.ok(bench.getTurf()!.contents.some((x: any) => x.type === "/obj/item/stilling_horn") && bench.getTurf()!.contents.some((x: any) => x.name === "wound moss"));
+  const purse = standings.lizard.credits;
+  LB.file("lizard", P0, null);
+  assert.equal(standings.lizard.credits, purse - 300, "the journal sends its bill");
+  // The horn
+  const wolf = world.spawn<any>("/mob/living/simple_animal/hostile/bear", home);
+  const horn = bench.getTurf()!.contents.find((x: any) => x.type === "/obj/item/stilling_horn") as any;
+  horn.attackSelf(me);
+  const { AIStatus } = await import("../src/game/mobs/simple");
+  assert.equal(wolf.aiStatus, AIStatus.Off, "a bear lies down");
+  assert.notEqual(typeof LB.sampleable(wolf), "string", "and can be sampled as it is");
+  world.time += 310;
+  fireTimers(world.time);
+  assert.notEqual(wolf.aiStatus, AIStatus.Off);
+  wolf.qdel();
 });

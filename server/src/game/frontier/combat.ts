@@ -24,6 +24,7 @@ import { inSpace, maxSpeed, sectorAt, sectors, speedOf } from "../overmap/overma
 import { pick, prob, rand } from "../util";
 import { contactById, distance, drifters, sees, type Contact, type Drifter } from "./contacts";
 import { FACTIONS, type FactionId } from "./factions";
+import { knows } from "./knowledge";
 import { inNebula } from "./hazards";
 import { deedHooks, addInfluence, tellReach } from "./influence";
 import { CARGO_PAD, GUN, POD_TUBE, SHELL, SHELL_KINDS, SHELL_RACK, SHIP_PARTS, type GunKind, type ShellKind } from "./parts";
@@ -334,7 +335,7 @@ export function hitShip(st: ShipState, kind: ShotKind, from: Shooter | null) {
     }
     if (through < 0.25) return;
   }
-  st.hull = Math.max(0, st.hull - shot.hull * through * (kind === "laser" ? (from?.lance ?? 1) : 1));
+  st.hull = Math.max(0, st.hull - shot.hull * through * (kind === "laser" ? (from?.lance ?? 1) : 1) * (knows(from?.faction, "points") ? 1.2 : 1));
   plantHooks.jolt(st);
   const T = impactTurf(st, from, kind === "laser" || kind === "heat" ? 0 : rand(0, kind === "slug" ? 3 : 2));
   for (const M of aboard(st)) M.client?.playSoundLocal({ file: "sound/vm/space/hull_hit", volume: kind === "laser" || kind === "heat" ? 35 : 75 });
@@ -390,7 +391,7 @@ export function hitDrifter(D: Drifter, kind: ShotKind, from: Shooter, shooter: S
     D.shields -= took;
     through = 1 - took / shot.shields;
   }
-  const dealt = shot.hull * through * (kind === "laser" ? (from.lance ?? 1) : 1) * (kind === "ion" ? 1 : 1.5);
+  const dealt = shot.hull * through * (knows(from.faction, "points") ? 1.2 : 1) * (kind === "laser" ? (from.lance ?? 1) : 1) * (kind === "ion" ? 1 : 1.5);
   D.hull = Math.max(0, D.hull - dealt);
   if (from.faction) D.hurtBy.set(from.faction, (D.hurtBy.get(from.faction) ?? 0) + dealt + (1 - through) * 4);
   if (shooter) {

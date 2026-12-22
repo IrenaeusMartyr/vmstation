@@ -72,6 +72,18 @@ const PAGES: [string, Page][] = [
       ["Holes", "Mend them where they are: metal, a welder, and air from the stores. Shut the doors first."],
     ],
   ]],
+  ["Science", () => [
+    "Every world will tell you something, if somebody brings a piece of it home and asks it properly.",
+    [
+      ["Sample cases", "Point one at rock, ore, water, bare ground, plants or a dead beast, and it fills a jar. Used in your hand, it takes the air. One of each kind from each world: another crew's jars don't stop you filling yours."],
+      ["Discoveries", "Log one with a field scanner and you bring away a piece of it too, into the case if you are carrying one. Those are the samples worth having."],
+      ["The assay bench", "Use the case on it, then pick a sample. It is made of three to five things in a certain order. Set a row of reagents and run it: the bench says how many are right, and how many are in there but somewhere else. The fewer rows you need, the more data you get."],
+      ["Knowing a world", "Everything from one world has one reagent in one place alike. After four samples the bench tells you which. If you keep notes you will know sooner."],
+      ["No patience", "Leave it to the bench. It takes three quarters of a minute and learns half as much."],
+      ["Papers", "Data buys papers, one at a time, on the bench's second page: slower fuel rods, a horn that calms beasts, skin for the weather, harder shells, markers worth more. Each asks for assays of certain kinds first. The first crew to file one gets the influence for it, and everybody else gets less than half."],
+      ["Other crews' papers", "An empty hand on another crew's bench copies one out, for twenty seconds alone with it."],
+    ],
+  ]],
   ["Fighting", (d) => [
     "It is never the quickest way to win. Sometimes it is the way to stop somebody else.",
     [
