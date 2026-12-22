@@ -482,6 +482,7 @@ export function tickRivals(seconds = 2) {
 
 /** An offer of an accord, thought about for a few seconds. The leader is offered nothing, and nobody shakes with whoever
  *  they are fighting */
+accordHooks.there = isRival;
 accordHooks.asked = (from, to) => {
   const R = rivals.get(to);
   if (!R) return false;

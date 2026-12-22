@@ -49,6 +49,9 @@ test("the frontier", async () => {
   const { stationName } = await import("../src/game/station_name");
   const RV = await import("../src/game/frontier/rivals");
   const EV = await import("../src/game/frontier/events");
+  const OR = await import("../src/game/frontier/orders");
+  const SI = await import("../src/game/frontier/signs");
+  const { prompts } = await import("../src/game/input");
   // The crews nobody is playing are let out in a part of their own, below
   settings.game.frontierRivals = false;
   await bootGame();
@@ -63,7 +66,7 @@ test("the frontier", async () => {
   const names = MK.allMarkers().map((M) => M.markerName);
   assert.equal(new Set(names).size, names.length, `each marker has its own name: ${names.filter((n, i) => names.indexOf(n) !== i)}`);
   for (const s of om.sectors.values()) {
-    if (s.kind !== "planet") continue;
+    if (s.kind !== "planet" && s.id !== "vigil") continue;
     const on = MK.markersOn(s);
     assert.ok(on.length === 4 || on.length === 5, `${s.name} has four markers or five (${on.length})`);
     assert.ok(new Set(on.map((M) => M.pays)).size >= 2, `${s.name}'s markers pay different things`);
@@ -559,6 +562,60 @@ test("the frontier", async () => {
   Math.random = lucky;
   assert.ok(AC.allied("nanotrasen", "settlers"), "and taken");
 
+  // ---- orders ----
+  for (const f of F.FACTION_IDS) {
+    const { acts } = OR.CAMPAIGNS[f];
+    assert.equal(acts.length, 4, `${f} has four acts`);
+    for (const x of acts.flatMap((A) => A.orders)) assert.ok(x.need > 0 && Number.isFinite(x.so(f)) && x.text, `${f}: ${x.title}`);
+  }
+  OR.clearOrders();
+  assert.match(OR.ordersHtml("nanotrasen"), /Measure it/);
+  const gained = F.standings.nanotrasen.influence;
+  while (CH.surveyCount("nanotrasen") < 2) CH.survey("nanotrasen", [...om.sectors.values()].find((x) => !CH.isSurveyed("nanotrasen", x))!);
+  while (DS.logbook.nanotrasen.length < 3) DS.logbook.nanotrasen.push({ at: 0, sector: "Verdance", title: "a stone", note: "", by: "bob", first: false });
+  OR.tickOrders();
+  assert.equal(OR.progress("nanotrasen").act, 1, "one act done, the next unsealed");
+  assert.equal(F.standings.nanotrasen.influence, gained + 16, "and paid for");
+  assert.match(bob.chat.join("\n"), /New orders are unsealed/);
+  assert.ok(OR.ordersLines("nanotrasen").length > 0);
+  // A thing done stays done, though the flags come down
+  for (const x of MK.allMarkers()) x.lose(null);
+  const spread = [...om.sectors.values()].filter((x) => x.kind === "planet").slice(0, 2).map((x) => MK.markersOn(x)[0]);
+  for (const x of spread) x.take("nanotrasen", null);
+  OR.tickOrders();
+  for (const x of spread) x.lose(null);
+  assert.ok(OR.ordersData("nanotrasen")!.orders[0].done || OR.progress("nanotrasen").act === 2);
+
+  // ---- what the Builders asked ----
+  for (const [id, S] of Object.entries(SI.SIGNS)) {
+    const s = om.sectors.get(id);
+    assert.ok(s, `${id} is a world`);
+    assert.ok(DS.discoveriesOn(s.levels).some((D) => D.title === S.title), `${S.title} is on ${s.name}, to be logged`);
+  }
+  SI.clearSigns();
+  bob.mob.client ??= bob;
+  bob.mob.fullyHeal(true);
+  bob.mob.stat = 0;
+  await SI.askedByPillar(bob.mob);
+  assert.equal(SI.answered().given, null, "nobody is asked who hasn't read it");
+  for (const [id, S] of Object.entries(SI.SIGNS).slice(0, SI.ENOUGH)) DS.discoveryHooks.logged("nanotrasen", om.sectors.get(id)!, S.title);
+  assert.ok(SI.canAnswer("nanotrasen") && !SI.canAnswer("lizard"));
+  assert.match(bob.chat.join("\n"), /Who will keep the light/);
+  const askedBy = prompts.alert;
+  (prompts as any).alert = async (_u: any, _q: string, _t: string, of: string[]) => of[0];
+  const wise = F.standings.nanotrasen.influence;
+  await SI.askedByPillar(bob.mob);
+  prompts.alert = askedBy;
+  assert.equal(SI.answered().given, "keep", `the captain answers (${bob.chat.at(-1)})`);
+  assert.equal(F.standings.nanotrasen.influence, wise + 100);
+  assert.ok(SI.kept("nanotrasen") && MK.markerHooks.bonus("nanotrasen") === 1.25);
+  SI.clearSigns();
+  SI.give("lizard", "take", null);
+  assert.equal(lz.spec.power, F.SHIP_SPECS.find((x: any) => x.id === "ninth_noon")!.power + 2);
+  assert.equal(EV.happening()?.kind, "flare");
+  EV.clearEvents();
+  SI.clearSigns();
+
   // ---- news of the Reach ----
   settings.game.frontierRivals = false;
   RV.clearRivals();
@@ -577,6 +634,13 @@ test("the frontier", async () => {
     st.crippled = false;
   }
   for (let i = 0; i < 60 && !(om.inSpace(nt.S) && om.inSpace(lz.S)); i++) tick(1);
+  SI.clearSigns();
+  SI.give("lizard", "share", null);
+  lz.target = nt.spec.id;
+  put(lz, 3, 3);
+  put(nt, 3.5, 3);
+  assert.match(G.fireGun(lz, G.gunsOf(lz)[0], null) ?? "", /fire/, "and for a while no gun does");
+  SI.clearSigns();
   // A rush: one world pays three times over
   assert.ok(EV.startEvent("rush"));
   const rushed = [...om.sectors.values()].filter((x) => MK.markerHooks.worth(x) === 3);
@@ -642,7 +706,8 @@ test("the frontier", async () => {
   });
   assert.equal(EV.happening(), null);
   assert.ok(lz.hull < lz.spec.integrity, "a ship without them is singed");
-  assert.ok(nt.hull > lz.hull || nt.hull === nt.spec.integrity, `one with them isn't (${nt.hull}, ${lz.hull})`);
+  const lost = (st: typeof nt) => st.spec.integrity - st.hull;
+  assert.ok(lost(nt) < lost(lz), `one with them isn't (${nt.hull}, ${lz.hull})`);
   assert.ok(CH.chartedBy("lizard").length >= om.sectors.size - 1, "and everyone has the whole chart");
   // The Long Dark: stopped, and not stopped
   const lampAt = om.sectors.get("candlewick")!;

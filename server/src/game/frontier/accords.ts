@@ -35,7 +35,11 @@ export const partnerOf = (f: FactionId | null | undefined): FactionId | null => 
 export const allied = (a: FactionId | null | undefined, b: FactionId | null | undefined) => !!a && !!b && a !== b && partnerOf(a) === b;
 
 /** What a faction nobody is playing says to an offer (rivals.ts): true when there is somebody there to think about it */
-export const accordHooks = { asked: (_from: FactionId, _to: FactionId): boolean => false };
+export const accordHooks = {
+  /** Whether a faction nobody is playing has somebody aboard to ask */
+  there: (_f: FactionId): boolean => false,
+  asked: (_from: FactionId, _to: FactionId): boolean => false,
+};
 /** Shakes on it, for both */
 export function seal(a: FactionId, b: FactionId) {
   for (let i = offers.length - 1; i >= 0; i--) if ([offers[i].from, offers[i].to].some((x) => x === a || x === b)) offers.splice(i, 1);
@@ -99,7 +103,7 @@ export function accordData(user: Mob) {
   return {
     speaks: !!speaksFor(user), cost: BREAKING,
     others: FACTION_IDS.filter((x) => x !== f).map((x) => ({
-      id: x, name: FACTIONS[x].name, color: FACTIONS[x].color, crew: membersOf(x).length, with: partnerOf(x) ? FACTIONS[partnerOf(x)!].name : null, ours: allied(f, x),
+      id: x, name: FACTIONS[x].name, color: FACTIONS[x].color, crew: membersOf(x).length, there: !!membersOf(x).length || accordHooks.there(x), with: partnerOf(x) ? FACTIONS[partnerOf(x)!].name : null, ours: allied(f, x),
       offered: now.some((o) => o.from === f && o.to === x), offers: now.some((o) => o.from === x && o.to === f),
     })),
   };

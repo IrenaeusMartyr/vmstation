@@ -355,7 +355,9 @@ interface TableData {
   standings: { target: number; secondsLeft: number | null; factions: { id: string; name: string; color: string; influence: number; markers: number }[] };
   worlds: { name: string; color: string; desc: string; markers: { name: string; pays: string; holder: string | null; color: string | null }[] | null }[];
   work: { title: string; done: number; need: number }[];
-  accords: { speaks: boolean; cost: number; others: { id: string; name: string; color: string; crew: number; with: string | null; ours: boolean; offered: boolean; offers: boolean }[] } | null;
+  orders: { name: string; act: number; acts: number; title: string; text: string; pays: [number, number] | null; orders: { title: string; text: string; done: boolean; has: number; need: number }[] } | null;
+  signs: { enough: number; have: number; done: string | null; words: { world: string; word: string | null; color: string }[] } | null;
+  accords: { speaks: boolean; cost: number; others: { id: string; name: string; color: string; crew: number; there: boolean; with: string | null; ours: boolean; offered: boolean; offers: boolean }[] } | null;
 }
 registerWindow("reach_table", (c) => {
   const d = c.data as TableData;
@@ -367,12 +369,25 @@ registerWindow("reach_table", (c) => {
     h("div", { class: "fr-race" }, ...S.factions.map((f) => h("div", { class: "lane", style: `--c:${f.color}`, title: `${f.markers} markers held` }, h("span", { style: `color:${f.color}` }, f.name), h("span", { class: "track" }, h("i", { style: `width:${Math.min(100, (f.influence / S.target) * 100)}%` })), h("span", { class: "n" }, String(f.influence))))),
     S.secondsLeft !== null && h("p", { class: "dim" }, `The survey closes in ${clock(S.secondsLeft)}.`),
   ], side);
+  const O = d.orders;
+  if (O) section(c, "orders", "", O, () => [
+    h("h3", null, `${O.name}: ${O.title}`, h("span", { class: "dim", style: "float:right;font-weight:normal" }, O.act > O.acts ? "" : `act ${O.act} of ${O.acts}`)),
+    h("p", { class: "dim" }, O.text),
+    h("div", { class: "fr-list" }, ...O.orders.map((x) => h("div", { class: "fr-order" + (x.done ? " done" : "") }, h("div", { class: "fr-row" }, h("b", { class: "grow" }, x.title), h("span", { class: "num" }, x.done ? "done" : x.need === 100 ? `${x.has}%` : x.need > 1 ? `${x.has} / ${x.need}` : "")), x.done ? null : h("p", { class: "dim" }, x.text)))),
+    O.pays && h("p", { class: "dim" }, `Each is worth ${O.pays[0]} influence and ${O.pays[1]} credits.`),
+  ], side);
+  const Q = d.signs;
+  if (Q && (Q.have || Q.done)) section(c, "signs", "", Q, () => [
+    h("h3", null, "What the Builders asked"),
+    h("div", { class: "fr-signs" }, ...Q.words.map((w) => h("span", { class: w.word ? "on" : "", style: `--c:${w.color}`, title: w.world }, w.word ?? "?"))),
+    h("p", { class: "dim" }, Q.done ? `It has been answered. ${Q.done}` : Q.have < Q.enough ? `One word to a world, on the oldest thing there. ${Q.enough - Q.have} more might be enough to hear the question.` : "It is a question, and it is asked at the tenth door, in the keel of the Vigil. It takes one answer."),
+  ], side);
   const A = d.accords;
   if (A) section(c, "accords", "", A, () => [
     h("h3", null, "Accords"),
     ...A.others.map((o) => h("div", { class: "fr-row" }, dot(o.color), h("span", { class: "grow" }, o.name),
       o.ours ? btn("Break it", async () => { if (await askConfirm(`Break our accord with ${o.name}? It costs ${A.cost} influence, and everybody will hear of it.`)) c.act("break"); }, "danger", !A.speaks)
-        : o.with ? h("span", { class: "dim" }, `with ${o.with}`) : o.offered ? h("span", { class: "dim" }, "offered") : o.offers ? btn("Take their offer", () => c.act("offer", { to: o.id }), "go", !A.speaks) : btn("Offer", () => c.act("offer", { to: o.id }), "", !A.speaks || !o.crew || A.others.some((x) => x.ours)))),
+        : o.with ? h("span", { class: "dim" }, `with ${o.with}`) : o.offered ? h("span", { class: "dim" }, "offered") : o.offers ? btn("Take their offer", () => c.act("offer", { to: o.id }), "go", !A.speaks) : btn("Offer", () => c.act("offer", { to: o.id }), "", !A.speaks || !o.there || A.others.some((x) => x.ours)))),
     h("p", { class: "dim" }, A.speaks ? "No guns, no drawn flags, and each other's ships on the chart, until one side breaks it." : "The captain or the mate speaks for a crew."),
   ], side);
   section(c, "worlds", "", d.worlds, () => [

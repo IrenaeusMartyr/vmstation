@@ -9,9 +9,12 @@ import { clearLogs, discoveryHooks, logbook, tickScanners } from "./discoveries"
 import { clearAccords } from "./accords";
 import { startSignals, tickSignals } from "./signals";
 import { startRaids, tickRaids } from "./raids";
+import { clearSigns } from "./signs";
+import { clearOrders, did, ordersLines, tickOrders } from "./orders";
 import { clearEvents, eventHooks, eventNews, tickEvents } from "./events";
 import { clearRivals, tickRivals } from "./rivals";
 import { startContracts, tallied, tickContracts } from "./contracts";
+import { deedHooks } from "./influence";
 import { moveStorms } from "./hazards";
 import { setLoginMusic } from "../ambience";
 import { tickFlight } from "./flight";
@@ -44,6 +47,8 @@ if (isFrontier()) {
     startRaids();
     clearRivals();
     clearEvents();
+    clearOrders();
+    clearSigns();
     setupReach();
     startTraffic();
     startSignals();
@@ -87,7 +92,10 @@ if (isFrontier()) {
     tickRaids();
     tickRivals();
     tickEvents();
+    tickOrders();
   };
+  frontierHooks.orders = ordersLines;
+  deedHooks.did = did;
   frontierHooks.news = eventNews;
   eventHooks.chartAll = () => {
     for (const f of FACTION_IDS) for (const s of sectors.values()) if (s.kind !== "void") chart(f, s);

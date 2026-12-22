@@ -40,7 +40,7 @@ const LINES: Record<string, string> = {
   vane: "There is no ground. Hold the rail.",
   carrow: "No air. No sound. Somebody left the lamp.",
   drift: "Whoever they were, they aren't using it now.",
-  vigil: "Nobody has answered the door in four hundred years.",
+  vigil: "Nobody has relieved the watch. The watch is still kept.",
 };
 /** What the card says of a place */
 function placeCard(s: Sector): { title: string; text: string; color: string } {
@@ -91,7 +91,7 @@ function tunesFor(p: Player): { where: string; tunes: string[] } | null {
   const s = sectorOfLevel(M.z);
   if (!s) return null;
   if (s.id === "candlewick") return { where: s.id, tunes: ["port_candlewick"] };
-  return s.kind === "planet" ? { where: s.id, tunes: [`world_${s.id}`] } : null;
+  return s.kind === "planet" || s.id === "vigil" ? { where: s.id, tunes: [`world_${s.id}`] } : null;
 }
 function playMusic(p: Player) {
   if (!p.connected || !p.prefs.hearAmbience) return;

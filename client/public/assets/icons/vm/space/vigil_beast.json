@@ -1,0 +1,1 @@
+{"width": 64, "height": 64, "columns": 21, "states": {"boatswain": {"offset": 0, "dirs": 4, "frames": 4, "delay": [3.0, 3.0, 3.0, 3.0]}, "boatswain_off": {"offset": 16, "dirs": 4, "frames": 1}, "boatswain_dead": {"offset": 20, "dirs": 1, "frames": 1}}}

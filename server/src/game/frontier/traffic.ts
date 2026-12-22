@@ -8,10 +8,10 @@ import { info } from "../../log";
 import { OVERMAP_SIZE, inSpace, sectors } from "../overmap/overmap";
 import { pick, prob, rand } from "../util";
 import { allContacts, contactById, distance, drifters, type Contact, type Drifter } from "./contacts";
-import { boarded, breachSpot, drifterHooks, send, SHOTS, underTruce, type Shooter, type ShotKind } from "./combat";
+import { boarded, breachSpot, drifterHooks, peace, send, SHOTS, underTruce, type Shooter, type ShotKind } from "./combat";
 import { FACTIONS, FACTION_IDS, type FactionId } from "./factions";
 import { inNebula } from "./hazards";
-import { addCredits, addInfluence, tellFaction, tellReach } from "./influence";
+import { deedHooks, addCredits, addInfluence, tellFaction, tellReach } from "./influence";
 import { SHELL } from "./parts";
 import { secondsLeft } from "./round";
 import { note, states, tellShip, type ShipState } from "./systems";
@@ -104,6 +104,7 @@ drifterHooks.broken = (D, by) => {
   const who = [...D.hurtBy].sort((a, b) => b[1] - a[1])[0]?.[0] ?? by.faction;
   trafficHooks.broken(D, who ?? null);
   if (D.kind === "raider" && who) {
+    deedHooks.did(who, "broken");
     const worth = RAIDERS[D.tier - 1].worth;
     addInfluence(who, worth, "battles", `The ${D.hullName} ${D.name} is broken.`);
     addCredits(who, worth * 40);
@@ -140,6 +141,7 @@ export function boardShip(st: ShipState, D: { name: string; x: number; y: number
 }
 
 function shoot(D: Drifter, P: Contact) {
+  if (world.time < peace.until) return;
   const C = RAIDERS[D.tier - 1];
   D.nextShot = world.time + C.reload + rand(-15, 25);
   const from: Shooter = { name: D.name, x: D.x, y: D.y, faction: null };

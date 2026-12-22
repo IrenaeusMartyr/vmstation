@@ -38,8 +38,12 @@ export const stores: Record<FactionId, Record<Exclude<Yield, "credits">, number>
 export const markerHooks = {
   /** A flag has gone up or come down: contracts and the war table care */
   changed: (_M: SurveyMarker, _by: FactionId | null) => {},
+  /** Somebody has pulled up a flag by hand (orders.ts) */
+  drawn: (_M: SurveyMarker, _was: FactionId, _by: FactionId | null) => {},
   /** How much more than usual a world's markers are paying (events.ts) */
   worth: (_s: Sector): number => 1,
+  /** And how much more a faction makes of any (signs.ts) */
+  bonus: (_f: FactionId): number => 1,
 };
 
 export class SurveyMarker extends Structure {
@@ -138,6 +142,7 @@ export class SurveyMarker extends Structure {
     this.busy = false;
     if (!ok || this.holder !== was) return;
     this.lose(user);
+    markerHooks.drawn(this, was, mine);
     const flag = world.spawn<ClaimFlagItem>(`${FLAG_ITEM}/${was}`, this.getTurf());
     user.putInHands(flag);
   }
@@ -198,7 +203,7 @@ export function payMarkers(seconds = 2) {
     if (!all.length) continue;
     const { majority } = hold(s);
     const worth = markerHooks.worth(s);
-    for (const M of all) M.pay(seconds * worth, M.holder === majority);
+    for (const M of all) M.pay(seconds * worth * (M.holder ? markerHooks.bonus(M.holder) : 1), M.holder === majority);
   }
   for (const f of FACTION_IDS) {
     const whole = Math.floor(purse[f]);

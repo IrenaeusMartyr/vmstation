@@ -25,7 +25,7 @@ import { pick, prob, rand } from "../util";
 import { contactById, distance, drifters, sees, type Contact, type Drifter } from "./contacts";
 import { FACTIONS, type FactionId } from "./factions";
 import { inNebula } from "./hazards";
-import { addInfluence, tellReach } from "./influence";
+import { deedHooks, addInfluence, tellReach } from "./influence";
 import { CARGO_PAD, GUN, POD_TUBE, SHELL, SHELL_KINDS, SHELL_RACK, SHIP_PARTS, type GunKind, type ShellKind } from "./parts";
 import { allied } from "./accords";
 import { Reactor, SensorArray, ShieldGenerator, ShipMachine, aboard, effect, hazardHooks, machinesOf, note, raiseShields, redAlert, shakeShip, stateAboard, tellShip, type ShipState } from "./systems";
@@ -70,6 +70,8 @@ export const GUNS: Record<GunKind, GunSpec> = {
 export const TRUCE = 1.5;
 /** The Lamp goes out sometimes (events.ts), and harbour law with it */
 export const truce = { lit: true };
+/** The star has been answered (signs.ts): no gun fires until then, and it leaves some ships be */
+export const peace = { until: 0, spared: (_f: FactionId): boolean => false };
 export const underTruce = (at: { x: number; y: number }) => {
   const lamp = sectors.get("candlewick");
   return truce.lit && !!lamp && distance(at, lamp) <= TRUCE;
@@ -246,6 +248,7 @@ export function fireGun(st: ShipState, gun: ShipGun, user: Mob | null): string |
   if (C.faction === st.faction) return "That is one of ours.";
   if (allied(st.faction, C.faction)) return "We have an accord with her people. Break it first, at a chart table.";
   if (underTruce(st.S) || underTruce(C)) return "We are under Candlewick's lamp. Harbour law: no guns.";
+  if (world.time < peace.until) return "The firing circuit hums one long note and does nothing. No gun in the Reach will fire just now.";
   if (st.silent) return "The guns are cold while we run silent.";
   const no = gun.refusal(st);
   if (no) return `The ${gun.label()} won't fire: ${no}.`;
@@ -308,7 +311,7 @@ const sideOf = (st: ShipState, T: Turf): string => {
 
 export function hitShip(st: ShipState, kind: ShotKind, from: Shooter | null) {
   const shot = SHOTS[kind];
-  if (!inSpace(st.S)) return;
+  if (!inSpace(st.S) || (kind === "heat" && peace.spared(st.faction))) return;
   if (from?.faction && from.faction !== st.faction) st.lastHitBy = from.faction;
   st.shieldsRest = world.time + 60;
   if (from && !st.alert) redAlert(st, true);
@@ -366,6 +369,7 @@ function cripple(st: ShipState, from: Shooter | null) {
   note(st, "Frame broken: crippled.", true);
   if (from?.faction && from.faction !== st.faction && world.time >= st.paidUntil) {
     st.paidUntil = world.time + 9000;
+    deedHooks.did(from.faction, "crippled");
     addInfluence(from.faction, st.spec.flagship ? 30 : 15, "battles", `${from.name} crippled ${st.spec.name}.`);
     tellReach("Word on the open channel", `<b style='color:${FACTIONS[st.faction].color}'>${e(st.spec.name)}</b> has been crippled by <b>${e(from.name)}</b>.`, "sound/vm/space/hail_in.ogg");
   }

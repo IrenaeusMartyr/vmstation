@@ -19,6 +19,8 @@ export const frontierHooks = {
   tick: () => {},
   /** The round begins: the ships are there and the crews aboard */
   start: () => {},
+  /** What a faction has been told to do and hasn't yet (orders.ts) */
+  orders: (_f: FactionId): string[] => [],
   /** What is going on in the Reach, in a line, or nothing (events.ts) */
   news: (): string | null => null,
   /** Lines the other systems add to a faction's part of the report */
@@ -37,7 +39,7 @@ export class FrontierMode extends GameMode {
   readonly configTag = "frontier";
   override votable = false;
   override announceSpan = "notice";
-  override announceText = "Four crews, nine worlds and one lantern. Fly out, plant your flags, and hold them.";
+  override announceText = "Four crews, nine worlds, one wreck and one lantern. Fly out, plant your flags, and hold them.";
 
   override canStart(): boolean {
     return true;
@@ -134,7 +136,10 @@ export function frontierStatLines(p: Player | null): [string, string][] {
   const mine = factionOfMind(p?.mind ?? p?.mob?.mind);
   const out: [string, string][] = [["Influence to win", String(settings.game.frontierInfluence)]];
   for (const id of ranking()) out.push([`${id === mine ? "> " : ""}${FACTIONS[id].name}`, String(Math.floor(standings[id].influence))]);
-  if (mine) out.push(["Credits", String(standings[mine].credits)]);
+  if (mine) {
+    out.push(["Credits", String(standings[mine].credits)]);
+    frontierHooks.orders(mine).forEach((l, i) => out.push([i ? "" : "Orders", l]));
+  }
   const left = secondsLeft();
   if (left !== null) out.push(["Survey closes in", `${Math.floor(left / 3600)}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`]);
   const news = frontierHooks.news();

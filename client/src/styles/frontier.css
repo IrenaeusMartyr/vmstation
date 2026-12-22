@@ -54,6 +54,12 @@
 .fr-list { border: 1px solid var(--fr-line); border-radius: 3px; background: var(--fr-panel); }
 .fr-list > * { padding: 5px 8px; border-bottom: 1px solid #1b2742; }
 .fr-list > *:last-child { border-bottom: 0; }
+.fr-signs { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+.fr-signs span { border: 1px solid var(--fr-line); border-radius: 3px; padding: 3px 8px; color: var(--fr-dim); min-width: 22px; text-align: center; }
+.fr-signs .on { border-color: var(--c); color: var(--c); box-shadow: 0 0 8px -3px var(--c); font-style: italic; }
+.fr-order p { margin: 0 0 2px; font-size: 12px; }
+.fr-order.done { opacity: 0.55; }
+.fr-order.done .num { color: #60d070; }
 .fr-list > .pick { cursor: pointer; }
 .fr-list > .pick:hover { background: #1a2745; }
 .fr-list > .sel { background: #22355e; box-shadow: inset 3px 0 0 var(--fr-lamp); }

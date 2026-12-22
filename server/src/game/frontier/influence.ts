@@ -9,6 +9,9 @@ import { FACTIONS, FACTION_IDS, membersOf, standings, type FactionId, type Influ
 /** Set while a round is being played: nothing counts before or after it */
 export const tally = { open: false };
 
+/** Things a faction does that nothing else keeps count of: its orders do (orders.ts) */
+export const deedHooks = { did: (_f: FactionId | null | undefined, _what: "sold" | "robbed" | "broken" | "crippled" | "drawn" | "answered", _n?: number): void => {} };
+
 /** A line to everyone of a faction, wherever they are, with a sound for those who hear announcements */
 export function tellFaction(faction: FactionId, html: string, sound: string | null = null) {
   for (const M of membersOf(faction)) {

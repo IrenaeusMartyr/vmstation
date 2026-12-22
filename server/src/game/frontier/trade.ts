@@ -16,7 +16,7 @@ import { Living } from "../mobs/living";
 import { Stack } from "../items/items";
 import { currentSector, inSpace } from "../overmap/overmap";
 import { FACTIONS, standings, type FactionId } from "./factions";
-import { addCredits, spend } from "./influence";
+import { deedHooks, addCredits, spend } from "./influence";
 import { stores } from "./markers";
 import { SENTRY_CASE } from "./sentry";
 import { CARGO_PAD, FIELD_SCANNER, SHELL, SHIP_PARTS } from "./parts";
@@ -265,6 +265,7 @@ export function sell(st: ShipState, user: Mob): number {
   if (!total) return 0;
   total = Math.round(total * st.tune.prices);
   addCredits(st.faction, total);
+  deedHooks.did(st.faction, "sold", total);
   for (const P of padsOf(st)) P.flash(15);
   padsOf(st)[0]?.playSound("sound/vm/space/trade_chime.ogg", 50);
   note(st, `Goods sold: ${total} credits.`);

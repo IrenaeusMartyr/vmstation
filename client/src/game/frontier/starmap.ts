@@ -315,7 +315,7 @@ export class StarMap {
     const [x, y] = this.px(mid, mid);
     g.lineWidth = 1;
     for (const s of M.sectors) {
-      if (s.kind !== "planet" && s.kind !== "station") continue;
+      if (s.kind !== "planet" && s.kind !== "station" && !s.total) continue;
       g.strokeStyle = "rgba(255,200,120,0.09)";
       g.beginPath();
       g.arc(x, y, Math.hypot(s.x - mid, s.y - mid) * z, 0, Math.PI * 2);
@@ -406,6 +406,20 @@ export class StarMap {
     g.fillStyle = color;
     g.fillText(text, x, y);
   }
+  /** One arc for each marker, in the colour of whoever holds it. How far out they reach */
+  private arcs(g: CanvasRenderingContext2D, s: ChartSector, x: number, y: number, r: number): number {
+    if (!s.total) return r;
+    const each = (Math.PI * 2) / s.total;
+    const held: string[] = s.held.flatMap(([c, n]) => Array(n).fill(c));
+    for (let i = 0; i < s.total; i++) {
+      g.strokeStyle = held[i] ?? "rgba(200,210,230,0.28)";
+      g.lineWidth = held[i] ? 3 : 1.5;
+      g.beginPath();
+      g.arc(x, y, r + 4, -Math.PI / 2 + i * each + 0.09, -Math.PI / 2 + (i + 1) * each - 0.09);
+      g.stroke();
+    }
+    return r + 4;
+  }
   private sector(g: CanvasRenderingContext2D, s: ChartSector, z: number, t: number) {
     const [x, y] = this.px(s.x, s.y);
     const over = this.hover?.kind === "sector" && this.hover.id === s.id;
@@ -427,19 +441,7 @@ export class StarMap {
       g.fill();
       g.fillStyle = G;
       g.fill();
-      // One arc for each marker, in the colour of whoever holds it
-      const R = r + 4;
-      let i = 0;
-      const each = (Math.PI * 2) / Math.max(1, s.total);
-      const arcs: string[] = s.held.flatMap(([c, n]) => Array(n).fill(c));
-      for (; i < s.total; i++) {
-        g.strokeStyle = arcs[i] ?? "rgba(200,210,230,0.28)";
-        g.lineWidth = arcs[i] ? 3 : 1.5;
-        g.beginPath();
-        g.arc(x, y, R, -Math.PI / 2 + i * each + 0.09, -Math.PI / 2 + (i + 1) * each - 0.09);
-        g.stroke();
-      }
-      if (s.total) r = R;
+      r = this.arcs(g, s, x, y, r);
     } else if (s.kind === "station") {
       const glow = 0.55 + 0.25 * Math.sin(t * 2.2);
       const G = g.createRadialGradient(x, y, 0, x, y, r * 2.4);
@@ -458,6 +460,26 @@ export class StarMap {
       g.fillRect(x - r * 0.2, y - r * 0.6, r * 0.4, r);
       g.fillStyle = LAMP;
       g.fillRect(x - r * 0.28, y - r * 0.95, r * 0.56, r * 0.38);
+    } else if (s.total) {
+      // A great ship in three pieces, side by side
+      g.fillStyle = "#0a0d18";
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = s.color;
+      for (const [dx, up, down] of [[-0.55, 0.5, 0.55], [0, 0.72, 0.72], [0.55, 0.62, 0.45]]) {
+        g.beginPath();
+        g.moveTo(x + dx * r, y - up * r);
+        g.lineTo(x + (dx + 0.2) * r, y - (up - 0.25) * r);
+        g.lineTo(x + (dx + 0.17) * r, y + down * r);
+        g.lineTo(x + (dx - 0.17) * r, y + (down - 0.16) * r);
+        g.lineTo(x + (dx - 0.2) * r, y - (up - 0.25) * r);
+        g.fill();
+      }
+      // One lamp, on the watch
+      g.fillStyle = withAlpha(LAMP, 0.6 + 0.4 * Math.sin(t * 1.3));
+      g.fillRect(x + r * 0.49, y - r * 0.4, Math.max(1.5, r * 0.13), Math.max(1.5, r * 0.13));
+      r = this.arcs(g, s, x, y, r);
     } else {
       g.strokeStyle = s.color;
       g.lineWidth = 1.4;

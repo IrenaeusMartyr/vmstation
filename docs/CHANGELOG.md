@@ -25,6 +25,9 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** Factions nobody is playing have crews of their own. They fly, plant flags, guard them, answer hails and offers of an accord, and fight back. Sign on with one and the ship is yours
 - **rscadd** Board another crew's ship and you can crack her strongbox at the requisitions console
 - **rscadd** Harbour news: rushes, falling stars, a mint ship to escort, flares, good prices, and a siege of Candlewick's Lamp, one every quarter of an hour or so
+- **rscadd** Every faction has orders of its own, in four acts. The status tab and the chart table say what is wanted, and they pay
+- **rscadd** The Vigil, a wrecked generation ship a mile long: a dark street, an orchard, a reactor and something still keeping watch
+- **rscadd** The nine worlds each hold one word of a question. Read six and you can go and answer it, once a round, for everybody
 - **rscadd** Three minutes after dying you can sign on again with any crew
 - **rscadd** A Field Manual that explains all of it, on the muster board and in the verbs
 - **imageadd** Hundreds of new sprites for the ships, crews, port and worlds

@@ -19,6 +19,7 @@ import type { Shuttle } from "../shuttle/shuttle";
 import { pick, shuffle } from "../util";
 import { postAccess } from "./access";
 import { FACTIONS, POST_KINDS, SHIP_SPECS, enlist, factionOf, membersOf, postKind, postOfTitle, type FactionId, type PostId } from "./factions";
+import { ordersHtml } from "./orders";
 import { welcomeAboard } from "./flight";
 import { fillOutfits, outfitOf } from "./outfits";
 import { CREW_ARRIVAL, CREW_START } from "./parts";
@@ -92,6 +93,8 @@ export class Post extends Job {
       `<div class='notice' style='border-left:4px solid ${F.color};padding-left:8px'><b style='color:${F.color}'>${e(F.name)}</b> <i>${e(F.motto)}</i><br>${e(postKind(this.post).brief)}` +
         `<br>You are aboard <b>${e(ship?.name ?? "your ship")}</b>. Speak to every ${e(F.member)} in the Reach with <b>:h</b>, and to everyone else on the open channel with <b>;</b><br><a href='#' data-action='ui' data-ui='frontier' data-act='manual'>Open the field manual</a></div>`,
     );
+    const orders = ordersHtml(this.crewOf);
+    if (orders) H.toChat(`<div class='notice' style='border-left:4px solid ${F.color};padding-left:8px'>${orders}</div>`);
     welcomeAboard(p, this.crewOf, ship?.name ?? F.name, F.titles[this.post]);
     H.mind?.storeMemory(`You serve ${F.theName} as ${F.titles[this.post]}.`);
   }

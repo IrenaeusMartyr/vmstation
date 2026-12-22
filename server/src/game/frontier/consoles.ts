@@ -27,7 +27,7 @@ import { contractData, contractsOf, giveUp, handIn, nearestShip, take } from "./
 import { findingsLine, logbook, surveySector } from "./discoveries";
 import { FACTIONS, FACTION_IDS, factionOfMob, standings, type FactionId } from "./factions";
 import { cells, storms } from "./hazards";
-import { addCredits, addInfluence, ranking, tellFaction } from "./influence";
+import { addCredits, addInfluence, deedHooks, ranking, tellFaction } from "./influence";
 import { allMarkers, hold, markersOn, YIELDS } from "./markers";
 import { CONTRACTS, ENGINEERING, REQUISITIONS, SENSORS, SHIP_CONSOLE, SHIP_PARTS, TACTICAL, WAR_TABLE } from "./parts";
 import { roundInfo } from "./round";
@@ -37,6 +37,8 @@ import {
 } from "./systems";
 import { answerSignal, lookAtSignal } from "./signals";
 import { accordData, allied, breakAccord, offer } from "./accords";
+import { signsData } from "./signs";
+import { ordersData } from "./orders";
 import { hailed } from "./rivals";
 import { refit, refitData, unfit } from "./refits";
 import { collect, order, sell, tradeData } from "./trade";
@@ -499,6 +501,7 @@ export class RequisitionsConsole extends ShipConsole {
     const got = Math.min(1500, Math.round(standings[st.faction].credits * 0.25));
     addCredits(st.faction, -got);
     addCredits(f, got);
+    deedHooks.did(f, "robbed");
     this.playSound("sound/effects/bang.ogg", 50, true);
     log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} robbed ${st.spec.name} of ${got} for ${f}`);
     addInfluence(f, 10, "battles", `Emptied ${st.spec.name}'s strongbox: ${got} credits.`);
@@ -588,6 +591,8 @@ export class ReachTable extends Structure implements UIHost {
         markers: f && isSurveyed(f, s) ? markersOn(s).map((M) => ({ name: M.place, pays: YIELDS[M.pays], holder: M.holder ? FACTIONS[M.holder].name : null, color: M.holder ? FACTIONS[M.holder].color : null })) : null,
       })),
       accords: accordData(user),
+      orders: ordersData(f),
+      signs: signsData(f),
       work: f ? contractsOf(f).map((c) => ({ title: c.title, done: Math.floor(c.done), need: c.need })) : [],
     };
   }

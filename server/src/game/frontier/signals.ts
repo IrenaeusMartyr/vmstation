@@ -18,7 +18,7 @@ import { hitShip } from "./combat";
 import { logFind } from "./discoveries";
 import { FACTIONS, standings } from "./factions";
 import { hazardAt } from "./hazards";
-import { addCredits, addInfluence, spend } from "./influence";
+import { deedHooks, addCredits, addInfluence, spend } from "./influence";
 import { SHELL } from "./parts";
 import { secondsLeft } from "./round";
 import { aboard, effect, note, shakeShip, states, tellShip, type ShipState } from "./systems";
@@ -484,6 +484,7 @@ export function answerSignal(st: ShipState, D: Drifter, answer: string, user: Mo
   const no = A.no?.(st);
   if (no) return `We can't: ${no}.`;
   drifters.delete(D.id);
+  deedHooks.did(st.faction, "answered");
   log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} chose ${S.id}/${A.id} for ${st.spec.name}`);
   const came = A.run(st, D, user);
   note(st, `${S.what}: ${A.label.replace(/ \(.*\)$/, "").toLowerCase()}.`);

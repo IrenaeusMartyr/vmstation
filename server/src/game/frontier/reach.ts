@@ -21,7 +21,9 @@ import "./ships/index";
 
 export const CENTRE = Math.floor(OVERMAP_SIZE / 2);
 /** How far out each place's ring is, in sectors */
-const RINGS: Record<string, number> = { saffra: 4.6, lavaland: 5.8, verdance: 7, merrow: 8, carrow: 9.2, vesper: 10.6, gloam: 11.8, vane: 13, isenmark: 14.2 };
+const RINGS: Record<string, number> = { vigil: 3.8, saffra: 4.6, lavaland: 5.8, verdance: 7, merrow: 8, carrow: 9.2, vesper: 10.6, gloam: 11.8, vane: 13, isenmark: 14.2 };
+/** Not worlds, though there is as much on them: no ground, no sky, and nothing to climb away from */
+const WRECKS = ["vigil"];
 /** Where the crews come in: far out, a corner each */
 const ARRIVAL_RING = 13;
 
@@ -49,7 +51,7 @@ export function lifeSigns(levels: number[]) {
 function addWorld(P: Pick<PlanetDef, "id" | "name" | "desc" | "color" | "symbol" | "atmos" | "survey">, levels: number[], from: number) {
   const [x, y] = onRing(RINGS[P.id] ?? 8, 3, from);
   addSector({
-    id: P.id, name: P.name, desc: P.desc, x, y, levels, kind: "planet", color: P.color, symbol: P.symbol, known: false,
+    id: P.id, name: P.name, desc: P.desc, x, y, levels, kind: WRECKS.includes(P.id) ? "derelict" : "planet", color: P.color, symbol: P.symbol, known: false,
     survey: () => [`Atmosphere: ${describeAtmos(P.atmos)}.`, ...P.survey, `Life signs: ${lifeSigns(levels)}.`, claimsLine(sectors.get(P.id)!)],
   });
 }
