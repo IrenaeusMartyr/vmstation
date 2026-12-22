@@ -1,5 +1,6 @@
 // The drunkenness half of carbon/handle_status_effects() (carbon/life.dm): what being drunk does as it wears off, and
 // the Ballmer peak, at which scientists have their best ideas and past which they have their worst.
+import { hasTrade } from "../mind";
 import { Carbon } from "../mobs/human";
 import { prob, pick } from "../util";
 import { Trait } from "../../engine/traits";
@@ -34,8 +35,8 @@ const WINDOWS_ME = 26;
 
 function ballmerPeak(C: Carbon): void {
   const role = C.mind?.assignedRole;
-  const tech = SSresearch.scienceTech;
-  if ((role !== "Scientist" && role !== "Research Director") || !tech) return;
+  const tech = SSresearch.webFor(C);
+  if ((!hasTrade(C, "Scientist") && role !== "Research Director") || !tech) return;
   if (C.drunkenness >= BALLMER_LOW && C.drunkenness <= BALLMER_HIGH) {
     C.drunkenness = Math.round(C.drunkenness * 100) / 100;
     const share = 1 - Math.abs(C.drunkenness - BALLMER_PEAK) / 0.9;

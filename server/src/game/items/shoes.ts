@@ -1,6 +1,7 @@
 // shoes/miscellaneous.dm: shoes that do something when stepped in or clicked. Clown shoes squeak and waddle (unless
 // their dampeners are on), absorbent galoshes dry the floor, bronze boots clank, wheely-heels pop out their wheels,
 // kindle kicks flash, jump boots dash, and cowboy boots may have a snake in them
+import { hasTrade } from "../mind";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { NODROP, type Mob } from "../../engine/mob";
@@ -46,13 +47,13 @@ export class ClownShoes extends Shoes {
       addWaddling(user);
       this.waddler = user;
     }
-    if (user.mind?.assignedRole === "Clown") addMoodEvent(user, "clownshoes", "/datum/mood_event/clownshoes");
+    if (hasTrade(user, "Clown")) addMoodEvent(user, "clownshoes", "/datum/mood_event/clownshoes");
   }
   override dropped(user: Mob) {
     super.dropped(user);
     if (this.waddler) removeWaddling(this.waddler);
     this.waddler = null;
-    if (user.mind?.assignedRole === "Clown") clearMoodEvent(user, "clownshoes");
+    if (hasTrade(user, "Clown")) clearMoodEvent(user, "clownshoes");
   }
   /** CtrlClick(): the waddle dampeners, switched with the shoes in hand */
   override ctrlClick(user: Mob) {

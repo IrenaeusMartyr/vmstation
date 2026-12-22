@@ -286,9 +286,10 @@ export class Obj extends Movable {
   allowed(user: Mob | null): boolean {
     if (!user) return false;
     // COMSIG_MOB_ALLOWED: something in the mob grants access (an access gland, subdermal ID nanites)
-    const out = { granted: false };
+    const out = { granted: false, refused: false };
     world.events.emit("mobAllowed", user, this, out);
     if (out.granted) return true;
+    if (out.refused) return false;
     if (user.hasUnlimitedAccess()) return true;
     return this.checkAccessList(user.getAccess());
   }

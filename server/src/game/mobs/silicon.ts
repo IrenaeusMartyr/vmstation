@@ -51,6 +51,7 @@ import { game } from "../hooks";
 import { AIEye } from "../silicon/ai_eye";
 import { dropNewMulticam, endMulticam, multicamRoom, toggleMulticam, type AIPicture } from "../silicon/multicam";
 import { AiLaws, makeLaws, ionnum } from "../silicon/laws";
+import { siliconReach } from "../silicon/reach";
 import { Observer, transferMind } from "./observer";
 import type { MMI } from "../silicon/mmi";
 import { SSblackbox } from "../blackbox";
@@ -105,7 +106,8 @@ export function canTrack(L: Living, user: Mob | null) {
   const T = L.getTurf();
   if (!T) return false;
   if (world.level(T.z)?.trait === "centcom") return false;
-  if (world.level(T.z)?.trait !== "station" && user && T.z !== user.z) return false;
+  if (user instanceof AI && !siliconReach.mayLook(user, T)) return false;
+  if (world.level(T.z)?.trait !== "station" && user && T.z !== user.z && !siliconReach.oneNetwork(user, L)) return false;
   if (user && L === user) return false;
   if (L.invisibility || L.alpha === 0) return false;
   if (L.digitalCamo || L.digitalInvis) return false;
@@ -1241,7 +1243,8 @@ export class AI extends Silicon implements SpeechComposer {
     const ai = this.getTurf();
     const target = A.getTurf();
     if (!target || !ai) return false;
-    if (ai.z !== target.z && ai.z !== world.stationZ) return false;
+    if (!siliconReach.mayWork(this, A)) return false;
+    if (ai.z !== target.z && ai.z !== world.stationZ && !siliconReach.oneNetwork(this, A)) return false;
     if (this.loc?.isType("/obj/item/aicard")) return Math.abs(target.x - ai.x) <= this.interactionRange && Math.abs(target.y - ai.y) <= this.interactionRange;
     return cameranet.checkTurfVis(target);
   }
@@ -1544,7 +1547,7 @@ export class AI extends Silicon implements SpeechComposer {
   getCameraList(): Map<string, Camera> {
     const L = [...cameranet.cameras].filter((c): c is Camera => c instanceof Camera).sort((a, b) => String(a.cTag ?? "").localeCompare(String(b.cTag ?? "")));
     const T = new Map<string, Camera>();
-    for (const C of L) if (C.network.some((n) => this.network.includes(n))) T.set(`${C.cTag}${C.canUse() ? "" : " (Deactivated)"}`, C);
+    for (const C of L) if (C.network.some((n) => this.network.includes(n)) && siliconReach.mayLook(this, C.getTurf()!)) T.set(`${C.cTag}${C.canUse() ? "" : " (Deactivated)"}`, C);
     return T;
   }
 
@@ -2845,7 +2848,7 @@ export class Cyborg extends Silicon {
 
   /** TryConnectToAI(): slaved to the active AI with the fewest cyborgs */
   tryConnectToAi(): boolean {
-    this.connectedAi = selectActiveAiWithFewestBorgs();
+    this.connectedAi = selectActiveAiWithFewestBorgs(this);
     if (this.connectedAi) {
       this.lawsync();
       this.lawupdate = true;
@@ -3185,6 +3188,7 @@ export class Cyborg extends Silicon {
     }
     const W = this.getActiveHeld();
     if (!W && distance(this, A) <= this.interactionRange) {
+      if (!siliconReach.mayWork(this, A)) return this.toChat(`<span class='warning'>${escapeHtml(A.name)} doesn't answer to you.</span>`);
       A.attackRobot(this);
       return;
     }
@@ -3640,10 +3644,10 @@ export class SyndicateCyborg extends Cyborg {
 }
 
 /** select_active_ai_with_fewest_borgs() */
-export function selectActiveAiWithFewestBorgs(): AI | null {
+export function selectActiveAiWithFewestBorgs(borg: Cyborg | null = null): AI | null {
   let selected: AI | null = null;
   for (const A of world.instancesOf(AI)) {
-    if (A.stat === Stat.Dead || A.controlDisabled) continue;
+    if (A.stat === Stat.Dead || A.controlDisabled || (borg && !siliconReach.serves(borg, A))) continue;
     if (!selected || selected.connectedRobots.length > A.connectedRobots.length) selected = A;
   }
   return selected;

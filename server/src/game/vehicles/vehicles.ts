@@ -1,6 +1,7 @@
 // Vehicles, from modules/vehicles and datums/components/riding.dm. Ridden vehicles are buckled onto: a key goes in
 // the ignition (or, for the lava boat, an oar in your hand), the riding datum sets the speed, the rider's offsets
 // and the layers by direction. Sealed vehicles (cars, the clown car) are climbed into; the driver steers from inside.
+import { hasTrade } from "../mind";
 import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { gameOptions } from "../gamemodes/game_options";
@@ -1078,7 +1079,7 @@ export class ClownCar extends Car {
   }
   override autoAssignFlags(m: Mob) {
     if (this.occupants.get(m)) return;
-    if (m instanceof Human && m.job === "Clown") this.addControlFlags(m, VEHICLE_CONTROL_DRIVE | VEHICLE_CONTROL_PERMISSION);
+    if (hasTrade(m, "Clown")) this.addControlFlags(m, VEHICLE_CONTROL_DRIVE | VEHICLE_CONTROL_PERMISSION);
     else this.addControlFlags(m, VEHICLE_CONTROL_KIDNAPPED);
   }
   override mobForcedEnter(m: Mob, silent = false) {

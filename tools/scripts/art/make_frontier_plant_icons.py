@@ -394,6 +394,51 @@ def drum():
     return c
 
 
+def machine_crate():
+    """A slatted crate with straw showing, a cog stencilled on it and Candlewick's lamp on a tag"""
+    c = C()
+    wood, gap, straw = H("#a9793f"), H("#3a2612"), H("#d9b45a")
+    c.rect(2, 7, 29, 29, gap)
+    for i, x in enumerate(range(3, 28, 5)):
+        tone = shade(wood, 0.45 + ((i * 37) % 11) / 30)
+        c.rect(x, 7, x + 3, 29, tone), c.line(x, 7, x, 29, lighten(tone, 0.2)), c.line(x + 3, 7, x + 3, 29, darken(tone, 0.25))
+        for y in range(9 + i * 3 % 5, 29, 7):
+            c.p(x + 1, y, darken(tone, 0.2)), c.p(x + 2, y + 1, darken(tone, 0.2))
+    for x, y in ((7, 11), (12, 13), (17, 10), (22, 12), (7, 25), (12, 24), (17, 26), (22, 25)):
+        c.p(x, y, straw), c.p(x, y - 1, lighten(straw, 0.2))
+    # The lid, seen a little from above, and the two bands
+    c.rect(1, 3, 30, 8, lighten(wood, 0.12)), c.line(1, 3, 30, 3, lighten(wood, 0.35)), c.line(1, 8, 30, 8, darken(wood, 0.4))
+    for x in range(6, 30, 6):
+        c.line(x, 4, x, 7, darken(wood, 0.2))
+    for y in (11, 26):
+        c.rect(2, y, 29, y + 1, IRON), c.line(2, y, 29, y, lighten(IRON, 0.3))
+        for x in (4, 27):
+            c.p(x, y, STEEL)
+    # The cog
+    for a in range(8):
+        c.ellipse(15.5 + 5.2 * math.cos(a * math.pi / 4), 18.8 + 5.2 * math.sin(a * math.pi / 4), 1, 1, DEEP)
+    c.ellipse(15.5, 18.8, 4.6, 4.6, DEEP), c.ellipse(15.5, 18.8, 1.9, 1.9, wood)
+    c.rect(23, 14, 27, 20, H("#efe3c2")), c.line(25, 12, 25, 14, INK), c.p(25, 16, AMBER), c.p(25, 17, AMBER), c.p(24, 18, H("#8a6a3a")), c.p(26, 18, H("#8a6a3a"))
+    c.outline(INK)
+    return c
+
+
+def chit():
+    """A stiff card with a cog on it, punched, with a red seal"""
+    c = C()
+    paper = H("#efe0b4")
+    c.poly([(6, 9), (25, 7), (27, 22), (8, 24)], paper), c.line(6, 9, 25, 7, lighten(paper, 0.4)), c.line(8, 24, 27, 22, darken(paper, 0.3))
+    c.ellipse(9.5, 11.5, 1, 1, H("#5a4a2a"))
+    for a in range(6):
+        c.ellipse(14.5 + 3.4 * math.cos(a * math.pi / 3), 15.3 + 3.4 * math.sin(a * math.pi / 3), 0.8, 0.8, H("#6a5a38"))
+    c.ellipse(14.5, 15.3, 3, 3, H("#6a5a38")), c.ellipse(14.5, 15.3, 1.2, 1.2, paper)
+    for y in (11, 13, 15):
+        c.line(19, y, 24, y - 0.4, H("#a8925a"))
+    c.ellipse(22.5, 19.5, 2.6, 2.6, RED), c.ellipse(22, 19, 1.2, 1.2, lighten(RED, 0.3)), c.p(23, 20, AMBER)
+    c.outline(INK)
+    return c
+
+
 def jar(kind):
     """A sample as it comes back: a stoppered jar, but for what is too big or too old for one"""
     c = C()
@@ -506,6 +551,7 @@ def main():
             ("fuel_rod", 1, [rod(False)], None, 0), ("fuel_rod_spent", 1, [rod(True)], None, 0), ("coolant_drum", 1, [drum()], None, 0),
             *((f"sample_{k}", 1, [jar(k)], None, 0) for k in ("life", "mineral", "relic", "air")), ("sample_case", 1, [case()], None, 0), ("survey_slate", 1, [slate()], None, 0),
             ("wound_moss", 1, [moss()], None, 0), ("stilling_horn", 1, [stiller()], None, 0),
+            ("machine_crate", 1, [machine_crate()], None, 0), ("chit", 1, [chit()], None, 0),
         ]),
     ]
     path = os.path.join(ICONS, "_index.json")

@@ -37,6 +37,8 @@ export class Mind {
   assignedRole: string | null = null;
   /** The antagonist role name game modes use while setting up ("traitor", "Changeling"...) */
   specialRole: string | null = null;
+  /** The trade somebody brought aboard a ship with them, by the job on the station it is (frontier/callings.ts) */
+  calling: string | null = null;
   /** Jobs the game mode decided this mind can't have (a pre_setup antagonist can't be the Captain) */
   restrictedRoles: string[] = [];
   readonly antagDatums: AntagDatum[] = [];
@@ -281,3 +283,9 @@ export function setUserkey(M: Mob, userkey: string | null) {
 }
 
 world.events.on("mobDeath", (m: Mob) => m.mind?.setDeathTime());
+
+/** Whether somebody does a job for a living: it is their job, or the trade they brought aboard a ship */
+export const hasTrade = (M: { mind?: unknown; job?: unknown } | null | undefined, job: string): boolean => {
+  const mind = M?.mind as Mind | null | undefined;
+  return M?.job === job || mind?.assignedRole === job || mind?.calling === job;
+};

@@ -17,10 +17,12 @@ import { allMarkers, markerHooks, markersOn } from "./markers";
 import { drifters } from "./contacts";
 import { spawnRaider, trafficHooks } from "./traffic";
 import { deliver, onPads } from "./trade";
+import { Living } from "../mobs/living";
 import { inHarbour, note, shipsOfFaction, type ShipState } from "./systems";
 import { Stack } from "../items/items";
+import { ItemBounty, randomBounty, type Bounty } from "../cargo/bounties";
 
-export type ContractKind = "fetch" | "courier" | "log" | "survey" | "bounty" | "hold";
+export type ContractKind = "fetch" | "courier" | "log" | "survey" | "bounty" | "hold" | "letter";
 export interface Contract {
   id: string;
   kind: ContractKind;
@@ -40,14 +42,15 @@ export interface Contract {
   sector?: string;
   quarry?: string;
   marker?: string;
+  letter?: Bounty;
 }
 export const board: Contract[] = [];
 let serial = 0;
 /** How long whoever takes one has, in deciseconds */
 const TERM = 15000;
-const BOARD_SIZE = 7;
+const BOARD_SIZE = 9;
 /** How many a faction may hold at once */
-export const LIMIT = 3;
+export const LIMIT = 5;
 
 const CLIENTS = ["the Harbourmaster", "a chandler with no change", "the Assay Office", "the tavern", "a man who won't give his name", "the lamp-keeper", "the port surgeon", "a widow with a ledger", "the Freighters' Mutual", "somebody's aunt"];
 /** What Candlewick runs short of: a type, how many, its name, credits for the lot */
@@ -97,7 +100,18 @@ const MAKERS: Record<ContractKind, () => Contract | null> = {
     if (!M || !s || board.some((c) => c.marker === M.markerName)) return null;
     return make({ kind: "hold", title: `Somebody to mind ${M.markerName}`, desc: `Keep a flag, any flag so long as it is yours, flying at ${M.markerName}, on ${s.name}, for eight minutes together. The client would like it quiet for a while.`, credits: 1100, influence: 10, need: 480, sector: s.id, marker: M.markerName });
   },
+  letter: () => letter(),
 };
+/** Central Command still posts its wants to the old station, and Candlewick opens the letters: the station game's own
+ *  bounties (cargo/bounties.ts), for a galley, a garden, a sick bay or a workbench, each to be worked to exactly */
+export function letter(): Contract | null {
+  if (board.filter((c) => c.letter).length >= 3) return null;
+  const B = randomBounty();
+  // Exosuits don't fit on a pad
+  if (!B.name || B.type.startsWith("/datum/bounty/item/mech") || board.some((c) => c.letter && !(c.letter.compatibleWith(B) && B.compatibleWith(c.letter)))) return null;
+  const need = B instanceof ItemBounty ? B.requiredCount : Number(/\/(\d+)/.exec(B.completionString())?.[1] ?? 1);
+  return make({ kind: "letter", title: `By letter: ${B.name.replace(/^\w/, (x) => x.toUpperCase())}`, from: "Central Command, by post", desc: B.description, credits: Math.min(4000, Math.max(300, Math.round(B.reward * 0.4))), influence: Math.min(14, 5 + Math.floor(B.reward / 1500)), need, letter: B });
+}
 /** Fills the board up */
 export function fillBoard() {
   for (let tries = 0; board.filter((c) => !c.takenBy).length < BOARD_SIZE && tries < 40; tries++) {
@@ -120,8 +134,7 @@ export function take(st: ShipState, id: string, user: Mob): string | null {
   if (!c || c.takenBy) return "Somebody has that one.";
   if (contractsOf(st.faction).length >= LIMIT) return `We have ${LIMIT} on already. Finish one.`;
   c.takenBy = st.faction;
-  c.until = world.time + TERM;
-  c.done = 0;
+  c.until = world.time + (c.letter ? TERM * 2 : TERM);
   tellFaction(st.faction, `${e(user.name)} has taken work from ${e(c.from)}: <b>${e(c.title)}</b>. ${e(c.desc)}`, "sound/vm/space/contract_new.ogg");
   if (c.kind === "courier") sendParcel(st, c);
   return null;
@@ -146,7 +159,8 @@ export function giveUp(st: ShipState, id: string): string | null {
 function release(c: Contract) {
   c.takenBy = null;
   c.until = 0;
-  c.done = 0;
+  // A letter keeps its own count of what was sent
+  if (!c.letter) c.done = 0;
 }
 function finish(c: Contract) {
   const f = c.takenBy;
@@ -159,14 +173,32 @@ function finish(c: Contract) {
 }
 export const tallied: Record<FactionId, number> = { nanotrasen: 0, lizard: 0, syndicate: 0, settlers: 0 };
 
+/** How much of a letter's want has been met: its own count, whatever it counts in */
+const shipped = (c: Contract) => Number(/^[\d.]+/.exec(c.letter!.completionString())?.[0] ?? 0) || (c.letter!.canClaim() ? 1 : 0);
 /** Hands in what is on the pad towards a contract for goods */
 export function handIn(st: ShipState, id: string): string | null {
   const c = board.find((x) => x.id === id && x.takenBy === st.faction);
-  if (!c?.goods) return "There is nothing to hand in for that.";
+  if (!c?.goods && !c?.letter) return "There is nothing to hand in for that.";
   let given = 0;
+  if (c.letter) {
+    for (const top of onPads(st)) {
+      for (const A of [top, ...top.getAllContents()].reverse()) {
+        if (A.destroyed || A instanceof Living || A.getAllContents().some((x) => x instanceof Living) || !c.letter.appliesTo(A)) continue;
+        c.letter.ship(A);
+        given++;
+        c.done = Math.min(c.need, shipped(c));
+        (A as Atom & { qdel(): void }).qdel();
+      }
+    }
+    if (!given) return "None of what they want is on the pad.";
+    note(st, `Handed in for ${c.title}: ${c.letter.completionString()}.`);
+    if (c.letter.canClaim()) finish(c);
+    return null;
+  }
+  const goods = c.goods!;
   for (const top of onPads(st)) {
     for (const A of [top, ...top.getAllContents()]) {
-      if (A.destroyed || !A.isType(c.goods) || WANTS.some(([t]) => t !== c.goods && t.startsWith(`${c.goods}/`) && A.isType(t)) || c.done >= c.need) continue;
+      if (A.destroyed || !A.isType(goods) || WANTS.some(([t]) => t !== goods && t.startsWith(`${goods}/`) && A.isType(t)) || c.done >= c.need) continue;
       if (A instanceof Stack) {
         const n = Math.min(A.amount, c.need - c.done);
         if (!A.use(n)) continue;
@@ -247,7 +279,7 @@ export function startContracts() {
 /** What a contracts board shows a ship's crew, or anybody at Candlewick */
 export function contractData(f: FactionId | null, st: ShipState | null) {
   const show = (c: Contract) => ({
-    id: c.id, kind: c.kind, title: c.title, from: c.from, desc: c.desc, credits: c.credits, influence: c.influence, done: Math.floor(c.done), need: c.need, goods: !!c.goods,
+    id: c.id, kind: c.kind, title: c.title, from: c.from, desc: c.desc, credits: c.credits, influence: c.influence, done: Math.floor(c.done), need: c.need, goods: !!c.goods || !!c.letter,
     left: c.until ? Math.max(0, Math.round((c.until - world.time) / 10)) : 0,
   });
   return {

@@ -157,7 +157,7 @@ export class ScienceDopplerArray extends ResearchDopplerArray {
   override type = "/obj/machinery/doppler_array/research/science";
   override initialize() {
     super.initialize();
-    this.linkedTechweb = SSresearch.scienceTech;
+    this.linkedTechweb = SSresearch.webFor(this);
   }
 }
 

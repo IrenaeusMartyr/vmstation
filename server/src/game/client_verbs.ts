@@ -1,6 +1,7 @@
 // client/verbs/ooc.dm, admin/verbs/pray.dm and the chat toggles of preferences_toggles.dm: the message of the day and
 // the admin notice, ignoring players on OOC, tracked playtime, OOC colours, the server policy, praying, and switching
 // OOC, deadchat, prayers and radio chatter on and off
+import { hasTrade } from "./mind";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -158,7 +159,7 @@ export function pray(M: Mob, text: string): void {
   let fontColor = "purple";
   let prayerType = "PRAYER";
   let deity: string | null = null;
-  const chaplain = M instanceof Human && M.job === "Chaplain";
+  const chaplain = hasTrade(M, "Chaplain");
   if (chaplain) {
     cross = "kingyellow";
     fontColor = "blue";

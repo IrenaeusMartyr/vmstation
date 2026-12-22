@@ -111,9 +111,12 @@ export function fitShip(S: OvermapShip, spec: ShipSpec): ShipState {
       if (A.isType(SHIP_CONSOLE)) (A as Obj).reqOneAccess ??= [access(spec.faction, "crew")];
     }
   }
+  stateHooks.fitted(st);
   return st;
 }
 
+/** What else is seen to when a ship is fitted out (webs.ts) */
+export const stateHooks = { fitted: (_st: ShipState): void => {} };
 /** Her machines of a kind, broken ones too */
 export function machinesOf<M extends Machinery>(st: ShipState, kind: new (...args: never[]) => M): M[] {
   const out: M[] = [];

@@ -4,6 +4,7 @@ import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import type { AI } from "../mobs/silicon";
+import { siliconReach } from "./reach";
 import { USE_STATIC_NONE, USE_STATIC_OPAQUE, type CameraChunk } from "./cameranet";
 
 /** world.view, either side of the middle */
@@ -40,6 +41,7 @@ export class AIEye extends Mob {
     if (!ai.loc?.isTurf()) return;
     const turf = T?.getTurf() ?? null;
     if (!forceUpdate && turf === this.getTurf()) return;
+    if (turf && !siliconReach.mayLook(ai, turf)) return;
     this.glideMs = 0;
     super.forceMove(turf);
     this.afterMoved();
@@ -57,6 +59,8 @@ export class AIEye extends Mob {
   }
 
   override forceMove(dest: Atom | null): boolean {
+    const T = dest?.getTurf();
+    if (this.ai && T && !siliconReach.mayLook(this.ai, T)) return false;
     const r = super.forceMove(dest);
     this.afterMoved();
     return r;

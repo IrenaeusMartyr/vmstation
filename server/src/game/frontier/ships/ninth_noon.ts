@@ -834,6 +834,10 @@ function ninthNoon(): MapJson {
   // The Small Noon's keep, the star-reader's bench, and the ship's voice
   D.put(21, 30, o(FR.COOLANT_TANK, { name: "the Cold Sister", desc: "The coolant tank. The forge says the Small Noon would burn the ship down for the asking, and that this is who tells it no." })).put(20, 30, at(FR.COOLANT_DRUM, -4, 0), at(FR.COOLANT_DRUM, 6, -4)).put(25, 30, FR.ROD_RACK);
   D.put(10, 8, o(FR.ASSAY_BENCH, { name: "star-reader's bench", desc: "Lenses in bronze, and a dish for whatever is to be asked. It answers questions, if they are the right ones." })).put(18, 4, FR.SIGNAL_RACK);
+  // The original's own science and medicine, for whoever knows how: research, and people grown again
+  D.put(22, 28, "/obj/machinery/rnd/production/circuit_imprinter").put(24, 28, "/obj/machinery/rnd/production/protolathe").put(25, 28, o("/obj/machinery/computer/rdconsole/core", { name: "artificer's console", dir: NORTH })).put(25, 27, "/obj/machinery/rnd/destructive_analyzer").put(17, 30, o("/obj/machinery/rnd/server", { name: "memory chest", desc: "It hums, and is warm on top. A hatchling has scratched a face on it." }));
+  D.put(26, 9, o(FR.CREW_START, { post: "mind" })).put(27, 30, "/obj/machinery/recharge_station", o(FR.CREW_START, { post: "unit" }));
+  D.put(6, 28, o("/obj/machinery/clonepod", { name: "second egg", desc: "Nobody aboard likes the name, and nobody has thought of a better one." })).put(7, 28, o("/obj/machinery/computer/cloning", { name: "second hatching console", dir: NORTH })).put(8, 28, "/obj/machinery/dna_scannernew").put(8, 27, o("/obj/machinery/computer/scan_consolenew", { name: "bloodline console", dir: WEST }));
   return D.toMap();
 }
 SHIP_TEMPLATES[ID] = ninthNoon;

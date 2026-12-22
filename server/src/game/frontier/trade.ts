@@ -100,7 +100,7 @@ export const ownType = (t: string, f: FactionId = "nanotrasen") => (t === "<flag
 /** Only what this build of the game has */
 const stocked = (f: FactionId) => WARES.filter((x) => (!x.only || x.only === f) && x.contains.some(([t, n]) => n && (typeExists(ownType(t)))));
 /** How much more a carrier wants for bringing it out of harbour, and how long it takes, in deciseconds */
-const CARRIAGE = 1.25;
+export const CARRIAGE = 1.25;
 const HARBOUR_WAIT = 80;
 const CARRIER_WAIT = 700;
 
@@ -152,7 +152,7 @@ export function freePad(st: ShipState): Turf | null {
 
 defineType("/obj/effect/temp_visual/supply_drop", "/obj/effect/temp_visual", { icon: SHIP_PARTS, iconState: "supply_drop", duration: 20, randomdir: false, layer: 5 });
 /** Something comes down on her pad: a crate of things, or the things themselves */
-export function deliver(st: ShipState, name: string, contains: [string, number][], loose: boolean, wait: number, done?: (made: Atom[]) => void, failed?: () => void, where: () => Turf | null = () => freePad(st)) {
+export function deliver(st: ShipState, name: string, contains: [string, number][] | ((T: Turf) => Atom[]), loose: boolean, wait: number, done?: (made: Atom[]) => void, failed?: () => void, where: () => Turf | null = () => freePad(st)) {
   for (const P of padsOf(st)) P.flash(wait + 20);
   machinesOf(st, CargoPad)[0]?.addTimer(() => {
     const T = where();
@@ -162,6 +162,11 @@ export function deliver(st: ShipState, name: string, contains: [string, number][
     }
     world.spawn("/obj/effect/temp_visual/supply_drop", T);
     T.playSound("sound/vm/space/supply_drop.ogg", 55, true);
+    if (typeof contains === "function") {
+      const made = contains(T);
+      note(st, `${name} is on the pad.`);
+      return done?.(made);
+    }
     const made: Atom[] = [];
     const box = loose ? null : world.spawn("/obj/structure/closet/crate", T, { name: `crate (${name})` });
     for (const [type, n] of contains) {
@@ -181,6 +186,8 @@ export function deliver(st: ShipState, name: string, contains: [string, number][
   }, wait);
 }
 
+/** How long an order is on the way */
+export const waitFor = (st: ShipState, beacon: boolean) => (inHarbour(st) && !beacon ? HARBOUR_WAIT : CARRIER_WAIT);
 export const priceOf = (st: ShipState, W: Ware) => Math.ceil(W.cost * (inHarbour(st) ? 1 : CARRIAGE) * tradeHooks.dear());
 /** Orders something onto her pad. A sentence when it can't be done */
 export function order(st: ShipState, id: string, user: Mob, to = ""): string | null {
@@ -191,7 +198,7 @@ export function order(st: ShipState, id: string, user: Mob, to = ""): string | n
   if (to && !beacon()) return "That beacon isn't lit.";
   const cost = priceOf(st, W);
   if (!spend(st.faction, cost)) return `That costs ${cost} credits, and the purse holds ${standings[st.faction].credits}.`;
-  const wait = inHarbour(st) && !to ? HARBOUR_WAIT : CARRIER_WAIT;
+  const wait = waitFor(st, !!to);
   note(st, `${W.name} ordered, ${cost} credits. ${Math.round(wait / 10)} seconds.`);
   log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} ordered ${W.name} (${cost}) for ${st.spec.name}`);
   deliver(st, W.name, W.contains, !!W.loose, wait, markBought, () => addCredits(st.faction, cost), to ? beacon : undefined);

@@ -11,7 +11,7 @@ import { Monkey } from "../mobs/monkey";
 import { healBodypartDamage } from "../mobs/bodyparts";
 import { EYE_DAMAGE } from "../medical/internal_organs/eyes";
 import { BODYTEMP_NORMAL, TEMPERATURE_DAMAGE_COEFFICIENT } from "../atmos/breathing";
-import { mindOf } from "../mind";
+import { hasTrade, mindOf } from "../mind";
 import { prob, pick } from "../util";
 
 /** MIMEDRINK_SILENCE_DURATION: ends up being 60 seconds given 1 tick every 2 seconds */
@@ -89,7 +89,7 @@ class BananaReagent extends ConsumableReagent {
   override type = "/datum/reagent/consumable/banana";
 
   override onMobLife(M: Carbon): void {
-    if ((M instanceof Human && M.job === "Clown") || M instanceof Monkey) {
+    if (hasTrade(M, "Clown") || M instanceof Monkey) {
       healBodypartDamage(M, 1, 1, 0);
     }
     super.onMobLife(M);
@@ -102,7 +102,7 @@ class NothingReagent extends ConsumableReagent {
   override type = "/datum/reagent/consumable/nothing";
 
   override onMobLife(M: Carbon): void {
-    if (M instanceof Human && M.job === "Mime") {
+    if (hasTrade(M, "Mime")) {
       M.silent = Math.max(M.silent, MIMEDRINK_SILENCE_DURATION);
       healBodypartDamage(M, 1, 1, 0);
     }
@@ -476,7 +476,7 @@ class DoctorDelightReagent extends ConsumableReagent {
     M.adjustToxLoss(-0.5, false);
     M.adjustOxyLoss(-0.5, false);
     if (M instanceof Human && M.nutrition && M.nutrition - 2 > 0) {
-      if (!(M.mind && mindOf(M).assignedRole === "Medical Doctor")) { // Drains the nutrition of the holder. Not medical doctors though, since it's the Doctor's Delight!
+      if (!(M.mind && hasTrade(M, "Medical Doctor"))) { // Drains the nutrition of the holder. Not medical doctors though, since it's the Doctor's Delight!
         M.adjustNutrition(-2);
       }
     }

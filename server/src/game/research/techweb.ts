@@ -8,6 +8,7 @@
 import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars, typeExists, pathOf } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
+import type { Atom } from "../../engine/atom";
 import { warn } from "../../log";
 import { SSeconomy } from "../economy";
 import { adjustDepartment, Department } from "../economy";
@@ -199,6 +200,8 @@ export interface TechwebViewer {
 /** A server, as SSresearch sees it */
 export interface ResearchMiner {
   working: boolean;
+  /** The web it works for */
+  storedResearch?: Techweb;
   /** mine(): the server's income, a number */
   mine(): number;
 }
@@ -577,6 +580,8 @@ class ResearchSubsystem extends Subsystem {
   techwebs = new Set<Techweb>();
   scienceTech!: ScienceTechweb;
   adminTech!: AdminTechweb;
+  /** The web a machine works from: the station's, unless somebody else's crew has one of their own (frontier/webs.ts) */
+  webFor: (A: Atom | null) => ScienceTechweb = () => this.scienceTech;
   /** These two are what you get if a node/design is deleted and somehow still stored in a console. */
   errorNode!: TechwebNode;
   errorDesign!: Design;
@@ -616,24 +621,25 @@ class ResearchSubsystem extends Subsystem {
 
   override fire() {
     if (!this.roundRunning) return;
-    let bitcoins: PointList = {};
+    const paid = new Set<Techweb>();
     if (this.multiserverCalculation) {
       // mine() gives a number, and for(var/i in result) over a number loops over nothing: no income this way
       this.calculateServerCoefficient();
       for (const miner of this.servers) miner.mine(); // SLAVE AWAY, SLAVE.
     } else {
       for (const miner of this.servers) {
-        if (miner.working) {
-          bitcoins = { ...this.singleServerIncome };
-          break; // Just need one to work.
-        }
+        // Just need one to work, for each web there is
+        if (miner.working) paid.add(miner.storedResearch ?? this.scienceTech);
       }
     }
     if (this.lastIncome !== null) {
       const incomeTimeDifference = world.time - this.lastIncome;
-      this.scienceTech.lastBitcoins = bitcoins; // Doesn't take tick drift into account
-      for (const i in bitcoins) bitcoins[i] *= incomeTimeDifference / 10;
-      this.scienceTech.addPointList(bitcoins);
+      for (const web of new Set<Techweb>([this.scienceTech, ...paid])) {
+        const bitcoins: PointList = paid.has(web) ? { ...this.singleServerIncome } : {};
+        web.lastBitcoins = { ...bitcoins }; // Doesn't take tick drift into account
+        for (const i in bitcoins) bitcoins[i] *= incomeTimeDifference / 10;
+        web.addPointList(bitcoins);
+      }
     }
     this.lastIncome = world.time;
   }

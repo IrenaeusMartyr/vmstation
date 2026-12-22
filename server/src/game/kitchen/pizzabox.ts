@@ -3,6 +3,7 @@
 // tag written with a pen. A pizza bomb put in an open box is armed from the other hand with a timer; the next time the
 // box opens it starts beeping down, one tick of SSobj per count, and goes off. Its wires: the disarm wire toggles or
 // defuses it, and the three duds blow it up. The anomalous box makes whoever opens it their favourite pizza
+import { hasTrade } from "../mind";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -388,7 +389,7 @@ export class InfinitePizzaBox extends PizzaBox {
         const pineapplePizzaLiker = { ...PIZZA_TYPES };
         delete pineapplePizzaLiker[`${PIZZA}/pineapple`];
         pizzaPreferences.set(userkey, pickWeight(pineapplePizzaLiker)!);
-      } else if (noms.mind?.assignedRole === "Botanist") pizzaPreferences.set(userkey, `${PIZZA}/dank`);
+      } else if (hasTrade(noms, "Botanist")) pizzaPreferences.set(userkey, `${PIZZA}/dank`);
     }
     this.pizza = world.spawn<Item>(pizzaPreferences.get(userkey)!, this);
     // it's our favorite!

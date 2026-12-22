@@ -67,6 +67,11 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** The old station is back, as a place in the Reach: a whole station map with everything in it, a landing pad, seven markers and nine discoveries. Its departments open to whoever's flag flies in them
 - **rscadd** Every job of the station game can be signed for on the muster board. You start at your post on the old station and belong to no crew
 - **rscadd** The station game's modes, antagonists and random events happen on the old station, to the people who signed on with it
+- **rscadd** Requisitions consoles sell every crate the station's cargo bay could order, and nearly every machine there is, crated to set up where you like
+- **rscadd** The station's bounties are on the contracts board, for anybody with a galley, a garden or a workbench
+- **rscadd** Every crew has its own research, with consoles, lathes and a server aboard the big ships, and a cloning bay
+- **rscadd** Say on the muster board what you were before you signed on. Twenty of the station's jobs can be brought aboard with any post, with their kit, their quirks and chits for their machines
+- **Minds aboard.** Each crew can have an AI and two cyborgs, signed for on the muster board like any other post. They have laws of their crew's own, work their own ships and nobody else's, and see ashore wherever a unit goes. Ships have cameras in every room.
 
 ## 20 December 2026
 

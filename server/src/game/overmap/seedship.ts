@@ -74,7 +74,7 @@ const POSTS: { id: string; title: string; access: number[] }[] = [
   { id: "settler", title: "Settler", access: [A.crew] },
 ];
 /** The frontier's posts (frontier/factions.ts), which the ship has in place of her own in a frontier round */
-const FRONTIER_POSTS: typeof POSTS = POST_KINDS.map((P) => ({ id: P.id, title: FACTIONS.settlers.titles[P.id], access: postAccess("settlers", P.id) }));
+const FRONTIER_POSTS: typeof POSTS = POST_KINDS.filter((P) => P.id !== "mind" && P.id !== "unit").map((P) => ({ id: P.id, title: FACTIONS.settlers.titles[P.id], access: postAccess("settlers", P.id) }));
 const shipPosts = () => (isFrontier() ? FRONTIER_POSTS : POSTS);
 const postOf = (id: string) => POSTS.find((P) => P.id === id)!;
 

@@ -45,6 +45,18 @@ function stationCard(M: MusterPacket, S: NonNullable<MusterPacket["station"]>, s
   );
 }
 
+/** What they were before they signed on: it goes aboard with them, whichever ship and whatever post */
+function tradePicker(M: MusterPacket, send: Send, brief: HTMLElement) {
+  const tell = (id: string) => {
+    const C = M.callings.find((c) => c.id === id);
+    brief.replaceChildren(...(C ? [h("b", { style: "color:var(--fr-lamp)" }, `${C.id}, before this. `), C.what] : ["Nobody in particular. Any post can be taken with a trade behind it: a cook at the guns, a chaplain at the helm. Your sea bag comes with you."]));
+  };
+  const box = h("select", { onchange: () => (tell(box.value), send("muster_calling", { job: box.value })), onfocus: () => tell(box.value) },
+    h("option", { value: "" }, "no trade"), ...M.callings.map((c) => h("option", { value: c.id }, c.id.toLowerCase()))) as HTMLSelectElement;
+  box.value = M.calling ?? "";
+  return h("label", { class: "trade" }, "Before this you were ", box);
+}
+
 export function musterBoard(d: LobbyPacket, M: MusterPacket, send: Send): HTMLElement {
   const playing = d.phase === "playing";
   const brief = h("div", { class: "brief" }, playing ? "The ships are out. Pick a post and you will be aboard in a moment." : "Pick a ship and a post. You can change your mind until she sails.");
@@ -58,6 +70,7 @@ export function musterBoard(d: LobbyPacket, M: MusterPacket, send: Send): HTMLEl
     ships,
     h("footer", null,
       brief,
+      tradePicker(M, send, brief),
       titled && h("b", { style: `color:${mine?.color ?? "#6fb6ff"}` }, `Signed on as ${titled}`),
       h("button", { onclick: () => send("manual") }, "How to play"),
       h("button", { onclick: () => send("setup") }, "Set up character"),

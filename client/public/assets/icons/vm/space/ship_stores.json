@@ -57,6 +57,16 @@
    "offset": 10,
    "dirs": 1,
    "frames": 1
+  },
+  "machine_crate": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "chit": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
   }
  }
 }

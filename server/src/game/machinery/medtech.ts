@@ -68,7 +68,7 @@ export class OperatingComputer extends Computer implements UIHost {
   }
   /** sync_surgeries(): every surgery design the station has researched */
   syncSurgeries() {
-    for (const p of researchedSurgeries()) this.advancedSurgeries.add(p);
+    for (const p of researchedSurgeries(this)) this.advancedSurgeries.add(p);
   }
   override attackHand(user: Mob) {
     if (this.stat) return false;

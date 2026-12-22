@@ -131,11 +131,23 @@ const PAGES: [string, Page][] = [
     [
       ["Selling", "Put it on the cargo pad and sell it at the requisitions console: ore, sheets, hides, meat, crops, spice, most things with a use."],
       ["Buying", "Fuel, shells, flags, shelters, guns, medicine. It comes down on the same pad: at once in harbour, in about a minute and for a quarter more anywhere else."],
+      ["The catalogue", "Every crate the old station's cargo bay could send for, and every machine there is, in its own crate. Pull that where it should stand and open it with an empty hand."],
       ["Hands for hire", "Short of crew? The Hands page of the requisitions console signs people on from Candlewick: shell-runners, fitters, barber-surgeons and guards, four at most. Click one with an empty hand and they will come with you, stay put, or go back to work. Pay them, and bring them home."],
       ["Refits", "Candlewick's yard will change your ship while she lies in harbour: more power, stronger shields, quicker guns. A flagship has room for three, a cutter for two, and the best want a logbook with something in it. See the requisitions console."],
       ["Contracts", "Up to three at a time from the contracts board: things to fetch, parcels, surveys, raiders to break, markers to mind. Influence as well as money."],
       ["Harbour news", "Every so often Candlewick rings its bell: a world that pays triple, a fallen star to bring in, a mint ship to escort, a price that has doubled. The status tab says what is on and for how long."],
       ["Salvage", "The Drift is full of dead ships. So is anywhere there has just been a fight: bring the ship alongside the wreck and take what is left at the sensors station."],
+    ],
+  ]],
+  ["Trades", () => [
+    "Whatever you signed on as, you were something before. The muster board asks what.",
+    [
+      ["The mind and the units", "Two posts aren't people. The mind is the ship's AI: it sees by the cameras aboard, and opens doors and works machines on any of your ships, but it can't leave them. The units are cyborgs. Take one ashore and the mind can see what is round it."],
+      ["The sea bag", "You come aboard with that job's clothes and tools in a bag, and whatever it knows or has wrong with it. A clown is still a clown at the helm."],
+      ["Chits", "Good for one machine each. Use one in your hand aboard ship and it comes down on the cargo pad in a crate."],
+      ["Research", "Each crew has its own. Spend points at a research console, and build what it finds at the lathe beside it. A server running aboard earns points, and so does everything the assay bench learns."],
+      ["Cloning", "The big ships have a scanner and a pod. Put somebody in the scanner before they go ashore, or after they come back worse."],
+      ["Letters", "Central Command still writes to the old station for things: a cake, ten carrots, somebody's appendix. They are on the contracts board, and they pay."],
     ],
   ]],
   ["The old station", () => [

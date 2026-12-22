@@ -23,7 +23,7 @@ import { OpenTurf, Space } from "../turfs/turfs";
 import { TurfWet } from "../turfs/wet_floor";
 import type { DeepFryHolder } from "../kitchen/machines";
 import { DrugReagent } from "./drug_reagents";
-import { mindOf } from "../mind";
+import { hasTrade, mindOf } from "../mind";
 import { Cleanable } from "../effects/effects";
 import { prob, rand, pick } from "../util";
 
@@ -451,7 +451,7 @@ class GarlicReagent extends ConsumableReagent {
       }
     } else if (M instanceof Human) {
       const H = M;
-      if (H.job === "Cook") {
+      if (hasTrade(H, "Cook")) {
         if (prob(20)) { // stays in the system much longer than sprinkles/banana juice, so heals slower to partially compensate
           healBodypartDamage(H, 1, 1, 0);
         }

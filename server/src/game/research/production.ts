@@ -91,7 +91,7 @@ export class Production extends RndMachine implements UIHost {
     if (!this.consolelessInterface) this.uiKind = "";
     this.reagents = new Reagents(0, this, ReagentFlag.OpenContainer);
     this.storedResearch = new Techweb();
-    this.hostResearch = SSresearch.scienceTech;
+    this.hostResearch = SSresearch.webFor(this);
     this.updateResearch();
     this.remoteMats = new RemoteMaterials(this, "lathe", world.mapload);
     this.refreshParts();

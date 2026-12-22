@@ -11,7 +11,7 @@ export type FactionId = "nanotrasen" | "lizard" | "syndicate" | "settlers";
 export const FACTION_IDS: readonly FactionId[] = ["nanotrasen", "lizard", "syndicate", "settlers"];
 
 /** What a post is for, whatever a faction calls it: its place on the muster board, its kit and its doors */
-export type PostId = "captain" | "mate" | "helm" | "gunner" | "chief" | "engineer" | "surgeon" | "surveyor" | "marine" | "quartermaster" | "hand";
+export type PostId = "captain" | "mate" | "helm" | "gunner" | "chief" | "engineer" | "surgeon" | "surveyor" | "marine" | "quartermaster" | "hand" | "mind" | "unit";
 export interface PostKind {
   id: PostId;
   /** What the board calls this kind of work */
@@ -35,6 +35,8 @@ export const POST_KINDS: readonly PostKind[] = [
   { id: "marine", duty: "Landing party", slots: 3, officer: false, brief: "First off the ramp and last back up it. Take the markers, hold them, and stop anyone who comes to pull the flag down." },
   { id: "quartermaster", duty: "Supply", slots: 1, officer: false, brief: "Sell what the crew brings back on the cargo pad, spend the faction's credits at the requisitions console, and take work from the contracts board." },
   { id: "hand", duty: "Crew", slots: -1, officer: false, brief: "Dig, carry, cook, load, plant flags, and go where you are needed. Ask an officer, or pick a job nobody is doing." },
+  { id: "mind", duty: "The ship herself", slots: 1, officer: false, brief: "You are what the ship thinks with: a core on the bridge, a camera in every compartment, and a hand on every door and console aboard. You see where your ships are, and where a unit of yours is walking. You have laws, and the crew are in them." },
+  { id: "unit", duty: "The ship herself", slots: 2, officer: false, brief: "You are a cyborg. Pick what you are for when you wake: engineering, medical, mining, service or the rest. You need no air and no lander's seat, and what you see ashore the ship sees too. Charge up aboard." },
 ];
 export const postKind = (id: PostId): PostKind => POST_KINDS.find((P) => P.id === id)!;
 
@@ -111,7 +113,7 @@ export const FACTIONS: Record<FactionId, Faction> = {
     channel: "Survey",
     titles: {
       captain: "Survey Captain", mate: "Executive Officer", helm: "Flight Officer", gunner: "Fire Control Officer", chief: "Chief Systems Engineer", engineer: "Systems Engineer",
-      surgeon: "Medical Officer", surveyor: "Field Scientist", marine: "Asset Protection Officer", quartermaster: "Logistics Officer", hand: "Survey Associate",
+      surgeon: "Medical Officer", surveyor: "Field Scientist", marine: "Asset Protection Officer", quartermaster: "Logistics Officer", hand: "Survey Associate", mind: "Perihelion's Mind", unit: "Service Unit",
     },
     species: null, answersTo: "the company's survey office, eleven days away by courier",
   },
@@ -122,7 +124,7 @@ export const FACTIONS: Record<FactionId, Faction> = {
     channel: "Empire",
     titles: {
       captain: "Noon-Captain", mate: "First Claw", helm: "Wind-Reader", gunner: "Thunder-Keeper", chief: "Forge-Elder", engineer: "Forge-Hand",
-      surgeon: "Bone-Mender", surveyor: "Star-Reader", marine: "Talon", quartermaster: "Hoard-Keeper", hand: "Ship's Hatchling",
+      surgeon: "Bone-Mender", surveyor: "Star-Reader", marine: "Talon", quartermaster: "Hoard-Keeper", hand: "Ship's Hatchling", mind: "Hearth-Spirit", unit: "Bronze Servant",
     },
     species: "/datum/species/lizard", answersTo: "the Emperor, and the ancestors in the ship's hearth",
   },
@@ -133,7 +135,7 @@ export const FACTIONS: Record<FactionId, Faction> = {
     channel: "Ledger",
     titles: {
       captain: "Managing Director", mate: "Deputy Director", helm: "Route Manager", gunner: "Chief Negotiator", chief: "Plant Manager", engineer: "Plant Technician",
-      surgeon: "Company Physician", surveyor: "Market Analyst", marine: "Repossession Agent", quartermaster: "Accounts Officer", hand: "Unpaid Intern",
+      surgeon: "Company Physician", surveyor: "Market Analyst", marine: "Repossession Agent", quartermaster: "Accounts Officer", hand: "Unpaid Intern", mind: "Company Secretary", unit: "Leased Unit",
     },
     species: null, answersTo: "a board whose members you have never met",
   },
@@ -144,7 +146,7 @@ export const FACTIONS: Record<FactionId, Faction> = {
     channel: "Colonies",
     titles: {
       captain: "Colony Captain", mate: "Executive Captain", helm: "Ship's Pilot", gunner: "Ship's Marshal", chief: "Colony Chief Engineer", engineer: "Ship's Engineer",
-      surgeon: "Ship's Doctor", surveyor: "Ship's Naturalist", marine: "Colony Deputy", quartermaster: "Ship's Storekeeper", hand: "Settler",
+      surgeon: "Ship's Doctor", surveyor: "Ship's Naturalist", marine: "Colony Deputy", quartermaster: "Ship's Storekeeper", hand: "Settler", mind: "Voice of the Dandelion", unit: "Mule",
     },
     species: null, answersTo: "the charter, and the nineteen others who signed it",
   },

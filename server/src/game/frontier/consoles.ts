@@ -44,6 +44,7 @@ import { dismissById, hire, hiresData } from "./hires";
 import { refit, refitData, unfit } from "./refits";
 import { CoolantTank, boost, plantData, scram, setThrottle } from "./plant";
 import { faultLines } from "./faults";
+import { browse, catalogueData, orderPack } from "./catalogue";
 import { collect, order, padsOf, sell, tradeData } from "./trade";
 
 // ---- the chart ----
@@ -520,8 +521,8 @@ export class RequisitionsConsole extends ShipConsole {
     tellFaction(st.faction, `Our strongbox aboard <b>${e(st.spec.name)}</b> has been emptied: ${got} credits gone.`);
     note(st, `Strongbox emptied: ${got} credits.`, true);
   }
-  protected data(st: ShipState) {
-    return { ...tradeData(st), refits: refitData(st), hands: hiresData(st) };
+  protected data(st: ShipState, user: Mob) {
+    return { ...tradeData(st), refits: refitData(st), hands: hiresData(st), catalogue: catalogueData(st, user) };
   }
   protected act(st: ShipState, user: Mob, action: string, p: Record<string, unknown>) {
     switch (action) {
@@ -533,6 +534,10 @@ export class RequisitionsConsole extends ShipConsole {
         return hire(st, String(p.id), user);
       case "dismiss":
         return dismissById(st, String(p.id));
+      case "browse":
+        return browse(user, String(p.group ?? ""), String(p.find ?? ""));
+      case "pack":
+        return orderPack(st, String(p.id), user, typeof p.to === "string" ? p.to : "");
       case "order":
         return order(st, String(p.id), user, typeof p.to === "string" ? p.to : "");
       case "collect":

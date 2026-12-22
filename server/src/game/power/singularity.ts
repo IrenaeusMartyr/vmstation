@@ -1637,7 +1637,7 @@ export class TeslaCoil extends PowerMachine {
     teslaZap(this, 5, powerProduced, teslaFlags, shockedTargets);
     adjustDepartment(Department.Engineering, Math.min(powerProduced, this.payoutCap));
     // linked_techweb: the science techweb
-    SSresearch.scienceTech.addPointType(TECHWEB_POINT_TYPE_DEFAULT, Math.min(powerProduced, this.payoutCap));
+    SSresearch.webFor(this).addPointType(TECHWEB_POINT_TYPE_DEFAULT, Math.min(powerProduced, this.payoutCap));
     this.addTimer(() => this.resetShocked(), 10);
     this.teslaBuckleCheck(power);
   }

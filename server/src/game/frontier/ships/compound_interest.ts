@@ -968,6 +968,10 @@ export function compoundInterest(): MapJson {
   // Plant upkeep, product analysis, and communications
   D.put(20, 29, FR.COOLANT_TANK).put(20, 30, at(FR.COOLANT_DRUM, -6, 4), at(FR.COOLANT_DRUM, 4, 0)).put(23, 29, FR.ROD_RACK);
   D.put(14, 12, o(FR.ASSAY_BENCH, { name: "product assay bench", desc: "What is it, what is it worth, and who else knows. It is good at the first." })).put(5, 27, FR.SIGNAL_RACK);
+  // The original's own science and medicine, for whoever knows how: research, and people grown again
+  D.put(12, 18, "/obj/machinery/rnd/production/circuit_imprinter").put(13, 18, "/obj/machinery/rnd/destructive_analyzer").put(12, 19, o("/obj/machinery/computer/rdconsole/core", { name: "product development console", dir: SOUTH })).put(13, 19, "/obj/machinery/rnd/production/protolathe").put(4, 25, o("/obj/machinery/rnd/server", { name: "intellectual property" }));
+  D.put(25, 5, o(FR.CREW_START, { post: "mind" })).put(24, 29, "/obj/machinery/recharge_station", o(FR.CREW_START, { post: "unit" }));
+  D.put(28, 12, "/obj/machinery/dna_scannernew").put(28, 13, o("/obj/machinery/computer/cloning", { name: "staff retention console", dir: SOUTH })).put(27, 13, o("/obj/machinery/clonepod", { name: "staff retention pod", desc: "Resignations are accepted in writing, by the next of you." }));
   return D.toMap();
 }
 SHIP_TEMPLATES[COMPOUND] = compoundInterest;

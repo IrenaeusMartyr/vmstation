@@ -16,7 +16,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { GeigerSound } from "../looping_sound";
 import { HudType } from "../huds";
 import type { IntegratedDopplerArray } from "../machinery/doppler_array";
-import { mindOf } from "../mind";
+import { hasTrade, mindOf } from "../mind";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : ((v as { $type?: string } | null)?.$type ?? null));
@@ -332,7 +332,7 @@ export class ClownHardsuit extends Hardsuit {
   override type = "/obj/item/clothing/suit/space/hardsuit/clown";
   override mobCanEquip(M: Mob, slot: string): boolean {
     if (!super.mobCanEquip(M, slot) || !(M instanceof Human)) return false;
-    return mindOf(M)?.assignedRole === "Clown";
+    return hasTrade(M, "Clown");
   }
 }
 

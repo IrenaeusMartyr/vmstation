@@ -115,7 +115,7 @@ export class NaniteProgramHub extends NaniteConsole {
     return false;
   }
   uiData() {
-    const researched = SSresearch.scienceTech.researchedDesigns;
+    const researched = SSresearch.webFor(this).researchedDesigns;
     const main = this.currentCategory === "Main";
     return {
       disk: diskData(this.disk),
@@ -132,7 +132,7 @@ export class NaniteProgramHub extends NaniteConsole {
         return true;
       case "download": {
         const design = naniteDesigns.get(String(params.program_id));
-        if (!this.disk || !design || !SSresearch.scienceTech.researchedDesigns.has(design.id)) return false;
+        if (!this.disk || !design || !SSresearch.webFor(this).researchedDesigns.has(design.id)) return false;
         this.disk.setProgram(makeProgram(design.programType));
         this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
         return true;

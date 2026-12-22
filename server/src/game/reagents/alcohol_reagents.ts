@@ -27,7 +27,7 @@ import { BODYTEMP_NORMAL, BODYTEMP_HEAT_DAMAGE_LIMIT, TEMPERATURE_DAMAGE_COEFFIC
 import { T0C } from "../atmos/gas";
 import { DWARFISM } from "../genetics/mutation";
 import { doTeleport, TELEPORT_CHANNEL_WORMHOLE } from "../effects/teleport";
-import { mindOf } from "../mind";
+import { hasTrade, mindOf } from "../mind";
 import { Changeling } from "../antag/changeling";
 import { Revolutionary } from "../antag/revolution";
 import { Wizard } from "../antag/wizard";
@@ -567,7 +567,7 @@ class BananahonkReagent extends EthanolReagent {
   override type = "/datum/reagent/consumable/ethanol/bananahonk";
 
   override onMobLife(M: Carbon): void {
-    if ((M instanceof Human && M.job === "Clown") || M instanceof Monkey) {
+    if (hasTrade(M, "Clown") || M instanceof Monkey) {
       healBodypartDamage(M, 1, 1);
     }
     super.onMobLife(M);
@@ -580,7 +580,7 @@ class SilencerReagent extends EthanolReagent {
   override type = "/datum/reagent/consumable/ethanol/silencer";
 
   override onMobLife(M: Carbon): void {
-    if (M instanceof Human && M.job === "Mime") {
+    if (hasTrade(M, "Mime")) {
       M.silent = Math.max(M.silent, MIMEDRINK_SILENCE_DURATION);
       healBodypartDamage(M, 1, 1);
     }
@@ -1037,7 +1037,7 @@ class BlankPaperReagent extends EthanolReagent {
   override type = "/datum/reagent/consumable/ethanol/blank_paper";
 
   override onMobLife(M: Carbon): void {
-    if (M instanceof Human && M.job === "Mime") {
+    if (hasTrade(M, "Mime")) {
       M.silent = Math.max(M.silent, MIMEDRINK_SILENCE_DURATION);
       healBodypartDamage(M, 1, 1);
     }

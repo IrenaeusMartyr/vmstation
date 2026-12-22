@@ -44,6 +44,8 @@ export function isStationLevel(z: number): boolean {
   return levelHas(z, LevelTrait.Station);
 }
 
+/** The port's level: Candlewick */
+export const isPortLevel = (z: number): boolean => world.level(z)?.trait === LevelTrait.Port;
 /** is_mining_level() */
 export function isMiningLevel(z: number): boolean {
   return levelHas(z, LevelTrait.Mining);

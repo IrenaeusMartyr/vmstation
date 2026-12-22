@@ -45,7 +45,7 @@ import { getDNA } from "../genetics/dna";
 import { SSshuttle } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
 import { pick, pickNTake, prob, pThem, pTheir, rand } from "../util";
-import { mindOf, type Mind } from "../mind";
+import { hasTrade, mindOf, type Mind } from "../mind";
 import { sleep } from "../../engine/datum";
 
 const SLAUGHTER_PHASE = "/obj/effect/dummy/phased_mob/slaughter";
@@ -1485,7 +1485,7 @@ export class CodexGigas extends Book {
     let speed = 300;
     let correctness = 85;
     if (user instanceof Human) {
-      if (user.job === "Curator") {
+      if (hasTrade(user, "Curator")) {
         speed = 100;
         correctness = 100;
       }

@@ -703,7 +703,7 @@ registerStep("/datum/surgery_step/dissection", {
   success: (s, user, target, _zone, _tool, surgery) => {
     const points = dissectionValue(target, surgery);
     user.visibleMessage(`${e(user.name)} dissects ${e(target.name)}, discovering ${points} point${points === 1 ? "" : "s"} of data!`, `<span class='notice'>You dissect ${e(target.name)}, and add your ${points} point${points === 1 ? "" : "s"} worth of discoveries to the research database!</span>`);
-    SSresearch.scienceTech.addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: points });
+    SSresearch.webFor(target).addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: points });
     target.applyDamage(80, "brute", "chest");
     // TRAIT_DISSECTED from the procedure's name: examining the body says so, and it's worth less to the next one
     target.traits.add(Trait.Dissected, surgery.name);
@@ -712,7 +712,7 @@ registerStep("/datum/surgery_step/dissection", {
   },
   failure: (_s, user, target, _zone, _tool, surgery) => {
     user.visibleMessage(`${e(user.name)} dissects ${e(target.name)}!`, `<span class='notice'>You dissect ${e(target.name)}, but do not find anything particularly interesting.</span>`);
-    SSresearch.scienceTech.addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: Math.floor(dissectionValue(target, surgery) * 0.01) });
+    SSresearch.webFor(target).addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: Math.floor(dissectionValue(target, surgery) * 0.01) });
     target.applyDamage(80, "brute", "chest");
     return true;
   },
@@ -1593,9 +1593,9 @@ export function techSurgeries(): string[] {
   return surgeriesList().filter((s) => s.requiresTech).map((s) => s.path);
 }
 /** The procedures researched designs unlock (operating computer sync_surgeries) */
-export function researchedSurgeries(): string[] {
+export function researchedSurgeries(at: Atom | null = null): string[] {
   const out: string[] = [];
-  for (const id of SSresearch.scienceTech.researchedDesigns) {
+  for (const id of SSresearch.webFor(at).researchedDesigns) {
     const p = designSurgery(id);
     if (p) out.push(p);
   }

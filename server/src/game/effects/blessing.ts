@@ -3,6 +3,7 @@
 //
 // Holy water splashed on a floor blesses it, once per tile: cult teleports into it are refused (effects/teleport.ts),
 // and chaplains, wraiths, revenants, the Eminence and wizards see a faint glow on it.
+import { hasTrade } from "../mind";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
@@ -15,7 +16,7 @@ const ABOVE_OPEN_TURF_LAYER = 2.04;
 
 /** /datum/atom_hud/alternate_appearance/basic/blessedAware: mobShouldSee() */
 function blessedAware(M: Mob): boolean {
-  if (M.mind?.assignedRole === "Chaplain") return true;
+  if (hasTrade(M, "Chaplain")) return true;
   if (M.isType("/mob/living/simple_animal/hostile/construct/wraith")) return true;
   return M.isType("/mob/living/simple_animal/revenant") || M.isType("/mob/camera/eminence") || isWizard(M);
 }

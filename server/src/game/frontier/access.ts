@@ -25,5 +25,7 @@ const OPENS: Record<PostId, Door[]> = {
   marine: ["crew", "security"],
   quartermaster: ["crew", "stores", "command"],
   hand: ["crew"],
+  mind: [...DOORS],
+  unit: [...DOORS],
 };
 export const postAccess = (faction: FactionId, post: PostId) => OPENS[post].map((d) => access(faction, d));

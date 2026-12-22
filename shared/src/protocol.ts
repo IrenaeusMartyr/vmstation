@@ -446,6 +446,9 @@ export interface MusterPacket {
   target: number;
   secondsLeft: number | null;
   factions: MusterFaction[];
+  /** The trade the player means to bring aboard a ship, and those there are */
+  calling: string | null;
+  callings: { id: string; what: string }[];
   /** The old station, when it is there to work on: its jobs, by department */
   station: { name: string; plan: string; crew: number; departments: { name: string; posts: MusterPost[] }[] } | null;
 }

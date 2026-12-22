@@ -456,6 +456,16 @@ export class Camera extends Machinery {
     if (A) world.events.emit("siliconAlarmCancelled", "Camera", A, this);
   }
 
+  /** beforeShuttleMove() and afterShuttleMove(): it stops seeing where it was and starts where it is */
+  override beforeShuttleMove() {
+    super.beforeShuttleMove();
+    cameranet.removeCamera(this);
+  }
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    cameranet.addCamera(this);
+  }
+
   /** can_use() */
   canUse() {
     if (!this.status) return false;

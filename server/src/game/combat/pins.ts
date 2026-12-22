@@ -2,6 +2,7 @@
 // with its type's pin inside it (combat/weapons.ts), and the pin decides whether the trigger works for whoever
 // is pulling it. Some pins can be swapped out by any other pin; the clown pin forces its way in regardless.
 // A failed check shows the pin's message, and the self-destructing pins blow the gun up.
+import { hasTrade } from "../mind";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -112,7 +113,7 @@ export class UltraClownPin extends ClownPin {
   override pinAuth(user: Mob) {
     this.getTurf()?.playSound("sound/items/bikehorn.ogg", 50, true);
     const clumsy = user instanceof Living && user.hasTrait(Trait.Clumsy);
-    return clumsy || (user instanceof Human && user.job === "Clown");
+    return clumsy || hasTrade(user, "Clown");
   }
   override gunInsert(user: Mob | null, G: Gun) {
     super.gunInsert(user, G);

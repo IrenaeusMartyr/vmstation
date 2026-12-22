@@ -489,9 +489,9 @@ function perihelion(): MapJson {
     b: "/obj/structure/closet/crate/bin", s: start("surgeon"),
   },
     "tu  fo",
-    "     ",
+    "  s  ",
     "cOa   ",
-    " s b  ",
+    "  b   ",
   );
   R.room("the ward", 9, 16, {
     b: ["/obj/structure/bed", "/obj/item/bedsheet/medical"], r: ["/obj/structure/bed/roller"],
@@ -726,6 +726,10 @@ function perihelion(): MapJson {
   // What keeps her reactor, and what her scientists bring their samples to
   D.put(19, 34, o(FR.COOLANT_TANK, { name: "coolant tank" })).put(18, 33, at(FR.COOLANT_DRUM, -6, 0), at(FR.COOLANT_DRUM, 6, -4)).put(25, 34, FR.ROD_RACK);
   D.put(20, 1, FR.ASSAY_BENCH).put(15, 1, o(FR.ASSAY_BENCH, { name: "second assay bench", desc: "The good one is by the telescope. This is the one the kettle was found on." })).put(17, 11, FR.SIGNAL_RACK);
+  // The original's own science and medicine, for whoever knows how: research, and people grown again
+  D.put(18, 29, "/obj/machinery/rnd/production/circuit_imprinter").put(19, 29, "/obj/machinery/rnd/production/protolathe").put(20, 29, comp("rdconsole/core", "development console", SOUTH)).put(23, 29, "/obj/machinery/rnd/destructive_analyzer").put(24, 29, o("/obj/machinery/rnd/server", { name: "development server" }));
+  D.put(26, 11, start("mind")).put(21, 29, "/obj/machinery/recharge_station", start("unit"));
+  D.put(4, 19, comp("scan_consolenew", "sequence console", NORTH)).put(5, 19, "/obj/machinery/dna_scannernew").put(6, 19, comp("cloning", "continuity console", NORTH)).put(7, 19, o("/obj/machinery/clonepod", { name: "continuity pod", desc: "Company property, and so is whoever comes out of it, for the first ten minutes." }));
   return D.toMap();
 }
 SHIP_TEMPLATES.perihelion = perihelion;

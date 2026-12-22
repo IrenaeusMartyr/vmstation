@@ -39,6 +39,7 @@ import { isFrontier } from "./mode";
 import { ASSAY_BENCH, SAMPLE, SAMPLE_CASE, SHIP_STORES } from "./parts";
 import { frontierHooks, secondsLeft } from "./round";
 import { ShipMachine, stateAboard, states } from "./systems";
+import { resetWebs, webHooks } from "./webs";
 
 // ---- samples ----
 export type SampleKind = "life" | "mineral" | "relic" | "air";
@@ -332,6 +333,7 @@ function tickRivalScience(seconds: number) {
 
 export function clearScience() {
   clearKnown();
+  resetWebs();
   filed.clear();
   assayedFirst.clear();
   signatures.clear();
@@ -438,6 +440,7 @@ export class AssayBench extends ShipMachine implements UIHost {
     const got = Math.floor(science[theirs].data / 2);
     science[theirs].data -= got;
     science[f].data += got;
+    webHooks.learnt(f, got);
     user.toChat(`<span class='notice'>You come away with ${got} data.</span>`);
   }
 
@@ -498,6 +501,7 @@ export class AssayBench extends ShipMachine implements UIHost {
       const flair = x.kind === "relic" && knows(f, "nine") ? 2 : x.kind === "life" && knows(f, "almanac") ? 1.5 : 1;
       const got = Math.max(1, Math.round(x.worth * grade * (first ? 1.25 : 1) * flair));
       S.data += got;
+      webHooks.learnt(f, got);
       S.done[x.kind]++;
       const n = (S.worlds.get(x.from) ?? 0) + 1;
       S.worlds.set(x.from, n);

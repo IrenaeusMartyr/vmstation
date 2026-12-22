@@ -52,7 +52,7 @@ export class RndServer extends RndMachine implements ResearchMiner {
     // gives us a random four-digit hex number as part of the name. Y'know, for fluff.
     this.name += ` ${rand(1, 65535).toString(16).toUpperCase()}`;
     SSresearch.servers.add(this);
-    this.storedResearch = SSresearch.scienceTech;
+    this.storedResearch = SSresearch.webFor(this);
     this.currentTemp = this.getEnvTemp();
   }
   override destroy() {
@@ -141,7 +141,7 @@ export class RndServerControl extends Computer implements UIHost {
     }
     dat += "</table></br>";
     dat += "<b>Research Log</b></br>";
-    const logs = SSresearch.scienceTech.researchLogs;
+    const logs = SSresearch.webFor(this).researchLogs;
     if (logs.length) {
       dat += "<table BORDER=\"1\">";
       dat += "<tr><td><b>Entry</b></td><td><b>Research Name</b></td><td><b>Cost</b></td><td><b>Researcher Name</b></td><td><b>Console Location</b></td></tr>";

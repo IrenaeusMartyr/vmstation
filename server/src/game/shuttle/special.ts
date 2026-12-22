@@ -1,6 +1,7 @@
 // Special objects for shuttle templates (modules/shuttle/special.dm): the Wabbajack shuttle's statue and its altars,
 // the bar shuttle's indestructible staff and its bar that boots off anyone who climbs it, and the luxury shuttle's
 // ticket booth that only lets paying passengers through.
+import { hasTrade } from "../mind";
 import { turnDir } from "@vmstation/shared";
 import { AlienMaid } from "../mobs/animals/aliens";
 import { world } from "../../engine/world";
@@ -186,7 +187,7 @@ export class BarTable extends WoodTable {
   }
 
   isBarstaff(user: Living) {
-    if (user instanceof Human && user.mind?.assignedRole === "Bartender") return true;
+    if (hasTrade(user, "Bartender")) return true;
     const ID = (user as Living & { getIdCard?(): { access?: number[] } | null }).getIdCard?.();
     return !!ID?.access?.includes(ACCESS.cent_bar);
   }

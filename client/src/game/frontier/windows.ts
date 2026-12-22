@@ -385,6 +385,7 @@ interface TradeData {
   stores: { id: string; name: string; count: number }[];
   lots: { name: string; count: number; worth: number }[];
   beacons: { id: string; name: string }[];
+  catalogue: { groups: string[]; group: string; find: string; more: number; packs: { id: string; name: string; desc: string; has: string; cost: number; secret: boolean }[] };
   refits: { yard: boolean; room: number; known: number; list: { id: string; name: string; desc: string; does: string; cost: number; finds: number; own: string | null; fitted: boolean; back: number }[] };
   hands: {
     limit: number;
@@ -409,6 +410,16 @@ function refits(c: WinCtx, d: TradeData) {
     h("div", { class: "fr-wares" }, ...R.list.map(card)),
   ];
 }
+/** The old station's supply catalogue, a department at a time or by what is looked for */
+function catalogue(c: WinCtx, d: TradeData, to: string) {
+  const K = d.catalogue;
+  return [
+    h("nav", { class: "fr-depts" }, ...K.groups.map((g) => btn(g, () => { const box = c.body.querySelector<HTMLInputElement>(".fr-find"); if (box) box.value = ""; c.act("browse", { group: g }); }, !K.find && g === K.group ? "on" : ""))),
+    K.packs.length ? h("div", { class: "fr-wares" }, ...K.packs.map((p) => h("div", { class: "fr-ware" }, h("b", null, p.name, p.secret && h("span", { class: "own" }, "under the counter")), p.desc && h("p", null, p.desc), h("p", { class: "has" }, p.has),
+      h("footer", null, h("span", { class: "gold" }, credits(p.cost)), btn("Order", () => c.act("pack", { id: p.id, to }), "", p.cost > d.credits || !d.pads))))) : h("p", { class: "dim" }, "Nothing like that in it."),
+    K.more > 0 && h("p", { class: "dim" }, `And ${K.more} more. Look for something narrower.`),
+  ];
+}
 /** The crew hall: who is on our books, and who is ashore and looking */
 function hands(c: WinCtx, d: TradeData) {
   const H = d.hands;
@@ -431,18 +442,25 @@ registerWindow("ship_requisitions", (c) => {
   if (!d.ship) return void dead(c);
   shipBar(c, d.ship);
   const groups = [...new Set(d.wares.map((w) => w.group))];
-  const tabs = ["Sell", ...groups, "Hands", "Refits"];
+  const tabs = ["Sell", ...groups, "Catalogue", "Hands", "Refits"];
   const tab = (c.state.tab ??= groups[0]) as string;
   section(c, "tabs", "fr-tabs", [tab, d.credits], () => [
     ...tabs.map((t) => btn(t, () => { c.state.tab = t; redraw(c); }, t === tab ? "on" : "")),
     h("span", { class: "gold", style: "margin-left:auto;font-size:16px" }, credits(d.credits)),
   ]);
-  section(c, "page", "fr-page", [tab, d.lots, d.beacons, c.state.to, d.stores, d.credits, d.harbour, d.pads, tab === "Refits" && d.refits, tab === "Hands" && d.hands], () => {
+  section(c, "find", "", [tab === "Catalogue"], () => {
+    if (tab !== "Catalogue") return [];
+    let wait = 0;
+    const box = h("input", { type: "search", class: "fr-find", placeholder: "Look for something in it", value: d.catalogue.find, oninput: () => { clearTimeout(wait); wait = window.setTimeout(() => c.act("browse", { group: (c.data as TradeData).catalogue.group, find: box.value }), 250); } }) as HTMLInputElement;
+    return [box];
+  });
+  section(c, "page", "fr-page", [tab, tab === "Catalogue" && d.catalogue, d.lots, d.beacons, c.state.to, d.stores, d.credits, d.harbour, d.pads, tab === "Refits" && d.refits, tab === "Hands" && d.hands], () => {
     if (tab === "Refits") return refits(c, d);
     if (tab === "Hands") return hands(c, d);
     const note = !d.pads ? h("p", { class: "bad" }, "No working cargo pad aboard. Nothing can come or go.") : h("p", { class: "dim" }, d.harbour ? "Lying at Candlewick: harbour prices, and orders are on the pad in seconds." : "Out of harbour: a carrier brings it, in about a minute, for a quarter more.");
     const to = d.beacons.some((b) => b.id === c.state.to) ? (c.state.to as string) : "";
     const where = d.beacons.length > 0 && h("div", { class: "fr-row" }, h("span", { class: "dim" }, "Deliver to"), ...[{ id: "", name: "The cargo pad" }, ...d.beacons].map((b) => btn(b.name, () => { c.state.to = b.id; redraw(c); }, b.id === to ? "on" : "")));
+    if (tab === "Catalogue") return [note, where, ...catalogue(c, d, to)];
     if (tab !== "Sell") return [note, where, h("div", { class: "fr-wares" }, ...d.wares.filter((w) => w.group === tab).map((w) => h("div", { class: "fr-ware" }, h("b", null, w.name), h("p", null, w.desc), h("footer", null, h("span", { class: "gold" }, credits(w.cost)), btn("Order", () => c.act("order", { id: w.id, to }), "", w.cost > d.credits || !d.pads)))))];
     const total = d.lots.reduce((n, l) => n + l.worth, 0);
     return [

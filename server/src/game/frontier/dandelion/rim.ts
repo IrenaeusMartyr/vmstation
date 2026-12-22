@@ -21,6 +21,7 @@ export function rim(D: Keel) {
   D.door(55, 10, "bridge", BLUE, ...airlock("command/glass", "Bridge", A.command)).door(56, 10, "bridge", BLUE, ...airlock("command/glass", "Bridge", A.command));
   D.cover(52, 4, 59, 7, DARK).fill(54, 8, 57, 9, CARPET);
   D.furnish("the bridge", 44, 1, with_({
+    A: start("mind"),
     H: o(HELM, { dir: SOUTH }), S: o(FR.SENSORS, { dir: SOUTH }), T: o(FR.TACTICAL, { dir: SOUTH }), N: o(FR.ENGINEERING, { dir: SOUTH }), C: o(FR.CONTRACTS, { dir: SOUTH }),
     c: comp("crew", "who is where"), a: comp("station_alert", "ship's alarms"), o: comp("communications", "communications console"), m: comp("monitor", "power monitor"),
     W: FR.WAR_TABLE, K: [seat(NORTH, "captain's chair"), start("captain")], M: [seat(NORTH, "mate's chair"), start("mate")],
@@ -42,7 +43,7 @@ export function rim(D: Keel) {
     "..<..Sa1oTmH2CNc3...>...",
     ".....^...G.P.^^.........",
     "p......................p",
-    "L........K.W.M.........j",
+    "L...A....K.W.M.........j",
     "L...........t...........",
     "zr.<4...D.........5>.if.",
     "..p.E..##########..X.p..",
@@ -479,11 +480,11 @@ export function rim(D: Keel) {
     "E........p.#####",
   ]);
   D.furnish("the sick bay", 4, 28, with_({
-    b: ["/obj/structure/bed", "/obj/item/bedsheet/medical"], S: o("/obj/machinery/sleeper", { dir: SOUTH }), Z: "/obj/machinery/stasis", i: "/obj/machinery/iv_drip", m: "/obj/machinery/vending/medical", x: "/obj/machinery/chem_dispenser", X: "/obj/machinery/chem_master", c: comp("med_data", "medical records", SOUTH), l: named("/obj/structure/curtain", "ward curtain"),
+    b: ["/obj/structure/bed", "/obj/item/bedsheet/medical"], G: comp("scan_consolenew", "gene bench", SOUTH), D: "/obj/machinery/dna_scannernew", C: comp("cloning", "the sowing desk", SOUTH), O: o("/obj/machinery/clonepod", { name: "nursery pod", desc: "One of the travelling pods, taught to run backwards. The Dandelion doesn't like to lose people." }), S: o("/obj/machinery/sleeper", { dir: SOUTH }), Z: "/obj/machinery/stasis", i: "/obj/machinery/iv_drip", m: "/obj/machinery/vending/medical", x: "/obj/machinery/chem_dispenser", X: "/obj/machinery/chem_master", c: comp("med_data", "medical records", SOUTH), l: named("/obj/structure/curtain", "ward curtain"),
     n: [glass, at("/obj/item/healthanalyzer", -4, 4), at(tea, 6, 4), NOTE("ward book", "<b>Bed 1.</b> Fell off the barn. Says there was a view.", "<b>Bed 2.</b> Bees.", "<b>Bed 3.</b> Also bees. Was helping bed 2.", "<b>Bed 4.</b> Perfectly well. Likes the soup. <i>Discharge gently.</i>")], t: [glass, at("/obj/item/storage/firstaid/fire", -6, 6), at("/obj/item/storage/firstaid/brute", 2, 2), at("/obj/item/storage/firstaid/o2", 8, -4)], d: [glass, "/obj/item/defibrillator/loaded", at("/obj/item/stack/medical/gauze", 8, 6)],
     k: locker("doctors' locker", A.medical, "med", "/obj/item/clothing/suit/toggle/labcoat", "/obj/item/storage/firstaid/advanced", "/obj/item/storage/box/bodybags", "/obj/item/storage/box/syringes", "/obj/item/storage/box/beakers", "/obj/item/reagent_containers/hypospray"), s: start("surgeon"), y: stool(NORTH), r: "/obj/structure/bed/roller", q: "/obj/structure/reagent_dispensers/water_cooler",
   }), [
-    "#####mxXtd....kk",
+    "#####mxXtdGDCOkk",
     "####...........#",
     "####..........##",
     "###S........c.##",

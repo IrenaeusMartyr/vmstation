@@ -22,7 +22,7 @@ import { makeBloodProof } from "../forensics";
 import { Soulstone } from "../antag/constructs";
 import { CultBastard } from "../antag/cult_items";
 import { isCultist, removeCultist } from "../antag/cult";
-import { mindOf } from "../mind";
+import { hasTrade, mindOf } from "../mind";
 import { Job, registerJob } from "../jobs";
 import { DEFAULT_DEITY, DEFAULT_RELIGION } from "../mobs/naming";
 import type { Player } from "../../net/player";
@@ -85,7 +85,7 @@ export class Bible extends HollowBook {
     if (!(H instanceof Human) || !canRead(H, this)) {
       return;
     }
-    if (!religion.bibleIconState && H.job === "Chaplain") {
+    if (!religion.bibleIconState && hasTrade(H, "Chaplain")) {
       const rows = BIBLE_NAMES.map((nicename, i) => `<tr><td><span data-icon='icons/obj/storage' data-state='${BIBLE_STATES[i]}'></span></td><td><a href='#' data-act='seticon' data-p='${JSON.stringify({ src: this.id, i })}'>${e(nicename)}</a></td></tr>`).join("");
       const dat = `<center><h2>Pick a bible style</h2></center><table>${rows}</table>`;
       H.client?.openWindow({ id: "editicon", kind: "browse", title: "Pick Bible Style", width: 250, height: 650, data: { html: dat } });
@@ -380,7 +380,7 @@ function bookNameFor(newReligion: string, H: Human, B: Bible): string {
 }
 
 /** /datum/job/chaplain: the chaplain is holy, and founds the station's religion or joins it */
-class ChaplainJob extends Job {
+export class ChaplainJob extends Job {
   override afterSpawn(H: Mob, M: Player | null, latejoin: boolean): void {
     super.afterSpawn(H, M, latejoin);
     if (!(H instanceof Human)) return;

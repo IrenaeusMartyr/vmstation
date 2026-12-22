@@ -163,7 +163,7 @@ export class Experimentor extends RndMachine implements UIHost {
         const output = ["<b><font color='purple'>Research Boost Data:</font></b>"];
         const res = ["<b><font color='blue'>Already researched:</font></b>"];
         const boosted = ["<b><font color='red'>Already boosted:</font></b>"];
-        const sci = SSresearch.scienceTech;
+        const sci = SSresearch.webFor(this);
         for (const nodeId of listin.keys()) {
           const N = SSresearch.techwebNodeById(nodeId);
           // listin[N] indexes by the node, not its id: nothing

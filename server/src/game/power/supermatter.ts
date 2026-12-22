@@ -1028,7 +1028,7 @@ export class RadCollector extends PowerMachine {
       const produced = this.output();
       this.addAvail(produced);
       this.storedEnergy -= produced;
-    } else if (isStationLevel(this.z)) {
+    } else if (isStationLevel(this.z) || SSresearch.webFor(this) !== SSresearch.scienceTech) {
       if (!air.get("tritium") || !air.get("o2")) {
         this.playSound("sound/machines/ding.ogg", 50, true);
         this.eject();
@@ -1040,7 +1040,7 @@ export class RadCollector extends PowerMachine {
       air.set("co2", air.get("co2") + drained * 2);
       const mined = this.output();
       getDepAccount("ENG")?.adjustMoney(mined * RAD_COLLECTOR_MINING_CONVERSION_RATE);
-      SSresearch.scienceTech.addPointType(TECHWEB_POINT_TYPE_DEFAULT, mined * RAD_COLLECTOR_MINING_CONVERSION_RATE);
+      SSresearch.webFor(this).addPointType(TECHWEB_POINT_TYPE_DEFAULT, mined * RAD_COLLECTOR_MINING_CONVERSION_RATE);
       this.storedEnergy -= mined;
     }
     return undefined;

@@ -112,7 +112,7 @@ export class RndConsole extends Computer implements UIHost {
 
   override initialize() {
     super.initialize();
-    this.storedResearch = SSresearch.scienceTech;
+    this.storedResearch = SSresearch.webFor(this);
     this.storedResearch.consolesAccessing.add(this);
     this.matchingDesignIds = [];
     this.syncRDevices();
@@ -951,7 +951,7 @@ export class RndConsole extends Computer implements UIHost {
     if (ls.research_node) {
       // honestly should call them out for href exploiting :^)
       if (!this.researchControl) return false;
-      if (!SSresearch.scienceTech.availableNodes.has(String(ls.research_node))) return false; // Nope!
+      if (!SSresearch.webFor(this).availableNodes.has(String(ls.research_node))) return false; // Nope!
       this.researchNode(String(ls.research_node), usr);
     }
     if ("clear_tech" in ls) {

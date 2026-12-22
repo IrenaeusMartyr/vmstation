@@ -1,5 +1,6 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
+import { hasTrade } from "../mind";
 import { settings } from "../../config";
 import { BulletAct, REFLECT_NORMAL, EmpProtect } from "../../engine/atom";
 import { BLOOD_VOLUME_NORMAL, BLOOD_VOLUME_SAFE, BLOOD_VOLUME_OKAY, BLOOD_VOLUME_BAD, BLOOD_VOLUME_SURVIVE, type BloodData } from "../reagents/blood_types";
@@ -2971,8 +2972,8 @@ export class Human extends Carbon {
     let gain = 20;
     const mind = this.mind;
     if (mind) {
-      if (mind.assignedRole === "Station Engineer" || mind.assignedRole === "Chief Engineer") gain = 100;
-      if (mind.assignedRole === "Clown") gain = rand(-1000, 1000);
+      if (hasTrade(this, "Station Engineer") || mind.assignedRole === "Chief Engineer") gain = 100;
+      if (hasTrade(this, "Clown")) gain = rand(-1000, 1000);
     }
     // Called afterwards because getting the mind after getting gibbed is sketchy
     super.singularityAct();

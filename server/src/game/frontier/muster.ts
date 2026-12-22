@@ -11,6 +11,7 @@ import { hasStation } from "./mode";
 import { OLD_STATION_NAME } from "./oldstation";
 import { FACTIONS, FACTION_IDS, POST_KINDS, SHIP_SPECS, cutterSpec, factionOfMind, standings, type FactionId, type PostId } from "./factions";
 import { Post, jobOf, validPost } from "./crew";
+import { callingFor, callingList, chooseCalling } from "./callings";
 import { openManual } from "./manual";
 import { roundInfo } from "./round";
 import { SSticker } from "../ticker";
@@ -88,6 +89,8 @@ export function musterPacket(p: Player): MusterPacket {
     mine: playing ? null : mine,
     ...roundInfo(),
     station: stationBoard(p),
+    calling: callingFor(p),
+    callings: callingList(),
     factions: FACTION_IDS.map((id) => {
       const F = FACTIONS[id];
       const crew = crewOf(id);
@@ -161,6 +164,10 @@ export function musterAction(p: Player, action: string, payload: Record<string, 
       SSticker.broadcastLobby();
       return true;
     }
+    case "muster_calling":
+      chooseCalling(p, payload.job);
+      SSticker.broadcastLobby();
+      return true;
     case "manual":
       openManual(p);
       return true;

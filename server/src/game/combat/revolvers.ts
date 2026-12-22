@@ -1,6 +1,7 @@
 // Revolvers (guns/ballistic/revolver.dm): a cylinder that keeps its empty chambers and turns once a shot, spun with
 // alt-click. The detective's .38 blows up on .357 it wasn't reinforced for. The Russian revolver is for drinking
 // games: it only fires at whoever's holding it, and the cylinder has to be spun before every pull
+import { hasTrade } from "../mind";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Intent, Mob } from "../../engine/mob";
@@ -224,7 +225,7 @@ export class SoulRevolver extends RussianRevolver {
 export class ReverseRevolver extends Revolver {
   override type = "/obj/item/gun/ballistic/revolver/reverse";
   override canTriggerGun(user: Mob) {
-    if ((user instanceof Living && user.traits.has(Trait.Clumsy)) || user.mind?.assignedRole === "Clown") return super.canTriggerGun(user);
+    if ((user instanceof Living && user.traits.has(Trait.Clumsy)) || hasTrade(user, "Clown")) return super.canTriggerGun(user);
     if (this.processFire(user, user, false, null, "head")) {
       user.visibleMessage(`<span class='warning'>${e(user.name)} somehow manages to shoot ${pThem(user)}self in the face!</span>`, "<span class='userdanger'>You somehow shoot yourself in the face! How the hell?!</span>");
       user.emote("scream");
