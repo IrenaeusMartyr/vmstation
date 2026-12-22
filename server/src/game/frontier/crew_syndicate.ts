@@ -4,7 +4,7 @@
 // clothes are drawn by tools/scripts/art/make_frontier_syndicate_icons.py.
 import { defineType } from "../../engine/typetree";
 import { crewOutfit } from "./outfits";
-import { FIELD_SCANNER, SAMPLE_CASE } from "./parts";
+import { BILLY_CAN, FIELD_SCANNER, PHYSIC_CASE, SAMPLE_CASE, SURVEY_SLATE } from "./parts";
 
 const SHEET = "icons/vm/space/fr_syndicate_clothes";
 const SHEET_WORN = "icons/vm/space/fr_syndicate_clothes_worn";
@@ -111,7 +111,7 @@ crewOutfit("syndicate", "surgeon", {
   belt: "/obj/item/storage/belt/medical",
   lHand: "/obj/item/storage/firstaid/regular",
   lPocket: "/obj/item/healthanalyzer",
-  backpackContents: pack("/obj/item/reagent_containers/hypospray/medipen", ["/obj/item/stack/medical/gauze", 2]),
+  backpackContents: pack(PHYSIC_CASE, "/obj/item/reagent_containers/hypospray/medipen", ["/obj/item/stack/medical/gauze", 2]),
 });
 crewOutfit("syndicate", "surveyor", {
   uniform: WORN.analyst,
@@ -121,7 +121,7 @@ crewOutfit("syndicate", "surveyor", {
   rHand: SAMPLE_CASE,
   lPocket: "/obj/item/pen",
   rPocket: "/obj/item/gps/mining",
-  backpackContents: pack("/obj/item/analyzer", "/obj/item/camera", "/obj/item/folder/syndicate/mining", "/obj/item/flashlight/seclite", "/obj/item/clothing/mask/gas/syndicate"),
+  backpackContents: pack(SURVEY_SLATE, "/obj/item/analyzer", "/obj/item/camera", "/obj/item/folder/syndicate/mining", "/obj/item/flashlight/seclite", "/obj/item/clothing/mask/gas/syndicate"),
 });
 crewOutfit("syndicate", "marine", {
   uniform: WORN.agent,
@@ -149,5 +149,5 @@ crewOutfit("syndicate", "hand", {
   shoes: "/obj/item/clothing/shoes/sneakers/black",
   rHand: "/obj/item/reagent_containers/food/drinks/coffee",
   lPocket: "/obj/item/pen",
-  backpackContents: pack("/obj/item/crowbar/red", "/obj/item/flashlight/seclite", "/obj/item/folder/syndicate", "/obj/item/shovel/spade"),
+  backpackContents: pack(BILLY_CAN, "/obj/item/crowbar/red", "/obj/item/flashlight/seclite", "/obj/item/folder/syndicate", "/obj/item/shovel/spade"),
 });

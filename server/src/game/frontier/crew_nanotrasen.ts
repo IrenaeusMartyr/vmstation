@@ -3,7 +3,7 @@
 // blue, with the post's colour at the shoulder. Sprites: tools/scripts/art/make_frontier_nanotrasen_icons.py.
 import { defineType } from "../../engine/typetree";
 import { crewOutfit } from "./outfits";
-import { FIELD_SCANNER, SAMPLE_CASE } from "./parts";
+import { BILLY_CAN, FIELD_SCANNER, PHYSIC_CASE, SAMPLE_CASE, SURVEY_SLATE } from "./parts";
 
 const FOLDED = "icons/vm/space/fr_nanotrasen_clothes";
 const WORN = "icons/vm/space/fr_nanotrasen_worn";
@@ -101,7 +101,7 @@ crewOutfit("nanotrasen", "surgeon", {
   belt: "/obj/item/storage/belt/medical",
   back: "/obj/item/storage/backpack/satchel/med",
   lHand: "/obj/item/storage/firstaid/regular",
-  backpackContents: { "/obj/item/healthanalyzer": 1, [TORCH]: 1, [CROWBAR]: 1 },
+  backpackContents: { [PHYSIC_CASE]: 1, "/obj/item/healthanalyzer": 1, [TORCH]: 1, [CROWBAR]: 1 },
 });
 crewOutfit("nanotrasen", "surveyor", {
   uniform: `${NT_UNIFORM}/science`,
@@ -112,7 +112,7 @@ crewOutfit("nanotrasen", "surveyor", {
   rHand: FIELD_SCANNER,
   lHand: SAMPLE_CASE,
   lPocket: "/obj/item/gps",
-  backpackContents: { [FLAG]: 1, "/obj/item/pickaxe/mini": 1, "/obj/item/camera": 1, [TORCH]: 1, [CROWBAR]: 1 },
+  backpackContents: { [SURVEY_SLATE]: 1, [FLAG]: 1, "/obj/item/pickaxe/mini": 1, "/obj/item/camera": 1, [TORCH]: 1, [CROWBAR]: 1 },
 });
 crewOutfit("nanotrasen", "marine", {
   uniform: `${NT_UNIFORM}/protection`,
@@ -137,5 +137,5 @@ crewOutfit("nanotrasen", "quartermaster", {
 crewOutfit("nanotrasen", "hand", {
   belt: "/obj/item/storage/belt/mining",
   gloves: "/obj/item/clothing/gloves/fingerless",
-  backpackContents: { "/obj/item/pickaxe/mini": 1, "/obj/item/extinguisher/mini": 1, [CROWBAR]: 1, [TORCH]: 1 },
+  backpackContents: { [BILLY_CAN]: 1, "/obj/item/pickaxe/mini": 1, "/obj/item/extinguisher/mini": 1, [CROWBAR]: 1, [TORCH]: 1 },
 });

@@ -72,6 +72,12 @@ export const SAMPLE_CASE = "/obj/item/sample_case";
 defineType(SAMPLE, "/obj/item", { name: "sample", desc: "A stoppered jar with a label on it.", icon: SHIP_STORES, iconState: "sample_mineral", itemState: "beaker", wClass: 1, throwforce: 1, force: 1 });
 defineType(SAMPLE_CASE, "/obj/item", { name: "sample case", desc: "Foam, twelve stoppered jars, and a pencil on a string. Point it at whatever a world is made of; use it in your hand to take the air.", icon: SHIP_STORES, iconState: "sample_case", itemState: "firstaid", wClass: 3, force: 5, slotFlags: 512 });
 
+/** What a surgeon takes ashore (ailments.ts) */
+export const PHYSIC_CASE = "/obj/item/physic_case";
+/** And a hand (mess.ts), and a surveyor (trig.ts) */
+export const BILLY_CAN = "/obj/item/billy_can";
+export const SURVEY_SLATE = "/obj/item/survey_slate";
+
 /** The guns: each fires out of the ship the way it faces, from one tile inside her hull */
 export const GUN_KINDS = ["laser", "cannon", "missile"] as const;
 export type GunKind = (typeof GUN_KINDS)[number];

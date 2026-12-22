@@ -3,7 +3,7 @@
 // cloth in one strong colour to a post, gold at the hem, arms bare to the lamps, sandals that go round a claw. The
 // clothes are ours (tools/scripts/art/make_frontier_lizard_icons.py): each is cut from a garment of the original's.
 import { defineType } from "../../engine/typetree";
-import { FIELD_SCANNER, SAMPLE_CASE } from "./parts";
+import { BILLY_CAN, FIELD_SCANNER, PHYSIC_CASE, SAMPLE_CASE, SURVEY_SLATE } from "./parts";
 import { crewOutfit } from "./outfits";
 
 const FOLDED = "icons/vm/space/fr_lizard_wear";
@@ -96,7 +96,7 @@ crewOutfit("lizard", "surgeon", {
   neck: "/obj/item/clothing/neck/stethoscope",
   belt: "/obj/item/storage/belt/medical",
   lHand: "/obj/item/storage/firstaid/regular",
-  backpackContents: { "/obj/item/healthanalyzer": 1, "/obj/item/stack/medical/gauze": 1, "/obj/item/stack/sheet/bone": 1, "/obj/item/reagent_containers/hypospray/medipen": 2 },
+  backpackContents: { [PHYSIC_CASE]: 1, "/obj/item/healthanalyzer": 1, "/obj/item/stack/medical/gauze": 1, "/obj/item/stack/sheet/bone": 1, "/obj/item/reagent_containers/hypospray/medipen": 2 },
 });
 crewOutfit("lizard", "surveyor", {
   uniform: STAR,
@@ -105,7 +105,7 @@ crewOutfit("lizard", "surveyor", {
   belt: FIELD_SCANNER,
   lHand: SAMPLE_CASE,
   lPocket: "/obj/item/gps/science",
-  backpackContents: { "/obj/item/camera": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/storage/bag/ore": 1, "/obj/item/claim_flag/lizard": 1, "/obj/item/flashlight/lantern": 1 },
+  backpackContents: { [SURVEY_SLATE]: 1, "/obj/item/camera": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/storage/bag/ore": 1, "/obj/item/claim_flag/lizard": 1, "/obj/item/flashlight/lantern": 1 },
 });
 crewOutfit("lizard", "marine", {
   uniform: TALON,
@@ -128,5 +128,5 @@ crewOutfit("lizard", "hand", {
   gloves: "/obj/item/clothing/gloves/fingerless",
   belt: "/obj/item/pickaxe/mini",
   lPocket: "/obj/item/flashlight/lantern",
-  backpackContents: { "/obj/item/crowbar": 1, "/obj/item/kitchen/knife/combat/bone": 1, "/obj/item/storage/bag/ore": 1, "/obj/item/reagent_containers/food/snacks/kebab/monkey": 1 },
+  backpackContents: { [BILLY_CAN]: 1, "/obj/item/crowbar": 1, "/obj/item/kitchen/knife/combat/bone": 1, "/obj/item/storage/bag/ore": 1, "/obj/item/reagent_containers/food/snacks/kebab/monkey": 1 },
 });

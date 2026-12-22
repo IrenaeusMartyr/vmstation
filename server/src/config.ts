@@ -165,6 +165,8 @@ export interface AppSettings {
     frontierUpkeep: boolean;
     /** Not in the original: Snuffers make camp on frontier worlds, and markers there pay less until they are cleared out */
     frontierCamps: boolean;
+    /** Not in the original: being out of doors on a frontier world without the right thing on brings on its own sickness */
+    frontierAilments: boolean;
     /** Not in the original, for debugging: every off-station ghost role and ship comes, whatever the budget */
     allGhostRoles: boolean;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
@@ -427,6 +429,7 @@ export function loadSettings(): AppSettings {
       frontierRivals: bool("FRONTIER_RIVALS", true),
       frontierUpkeep: bool("FRONTIER_UPKEEP", true),
       frontierCamps: bool("FRONTIER_CAMPS", true),
+      frontierAilments: bool("FRONTIER_AILMENTS", true),
       allGhostRoles: bool("ALL_GHOST_ROLES", false),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
       roundstartTraits: bool("ROUNDSTART_TRAITS", true),

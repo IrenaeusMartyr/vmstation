@@ -39,6 +39,9 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** Every faction has a language of its own, and you can learn the others: listen to people, or buy a phrasebook. The same word is always the same sound, and a word you have heard twice you know
 - **rscadd** Something on each world is still talking, in a language nobody alive speaks. Stand near it and listen
 - **rscadd** Snuffers camp on the worlds. Their cold lamp makes every marker there pay less until somebody clears them out and lights it. There is a strongbox to force and a prisoner to let out, if you are quiet. Snuffers have sprites of their own
+- **rscadd** Every world has a mild sickness of its own. Surgeons carry a physic case: gather simples, mix them two at a time, and find out what cures what. It is different every round
+- **rscadd** Hands carry a billy-can. Cook what you find, and what goes in decides what a bowl does for you. It does more if you eat together
+- **rscadd** Surveyors carry a survey slate. Sight from a world's three pegs and it is mapped: your crew walks quicker there and its markers earn more
 - **rscadd** Things go wrong aboard: leaks, shorts, seized bearings, nests in the ducting. The engineering station says where and which tool, and they get worse if nobody comes
 - **rscadd** Works to build beside a marker you hold: a signal mast, an auger and a landing beacon. Whoever takes the flag can take them, or break them
 - **qol** A claim flag used in your hand says which way the nearest free marker is

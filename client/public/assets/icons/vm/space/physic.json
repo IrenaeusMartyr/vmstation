@@ -1,0 +1,92 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "case": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "case_open": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vial": {
+   "offset": 2,
+   "dirs": 1,
+   "frames": 1
+  },
+  "vial_sure": {
+   "offset": 3,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leaf": {
+   "offset": 4,
+   "dirs": 1,
+   "frames": 1
+  },
+  "flesh": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "earth": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "stone": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "water": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "shivers": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "toe": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "tongue": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "dreams": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "ear": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cough": {
+   "offset": 14,
+   "dirs": 1,
+   "frames": 1
+  },
+  "leans": {
+   "offset": 15,
+   "dirs": 1,
+   "frames": 1
+  },
+  "whisper": {
+   "offset": 16,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

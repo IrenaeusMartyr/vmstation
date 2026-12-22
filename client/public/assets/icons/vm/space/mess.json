@@ -1,0 +1,68 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "can": {
+   "offset": 0,
+   "dirs": 1,
+   "frames": 1
+  },
+  "can_on": {
+   "offset": 1,
+   "dirs": 1,
+   "frames": 4,
+   "delay": [
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "can_ready": {
+   "offset": 5,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bowl": {
+   "offset": 6,
+   "dirs": 1,
+   "frames": 1
+  },
+  "hearty": {
+   "offset": 7,
+   "dirs": 1,
+   "frames": 1
+  },
+  "brisk": {
+   "offset": 8,
+   "dirs": 1,
+   "frames": 1
+  },
+  "warming": {
+   "offset": 9,
+   "dirs": 1,
+   "frames": 1
+  },
+  "steady": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
+  "bright": {
+   "offset": 11,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peg": {
+   "offset": 12,
+   "dirs": 1,
+   "frames": 1
+  },
+  "peg_sighted": {
+   "offset": 13,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

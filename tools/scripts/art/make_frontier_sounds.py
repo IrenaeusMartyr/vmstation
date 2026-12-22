@@ -629,6 +629,37 @@ def dark_keg():
     return room(score(1.9, (0, thump(0.35, 170, 45, 14), 0.8), (0, metal(500, 0.2, 30, 5), 0.35), (0.04, lowpass(noise(1.5, 70, 1600), 1100) * swell(1.5, 0.03, 1.2), 0.7), (0.05, sine(glide(160, 48, 1.4), 1.4) * decay(1.4, 2.2), 0.45)), 1.0, 0.25)
 
 
+@sound(-20)
+def physic_mix():
+    # Two corks, a pour, and a glass rod going round
+    pops = [(t, thump(0.07, 620, 300, 45), 0.6) for t in (0.0, 0.22)]
+    pour = [(0.42 + i * 0.045, sine(glide(520 + 45 * i, 700 + 60 * i, 0.06), 0.06) * swell(0.06, 0.01, 0.04), 0.22) for i in range(12)]
+    rod = [(1.05 + i * 0.13, sine(2350 + 90 * (i % 2), 0.22) * decay(0.22, 16), 0.3) for i in range(5)]
+    return room(score(2.0, *pops, *pour, *rod), 0.4, 0.15)
+
+
+@sound(-19)
+def physic_right():
+    # A breath let go, and something settling back into its place
+    notes = [(0.25 + i * 0.16, bell(hz(n), 1.6, 1.8, ((1, 1), (2, 0.3), (3, 0.08))), 0.4) for i, n in enumerate((67, 71, 74, 79))]
+    return room(score(2.2, (0, lowpass(noise(0.7, 200, 2400), 1500) * swell(0.7, 0.12, 0.5), 0.4), *notes), 1.0, 0.3, tail=0.4)
+
+
+@sound(-24)
+def billy_can():
+    # Something coming to the boil in a tin, with a lid on it
+    d = 6.0
+    bubbles = [(base.rng.uniform(0.1, d - 0.4), sine(glide(f, f * 1.7, 0.07), 0.07) * swell(0.07, 0.01, 0.05), 0.3) for f in base.rng.uniform(180, 420, 60)]
+    lid = [(t, metal(1500, 0.09, 45, 5), 0.25) for t in np.arange(2.6, d - 0.3, 0.31) + base.rng.uniform(0, 0.1, len(np.arange(2.6, d - 0.3, 0.31)))]
+    return room(score(d, (0, lowpass(noise(d, 100, 1400), 900) * swell(d, 1.5, 1.5), 0.35), *bubbles, *lid), 0.5, 0.15)
+
+
+@sound(-19)
+def sight_taken():
+    # A wire drawn taut, plucked, and a tick of chalk
+    return room(score(1.6, (0, pluck(74, 1.2, 0.8, 4), 0.5), (0.12, pluck(81, 1.1, 0.8, 4), 0.4), (0.62, noise(0.09, 2500, 7000) * decay(0.09, 30), 0.35), (0.75, noise(0.14, 2200, 6500) * decay(0.14, 20), 0.35)), 0.7, 0.2)
+
+
 @sound(-15)
 def house_up():
     # Straps, boards going down one after another, a door that shuts

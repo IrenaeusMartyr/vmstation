@@ -244,3 +244,29 @@
 .sig-heard > div { padding: 5px 10px; margin-bottom: 5px; border-left: 3px solid var(--c); background: var(--fr-panel); }
 .sig-heard p { margin: 1px 0 0; }
 .sig-heard small { color: var(--fr-dim); }
+
+/* ---- the physic case (game/frontier/physic.ts) ---- */
+.phy-racks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+.phy-racks button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 6px; }
+.phy-racks button.on { border-color: var(--ship); background: color-mix(in srgb, var(--ship) 30%, var(--fr-panel)); }
+.phy-racks small { color: var(--fr-dim); font-size: 10px; line-height: 1.2; min-height: 24px; text-align: center; white-space: normal; }
+.phy-pips { display: flex; gap: 3px; }
+.phy-pips i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--fr-line); }
+.phy-pips i.on { background: var(--fr-good); border-color: var(--fr-good); }
+.phy-here { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.phy-here button { display: flex; align-items: center; gap: 8px; text-align: left; border-color: var(--fr-bad); }
+.phy-here b, .phy-here small { display: block; }
+.phy-tabs { display: flex; gap: 5px; margin-bottom: 8px; }
+.phy-tabs button { position: relative; padding: 3px; border-bottom: 3px solid transparent; }
+.phy-tabs button.on { border-bottom-color: var(--c); }
+.phy-tabs button.no { opacity: 0.5; }
+.phy-tabs button.on.no { opacity: 1; }
+.phy-tabs i { position: absolute; right: 1px; bottom: -2px; font-style: normal; font-weight: bold; color: var(--fr-good); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.phy-page { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 10px 12px; background: var(--fr-panel); border-left: 3px solid var(--c); }
+.phy-page p { margin: 6px 0 0; }
+.phy-grid { border-collapse: separate; border-spacing: 3px; }
+.phy-grid th { padding: 0; }
+.phy-grid td { width: 36px; height: 32px; padding: 0; }
+.phy-grid td button { width: 100%; height: 100%; padding: 0; font-weight: bold; }
+.phy-grid td button.on { outline: 2px solid var(--ship); }
+.phy-grid .t0 { color: var(--fr-bad); } .phy-grid .t1 { color: #e8c04a; } .phy-grid .t2 { color: var(--fr-good); border-color: var(--fr-good); }

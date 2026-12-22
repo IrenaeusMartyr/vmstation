@@ -18,7 +18,7 @@ import { FACTIONS, standings, type FactionId } from "./factions";
 import { deedHooks, addCredits, spend } from "./influence";
 import { stores } from "./markers";
 import { SENTRY_CASE } from "./sentry";
-import { CARGO_PAD, COOLANT_DRUM, FUEL_ROD, FIELD_SCANNER, SAMPLE_CASE, SHELL, SHIP_PARTS } from "./parts";
+import { CARGO_PAD, COOLANT_DRUM, FUEL_ROD, BILLY_CAN, FIELD_SCANNER, PHYSIC_CASE, SAMPLE_CASE, SURVEY_SLATE, SHELL, SHIP_PARTS } from "./parts";
 import { ShipMachine, inHarbour, machinesOf, note, tellShip, type ShipState } from "./systems";
 import { FLAG_ITEM } from "../overmap/claims";
 
@@ -66,6 +66,7 @@ export const WARES: Ware[] = [
   w("Claims", "auger", "Auger", 1000, "Stands by a marker of yours: twice the crates, twice the tolls.", [["/obj/item/frontier_work_case/auger", 1]]),
   w("Claims", "beacon", "Landing beacon", 700, "Stands by a marker of yours. Orders and pods can come down on it, and what is stacked on it can be sent up to your ship.", [["/obj/item/frontier_work_case/beacon", 1]]),
   w("Survey", "scanners", "Field scanners, 2", 250, "They tick.", [[FIELD_SCANNER, 2]]),
+  w("Survey", "slate", "Survey slate", 120, "It knows the way to a world's three sight pegs. Take all three sights and the world is mapped.", [[SURVEY_SLATE, 1]]),
   w("Survey", "cases", "Sample cases, 2", 150, "Twelve jars in each. What they bring back goes on the assay bench.", [[SAMPLE_CASE, 2]]),
   w("Survey", "kit", "Landing party kit", 300, "Two locators, binoculars, flares and a small extinguisher. Patience not included.", [["/obj/item/gps", 2], ["/obj/item/twohanded/binoculars", 1], ["/obj/item/flashlight/flare", 6], ["/obj/item/extinguisher/mini", 1]]),
   w("Survey", "suits", "Space suits, 3", 600, "For worlds without air and days without a hull.", [["/obj/item/clothing/suit/space", 3], ["/obj/item/clothing/head/helmet/space", 3], ["/obj/item/clothing/mask/breath", 3], ["/obj/item/tank/internals/oxygen", 3]]),
@@ -79,6 +80,8 @@ export const WARES: Ware[] = [
   w("Medicine", "firstaid", "First-aid kits, 3", 400, "Two for bruises and one for bad air.", [["/obj/item/storage/firstaid/regular", 2], ["/obj/item/storage/firstaid/o2", 1]]),
   w("Medicine", "trauma", "Trauma kits, 3", 600, "Cuts, burns and whatever the air was.", [["/obj/item/storage/firstaid/brute", 1], ["/obj/item/storage/firstaid/fire", 1], ["/obj/item/storage/firstaid/toxin", 1]]),
   w("Medicine", "blood", "Blood, 4 packs", 350, "O negative.", [["/obj/item/reagent_containers/blood/OMinus", 4]]),
+  w("Survey", "billy", "Billy-can and dry stores", 120, "A can with a burner, and enough bread and beans for a first try.", [[BILLY_CAN, 1], ["/obj/item/reagent_containers/food/snacks/beans", 2], ["/obj/item/reagent_containers/food/snacks/store/bread/plain", 1]]),
+  w("Medicine", "physic", "Physic case", 150, "Five simples, empty glass and a lid for notes: what a surgeon wants on a world.", [[PHYSIC_CASE, 1]]),
   w("Medicine", "defib", "Defibrillator", 700, "Nobody is coming to replace the crew you have.", [["/obj/item/defibrillator/loaded", 1]]),
   w("Provisions", "food", "Ship's stores", 200, "Flour, rice, milk, eggs and meat.", [["/obj/item/reagent_containers/food/condiment/flour", 2], ["/obj/item/reagent_containers/food/condiment/rice", 1], ["/obj/item/reagent_containers/food/condiment/milk", 2], ["/obj/item/storage/fancy/egg_box", 1], ["/obj/item/reagent_containers/food/snacks/meat/slab", 5]]),
   w("Provisions", "drink", "Something for the crew", 250, "Rum, whiskey and beer. The quartermaster signs for it, not the captain.", [["/obj/item/reagent_containers/food/drinks/bottle/rum", 1], ["/obj/item/reagent_containers/food/drinks/bottle/whiskey", 1], ["/obj/item/reagent_containers/food/drinks/beer", 6]]),

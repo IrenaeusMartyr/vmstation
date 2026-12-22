@@ -85,6 +85,18 @@ const PAGES: [string, Page][] = [
       ["Other crews' papers", "An empty hand on another crew's bench copies one out, for twenty seconds alone with it."],
     ],
   ]],
+  ["Ashore", () => [
+    "A landing party is more than a flag. Everybody who goes down has something to do there.",
+    [
+      ["Surgeons", "Every world has a sickness of its own. It is a nuisance, no worse, and passes in twenty-five minutes. A mask, gloves or a hat keeps it off, depending on the world."],
+      ["The physic case", "Point it at plants, meat, bare ground, rock and water to gather five simples. Use it in your hand to put two in a vial. Two of the five cure each sickness, and it is a different two every round."],
+      ["Finding a cure", "Give a vial to somebody who has it, and the lid of the case keeps the notes. If it helps for a while, one of the two is right. The first cure of each is worth influence. After that the same vial keeps it off people who haven't had it."],
+      ["Hands", "A billy-can takes two or three foods. Use it in your hand to light the burner, and in half a minute there are two bowls for each. Meat mends you, greens quicken you, grain keeps the weather and sickness off, sweet things save your breath, mushrooms and spice give you light. Set the can down and an empty hand takes a bowl."],
+      ["Eating together", "Two people at one pot get half as long again out of it."],
+      ["Surveyors", "A survey slate, used in the hand, says how far and which way to a world's nearest sight peg. There are three. Take a sight at each and the world is mapped: your crew walks quicker there, and your markers on it earn a tenth more."],
+      ["Marines", "Snuffer camps, raids on your markers, and whatever lives there. See Markers and logs."],
+    ],
+  ]],
   ["Towns", () => [
     "What the Free Colonies came for. Anybody can hold a marker. They can live beside one.",
     [

@@ -38,6 +38,9 @@ import { tickPlant } from "./plant";
 import { clearFaults, tickFaults } from "./faults";
 import { raise, smash } from "./works";
 import { tickTowns, townLines } from "./towns";
+import { clearAilments, tickAilments } from "./ailments";
+import "./mess";
+import { clearTrig, tickTrig } from "./trig";
 import { clearCamps, tickCamps } from "./camps";
 import { clearScience, tickLab } from "./lab";
 import { knows } from "./knowledge";
@@ -63,6 +66,8 @@ if (isFrontier()) {
     clearOrders();
     clearSigns();
     clearCamps();
+    clearAilments();
+    clearTrig();
     clearWireless();
     setupReach();
     startTraffic();
@@ -117,9 +122,12 @@ if (isFrontier()) {
     tickLab();
     tickTowns();
     tickCamps();
+    tickAilments();
+    tickTrig();
     tickTongues();
   };
-  weatherHooks.shrugs = (L) => knows(factionOfMob(L), "hides");
+  const fed = weatherHooks.shrugs;
+  weatherHooks.shrugs = (L) => fed(L) || knows(factionOfMob(L), "hides");
   raidHooks.smash = smash;
   // Rival crews put something up at a marker now and then, once they can afford to: it is there to be taken
   raidHooks.build = (M, side) => {

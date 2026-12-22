@@ -6,7 +6,7 @@
 // tools/scripts/art/make_frontier_settlers_icons.py
 import { defineType } from "../../engine/typetree";
 import { crewOutfit } from "./outfits";
-import { FIELD_SCANNER, SAMPLE_CASE } from "./parts";
+import { BILLY_CAN, FIELD_SCANNER, PHYSIC_CASE, SAMPLE_CASE, SURVEY_SLATE } from "./parts";
 
 /** A garment of the settlers' sheets: its state there, and the original's inhand state nearest its colour */
 function garment(state: string, inhand: string, name: string, desc: string, more: Record<string, unknown> = {}) {
@@ -100,7 +100,7 @@ crewOutfit("settlers", "surgeon", {
   glasses: "/obj/item/clothing/glasses/hud/health",
   back: "/obj/item/storage/backpack/medic",
   belt: "/obj/item/storage/belt/medical",
-  backpackContents: { "/obj/item/storage/firstaid/regular": 1, "/obj/item/healthanalyzer": 1, "/obj/item/reagent_containers/hypospray/medipen": 2, "/obj/item/roller": 1 },
+  backpackContents: { [PHYSIC_CASE]: 1, "/obj/item/storage/firstaid/regular": 1, "/obj/item/healthanalyzer": 1, "/obj/item/reagent_containers/hypospray/medipen": 2, "/obj/item/roller": 1 },
 });
 crewOutfit("settlers", "surveyor", {
   uniform: NATURALIST,
@@ -108,7 +108,7 @@ crewOutfit("settlers", "surveyor", {
   belt: "/obj/item/storage/belt/utility",
   lHand: FIELD_SCANNER,
   rHand: SAMPLE_CASE,
-  backpackContents: { "/obj/item/camera": 1, "/obj/item/camera_film": 1, "/obj/item/gps": 1, "/obj/item/storage/bag/plants": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/plant_analyzer": 1 },
+  backpackContents: { [SURVEY_SLATE]: 1, "/obj/item/camera": 1, "/obj/item/camera_film": 1, "/obj/item/gps": 1, "/obj/item/storage/bag/plants": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/plant_analyzer": 1 },
 });
 
 // ---- the landing party ----
@@ -134,5 +134,5 @@ crewOutfit("settlers", "hand", {
   gloves: "/obj/item/clothing/gloves/botanic_leather",
   head: "/obj/item/clothing/head/soft/green",
   belt: "/obj/item/storage/belt/utility",
-  backpackContents: { "/obj/item/shovel/spade": 1, "/obj/item/hatchet": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/seeds/potato": 1, "/obj/item/claim_flag/settlers": 1 },
+  backpackContents: { [BILLY_CAN]: 1, "/obj/item/shovel/spade": 1, "/obj/item/hatchet": 1, "/obj/item/pickaxe/mini": 1, "/obj/item/seeds/potato": 1, "/obj/item/claim_flag/settlers": 1 },
 });
