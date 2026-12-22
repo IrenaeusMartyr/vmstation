@@ -40,6 +40,9 @@ export class SightPeg extends Structure {
 }
 registerType(PEG, SightPeg);
 
+/** Somebody mapped a world (neighbours.ts) */
+export const trigHooks = { mapped: (_s: Sector, _f: FactionId): unknown => undefined };
+
 /** Laid out the first time anybody asks after them */
 const laid = new Map<string, SightPeg[]>();
 const mapped: Record<FactionId, Set<string>> = Object.fromEntries(FACTION_IDS.map((f) => [f, new Set<string>()])) as never;
@@ -109,6 +112,7 @@ export class SurveySlate extends Item {
     const first = !FACTION_IDS.some((o) => mapped[o].has(s.id));
     mapped[f].add(s.id);
     log(LogCategory.Game, `frontier: ${user.userkey ?? "npc"}/${user.name} mapped ${s.id} for ${f}`);
+    trigHooks.mapped(s, f);
     addInfluence(f, MAP + (first ? FIRST : 0), "surveys", `Mapped ${s.name}${first ? ", before anybody" : ""}.`);
     tellFaction(f, `We know the ground on <b>${e(s.name)}</b> now: our people walk quicker there, and our markers on it earn a tenth more.`);
   }

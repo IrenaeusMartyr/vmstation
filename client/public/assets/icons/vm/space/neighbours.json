@@ -1,0 +1,97 @@
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "verdance": {
+   "offset": 0,
+   "dirs": 4,
+   "frames": 1
+  },
+  "isenmark": {
+   "offset": 4,
+   "dirs": 4,
+   "frames": 1
+  },
+  "merrow": {
+   "offset": 8,
+   "dirs": 4,
+   "frames": 1
+  },
+  "gloam": {
+   "offset": 12,
+   "dirs": 4,
+   "frames": 1
+  },
+  "vane": {
+   "offset": 16,
+   "dirs": 4,
+   "frames": 1
+  },
+  "carrow": {
+   "offset": 20,
+   "dirs": 4,
+   "frames": 1
+  },
+  "vesper": {
+   "offset": 24,
+   "dirs": 4,
+   "frames": 1
+  },
+  "saffra": {
+   "offset": 28,
+   "dirs": 4,
+   "frames": 1
+  },
+  "vigil": {
+   "offset": 32,
+   "dirs": 4,
+   "frames": 1
+  },
+  "cloth_verdance": {
+   "offset": 36,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloth_isenmark": {
+   "offset": 37,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloth_merrow": {
+   "offset": 38,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloth_gloam": {
+   "offset": 39,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloth_vane": {
+   "offset": 40,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloth_carrow": {
+   "offset": 41,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloth_vesper": {
+   "offset": 42,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloth_saffra": {
+   "offset": 43,
+   "dirs": 1,
+   "frames": 1
+  },
+  "cloth_vigil": {
+   "offset": 44,
+   "dirs": 1,
+   "frames": 1
+  }
+ }
+}

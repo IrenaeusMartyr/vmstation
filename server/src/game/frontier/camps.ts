@@ -82,6 +82,8 @@ export interface Camp {
   told: boolean;
 }
 export const camps: Camp[] = [];
+/** Somebody cleared one (neighbours.ts) */
+export const campHooks = { cleared: (_s: Sector, _f: FactionId): unknown => undefined };
 let next = 0;
 const cheb = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 export const standing = (C: Camp) => C.folk.filter((L) => !L.destroyed && !L.stat);
@@ -185,6 +187,7 @@ function light(C: Camp, f: FactionId | null, user: Mob | null) {
   if (f) {
     addInfluence(f, WORTH, "battles", `Broke the Snuffers' camp by ${C.M.place}, ${C.s.name}, and lit the lamp.`);
     addCredits(f, PRIZE);
+    campHooks.cleared(C.s, f);
     tellReach("Harbour news: a light", `<b style='color:${FACTIONS[f].color}'>${e(FACTIONS[f].theName)}</b> ${FACTIONS[f].name.endsWith("Colonies") ? "have" : "has"} put the Snuffers out of their camp on <b style='color:${C.s.color ?? "#ffb84a"}'>${e(C.s.name)}</b>. The harbour has paid ${PRIZE} credits for it, and thought it cheap.`, null);
   }
   // The lamp stays, for as long as anybody is by; the rest is only canvas

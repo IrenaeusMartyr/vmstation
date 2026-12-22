@@ -155,7 +155,7 @@ export class BillyCan extends Item {
     if (this.pot.length < 2) return user.toChat(`<span class='warning'>There ${this.pot.length ? "is only one thing" : "is nothing"} in it. It wants two or three.</span>`);
     this.cooking = true;
     this.updateIcon();
-    user.visibleMessage(`<span class='notice'>${e(user.name)} lights the burner under ${e(this.name)}.</span>`);
+    user.visibleMessage(`<span class='notice'>${e(user.name)} lights the burner under the ${e(this.name)}.</span>`);
     this.playSound("sound/items/welder.ogg", 25, true);
     this.addTimer(() => this.playSound("sound/vm/space/billy_can.ogg", 40), 20);
     this.addTimer(() => this.playSound("sound/vm/space/billy_can.ogg", 40), 150);

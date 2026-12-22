@@ -181,8 +181,11 @@ export function dose(P: Living, mix: Mix, f: FactionId | null, by: Mob): void {
   if (first) curedFirst.set(has.id, f);
   const where = sectors.get(has.world)?.name ?? "somewhere";
   addInfluence(f, FOUND + (first ? FIRST : 0), "surveys", `Found what cures ${has.name}, of ${where}: ${mix[0]} and ${mix[1]}.`);
+  ailmentHooks.found(has.world, f);
   if (first) for (const o of FACTION_IDS) if (o !== f) tellFaction(o, `${e(FACTIONS[f].name)} ${FACTIONS[f].name.endsWith("Colonies") ? "have" : "has"} found a cure for ${e(has.name)}. They aren't saying what is in it.`);
 }
+/** Somebody found what cures a world's sickness (neighbours.ts) */
+export const ailmentHooks = { found: (_world: string, _f: FactionId): unknown => undefined };
 const found: Record<FactionId, Set<string>> = Object.fromEntries(FACTION_IDS.map((f) => [f, new Set()])) as never;
 
 // ---- the case and what comes out of it ----

@@ -55,9 +55,14 @@ def person(race, sex, skin, *worn, hair=None):
     for b in back:
         for d in (0, 2, 3):
             out[d].alpha_composite(b[d])
-    for part in (f"chest_{sex}", f"head_{sex}", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"):
-        on(look("human_parts_greyscale", f"{race}_{part}", skin))
-    on(look("human_face", "eyes", "#2a2a2a"))
+    if race == "plasmaman":
+        # Bones have one shape and one colour, and nothing to see with
+        for part in ("chest", "head", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"):
+            on(look("human_parts", f"{race}_{part}"))
+    else:
+        for part in (f"chest_{sex}", f"head_{sex}", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"):
+            on(look("human_parts_greyscale", f"{race}_{part}", skin))
+        on(look("human_face", "eyes", "#2a2a2a"))
     for s, st, *t in worn:
         if s != "back":
             on(look(s, st, *t))

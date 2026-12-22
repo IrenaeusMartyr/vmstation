@@ -94,6 +94,8 @@ const PAGES: [string, Page][] = [
       ["Hands", "A billy-can takes two or three foods. Use it in your hand to light the burner, and in half a minute there are two bowls for each. Meat mends you, greens quicken you, grain keeps the weather and sickness off, sweet things save your breath, mushrooms and spice give you light. Set the can down and an empty hand takes a bowl."],
       ["Eating together", "Two people at one pot get half as long again out of it."],
       ["Surveyors", "A survey slate, used in the hand, says how far and which way to a world's nearest sight peg. There are three. Take a sight at each and the world is mapped: your crew walks quicker there, and your markers on it earn a tenth more."],
+      ["Quartermasters", "Somebody lives on every world, by a cloth with their goods on it. They always want something that comes from another world. Hand it over, or stand a crate of it on the cloth. It pays, and a quartermaster gets more thanks for it."],
+      ["Neighbours", "The better they think of your crew, the more they do. First they tell you the way to things you haven't logged. A friend gets a crate of what the place is good for, and two people to stand by a flag. The first crew they count as family, they declare for, and that is worth 20 influence. Clearing a camp, finding a cure and making a map count with them as well."],
       ["Marines", "Snuffer camps, raids on your markers, and whatever lives there. See Markers and logs."],
     ],
   ]],

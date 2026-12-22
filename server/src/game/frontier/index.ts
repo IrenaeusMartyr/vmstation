@@ -41,6 +41,7 @@ import { tickTowns, townLines } from "./towns";
 import { clearAilments, tickAilments } from "./ailments";
 import "./mess";
 import { clearTrig, tickTrig } from "./trig";
+import { startNeighbours } from "./neighbours";
 import { clearCamps, tickCamps } from "./camps";
 import { clearScience, tickLab } from "./lab";
 import { knows } from "./knowledge";
@@ -74,6 +75,7 @@ if (isFrontier()) {
     startSignals();
     startContracts();
     startHires();
+    startNeighbours();
   };
   overmapHooks.speed = speedFactor;
   overmapHooks.charted = (S, s) => isCharted(stateOf(S)?.faction ?? null, s);

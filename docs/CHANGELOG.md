@@ -42,6 +42,7 @@ GAME IS IN ACTIVE DEVELOPMENT. It is not finished by any means and a lot of feat
 - **rscadd** Every world has a mild sickness of its own. Surgeons carry a physic case: gather simples, mix them two at a time, and find out what cures what. It is different every round
 - **rscadd** Hands carry a billy-can. Cook what you find, and what goes in decides what a bowl does for you. It does more if you eat together
 - **rscadd** Surveyors carry a survey slate. Sight from a world's three pegs and it is mapped: your crew walks quicker there and its markers earn more
+- **rscadd** Somebody lives on each of the nine worlds. Bring them what they want and they will show you the way to things, give you a crate, lend you two people for a flag, and in the end choose a side
 - **rscadd** Things go wrong aboard: leaks, shorts, seized bearings, nests in the ducting. The engineering station says where and which tool, and they get worse if nobody comes
 - **rscadd** Works to build beside a marker you hold: a signal mast, an auger and a landing beacon. Whoever takes the flag can take them, or break them
 - **qol** A claim flag used in your hand says which way the nearest free marker is
